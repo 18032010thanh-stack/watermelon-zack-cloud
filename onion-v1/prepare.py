@@ -10,7 +10,7 @@ function pastryMaterial(){
  const c=document.createElement('canvas');c.width=c.height=1024;const ctx=c.getContext('2d');
  ctx.fillStyle='#e7e1be';ctx.fillRect(0,0,1024,1024);
  let seed=325;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
- for(let j=0;j<18;j++){const r=20+j*29;ctx.fillStyle=j%2?'#f6f2d9':'#eee9ce';ctx.strokeStyle=j%3===0?'#b7b496':'#d9d4b4';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(512,512,r,r*(.98+.018*Math.sin(j)),0,0,Math.PI*2);ctx.stroke()}
+ for(let j=17;j>=0;j--){const r=20+j*29;ctx.fillStyle=j%2?'#e8dfbc':'#f6f1d8';ctx.strokeStyle=j%3===0?'#a9a17d':'#c1b995';ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(512,512,r,r*(.98+.018*Math.sin(j)),0,0,Math.PI*2);ctx.fill();ctx.stroke()}
  for(let i=0;i<12000;i++){const a=rand()*Math.PI*2,r=rand()*510;ctx.fillStyle=i%2?'rgba(255,255,255,.12)':'rgba(128,112,70,.035)';ctx.fillRect(512+Math.cos(a)*r,512+Math.sin(a)*r,1+rand()*3,1+rand()*5)}
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;return new T.MeshPhysicalMaterial({map:tex,roughness:.40,clearcoat:.22,clearcoatRoughness:.28,side:T.DoubleSide});
 }
