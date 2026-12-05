@@ -2,7 +2,7 @@ name: Watermelon quality loop
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/quality-loop.yml']
+    paths: ['.github/workflows/quality-loop.yml', 'quality/next-run.json']
   workflow_dispatch:
     inputs:
       mode:
@@ -34,6 +34,18 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+      - name: Load committed run request
+        if: github.event_name == 'push'
+        run: |
+          python3 - <<'PY'
+          import json,os
+          r=json.load(open('quality/next-run.json'))
+          assert r['mode'] in ['baseline','stills','sheet','bench','preview','final','accept']
+          with open(os.environ['GITHUB_ENV'],'a') as f:
+              f.write('MODE='+r['mode']+'\n')
+              f.write('PREVIOUS_RUN='+str(r.get('previous_run',''))+'\n')
+              f.write('REVIEW_JSON='+json.dumps(r.get('review',{}),ensure_ascii=True)+'\n')
+          PY
       - name: Unpack unchanged author kit and validate SHA256
         run: |
           mkdir bundle
@@ -61,7 +73,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: quality-stage-evidence
-          run-id: ${{ inputs.previous_run }}
+          run-id: ${{ env.PREVIOUS_RUN }}
           github-token: ${{ github.token }}
           path: production
       - name: Verify preceding evidence and review
