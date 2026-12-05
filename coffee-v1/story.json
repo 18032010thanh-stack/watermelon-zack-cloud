@@ -25,19 +25,20 @@
     },
     {
       "text": "Imagine lifting a tiny drop, two millimeters across, from your coffee.",
-      "move": "reveal",
-      "on": "mug",
+      "move": "follow",
+      "on": "lift",
       "cam": {
         "from": {
-          "az": 47,
-          "el": 43,
-          "fill": 0.81
+          "az": 35,
+          "el": 56,
+          "fill": 0.56
         },
         "to": {
-          "az": 53,
-          "el": 46,
-          "fill": 0.8350000000000001
-        }
+          "az": 43,
+          "el": 27,
+          "fill": 0.85
+        },
+        "travel": 0.5
       }
     },
     {
