@@ -17,7 +17,7 @@ concurrency:
 jobs:
   render:
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - name: Verify original kit and isolate new film
@@ -95,10 +95,10 @@ jobs:
             production/onion-v1/film.js
           retention-days: 14
       - name: Render requested video
-        if: inputs.mode == 'preview' || inputs.mode == 'final'
+        if: inputs.mode == 'preview' || inputs.mode == 'final' || contains(github.event.head_commit.message, '[preview]')
         working-directory: production
         env:
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ inputs.mode || 'preview' }}
         run: |
           set -o pipefail
           npm run "$MODE"
