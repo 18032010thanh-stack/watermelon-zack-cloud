@@ -58,6 +58,7 @@ jobs:
             for f in film.js story.json watermelon.js; do
               if [[ -f "revisions/$f" ]]; then cp "revisions/$f" "production/pilot/$f"; fi
             done
+            if [[ -f revisions/apply.py ]]; then (cd production && python3 ../revisions/apply.py); fi
             printf '%s\n' "export {ready} from './pilot/film.js';" > production/film.js
             cp production/pilot/story.json production/story.json
             node --check production/pilot/film.js
@@ -97,6 +98,28 @@ jobs:
             mkdir -p out
             printf '%s' "$REVIEW_JSON" > out/approved-plan-and-baseline-review.json
           fi
+      - name: Restore exact pilot narration from revision zero
+        if: env.MODE == 'stills'
+        uses: actions/download-artifact@v4
+        with:
+          name: quality-stage-evidence
+          run-id: '47542454383'
+          github-token: ${{ github.token }}
+          path: prior-pilot
+      - name: Verify and reuse original pilot audio
+        if: env.MODE == 'stills'
+        run: |
+          python3 - <<'PY'
+          import pathlib as p,json,hashlib,shutil
+          root=p.Path('prior-pilot'); m=json.loads((root/'stage-manifest.json').read_text())
+          t=json.loads((root/'timeline.json').read_text()); s=json.loads(p.Path('production/story.json').read_text())
+          assert t['voice']==s['voice'] and t['exactWordTimes']
+          for i,line in enumerate(s['lines']):
+              assert ' '.join(w[0] for w in t['words'] if w[3]==i)==line['text'], 'Narration changed; regenerate explicitly'
+          for n in ('timeline.json','sound/mix.wav'):
+              assert hashlib.sha256((root/n).read_bytes()).hexdigest()==m['sha256'][n]
+              dst=p.Path('production')/n; dst.parent.mkdir(parents=True,exist_ok=True); shutil.copyfile(root/n,dst)
+          PY
       - uses: actions/setup-node@v4
         if: env.MODE != 'accept'
         with:
@@ -174,12 +197,12 @@ jobs:
         working-directory: production
         run: |
           mkdir -p out
-          npm run voice | tee out/voice.txt
+          echo 'Reused verified pilot narration from run 47542454383' | tee out/voice.txt
           python3 pilot/stage.py timing
           npm run stills
           cp out/render.log out/stills-original.log
           node render.mjs --stills=auto --s=1 --n=16
-          node render.mjs --stills="$(python3 pilot/stage.py times)" --s=1 --n=16 --out=detail-stills
+          node render.mjs --stills=0.85,1.92,2.34,3.21,4.02,4.64,5.01,5.81,6.68,7.20,7.70 --s=1 --n=16 --out=detail-stills
           cp out/render.log out/stills-detail.log
       - name: Original twelve-frame sheet
         if: env.MODE == 'sheet'
