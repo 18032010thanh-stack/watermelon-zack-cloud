@@ -62,7 +62,7 @@ export function addMicroScenes(film){
    tube(fibres,points,.009,fibreMat);
  }
  for(let j=0;j<6;j++){const pts=[];for(let i=0;i<=14;i++)pts.push(V((j-2.5)*.13+.01*Math.sin(i*.5),-.22+.44*i/14,-.07));tube(wallG,pts,.007,rind)}
- subject('cellWall',wallG,V(),.35);
+ wallG.rotation.z=.28;subject('cellWall',wallG,V(),.35);
  actions.push(t=>{const k=phase(6,t);cover.position.y=.28*k;cover.position.z=.11*k;matrix.material.opacity=.23*(1-.6*k)});
  // Cellulose chain: alternating glucose residues, five carbons + one ring oxygen,
  // C6 side group, three hydroxyl oxygens, and glycosidic bridge oxygen.
@@ -89,12 +89,12 @@ export function addMicroScenes(film){
    const pa=V(a.position.x+.118,0,j%2?.019:-.019),pb=V(b.position.x-.118,0,j%2?.019:-.019),mid=pa.clone().lerp(pb,.5);mid.y=.025;
    atom(mol,mid,'O');bond(mol,pa,mid);bond(mol,mid,pb);
  }
- mol.rotation.z=.34;subject('cellulose',mol,V(),.73);subject('glucoseUnit',mol,V(),.28);
+ mol.rotation.z=.55;subject('cellulose',mol,V(),.73);subject('glucoseUnit',mol,V(),.28);
  const highlighted=residues[2].atoms[0];highlighted.material=highlighted.material.clone();
  actions.push(t=>{const k=phase(7,t);mol.rotation.y=.12*Math.sin(k*Math.PI);const h=phase(8,t);highlighted.material.emissive.set('#5f8ea4');highlighted.material.emissiveIntensity=.24*h;highlighted.scale.setScalar(.045*(1+.12*h))});
  // Atomic probability density: deterministic static sample of a diffuse density,
  // not particles following orbital tracks. Schematic nucleus enlarged for legibility.
- const atomG=station(4), cloud=group(atomG), core=ball(atomG,V(),.026,wet('#d87f69'));
+ const atomG=station(4), cloud=group(atomG), core=ball(atomG,V(),.035,wet('#d87f69'));
  const cloudMat=membrane('#a2c9ed',.10);const cloudShell=ball(cloud,V(),.32,cloudMat);cloudShell.castShadow=false;
  // Soft point sprites represent sampled density, not individual electrons.
  function densityMaterial(color,size,opacity){
@@ -111,10 +111,10 @@ export function addMicroScenes(film){
    positions[i*3]=r*Math.sqrt(1-z*z)*Math.cos(phi);positions[i*3+1]=r*z;positions[i*3+2]=r*Math.sqrt(1-z*z)*Math.sin(phi);
  }
  const cloudGeo=new T.BufferGeometry();cloudGeo.setAttribute('position',new T.BufferAttribute(positions,3));
- const dots=new T.Points(cloudGeo,densityMaterial('#dfedff',.022,.30));cloud.add(dots);
+ const dots=new T.Points(cloudGeo,densityMaterial('#385a9c',.032,.46));cloud.add(dots);
  cloudShell.visible=false;
  subject('carbonAtom',atomG,V(),.30);
- actions.push(t=>{const k=phase(9,t);cloud.scale.setScalar(1+.04*Math.sin(k*Math.PI));cloudMat.opacity=.13-.04*k;core.scale.setScalar(.026*(1+.13*k))});
+ actions.push(t=>{const k=phase(9,t);cloud.scale.setScalar(1+.04*Math.sin(k*Math.PI));cloudMat.opacity=.13-.04*k;core.scale.setScalar(.035*(1+.13*k))});
  // Carbon-12 nucleus: six protons, six neutrons, schematic close-packed arrangement.
  const nucleus=station(5), protons=[], neutrons=[], nucleons=[];
  const pm=wet('#d8695d'), nm=wet('#8799af');
@@ -136,10 +136,10 @@ export function addMicroScenes(film){
    fieldPositions[i*3+1]=r*Math.sqrt(1-z*z)*Math.sin(theta);fieldPositions[i*3+2]=r*z;
  }
  const fieldGeo=new T.BufferGeometry();fieldGeo.setAttribute('position',new T.BufferAttribute(fieldPositions,3));
- field.add(new T.Points(fieldGeo,densityMaterial('#d7c6f0',.021,.26)));
+ field.add(new T.Points(fieldGeo,densityMaterial('#7466ad',.024,.34)));
  const sea=group(proton);
  for(let i=0;i<18;i++){const a=i*2.39996,r=.11+.10*(i%5)/4;ball(sea,V(r*Math.cos(a),r*Math.sin(a),.14*Math.sin(i*1.8)),.012,membrane(i%2?'#dfb784':'#a8b6da',.32)).castShadow=false}
- subject('proton',proton,V(),.28);subject('quark',qGroup,quarks[0].p,.22);
+ subject('proton',proton,V(),.28);subject('quark',qGroup,quarks[0].p,.105);
  actions.push(t=>{const k=phase(11,t),h=phase(12,t);field.rotation.set(.15*Math.sin(t*1.1),.25*Math.sin(t*.8),.25*k);sea.rotation.z=.15*Math.sin(t*1.4);for(let i=0;i<3;i++){const q=quarks[i];q.m.position.copy(q.p);q.m.scale.setScalar(.066*(1+(i===0?.13*h:0)+.035*Math.sin(4*t+i)))}});
  return t=>{for(const f of actions)f(t)};
 }
