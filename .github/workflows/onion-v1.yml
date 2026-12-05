@@ -95,10 +95,10 @@ jobs:
             production/onion-v1/film.js
           retention-days: 14
       - name: Render requested video
-        if: inputs.mode == 'preview' || inputs.mode == 'final' || contains(github.event.head_commit.message, '[preview]')
+        if: inputs.mode == 'preview' || inputs.mode == 'final' || contains(github.event.head_commit.message, '[preview]') || contains(github.event.head_commit.message, '[final]')
         working-directory: production
         env:
-          MODE: ${{ inputs.mode || 'preview' }}
+          MODE: ${{ inputs.mode || (contains(github.event.head_commit.message, '[final]') && 'final' || 'preview') }}
         run: |
           set -o pipefail
           npm run "$MODE"
