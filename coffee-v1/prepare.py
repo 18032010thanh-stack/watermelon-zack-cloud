@@ -10,29 +10,23 @@ assert math.ceil(math.log2(.002/1.616255e-35))==107
 macro=r"""
 // Reuse actual original mug and saucer. Normalize bounds rather than guessing dimensions.
 import {makeMug,makePlate} from '../props.js';
-const mug=makeMug(), saucer=makePlate();
-function normalize(obj,width,x,y,z){
- const parent=group(scene);parent.add(obj);obj.updateMatrixWorld(true);
- const b=new T.Box3().setFromObject(obj),s=b.getSize(V()),c=b.getCenter(V());
- if(!Number.isFinite(s.x)||s.x<=0)throw Error('Empty original asset');
- const f=width/Math.max(s.x,s.z);obj.scale.multiplyScalar(f);obj.position.sub(c.multiplyScalar(f));obj.position.y+=s.y*f/2;
- parent.position.set(x,y,z);return {parent,h:s.y*f,w:width};
-}
-scene.add(makeTable({plank:true,x0:-.62,x1:.62,z0:-.42,z1:.42,maps:film.TEX.wood,tint:new T.Color(.58,.52,.47),apron:0x95633e}));
-const plate=normalize(saucer,.18,0,.773,0), cup=normalize(mug,.125,0,.773+plate.h,0);
-const center=V(0,.773+plate.h+cup.h*.93,0);
-const coffeeMat=new T.MeshPhysicalMaterial({color:0x33180e,roughness:.17,metalness:0,clearcoat:.43,clearcoatRoughness:.18,envMapIntensity:1.15});
-const surface=mesh(scene,new T.CircleGeometry(.038,64),coffeeMat,center);surface.rotation.x=-Math.PI/2;
-const rim=mesh(scene,new T.TorusGeometry(.037,.0010,8,64),new T.MeshStandardMaterial({color:0x99613c,roughness:.38}),center.clone().add(V(0,.0002,0)));rim.rotation.x=Math.PI/2;
-contactShadow(scene,0,.773,0,.12);
-film.subject('mug',{c:[0,.773+plate.h+cup.h*.60,0],r:.102});
+const mug=makeMug({r:.041,h:.095,color:0xede4d8,drink:0x341a10}),saucer=makePlate({r:.081,color:0xede4d8});
+scene.add(makeTable({plank:true,x0:-.62,x1:.62,z0:-.42,z1:.42,maps:film.TEX.wood,tint:new T.Color(.51,.45,.40),apron:0x95633e}));
+saucer.position.set(0,.773,0);scene.add(saucer);
+mug.position.set(0,.779,0);scene.add(mug);
+const drink=mug.userData.drink,center=mug.position.clone().add(drink.position);
+const coffeeMat=new T.MeshPhysicalMaterial({color:0x33180e,roughness:.15,metalness:0,clearcoat:.55,clearcoatRoughness:.14,envMapIntensity:1.25});
+drink.material=coffeeMat;
+const rim=mesh(mug,new T.TorusGeometry(mug.userData.r-.005,.00045,8,64),new T.MeshStandardMaterial({color:0x815436,roughness:.38}),drink.position.clone().add(V(0,.00015,0)));rim.rotation.x=Math.PI/2;
+contactShadow(scene,0,.773,0,.095);
+film.subject('mug',{c:[0,.832,0],r:.085});
 const lift=ball(scene,center.clone(),.0035,coffeeMat);
-const steamMat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.12,depthWrite:false});
+const steamMat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.055,depthWrite:false});
 const steam=group(scene);steam.position.copy(center);
 for(let j=0;j<3;j++){const pts=[];for(let i=0;i<13;i++)pts.push(V((j-1)*.012+.004*Math.sin(i*.45+j),.006+i*.006,.003*Math.cos(i*.7+j)));const m=tube(steam,pts,.0008,steamMat);m.castShadow=false}
 const drop=station(0,'drop',.29);
 const outer=ball(drop,V(),.25,new T.MeshPhysicalMaterial({color:0x68402b,roughness:.23,clearcoat:.35,transparent:true,opacity:.20,depthWrite:false}));
-const inner=ball(drop,V(),.25,coffeeMat);
+const inner=ball(drop,V(),.25,coffeeMat);outer.material.wireframe=true;outer.material.opacity=.13;
 const mixture=station(1,'mixture',.34);
 const O=matte('#dc534b'),H=matte('#f4f3e9'),C=matte('#424b55'),N=matte('#416ab3'),bond=matte('#a6a5a1');
 for(let i=0;i<18;i++){
@@ -54,11 +48,11 @@ film.act=t=>{
  steam.position.y=center.y+.009*Math.sin(t*.6);steam.rotation.y=t*.15;
  inner.scale.setScalar(.25*(1-.75*phase(2,t)));outer.visible=t>=film.line(2).t0;
  mixture.rotation.y=.24*phase(3,t);cafModel.rotation.y=.42*phase(5,t);
- cloud.scale.setScalar(1+.045*Math.sin(Math.PI*phase(6,t)));
+ cloud.material.opacity=.52;cloud.material.size=.024;cloud.scale.setScalar(1+.045*Math.sin(Math.PI*phase(6,t)));
  nucleus.rotation.y=.26*phase(7,t);
  for(const a of nucleons)a.m.position.copy(a.p);
  field.rotation.y=.19*Math.sin(t*.6);for(let i=0;i<quarks.length;i++)quarks[i].m.scale.setScalar(.063*(1+.04*Math.sin(t*3+i)));
- const k=phase(10,t);scale.rotation.set(.15,.4+.2*k,.1);cubes.forEach((m,j)=>{m.material.color.set(j===6?'#c98d38':'#6c4e39');m.material.opacity=.30+.6*clamp(k*7-j+1);m.scale.setScalar(1-.20*k)});
+ const k=phase(10,t);scale.rotation.set(.15,.4+.2*k,.1);cubes.forEach((m,j)=>{m.material.color.set(j===6?'#aa5b19':'#60402d');m.material.opacity=.22+.72*clamp(k*7-j+1);m.scale.setScalar(1-.35*k)});
 };
 export const ready=film.start();
 """
