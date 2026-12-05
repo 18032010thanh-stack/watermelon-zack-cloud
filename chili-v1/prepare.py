@@ -37,11 +37,11 @@ candidates.sort((a,b)=>b.length-a.length);
 if(!candidates.length)throw Error('No source pepper geometry');
 const selected=candidates[0],isolated=new T.Group();isolated.add(new T.Mesh(selected.g,selected.m));
 // Retain disconnected small source parts immediately adjacent to the selected pepper (e.g. stem).
-const bounds=selected.g.boundingBox, margin=selected.length*.085;
+const selectedBounds=selected.g.boundingBox, margin=selected.length*.085;
 for(const part of candidates.slice(1)){
  if(part.length>selected.length*.46||part.length<selected.length*.045)continue;
  const box=part.g.boundingBox;
- if(bounds.clone().expandByScalar(margin).intersectsBox(box))isolated.add(new T.Mesh(part.g,part.m));
+ if(selectedBounds.clone().expandByScalar(margin).intersectsBox(box))isolated.add(new T.Mesh(part.g,part.m));
 }
 gltf.scene=isolated;
 """
