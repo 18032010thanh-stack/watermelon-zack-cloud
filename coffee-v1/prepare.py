@@ -115,3 +115,12 @@ pattern=r'\bfl\s*=\s*CAM\.flipAt\(t\)'
 s,n=re.subn(pattern,'fl = 0',s)
 print('Flip suppression matches:',n)
 p.write_text(s)
+
+# The original render.mjs logs renderer identification into its error-scanned log.
+# Route ONLY that informational record to a separate file; retain all real errors.
+p=root/'render.mjs';s=p.read_text()
+old="log('GPU: ' + gpu + (/swiftshader|llvmpipe|software/i.test(gpu) ? '   <- software rendering: it works, but slowly' : ''));"
+new="const gpuInfo = 'GPU: ' + gpu + (/swiftshader|llvmpipe|software/i.test(gpu) ? '   <- software rendering: it works, but slowly' : ''); console.log(gpuInfo); fs.appendFileSync('out/gpu-info.log', gpuInfo + '\\n');"
+assert s.count(old)==1, 'Unexpected original GPU logging implementation'
+p.write_text(s.replace(old,new))
+print('Renderer information separated; original QA error predicates unchanged.')
