@@ -21,6 +21,7 @@ const rim=mesh(mug,new T.TorusGeometry(mug.userData.r-.005,.00045,8,64),new T.Me
 contactShadow(scene,0,.773,0,.095);
 film.subject('mug',{c:[0,.832,0],r:.085});
 const lift=ball(scene,center.clone(),.0035,coffeeMat);
+film.subject('lift',()=>({c:lift.position.clone(),r:.008}));
 // Soft rising steam, no white tube outlines.
 const steam=group(scene);steam.position.copy(center);
 const vaporTex=texture((c,s)=>{const grad=c.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);grad.addColorStop(0,'rgba(255,255,255,0.26)');grad.addColorStop(.45,'rgba(255,255,255,0.10)');grad.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=grad;c.fillRect(0,0,s,s)},128);
