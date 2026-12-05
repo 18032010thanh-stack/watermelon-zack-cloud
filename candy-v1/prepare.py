@@ -27,8 +27,12 @@ section=r"""
 const shell=station(0,'shell',.29),blue=wet('#1f7bff'),inside=matte('#f3e5d0');
 const shellGeo=new T.SphereGeometry(1,40,32,0,Math.PI);shellGeo.scale(.235,.16,.16);
 mesh(shell,shellGeo,blue);
-mesh(shell,new T.CircleGeometry(.16,64),blue,V(0,0,-.001));
-mesh(shell,new T.CircleGeometry(.143,64),inside,V(0,0,-.002));
+const shellCap=blue.clone();shellCap.side=T.DoubleSide;
+const innerCap=inside.clone();innerCap.side=T.DoubleSide;
+const shellCapGeo=new T.CircleGeometry(.16,64);shellCapGeo.scale(.235/.16,1,1);
+const innerCapGeo=new T.CircleGeometry(.143,64);innerCapGeo.scale(.235/.16,1,1);
+mesh(shell,shellCapGeo,shellCap,V(0,0,-.001));
+mesh(shell,innerCapGeo,innerCap,V(0,0,-.003));
 shell.rotation.y=Math.PI;
 const grains=station(1,'grains',.28),sugar=new T.MeshPhysicalMaterial({color:0xf9f0e3,roughness:.35,clearcoat:.35,transparent:true,opacity:.88});
 for(let i=0;i<38;i++){const p=V((hash(i+104)-.5)*.43,(hash(i+205)-.5)*.36,(hash(i+306)-.5)*.14);const r=.021+.023*hash(i+89);const m=mesh(grains,new T.BoxGeometry(r,r*.75,r*.93),sugar,p);m.rotation.set(hash(i+15)*3,hash(i+25)*3,hash(i+35)*3)}
