@@ -59,7 +59,7 @@
     },
     {
       "text": "The ice crystals are formed from water molecules.",
-      "move": "pushIn",
+      "move": "flip",
       "on": "crystals",
       "cam": {
         "from": {
