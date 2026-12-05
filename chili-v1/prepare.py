@@ -1,0 +1,71 @@
+from pathlib import Path
+import json, math
+root=Path('production');out=root/'chili-v1'
+source=Path('croissant-v1/croissant.js').read_text()
+source=source.replace("loadAsync('./croissant-v1/assets/croissant.gltf')","loadAsync('./chili-v1/pepper.glb')").replace('factor=.20/','factor=.12/')
+source=source.replace("const cuts=[left,(left+right)/2,(left+3*right)/4,(left+7*right)/8,right]","const cuts=[left,(left+right)/2,right]")
+source=source.replace("si<4;si++","si<2;si++").replace("if(si<3)group.add","if(si<1)group.add")
+source=source.replace("const pastry=pastryMaterial()","const pastry=new T.MeshPhysicalMaterial({color:0xe89861,roughness:.55,clearcoat:.18,side:T.DoubleSide})")
+source=source.replace("const shape=new T.Shape(h);const geo=new T.ShapeGeometry(shape);","""const shape=new T.Shape(h);
+ const c=h.reduce((a,b)=>a.add(b),new T.Vector2()).multiplyScalar(1/h.length);
+ shape.holes.push(new T.Path(h.map(v=>v.clone().lerp(c,.19)).reverse()));const geo=new T.ShapeGeometry(shape);""")
+source=source.replace("clearcoat:.32","clearcoat:.30").replace("export async function makeCroissant","export async function makePepper")
+(out/'pepper.js').write_text(source)
+bread=Path('bread-v3/film.js').read_text()
+prefix=bread[:bread.index('const crustMap=')]
+knife=bread[bread.index('const blade=group(scene);'):bread.index('const crumbs=[];')]
+micro=bread[bread.index('const atom=station'):bread.index('const marker=ball(scale')]
+coffee=Path('coffee-v1/prepare.py').read_text()
+mol=coffee[coffee.index("const mol=await"):coffee.index("const mixCaffeine=")].replace("coffee-v1","chili-v1")
+macro=r"""
+import {makePepper} from './pepper.js';
+const metal=std('#e1e6ea',.22,.82),handleMat=std('#363b40',.48,.12);
+scene.add(makeTable({plank:true,x0:-.62,x1:.62,z0:-.42,z1:.42,maps:film.TEX.wood,tint:new T.Color(.54,.54,.52),apron:0x95633e}));
+mesh(scene,new T.BoxGeometry(.29,.022,.21),std('#9b825e',.82,0),V(0,.761,0));
+const scanned=await makePepper(film),{root:pepper,slices,whole,height,cuts}=scanned;
+pepper.position.set(0,.773,0);scene.add(pepper);contactShadow(scene,0,.773,0,.095);
+film.subject('pepper',{c:[0,.773+height*.54,0],r:.086});
+"""
+anatomy=r"""
+// Schematic cross-section: thin fleshy wall, hollow chamber, placental tissue and seeds.
+const section=station(0,'section',.30);
+const red=std('#bd2426',.38,0),flesh=std('#e47556',.56,0),placental=matte('#eac59b'),seed=std('#f2dfad',.55,0);
+const outline=new T.Shape(),hole=new T.Path();
+for(let i=0;i<=64;i++){const a=i/64*TAU,r=.24*(1+.05*Math.cos(a*3));const x=r*Math.cos(a),y=r*.77*Math.sin(a);if(!i)outline.moveTo(x,y);else outline.lineTo(x,y)}
+for(let i=0;i<=64;i++){const a=-i/64*TAU,r=.195*(1+.05*Math.cos(a*3));const x=r*Math.cos(a),y=r*.77*Math.sin(a);if(!i)hole.moveTo(x,y);else hole.lineTo(x,y)}
+outline.closePath();hole.closePath();outline.holes.push(hole);
+mesh(section,new T.ExtrudeGeometry(outline,{depth:.085,bevelEnabled:true,bevelSize:.009,bevelThickness:.008,bevelSegments:2}),[flesh,red],V(0,0,-.08));
+const rib=group(section);for(let i=0;i<3;i++){const a=TAU*i/3;rod(rib,V(),V(.18*Math.cos(a),.14*Math.sin(a),-.015),.018,placental)}
+for(let i=0;i<15;i++){const a=TAU*(i%3)/3,r=.045+.09*hash(i+34);const p=V(r*Math.cos(a)+.018*(hash(i+103)-.5),r*.8*Math.sin(a),.01+.018*hash(i+61));const m=ball(rib,p,.020,seed);m.scale.set(.019,.013,.005);m.rotation.z=a+.4}
+const tissue=station(1,'placenta',.25);
+for(let i=0;i<12;i++){const p=V((hash(i+234)-.5)*.27,(hash(i+345)-.5)*.21,(hash(i+456)-.5)*.08);ball(tissue,p,.064,placental)}
+for(let i=0;i<9;i++){const m=ball(tissue,V((hash(i+67)-.5)*.24,(hash(i+78)-.5)*.20,.075),.024,seed);m.scale.set(.022,.017,.006)}
+const O=matte('#dc534b'),H=matte('#f4f3e9'),C=matte('#424b55'),N=matte('#416ab3'),bond=matte('#a6a5a1');
+"""
+act=r"""
+const cap=station(2,'capsaicin',.37),capModel=molecule(cap,.042);
+film.act=t=>{
+ const k=clamp(film.k(1,t)),split=smooth(clamp((k-.49)/.35));
+ whole.visible=t<film.line(1).t0||k<.49;
+ slices.forEach((g,i)=>{g.visible=!whole.visible;g.position.set((i===0?-1:1)*.029*split,0,0)});
+ const down=smooth(clamp((k-.10)/.39)),up=smooth(clamp((k-.61)/.32));
+ blade.position.set(cuts[1],.773+height+.024-(height+.023)*down+(height+.023)*up,0);
+ blade.scale.setScalar(.68);blade.visible=t>=film.line(1).t0&&t<film.line(2).t0;
+ section.rotation.y=.24*phase(2,t);tissue.rotation.y=.20*phase(3,t);capModel.rotation.y=.45*phase(5,t);
+ cloud.scale.setScalar(1+.045*Math.sin(Math.PI*phase(6,t)));nucleus.rotation.y=.26*phase(7,t);
+ for(const a of nucleons)a.m.position.copy(a.p);
+ field.rotation.y=.19*Math.sin(t*.6);for(let i=0;i<quarks.length;i++)quarks[i].m.scale.setScalar(.063*(1+.04*Math.sin(t*3+i)));
+ const q=phase(10,t);scale.rotation.set(.15,.4+.2*q,.1);cubes.forEach((m,j)=>{m.material.color.set(j===6?'#c98d38':'#366d61');m.material.opacity=.30+.6*clamp(q*7-j+1);m.scale.setScalar(1-.20*q)});
+};
+export const ready=film.start();
+"""
+(out/'film.js').write_text(prefix+macro+knife+anatomy+mol+micro+act)
+(root/'film.js').write_text("export {ready} from './chili-v1/film.js';\n")
+(root/'story.json').write_bytes(Path('chili-v1/story.json').read_bytes())
+assert len(json.loads((root/'story.json').read_text())['lines'])==12
+assert math.ceil(math.log2(.12/1.616255e-35))==113
+p=root/'engine.js';s=p.read_text();n=0
+for old,new in [('98bfd0','d3e7d5'),('58abc5','79a895')]:
+ for a,b in [(old,new),(old.upper(),new.upper())]:
+  n+=s.count(a);s=s.replace(a,b)
+p.write_text(s);print('Palette replacements:',n)
