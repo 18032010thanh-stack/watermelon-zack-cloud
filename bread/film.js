@@ -53,7 +53,7 @@ for(let j=0;j<9;j++){const pts=[];for(let i=0;i<12;i++)pts.push(V(-.25+.5*i/11,(
 const chain=station(2,'chain',.42), carbon=matte('#52616a'),oxygen=wet('#d94d4d'),hydrogen=wet('#f6f1e8'),bondMat=matte('#9babb4');
 const atoms=(g,p,k)=>ball(g,p,k==='C'?.031:k==='O'?.028:.018,k==='C'?carbon:k==='O'?oxygen:hydrogen);
 const bonds=(g,a,b)=>rod(g,a,b,.008,bondMat);
-for(let i=0;i<4;i++){const g=group(chain);g.position.x=(i-1.5)*.205;const pts=Array.from({length:6},(_,j)=>V(.078*Math.cos(TAU*j/6),.078*Math.sin(TAU*j/6),j%2?.014:-.014));for(let j=0;j<6;j++){atoms(g,pts[j],j===5?'O':'C');bonds(g,pts[j],pts[(j+1)%6])}for(const j of [1,2,3]){const p=pts[j],q=p.clone().add(V(0,.022,.057));bonds(g,p,q);atoms(g,q,'O');const h=q.clone().add(V(0,.04,.025));bonds(g,q,h);atoms(g,h,'H')}const p=pts[4],q=p.clone().add(V(0,-.064,.02));bonds(g,p,q);atoms(g,q,'C');const o=q.clone().add(V(0,-.055,.025));bonds(g,q,o);atoms(g,o,'O');const h=o.clone().add(V(0,-.04,.02));bonds(g,o,h);atoms(g,h,'H');for(let j=0;j<5;j++){const q=pts[j].clone().add(V(0,0,j%2?-.052:.052));bonds(g,pts[j],q);atoms(g,q,'H')}if(i<3){const a=V(g.position.x+.078,0,-.014),b=V(g.position.x+.205-.078,0,.014),o=a.clone().lerp(b,.5);atoms(chain,o,'O');bonds(chain,a,o);bonds(chain,o,b)}}
+for(let i=0;i<4;i++){const g=group(chain);g.position.x=(i-1.5)*.205;const pts=Array.from({length:6},(_,j)=>V(.078*Math.cos(TAU*j/6),.078*Math.sin(TAU*j/6),j%2?.014:-.014));for(let j=0;j<6;j++){atoms(g,pts[j],j===5?'O':'C');bonds(g,pts[j],pts[(j+1)%6])}for(const j of [1,2]){const p=pts[j],q=p.clone().add(V(0,.022,.057));bonds(g,p,q);atoms(g,q,'O');const h=q.clone().add(V(0,.04,.025));bonds(g,q,h);atoms(g,h,'H')}const p=pts[4],q=p.clone().add(V(0,-.064,.02));bonds(g,p,q);atoms(g,q,'C');const o=q.clone().add(V(0,-.055,.025));bonds(g,q,o);atoms(g,o,'O');const h=o.clone().add(V(0,-.04,.02));bonds(g,o,h);atoms(g,h,'H');for(const side of [-1,1]){const hh=q.clone().add(V(side*.043,0,-.035));bonds(g,q,hh);atoms(g,hh,'H')}for(let j=0;j<5;j++){const q=pts[j].clone().add(V(0,0,j%2?-.052:.052));bonds(g,pts[j],q);atoms(g,q,'H')}if(i<3){const a=V(g.position.x+.078,0,-.014),b=V(g.position.x+.205-.078,0,.014),o=a.clone().lerp(b,.5);atoms(chain,o,'O');bonds(chain,a,o);bonds(chain,o,b)}}
 film.subject('glucose',{c:chain.position.clone().add(V(.1025,0,0)).toArray(),r:.14});
 const atom=station(3,'atom',.30),core=ball(atom,V(),.026,wet('#c98064'));
 const dotTex=texture((c,s)=>{const g=c.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,s,s)},64);
@@ -68,7 +68,7 @@ const scale=station(6,'scale',.31),cubes=[];
 for(let i=0;i<7;i++){const r=.54/Math.pow(1.53,i),edges=new T.EdgesGeometry(new T.BoxGeometry(r,r,r));const m=new T.LineSegments(edges,new T.LineBasicMaterial({color:i===6?'#f5d78c':'#e9f3ff',transparent:true,opacity:.8}));scale.add(m);cubes.push(m)}
 const marker=ball(scale,V(),.018,wet('#f5c36a'));
 film.act=t=>{
- for(let j=0;j<slices.length;j++){const g=slices[j],k=j<3?smooth(clamp((film.k(j+1,t)-.51)/.30)):0;g.position.set(-.12*k,0,-.075*k);g.rotation.set(0,0,.05*k)}
+ for(let j=0;j<slices.length;j++){const g=slices[j],k=j<3?smooth(clamp((film.k(j+1,t)-.51)/.30)):0;g.position.set(-.12*k,0,-.075*k);g.rotation.set(0,0,0)}
  let i=t<film.line(2).t0?0:t<film.line(3).t0?1:2;let k=t<film.line(1).t0?0:clamp(film.k(i+1,t));
  const descend=smooth(clamp((k-.10)/.40)),rise=smooth(clamp((k-.56)/.32));
  blade.position.set(cutXs[i],.98-.207*descend+.207*rise,0);
