@@ -1,19 +1,18 @@
 {
-  "mode": "sheet",
-  "previous_run": "47550711000",
-  "revision": "V6",
+  "mode": "stills",
+  "previous_run": "47541277586",
   "review": {
     "reviewer": "ChatGPT",
     "verdict": "pass",
-    "evidence": "Run 47550711000 artifact 15945494377; inspected 12 frames (5 full-resolution, 7 diagnostic); all provided artifact hashes match. Source hashes to be checked against reconstructed production files on runner.",
+    "evidence": "Run 47541277586 artifact 15941637151: six baseline frames visually inspected and verified; see quality/baseline-review.md.",
     "checks": {
-      "science": "PASS: opening narration describes only three ordinary macroscopic cuts, no unsupported physical claim.",
-      "logic": "PASS: stills show intact fruit, first split, perpendicular cut, and reduced retained piece. Temporal continuity still requires preview.",
-      "clarity": "PASS: opening caption is below fruit; knife and retained piece are identifiable in the 12 stills.",
-      "aesthetics": "PASS: blade streaks resolved, pulp and rind distinct, highlights controlled. Proceed to sheet, not final.",
-      "style": "PASS: blue backdrop, author material helpers, original lighting and caption rendering retained."
+      "style": "PASS: original blue background, shading, highlights and caption identity visible in six baseline frames.",
+      "technical": "PASS: all six 1080x1920 JPGs and original archive hashes verified; successful browser and baseline run."
     },
     "open_material_issues": [],
-    "improvement_decision": "V6 is adequate for the next stills gate. Motion, timing and final visual quality are not yet approved. Review the required sheet before bench."
-  }
+    "improvement_decision": "V6 contact sheet run 47551832332 artifact 15946470631: 12 frames visually inspected; all 22 included manifest-listed files match hashes. At 7.4s the blade crosses and obscures the retained fruit piece, so the original subject visibility gate fails. V7 retracts earlier along the cut, lifts and parks the blade by its support; rerun original stills and sheet, preserve original baseline and narration. Motion and final acceptance not yet established.",
+    "plan_approved": true,
+    "approval_basis": "User explicitly instructed to proceed with the previously described three-cut pilot and run GitHub without waiting for another reply; not final approval."
+  },
+  "revision": "V7"
 }
