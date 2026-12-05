@@ -1,0 +1,214 @@
+{
+  "title": "How small can a soda bubble get?",
+  "voice": "en-US-AndrewNeural",
+  "rate": "+6%",
+  "gap": 0.12,
+  "captions": true,
+  "sfx": false,
+  "lines": [
+    {
+      "text": "How small could a bubble in an energy drink get?",
+      "move": "macroPush",
+      "on": "can",
+      "cam": {
+        "from": {
+          "az": 25,
+          "el": 14,
+          "fill": 0.88
+        },
+        "to": {
+          "az": 41,
+          "el": 22,
+          "fill": 0.92
+        }
+      }
+    },
+    {
+      "text": "This carbonated drink contains carbon dioxide dissolved in the liquid.",
+      "move": "reveal",
+      "on": "can",
+      "cam": {
+        "from": {
+          "az": 42,
+          "el": 24,
+          "fill": 0.9
+        },
+        "to": {
+          "az": 55,
+          "el": 60,
+          "fill": 0.95
+        }
+      }
+    },
+    {
+      "text": "When the gas escapes, tiny bubbles form and rise to the surface.",
+      "move": "flip",
+      "on": "fluid",
+      "cam": {
+        "from": {
+          "az": 9,
+          "el": 13,
+          "fill": 0.8
+        },
+        "to": {
+          "az": 15,
+          "el": 16,
+          "fill": 0.8250000000000001
+        }
+      }
+    },
+    {
+      "text": "Imagine one bubble a millimeter across. Now imagine repeatedly halving its diameter.",
+      "move": "pushIn",
+      "on": "bubble",
+      "cam": {
+        "from": {
+          "az": 9,
+          "el": 13,
+          "fill": 0.79
+        },
+        "to": {
+          "az": 15,
+          "el": 16,
+          "fill": 0.8150000000000001
+        }
+      }
+    },
+    {
+      "text": "Zoom down to a single molecule of carbon dioxide.",
+      "move": "flip",
+      "on": "co2",
+      "cam": {
+        "from": {
+          "az": 10,
+          "el": 14,
+          "fill": 0.77
+        },
+        "to": {
+          "az": 16,
+          "el": 17,
+          "fill": 0.795
+        }
+      }
+    },
+    {
+      "text": "One carbon atom sits between two oxygen atoms, connected by double bonds.",
+      "move": "orbit",
+      "on": "co2",
+      "cam": {
+        "from": {
+          "az": 28,
+          "el": 20,
+          "fill": 0.79
+        },
+        "to": {
+          "az": 34,
+          "el": 23,
+          "fill": 0.8150000000000001
+        }
+      }
+    },
+    {
+      "text": "Inside the carbon atom, electrons form a cloud around a tiny nucleus.",
+      "move": "flip",
+      "on": "atom",
+      "cam": {
+        "from": {
+          "az": 7,
+          "el": 13,
+          "fill": 0.79
+        },
+        "to": {
+          "az": 13,
+          "el": 16,
+          "fill": 0.8150000000000001
+        }
+      }
+    },
+    {
+      "text": "Carbon twelve has six protons and six neutrons.",
+      "move": "flip",
+      "on": "nucleus",
+      "cam": {
+        "from": {
+          "az": 10,
+          "el": 14,
+          "fill": 0.76
+        },
+        "to": {
+          "az": 16,
+          "el": 17,
+          "fill": 0.785
+        }
+      }
+    },
+    {
+      "text": "A proton contains quarks and gluons, including two up and one down valence quark.",
+      "move": "flip",
+      "on": "proton",
+      "cam": {
+        "from": {
+          "az": 7,
+          "el": 13,
+          "fill": 0.79
+        },
+        "to": {
+          "az": 13,
+          "el": 16,
+          "fill": 0.8150000000000001
+        }
+      }
+    },
+    {
+      "text": "Beyond this, halving is only a mathematical calculation, not a real bubble splitting.",
+      "move": "flip",
+      "on": "scale",
+      "cam": {
+        "from": {
+          "az": 9,
+          "el": 13,
+          "fill": 0.76
+        },
+        "to": {
+          "az": 15,
+          "el": 16,
+          "fill": 0.785
+        }
+      }
+    },
+    {
+      "text": "After one hundred six halvings of the original diameter, we pass below the Planck length.",
+      "move": "slowPush",
+      "on": "scale",
+      "cam": {
+        "from": {
+          "az": 12,
+          "el": 17,
+          "fill": 0.82
+        },
+        "to": {
+          "az": 18,
+          "el": 20,
+          "fill": 0.845
+        }
+      }
+    },
+    {
+      "text": "That's about one point six times ten to the minus thirty five meters, not a proven minimum size.",
+      "move": "orbit",
+      "on": "scale",
+      "cam": {
+        "from": {
+          "az": 22,
+          "el": 19,
+          "fill": 0.8
+        },
+        "to": {
+          "az": 28,
+          "el": 22,
+          "fill": 0.8250000000000001
+        }
+      }
+    }
+  ]
+}
