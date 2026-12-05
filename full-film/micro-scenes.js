@@ -25,30 +25,35 @@ export function addMicroScenes(film){
    const ax=i%3,mid=(bounds[ax][0]+bounds[ax][1])/2, [a,b]=split(bounds,ax,mid);
    const layer=group(chunks), center=V(...bounds.map(([l,h])=>(l+h)/2));
    const aa=piece(a),bb=piece(b);layer.add(aa,bb);
-   const width=Math.max(...bounds.map(([l,h])=>h-l)), factor=.26/width;
+   const width=Math.max(...bounds.map(([l,h])=>h-l)), factor=.43/width;
    aa.position.copy(center).negate();bb.position.copy(center).negate();
    const d=V();d.setComponent(ax,1);
    layer.scale.setScalar(factor);
    cuts.push({layer,aa,bb,center,d,width});
    bounds=a;
  }
- subject('smallPiece',chunks,V(),.23);
+ subject('smallPiece',chunks,V(),.21);
  actions.push(t=>{const x=clamp(film.k(4,t))*cuts.length;const i=Math.min(cuts.length-1,Math.floor(x));cuts.forEach((c,j)=>{c.layer.visible=j===i;const k=ease(x-j);c.aa.position.copy(c.center).negate().addScaledVector(c.d,-.035*k/c.layer.scale.x);c.bb.position.copy(c.center).negate().addScaledVector(c.d,.035*k/c.layer.scale.x);});});
  // Plant tissue: staggered honeycomb cross-section, thick cell walls and inset vacuoles.
  const tissue=station(1), cells=[];const wall=wet('#d4917b',{roughness:.48,clearcoat:.2}), vac=wet('#e88487',{roughness:.37,clearcoat:.3}), nuc=wet('#b25c69');
  const R=.094,depth=.10;
  for(let row=-2;row<=2;row++)for(let col=-2;col<=2;col++){
    const c=group(tissue);c.position.set(col*R*1.5,row*R*Math.sqrt(3)+(col%2)*R*Math.sqrt(3)/2,0);
-   const poly=(r)=>Array.from({length:6},(_,j)=>[r*Math.cos(TAU*j/6),r*Math.sin(TAU*j/6)]);
+   // Shared spatial warp keeps adjacent cell boundaries coherent while breaking perfect symmetry.
+   const poly=(r)=>Array.from({length:6},(_,j)=>{
+     const x=r*Math.cos(TAU*j/6),y=r*Math.sin(TAU*j/6),gx=x+c.position.x,gy=y+c.position.y;
+     return [x+.012*Math.sin(gx*19+gy*11)+.007*Math.sin(gy*32),
+             y+.014*Math.sin(gx*13-gy*17)+.006*Math.cos(gx*27)];
+   });
    const outer=poly(R*.98),inner=poly(R*.83),shape=new T.Shape();
    outer.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();
    const hole=new T.Path();inner.reverse().forEach(([x,y],i)=>i?hole.lineTo(x,y):hole.moveTo(x,y));hole.closePath();shape.holes.push(hole);
    const shell=mesh(c,new T.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelSize:.003,bevelThickness:.003,bevelSegments:2,steps:1}),wall,V(0,0,-depth/2));
-   const v=ball(c,V(0,0,0),R*.75,vac);v.scale.z=depth*.43;
+   const v=ball(c,V(.005*Math.sin(row*4+col),.007*Math.cos(col*3-row),0),R*.75,vac);v.scale.z=depth*.43;
    const n=ball(c,V(R*.55,R*.21,.031),.013,nuc);cells.push({c,v,n,shell,base:c.position.clone()});
  }
  subject('plantCells',tissue,V(),.34);
- actions.push(t=>{const k=phase(5,t);for(const a of cells){a.c.position.copy(a.base).multiplyScalar(1+.05*k);a.v.scale.set(R*.75*(1+.035*Math.sin(t*2+a.base.x*8)),R*.75,depth*.43)}});
+ actions.push(t=>{const k=phase(5,t);for(const a of cells){a.c.position.copy(a.base).multiplyScalar(1+.05*k);a.v.scale.set(R*.75*(.94+.06*Math.sin(a.base.y*16)+.025*Math.sin(t*2+a.base.x*8)),R*.75*(.95+.05*Math.cos(a.base.x*20)),depth*.43)}});
  // Wall microfibrils: bundles in an organic matrix, with the top layer peeling back schematically.
  const wallG=station(2), fibreMat=wet('#ded5ad',{roughness:.49,clearcoat:.22}), matrixMat=membrane('#d69687',.23), fibres=group(wallG), cover=group(wallG);
  const matrix=mesh(cover,new T.BoxGeometry(.77,.47,.085),matrixMat,V(0,0,.085));matrix.castShadow=false;
@@ -57,7 +62,7 @@ export function addMicroScenes(film){
    tube(fibres,points,.009,fibreMat);
  }
  for(let j=0;j<6;j++){const pts=[];for(let i=0;i<=14;i++)pts.push(V((j-2.5)*.13+.01*Math.sin(i*.5),-.22+.44*i/14,-.07));tube(wallG,pts,.007,rind)}
- subject('cellWall',wallG,V(),.43);
+ subject('cellWall',wallG,V(),.35);
  actions.push(t=>{const k=phase(6,t);cover.position.y=.28*k;cover.position.z=.11*k;matrix.material.opacity=.23*(1-.6*k)});
  // Cellulose chain: alternating glucose residues, five carbons + one ring oxygen,
  // C6 side group, three hydroxyl oxygens, and glycosidic bridge oxygen.
@@ -84,17 +89,31 @@ export function addMicroScenes(film){
    const pa=V(a.position.x+.118,0,j%2?.019:-.019),pb=V(b.position.x-.118,0,j%2?.019:-.019),mid=pa.clone().lerp(pb,.5);mid.y=.025;
    atom(mol,mid,'O');bond(mol,pa,mid);bond(mol,mid,pb);
  }
- subject('cellulose',mol,V(),.89);subject('glucoseUnit',mol,V(),.25);
+ mol.rotation.z=.34;subject('cellulose',mol,V(),.73);subject('glucoseUnit',mol,V(),.28);
  const highlighted=residues[2].atoms[0];highlighted.material=highlighted.material.clone();
  actions.push(t=>{const k=phase(7,t);mol.rotation.y=.12*Math.sin(k*Math.PI);const h=phase(8,t);highlighted.material.emissive.set('#5f8ea4');highlighted.material.emissiveIntensity=.24*h;highlighted.scale.setScalar(.045*(1+.12*h))});
  // Atomic probability density: deterministic static sample of a diffuse density,
  // not particles following orbital tracks. Schematic nucleus enlarged for legibility.
  const atomG=station(4), cloud=group(atomG), core=ball(atomG,V(),.026,wet('#d87f69'));
  const cloudMat=membrane('#a2c9ed',.10);const cloudShell=ball(cloud,V(),.32,cloudMat);cloudShell.castShadow=false;
- const count=1800, dots=new T.InstancedMesh(sphereGeo,matte('#99c6e3',{transparent:true,opacity:.25,depthWrite:false}),count);dots.castShadow=false;cloud.add(dots);
- const dummy=new T.Object3D();let state=9173;const rand=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return(state+.5)/4294967296};
- for(let i=0;i<count;i++){const z=2*rand()-1,phi=TAU*rand(),r=.33*Math.pow(rand(),.56);dummy.position.set(r*Math.sqrt(1-z*z)*Math.cos(phi),r*z,r*Math.sqrt(1-z*z)*Math.sin(phi));dummy.scale.setScalar(.0025+.0015*rand());dummy.updateMatrix();dots.setMatrixAt(i,dummy.matrix)}
- subject('carbonAtom',atomG,V(),.35);
+ // Soft point sprites represent sampled density, not individual electrons.
+ function densityMaterial(color,size,opacity){
+   const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d');
+   const gr=ctx.createRadialGradient(32,32,0,32,32,31);
+   gr.addColorStop(0,'rgba(255,255,255,0.95)');gr.addColorStop(.38,'rgba(255,255,255,0.4)');gr.addColorStop(1,'rgba(255,255,255,0)');
+   ctx.fillStyle=gr;ctx.fillRect(0,0,64,64);
+   return new T.PointsMaterial({color,size,map:new T.CanvasTexture(c),transparent:true,opacity,depthWrite:false,sizeAttenuation:true});
+ }
+ const count=3200, positions=new Float32Array(count*3);
+ let state=9173;const rand=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return(state+.5)/4294967296};
+ for(let i=0;i<count;i++){
+   const z=2*rand()-1,phi=TAU*rand(),r=.31*Math.pow(rand(),1.15);
+   positions[i*3]=r*Math.sqrt(1-z*z)*Math.cos(phi);positions[i*3+1]=r*z;positions[i*3+2]=r*Math.sqrt(1-z*z)*Math.sin(phi);
+ }
+ const cloudGeo=new T.BufferGeometry();cloudGeo.setAttribute('position',new T.BufferAttribute(positions,3));
+ const dots=new T.Points(cloudGeo,densityMaterial('#dfedff',.022,.30));cloud.add(dots);
+ cloudShell.visible=false;
+ subject('carbonAtom',atomG,V(),.30);
  actions.push(t=>{const k=phase(9,t);cloud.scale.setScalar(1+.04*Math.sin(k*Math.PI));cloudMat.opacity=.13-.04*k;core.scale.setScalar(.026*(1+.13*k))});
  // Carbon-12 nucleus: six protons, six neutrons, schematic close-packed arrangement.
  const nucleus=station(5), protons=[], neutrons=[], nucleons=[];
@@ -109,13 +128,18 @@ export function addMicroScenes(film){
  const envelope=ball(proton,V(),.30,fieldMat);envelope.castShadow=false;
  const up=wet('#e3a14c'),down=wet('#7498d3'), quarks=[];
  for(let i=0;i<3;i++){const a=TAU*i/3+.4,p=V(.127*Math.cos(a),.127*Math.sin(a),i===0?.04:-.025);quarks.push({p,m:ball(qGroup,p,.066,i===2?down:up)})}
- for(let i=0;i<8;i++){
-   const pts=[];for(let j=0;j<=40;j++){const a=TAU*j/40;pts.push(V(.20*Math.cos(a+i*.48),.16*Math.sin(a*2+i*.42),.10*Math.sin(a*3+i*.55)))}
-   const m=tube(field,pts,.004,membrane(i%2?'#dfb784':'#8ca9dd',.32));m.castShadow=false;
+ // A diffuse field illustration; no misleading orbital or string trajectories.
+ const fieldPositions=new Float32Array(2100*3);
+ for(let i=0;i<2100;i++){
+   const theta=TAU*rand(),z=2*rand()-1,r=.27*Math.cbrt(rand());
+   fieldPositions[i*3]=r*Math.sqrt(1-z*z)*Math.cos(theta);
+   fieldPositions[i*3+1]=r*Math.sqrt(1-z*z)*Math.sin(theta);fieldPositions[i*3+2]=r*z;
  }
+ const fieldGeo=new T.BufferGeometry();fieldGeo.setAttribute('position',new T.BufferAttribute(fieldPositions,3));
+ field.add(new T.Points(fieldGeo,densityMaterial('#d7c6f0',.021,.26)));
  const sea=group(proton);
  for(let i=0;i<18;i++){const a=i*2.39996,r=.11+.10*(i%5)/4;ball(sea,V(r*Math.cos(a),r*Math.sin(a),.14*Math.sin(i*1.8)),.012,membrane(i%2?'#dfb784':'#a8b6da',.32)).castShadow=false}
- subject('proton',proton,V(),.34);subject('quark',qGroup,quarks[0].p,.19);
+ subject('proton',proton,V(),.28);subject('quark',qGroup,quarks[0].p,.22);
  actions.push(t=>{const k=phase(11,t),h=phase(12,t);field.rotation.set(.15*Math.sin(t*1.1),.25*Math.sin(t*.8),.25*k);sea.rotation.z=.15*Math.sin(t*1.4);for(let i=0;i<3;i++){const q=quarks[i];q.m.position.copy(q.p);q.m.scale.setScalar(.066*(1+(i===0?.13*h:0)+.035*Math.sin(4*t+i)))}});
  return t=>{for(const f of actions)f(t)};
 }

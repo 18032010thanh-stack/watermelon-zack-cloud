@@ -14,10 +14,10 @@ for i in (4,5,6,7,9,10,11): story['lines'][i]['move']='flip'
 # Avoid three consecutive flip lines by grouping the wall-to-chain transition
 # into a distinct flip with two same-station shot subdivisions if required.
 # The original Skill requires flip whenever location changes; its repeat rule excludes flip.
-story['lines'][4]['cam']={'from':{'az':35,'el':22,'fill':.70},'to':{'az':45,'el':30,'fill':.78}}
+story['lines'][4]['cam']={'from':{'az':35,'el':22,'fill':.80},'to':{'az':45,'el':30,'fill':.90}}
 story['lines'][5]['cam']={'from':{'az':-5,'el':8,'fill':.72},'to':{'az':12,'el':18,'fill':.86}}
-story['lines'][6]['cam']={'from':{'az':-12,'el':10,'fill':.70},'to':{'az':8,'el':23,'fill':.82}}
-story['lines'][7]['cam']={'from':{'az':-15,'el':8,'fill':.83},'to':{'az':9,'el':12,'fill':.89}}
+story['lines'][6]['cam']={'from':{'az':-12,'el':10,'fill':.86},'to':{'az':8,'el':23,'fill':.94}}
+story['lines'][7]['cam']={'from':{'az':-15,'el':8,'fill':.88},'to':{'az':9,'el':12,'fill':.94}}
 story['lines'][8]['cam']={'from':{'az':-10,'el':12,'fill':.66},'to':{'az':18,'el':16,'fill':.80}}
 story['lines'][9]['cam']={'from':{'az':-8,'el':8,'fill':.68},'to':{'az':8,'el':13,'fill':.81}}
 story['lines'][10]['cam']={'from':{'az':-12,'el':9,'fill':.65},'to':{'az':15,'el':20,'fill':.76}}
