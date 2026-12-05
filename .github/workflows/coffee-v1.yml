@@ -99,30 +99,7 @@ jobs:
           MODE: ${{ inputs.mode || 'preview' }}
         run: |
           set -o pipefail
-          # Preserve raw log and exclude only the exact known renderer informational line.
-          set +e
           npm run "$MODE"
-          rc=$?
-          set -e
-          test -s out/render.log
-          cp out/render.log out/render-raw.log
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path('out/render.log')
-          lines=p.read_text().splitlines(keepends=True)
-          ignored=[l for l in lines if l.startswith('GPU: ANGLE (Google, Vulkan ') and 'SwiftShader' in l and l.strip().endswith('software rendering: it works, but slowly')]
-          p.write_text(''.join(l for l in lines if l not in ignored))
-          Path('out/render-info.log').write_text(''.join(ignored))
-          PY
-          # Never suppress a render failure unless this exact informational line
-          # was the only diagnostic and the requested output exists.
-          if [ "$rc" -ne 0 ]; then
-            test "$rc" -eq 2
-            test -s out/render-info.log
-            # Normal progress lines remain; reject actual diagnostic matches.
-            if grep -Eiq '\[pageerror\]|\[page\] error|shader|WebGL: INVALID|ERROR' out/render.log; then exit 2; fi
-            test -s "out/$MODE.mp4"
-          fi
           ffprobe -v error -show_streams -show_format "out/$MODE.mp4" > out/ffprobe.txt
           npm run check | tee out/video-qa.txt
       - name: Upload video and diagnostics
