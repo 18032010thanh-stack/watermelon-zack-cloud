@@ -21,9 +21,12 @@ mesh(fluid,new T.CircleGeometry(.17,64),amber,V(0,.225,0)).rotation.x=-Math.PI/2
 mesh(fluid,new T.TorusGeometry(.17,.005,12,64),glass,V(0,.225,0)).rotation.x=Math.PI/2;
 const bubbles=[],bubbleMat=new T.MeshPhysicalMaterial({color:0xf8ecd3,roughness:.06,clearcoat:1,transparent:true,opacity:.40,depthWrite:false});
 for(let i=0;i<34;i++){const a=hash(i+11)*TAU,r=.15*Math.sqrt(hash(i+21)),m=ball(fluid,V(r*Math.cos(a),-.22+hash(i+31)*.44,r*Math.sin(a)),.006+hash(i+41)*.012,bubbleMat);bubbles.push(m)}
-const bubble=station(1,'bubble',.27),outer=ball(bubble,V(),.23,new T.MeshPhysicalMaterial({color:0xdde5f1,roughness:.075,clearcoat:1,transparent:true,opacity:.12,depthWrite:false}));
+const bubble=station(1,'bubble',.27);
+// A view-dependent boundary keeps the gas volume transparent while making its interface readable.
+const bubbleInterface=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:`varying vec3 vN; varying vec3 vV; void main(){vec4 p=modelViewMatrix*vec4(position,1.0);vN=normalize(normalMatrix*normal);vV=normalize(-p.xyz);gl_Position=projectionMatrix*p;}`,fragmentShader:`varying vec3 vN; varying vec3 vV; void main(){vec3 N=normalize(vN);float facing=max(dot(N,normalize(vV)),0.0);float edge=pow(1.0-facing,1.8);float glint=pow(max(dot(N,normalize(vec3(-0.48,0.65,0.59))),0.0),55.0);vec3 tint=mix(vec3(0.92,0.97,1.0),vec3(0.13,0.24,0.37),edge);tint=mix(tint,vec3(1.0),glint);gl_FragColor=vec4(tint,clamp(0.055+0.84*edge+0.78*glint,0.0,0.95));}`});
+const outer=ball(bubble,V(),.23,bubbleInterface);outer.castShadow=false;outer.receiveShadow=false;
 const inner=ball(bubble,V(),.23,new T.MeshPhysicalMaterial({color:0xf5dcb1,roughness:.095,clearcoat:.8,transparent:true,opacity:.04,depthWrite:false}));
-const rim=mesh(bubble,new T.TorusGeometry(.23,.0025,8,72),new T.MeshPhysicalMaterial({color:0xf3e8cb,roughness:.14,clearcoat:1,transparent:true,opacity:.48,depthWrite:false}));rim.rotation.y=.16;
+const rim=mesh(bubble,new T.TorusGeometry(.23,.0025,8,72),new T.MeshPhysicalMaterial({color:0xf3e8cb,roughness:.14,clearcoat:1,transparent:true,opacity:.48,depthWrite:false}));rim.rotation.y=.16;rim.visible=false;
 const co2=station(2,'co2',.31),molecule=group(co2),O=matte('#d84137'),C=matte('#333b45'),bond=matte('#a6a5a1');
 ball(molecule,V(),.072,C);
 for(const sign of [-1,1]){
