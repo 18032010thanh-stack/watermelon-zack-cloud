@@ -43,7 +43,7 @@ for(let j=0;j<3;j++){
 }
 cloud.material.color.set('#345579');
 for(const m of cubes)m.visible=false;
-const dimMat=new T.MeshStandardMaterial({color:0xe9dcc4,roughness:.44,metalness:0});
+const dimMat=new T.MeshStandardMaterial({color:0x17273e,roughness:.44,metalness:0});
 const activeMat=new T.MeshPhysicalMaterial({color:0xc47f31,roughness:.28,clearcoat:.35});
 mesh(scale,new T.BoxGeometry(.49,.014,.018),dimMat,V(0,.043,0));
 const activeBar=mesh(scale,new T.BoxGeometry(.49,.037,.038),activeMat,V(0,-.045,0));
@@ -59,11 +59,11 @@ function drawScale(k){
  const j=Math.min(steps.length-1,Math.floor(k*steps.length)),n=steps[j];
  if(n!==lastStep){
  lastStep=n;lc.clearRect(0,0,768,768);lc.textAlign='center';lc.textBaseline='middle';
- lc.fillStyle='#f4f0df';lc.font='700 43px Arial';lc.fillText('DIAMETER HALVINGS',384,192);
- lc.font='900 104px Arial';lc.fillStyle='#f4f0df';lc.fillText(String(n),384,283);
+ lc.fillStyle='#17273e';lc.font='700 43px Arial';lc.fillText('DIAMETER HALVINGS',384,192);
+ lc.font='900 104px Arial';lc.fillStyle='#17273e';lc.fillText(String(n),384,283);
  const d=.001/Math.pow(2,n),[mant,exp]=d.toExponential(2).split('e');
  const e=String(Number(exp)).replace('-','⁻').replace(/[0-9]/g,x=>sup[Number(x)]);
- lc.font='700 52px Arial';lc.fillStyle='#f4f0df';lc.fillText(n<=2?String(d*1000)+' mm':mant+' × 10'+e+' m',384,374);
+ lc.font='700 52px Arial';lc.fillStyle='#17273e';lc.fillText(n<=2?String(d*1000)+' mm':mant+' × 10'+e+' m',384,374);
  lc.font='700 29px Arial';lc.fillText(n===106?'BELOW PLANCK LENGTH':'SCHEMATIC · NOT TO SCALE',384,434);
  labelTex.needsUpdate=true;
  }
