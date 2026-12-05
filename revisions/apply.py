@@ -77,3 +77,17 @@ edit(p,[
 ("bumpMap:pulpMap,bumpScale:.0018","bumpMap:pulpMap,bumpScale:.00065"),
 ])
 print('Revision 3 applied: smooth steel using stock material, quieter non-periodic pulp detail.')
+
+
+# Revision 4 — V5 stills (run 47549392305): blade streaks gone,
+# but opening captions overlap the fruit; first cut is hard to read.
+p=Path('pilot/film.js')
+edit(p,[
+("c:V(0,origin.y+.143,.015),r:.145","c:V(0,origin.y+.045,.015),r:.155"),
+])
+p=Path('pilot/story.json');s=json.loads(p.read_text())
+s['lines'][0]['cam']={'from':{'az':55,'el':22,'fill':.86},'to':{'az':58,'el':24,'fill':.93}}
+s['lines'][1]['cam']={'from':{'az':58,'el':26,'fill':.63},'mid':{'az':68,'el':30,'fill':.69},'to':{'az':66,'el':34,'fill':.70}}
+s['lines'][2]['cam']['from']['az']=62
+p.write_text(json.dumps(s,indent=2)+'\n')
+print('Revision 4 applied: reserve caption space and clarify first blade plane; LOOK unchanged.')
