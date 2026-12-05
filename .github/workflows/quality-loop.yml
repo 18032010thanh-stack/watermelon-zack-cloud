@@ -202,7 +202,7 @@ jobs:
           npm run stills
           cp out/render.log out/stills-original.log
           node render.mjs --stills=auto --s=1 --n=16
-          node render.mjs --stills=0.85,1.92,2.34,3.21,4.02,4.64,5.01,5.81,6.68,7.20,7.70 --s=1 --n=16 --out=detail-stills
+          node render.mjs --stills=0.85,2.34,3.21,5.01,5.81,7.20,7.70 --s=0.5 --n=8 --out=detail-stills
           cp out/render.log out/stills-detail.log
       - name: Original twelve-frame sheet
         if: env.MODE == 'sheet'
