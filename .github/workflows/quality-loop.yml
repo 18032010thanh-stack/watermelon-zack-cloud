@@ -91,6 +91,15 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: bundle/kit/package-lock.json
+      - name: Ensure FFmpeg and FFprobe available
+        if: env.MODE != 'accept'
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
       - name: Original setup
         if: env.MODE != 'accept'
         working-directory: production
