@@ -43,6 +43,47 @@ function molecule(parent,scale){
 const mixCaffeine=molecule(mixture,.023);mixCaffeine.position.set(0,0,.14);
 const caf=station(2,'caffeine',.34),cafModel=molecule(caf,.071);
 """
+
+lookdev=r"""
+// Schematic field connections; not literal gluon trajectories.
+field.material.color.set('#8e5689');field.material.opacity=.32;field.material.size=.021;
+const gluonLines=group(proton);
+for(let j=0;j<3;j++){
+ const a=quarks[j].p,b=quarks[(j+1)%3].p,pts=[];
+ const axis=b.clone().sub(a).normalize(),normal=V(0,0,1).cross(axis).normalize();
+ for(let i=0;i<=24;i++){const k=i/24,p=a.clone().lerp(b,k);p.addScaledVector(normal,.028*Math.sin(k*Math.PI*6)*Math.sin(k*Math.PI));p.z+=.025*Math.sin(k*Math.PI*4)*Math.sin(k*Math.PI);pts.push(p)}
+ const g=tube(gluonLines,pts,.0055,new T.MeshPhysicalMaterial({color:j%2?0xc17949:0x826fa3,roughness:.35,clearcoat:.3,emissive:j%2?0x8b4425:0x463364,emissiveIntensity:.12}));g.castShadow=false;
+}
+cloud.material.color.set('#345579');
+for(const m of cubes)m.visible=false;
+const dimMat=new T.MeshStandardMaterial({color:0x744c37,roughness:.44,metalness:0});
+const activeMat=new T.MeshPhysicalMaterial({color:0xc47f31,roughness:.28,clearcoat:.35});
+mesh(scale,new T.BoxGeometry(.49,.014,.018),dimMat,V(0,.043,0));
+const activeBar=mesh(scale,new T.BoxGeometry(.49,.037,.038),activeMat,V(0,-.045,0));
+for(const x of [-.245,.245])mesh(scale,new T.BoxGeometry(.012,.060,.021),dimMat,V(x,.043,0));
+for(let j=1;j<8;j++)mesh(scale,new T.BoxGeometry(.005,.022,.013),dimMat,V(-.245+j*.49/8,.043,0));
+const labelTex=texture((c,s)=>c.clearRect(0,0,s,s),768);
+const lc=labelTex.image.getContext('2d');
+const label=new T.Sprite(new T.SpriteMaterial({map:labelTex,transparent:true,depthTest:false,depthWrite:false}));
+label.position.set(0,.19,.015);label.scale.set(.55,.55,1);label.renderOrder=8;scale.add(label);
+const steps=[0,1,2,10,50,100,106,107];let lastStep=-1;
+const sup='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function drawScale(k){
+ const j=Math.min(steps.length-1,Math.floor(k*steps.length)),n=steps[j];
+ if(n!==lastStep){
+ lastStep=n;lc.clearRect(0,0,768,768);lc.textAlign='center';lc.textBaseline='middle';
+ lc.fillStyle='#63432e';lc.font='700 43px Arial';lc.fillText('DIAMETER HALVINGS',384,192);
+ lc.font='900 104px Arial';lc.fillStyle='#392c27';lc.fillText(String(n),384,283);
+ const d=.002/Math.pow(2,n),[mant,exp]=d.toExponential(2).split('e');
+ const e=String(Number(exp)).replace('-','⁻').replace(/[0-9]/g,x=>sup[Number(x)]);
+ lc.font='700 52px Arial';lc.fillStyle='#63432e';lc.fillText(n<=2?String(d*1000)+' mm':mant+' × 10'+e+' m',384,374);
+ lc.font='700 29px Arial';lc.fillText(n===107?'BELOW PLANCK LENGTH':'SCHEMATIC · NOT TO SCALE',384,434);
+ labelTex.needsUpdate=true;
+ }
+ activeBar.scale.x=n===0?1:.5;activeBar.position.x=-.245+.245*activeBar.scale.x;
+}
+"""
+
 act=r"""
 film.act=t=>{
  const a=phase(1,t);lift.visible=t>=film.line(1).t0&&t<film.line(2).t0;lift.position.copy(center).add(V(0,.055*a,0));lift.scale.setScalar(.001);
@@ -53,11 +94,11 @@ film.act=t=>{
  nucleus.rotation.y=.26*phase(7,t);
  for(const a of nucleons)a.m.position.copy(a.p);
  field.rotation.y=.19*Math.sin(t*.6);for(let i=0;i<quarks.length;i++)quarks[i].m.scale.setScalar(.063*(1+.04*Math.sin(t*3+i)));
- const k=phase(10,t);scale.rotation.set(.15,.4+.2*k,.1);cubes.forEach((m,j)=>{m.material.color.set(j===6?'#aa5b19':'#60402d');m.material.opacity=.22+.72*clamp(k*7-j+1);m.scale.setScalar(1-.35*k)});
+ const k=t>=film.line(11).t0?1:phase(10,t);scale.rotation.set(.06,.11+.12*k,0);drawScale(k);gluonLines.children.forEach((m,j)=>m.material.emissiveIntensity=.12+.08*(.5+.5*Math.sin(t*4+j)));
 };
 export const ready=film.start();
 """
-(root/'coffee-v1'/'film.js').write_text(prefix+macro+micro+act)
+(root/'coffee-v1'/'film.js').write_text(prefix+macro+micro+lookdev+act)
 (root/'film.js').write_text("export {ready} from './coffee-v1/film.js';\n")
 (root/'story.json').write_bytes(Path('coffee-v1/story.json').read_bytes())
 # Only replace exact known background literals in the isolated copy.
@@ -67,3 +108,10 @@ for old,new in [('98bfd0','e4d2be'),('58abc5','a78972')]:
   n+=s.count(a);s=s.replace(a,b)
 if n==0:print('WARNING: no matching original palette literals; check visual background')
 else:p.write_text(s);print('Original palette replacements:',n)
+
+# Preserve camera trajectories while disabling the original full-screen flip.
+p=root/'engine.js';s=p.read_text()
+pattern=r'\bfl\s*=\s*CAM\.flipAt\(t\)'
+s,n=re.subn(pattern,'fl = 0',s)
+print('Flip suppression matches:',n)
+p.write_text(s)
