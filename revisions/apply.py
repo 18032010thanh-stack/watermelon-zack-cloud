@@ -64,3 +64,16 @@ s['lines'][0]['cam']={'from':{'az':44,'el':24,'fill':1.05},'to':{'az':48,'el':26
 s['lines'][3]['cam']={'from':{'az':45,'el':48,'fill':.68},'to':{'az':42,'el':51,'fill':.76}}
 p.write_text(json.dumps(s,indent=2)+'\n')
 print('Revision 2 applied: opening framing, organic pulp color and seed variation, quieter table, elevated third-cut camera.')
+
+
+# Revision 3 — V4 render review (run 47546776183).
+# Remove visible streaking on blade; use the author's standard metal shader,
+# not a new lighting setup. Reduce repetitive pulp stripes.
+p=Path('pilot/watermelon.js')
+edit(p,[
+("std('#dce1e3',.29,.82,{roughnessMap:film.TEX.steel.rgh,normalMap:film.TEX.steel.nrm,normalScale:new THREE.Vector2(.13,.13)})","std('#e1e5e8',.26,.85)"),
+("const fib=.5+.5*Math.sin(x*.09+Math.sin(y*.11)*1.8)*Math.cos(y*.13-x*.07);","const fib=.5+.22*Math.sin(x*.073+2.7*Math.sin(y*.041+x*.029))+.16*Math.cos(y*.097+2.1*Math.sin(x*.061))+.08*Math.sin(x*.19+y*.17);"),
+("v=Math.round(255*(.70+.18*fib+.12*grain))","v=Math.round(255*(.81+.10*fib+.09*grain))"),
+("bumpMap:pulpMap,bumpScale:.0018","bumpMap:pulpMap,bumpScale:.00065"),
+])
+print('Revision 3 applied: smooth steel using stock material, quieter non-periodic pulp detail.')
