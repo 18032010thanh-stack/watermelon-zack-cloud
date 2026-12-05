@@ -106,6 +106,36 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run setup
+      - name: Verify browser launch on cloud runner
+        if: env.MODE != 'accept'
+        working-directory: production
+        run: |
+          mkdir -p out
+          # Prefer system Chrome with its installed sandbox policy.
+          if command -v google-chrome >/dev/null; then
+            export CHROME_PATH="$(command -v google-chrome)"
+            echo "CHROME_PATH=$CHROME_PATH" >> "$GITHUB_ENV"
+          fi
+          cat > .cloud-browser-test.mjs <<'JS'
+          import puppeteer from 'puppeteer';
+          const browser=await puppeteer.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,dumpio:true,args:['--hide-scrollbars','--force-color-profile=srgb','--enable-gpu','--ignore-gpu-blocklist','--disable-gpu-vsync','--enable-unsafe-swiftshader']});
+          try {
+            const page=await browser.newPage();
+            const result=await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
+            if(!result) throw Error('WebGL2 unavailable');
+            console.log('Browser and WebGL2 PASS');
+          } finally { await browser.close(); }
+          JS
+          if ! node .cloud-browser-test.mjs 2>&1 | tee out/chrome-launch.log; then
+            # Ubuntu 24.04 may restrict user namespaces on ephemeral CI runners.
+            if grep -qiE 'sandbox|namespace|apparmor' out/chrome-launch.log && sysctl -n kernel.apparmor_restrict_unprivileged_userns 2>/dev/null | grep -qx 1; then
+              sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+              node .cloud-browser-test.mjs 2>&1 | tee -a out/chrome-launch.log
+            else
+              exit 1
+            fi
+          fi
+          rm .cloud-browser-test.mjs
       - name: Baseline original scene
         if: env.MODE == 'baseline'
         working-directory: production
