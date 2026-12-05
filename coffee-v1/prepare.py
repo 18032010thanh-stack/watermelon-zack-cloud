@@ -21,9 +21,10 @@ const rim=mesh(mug,new T.TorusGeometry(mug.userData.r-.005,.00045,8,64),new T.Me
 contactShadow(scene,0,.773,0,.095);
 film.subject('mug',{c:[0,.832,0],r:.085});
 const lift=ball(scene,center.clone(),.0035,coffeeMat);
-const steamMat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.055,depthWrite:false});
+// Soft rising steam, no white tube outlines.
 const steam=group(scene);steam.position.copy(center);
-for(let j=0;j<3;j++){const pts=[];for(let i=0;i<13;i++)pts.push(V((j-1)*.012+.004*Math.sin(i*.45+j),.006+i*.006,.003*Math.cos(i*.7+j)));const m=tube(steam,pts,.0008,steamMat);m.castShadow=false}
+const vaporTex=texture((c,s)=>{const grad=c.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);grad.addColorStop(0,'rgba(255,255,255,0.26)');grad.addColorStop(.45,'rgba(255,255,255,0.10)');grad.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=grad;c.fillRect(0,0,s,s)},128);
+for(let j=0;j<12;j++){const mat=new T.SpriteMaterial({map:vaporTex,transparent:true,opacity:.46,depthWrite:false});const spr=new T.Sprite(mat);spr.position.set((hash(j+310)-.5)*.019,.009+j*.005,(hash(j+412)-.5)*.012);spr.scale.set(.014+j*.001,.020+j*.001,1);steam.add(spr)}
 const drop=station(0,'drop',.29);
 const outer=ball(drop,V(),.25,new T.MeshPhysicalMaterial({color:0x68402b,roughness:.23,clearcoat:.35,transparent:true,opacity:.20,depthWrite:false}));
 const inner=ball(drop,V(),.25,coffeeMat);outer.material.wireframe=true;outer.material.opacity=.13;
@@ -44,8 +45,8 @@ const caf=station(2,'caffeine',.34),cafModel=molecule(caf,.071);
 """
 act=r"""
 film.act=t=>{
- const a=phase(1,t);lift.visible=t>=film.line(1).t0&&t<film.line(2).t0;lift.position.copy(center).add(V(0,.055*a,0));lift.scale.setScalar(.0035);
- steam.position.y=center.y+.009*Math.sin(t*.6);steam.rotation.y=t*.15;
+ const a=phase(1,t);lift.visible=t>=film.line(1).t0&&t<film.line(2).t0;lift.position.copy(center).add(V(0,.055*a,0));lift.scale.setScalar(.001);
+ steam.children.forEach((p,j)=>{const k=(t*.30+j/12)%1;p.position.y=.006+k*.062;p.position.x=.009*Math.sin(k*5+j*.65);p.material.opacity=.38*Math.sin(Math.PI*k);p.scale.set(.012+k*.018,.020+k*.024,1)});
  inner.scale.setScalar(.25*(1-.75*phase(2,t)));outer.visible=t>=film.line(2).t0;
  mixture.rotation.y=.24*phase(3,t);cafModel.rotation.y=.42*phase(5,t);
  cloud.material.opacity=.52;cloud.material.size=.024;cloud.scale.setScalar(1+.045*Math.sin(Math.PI*phase(6,t)));
