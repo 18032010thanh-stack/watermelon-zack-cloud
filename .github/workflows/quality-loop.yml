@@ -1,0 +1,191 @@
+name: Watermelon quality loop
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/quality-loop.yml']
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [baseline, stills, sheet, bench, preview, final, accept]
+        default: baseline
+      previous_run:
+        description: Previous successful stage run ID
+        type: string
+        required: false
+      review_json:
+        description: Evidence-based review JSON (see QUALITY_LOOP.md)
+        type: string
+        required: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: watermelon-quality-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      MODE: ${{ inputs.mode || 'baseline' }}
+      PREVIOUS_RUN: ${{ inputs.previous_run }}
+      REVIEW_JSON: ${{ inputs.review_json }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack unchanged author kit and validate SHA256
+        run: |
+          mkdir bundle
+          for z in watermelon_v2_part1_code_assets.zip watermelon_v2_part2_models.zip; do
+            unzip -q "$z" -d bundle
+          done
+          (cd bundle && sha256sum -c ORIGINAL_SHA256.txt)
+          cp -a bundle/kit production
+          if [[ "$MODE" != baseline ]]; then
+            for f in film.js story.json watermelon.js; do
+              if [[ -f "revisions/$f" ]]; then cp "revisions/$f" "production/pilot/$f"; fi
+            done
+            printf '%s\n' "export {ready} from './pilot/film.js';" > production/film.js
+            cp production/pilot/story.json production/story.json
+            node --check production/pilot/film.js
+            node --check production/pilot/watermelon.js
+          fi
+      - name: Fetch preceding run metadata
+        if: env.MODE != 'baseline'
+        run: |
+          [[ "$PREVIOUS_RUN" =~ ^[0-9]+$ ]] || { echo "Previous run required"; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREVIOUS_RUN" > /tmp/prior-run.json
+      - name: Restore preceding artifacts
+        if: env.MODE != 'baseline'
+        uses: actions/download-artifact@v4
+        with:
+          name: quality-stage-evidence
+          run-id: ${{ inputs.previous_run }}
+          github-token: ${{ github.token }}
+          path: production
+      - name: Verify preceding evidence and review
+        if: env.MODE != 'baseline'
+        working-directory: production
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          m=json.load(open("stage-manifest.json"))
+          for n,h in m["sha256"].items():
+              assert hashlib.sha256(pathlib.Path(n).read_bytes()).hexdigest()==h,n
+          PY
+          if [[ "$MODE" != stills && "$MODE" != accept ]]; then python3 pilot/stage.py verify; fi
+          python3 ../quality/review.py
+          if [[ "$MODE" == stills ]]; then
+            python3 - <<'PY'
+          import json,os
+          assert json.loads(os.environ["REVIEW_JSON"]).get("plan_approved") is True, "Approve exact narration and shot plan first"
+          PY
+            rm -rf out baseline-stills timeline.json sound stage-manifest.json
+            mkdir -p out
+            printf '%s' "$REVIEW_JSON" > out/approved-plan-and-baseline-review.json
+          fi
+      - uses: actions/setup-node@v4
+        if: env.MODE != 'accept'
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: bundle/kit/package-lock.json
+      - name: Original setup
+        if: env.MODE != 'accept'
+        working-directory: production
+        run: |
+          npm ci --no-audit --no-fund
+          npm run setup
+      - name: Baseline original scene
+        if: env.MODE == 'baseline'
+        working-directory: production
+        run: |
+          mkdir -p out
+          npm run voice
+          node render.mjs --stills=auto --s=1 --n=16 --out=baseline-stills
+          cp out/render.log out/baseline-render.log
+          python3 - <<'PY'
+          import pathlib, subprocess,json,hashlib,os
+          p=pathlib.Path
+          frames=sorted(p("baseline-stills").glob("*.jpg"))
+          assert frames, "No baseline images"
+          for f in frames:
+              v=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=width,height","-of","json",str(f)]))["streams"][0]
+              assert (v["width"],v["height"])==(1080,1920),v
+          def sha(f):return hashlib.sha256(f.read_bytes()).hexdigest()
+          files=frames+[p("out/baseline-render.log")]
+          m={"stage":"baseline","commit":os.environ["GITHUB_SHA"],"archive_sha256":{x.name:sha(x) for x in sorted(p("..").glob("watermelon_v2_part*.zip"))},"sha256":{str(f):sha(f) for f in files}}
+          p("stage-manifest.json").write_text(json.dumps(m,indent=2))
+          PY
+      - name: Pilot stills and cut-phase frames
+        if: env.MODE == 'stills'
+        working-directory: production
+        run: |
+          mkdir -p out
+          npm run voice | tee out/voice.txt
+          python3 pilot/stage.py timing
+          npm run stills
+          cp out/render.log out/stills-original.log
+          node render.mjs --stills=auto --s=1 --n=16
+          node render.mjs --stills="$(python3 pilot/stage.py times)" --s=1 --n=16 --out=detail-stills
+          cp out/render.log out/stills-detail.log
+      - name: Original twelve-frame sheet
+        if: env.MODE == 'sheet'
+        working-directory: production
+        run: npm run sheet
+      - name: Original pencheck and measured benchmark
+        if: env.MODE == 'bench'
+        working-directory: production
+        run: |
+          npm run pencheck
+          grep -F 'PENCHECK PASS' out/pencheck.txt
+          npm run bench | tee out/bench.txt
+      - name: Original preview and technical gates
+        if: env.MODE == 'preview'
+        working-directory: production
+        run: |
+          npm run preview
+          npm run check | tee out/preview-qa.txt
+          grep -F 'ALL GATES PASS' out/preview-qa.txt
+          cp out/render.log out/preview-render.log
+      - name: Original final and technical gates
+        if: env.MODE == 'final'
+        working-directory: production
+        run: |
+          npm run final
+          npm run check | tee out/final-qa.txt
+          grep -F 'ALL GATES PASS' out/final-qa.txt
+          cp out/render.log out/final-render.log
+          python3 pilot/stage.py final
+      - name: Seal pilot evidence
+        if: env.MODE != 'baseline' && env.MODE != 'accept'
+        working-directory: production
+        run: python3 pilot/stage.py seal
+      - name: Upload stage evidence
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-stage-evidence
+          path: |
+            production/baseline-stills/
+            production/stills/
+            production/detail-stills/
+            production/out/
+            production/timeline.json
+            production/sound/mix.wav
+            production/stage-manifest.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload failed review or diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-failure-evidence
+          path: |
+            production/out/
+            production/baseline-stills/
+            production/stills/
+            production/detail-stills/
+          if-no-files-found: warn
+          retention-days: 14
