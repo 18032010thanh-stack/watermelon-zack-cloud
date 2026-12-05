@@ -59,7 +59,7 @@
     },
     {
       "text": "Each segment contains tiny sacs full of juice.",
-      "move": "pushIn",
+      "move": "flip",
       "on": "cell",
       "cam": {
         "from": {
