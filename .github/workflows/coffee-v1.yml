@@ -119,7 +119,8 @@ jobs:
           if [ "$rc" -ne 0 ]; then
             test "$rc" -eq 2
             test -s out/render-info.log
-            test ! -s out/render.log
+            # Normal progress lines remain; reject actual diagnostic matches.
+            if grep -Eiq '\[pageerror\]|\[page\] error|shader|WebGL: INVALID|ERROR' out/render.log; then exit 2; fi
             test -s "out/$MODE.mp4"
           fi
           ffprobe -v error -show_streams -show_format "out/$MODE.mp4" > out/ffprobe.txt
