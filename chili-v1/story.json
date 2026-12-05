@@ -1,0 +1,214 @@
+{
+  "title": "How far can you cut a chili pepper?",
+  "voice": "en-US-AndrewNeural",
+  "rate": "+6%",
+  "gap": 0.12,
+  "captions": true,
+  "sfx": false,
+  "lines": [
+    {
+      "text": "How far could you cut a chili pepper in half?",
+      "move": "macroPush",
+      "on": "pepper",
+      "cam": {
+        "from": {
+          "az": 35,
+          "el": 30,
+          "fill": 0.77
+        },
+        "to": {
+          "az": 41,
+          "el": 33,
+          "fill": 0.795
+        }
+      }
+    },
+    {
+      "text": "Start with a twelve centimeter pepper, and cut it open.",
+      "move": "reveal",
+      "on": "pepper",
+      "cam": {
+        "from": {
+          "az": 38,
+          "el": 32,
+          "fill": 0.76
+        },
+        "to": {
+          "az": 48,
+          "el": 43,
+          "fill": 0.83
+        }
+      }
+    },
+    {
+      "text": "Inside its hollow chamber are pale ribs and seeds.",
+      "move": "flip",
+      "on": "section",
+      "cam": {
+        "from": {
+          "az": 9,
+          "el": 13,
+          "fill": 0.8
+        },
+        "to": {
+          "az": 15,
+          "el": 16,
+          "fill": 0.8250000000000001
+        }
+      }
+    },
+    {
+      "text": "Most of the heat comes from capsaicinoids made in the placental tissue, not the seeds.",
+      "move": "pushIn",
+      "on": "placenta",
+      "cam": {
+        "from": {
+          "az": 9,
+          "el": 13,
+          "fill": 0.79
+        },
+        "to": {
+          "az": 15,
+          "el": 16,
+          "fill": 0.8150000000000001
+        }
+      }
+    },
+    {
+      "text": "Zoom into a molecule of capsaicin, one of the compounds responsible for the heat.",
+      "move": "flip",
+      "on": "capsaicin",
+      "cam": {
+        "from": {
+          "az": 10,
+          "el": 14,
+          "fill": 0.77
+        },
+        "to": {
+          "az": 16,
+          "el": 17,
+          "fill": 0.795
+        }
+      }
+    },
+    {
+      "text": "It contains eighteen carbon, twenty seven hydrogen, one nitrogen and three oxygen atoms.",
+      "move": "orbit",
+      "on": "capsaicin",
+      "cam": {
+        "from": {
+          "az": 28,
+          "el": 20,
+          "fill": 0.79
+        },
+        "to": {
+          "az": 34,
+          "el": 23,
+          "fill": 0.8150000000000001
+        }
+      }
+    },
+    {
+      "text": "Inside a carbon atom, electrons form a cloud around a tiny nucleus.",
+      "move": "flip",
+      "on": "atom",
+      "cam": {
+        "from": {
+          "az": 7,
+          "el": 13,
+          "fill": 0.79
+        },
+        "to": {
+          "az": 13,
+          "el": 16,
+          "fill": 0.8150000000000001
+        }
+      }
+    },
+    {
+      "text": "Carbon twelve has six protons and six neutrons.",
+      "move": "flip",
+      "on": "nucleus",
+      "cam": {
+        "from": {
+          "az": 10,
+          "el": 14,
+          "fill": 0.76
+        },
+        "to": {
+          "az": 16,
+          "el": 17,
+          "fill": 0.785
+        }
+      }
+    },
+    {
+      "text": "A proton contains quarks and gluons, including two up and one down valence quark.",
+      "move": "flip",
+      "on": "proton",
+      "cam": {
+        "from": {
+          "az": 7,
+          "el": 13,
+          "fill": 0.79
+        },
+        "to": {
+          "az": 13,
+          "el": 16,
+          "fill": 0.8150000000000001
+        }
+      }
+    },
+    {
+      "text": "At this point, repeated halving is just a mathematical calculation.",
+      "move": "flip",
+      "on": "scale",
+      "cam": {
+        "from": {
+          "az": 9,
+          "el": 13,
+          "fill": 0.76
+        },
+        "to": {
+          "az": 15,
+          "el": 16,
+          "fill": 0.785
+        }
+      }
+    },
+    {
+      "text": "After one hundred thirteen halvings of the original length, we pass below the Planck length.",
+      "move": "slowPush",
+      "on": "scale",
+      "cam": {
+        "from": {
+          "az": 12,
+          "el": 17,
+          "fill": 0.82
+        },
+        "to": {
+          "az": 18,
+          "el": 20,
+          "fill": 0.845
+        }
+      }
+    },
+    {
+      "text": "That is about one point six times ten to the minus thirty five meters, not a proven minimum size.",
+      "move": "orbit",
+      "on": "scale",
+      "cam": {
+        "from": {
+          "az": 22,
+          "el": 19,
+          "fill": 0.8
+        },
+        "to": {
+          "az": 28,
+          "el": 22,
+          "fill": 0.8250000000000001
+        }
+      }
+    }
+  ]
+}
