@@ -36,6 +36,13 @@ for(const o of originals){
 candidates.sort((a,b)=>b.length-a.length);
 if(!candidates.length)throw Error('No source pepper geometry');
 const selected=candidates[0],isolated=new T.Group();isolated.add(new T.Mesh(selected.g,selected.m));
+// Retain disconnected small source parts immediately adjacent to the selected pepper (e.g. stem).
+const bounds=selected.g.boundingBox, margin=selected.length*.085;
+for(const part of candidates.slice(1)){
+ if(part.length>selected.length*.46||part.length<selected.length*.045)continue;
+ const box=part.g.boundingBox;
+ if(bounds.clone().expandByScalar(margin).intersectsBox(box))isolated.add(new T.Mesh(part.g,part.m));
+}
 gltf.scene=isolated;
 """
 source=source.replace("gltf.scene.updateMatrixWorld(true);",selector+"\ngltf.scene.updateMatrixWorld(true);",1)
@@ -51,10 +58,10 @@ macro=r"""
 import {makePepper} from './pepper.js';
 const metal=std('#e1e6ea',.22,.82),handleMat=std('#363b40',.48,.12);
 scene.add(makeTable({plank:true,x0:-.62,x1:.62,z0:-.42,z1:.42,maps:film.TEX.wood,tint:new T.Color(.54,.54,.52),apron:0x95633e}));
-mesh(scene,new T.BoxGeometry(.29,.022,.21),std('#9b825e',.82,0),V(0,.761,0));
+mesh(scene,new T.BoxGeometry(.24,.016,.17),std('#9b825e',.82,0),V(0,.764,0));
 const scanned=await makePepper(film),{root:pepper,slices,whole,height,cuts}=scanned;
 pepper.position.set(0,.773,0);scene.add(pepper);contactShadow(scene,0,.773,0,.095);
-film.subject('pepper',{c:[0,.773+height*.54,0],r:.086});
+film.subject('pepper',{c:[0,.773+height*.54,0],r:.063});
 """
 anatomy=r"""
 // Schematic cross-section: thin fleshy wall, hollow chamber, placental tissue and seeds.
@@ -82,7 +89,7 @@ film.act=t=>{
  blade.position.set(cuts[1],.773+height+.024-(height+.023)*down+(height+.023)*up,0);
  blade.scale.setScalar(.68);blade.visible=t>=film.line(1).t0&&t<film.line(2).t0;
  section.rotation.y=.24*phase(2,t);tissue.rotation.y=.20*phase(3,t);capModel.rotation.y=.45*phase(5,t);
- cloud.scale.setScalar(1+.045*Math.sin(Math.PI*phase(6,t)));nucleus.rotation.y=.26*phase(7,t);
+ cloud.material.opacity=.52;cloud.material.size=.024;cloud.scale.setScalar(1+.045*Math.sin(Math.PI*phase(6,t)));nucleus.rotation.y=.26*phase(7,t);
  for(const a of nucleons)a.m.position.copy(a.p);
  field.rotation.y=.19*Math.sin(t*.6);for(let i=0;i<quarks.length;i++)quarks[i].m.scale.setScalar(.063*(1+.04*Math.sin(t*3+i)));
  const q=phase(10,t);scale.rotation.set(.15,.4+.2*q,.1);cubes.forEach((m,j)=>{m.material.color.set(j===6?'#c98d38':'#366d61');m.material.opacity=.30+.6*clamp(q*7-j+1);m.scale.setScalar(1-.20*q)});
