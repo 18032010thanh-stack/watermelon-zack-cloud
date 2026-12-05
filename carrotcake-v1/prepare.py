@@ -3,6 +3,28 @@ import json,math
 root=Path('production');out=root/'carrotcake-v1'
 source=Path('croissant-v1/croissant.js').read_text()
 source=source.replace("loadAsync('./croissant-v1/assets/croissant.gltf')","loadAsync('./carrotcake-v1/assets/carrotcake.gltf')").replace('factor=.20/','factor=.10/').replace("const cuts=[left,(left+right)/2,(left+3*right)/4,(left+7*right)/8,right]","const cuts=[left,(left+right)/2,right]").replace("si<4;si++","si<2;si++").replace("if(si<3)group.add","if(si<1)group.add").replace("clearcoat:.32","clearcoat:.10").replace("clearcoatRoughness:.29","clearcoatRoughness:.45").replace("export async function makeCroissant","export async function makeCake")
+# Ring cake scan has two disconnected sections at the central cutting plane.
+# Keep the original scan UVs and separate the cross-sectional lobes along z.
+source=source.replace('function cutCap(points,x,sign,material){','function cutCapSingle(points,x,sign,material){',1)
+source=source.replace('function pastryMaterial(){',r"""
+function cutCap(points,x,sign,material){
+ const ordered=[...points].sort((a,b)=>a.z-b.z);
+ if(ordered.length<6)throw Error('Missing ring cake section');
+ let maxGap=0,split=0;
+ for(let i=1;i<ordered.length;i++){
+   const gap=ordered[i].z-ordered[i-1].z;
+   if(gap>maxGap){maxGap=gap;split=i}
+ }
+ const span=ordered.at(-1).z-ordered[0].z;
+ if(split<3||ordered.length-split<3||maxGap<span*.09)
+   throw Error('Expected two disconnected cake ring sections; inspect scan cut axis');
+ const group=new T.Group();
+ group.add(cutCapSingle(ordered.slice(0,split),x,sign,material));
+ group.add(cutCapSingle(ordered.slice(split),x,sign,material));
+ return group;
+}
+function pastryMaterial(){
+""",1)
 # Replace only the illustrative cut surface, keeping scanned outside.
 start=source.index('function pastryMaterial(){');end=source.index('export async function makeCake',start)
 source=source[:start]+r"""
@@ -30,7 +52,7 @@ const metal=std('#e1e6ea',.22,.82),handleMat=std('#363b40',.48,.12);
 scene.add(makeTable({plank:true,x0:-.62,x1:.62,z0:-.42,z1:.42,maps:film.TEX.wood,tint:new T.Color(.54,.54,.52),apron:0x95633e}));
 mesh(scene,new T.BoxGeometry(.19,.016,.16),std('#9b825e',.82,0),V(0,.764,0));
 const scanned=await makeCake(film),{root:cake,slices,whole,height,cuts}=scanned;cake.position.set(0,.773,0);scene.add(cake);contactShadow(scene,0,.773,0,.065);
-film.subject('cake',{c:[0,.773+height*.53,0],r:.074});
+film.subject('cake',{c:[0,.773+height*.53,0],r:.064});
 """
 cells=r"""
 // Illustrative porous crumb with genuinely recessed holes.
@@ -51,7 +73,7 @@ film.act=t=>{
  slices.forEach((g,i)=>{g.visible=!whole.visible;g.position.set((i===0?-1:1)*.026*split,0,0)});
  const down=smooth(clamp((k-.10)/.39)),up=smooth(clamp((k-.61)/.32));
  blade.position.set(cuts[1],.773+height+.024-(height+.023)*down+(height+.023)*up,0);
- blade.scale.setScalar(.58);blade.visible=t>=film.line(1).t0&&t<film.line(2).t0;
+ blade.scale.setScalar(.50);blade.visible=t>=film.line(1).t0&&t<film.line(2).t0;
  cells.rotation.y=.20*phase(2,t);cell.rotation.y=.27*phase(3,t);acidModel.rotation.y=.46*phase(5,t);
  cloud.material.opacity=.50;cloud.material.size=.024;cloud.scale.setScalar(1+.045*Math.sin(Math.PI*phase(6,t)));nucleus.rotation.y=.26*phase(7,t);
  for(const a of nucleons)a.m.position.copy(a.p);
@@ -69,3 +91,13 @@ p=root/'engine.js';s=p.read_text();n=0
 for old,new in [('98bfd0','d8e0bd'),('58abc5','899b6d')]:
  for a,b in [(old,new),(old.upper(),new.upper())]:n+=s.count(a);s=s.replace(a,b)
 p.write_text(s);print('Palette replacements:',n)
+
+# Direct cut pilot and exact source renderer information fix.
+p=root/'engine.js';s=p.read_text();old='const fl = CAM.flipAt(t), tr = CAM.trackAt(t);'
+assert s.count(old)==1
+p.write_text(s.replace(old,'const fl = 0, tr = CAM.trackAt(t);'))
+p=root/'render.mjs';s=p.read_text()
+old="log('GPU: ' + gpu + (/swiftshader|llvmpipe|software/i.test(gpu) ? '   <- software rendering: it works, but slowly' : ''));"
+new="const gpuInfo = 'GPU: ' + gpu + (/swiftshader|llvmpipe|software/i.test(gpu) ? '   <- software rendering: it works, but slowly' : ''); console.log(gpuInfo); fs.appendFileSync('out/gpu-info.log', gpuInfo + '\\n');"
+assert s.count(old)==1
+p.write_text(s.replace(old,new))
