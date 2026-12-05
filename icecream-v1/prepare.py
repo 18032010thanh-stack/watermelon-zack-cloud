@@ -7,7 +7,7 @@ micro=bread[bread.index('const atom=station'):bread.index('const marker=ball(sca
 start=micro.index('const coords=');end=micro.index('const proton=station',start)
 micro=micro[:start]+r"""
 const coords=[];
-for(let i=0;i<8;i++){const a=TAU*i/8;coords.push([.13*Math.cos(a),.13*Math.sin(a),-.064]);coords.push([.13*Math.cos(a+.30),.13*Math.sin(a+.30),.064])}
+for(let i=0;i<16;i++){const z=1-2*(i+.5)/16,a=i*Math.PI*(3-Math.sqrt(5)),r=.104;coords.push([r*Math.sqrt(1-z*z)*Math.cos(a),r*Math.sqrt(1-z*z)*Math.sin(a),r*z])}
 coords.forEach((xyz,i)=>{const p=V(...xyz);nucleons.push({p,m:ball(nucleus,p,.065,i%2?wet('#899db3'):wet('#d96c5a'))})});
 if(nucleons.length!==16)throw Error('Oxygen-16 must contain 16 nucleons');
 """+micro[end:]
