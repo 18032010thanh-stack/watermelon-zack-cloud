@@ -19,7 +19,7 @@ function pastryMaterial(){
 bread=Path('bread-v3/film.js').read_text();prefix=bread[:bread.index('const crustMap=')]
 knife=bread[bread.index('const blade=group(scene);'):bread.index('const crumbs=[];')]
 micro=bread[bread.index('const atom=station'):bread.index('const marker=ball(scale')]
-coffee=Path('coffee-v1/prepare.py').read_text();mol=coffee[coffee.index("const mol=await"):coffee.index("const mixCaffeine=")].replace("coffee-v1","onion-v1")
+coffee=Path('coffee-v1/prepare.py').read_text();mol=coffee[coffee.index("const mol=await"):coffee.index("const mixCaffeine=")].replace("coffee-v1","onion-v1").replace("({1:H,6:C,7:N,8:O})","({1:H,6:C,7:N,8:O,16:S})")
 macro=r"""
 import {makeOnion} from './onion.js';
 const metal=std('#e1e6ea',.22,.82),handleMat=std('#363b40',.48,.12);
