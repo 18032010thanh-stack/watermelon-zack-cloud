@@ -91,3 +91,20 @@ s['lines'][1]['cam']={'from':{'az':58,'el':26,'fill':.63},'mid':{'az':68,'el':30
 s['lines'][2]['cam']['from']['az']=62
 p.write_text(json.dumps(s,indent=2)+'\n')
 print('Revision 4 applied: reserve caption space and clarify first blade plane; LOOK unchanged.')
+
+
+# Revision 5 — V6 contact sheet (run 47551832332), 7.4s:
+# blade obscures the final retained piece; withdraw along the actual cut
+# direction, lift clear of the fruit, then park by the support.
+p=Path('pilot/film.js')
+edit(p,[
+("park.copy(start);park.y=1.19;","park.copy(start);park.y=1.19;if(i===2)park.set(.46,1.19,-.34);"),
+("approach:film.at(line,.20),through:film.at(line,.53),retract:film.at(line,.78),finish:film.at(line,1)","approach:film.at(line,.20),through:film.at(line,i===2?.43:.53),retract:film.at(line,i===2?.58:.78),finish:film.at(line,1)"),
+("return {p:blend(s.start,s.park,(t-s.retract)/(s.finish-s.retract)),q:s.q};","""if(s.i===2){
+   const lift=s.start.clone().setY(s.park.y), lifted=film.at(s.line,.68), parked=film.at(s.line,.83);
+   if(t<lifted)return {p:blend(s.start,lift,(t-s.retract)/(lifted-s.retract)),q:s.q};
+   return {p:blend(lift,s.park,(t-lifted)/(parked-lifted)),q:s.q};
+  }
+  return {p:blend(s.start,s.park,(t-s.retract)/(s.finish-s.retract)),q:s.q};"""),
+])
+print('Revision 5 applied: final blade withdrawal and clear final piece; narration and LOOK unchanged.')
