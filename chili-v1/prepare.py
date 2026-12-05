@@ -38,7 +38,7 @@ if(!candidates.length)throw Error('No source pepper geometry');
 const selected=candidates[0],isolated=new T.Group();isolated.add(new T.Mesh(selected.g,selected.m));
 gltf.scene=isolated;
 """
-source=source.replace("gltf.scene.updateMatrixWorld(true);",selector+"\\ngltf.scene.updateMatrixWorld(true);",1)
+source=source.replace("gltf.scene.updateMatrixWorld(true);",selector+"\ngltf.scene.updateMatrixWorld(true);",1)
 
 (out/'pepper.js').write_text(source)
 bread=Path('bread-v3/film.js').read_text()
