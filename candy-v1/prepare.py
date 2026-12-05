@@ -1,0 +1,60 @@
+from pathlib import Path
+import json,math
+root=Path('production');out=root/'candy-v1'
+bread=Path('bread-v3/film.js').read_text();prefix=bread[:bread.index('const crustMap=')]
+knife=bread[bread.index('const blade=group(scene);'):bread.index('const crumbs=[];')]
+micro=bread[bread.index('const atom=station'):bread.index('const marker=ball(scale')]
+coffee=Path('coffee-v1/prepare.py').read_text();mol=coffee[coffee.index("const mol=await"):coffee.index("const mixCaffeine=")].replace("coffee-v1","candy-v1")
+macro=r"""
+// Adapt the original standalone bean from zackd/engine/src/core/candy_props.js:
+// SphereGeometry(1,20,14), scale .0095,.006,.006, original blue palette and glaze.
+const beanGeo=new T.SphereGeometry(1,20,14);beanGeo.scale(.0095,.006,.006);
+const beanMat=new T.MeshPhysicalMaterial({color:'#1F7BFF',roughness:.18,clearcoat:1,clearcoatRoughness:.05,sheen:.3});
+const metal=std('#e1e6ea',.22,.82),handleMat=std('#363b40',.48,.12);
+scene.add(makeTable({plank:true,x0:-.62,x1:.62,z0:-.42,z1:.42,maps:film.TEX.wood,tint:new T.Color(.58,.54,.51),apron:0x95633e}));
+mesh(scene,new T.BoxGeometry(.064,.010,.052),std('#a88c68',.82,0),V(0,.768,0));
+const whole=mesh(scene,beanGeo,beanMat,V(0,.779,0)),slices=[];
+for(const sign of [-1,1]){
+ const g=group(scene);g.position.set(0,.779,0);
+ const geo=new T.SphereGeometry(1,20,14,sign===-1?-Math.PI/2:Math.PI/2,Math.PI);geo.scale(.0095,.006,.006);mesh(g,geo,beanMat);
+ const cap=mesh(g,new T.CircleGeometry(.006,40),new T.MeshStandardMaterial({color:0x1f7bff,roughness:.34,side:T.DoubleSide}));cap.rotation.y=Math.PI/2;
+ const flesh=mesh(g,new T.CircleGeometry(.00535,40),new T.MeshPhysicalMaterial({color:0xf3e5d0,roughness:.55,clearcoat:.19,side:T.DoubleSide}),V(-sign*.000015,0,0));flesh.rotation.y=Math.PI/2;
+ slices.push(g);
+}
+film.subject('candy',{c:[0,.779,0],r:.014});
+"""
+section=r"""
+const shell=station(0,'shell',.29),blue=wet('#1f7bff'),inside=matte('#f3e5d0');
+const shellGeo=new T.SphereGeometry(1,40,32,0,Math.PI);shellGeo.scale(.235,.16,.16);
+mesh(shell,shellGeo,blue);
+mesh(shell,new T.CircleGeometry(.16,64),blue,V(0,0,-.001));
+mesh(shell,new T.CircleGeometry(.143,64),inside,V(0,0,-.002));
+shell.rotation.y=Math.PI;
+const grains=station(1,'grains',.28),sugar=new T.MeshPhysicalMaterial({color:0xf9f0e3,roughness:.35,clearcoat:.35,transparent:true,opacity:.88});
+for(let i=0;i<38;i++){const p=V((hash(i+104)-.5)*.43,(hash(i+205)-.5)*.36,(hash(i+306)-.5)*.14);const r=.021+.023*hash(i+89);const m=mesh(grains,new T.BoxGeometry(r,r*.75,r*.93),sugar,p);m.rotation.set(hash(i+15)*3,hash(i+25)*3,hash(i+35)*3)}
+const O=matte('#dc534b'),H=matte('#f4f3e9'),C=matte('#424b55'),N=matte('#416ab3'),bond=matte('#a6a5a1');
+"""
+act=r"""
+const suc=station(2,'sucrose',.33),sucModel=molecule(suc,.047);
+film.act=t=>{
+ const k=clamp(film.k(1,t)),split=smooth(clamp((k-.49)/.35));whole.visible=t<film.line(1).t0||k<.49;
+ slices.forEach((g,i)=>{g.visible=!whole.visible;g.position.set((i===0?-1:1)*.005*split,.779,0)});
+ const down=smooth(clamp((k-.10)/.39)),up=smooth(clamp((k-.61)/.32));
+ blade.position.set(0,.791+.006-.023*down+.023*up,0);blade.scale.setScalar(.19);blade.visible=t>=film.line(1).t0&&t<film.line(2).t0;
+ shell.rotation.y=Math.PI+.22*phase(2,t);grains.rotation.y=.27*phase(3,t);sucModel.rotation.y=.46*phase(5,t);
+ cloud.material.opacity=.52;cloud.material.size=.024;cloud.scale.setScalar(1+.045*Math.sin(Math.PI*phase(6,t)));nucleus.rotation.y=.26*phase(7,t);
+ for(const a of nucleons)a.m.position.copy(a.p);
+ field.rotation.y=.19*Math.sin(t*.6);for(let i=0;i<quarks.length;i++)quarks[i].m.scale.setScalar(.063*(1+.04*Math.sin(t*3+i)));
+ const q=phase(10,t);scale.rotation.set(.15,.4+.2*q,.1);cubes.forEach((m,j)=>{m.material.color.set(j===6?'#b4772a':'#714158');m.material.opacity=.30+.6*clamp(q*7-j+1);m.scale.setScalar(1-.20*q)});
+};
+export const ready=film.start();
+"""
+(out/'film.js').write_text(prefix+macro+knife+section+mol+micro+act)
+(root/'film.js').write_text("export {ready} from './candy-v1/film.js';\n")
+(root/'story.json').write_bytes(Path('candy-v1/story.json').read_bytes())
+assert len(json.loads((root/'story.json').read_text())['lines'])==12
+assert math.ceil(math.log2(.019/1.616255e-35))==110
+p=root/'engine.js';s=p.read_text();n=0
+for old,new in [('98bfd0','f2d5df'),('58abc5','bd819d')]:
+ for a,b in [(old,new),(old.upper(),new.upper())]:n+=s.count(a);s=s.replace(a,b)
+p.write_text(s);print('Palette replacements:',n)
