@@ -25,7 +25,11 @@ gltf=json.loads(raw)
 for entry in gltf.get('buffers',[])+gltf.get('images',[]):
     uri=entry.get('uri')
     if not uri or uri.startswith('data:'):continue
-    blob=get(urllib.parse.urljoin(url,uri))
+    included=item.get('include',{}).get(uri,{})
+    resolved=included.get('url') if isinstance(included,dict) else None
+    blob=get(resolved or urllib.parse.urljoin(url,uri))
+    expected=included.get('md5') if isinstance(included,dict) else None
+    if expected:assert hashlib.md5(blob).hexdigest()==expected,uri
     manifest['files'][uri]=save(urllib.parse.unquote(uri),blob)
 assert gltf.get('meshes') and gltf.get('materials'), 'Missing model or materials'
 (root/'source.json').write_text(json.dumps(manifest,indent=2))
