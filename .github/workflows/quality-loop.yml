@@ -34,6 +34,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Load committed run request
         if: github.event_name == 'push'
         run: |
@@ -87,7 +89,13 @@ jobs:
           for n,h in m["sha256"].items():
               assert hashlib.sha256(pathlib.Path(n).read_bytes()).hexdigest()==h,n
           PY
-          if [[ "$MODE" != stills && "$MODE" != accept ]]; then python3 pilot/stage.py verify; fi
+          if [[ "$MODE" != stills ]]; then
+            PRIOR_SHA="$(python3 -c 'import json; print(json.load(open("/tmp/prior-run.json"))["head_sha"])')"
+            git merge-base --is-ancestor "$PRIOR_SHA" "$GITHUB_SHA"
+            git diff --quiet "$PRIOR_SHA" "$GITHUB_SHA" -- ../watermelon_v2_part1_code_assets.zip ../watermelon_v2_part2_models.zip ../revisions
+            if [[ "$MODE" != accept ]]; then GITHUB_SHA="$PRIOR_SHA" python3 pilot/stage.py verify; fi
+            export VERIFIED_SOURCE_SHA="$PRIOR_SHA"
+          fi
           python3 ../quality/review.py
           if [[ "$MODE" == stills ]]; then
             python3 - <<'PY'

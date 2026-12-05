@@ -1,18 +1,19 @@
 {
-  "mode": "stills",
-  "previous_run": "47541277586",
+  "mode": "sheet",
+  "previous_run": "47550711000",
+  "revision": "V6",
   "review": {
     "reviewer": "ChatGPT",
     "verdict": "pass",
-    "evidence": "Run 47541277586 artifact 15941637151: six baseline frames visually inspected and verified; see quality/baseline-review.md.",
+    "evidence": "Run 47550711000 artifact 15945494377; inspected 12 frames (5 full-resolution, 7 diagnostic); all provided artifact hashes match. Source hashes to be checked against reconstructed production files on runner.",
     "checks": {
-      "style": "PASS: original blue background, shading, highlights and caption identity visible in six baseline frames.",
-      "technical": "PASS: all six 1080x1920 JPGs and original archive hashes verified; successful browser and baseline run."
+      "science": "PASS: opening narration describes only three ordinary macroscopic cuts, no unsupported physical claim.",
+      "logic": "PASS: stills show intact fruit, first split, perpendicular cut, and reduced retained piece. Temporal continuity still requires preview.",
+      "clarity": "PASS: opening caption is below fruit; knife and retained piece are identifiable in the 12 stills.",
+      "aesthetics": "PASS: blade streaks resolved, pulp and rind distinct, highlights controlled. Proceed to sheet, not final.",
+      "style": "PASS: blue backdrop, author material helpers, original lighting and caption rendering retained."
     },
     "open_material_issues": [],
-    "improvement_decision": "V5 run 47549392305, artifact 15945222178: inspected all 12 images, no hash mismatch among supplied evidence. Blade streaks resolved, but opening caption overlaps fruit and the blade plane is difficult to read at the first cut. Revise camera aim and angle only; repeat stills. Motion and final acceptance remain pending.",
-    "plan_approved": true,
-    "approval_basis": "User explicitly instructed to proceed with the previously described three-cut pilot and run GitHub without waiting for another reply; not final approval."
-  },
-  "revision": "V6"
+    "improvement_decision": "V6 is adequate for the next stills gate. Motion, timing and final visual quality are not yet approved. Review the required sheet before bench."
+  }
 }

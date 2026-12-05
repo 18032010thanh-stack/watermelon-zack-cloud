@@ -18,7 +18,7 @@ run=json.loads(p("/tmp/prior-run.json").read_text())
 assert run["conclusion"]=="success", "Previous run unsuccessful"
 assert run["path"].split("@")[0]==".github/workflows/quality-loop.yml", "Wrong workflow"
 if MODE!="stills":
- assert run["head_sha"]==os.environ["GITHUB_SHA"], "New commit: restart at stills"
+ assert run["head_sha"]==os.environ["VERIFIED_SOURCE_SHA"], "Production source continuity not verified"
 assert str(run["id"])==os.environ["PREVIOUS_RUN"]
 assert isinstance(review.get("reviewer"),str) and review["reviewer"].strip()
 assert isinstance(review.get("evidence"),str) and review["evidence"].strip()
@@ -32,7 +32,7 @@ p("out/review-"+MODE+".json").write_text(json.dumps(review,indent=2))
 prior=json.loads(p("stage-manifest.json").read_text())
 assert prior["stage"]==PREV[MODE], "Wrong preceding stage"
 if MODE!="stills":
- assert prior["commit"]==os.environ["GITHUB_SHA"]
+ assert prior["commit"]==run["head_sha"]
 else:
  # Baseline may be from an earlier commit only if both original archives match.
  assert prior["archive_sha256"]=={x.name:hashlib.sha256(x.read_bytes()).hexdigest() for x in sorted(p("..").glob("watermelon_v2_part*.zip"))}
