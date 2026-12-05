@@ -1,0 +1,248 @@
+{
+  "title": "How many times can you cut bread in half?",
+  "voice": "en-US-AndrewNeural",
+  "rate": "+6%",
+  "gap": 0.12,
+  "captions": true,
+  "sfx": false,
+  "lines": [
+    {
+      "text": "How many times could you cut a loaf of bread in half?",
+      "move": "macroPush",
+      "on": "bread",
+      "cam": {
+        "from": {
+          "az": 40,
+          "el": 24,
+          "fill": 0.96
+        },
+        "to": {
+          "az": 46,
+          "el": 26,
+          "fill": 0.98
+        }
+      }
+    },
+    {
+      "text": "Start with a loaf thirty two centimeters long. The first cut leaves half.",
+      "move": "reveal",
+      "on": "bread",
+      "cam": {
+        "from": {
+          "az": 57,
+          "el": 28,
+          "fill": 0.76
+        },
+        "to": {
+          "az": 64,
+          "el": 34,
+          "fill": 0.82
+        }
+      }
+    },
+    {
+      "text": "Cut the remaining piece again, and crumbs scatter.",
+      "move": "follow",
+      "on": "bread",
+      "cam": {
+        "from": {
+          "az": 42,
+          "el": 34,
+          "fill": 0.79
+        },
+        "to": {
+          "az": 46,
+          "el": 37,
+          "fill": 0.85
+        }
+      }
+    },
+    {
+      "text": "Another cut leaves an even smaller piece.",
+      "move": "orbit",
+      "on": "bread",
+      "cam": {
+        "from": {
+          "az": 38,
+          "el": 40,
+          "fill": 0.8
+        },
+        "to": {
+          "az": 43,
+          "el": 43,
+          "fill": 0.86
+        }
+      }
+    },
+    {
+      "text": "Keep halving it until the porous crumb and tiny air pockets fill your view.",
+      "move": "flip",
+      "on": "crumb",
+      "cam": {
+        "from": {
+          "az": 7,
+          "el": 13,
+          "fill": 0.82
+        },
+        "to": {
+          "az": 12,
+          "el": 16,
+          "fill": 0.86
+        }
+      }
+    },
+    {
+      "text": "Zoom deeper. Starch granules sit inside a network of proteins.",
+      "move": "flip",
+      "on": "starch",
+      "cam": {
+        "from": {
+          "az": 7,
+          "el": 13,
+          "fill": 0.82
+        },
+        "to": {
+          "az": 12,
+          "el": 16,
+          "fill": 0.86
+        }
+      }
+    },
+    {
+      "text": "Starch is made of long chains of linked glucose units.",
+      "move": "flip",
+      "on": "chain",
+      "cam": {
+        "from": {
+          "az": 5,
+          "el": 11,
+          "fill": 0.73
+        },
+        "to": {
+          "az": 10,
+          "el": 14,
+          "fill": 0.77
+        }
+      }
+    },
+    {
+      "text": "Each unit contains carbon, hydrogen and oxygen atoms.",
+      "move": "pushIn",
+      "on": "glucose",
+      "cam": {
+        "from": {
+          "az": 5,
+          "el": 11,
+          "fill": 0.7799999999999999
+        },
+        "to": {
+          "az": 10,
+          "el": 14,
+          "fill": 0.82
+        }
+      }
+    },
+    {
+      "text": "A carbon atom has a tiny nucleus surrounded by an electron cloud.",
+      "move": "flip",
+      "on": "atom",
+      "cam": {
+        "from": {
+          "az": 3,
+          "el": 7,
+          "fill": 0.7799999999999999
+        },
+        "to": {
+          "az": 8,
+          "el": 10,
+          "fill": 0.82
+        }
+      }
+    },
+    {
+      "text": "Inside its nucleus are six protons and, in carbon twelve, six neutrons.",
+      "move": "flip",
+      "on": "nucleus",
+      "cam": {
+        "from": {
+          "az": 7,
+          "el": 13,
+          "fill": 0.75
+        },
+        "to": {
+          "az": 12,
+          "el": 16,
+          "fill": 0.79
+        }
+      }
+    },
+    {
+      "text": "A proton contains quarks and gluons. A knife cannot cut them apart.",
+      "move": "flip",
+      "on": "proton",
+      "cam": {
+        "from": {
+          "az": 7,
+          "el": 12,
+          "fill": 0.7899999999999999
+        },
+        "to": {
+          "az": 12,
+          "el": 15,
+          "fill": 0.83
+        }
+      }
+    },
+    {
+      "text": "Beyond this point, halving is mathematical. Planck length is not a proven minimum.",
+      "move": "flip",
+      "on": "scale",
+      "cam": {
+        "from": {
+          "az": 7,
+          "el": 12,
+          "fill": 0.76
+        },
+        "to": {
+          "az": 12,
+          "el": 15,
+          "fill": 0.8
+        }
+      }
+    },
+    {
+      "text": "After one hundred fourteen halvings, the length falls below the Planck scale: one point six times ten to the minus thirty five meters.",
+      "move": "slowPush",
+      "on": "scale",
+      "cam": {
+        "from": {
+          "az": 3,
+          "el": 9,
+          "fill": 0.8099999999999999
+        },
+        "to": {
+          "az": 8,
+          "el": 12,
+          "fill": 0.85
+        }
+      }
+    },
+    {
+      "text": "For a thirty two centimeter cube, halving each of its three axes that many times takes three hundred forty two cuts.",
+      "move": "orbit",
+      "on": "scale",
+      "cam": {
+        "from": {
+          "az": 12,
+          "el": 16,
+          "fill": 0.83
+        },
+        "to": {
+          "az": 25,
+          "el": 20,
+          "fill": 0.85
+        }
+      }
+    }
+  ]
+}
