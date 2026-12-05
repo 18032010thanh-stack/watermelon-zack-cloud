@@ -96,7 +96,7 @@ function drawScale(k){
 start=microact.index(' const k2=phase(11,t)')
 end=microact.index('};\nexport const ready',start)
 microact=microact[:start]+r"""
- const k=t>=film.line(13).t0?1:phase(12,t);scale.rotation.set(.06,.11+.12*k,0);drawScale(k);
+ const scalePhase=t>=film.line(13).t0?1:phase(12,t);scale.rotation.set(.06,.11+.12*scalePhase,0);drawScale(scalePhase);
  gluonLines.children.forEach((m,j)=>m.material.emissiveIntensity=.12+.08*(.5+.5*Math.sin(t*4+j)));
 """+microact[end:]
 result="import {makeCroissant} from './croissant.js';\n"+prefix+texture+macro+knife+micro+lookdev+act+microact
