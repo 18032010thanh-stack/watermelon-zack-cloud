@@ -1,0 +1,231 @@
+{
+  "title": "How many times can you cut bread in half?",
+  "voice": "en-US-AndrewNeural",
+  "rate": "+6%",
+  "gap": 0.12,
+  "captions": true,
+  "sfx": false,
+  "lines": [
+    {
+      "text": "How many times could you cut a loaf of bread in half?",
+      "move": "macroPush",
+      "on": "bread",
+      "cam": {
+        "from": {
+          "az": 40,
+          "el": 22,
+          "fill": 0.73
+        },
+        "to": {
+          "az": 45,
+          "el": 25,
+          "fill": 0.77
+        }
+      }
+    },
+    {
+      "text": "Start with a loaf thirty two centimeters long. The first cut leaves half.",
+      "move": "reveal",
+      "on": "bread",
+      "cam": {
+        "from": {
+          "az": 47,
+          "el": 30,
+          "fill": 0.6699999999999999
+        },
+        "to": {
+          "az": 52,
+          "el": 33,
+          "fill": 0.71
+        }
+      }
+    },
+    {
+      "text": "Cut the remaining piece again, and crumbs scatter.",
+      "move": "follow",
+      "on": "bread",
+      "cam": {
+        "from": {
+          "az": 37,
+          "el": 32,
+          "fill": 0.71
+        },
+        "to": {
+          "az": 42,
+          "el": 35,
+          "fill": 0.75
+        }
+      }
+    },
+    {
+      "text": "Another cut leaves an even smaller piece.",
+      "move": "orbit",
+      "on": "bread",
+      "cam": {
+        "from": {
+          "az": 33,
+          "el": 35,
+          "fill": 0.74
+        },
+        "to": {
+          "az": 38,
+          "el": 38,
+          "fill": 0.78
+        }
+      }
+    },
+    {
+      "text": "Keep halving it until the porous crumb and tiny air pockets fill your view.",
+      "move": "flip",
+      "on": "crumb",
+      "cam": {
+        "from": {
+          "az": 7,
+          "el": 13,
+          "fill": 0.82
+        },
+        "to": {
+          "az": 12,
+          "el": 16,
+          "fill": 0.86
+        }
+      }
+    },
+    {
+      "text": "Zoom deeper. Bread contains starch granules embedded in a protein network.",
+      "move": "flip",
+      "on": "starch",
+      "cam": {
+        "from": {
+          "az": 7,
+          "el": 13,
+          "fill": 0.82
+        },
+        "to": {
+          "az": 12,
+          "el": 16,
+          "fill": 0.86
+        }
+      }
+    },
+    {
+      "text": "Starch is made of long chains of linked glucose units.",
+      "move": "flip",
+      "on": "chain",
+      "cam": {
+        "from": {
+          "az": 5,
+          "el": 11,
+          "fill": 0.73
+        },
+        "to": {
+          "az": 10,
+          "el": 14,
+          "fill": 0.77
+        }
+      }
+    },
+    {
+      "text": "Each unit contains carbon, hydrogen and oxygen atoms.",
+      "move": "pushIn",
+      "on": "glucose",
+      "cam": {
+        "from": {
+          "az": 5,
+          "el": 11,
+          "fill": 0.7799999999999999
+        },
+        "to": {
+          "az": 10,
+          "el": 14,
+          "fill": 0.82
+        }
+      }
+    },
+    {
+      "text": "A carbon atom has a tiny nucleus surrounded by an electron cloud.",
+      "move": "flip",
+      "on": "atom",
+      "cam": {
+        "from": {
+          "az": 3,
+          "el": 7,
+          "fill": 0.7799999999999999
+        },
+        "to": {
+          "az": 8,
+          "el": 10,
+          "fill": 0.82
+        }
+      }
+    },
+    {
+      "text": "Inside its nucleus are six protons and, in carbon twelve, six neutrons.",
+      "move": "flip",
+      "on": "nucleus",
+      "cam": {
+        "from": {
+          "az": 7,
+          "el": 13,
+          "fill": 0.75
+        },
+        "to": {
+          "az": 12,
+          "el": 16,
+          "fill": 0.79
+        }
+      }
+    },
+    {
+      "text": "A proton contains quarks and gluons. A knife cannot cut them apart.",
+      "move": "flip",
+      "on": "proton",
+      "cam": {
+        "from": {
+          "az": 7,
+          "el": 12,
+          "fill": 0.7899999999999999
+        },
+        "to": {
+          "az": 12,
+          "el": 15,
+          "fill": 0.83
+        }
+      }
+    },
+    {
+      "text": "From here, halving is purely mathematical, not a physical cutting process.",
+      "move": "flip",
+      "on": "scale",
+      "cam": {
+        "from": {
+          "az": 7,
+          "el": 12,
+          "fill": 0.76
+        },
+        "to": {
+          "az": 12,
+          "el": 15,
+          "fill": 0.8
+        }
+      }
+    },
+    {
+      "text": "After one hundred fourteen halvings of its length, it would be below the Planck length. That's a scale where our current theories need new physics.",
+      "move": "slowPush",
+      "on": "scale",
+      "cam": {
+        "from": {
+          "az": 3,
+          "el": 9,
+          "fill": 0.8099999999999999
+        },
+        "to": {
+          "az": 8,
+          "el": 12,
+          "fill": 0.85
+        }
+      }
+    }
+  ]
+}
