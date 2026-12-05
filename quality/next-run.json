@@ -10,8 +10,9 @@
       "technical": "PASS: all six 1080x1920 JPGs and original archive hashes verified; successful browser and baseline run."
     },
     "open_material_issues": [],
-    "improvement_decision": "Use baseline as comparison only; pilot requires independent review. No baseline engine change justified.",
+    "improvement_decision": "Original baseline remains valid. V4 run 47546776183 artifact 15943837071: inspected 12 stills (5 original full resolution and 7 diagnostics). Opening knife visible, separation clearer; blade has abnormal streaks and pulp texture repeats. Apply V5 revision and inspect fresh evidence; not an acceptance of V4.",
     "plan_approved": true,
     "approval_basis": "User explicitly instructed to proceed with the previously described three-cut pilot and run GitHub without waiting for another reply; not final approval."
-  }
+  },
+  "revision": "V5"
 }
