@@ -27,6 +27,6 @@ export function iceCream(){
  const g=new THREE.Group();
  const waffle=canvasTex(256,256,(c,w,h)=>{c.fillStyle='#D9A15A';c.fillRect(0,0,w,h);c.strokeStyle='#A8702F';c.lineWidth=7;for(let i=-w;i<w*2;i+=40){c.beginPath();c.moveTo(i,0);c.lineTo(i+h,h);c.stroke();c.beginPath();c.moveTo(i,h);c.lineTo(i+h,0);c.stroke()}},[2,2]);
  const cone=new THREE.Mesh(new THREE.ConeGeometry(.04,.13,32,1,true),new THREE.MeshStandardMaterial({map:waffle,roughness:.8,side:THREE.DoubleSide}));cone.rotation.x=Math.PI;cone.position.y=.065;cone.castShadow=true;g.add(cone);
- const cream=(col,y,r)=>{const m=new THREE.Mesh(mesh(p=>{let d=sphere(p,[0,0,0],r);d+=.004*noise3(p[0]*60,p[1]*60,p[2]*60);return smin(d,capsule(p,[r*.6,-r*.3,r*.4],[r*.65,-r*.9,r*.45],r*.18),.01)},[[-r-.01,-r-.02,-r-.01],[r+.01,r+.01,r+.01]],.003),new THREE.MeshPhysicalMaterial({color:col,roughness:.45,clearcoat:.4,sheen:.5,sheenColor:new THREE.Color('#ffffff')}));m.position.y=y;m.castShadow=true;g.add(m);return m};
- cream('#F7B6C8',.14,.046);cream('#FFF4E2',.19,.038);return g;
+ const cream=(col,y,r)=>{const m=new THREE.Mesh(mesh(p=>{let d=sphere(p,[0,0,0],r);d+=.004*noise3(p[0]*60,p[1]*60,p[2]*60);return smin(d,capsule(p,[r*.6,-r*.3,r*.4],[r*.65,-r*.9,r*.45],r*.18),.01)},[[-r-.01,-r-.02,-r-.01],[r+.01,r+.01,r+.01]],.003),new THREE.MeshPhysicalMaterial({color:col,roughness:.76,clearcoat:.08,sheen:.15,sheenColor:new THREE.Color('#e0c8b0')}));m.position.y=y;m.castShadow=true;g.add(m);return m};
+ cream('#F7B6C8',.14,.046);cream('#DCC6A7',.19,.038);return g;
 }
