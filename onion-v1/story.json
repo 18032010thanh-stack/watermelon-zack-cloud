@@ -59,7 +59,7 @@
     },
     {
       "text": "Cutting breaks cells, triggering reactions that release a compound that irritates your eyes.",
-      "move": "pushIn",
+      "move": "flip",
       "on": "cells",
       "cam": {
         "from": {
