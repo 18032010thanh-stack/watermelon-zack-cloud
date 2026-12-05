@@ -1,0 +1,117 @@
+name: Bread Planck — original kit render
+on:
+  push:
+    branches: [bread-planck]
+    paths: ['bread/**', '.github/workflows/bread-planck.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bread-planck-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify original kit and isolate new film
+        run: |
+          mkdir bundle
+          for z in watermelon_v2_part1_code_assets.zip watermelon_v2_part2_models.zip; do unzip -q "$z" -d bundle; done
+          (cd bundle && sha256sum -c ORIGINAL_SHA256.txt)
+          cp -a bundle/kit production
+          mkdir -p production/bread production/out
+          cp bread/film.js production/bread/
+          cp bread/story.json production/story.json
+          printf '%s\n' "export {ready} from './bread/film.js';" > production/film.js
+          node --check production/bread/film.js
+          node --check production/film.js
+          python3 - <<'PY'
+          import json, math
+          from pathlib import Path
+          s=json.loads(Path('production/story.json').read_text())
+          assert len(s['lines'])==13
+          assert math.ceil(math.log2(.32/1.616255e-35))==114
+          print('Source syntax and arithmetic preflight PASS')
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: production/package-lock.json
+      - name: Original setup
+        working-directory: production
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          npm ci --no-audit --no-fund
+          npm run setup
+          if command -v google-chrome >/dev/null; then echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"; fi
+      - name: Browser and WebGL2 preflight
+        working-directory: production
+        run: |
+          cat > .cloud-browser-test.mjs <<'JS'
+          import puppeteer from 'puppeteer';
+          const b=await puppeteer.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,dumpio:true,args:['--hide-scrollbars','--force-color-profile=srgb','--enable-gpu','--ignore-gpu-blocklist','--disable-gpu-vsync','--enable-unsafe-swiftshader']});
+          try{const p=await b.newPage();if(!await p.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')))throw Error('WebGL2 unavailable');}finally{await b.close()}
+          JS
+          set -o pipefail
+          if ! node .cloud-browser-test.mjs 2>&1 | tee out/chrome-launch.log; then
+            if grep -qiE 'sandbox|namespace|apparmor' out/chrome-launch.log && sysctl -n kernel.apparmor_restrict_unprivileged_userns 2>/dev/null | grep -qx 1; then
+              sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+              node .cloud-browser-test.mjs 2>&1 | tee -a out/chrome-launch.log
+            else exit 1; fi
+          fi
+          rm .cloud-browser-test.mjs
+      - name: Voice and original QA stills
+        working-directory: production
+        run: |
+          set -o pipefail
+          npm run voice | tee out/voice.txt
+          npm run stills
+          cp out/render.log out/stills.log
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          t=json.loads(Path('timeline.json').read_text())
+          print('Actual duration:',t['total'])
+          times=[l['t0']+(l['t1']-l['t0'])*f for l in t['lines'][1:4] for f in [.25,.5,.75,.95]]
+          Path('out/cut-times.txt').write_text(','.join(f'{x:.3f}' for x in times))
+          PY
+          node render.mjs --stills="$(cat out/cut-times.txt)" --s=0.5 --n=4 --out=cut-stills
+          cp out/render.log out/cut-stills.log
+          npm run sheet
+          npm run pencheck
+          npm run bench | tee out/bench.txt
+      - name: Upload early evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: bread-stills
+          path: |
+            production/stills/
+            production/cut-stills/
+            production/out/
+            production/timeline.json
+            production/story.json
+          retention-days: 14
+      - name: Render complete preview and check
+        working-directory: production
+        run: |
+          set -o pipefail
+          npm run preview
+          npm run check | tee out/preview-qa.txt
+      - name: Upload preview and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bread-preview
+          path: |
+            production/out/
+            production/stills/
+            production/cut-stills/
+            production/timeline.json
+            production/story.json
+            production/bread/film.js
+            production/sound/mix.wav
+          if-no-files-found: warn
+          retention-days: 14
