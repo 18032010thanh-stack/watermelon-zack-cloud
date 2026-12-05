@@ -33,3 +33,34 @@ s['lines'][2]['cam']={'from':{'az':49,'el':34,'fill':.68},'to':{'az':35,'el':37,
 s['lines'][3]['cam']={'from':{'az':34,'el':37,'fill':.70},'to':{'az':38,'el':46,'fill':.78}}
 p.write_text(json.dumps(s,indent=2)+'\n')
 print('Revision 1 applied: composition, retained fragment visibility, pulp surface, blade material.')
+
+
+# Revision 2 — evidence from run 47544232816: opening crop, flat pulp,
+# regular seed ring, dominant table texture, blade obscures third cut.
+p=Path('pilot/film.js')
+edit(p,[
+("blend(first.park,first.start,t/Math.max(.001,film.at(1,0)))","blend(first.park.clone().setY(1.077),first.start,t/Math.max(.001,film.at(1,0)))"),
+("c:V(0,origin.y+.165,.015),r:.125","c:V(0,origin.y+.143,.015),r:.145"),
+("tint:new THREE.Color(.80,.762,.762)","tint:new THREE.Color(.65,.68,.71)"),
+])
+p=Path('pilot/watermelon.js')
+edit(p,[
+("const flesh=wet('#ffffff',{vertexColors:true,roughness:.43,clearcoat:.30,clearcoatRoughness:.32,bumpMap:pulpMap,bumpScale:.0011,side:THREE.DoubleSide});", """const colorPixels=new Uint8Array(pixels.length);
+for(let i=0;i<size*size;i++){
+ const x=i%size,y=Math.floor(i/size),j=i*4;
+ const fib=.5+.5*Math.sin(x*.09+Math.sin(y*.11)*1.8)*Math.cos(y*.13-x*.07);
+ const grain=pixels[j]/255, v=Math.round(255*(.70+.18*fib+.12*grain));
+ colorPixels[j]=v;colorPixels[j+1]=Math.round(v*(.94+.06*fib));colorPixels[j+2]=Math.round(v*(.91+.09*fib));colorPixels[j+3]=255;
+}
+const pulpColor=new THREE.DataTexture(colorPixels,size,size,THREE.RGBAFormat);
+pulpColor.colorSpace=THREE.SRGBColorSpace;pulpColor.wrapS=pulpColor.wrapT=THREE.RepeatWrapping;pulpColor.magFilter=THREE.LinearFilter;pulpColor.minFilter=THREE.LinearMipmapLinearFilter;pulpColor.generateMipmaps=true;pulpColor.needsUpdate=true;
+const flesh=wet('#ffffff',{vertexColors:true,map:pulpColor,roughness:.49,clearcoat:.22,clearcoatRoughness:.36,bumpMap:pulpMap,bumpScale:.0018,side:THREE.DoubleSide});"""),
+("p[i+(ax+1)%3]*25,p[i+(ax+2)%3]*25","p[i+(ax+1)%3]*12,p[i+(ax+2)%3]*12"),
+("const a=i*2.3999632297+axis*.83,rad=.36+.28*((i*7%19)/19)","const a=i*2.3999632297+axis*.83+.23*Math.sin(i*7.13+axis),rad=.26+.43*((i*7%19)/19)"),
+("m.scale.set(.0021,.0048,.0008)","m.scale.set(.0018+.0006*(.5+.5*Math.sin(i*3.7)),.0035+.0016*(.5+.5*Math.cos(i*2.1)),.00085)"),
+])
+p=Path('pilot/story.json');s=json.loads(p.read_text())
+s['lines'][0]['cam']={'from':{'az':44,'el':24,'fill':1.05},'to':{'az':48,'el':26,'fill':1.20}}
+s['lines'][3]['cam']={'from':{'az':45,'el':48,'fill':.68},'to':{'az':42,'el':51,'fill':.76}}
+p.write_text(json.dumps(s,indent=2)+'\n')
+print('Revision 2 applied: opening framing, organic pulp color and seed variation, quieter table, elevated third-cut camera.')
