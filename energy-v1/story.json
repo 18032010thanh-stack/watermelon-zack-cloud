@@ -59,7 +59,7 @@
     },
     {
       "text": "Imagine one bubble a millimeter across. Now imagine repeatedly halving its diameter.",
-      "move": "pushIn",
+      "move": "flip",
       "on": "bubble",
       "cam": {
         "from": {
