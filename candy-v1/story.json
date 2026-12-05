@@ -59,7 +59,7 @@
     },
     {
       "text": "The sweet coating contains sugar, including sucrose in many recipes.",
-      "move": "pushIn",
+      "move": "flip",
       "on": "grains",
       "cam": {
         "from": {
