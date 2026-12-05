@@ -17,7 +17,7 @@ concurrency:
 jobs:
   render:
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - name: Verify original kit and isolate new film
@@ -30,6 +30,7 @@ jobs:
           python3 coffee-v1/prepare.py
           node --check production/coffee-v1/film.js
           node --check production/film.js
+          node --check production/render.mjs
           python3 coffee-v1/fetch_molecule.py
       - uses: actions/setup-node@v4
         with:
