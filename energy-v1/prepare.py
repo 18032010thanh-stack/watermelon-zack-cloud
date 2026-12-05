@@ -21,9 +21,9 @@ mesh(fluid,new T.CircleGeometry(.17,64),amber,V(0,.225,0)).rotation.x=-Math.PI/2
 mesh(fluid,new T.TorusGeometry(.17,.005,12,64),glass,V(0,.225,0)).rotation.x=Math.PI/2;
 const bubbles=[],bubbleMat=new T.MeshPhysicalMaterial({color:0xf8ecd3,roughness:.06,clearcoat:1,transparent:true,opacity:.40,depthWrite:false});
 for(let i=0;i<34;i++){const a=hash(i+11)*TAU,r=.15*Math.sqrt(hash(i+21)),m=ball(fluid,V(r*Math.cos(a),-.22+hash(i+31)*.44,r*Math.sin(a)),.006+hash(i+41)*.012,bubbleMat);bubbles.push(m)}
-const bubble=station(1,'bubble',.27),outer=ball(bubble,V(),.23,new T.MeshPhysicalMaterial({color:0xdde5f1,roughness:.10,clearcoat:1,transparent:true,opacity:.22,depthWrite:false}));
-const inner=ball(bubble,V(),.23,new T.MeshPhysicalMaterial({color:0xf5dcb1,roughness:.14,clearcoat:1,transparent:true,opacity:.65,depthWrite:false}));
-const rim=mesh(bubble,new T.TorusGeometry(.23,.004,8,72),matte('#f3e8cb'));rim.rotation.y=.16;
+const bubble=station(1,'bubble',.27),outer=ball(bubble,V(),.23,new T.MeshPhysicalMaterial({color:0xdde5f1,roughness:.075,clearcoat:1,transparent:true,opacity:.12,depthWrite:false}));
+const inner=ball(bubble,V(),.23,new T.MeshPhysicalMaterial({color:0xf5dcb1,roughness:.095,clearcoat:.8,transparent:true,opacity:.04,depthWrite:false}));
+const rim=mesh(bubble,new T.TorusGeometry(.23,.0025,8,72),new T.MeshPhysicalMaterial({color:0xf3e8cb,roughness:.14,clearcoat:1,transparent:true,opacity:.48,depthWrite:false}));rim.rotation.y=.16;
 const co2=station(2,'co2',.31),molecule=group(co2),O=matte('#d84137'),C=matte('#333b45'),bond=matte('#a6a5a1');
 ball(molecule,V(),.072,C);
 for(const sign of [-1,1]){
