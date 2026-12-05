@@ -11,9 +11,10 @@ bond=c['bonds'];m={'cid':1548943,'source':url,'sha256':hashlib.sha256(raw).hexdi
 pathlib.Path('production/chili-v1/molecule.json').write_text(json.dumps(m))
 print('Validated capsaicin:',Counter(els),len(m['bonds']),'bonds')
 
-url='https://cdn.mint.gg/owned-artifacts/d4e8d42a826dce293d6db23885aa0b869f71e2f5de07911e77a4347066951076'
+# Use the publicly offered CC0 download from an independent provider.
+url='https://grab3d.com/dl/chili-pepper/chili-pepper.glb'
 with urllib.request.urlopen(url,timeout=90) as f: raw=f.read()
 assert raw[:4]==b'glTF' and len(raw)>100000, 'Invalid downloaded GLB'
 root=pathlib.Path('production/chili-v1');(root/'pepper.glb').write_bytes(raw)
-(root/'source.json').write_text(json.dumps({'asset':'https://mint.gg/free-3d-models/red-chili-pepper','license':'CC0','url':url,'sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw)},indent=2))
+(root/'source.json').write_text(json.dumps({'asset':'https://grab3d.com/models/food/chili-pepper/','license':'CC0','url':url,'sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw),'selection':'isolate single pepper from three-pepper source'},indent=2))
 assert all(a in ids and b in ids for a,b,_ in m['bonds'])
