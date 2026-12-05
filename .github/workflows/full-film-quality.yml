@@ -1,0 +1,169 @@
+name: Full film — original quality gates
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/full-film-quality.yml', 'quality/full-next.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: full-film-quality
+  cancel-in-progress: false
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Load review and check preceding run
+        run: |
+          python3 - <<'PY'
+          import json,os
+          r=json.load(open('quality/full-next.json'))
+          assert r['mode'] in ['sheet','bench','preview','final']
+          assert r['review']['verdict']=='pass'
+          assert r['review']['evidence'] and not r['review']['open_material_issues']
+          if r['mode']=='final': assert r['review'].get('user_approved') is True
+          with open(os.environ['GITHUB_ENV'],'a') as f:
+              for key,val in [('MODE',r['mode']),('PREV_RUN',r['previous_run']),('ARTIFACT',r['artifact'])]:
+                  f.write(key+'='+str(val)+'\n')
+          PY
+          GH_TOKEN=${{ github.token }} gh api "repos/$GITHUB_REPOSITORY/actions/runs/$(python3 -c 'import json;print(json.load(open("quality/full-next.json"))["previous_run"])')" > /tmp/full-prior-run.json
+          python3 - <<'PY'
+          import json,subprocess
+          r=json.load(open('quality/full-next.json'));p=json.load(open('/tmp/full-prior-run.json'))
+          assert p['conclusion']=='success'
+          assert p['id']==int(r['previous_run'])
+          expected='.github/workflows/full-film-stills.yml' if r['mode']=='sheet' else '.github/workflows/full-film-quality.yml'
+          assert p['path'].split('@')[0]==expected
+          subprocess.run(['git','merge-base','--is-ancestor',p['head_sha'],'HEAD'],check=True)
+          subprocess.run(['git','diff','--quiet',p['head_sha'],'HEAD','--','full-film','revisions','watermelon_v2_part1_code_assets.zip','watermelon_v2_part2_models.zip'],check=True)
+          PY
+      - name: Prepare independent production copy
+        run: |
+          mkdir bundle
+          for z in watermelon_v2_part1_code_assets.zip watermelon_v2_part2_models.zip; do unzip -q "$z" -d bundle; done
+          (cd bundle && sha256sum -c ORIGINAL_SHA256.txt)
+          cp -a bundle/kit production
+          (cd production && python3 ../revisions/apply.py)
+          python3 full-film/prepare.py
+          node --check production/pilot/film.js
+          node --check production/pilot/micro-scenes.js
+          node --check production/pilot/watermelon.js
+      - name: Restore and verify exact reviewed evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT }}
+          run-id: ${{ env.PREV_RUN }}
+          github-token: ${{ github.token }}
+          path: prior
+      - name: Check source, audio, and evidence hashes
+        run: |
+          python3 - <<'PY'
+          import json,os,hashlib,pathlib,shutil
+          root=pathlib.Path('prior');dst=pathlib.Path('production')
+          m=json.loads((root/'stage-manifest.json').read_text())
+          p=json.load(open('/tmp/full-prior-run.json'))
+          assert m['scope']=='full-film-to-quark' and m['commit']==p['head_sha']
+          assert m['stage']=={'sheet':'stills','bench':'sheet','preview':'bench','final':'preview'}[os.environ['MODE']]
+          for n,h in m['sha256'].items():
+              assert hashlib.sha256((root/n).read_bytes()).hexdigest()==h,n
+              if n in ['story.json','pilot/film.js','pilot/watermelon.js','pilot/micro-scenes.js']:
+                  assert hashlib.sha256((dst/n).read_bytes()).hexdigest()==h,'Source changed: '+n
+              else:
+                  target=dst/n;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(root/n,target)
+          (dst/'out').mkdir(exist_ok=True)
+          shutil.copyfile('quality/full-next.json',dst/'out'/('review-'+os.environ['MODE']+'.json'))
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: production/package-lock.json
+      - name: Ensure FFmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+      - name: Original setup and cloud Chrome
+        working-directory: production
+        run: |
+          npm ci --no-audit --no-fund
+          npm run setup
+          if command -v google-chrome >/dev/null; then echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"; fi
+      - name: Verify browser and WebGL2
+        working-directory: production
+        run: |
+          mkdir -p out
+          cat > .cloud-browser-test.mjs <<'JS'
+          import puppeteer from 'puppeteer';
+          const b=await puppeteer.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,dumpio:true,args:['--hide-scrollbars','--force-color-profile=srgb','--enable-gpu','--ignore-gpu-blocklist','--disable-gpu-vsync','--enable-unsafe-swiftshader']});
+          try{const page=await b.newPage();if(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')))throw Error('WebGL2 unavailable');}finally{await b.close()}
+          JS
+          set -o pipefail
+          if ! node .cloud-browser-test.mjs 2>&1 | tee out/chrome-launch.log; then
+            if grep -qiE 'sandbox|namespace|apparmor' out/chrome-launch.log && sysctl -n kernel.apparmor_restrict_unprivileged_userns 2>/dev/null | grep -qx 1; then
+              sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+              node .cloud-browser-test.mjs 2>&1 | tee -a out/chrome-launch.log
+            else exit 1; fi
+          fi
+          rm .cloud-browser-test.mjs
+      - name: Original contact sheet
+        if: env.MODE == 'sheet'
+        working-directory: production
+        run: npm run sheet
+      - name: Original pencheck and benchmark
+        if: env.MODE == 'bench'
+        working-directory: production
+        run: |
+          set -o pipefail
+          npm run pencheck
+          grep -F 'PENCHECK PASS' out/pencheck.txt
+          npm run bench | tee out/bench.txt
+      - name: Original preview and checks
+        if: env.MODE == 'preview'
+        working-directory: production
+        run: |
+          set -o pipefail
+          npm run preview
+          npm run check | tee out/preview-qa.txt
+          grep -F 'ALL GATES PASS' out/preview-qa.txt
+      - name: Original final and checks
+        if: env.MODE == 'final'
+        working-directory: production
+        run: |
+          set -o pipefail
+          npm run final
+          npm run check | tee out/final-qa.txt
+          grep -F 'ALL GATES PASS' out/final-qa.txt
+      - name: Seal evidence
+        working-directory: production
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,hashlib,os
+          p=pathlib.Path; mode=os.environ['MODE']
+          required={'sheet':['out/sheet.jpg'],'bench':['out/sheet.jpg','out/pencheck.txt','out/bench.txt'],'preview':['out/preview.mp4','out/preview-qa.txt'],'final':['out/final.mp4','out/final-qa.txt']}[mode]
+          for n in required: assert p(n).is_file(),n
+          files=[p(n) for n in ['story.json','timeline.json','sound/mix.wav','pilot/film.js','pilot/watermelon.js','pilot/micro-scenes.js']]
+          for d in ['stills','detail-stills','out']: files.extend(x for x in p(d).glob('*') if x.is_file())
+          p('stage-manifest.json').write_text(json.dumps({'scope':'full-film-to-quark','stage':mode,'commit':os.environ['GITHUB_SHA'],'sha256':{str(f):hashlib.sha256(f.read_bytes()).hexdigest() for f in files}},indent=2))
+          PY
+      - name: Upload original quality evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-film-quality-evidence
+          path: |
+            production/story.json
+            production/timeline.json
+            production/sound/mix.wav
+            production/pilot/film.js
+            production/pilot/watermelon.js
+            production/pilot/micro-scenes.js
+            production/stage-manifest.json
+            production/stills/
+            production/detail-stills/
+            production/out/
+          if-no-files-found: warn
+          retention-days: 14

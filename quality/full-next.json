@@ -1,0 +1,11 @@
+{
+  "mode": "sheet",
+  "previous_run": "47557855203",
+  "artifact": "full-film-stills-evidence",
+  "review": {
+    "verdict": "pass",
+    "evidence": "Run 47557855203 artifact 15948727601: 14 shot/end stills and 9 detail stills viewed; all 35 manifest hashes verified. V3 fills the frame substantially better, cloud discernible, quark visibly magnified. Captions readable; intentional tight detail crops and caption contact allowed by user; check continuity, edge cropping and physical cutting motion in sheet/preview. No final acceptance.",
+    "open_material_issues": [],
+    "scope": "still composition only; not scientific certification or motion approval"
+  }
+}
