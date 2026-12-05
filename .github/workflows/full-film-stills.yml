@@ -1,0 +1,106 @@
+name: Full film — scientific stills
+on:
+  push:
+    branches: [main]
+    paths: ['full-film/**', '.github/workflows/full-film-stills.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: full-film-stills
+  cancel-in-progress: true
+jobs:
+  stills:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare independent production copy
+        run: |
+          mkdir bundle
+          for z in watermelon_v2_part1_code_assets.zip watermelon_v2_part2_models.zip; do unzip -q "$z" -d bundle; done
+          (cd bundle && sha256sum -c ORIGINAL_SHA256.txt)
+          cp -a bundle/kit production
+          (cd production && python3 ../revisions/apply.py)
+          python3 full-film/prepare.py
+          node --check production/pilot/film.js
+          node --check production/pilot/micro-scenes.js
+          node --check production/pilot/watermelon.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: production/package-lock.json
+      - name: Ensure FFmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+      - name: Original setup and cloud Chrome
+        working-directory: production
+        run: |
+          npm ci --no-audit --no-fund
+          npm run setup
+          if command -v google-chrome >/dev/null; then echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"; fi
+      - name: Verify browser and WebGL2
+        working-directory: production
+        run: |
+          mkdir -p out
+          cat > .cloud-browser-test.mjs <<'JS'
+          import puppeteer from 'puppeteer';
+          const b=await puppeteer.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,dumpio:true,args:['--hide-scrollbars','--force-color-profile=srgb','--enable-gpu','--ignore-gpu-blocklist','--disable-gpu-vsync','--enable-unsafe-swiftshader']});
+          try{const page=await b.newPage();if(!await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')))throw Error('WebGL2 unavailable');}finally{await b.close()}
+          JS
+          set -o pipefail
+          if ! node .cloud-browser-test.mjs 2>&1 | tee out/chrome-launch.log; then
+            if grep -qiE 'sandbox|namespace|apparmor' out/chrome-launch.log && sysctl -n kernel.apparmor_restrict_unprivileged_userns 2>/dev/null | grep -qx 1; then
+              sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+              node .cloud-browser-test.mjs 2>&1 | tee -a out/chrome-launch.log
+            else exit 1; fi
+          fi
+          rm .cloud-browser-test.mjs
+      - name: Original voice and full-film shot stills
+        working-directory: production
+        run: |
+          set -o pipefail
+          npm run voice | tee out/voice.txt
+          python3 pilot/stage.py timing
+          npm run stills
+          cp out/render.log out/stills-original.log
+          python3 - <<'PY'
+          import json,pathlib
+          t=json.load(open('timeline.json'))
+          times=[l['t0']+(l['t1']-l['t0'])*.68 for l in t['lines'][4:]]
+          pathlib.Path('out/micro-times.txt').write_text(','.join(f'{x:.3f}' for x in times))
+          PY
+          node render.mjs --stills="$(cat out/micro-times.txt)" --s=0.5 --n=8 --out=detail-stills
+          cp out/render.log out/micro-render.log
+      - name: Seal actual evidence
+        working-directory: production
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,hashlib,os
+          p=pathlib.Path
+          files=[p('story.json'),p('timeline.json'),p('sound/mix.wav'),p('pilot/film.js'),p('pilot/watermelon.js'),p('pilot/micro-scenes.js')]
+          for d in ['stills','detail-stills','out']:
+              files.extend(x for x in p(d).glob('*') if x.is_file())
+          assert len(list(p('stills').glob('*.jpg')))>=13
+          assert len(list(p('detail-stills').glob('*.jpg')))==9
+          p('stage-manifest.json').write_text(json.dumps({'scope':'full-film-to-quark','stage':'stills','commit':os.environ['GITHUB_SHA'],'sha256':{str(f):hashlib.sha256(f.read_bytes()).hexdigest() for f in files}},indent=2))
+          PY
+      - name: Upload full-film evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-film-stills-evidence
+          path: |
+            production/story.json
+            production/timeline.json
+            production/sound/mix.wav
+            production/pilot/film.js
+            production/pilot/watermelon.js
+            production/pilot/micro-scenes.js
+            production/stage-manifest.json
+            production/stills/
+            production/detail-stills/
+            production/out/
+          if-no-files-found: warn
+          retention-days: 14
