@@ -36,8 +36,8 @@ film.act=t=>{
  const k=t<film.line(1).t0?0:clamp(film.k(i+1,t));
  const down=smooth(clamp((k-.10)/.39)),up=smooth(clamp((k-.61)/.32));
  blade.position.set(cutXs[i],.773+height+.035-(height+.034)*down+(height+.034)*up,.025*Math.sin(k*TAU*3)*Math.sin(Math.PI*down));
- blade.visible=t<film.line(4).t0;blade.rotation.x=.018*Math.sin(k*TAU);
- crumbs.forEach((m,j)=>{const cut=j%3,local=clamp(film.k(cut+1,t)),p=clamp((local-.49)/.42),h=hash(j*3+51);m.visible=local>.49&&t<film.line(4).t0;m.position.set(cutXs[cut]+(hash(j*3+52)-.5)*.08*p,.775+.045*Math.sin(Math.PI*p)*h,(hash(j*3+53)-.5)*.14*p);m.rotation.set(p*4+j,p*2,0)});
+ blade.visible=t>=film.line(1).t0&&t<film.line(4).t0;blade.rotation.x=.018*Math.sin(k*TAU);
+ crumbs.forEach((m,j)=>{const cut=j%3,local=clamp(film.k(cut+1,t)),p=clamp((local-.49)/.42),h=hash(j*3+51);m.visible=local>.49&&t<film.line(4).t0;m.position.set(cutXs[cut]+(hash(j*3+52)-.5)*.08*p,.775+.045*Math.sin(Math.PI*p)*h,(hash(j*3+53)-.5)*.14*p);m.scale.y=m.scale.x*(.27+.32*hash(j+615));m.scale.z=m.scale.x*(.62+.38*hash(j+616));m.rotation.set(p*4+j,p*2,0)});
 """
 # Add a laminated micro-cutaway in the same magnified crumb station.
 # The walls of the air pockets are from the V3 porous geometry; layered bands are schematic.
@@ -51,6 +51,7 @@ for(let j=0;j<5;j++){
 micro=micro.replace("const starch=station",lam+"\nconst starch=station",1)
 # Existing scientific stations remain unchanged except the final three-axis rotation:
 microact=microact.replace("splitVis.rotation.set(axis===1?Math.PI/2:0,axis===2?Math.PI/2:0,axis===1?Math.PI/2:0)","splitVis.rotation.set(0,axis===2?Math.PI/2:0,axis===1?Math.PI/2:0)")
+knife=knife.replace('mesh(blade,steelGeo,metal);','mesh(blade,steelGeo,metal);blade.scale.set(.83,.83,.83);')
 result="import {makeCroissant} from './croissant.js';\n"+prefix+texture+macro+knife+micro+act+microact
 out=root/'croissant-v1'/'film.js';out.write_text(result)
 (root/'film.js').write_text("export {ready} from './croissant-v1/film.js';\n")
