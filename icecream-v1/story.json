@@ -1,0 +1,214 @@
+{
+  "title": "How small can ice cream get?",
+  "voice": "en-US-AndrewNeural",
+  "rate": "+6%",
+  "gap": 0.12,
+  "captions": true,
+  "sfx": false,
+  "lines": [
+    {
+      "text": "How small could a scoop of ice cream get?",
+      "move": "macroPush",
+      "on": "cone",
+      "cam": {
+        "from": {
+          "az": 25,
+          "el": 14,
+          "fill": 0.86
+        },
+        "to": {
+          "az": 35,
+          "el": 22,
+          "fill": 0.9
+        }
+      }
+    },
+    {
+      "text": "Imagine a scoop of vanilla ice cream, seventy six millimeters across.",
+      "move": "reveal",
+      "on": "scoop",
+      "cam": {
+        "from": {
+          "az": 35,
+          "el": 18,
+          "fill": 0.78
+        },
+        "to": {
+          "az": 42,
+          "el": 25,
+          "fill": 0.85
+        }
+      }
+    },
+    {
+      "text": "Inside it are tiny ice crystals, air pockets and droplets of fat.",
+      "move": "flip",
+      "on": "structure",
+      "cam": {
+        "from": {
+          "az": 9,
+          "el": 13,
+          "fill": 0.8
+        },
+        "to": {
+          "az": 15,
+          "el": 16,
+          "fill": 0.8250000000000001
+        }
+      }
+    },
+    {
+      "text": "The ice crystals are formed from water molecules.",
+      "move": "pushIn",
+      "on": "crystals",
+      "cam": {
+        "from": {
+          "az": 9,
+          "el": 13,
+          "fill": 0.79
+        },
+        "to": {
+          "az": 15,
+          "el": 16,
+          "fill": 0.8150000000000001
+        }
+      }
+    },
+    {
+      "text": "Every water molecule has one oxygen atom and two hydrogen atoms.",
+      "move": "flip",
+      "on": "water",
+      "cam": {
+        "from": {
+          "az": 10,
+          "el": 14,
+          "fill": 0.77
+        },
+        "to": {
+          "az": 16,
+          "el": 17,
+          "fill": 0.795
+        }
+      }
+    },
+    {
+      "text": "They form a bent shape, with hydrogen atoms on either side.",
+      "move": "orbit",
+      "on": "water",
+      "cam": {
+        "from": {
+          "az": 28,
+          "el": 20,
+          "fill": 0.79
+        },
+        "to": {
+          "az": 34,
+          "el": 23,
+          "fill": 0.8150000000000001
+        }
+      }
+    },
+    {
+      "text": "Inside an oxygen atom, electrons form a cloud around the nucleus.",
+      "move": "flip",
+      "on": "atom",
+      "cam": {
+        "from": {
+          "az": 7,
+          "el": 13,
+          "fill": 0.79
+        },
+        "to": {
+          "az": 13,
+          "el": 16,
+          "fill": 0.8150000000000001
+        }
+      }
+    },
+    {
+      "text": "The common isotope oxygen sixteen has eight protons and eight neutrons.",
+      "move": "flip",
+      "on": "nucleus",
+      "cam": {
+        "from": {
+          "az": 10,
+          "el": 14,
+          "fill": 0.76
+        },
+        "to": {
+          "az": 16,
+          "el": 17,
+          "fill": 0.785
+        }
+      }
+    },
+    {
+      "text": "A proton contains quarks and gluons, including two up and one down valence quark.",
+      "move": "flip",
+      "on": "proton",
+      "cam": {
+        "from": {
+          "az": 7,
+          "el": 13,
+          "fill": 0.79
+        },
+        "to": {
+          "az": 13,
+          "el": 16,
+          "fill": 0.8150000000000001
+        }
+      }
+    },
+    {
+      "text": "At these scales, repeated halving becomes a mathematical calculation, not a physical cut.",
+      "move": "flip",
+      "on": "scale",
+      "cam": {
+        "from": {
+          "az": 9,
+          "el": 13,
+          "fill": 0.76
+        },
+        "to": {
+          "az": 15,
+          "el": 16,
+          "fill": 0.785
+        }
+      }
+    },
+    {
+      "text": "After one hundred twelve halvings of the scoop's diameter, we pass below the Planck length.",
+      "move": "slowPush",
+      "on": "scale",
+      "cam": {
+        "from": {
+          "az": 12,
+          "el": 17,
+          "fill": 0.82
+        },
+        "to": {
+          "az": 18,
+          "el": 20,
+          "fill": 0.845
+        }
+      }
+    },
+    {
+      "text": "That's about one point six times ten to the minus thirty five meters, not a proven minimum size.",
+      "move": "orbit",
+      "on": "scale",
+      "cam": {
+        "from": {
+          "az": 22,
+          "el": 19,
+          "fill": 0.8
+        },
+        "to": {
+          "az": 28,
+          "el": 22,
+          "fill": 0.8250000000000001
+        }
+      }
+    }
+  ]
+}
