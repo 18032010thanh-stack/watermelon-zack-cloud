@@ -1,5 +1,5 @@
 {
-  "title": "How far can you cut a slice of carrot cake?",
+  "title": "How far can you cut a carrot cake in half?",
   "voice": "en-US-AndrewNeural",
   "rate": "+6%",
   "gap": 0.12,
@@ -7,7 +7,7 @@
   "sfx": false,
   "lines": [
     {
-      "text": "How far could you cut a slice of carrot cake in half?",
+      "text": "How far could you cut a carrot cake in half?",
       "move": "macroPush",
       "on": "cake",
       "cam": {
@@ -24,7 +24,7 @@
       }
     },
     {
-      "text": "Start with a slice ten centimeters long, and cut it down the middle.",
+      "text": "Start with a small ring cake, ten centimeters across, and cut it down the middle.",
       "move": "reveal",
       "on": "cake",
       "cam": {
@@ -177,7 +177,7 @@
       }
     },
     {
-      "text": "After one hundred thirteen halvings of the original length, we pass below the Planck length.",
+      "text": "After one hundred thirteen halvings of the original diameter, we pass below the Planck length.",
       "move": "slowPush",
       "on": "scale",
       "cam": {
