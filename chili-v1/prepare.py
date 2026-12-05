@@ -10,6 +10,36 @@ source=source.replace("const shape=new T.Shape(h);const geo=new T.ShapeGeometry(
  const c=h.reduce((a,b)=>a.add(b),new T.Vector2()).multiplyScalar(1/h.length);
  shape.holes.push(new T.Path(h.map(v=>v.clone().lerp(c,.19)).reverse()));const geo=new T.ShapeGeometry(shape);""")
 source=source.replace("clearcoat:.32","clearcoat:.30").replace("export async function makeCroissant","export async function makePepper")
+# Select a single source mesh when the asset has multiple separated peppers.
+# If peppers are combined into one mesh, isolate the largest connected welded island.
+selector=r"""
+const root0=gltf.scene;root0.updateMatrixWorld(true);
+const originals=[];root0.traverse(o=>{if(o.isMesh)originals.push(o)});
+const candidates=[];
+for(const o of originals){
+ const geo=o.geometry.clone();geo.applyMatrix4(o.matrixWorld);
+ const p=geo.attributes.position,idx=geo.index;const count=idx?idx.count:p.count;
+ const parent=Array.from({length:p.count},(_,i)=>i);
+ const find=i=>{while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i]}return i};
+ const join=(a,b)=>{a=find(a);b=find(b);if(a!==b)parent[b]=a};
+ const seen=new Map();
+ for(let i=0;i<p.count;i++){const key=[p.getX(i),p.getY(i),p.getZ(i)].map(x=>Math.round(x*1e6)).join(',');if(seen.has(key))join(i,seen.get(key));else seen.set(key,i)}
+ for(let k=0;k<count;k+=3){const ids=[0,1,2].map(j=>idx?idx.getX(k+j):k+j);join(ids[0],ids[1]);join(ids[1],ids[2])}
+ const islands=new Map();
+ for(let k=0;k<count;k+=3){const ids=[0,1,2].map(j=>idx?idx.getX(k+j):k+j);const key=find(ids[0]);if(!islands.has(key))islands.set(key,[]);islands.get(key).push(...ids)}
+ for(const ids of islands.values()){if(ids.length<150)continue;
+  const g=new T.BufferGeometry();
+  for(const name of ['position','normal','uv']){const a=geo.attributes[name];if(!a)continue;const v=[];for(const i of ids)for(let j=0;j<a.itemSize;j++)v.push(a.array[i*a.itemSize+j]);g.setAttribute(name,new T.Float32BufferAttribute(v,a.itemSize))}
+  g.computeBoundingBox();const s=g.boundingBox.getSize(new T.Vector3());candidates.push({g,m:o.material,length:Math.max(s.x,s.y,s.z)});
+ }
+}
+candidates.sort((a,b)=>b.length-a.length);
+if(!candidates.length)throw Error('No source pepper geometry');
+const selected=candidates[0],isolated=new T.Group();isolated.add(new T.Mesh(selected.g,selected.m));
+gltf.scene=isolated;
+"""
+source=source.replace("gltf.scene.updateMatrixWorld(true);",selector+"\\ngltf.scene.updateMatrixWorld(true);",1)
+
 (out/'pepper.js').write_text(source)
 bread=Path('bread-v3/film.js').read_text()
 prefix=bread[:bread.index('const crustMap=')]
