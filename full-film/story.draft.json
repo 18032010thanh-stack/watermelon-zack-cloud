@@ -1,0 +1,76 @@
+{
+  "title": "How far can you cut a watermelon? — down to quarks",
+  "voice": "en-US-AndrewNeural",
+  "rate": "+0%",
+  "captions": true,
+  "sfx": false,
+  "status": "draft — narration and shot plan awaiting explicit approval under original SKILL.md",
+  "lines": [
+    {
+      "text": "A blade approaches the rind.",
+      "move": "macroPush",
+      "on": "rind"
+    },
+    {
+      "text": "One cut splits the watermelon in half.",
+      "move": "reveal",
+      "on": "melon"
+    },
+    {
+      "text": "Turn the blade and cut again.",
+      "move": "orbit",
+      "on": "melon"
+    },
+    {
+      "text": "A third cut leaves a smaller piece.",
+      "move": "follow",
+      "on": "melon"
+    },
+    {
+      "text": "Keep dividing the pieces, and they become too small to see without magnification.",
+      "move": "pushIn",
+      "on": "smallPiece"
+    },
+    {
+      "text": "The flesh is made of plant cells, each surrounded by a cell wall.",
+      "move": "flip",
+      "on": "plantCells"
+    },
+    {
+      "text": "Look inside a cell wall and you find bundles of tiny cellulose fibres.",
+      "move": "pushIn",
+      "on": "cellWall"
+    },
+    {
+      "text": "Cellulose is made of long chains of linked glucose units.",
+      "move": "flip",
+      "on": "cellulose"
+    },
+    {
+      "text": "Each glucose unit contains carbon, hydrogen and oxygen atoms.",
+      "move": "orbit",
+      "on": "glucoseUnit"
+    },
+    {
+      "text": "Zoom in on carbon, and a tiny nucleus sits inside a cloud of electrons.",
+      "move": "flip",
+      "on": "carbonAtom"
+    },
+    {
+      "text": "That nucleus contains protons and neutrons bound together.",
+      "move": "pushIn",
+      "on": "carbonNucleus"
+    },
+    {
+      "text": "Inside a proton are two up quarks and one down quark, along with gluons and other quantum fluctuations.",
+      "move": "flip",
+      "on": "proton"
+    },
+    {
+      "text": "A knife cannot separate individual quarks, and no smaller structure inside a quark has been detected.",
+      "move": "slowPush",
+      "on": "quark"
+    }
+  ],
+  "estimatedNarrationWords": 139
+}
