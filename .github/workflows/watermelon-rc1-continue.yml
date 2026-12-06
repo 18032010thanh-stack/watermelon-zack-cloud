@@ -1,0 +1,75 @@
+name: Watermelon RC1 — continue from packaged kit
+on:
+  push:
+    branches: [main]
+    paths: ['rc1-delta/**','.github/workflows/watermelon-rc1-continue.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: watermelon-rc1-continuation
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download exact previously published RC1 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: watermelon-to-quark-v2-rc1
+          run-id: 47613480764
+          github-token: ${{ github.token }}
+          path: rc1-artifact
+      - name: Unpack RC1 and verify immutable baseline
+        run: |
+          mkdir rc1
+          unzip -q rc1-artifact/WATERMELON_TO_QUARK_V2_RC1.zip -d rc1
+          (cd rc1 && sha256sum -c SHA256.txt)
+          cp -a rc1/kit production
+          python3 rc1-delta/apply.py
+          node production/continuous-cut/cut-ledger.test.mjs
+          node production/tools/log-check.test.mjs
+          node --check production/continuous-cut/film.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: production/package-lock.json
+      - name: Original setup on cloud
+        working-directory: production
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          npm ci --no-audit --no-fund
+          if command -v google-chrome >/dev/null; then export CHROME_PATH="$(command -v google-chrome)"; echo "CHROME_PATH=$CHROME_PATH" >> "$GITHUB_ENV"; fi
+          npm run setup
+          mkdir -p out
+          npm run log-check
+      - name: Representative V7 stills and continuity diagnostic
+        working-directory: production
+        run: |
+          node render.mjs --stills=0.3,3.6,10.4,20.9,24.9,29,34,40.2,41.8,42.6,46.6,50.3,52.8 --s=.5 --n=1 --out=diagnostic-stills
+          test "$(find diagnostic-stills -name '*.jpg' | wc -l)" -eq 13
+          node render.mjs --video --quality=preview --s=.25 --n=1 --jobs=2 --out=out/continuous-v7.mp4
+          python3 - <<'PY'
+          import json,subprocess
+          p=json.loads(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height,nb_frames,r_frame_rate','-show_entries','format=duration','-of','json','out/continuous-v7.mp4']))
+          v=p['streams'][0]
+          assert (v['width'],v['height'],int(v['nb_frames']),v['r_frame_rate'])==(270,480,1602,'30/1'),v
+          assert abs(float(p['format']['duration'])-53.4)<.034,p
+          open('out/ffprobe.json','w').write(json.dumps(p,indent=2))
+          print(p)
+          PY
+      - name: Upload actual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: watermelon-rc1-v7-evidence
+          path: |
+            production/diagnostic-stills/
+            production/out/continuous-v7.mp4
+            production/out/ffprobe.json
+            production/out/render.log
+          if-no-files-found: warn
