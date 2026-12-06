@@ -1,0 +1,75 @@
+name: Zack Blender — episode 01 key-pose preview
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths:
+      - '.github/workflows/zack-keypose01.yml'
+      - 'zack-blender/keypose01.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: ['01']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check adapter syntax and original source
+        run: |
+          set -euo pipefail
+          python3 -m py_compile zack-blender/keypose01.py
+          cat zack-source.zip.part01 zack-source.zip.part02 > "$RUNNER_TEMP/zack-original.zip"
+          python3 zack-blender/risk-gates.py source "$RUNNER_TEMP/zack-original.zip"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47607823543'
+          name: zack-blender-baseline-evidence
+          path: inputs/baseline
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47608264464'
+          name: zack-cues-${{ matrix.episode }}
+          path: inputs/cues
+      - name: Install pinned Blender
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          wget --no-verbose --timeout=60 --tries=2 -O /tmp/blender.tar.xz https://download.blender.org/release/Blender5.2/blender-5.2.2-linux-x64.tar.xz
+          mkdir /tmp/blender
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+          /tmp/blender/blender --version | grep 'Blender 5.2.2'
+      - name: Restore original scene and render key poses
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          timeout 900 python3 zack-blender/prepare.py "$RUNNER_TEMP/zack-original.zip" "$RUNNER_TEMP/zack-work"
+          ROOT="$PWD"
+          KIT="$RUNNER_TEMP/zack-work/zack-3d-short"
+          cd "$KIT/scripts"
+          B=/tmp/blender/blender
+          "$B" -b "$KIT/ready/family_ready.blend" --python-exit-code 1 -P kitchen_set.py -- none 16 360
+          "$B" -b renders/kitchen.blend --python-exit-code 1 -P "$RUNNER_TEMP/zack-pack.py" -- "$RUNNER_TEMP/kitchen-packed.blend" | tee "$ROOT/evidence/pack.log"
+          grep -Fx 'MISSING []' "$ROOT/evidence/pack.log"
+          "$B" -b "$RUNNER_TEMP/kitchen-packed.blend" --python-exit-code 1 -P "$ROOT/zack-blender/keypose01.py" -- "$KIT/scripts" "$ROOT/inputs/cues" "$ROOT/evidence"
+          test "$(find "$ROOT/evidence" -name 'S*.png' | wc -l)" -eq 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zack-episode01-unreviewed-stills
+          path: |
+            evidence/S*.png
+            evidence/preview.json
+            evidence/pack.log
+          if-no-files-found: warn
+          retention-days: 7
