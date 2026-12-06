@@ -67,7 +67,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: zack-episode01-v2-unreviewed-stills
+          name: zack-episode01-v3-unreviewed-stills
           path: |
             evidence/S*.png
             evidence/preview.json

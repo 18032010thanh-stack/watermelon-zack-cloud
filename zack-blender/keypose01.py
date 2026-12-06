@@ -60,7 +60,7 @@ if not .50<top<.57:raise ValueError('Original table height mismatch')
 spoon_home=spoon.matrix_world.copy()
 # A table surface diagnostic uses the spoon's original world-aligned dimensions.
 spoon_offset=center(spoon)-spoon.matrix_world.translation
-kid_start=Vector((1.42,-.64,0));kid_near=Vector((1.42,.60,0))
+kid_start=Vector((1.42,-.64,0));kid_near=Vector((1.42,.30,0))
 mom_stand=Vector((-1.08,-.03,0))
 def standing(arm,loc,heading,f,drop=0,lean=0):
     H['place_char'](arm,loc,heading,-.012-drop,f)
@@ -88,7 +88,8 @@ def camera(view,lens,stop,f):
     elif view=='pair':
         pts=person(M)+person(K);subjects=('Mom','Kid')
     elif view=='kid_fridge':
-        pts=person(K)+center_points(fridge);subjects=('Kid','Fridge')
+        q=eye(K);front=H['body_frame'](K)[0]*.5+Vector((-1,0,0))*.866
+        front.normalize();pts=[q,H['chest'](K),center(fridge)+Vector((0,-.38,.30))];subjects=('Kid','Fridge')
     elif view=='spoon_table':
         pts=center_points(spoon)+[H['wp'](M,M.pose.bones['lowerarm02.R'].tail)];subjects=('Mom','P_wooden_spoon','Table')
     elif view in ('kid_table','knuckle_table'):
@@ -107,6 +108,25 @@ def camera(view,lens,stop,f):
             z=min((chair.matrix_world@Vector(c)).z for c in chair.bound_box)
             pts=[Vector((q.x,q.y,z+.10)) for q in pts]
         subjects=('ChairBack1',)
+    if view in ('kid_table','knuckle_table'):
+        aim=sum(pts,Vector())/len(pts)
+        # Inspect from the open end of the table, below the tabletop.
+        dep=bpy.context.evaluated_depsgraph_get()
+        choices=[]
+        for pos in (Vector((thi.x+.38,tm.y,.24)),Vector((tlo.x-.38,tm.y,.24)),Vector((tm.x,tlo.y-.38,.24)),Vector((tm.x,thi.y+.38,.24))):
+            cam.location=pos;cam.rotation_euler=(aim-pos).to_track_quat('-Z','Y').to_euler();cam.data.lens=24;H['upd']()
+            good=0
+            for pt in pts:
+                d=pt-pos
+                if d.length<.05:continue
+                hit,loc,_,_,ob,_=sc.ray_cast(dep,pos,d.normalized(),distance=d.length-.025)
+                names=[]
+                while ob:names.append(ob.name);ob=ob.parent
+                q=world_to_camera_view(sc,cam,pt)
+                if q.z>0 and .05<q.x<.95 and .05<q.y<.95 and (not hit or any(n.startswith('Kid') for n in names) and (pt-loc).length<.18):good+=1
+            choices.append((good,pos))
+        good,pos=max(choices,key=lambda v:v[0]);H['set_cam'](pos,aim,24,aim,f,5.6)
+        return good==len(pts)
     return choose(H,view,pts,subjects,lens,stop,f,front)
 report=[]
 sc.render.resolution_x=360;sc.render.resolution_y=640;sc.render.resolution_percentage=100
@@ -158,12 +178,21 @@ for shot in tim['shots']:
         for p in K.pose.bones:p.matrix_basis.identity()
         K.rotation_euler=(math.pi/2,0,math.pi/2);K.location=(0,0,0);H['upd']()
         a,b=bounds(K);K.location+=Vector((tm.x-(a.x+b.x)/2,tm.y-(a.y+b.y)/2,.015-a.z));H['upd']()
+        K.keyframe_insert('location',frame=f);K.keyframe_insert('rotation_euler',frame=f)
+        for pb in K.pose.bones:
+            for con in pb.constraints:con.keyframe_insert('influence',frame=f)
         collisions=overlap(K,table);a,b=bounds(K)
         issues.append({'check':'crawl proxy','collisions':collisions,'kid_top':b.z,'status':'NOT_APPROVED'})
         if j==13:issues.append({'check':'knuckle contact','status':'NOT_BAKED'})
     for name,arm,body in [('mom',M,MB),('kid',K,KB)]:
         a,b,k=row[name+'_face'];H['set_face'](body,(f-1)/30,a,b,k,0,f);H['key_pose'](arm,f)
     view,lens,stop=row['view'];ok=camera(view,lens,stop,f)
+    # Evaluate the keyed pose at render time; record the actual root transform.
+    H['upd']()
+    expected=K.matrix_world.translation.copy()
+    sc.frame_set(f);H['upd']()
+    if (K.matrix_world.translation-expected).length>.005:
+        raise RuntimeError('Kid root transform changed during frame evaluation')
     sc.render.filepath=str(out/(shot['id']+'.png'));bpy.ops.render.render(write_still=True)
     report.append({'shot':shot['id'],'frame':f,'camera_proxy_pass':ok,'issues':issues,'status':'UNREVIEWED_STILL'})
     (out/'preview.json').write_text(json.dumps(report,indent=2))
