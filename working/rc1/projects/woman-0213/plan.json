@@ -1,0 +1,139 @@
+{
+  "title": "The Woman at 2:13",
+  "status": "WORKING_DRAFT",
+  "target_seconds": 60,
+  "language": "en",
+  "word_count": 173,
+  "shot_count": 18,
+  "master_spec": "../../MASTER_PRODUCTION_SPEC.md",
+  "story_rules": [
+    "First 1.5s show intentional backbend already underway; by 3s establish unsettling anomaly.",
+    "One fixed elevated camera, no camera orbit or reverse shot.",
+    "Night/day transitions are editorial recording changes; maintain coherent date and clock; final clock anomaly intentional.",
+    "Full voice first; preview only frames 1–600 at 30fps.",
+    "No injuries or gore; deliberate supernatural deformation must not look like broken rig.",
+    "No fake real-world footage claims."
+  ],
+  "recordings": [
+    {
+      "from": "S01",
+      "to": "S03",
+      "date": "2024-11-17",
+      "clock": "02:13:00",
+      "mode": "IR"
+    },
+    {
+      "from": "S04",
+      "to": "S12",
+      "date": "2024-11-18",
+      "clock": "02:13:00",
+      "mode": "IR_then_visible_light"
+    },
+    {
+      "from": "S13",
+      "to": "S17",
+      "date": "2024-11-18",
+      "clock": "07:21:00",
+      "mode": "DAY"
+    },
+    {
+      "from": "S18",
+      "to": "S18",
+      "date": "2024-11-18",
+      "clock": "02:13:00",
+      "mode": "PLAYBACK_ANOMALY"
+    }
+  ],
+  "shots": [
+    {
+      "id": "S01",
+      "action": "hook",
+      "narration": "This woman bent backward until her body formed a C."
+    },
+    {
+      "id": "S02",
+      "action": "clock",
+      "narration": "The kitchen camera recorded it at two thirteen in the morning."
+    },
+    {
+      "id": "S03",
+      "action": "reset",
+      "narration": "Seconds later, she stood upright as if nothing had happened."
+    },
+    {
+      "id": "S04",
+      "action": "repeat",
+      "narration": "The next night, at exactly the same time, it happened again."
+    },
+    {
+      "id": "S05",
+      "action": "face",
+      "narration": "Except this time, she turned her face toward the camera and smiled."
+    },
+    {
+      "id": "S06",
+      "action": "approach",
+      "narration": "Then she took a step toward it without straightening her back."
+    },
+    {
+      "id": "S07",
+      "action": "signal",
+      "narration": "The picture suddenly froze."
+    },
+    {
+      "id": "S08",
+      "action": "closer",
+      "narration": "When the signal returned, she was standing much closer to the camera."
+    },
+    {
+      "id": "S09",
+      "action": "light",
+      "narration": "The kitchen lights switched on by themselves."
+    },
+    {
+      "id": "S10",
+      "action": "empty",
+      "narration": "But the woman had vanished, and the room looked completely empty."
+    },
+    {
+      "id": "S11",
+      "action": "shadow",
+      "narration": "A strange shadow slowly appeared on the kitchen wall."
+    },
+    {
+      "id": "S12",
+      "action": "turn",
+      "narration": "It twisted backward into the same shape, although nobody was standing there."
+    },
+    {
+      "id": "S13",
+      "action": "day",
+      "narration": "By morning, the camera was recording an ordinary empty kitchen again."
+    },
+    {
+      "id": "S14",
+      "action": "normal",
+      "narration": "The woman walked in, looking perfectly normal."
+    },
+    {
+      "id": "S15",
+      "action": "look",
+      "narration": "Then she stopped and looked directly into the lens."
+    },
+    {
+      "id": "S16",
+      "action": "smile",
+      "narration": "She gave the camera that exact same smile."
+    },
+    {
+      "id": "S17",
+      "action": "end",
+      "narration": "She reached toward the lens, and the recording ended."
+    },
+    {
+      "id": "S18",
+      "action": "twist",
+      "narration": "The final timestamp was two thirteen in the morning."
+    }
+  ]
+}

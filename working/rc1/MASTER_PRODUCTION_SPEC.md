@@ -42,3 +42,6 @@ First 1.5s visually striking action/anomaly; by 3s understandable question/confl
 01 fix staging failure; reuse verified 59.832s voice; validate geometry and appearance; bake first 600 frames based on full timing.
 02 complete full ~60s script and shot plan (including recording/date schedule), synthesize/verify voice and timing, stage night set/camera/rig, implement deterministic CCTV effects, bake first 600 frames.
 Parallelize independent preparation, rendering and QA. Keep this spec linked from both episode plans and workflows where practical. Update status and evidence links when a real result exists, never silently change user requirements. Neither episode is currently ready for acceptance or full rendering.
+
+## 7. Working checkpoint
+Episode 02 full script and recording schedule now in projects/woman-0213/{script.txt,anchors.json,plan.json}; 173 words / 18 beats, actual duration and alignment pending. Full story includes deliberate final timestamp anomaly, no footage claim. Episode 01 staging now collects object names before deleting hierarchies (fix for removed StructRNA); confirmed voice remains artifact 15974357462, do not regenerate. New independent preparation workflow runs apple stage and horror voice; visual validation remains outstanding.

@@ -32,12 +32,11 @@ apple=apples[-1];bowl=bowls[0]
 apple.name='StoryApple';bowl.name='StoryBowl';board.name='StoryBoard';spoon.name='StorySpoon'
 # Clear unnecessary foreground props and move chairs out of the action area,
 # without changing original engine/library files.
-for ob in list(bpy.data.objects):
-    if ob.type=='EMPTY' and ob.parent is None and (ob.name.startswith(('P_bananas','P_carrot_cake','P_croissant','P_food_pears_asian_01','P_hamburger_buns','OnionWhole','OnionSpare','Knife'))):
-        remove_tree(ob)
-for name in ('ChairFront','ChairBack1','ChairBack2'):
-    ob=bpy.data.objects[name]
-    remove_tree(ob)
+# Collect names before deleting any hierarchy; never dereference removed RNA.
+names=[ob.name for ob in bpy.data.objects if ob.type=='EMPTY' and ob.parent is None and ob.name.startswith(('P_bananas','P_carrot_cake','P_croissant','P_food_pears_asian_01','P_hamburger_buns','OnionWhole','OnionSpare','Knife','P_food_apple_01','P_wooden_bowl_01'))]
+for name in names+['ChairFront','ChairBack1','ChairBack2']:
+    ob=bpy.data.objects.get(name)
+    if ob is not None:remove_tree(ob)
 # Place table centrally for clear actor access and camera paths.
 move_bottom_center(table,0,-.35,0)
 lo,hi=mesh_bounds(table);top=hi.z
