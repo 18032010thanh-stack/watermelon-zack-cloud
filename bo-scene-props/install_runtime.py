@@ -23,5 +23,15 @@ def install(engine):
     a='            if pr.get("path"):          # moving prop: [[t, x, y, yaw(, z, pitch, scale)], ...], t = seconds or "wN"'
     patch(planner,a,'            if "light_keys" in pr:\n                lp["light_keys"] = [[at(k[0]), k[1]] for k in pr["light_keys"]]\n'+a)
 
+    # Explicit attachment events use the author's existing beat-relative at().
+    # Caller supplies shot-measured loc/rot/scale; do not auto-fit.
+    a='    return S\n\n\ndef _blocked'
+    patch(planner,a,'    S.bo_lit_attachments = [dict(q, start=at(q["start"]), end=at(q["end"]), light_keys=[[at(k[0]), k[1]] for k in q["light_keys"]]) for q in b.get("bo_lit_attachments", [])]\n'+a)
+    core=engine/"bounce/core/anim.py"
+    a='        extra = {"look": self.look} if self.look else {}'
+    patch(core,a,a+'\n        if getattr(self, "bo_lit_attachments", None): extra["bo_lit_attachments"] = self.bo_lit_attachments')
+    a='for aname, rig in rigs.items():\n    if any("girth"'
+    patch(renderer,a,'from lit_attachments import attach_lit_props\nlist(attach_lit_props(data, rigs, HELD))\n\n'+a)
+
 if __name__=="__main__":
     install(pathlib.Path(sys.argv[1]).resolve())
