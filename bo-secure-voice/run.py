@@ -17,7 +17,7 @@ def run():
     del raw
     if len(key)!=32 or len(source)>40000:raise ValueError("bad key/input")
     source.decode("utf-8-sig")
-    script=pathlib.Path(__file__).with_name("google_vi.py").resolve()
+    script=(pathlib.Path(__file__).resolve().parent.parent/"bo-production-voice/google_vi.py")
     with tempfile.TemporaryDirectory(prefix="private-voice-") as tmp:
         p=pathlib.Path(tmp);(p/"narration.txt").write_bytes(source)
         dest=p/"voice";dest.mkdir()
