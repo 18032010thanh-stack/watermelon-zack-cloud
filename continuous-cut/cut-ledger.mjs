@@ -22,7 +22,10 @@ export function buildLedger({count=END,start=.32}={}){
  for(let n=1;n<=count;n++){
   const axis=AXES[(n-1)%3],parent=snapshot();
   // Selected address alternates sides; physical feature anchoring must be implemented by material provider.
-  const keepSide=(Math.floor((n-1)/3)+axis)%2;
+  // Fixed interior dyadic address; later material providers must anchor features here.
+  // Repeat a rational coordinate indefinitely, without IEEE-754 loss at deep scales.
+  const anchor=[43n,47n,41n],nextDepth=BigInt(depth[axis]+1);
+  const keepSide=Number(((anchor[axis]*(1n<<nextDepth))/100n)%2n);
   const offIndex=[...index];offIndex[axis]=2n*index[axis]+BigInt(1-keepSide);
   depth[axis]++;index[axis]=2n*index[axis]+BigInt(keepSide);
   const kept=snapshot(),discarded={depth:[...depth],index:offIndex.map(String),size:[...kept.size],id:depth.map((d,i)=>offIndex[i]+'/'+d).join(':')};

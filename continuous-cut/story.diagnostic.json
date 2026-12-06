@@ -1,0 +1,26 @@
+{
+  "title": "Continuous cut geometry diagnostic",
+  "voice": "en-US-AndrewNeural",
+  "captions": false,
+  "sfx": false,
+  "lines": [
+    {
+      "text": "Geometry diagnostic only",
+      "move": "macroPush",
+      "on": "region",
+      "cam": {
+        "from": {
+          "az": 38,
+          "el": 25,
+          "fill": 0.95
+        },
+        "to": {
+          "az": 42,
+          "el": 30,
+          "fill": 1
+        },
+        "steps": 80
+      }
+    }
+  ]
+}
