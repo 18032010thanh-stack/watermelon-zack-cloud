@@ -10,11 +10,11 @@ export function coffeeDrop(region,parent,initial,W){
  // No invented solid cut faces or permanent pointed falling-drop silhouette.
  const a=geo.attributes.position;
  for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),u=y/r;
-  const s=1+.075*(1-u*u)-.045*u;
-  a.setXYZ(i,x*s,y*.91,z*s);
+  const s=1+.11*(1-u*u)-.075*u;
+  a.setXYZ(i,x*s,y*.86,z*s);
  }
  geo.computeVertexNormals();
- const mat=new T.MeshPhysicalMaterial({color:'#552510',roughness:.085,metalness:0,clearcoat:.8,clearcoatRoughness:.055,ior:1.333,transmission:.32,thickness:r*.65,attenuationColor:new T.Color('#7b3613'),attenuationDistance:r*.85,envMapIntensity:1});
+ const mat=new T.MeshPhysicalMaterial({color:'#693216',roughness:.17,metalness:0,clearcoat:.34,clearcoatRoughness:.13,ior:1.333,transmission:.52,thickness:r*.65,attenuationColor:new T.Color('#8b481e'),attenuationDistance:r*.72,envMapIntensity:.75});
  const m=new T.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;g.add(m);
  // The compact rounded surface is deliberate; no rigid cut face, no bean seam.
  return g;

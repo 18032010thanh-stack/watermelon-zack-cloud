@@ -72,3 +72,32 @@ rep("a.parent.visible=!p.split;a.kept.visible=p.split;a.off.visible=p.split&&!(e
 rep("tint:new T.Color(.65,.68,.71),apron:0x9c5936","tint:new T.Color(.51,.49,.45),apron:0x785032")
 f.write_text(s)
 print('COFFEE DROP D2 TRIAL PREPARED')
+
+# D3: liquid surface and less visually empty molecular transition.
+s=f.read_text()
+rep("for(let i=0;i<240;i++){","for(let i=0;i<480;i++){")
+rep("vertexColors:true,size:.009,transparent:true,opacity:.56","vertexColors:true,size:.007,transparent:true,opacity:.72")
+# H2O symbols as intact diagrams at selected centers, not huge clipped oxygen fragments.
+rep("marker(c,.036,'O');const a=104.5*Math.PI/360;","""if(!inside(c))return;
+   const rr=Math.min(.036*factor,Math.min(...dims)*.16);
+   const oxygen=new T.Mesh(new T.SphereGeometry(rr,24,16),wet(atomColors.O,{roughness:.40}));
+   oxygen.position.set(...toLocal(c));g.add(oxygen);
+   const a=104.5*Math.PI/360;""")
+rep("marker(h,.024,'H');bond(c,h,.007)","""if(inside(h)){
+     const hydrogen=new T.Mesh(new T.SphereGeometry(rr*.58,20,14),wet(atomColors.H,{roughness:.43}));
+     hydrogen.position.set(...toLocal(h));g.add(hydrogen);bond(c,h,.004);
+    }""")
+rep("vertexColors:true,size:.012,transparent:true,opacity:.78","vertexColors:true,size:.006,transparent:true,opacity:.55")
+# Show a transient liquid neck joining the separating drops. Its volume is
+# illustrative only; do not assert the deformation is a fluid simulation.
+rep("const plane=new T.Mesh(new T.PlaneGeometry(1,1)","const neck=new T.Mesh(new T.CylinderGeometry(1,1,1,24),new T.MeshPhysicalMaterial({color:'#693216',roughness:.16,transmission:.35,ior:1.333,clearcoat:.35}));scene.add(neck);neck.visible=false;\nconst plane=new T.Mesh(new T.PlaneGeometry(1,1)")
+rep("table.visible=sh.visible=base.visible=post.visible=link.visible=a.physical;blade.visible=a.physical||F(t)<L.cutFrames;","""neck.visible=a.macro&&p.split&&p.separation<.62;
+ if(neck.visible){
+  const A=a.kept.position.clone().multiplyScalar(scale).add(root.position),B=a.off.position.clone().multiplyScalar(scale).add(root.position),dir=B.clone().sub(A);
+  neck.position.copy(A).add(B).multiplyScalar(.5);neck.quaternion.setFromUnitVectors(V(0,1,0),dir.clone().normalize());
+  const r=.025*scale*Math.max(.04,1-p.separation/.62);
+  neck.scale.set(r,dir.length(),r);
+ }
+ table.visible=sh.visible=base.visible=post.visible=link.visible=a.physical;blade.visible=a.physical||F(t)<L.cutFrames;""")
+f.write_text(s)
+print('COFFEE DROP D3 TRIAL PREPARED')

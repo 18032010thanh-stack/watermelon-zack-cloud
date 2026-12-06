@@ -83,3 +83,31 @@ replace(""" }else{
 replace("n>=159?'PROBE MARKER · NO SUBSTRUCTURE OBSERVED':n>=24?'IDEALIZED REGION DIVISION':'GEOMETRY STUDY'","n>=159?'NO QUARK SUBSTRUCTURE OBSERVED':n>=24?'SYMBOLIC KNIFE · REGION DIVISION':'GEOMETRY STUDY'")
 f.write_text(s)
 print('RC1 DELTA V9 KNIFE TRIAL APPLIED')
+
+# V10: field-based material relief, bounded nuclear symbols, no engine edits.
+s=f.read_text()
+replace("return[213+31*v,59+33*v,64+31*v];","""const pulp=.5+.5*Math.sin(22*x+4*smoothNoise(7)+11*y);
+  const grain=.55*v+.45*smoothNoise(94);
+  const hi=smooth((grain-.55)/.30);
+  return[171+73*grain+10*hi,22+78*grain+12*pulp,31+65*grain+9*pulp];""")
+replace("return c-a<.12?[242,192,160]:[196+22*Math.min(1,a),84,97];","""const rim=1-smooth((c-a-.04)/.17),tone=.62+.38*hash(b[0],b[1],b[2]);
+  return[172+53*tone+15*rim,42+32*tone+100*rim,51+25*tone+71*rim];""")
+replace("const mats=opaque?Array.from({length:6},(_,i)=>wet('#ffffff',{map:faceMap(r,sr,i,stage),roughness:.43,clearcoat:.22})):membrane('#91b9db',.045);","""const mats=opaque?Array.from({length:6},(_,i)=>{
+    const map=faceMap(r,sr,i,stage);
+    return wet('#ffffff',{map,bumpMap:map,bumpScale:stage==='flesh'?.003:.002,roughness:stage==='flesh'?.34:.55,clearcoat:stage==='flesh'?.30:.10});
+   }):membrane('#91b9db',.045);""")
+replace("c.width=c.height=96;const ctx=c.getContext('2d'),im=ctx.createImageData(96,96);","c.width=c.height=144;const ctx=c.getContext('2d'),im=ctx.createImageData(144,144);")
+replace("for(let y=0;y<96;y++)for(let x=0;x<96;x++){","for(let y=0;y<144;y++)for(let x=0;x<144;x++){")
+replace("x/95:1-x/95,v=axes[3]>0?1-y/95:y/95","x/143:1-x/143,v=axes[3]>0?1-y/143:y/143")
+replace("i=4*(y*96+x)","i=4*(y*144+x)")
+replace("const a=coords[0];for(let i=0;i<coords.length;i++){const q=coords[i];marker(offset(target,...q.map((v,j)=>(v-a[j])*.073)),.068,i%2?'N':'P')}","""const a=coords[0];for(let i=0;i<coords.length;i++){
+   const q=coords[i],p=offset(target,...q.map((v,j)=>(v-a[j])*.073));
+   if(!inside(p))continue;
+   const m=new T.Mesh(new T.SphereGeometry(Math.min(.025,Math.min(...dims)*.14),20,14),wet(atomColors[i%2?'N':'P'],{roughness:.5}));
+   m.position.set(...toLocal(p));g.add(m);
+  }""")
+replace("vertexColors:true,size:.009,transparent:true,opacity:.65","vertexColors:true,size:.006,transparent:true,opacity:.48")
+# Keep symbolic knife, reduce broadside occlusion in micro views without changing split plane.
+replace("const k=1.08*span*scale/.335;","const k=.94*span*scale/.335;")
+f.write_text(s)
+print('RC1 DELTA V10 SURFACE AND MARKER TRIAL APPLIED')
