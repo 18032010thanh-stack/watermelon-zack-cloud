@@ -2,7 +2,7 @@ name: Watermelon RC1 — continue from packaged kit
 on:
   push:
     branches: [main]
-    paths: ['rc1-delta/**','.github/workflows/watermelon-rc1-continue.yml']
+    paths: ['rc1-delta/**','visual-trial/**','episode-02/density-volume.js','.github/workflows/watermelon-rc1-continue.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -47,24 +47,24 @@ jobs:
           npm run setup
           mkdir -p out
           npm run log-check
-      - name: V11 micro composition comparison
+      - name: V12 stage environment and invisible division
         working-directory: production
         run: |
-          node render.mjs --stills=24.9,25.1,26.5,27,28.9,29.1,31,34,39,40.2,41.8,42.6,46.6,52.8 --s=.5 --n=1 --out=diagnostic-stills
-          test "$(find diagnostic-stills -name '*.jpg' | wc -l)" -eq 14
-          node render.mjs --video --quality=preview --s=.5 --n=1 --from=25 --to=33 --out=out/watermelon-v11-molecule-atom.mp4
-          node render.mjs --video --quality=preview --s=.5 --n=1 --from=39 --to=43 --out=out/watermelon-v11-nucleus.mp4
-          for v in out/watermelon-v11-molecule-atom.mp4 out/watermelon-v11-nucleus.mp4; do
+          node render.mjs --stills=0.3,1,4,10,13,16,19,22,25,28,31,34,40.2,43,48,52.8 --s=.5 --n=1 --out=diagnostic-stills
+          test "$(find diagnostic-stills -name '*.jpg' | wc -l)" -eq 16
+          node render.mjs --video --quality=preview --s=.5 --n=1 --from=27 --to=32 --out=out/watermelon-v12-molecule-atom.mp4
+          node render.mjs --video --quality=preview --s=.5 --n=1 --from=46 --to=53.4 --out=out/watermelon-v12-nucleus.mp4
+          for v in out/watermelon-v12-molecule-atom.mp4 out/watermelon-v12-nucleus.mp4; do
             ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames,r_frame_rate -of json "$v" > "$v.json"
           done
       - name: Upload actual evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: watermelon-v11-evidence
+          name: watermelon-v12-evidence
           path: |
             production/diagnostic-stills/
-            production/out/watermelon-v11-*.mp4
+            production/out/watermelon-v12-*.mp4
             production/out/*.mp4.json
             production/out/render.log
           if-no-files-found: warn

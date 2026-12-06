@@ -158,3 +158,51 @@ rep("const n=p.n,stage=stageOf(p.event.n-1),size=labelSize(Math.max(...p.region.
 rep("for(const [str,y,fs] of [[n+(n===1?' CUT':' CUTS'),112,78],[size+' REGION',205,48],[stage.label,277,36],[n>=141?'NO QUARK SUBSTRUCTURE OBSERVED':n>=42?'SYMBOLIC KNIFE · REGION DIVISION':'IDEALIZED LIQUID DIVISION',350,25]])","for(const [str,y,fs] of (ending?[[n+' CUTS',105,80],[size+' REGION',205,49],['NO OBSERVED',298,43],['QUARK SUBSTRUCTURE',362,38]]:[[n+(n===1?' CUT':' CUTS'),112,78],[size+' REGION',205,48],[stage.label,277,36],[n>=141?'NO QUARK SUBSTRUCTURE OBSERVED':n>=42?'SYMBOLIC KNIFE · REGION DIVISION':'IDEALIZED LIQUID DIVISION',350,25]]))")
 f.write_text(s)
 print('COFFEE DROP D5 VOLUME CONTRAST TRIAL PREPARED')
+
+# D6 — D5 molecule graph was cropped to one red sphere in actual stills.
+s=f.read_text()
+a=s.index("const microBackdrop=new T.Mesh(")
+b=s.index("const table=makeTable",a)
+s=s[:a]+s[b:]
+rep("microBackdrop.visible=e.n>69;","")
+a=s.index("  // H2O, bent 104.5 degree schematic;")
+b=s.index(" if(stage==='nucleus'){",a)
+s=s[:a]+"""  // Whole H2O schematic at selected address. Fits in displayed region
+  // without dropping hydrogen markers; not a literal molecule cut.
+  if(inside(target)){
+   const h=Math.min(...dims),r=h*.15,arm=h*.34,a=104.5*Math.PI/360;
+   const ox=V(0,-h*.10,0),hs=[-1,1].map(sign=>V(sign*arm*Math.sin(a),ox.y+arm*Math.cos(a),0));
+   function ball(p,r,color){const m=new T.Mesh(new T.SphereGeometry(r,24,16),wet(color,{roughness:.42}));m.position.copy(p);g.add(m)}
+   ball(ox,r,atomColors.O);
+   for(const h of hs){ball(h,r*.57,atomColors.H);const v=h.clone().sub(ox);
+    const m=new T.Mesh(new T.CylinderGeometry(r*.24,r*.24,v.length(),12),std('#a2b4c2',.46,.12));
+    m.position.copy(ox).add(h).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V(0,1,0),v.normalize());g.add(m);
+   }
+  }
+  return;
+ }
+"""+s[b:]
+f.write_text(s)
+
+# Latest user direction: scene-scale visual palette; retain tabletop only for
+# macroscopic work; invisible region division once the atomic scale is reached.
+import shutil
+s=f.read_text()
+shutil.copy2('visual-trial/stage-look.js',k/'continuous-cut/stage-look.js')
+
+rep("const film=await createFilm(),{THREE:T,scene,camera}=film;","import {makeStageLook} from './stage-look.js';\nconst film=await createFilm(),{THREE:T,scene,camera}=film;")
+rep("const W=.34,top=.75,EPS=1e-7,root=new T.Group();scene.add(root);","const W=.34,top=.75,EPS=1e-7,root=new T.Group();scene.add(root);\nconst MICRO_START=75,updateStageLook=makeStageLook(scene,'coffee');")
+rep("scene.add(table);","""scene.add(table);
+const board=new T.Mesh(new T.BoxGeometry(.68,.024,.48),new T.MeshPhysicalMaterial({color:'#8b6848',map:film.TEX.wood.col,roughness:.54,clearcoat:.18}));
+board.position.set(0,top-.012,0);board.castShadow=board.receiveShadow=true;scene.add(board);
+table.position.y-=.024;""")
+rep("blade.visible=a.physical||F(t)<L.cutFrames;","blade.visible=e.n<=MICRO_START&&F(t)<L.cutFrames;board.visible=a.physical;updateStageLook(e.n-1+p.phase);")
+# Replace HUD only; keep actual region/counter labels and scale ledger.
+a=s.index("const hud=document.createElement('canvas');")
+b=s.index("const F=t=>",a)
+s=s[:a]+"const d=.6,hw=2*d*Math.tan(42*Math.PI/360)*9/16;\nfunction panel(y){\n const c=document.createElement('canvas');c.width=1024;c.height=384;\n const ctx=c.getContext('2d'),tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;\n const mesh=new T.Mesh(new T.PlaneGeometry(hw,hw*384/1024),new T.MeshBasicMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));\n mesh.position.set(0,y,-d);mesh.renderOrder=1000;mesh.userData.noEnv=true;camera.add(mesh);\n return {ctx,tex,mesh};\n}\nconst upper=panel(.185),lower=panel(-.166);scene.add(camera);\nlet lastLabel='';\nfunction drawPanel(o,rows){\n const ctx=o.ctx;ctx.clearRect(0,0,1024,384);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';\n for(const [str,y,fs,color] of rows){\n  ctx.font='900 '+fs+'px Arial';ctx.lineWidth=8;ctx.strokeStyle='rgba(14,20,35,.86)';ctx.strokeText(str,512,y,950);ctx.fillStyle=color;ctx.fillText(str,512,y,950);\n }o.tex.needsUpdate=true;\n}\nfunction hudAt(p){\n const n=p.n,stage=stageOf(p.event.n-1),size=labelSize(Math.max(...p.region.size)),ending=n===L.end&&p.separation>=.999;\n const key=n+'|'+stage.stage+'|'+ending;if(key===lastLabel)return;lastLabel=key;\n upper.mesh.visible=!ending;lower.mesh.position.y=ending?-.015:-.166;\n const accent=stage.stage==='fruit'||stage.stage==='flesh'?'#ffc1ac':stage.stage==='wall'||stage.stage==='fibres'?'#f4dca5':stage.stage==='proton'||stage.stage==='quarks'?'#f0b1dc':'#badbff';\n drawPanel(upper,[[String(n),130,158,'#ffffff'],['CUTS',256,48,accent]]);\n if(ending)drawPanel(lower,[[String(n)+' CUTS',65,83,'#ffffff'],[size+' REGION',155,69,accent],['NO OBSERVED QUARK',248,52,'#ffffff'],['SUBSTRUCTURE',310,48,'#ffffff']]);\n else drawPanel(lower,[[stage.label.toUpperCase(),75,61,'#ffffff'],[size+' REGION',170,78,accent],[p.event.n-1>=MICRO_START?'ILLUSTRATIVE REGION DIVISION':'GEOMETRY STUDY',272,34,'#ffffff']]);\n}\n"+s[b:]
+# Compress last schematic cuts by 25%; saved frames become an explicit final hold.
+# Exact event IDs/sizes preserved. Earlier cuts unchanged.
+rep("const F=t=>Math.min(L.totalFrames-1e-5,t*L.fps);","const lateStart=L.events[141].startFrame;const F=t=>{const f=t*L.fps;return Math.min(L.totalFrames-1e-5,f<=lateStart?f:lateStart+(f-lateStart)*4/3);};")
+f.write_text(s)
+print('D6 STAGE LOOK TRIAL APPLIED')

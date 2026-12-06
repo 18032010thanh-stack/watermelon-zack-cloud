@@ -171,3 +171,36 @@ replace("""const a=coords[0];for(let i=0;i<coords.length;i++){
   }""")
 f.write_text(s)
 print('RC1 DELTA V11 MICRO COMPOSITION TRIAL APPLIED')
+
+# V12 — reference-derived stage palette, readable split HUD, invisible micro division.
+s=f.read_text()
+a=s.index(" // Probability/field sample visualization.")
+b=s.index(" if(stage==='atom'){",a)
+s=s[:a]+" g.add(makeDensityVolume(dims,ranges,target,factor,stage));\n"+s[b:]
+replace("color:0x54758e,transparent:true,opacity:.65","color:0xb9cde3,transparent:true,opacity:.60")
+replace("std('#294d68',.65,.05)","std('#99b1c6',.65,.05)")
+f.write_text(s)
+
+# Latest user direction: scene-scale visual palette; retain tabletop only for
+# macroscopic work; invisible region division once the atomic scale is reached.
+import shutil
+s=f.read_text()
+shutil.copy2('visual-trial/stage-look.js',k/'continuous-cut/stage-look.js')
+shutil.copy2('episode-02/density-volume.js',k/'continuous-cut/density-volume.js')
+
+replace("const film=await createFilm(),{THREE:T,scene,camera}=film;","import {makeStageLook} from './stage-look.js';\nimport {makeDensityVolume} from './density-volume.js';\nconst film=await createFilm(),{THREE:T,scene,camera}=film;")
+replace("const W=.34,top=.75,EPS=1e-7,root=new T.Group();scene.add(root);","const W=.34,top=.75,EPS=1e-7,root=new T.Group();scene.add(root);\nconst MICRO_START=93,updateStageLook=makeStageLook(scene,'watermelon');")
+replace("scene.add(table);","""scene.add(table);
+const board=new T.Mesh(new T.BoxGeometry(.68,.024,.48),new T.MeshPhysicalMaterial({color:'#b88653',map:film.TEX.wood.col,roughness:.54,clearcoat:.18}));
+board.position.set(0,top-.012,0);board.castShadow=board.receiveShadow=true;scene.add(board);
+table.position.y-=.024;""")
+replace("blade.visible=a.physical||F(t)<L.cutFrames;","blade.visible=e.n<=MICRO_START&&F(t)<L.cutFrames;board.visible=a.physical;updateStageLook(e.n-1+p.phase);")
+# Replace HUD only; keep actual region/counter labels and scale ledger.
+a=s.index("const hud=document.createElement('canvas');")
+b=s.index("const F=t=>",a)
+s=s[:a]+"const d=.6,hw=2*d*Math.tan(42*Math.PI/360)*9/16;\nfunction panel(y){\n const c=document.createElement('canvas');c.width=1024;c.height=384;\n const ctx=c.getContext('2d'),tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;\n const mesh=new T.Mesh(new T.PlaneGeometry(hw,hw*384/1024),new T.MeshBasicMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));\n mesh.position.set(0,y,-d);mesh.renderOrder=1000;mesh.userData.noEnv=true;camera.add(mesh);\n return {ctx,tex,mesh};\n}\nconst upper=panel(.185),lower=panel(-.166);scene.add(camera);\nlet lastLabel='';\nfunction drawPanel(o,rows){\n const ctx=o.ctx;ctx.clearRect(0,0,1024,384);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';\n for(const [str,y,fs,color] of rows){\n  ctx.font='900 '+fs+'px Arial';ctx.lineWidth=8;ctx.strokeStyle='rgba(14,20,35,.86)';ctx.strokeText(str,512,y,950);ctx.fillStyle=color;ctx.fillText(str,512,y,950);\n }o.tex.needsUpdate=true;\n}\nfunction hudAt(p){\n const n=p.n,stage=stageOf(p.event.n-1),size=labelSize(Math.max(...p.region.size)),ending=n===L.end&&p.separation>=.999;\n const key=n+'|'+stage.stage+'|'+ending;if(key===lastLabel)return;lastLabel=key;\n upper.mesh.visible=!ending;lower.mesh.position.y=ending?-.015:-.166;\n const accent=stage.stage==='fruit'||stage.stage==='flesh'?'#ffc1ac':stage.stage==='wall'||stage.stage==='fibres'?'#f4dca5':stage.stage==='proton'||stage.stage==='quarks'?'#f0b1dc':'#badbff';\n drawPanel(upper,[[String(n),130,158,'#ffffff'],['CUTS',256,48,accent]]);\n if(ending)drawPanel(lower,[[String(n)+' CUTS',65,83,'#ffffff'],[size+' REGION',155,69,accent],['NO OBSERVED QUARK',248,52,'#ffffff'],['SUBSTRUCTURE',310,48,'#ffffff']]);\n else drawPanel(lower,[[stage.label.toUpperCase(),75,61,'#ffffff'],[size+' REGION',170,78,accent],[p.event.n-1>=MICRO_START?'ILLUSTRATIVE REGION DIVISION':'GEOMETRY STUDY',272,34,'#ffffff']]);\n}\n"+s[b:]
+# Compress last schematic cuts by 25%; saved frames become an explicit final hold.
+# Exact event IDs/sizes preserved. Earlier cuts unchanged.
+replace("const F=t=>Math.min(L.totalFrames-1e-5,t*L.fps);","const lateStart=L.events[159].startFrame;const F=t=>{const f=t*L.fps;return Math.min(L.totalFrames-1e-5,f<=lateStart?f:lateStart+(f-lateStart)*4/3);};")
+f.write_text(s)
+print('V12 STAGE LOOK TRIAL APPLIED')
