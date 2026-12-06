@@ -1,1 +1,1 @@
-2026-12-07: native planner metadata and renderer integration of original props. Two neutral frames, no actors or city.
+2026-12-07: retry original renderer on pinned official Blender 5.0.1 after verified 4.0.2 compositor incompatibility. Same two frames, no other change.
