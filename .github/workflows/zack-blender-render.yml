@@ -10,7 +10,7 @@ permissions:
   contents: read
 concurrency:
   group: zack-blender-stories
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   baseline:
     if: github.ref == 'refs/heads/zack-blender-stories'
@@ -24,6 +24,22 @@ jobs:
         run: |
           python3 -m py_compile zack-blender/prepare.py zack-blender/smoke.py zack-blender/measure_geometry.py
           python3 zack-blender/prepare.py --self-test
+          python3 -m py_compile zack-blender/risk-gates.py
+          python3 zack-blender/risk-gates.py self-test
+      - name: Gate 0 — verify original input before expensive work
+        env:
+          SOURCE_URL: ${{ secrets.ZACK_SOURCE_URL }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          if [ -z "$SOURCE_URL" ]; then
+            echo 'BLOCKED: ZACK_SOURCE_URL missing; no Blender install or render.' > evidence/status.txt
+            exit 1
+          fi
+          umask 077
+          curl --fail --silent --show-error --location --retry 2 --max-time 180 "$SOURCE_URL" -o "$RUNNER_TEMP/zack-original.zip"
+          python3 zack-blender/risk-gates.py source "$RUNNER_TEMP/zack-original.zip"
+          echo 'Original ZIP verified; baseline pending.' > evidence/status.txt
       - name: Install pinned Blender from original notebook
         env:
           BLENDER_URL: ${{ secrets.ZACK_BLENDER_URL }}
@@ -33,31 +49,36 @@ jobs:
           sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
           wget --no-verbose --timeout=60 --tries=2 -O /tmp/blender.tar.xz "${BLENDER_URL:-https://download.blender.org/release/Blender5.2/blender-5.2.2-linux-x64.tar.xz}"
           test -s /tmp/blender.tar.xz
+          sha256sum /tmp/blender.tar.xz > evidence/blender-archive.sha256
           tar -tJf /tmp/blender.tar.xz >/dev/null
           mkdir /tmp/blender
           tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
           /tmp/blender/blender --version | grep 'Blender 5.2.2'
-      - name: Original ZIP baseline and geometry
-        env:
-          SOURCE_URL: ${{ secrets.ZACK_SOURCE_URL }}
+      - name: Gate 1 — original set, textures, geometry and baseline
         run: |
           set -euo pipefail
-          mkdir -p evidence
-          if [ -z "$SOURCE_URL" ]; then
-            echo 'BLOCKED: ZACK_SOURCE_URL missing; original scene not rendered.' > evidence/status.txt
-            exit 1
-          fi
-          umask 077
-          curl --fail --silent --show-error --location --retry 2 "$SOURCE_URL" -o "$RUNNER_TEMP/zack-original.zip"
-          python3 zack-blender/prepare.py "$RUNNER_TEMP/zack-original.zip" "$RUNNER_TEMP/zack-work"
+          timeout 900 python3 zack-blender/prepare.py "$RUNNER_TEMP/zack-original.zip" "$RUNNER_TEMP/zack-work"
           ROOT="$PWD"
           KIT="$RUNNER_TEMP/zack-work/zack-3d-short"
           cd "$KIT/scripts"
-          /tmp/blender/blender -b "$KIT/ready/family_ready.blend" --python-exit-code 1 -P kitchen_set.py -- "$ROOT/evidence/kitchen.png" 16 360
-          test -s "$ROOT/evidence/kitchen.png"
-          /tmp/blender/blender -b "$KIT/scripts/renders/kitchen.blend" --python-exit-code 1 -P "$ROOT/zack-blender/measure_geometry.py" -- "$ROOT/evidence/geometry.json"
-          test -s "$ROOT/evidence/geometry.json"
-          echo 'Original baseline and geometry rendered; visual review pending.' > "$ROOT/evidence/status.txt"
+          B=/tmp/blender/blender
+          "$B" -b "$KIT/ready/family_ready.blend" --python-exit-code 1 -P kitchen_set.py -- none 16 360
+          test -s renders/kitchen.blend
+          "$B" -b renders/kitchen.blend --python-exit-code 1 -P "$RUNNER_TEMP/zack-pack.py" -- "$RUNNER_TEMP/kitchen-packed.blend" | tee "$ROOT/evidence/pack.log"
+          grep -Fx 'MISSING []' "$ROOT/evidence/pack.log"
+          "$B" -b "$RUNNER_TEMP/kitchen-packed.blend" --python-exit-code 1 -P "$ROOT/zack-blender/measure_geometry.py" -- "$ROOT/evidence/geometry.json"
+          "$B" -b "$RUNNER_TEMP/kitchen-packed.blend" --python-exit-code 1 -P render_frames.py -- "$RUNNER_TEMP/baseline-frames" 16 360 1
+          cp "$RUNNER_TEMP/baseline-frames/k_0001.png" "$ROOT/evidence/kitchen.png"
+          cd "$ROOT"
+          echo 'MACHINE_PASS candidate; visual review pending.' > evidence/status.txt
+          python3 zack-blender/risk-gates.py baseline evidence
+      - name: Record unsuccessful gate honestly
+        if: failure()
+        run: |
+          mkdir -p evidence
+          if ! grep -q '^BLOCKED:' evidence/status.txt 2>/dev/null; then
+            echo 'FAILED: inspect job logs; no visual approval.' > evidence/status.txt
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
