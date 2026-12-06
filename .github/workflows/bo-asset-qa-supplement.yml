@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [houses-direct, houses-kenney, houses-quaternius, foliage-F05, foliage-F06, foliage-F07]
+        group: [houses-direct-retry, houses-kenney]
     name: Catalog ${{ matrix.group }}
     env:
       GROUP: ${{ matrix.group }}
@@ -41,6 +41,10 @@ jobs:
           blender --version
           mkdir -p qa-out
           blender -b --factory-startup --python-exit-code 1 --python-expr 'import numpy; print("Blender NumPy:", numpy.__version__)'
+      - uses: actions/setup-node@v4
+        if: matrix.group == 'houses-direct-retry'
+        with:
+          node-version: '22'
       - name: Fetch selected licensed assets
         run: python3 bo-asset-qa-supplement/download.py qa-out/downloads "$GROUP"
       - name: Render real assets

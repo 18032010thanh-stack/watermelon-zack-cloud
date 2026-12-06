@@ -53,5 +53,15 @@
     }
   ],
   "houses-kenney": [],
-  "houses-quaternius": []
+  "houses-quaternius": [],
+  "houses-direct-retry": [
+    {
+      "code": "H01",
+      "id": "village-house",
+      "name": "Nordic two-storey timber house",
+      "source": "https://tevy.dev/models/village-house",
+      "url": "https://tevy.dev/models/village-house/v2/lod0.glb",
+      "license": "CC0"
+    }
+  ]
 }

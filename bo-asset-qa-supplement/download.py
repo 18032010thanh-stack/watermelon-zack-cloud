@@ -20,7 +20,7 @@ def save(obj,target):
         if not p.is_relative_to(base.resolve()): raise ValueError("unsafe path "+rel)
         save(dep,p)
 
-import zipfile,re
+import zipfile,re,subprocess
 group=sys.argv[2]
 items=manifest[group]
 def direct(url,p):
@@ -37,10 +37,10 @@ def archive(url,folder):
             if not p.is_relative_to(folder.resolve()): raise ValueError("unsafe archive path")
         a.extractall(folder)
     z.unlink()
-if group.startswith("houses-") and group!="houses-direct":
+if group.startswith("houses-") and group not in ("houses-direct","houses-direct-retry"):
     is_k=group=="houses-kenney"
     source="https://kenney.nl/assets/city-kit-suburban" if is_k else "https://opengameart.org/content/lowpoly-buildings-pack"
-    url="https://kenney.nl/media/pages/assets/city-kit-suburban/2c871b7af2-1745479373/kenney_city-kit-suburban_20.zip" if is_k else "https://opengameart.org/sites/default/files/ultimate_textured_building_pack_by_quaternius.zip"
+    url="https://opengameart.org/sites/default/files/kenney_city-kit-suburban_2.0.zip" if is_k else "https://opengameart.org/sites/default/files/ultimate_textured_building_pack_by_quaternius.zip"
     folder=base/"pack"
     try:
         archive(url,folder)
@@ -70,6 +70,16 @@ else:
                 p=folder/"model.glb";sha=direct(item["url"],p)
                 with p.open("rb") as f:
                     if f.read(4)!=b"glTF":raise ValueError("Not a GLB file")
+                if item["code"]=="H01":
+                    converted=folder/"uncompressed.glb"
+                    subprocess.run(["npx","--yes","@gltf-transform/cli@4.2.1","copy",str(p),str(converted)],check=True,timeout=240)
+                    import struct
+                    raw=converted.read_bytes()
+                    n,kind=struct.unpack_from("<II",raw,12)
+                    g=json.loads(raw[20:20+n])
+                    if "EXT_meshopt_compression" in g.get("extensionsUsed",[]):raise ValueError("Meshopt still present after copy")
+                    item["decoded_sha256"]=hashlib.sha256(raw).hexdigest()
+                    p=converted
                 item.update(file=str(p.resolve()),sha256=sha,unit="metres (source import)")
             else:
                 with get("https://api.polyhaven.com/files/"+mid) as r:data=json.load(r)
