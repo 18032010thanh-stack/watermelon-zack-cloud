@@ -35,14 +35,28 @@ jobs:
           python-version: '3.11'
       - name: Install original transcription dependencies
         run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          command -v ffmpeg
+          command -v ffprobe
+          ffmpeg -version
           python -m pip install edge-tts faster-whisper
-          ffmpeg -version | head -1
+          python -c "import edge_tts, faster_whisper"
+          python -c "import shutil; assert shutil.which('ffmpeg') and shutil.which('ffprobe')"
       - name: Generate and verify voice
         run: |
           set -euo pipefail
           python zack-blender/voice.py --episode "${{ matrix.episode }}" --out evidence/voice
           test -s evidence/voice/manifest.json
           echo 'MACHINE_PASS: audio listening and timing review pending' > evidence/status.txt
+      - name: Record failure status
+        if: failure()
+        run: |
+          mkdir -p evidence
+          echo 'FAILED: voice generation or alignment; inspect logs and existing evidence.' > evidence/status.txt
       - name: Upload only generated voice evidence
         uses: actions/upload-artifact@v4
         if: always()
@@ -50,6 +64,7 @@ jobs:
           name: zack-voice-${{ matrix.episode }}
           path: |
             evidence/status.txt
+            evidence/voice/raw.mp3
             evidence/voice/vo.wav
             evidence/voice/words.json
             evidence/voice/transcript.json
