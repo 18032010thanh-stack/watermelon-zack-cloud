@@ -3,22 +3,38 @@ from mathutils import Vector
 out=pathlib.Path(sys.argv[sys.argv.index("--")+1]).resolve()
 vs=json.loads((out/"variants.json").read_text())
 assemblies=json.loads((out/"assemblies.json").read_text())
-# Representatives only, not 4230 individual renders. All variants remain in CSV.
-groups=collections.defaultdict(list)
-for v in vs:groups[v["category"]].append(v)
-asm=collections.defaultdict(list)
-for a in assemblies:asm[a["category"]].append(a)
+# Explicit model roots verified from the first actual inventory.
+# Render individual assets, not district-sized collections or isolated parts.
+src=bpy.context.scene
+targets=[
+("bench_seating","parkBench_A"),("bus_stop","Bus_Stop_01_A"),
+("street_light","StreetLamp_A"),("street_light","Streetlamp_B"),
+("trash_bin","trashCan_a"),("trash_bin","dumpster"),
+("traffic_utility","hydrant"),("street_prop","mailBox"),("street_prop","newPaperStand"),
+("foliage","BeechwoodTree_Var02"),("foliage","DogwoodTree_Var01"),
+("foliage","MapleLeafTreeVar01"),("foliage","BroadLeafTree_Var01"),
+("foliage","RhododendronVar01"),("foliage","MountainLaurelBush_Var01"),("foliage","Marigold_A"),
+("interior_prop","cafeSet"),("interior_prop","Kitchen_DiningChair"),("interior_prop","Kitchen_BarStool"),
+("interior_prop","Furniture_Console_A"),("interior_prop","Furniture_Kitchen_LowerCabinetDoors_Sink"),
+("interior_prop","Piano"),("interior_prop","DiningRoom_Hutch"),
+("vehicle","Sedan (red)"),("vehicle","Sedan (white)"),
+("creature_candidate","Giant Monster R6"),("creature_candidate","Monster with jumpscare"),
+("road_junction","t_intersection"),("road_sidewalk","road_straight"),("road_sidewalk","sidewalk"),
+("architecture","17_bldg"),("architecture","44_BLDG"),
+("helper_storage","HelperGUI")]
 jobs=[]
-for cat,values in groups.items():
-    quota=6 if cat=="unknown" else 2
-    if cat in ("creature_candidate","character_candidate"):quota=4
-    if cat!="unknown" and asm[cat]:
-        a=max(asm[cat],key=lambda a:a["mesh_count"])
-        jobs.append({"id":"MC-A-"+str(len(jobs)+1).zfill(3),"category":cat,"name":a["name"],"objects":a["mesh_objects"],"kind":"assembly","hierarchy":a["hierarchy"]})
-        quota-=1
-    # select frequency, then a different high-frequency variant
-    for v in sorted(values,key=lambda v:-v["count"])[:max(0,quota)]:
-        jobs.append({"id":v["asset_id"],"category":cat,"name":v["representative"],"objects":[v["representative"]],"kind":"mesh","hierarchy":v["hierarchy"]})
+for i,(category,name) in enumerate(targets,1):
+    o=src.objects.get(name)
+    if o is None:raise RuntimeError("Missing verified object "+name)
+    chain=[];p=o
+    while p is not None:chain.append(p.name);p=p.parent
+    descendants=[o]+list(o.children_recursive)
+    meshes=[x.name for x in descendants if x.type=="MESH"]
+    jobs.append({"id":"MC-R-"+str(i).zfill(3),"category":category,"name":name,"objects":meshes,"kind":"complete named root","hierarchy":"/".join(chain[::-1])})
+# Keep representative unknown geometry from previous inventory, not every anonymous instance.
+unknown=[v for v in vs if v["category"]=="unknown"]
+for v in sorted(unknown,key=lambda v:-v["count"])[:6]:
+    jobs.append({"id":v["asset_id"],"category":"unknown","name":v["representative"],"objects":[v["representative"]],"kind":"mesh","hierarchy":v["hierarchy"]})
 # Render on a separate scene, linked duplicates use original material data. Never save.
 src=bpy.context.scene;sc=bpy.data.scenes.new("MC QA ONLY")
 bpy.context.window.scene=sc

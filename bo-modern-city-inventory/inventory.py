@@ -27,11 +27,18 @@ rules=[
 ("architecture",r"bldg|building|facade|house|roof|window|door|wall|floor|balcon|awning|storefront|skyscraper"),
 ("terrain",r"terrain|baseplate|ground|landscape|waterchunk"),
 ("street_prop",r"planter|fence|railing|barrier|pole|sign|crate|barrel|pot|bollard|fire.?escape"),
-("character_candidate",r"humanoid|avatar|character|rig|(?:^|[^a-z])r6(?:[^a-z]|$)|(?:^|[^a-z])r15(?:[^a-z]|$)")
+("character_candidate",r"humanoid|avatar|character|(?:^|[^a-z])rig(?:[^a-z]|$)|(?:^|[^a-z])r6(?:[^a-z]|$)|(?:^|[^a-z])r15(?:[^a-z]|$)")
 ]
 # Classify specific leaf names first, then nearest parent. Avoid treating whole city as a building.
 def classify(o):
-    for p in paths[o.name][::-1]:
+    chain=paths[o.name]
+    path="/".join(chain)
+    if len(chain)>1 and chain[1] in ("Giant Monster R6","Monster with jumpscare"):return "creature_candidate",chain[1]
+    if path.startswith("Workspace/TempStorage/"):return "helper_storage","TempStorage"
+    if "/Vehicles/" in path:return "vehicle","Vehicles"
+    if "/Interior/" in path:return "interior_prop","Interior"
+    if any(re.search(r"marigold|rhododendron|dogwood|mapleleaf|broadleaf|clover|fern|mountainlaurel|wildflower",p,re.I) for p in chain):return "foliage","botanical name"
+    for p in chain[::-1]:
         for cat,pat in rules:
             if re.search(pat,p,re.I):return cat,p
     return "unknown",""
