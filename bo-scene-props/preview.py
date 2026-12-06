@@ -3,7 +3,7 @@ import sys,pathlib,json,math,os
 import bpy
 from mathutils import Vector
 out,engine=map(pathlib.Path,sys.argv[sys.argv.index("--")+1:]);out=out.resolve();out.mkdir(parents=True,exist_ok=True)
-sys.path[:0]=[str(engine.resolve()/"bounce/render"),str(engine.resolve()/"bounce/core"),str(pathlib.Path(__file__).resolve().parent)]
+sys.path[:0]=[str(engine.resolve()/"bounce/render"),str(engine.resolve()/"bounce/core"),str(engine.resolve()/"bounce/moves"),str(pathlib.Path(__file__).resolve().parent.parent/"bo-scene-deltas"),str(pathlib.Path(__file__).resolve().parent)]
 import proplib,propinfo
 from small_props import register,set_lamps
 import large_props
@@ -93,3 +93,7 @@ for name,count in [("bo_flashlight",1),("bo_headlamp",1),("bo_four_lamp_hat",4),
     for o in list(root.children_recursive):bpy.data.objects.remove(o,do_unlink=True)
     bpy.data.objects.remove(root,do_unlink=True)
 (out/"PROP_QA.json").write_text(json.dumps({"scope":"original prop meshes only; no actor fit, no real beam coverage, no city, no episode","props":results},indent=2))
+
+if "interaction" in selected:
+    from interaction_qa import run
+    run(sc,frame,out)
