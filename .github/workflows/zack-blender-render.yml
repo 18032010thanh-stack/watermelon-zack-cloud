@@ -1,0 +1,63 @@
+name: Zack Blender — isolated baseline
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths:
+      - '.github/workflows/zack-blender-render.yml'
+      - 'zack-blender/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: zack-blender-stories
+  cancel-in-progress: false
+jobs:
+  baseline:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate adapter
+        run: |
+          python3 -m py_compile zack-blender/prepare.py zack-blender/smoke.py
+          python3 zack-blender/prepare.py --self-test
+      - name: Install pinned Blender from original notebook
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          curl --fail --location --retry 2 https://download.blender.org/release/Blender5.2/blender-5.2.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir /tmp/blender
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+          /tmp/blender/blender --version | grep 'Blender 5.2.2'
+      - name: Original baseline or infrastructure smoke only
+        env:
+          SOURCE_URL: ${{ secrets.ZACK_SOURCE_URL }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          if [ -z "$SOURCE_URL" ]; then
+            echo 'BLOCKED: no original ZIP. Infrastructure smoke only.' > evidence/status.txt
+            /tmp/blender/blender -b --factory-startup --python-exit-code 1 -P zack-blender/smoke.py -- "$PWD/evidence/smoke.png"
+            test -s evidence/smoke.png
+          else
+            umask 077
+            curl --fail --silent --show-error --location --retry 2 "$SOURCE_URL" -o "$RUNNER_TEMP/zack-original.zip"
+            python3 zack-blender/prepare.py "$RUNNER_TEMP/zack-original.zip" "$RUNNER_TEMP/zack-work"
+            ROOT="$PWD"
+            KIT="$RUNNER_TEMP/zack-work/zack-3d-short"
+            cd "$KIT/scripts"
+            /tmp/blender/blender -b "$KIT/ready/family_ready.blend" --python-exit-code 1 -P kitchen_set.py -- "$ROOT/evidence/kitchen.png" 16 360
+            test -s "$ROOT/evidence/kitchen.png"
+            echo 'Original baseline rendered; visual review pending.' > "$ROOT/evidence/status.txt"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zack-blender-baseline-evidence
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 7
