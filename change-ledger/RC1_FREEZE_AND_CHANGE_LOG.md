@@ -1,0 +1,26 @@
+# RC change ledger — freeze policy
+Effective 2026-12-06; user-directed. This file is outside the frozen package and is not an active production instruction in RC1.
+
+## Baseline
+- Freeze exact ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip, not the moving branch.
+- Source packaging commit d14d1c8068e2f6a70c0d1aa98be28e488b777086; run 47613298456; artifact 15971484061. Archive length 28,995,024 bytes. Keep user-downloaded ZIP and matching SHA256 together. Actions artifact retention is finite; do not rely on it as a permanent backup.
+- Later packaging run 47613829222 is NOT a replacement baseline. Do not publish another file under the same RC1 name.
+- Working code: optimized/continuation/ and episode-specific scripts/artifacts. Working changes do not authorize changes to frozen RC1. Before any edits ensure a recoverable commit; keep old evidence and compare like-for-like.
+- No changes to main. No routine repack/release for every discovered defect. Packaging trigger may still fire on optimized/**; treat any such output as working-only, never replace the pinned RC1. For new working commits prefer a separate work directory/branch; do not modify frozen package files.
+- If actual RC1 is unavailable or hash differs, stop using that copy and recover verified baseline; never silently rebuild and call it the exact original.
+
+## Intake and decision
+Record every consequential defect here or in a linked issue with: ID, episode/shot/frame, environment and input hashes, run/commit and evidence, expected vs observed, category (AI misuse / package defect / project-specific / infrastructure / unknown), causal hypothesis and confidence, proposed working patch, pre/post evidence, regression results, cost/quality impact, rollback commit, and release decision.
+States: OBSERVED -> INVESTIGATING -> WORKING_FIX -> VERIFIED / REJECTED -> RELEASE_CANDIDATE -> RELEASED.
+A working fix may be used to unblock production if validated for its local scope. It is not automatically a shared rule or code change. Numeric thresholds are diagnostics, not proof of visual success. If a hypothesis is false or a fix worsens output, reject and revert the working patch, keep the record.
+Review in batches at completion of episodes or another explicit review checkpoint. No arbitrary time-based automatic release. Retest relevant prior good behavior, compare quality/cost on same inputs; test a distinct scenario for general changes when feasible. Admit only reproducible, causally supported, beneficial fixes. Preserve compatibility; document rejected or deferred items. Release RC2 as separate version with changelog, manifest/SHA256, provenance, and known limitations after approval. Retain RC1 and rollback commits. Never rewrite the history or conflate working output with a stable release.
+
+## Initial pending records
+| ID | Observation / evidence | Category | State / required evidence |
+|---|---|---|---|
+| C001 | Episode 01/02 V1-V3 previews: incorrect/occluded framing and premature reveal despite numerical camera gates; runs 47609212977, 47608955652, 47610348181, 47610348191, 47610737077, 47610845699. RC1 AUDIT.md records details. | Mixed; camera implementation and shot design | INVESTIGATING; verify actual images and motion. No automatic engine rule change. |
+| C002 | Episode 02 V3 reduced wrist proxy error but awkward stance/fingers/feet/reveal remain unapproved; 47610845699. | Project-specific or reusable contact gap, unresolved | INVESTIGATING; measure dynamic contacts and watch same-action comparison. |
+| C003 | Episode 01 crawl/seat/knuckle action still unapproved; V3 47610737077. | Project-specific / possible capability gap | INVESTIGATING; actual swept clearance, support, and contact render required. |
+| C004 | RC1 pilot run 47613829291 (working commit c181f2a42a5ddb9bf2dfeb1631571031f430d862) uses extracted RC1 for S09 spoon and rug critical actions. | Working experiment | WORKING_FIX; results not yet established. No claim of resolved physical or visual quality. |
+| C005 | New general production workflow has static/integrity tests but independent complete production not yet proven, RC1 AUDIT.md. | Release validation gap | OBSERVED; test before recommending RC2. |
+| C006 | Current packaging workflow watches optimized/**, including continuation work; run 47613829222 was triggered by working commit. | Workflow isolation | OBSERVED; freeze exact original artifact; future working experiments outside packaging path; review trigger adjustment separately, no overwriting baseline. |
