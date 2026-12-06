@@ -98,13 +98,8 @@ def register():
     overlap=set(BUILDERS)&set(proplib.BUILDERS)
     if overlap:raise ValueError("prop name collision: "+str(overlap))
     proplib.BUILDERS.update(BUILDERS)
-    propinfo.PROPS.update({
-        "bo_flashlight":dict(size=(.58,1.43,.58),hand=True,grip=(0,0,-1.38),hold_rot=(-90,0,0)),
-        "bo_headlamp":dict(size=(1.67,1.93,.51)),
-        "bo_four_lamp_hat":dict(size=(2.33,2.70,.86)),
-        "bo_bread_basket":dict(size=(1.844,1.26,1.18),hand=True,grip=(0,0,-1.45),hold_rot=(-90,0,0)),
-    })
-    propinfo.HAND.update(("bo_flashlight","bo_bread_basket"))
+    from prop_metadata import register as register_metadata, SMALL
+    register_metadata(SMALL)
 
 def set_lamps(root,on,frame=None,energy=30.0,angle_deg=38.0):
     """Use real Spot lights anchored to actual lens transforms, one per lens.
