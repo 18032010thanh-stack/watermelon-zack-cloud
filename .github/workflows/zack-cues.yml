@@ -1,0 +1,52 @@
+name: Zack Blender — production cues
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths:
+      - '.github/workflows/zack-cues.yml'
+      - 'zack-blender/compile_cues.py'
+      - 'zack-blender/captions.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cues:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: ['01','02']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          python3 -m py_compile zack-blender/compile_cues.py zack-blender/captions.py
+          python3 zack-blender/compile_cues.py --self-test
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47607823543'
+          name: zack-blender-baseline-evidence
+          path: inputs/baseline
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47607944960'
+          name: zack-voice-${{ matrix.episode }}
+          path: inputs/voice
+      - name: Validate real inputs and compile cues
+        run: |
+          set -euo pipefail
+          python3 zack-blender/compile_cues.py "${{ matrix.episode }}" inputs/baseline inputs/voice/voice evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zack-cues-${{ matrix.episode }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 7
