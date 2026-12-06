@@ -1,0 +1,125 @@
+name: Zack B2-S — scoped look correction
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2s-look-delta.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  look:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Compare four targeted source frames before and after
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/look_delta.py <<'PY'
+          import bpy, json, sys
+          from pathlib import Path
+          from mathutils import Vector
+          out=Path(sys.argv[sys.argv.index('--')+1])
+          sc=bpy.context.scene; source_cam=sc.camera
+          assert source_cam.type=='CAMERA'
+          material=bpy.data.materials['GasVolume']
+          vol=next(n for n in material.node_tree.nodes if n.type=='PRINCIPLED_VOLUME')
+          dens=vol.inputs['Density'].links[0].from_node
+          assert dens.type=='MATH' and dens.operation=='MULTIPLY'
+          assert abs(dens.inputs[1].default_value-170)<0.01
+          assert abs(vol.inputs['Emission Strength'].default_value-2.5)<0.01
+          assert bpy.data.objects.get('Backpack') is None
+          sc.render.resolution_x=360;sc.render.resolution_y=640;sc.render.resolution_percentage=100
+          if sc.render.engine=='CYCLES': sc.cycles.samples=16
+          sc.render.image_settings.file_format='PNG'
+          cam=bpy.data.objects.new('LookDeltaQA',source_cam.data.copy())
+          cam.data.animation_data_clear();sc.collection.objects.link(cam)
+          records=[]
+          for frame in (560,625,732,800):
+              sc.frame_set(frame);sc.camera=source_cam
+              dens.inputs[1].default_value=170;vol.inputs['Emission Strength'].default_value=2.5
+              bpy.context.view_layer.update()
+              sc.render.filepath=str(out/'raw'/f'{frame}_before.png');bpy.ops.render.render(write_still=True)
+              cam.matrix_world=source_cam.matrix_world.copy()
+              cam.data.lens=source_cam.data.lens
+              cam.data.dof.use_dof=source_cam.data.dof.use_dof
+              cam.data.dof.focus_object=None
+              cam.data.dof.focus_distance=source_cam.data.dof.focus_distance
+              cam.data.dof.aperture_fstop=source_cam.data.dof.aperture_fstop
+              record={'frame':frame,'before_fstop':cam.data.dof.aperture_fstop,'before_focus':cam.data.dof.focus_distance}
+              if frame in (560,625,732):
+                  dens.inputs[1].default_value=85
+                  vol.inputs['Emission Strength'].default_value=1.25
+              if frame==560:
+                  cam.data.dof.aperture_fstop=8
+              if frame==800:
+                  # Advance only along source viewing direction. No retarget or change to rig.
+                  advance=min(0.55,cam.data.dof.focus_distance*0.2)
+                  cam.location+=cam.matrix_world.to_quaternion() @ Vector((0,0,-advance))
+                  cam.data.dof.focus_distance-=advance
+                  record['advance_m']=advance
+              sc.camera=cam;bpy.context.view_layer.update()
+              sc.render.filepath=str(out/'raw'/f'{frame}_after.png');bpy.ops.render.render(write_still=True)
+              record.update({'after_fstop':cam.data.dof.aperture_fstop,'after_focus':cam.data.dof.focus_distance,'density':dens.inputs[1].default_value,'emission':vol.inputs['Emission Strength'].default_value})
+              records.append(record)
+          (out/'manifest.json').write_text(json.dumps({'scope':'four before/after stills on packed source; candidate settings only, no animation or saved source changes','status':'UNREVIEWED','records':records},indent=2))
+          PY
+          python -m py_compile /tmp/look_delta.py
+          /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P /tmp/look_delta.py -- "$PWD/evidence" | tee evidence/render.log
+          for F in evidence/raw/*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          import json,hashlib
+          p=Path('evidence');m=json.loads((p/'manifest.json').read_text());assert len(m['records'])==4
+          names=[f'{n}_{s}.png' for n in (560,625,732,800) for s in ('before','after')]
+          sheet=Image.new('RGB',(4*360,2*670),(25,25,25));d=ImageDraw.Draw(sheet);m['files']={}
+          for sub in ('raw','post'):
+              assert sorted(x.name for x in (p/sub).glob('*.png'))==sorted(names)
+              for i,name in enumerate(names):
+                  f=p/sub/name
+                  with Image.open(f) as im:
+                      assert im.size==(360,640)
+                      if sub=='post':
+                          x=(i//2)*360;y=(i%2)*670
+                          sheet.paste(im.convert('RGB'),(x,y));d.text((x+8,y+645),name,fill='white')
+                  m['files'][str(f.relative_to(p))]=hashlib.sha256(f.read_bytes()).hexdigest()
+          sheet.save(p/'sheet.jpg',quality=95)
+          (p/'manifest.json').write_text(json.dumps(m,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b2s-look-delta-stills
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
