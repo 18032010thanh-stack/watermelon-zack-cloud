@@ -1,0 +1,56 @@
+name: Zack B2 — acquire educational molecular asset
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2-educational-asset-acquisition.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquire:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Retrieve published molecular geometry and verify data
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          URL='https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/441491/SDF?record_type=3d'
+          curl -fL --retry 2 --max-time 60 "$URL" -o evidence/441491.sdf
+          python - <<'PY'
+          from pathlib import Path
+          from collections import Counter
+          import hashlib,json,math
+          p=Path('evidence');f=p/'441491.sdf'
+          raw=f.read_bytes();lines=raw.decode().splitlines()
+          assert lines[0].strip()=='441491'
+          assert 'V2000' in lines[3], 'unsupported record'
+          n=int(lines[3][:3]);m=int(lines[3][3:6]);assert 5<=n<=11 and m>=4
+          atoms=[]
+          for line in lines[4:4+n]:
+              xyz=[float(line[i:i+10]) for i in (0,10,20)]
+              element=line[31:34].strip()
+              assert element in ('C','H','O','S') and all(math.isfinite(v) for v in xyz)
+              atoms.append({'element':element,'xyz_angstrom':xyz})
+          counts=Counter(a['element'] for a in atoms)
+          assert {k:counts[k] for k in ('C','O','S')}=={'C':3,'O':1,'S':1}
+          assert counts['H'] in (0,6)
+          assert max(max(a['xyz_angstrom'][i] for a in atoms)-min(a['xyz_angstrom'][i] for a in atoms) for i in range(3))>0
+          assert any(abs(a['xyz_angstrom'][2])>1e-5 for a in atoms), 'not a verified 3D record'
+          bonds=[]
+          for line in lines[4+n:4+n+m]:
+              a,b,t=(int(line[i:i+3]) for i in (0,3,6))
+              assert 1<=a<=n and 1<=b<=n and a!=b and t in (1,2,3)
+              bonds.append({'a':a-1,'b':b-1,'order':t})
+          assert len({tuple(sorted((b['a'],b['b']))) for b in bonds})==m
+          meta={'status':'DATA_ACQUIRED_NOT_RENDERED','source':'https://pubchem.ncbi.nlm.nih.gov/compound/441491','download_url':'https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/441491/SDF?record_type=3d','cid':441491,'expected_formula':'C3H6OS','record_sha256':hashlib.sha256(raw).hexdigest(),'atom_counts':dict(counts),'atoms':atoms,'bonds':bonds,'scope':'educational molecular geometry only; check stereochemical annotation before claiming a specific isomer; no external mesh or animation, no physical simulation; attribution to PubChem; final production use pending asset review'}
+          (p/'molecule.json').write_text(json.dumps(meta,indent=2))
+          print(json.dumps({k:meta[k] for k in ('cid','atom_counts','record_sha256','status')}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: b2-educational-molecule-data
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
