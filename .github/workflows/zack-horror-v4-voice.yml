@@ -1,8 +1,5 @@
 name: Zack Working — Horror V4 narrated story voice
 on:
-  push:
-    branches: [zack-blender-stories]
-    paths: ['working/rc1/projects/woman-0213-v4/script.txt','working/rc1/projects/woman-0213-v4/anchors.json','.github/workflows/zack-horror-v4-voice.yml']
   workflow_dispatch:
 permissions:
   contents: read
