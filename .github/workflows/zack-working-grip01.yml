@@ -1,0 +1,126 @@
+name: Zack RC1 — episode 01 working grip V2
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['working/rc1/grip_pilot01.py','.github/workflows/zack-working-grip01.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pilot:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: ['01']
+    env:
+      EP: ${{ matrix.episode }}
+      B: /tmp/blender/blender
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47608264464'
+          name: zack-cues-${{ matrix.episode }}
+          path: inputs/cues
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47607944960'
+          name: zack-voice-${{ matrix.episode }}
+          path: inputs/voice
+      - uses: actions/download-artifact@v4
+        if: matrix.episode == '02'
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47608597643'
+          name: zack-staging-02
+          path: inputs/props
+      - name: Verify exact RC1 and reuse approved narration inputs
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence
+          (cd inputs/package && sha256sum -c ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip.sha256)
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          python -m py_compile working/rc1/grip_pilot01.py
+          python - <<'PY'
+          import json,hashlib,os,pathlib
+          p=pathlib.Path('inputs/voice/voice')
+          s=json.loads(pathlib.Path('inputs/cues/status.json').read_text())
+          m=json.loads((p/'manifest.json').read_text())
+          assert m['episode']==s['episode']==os.environ['EP']
+          assert hashlib.sha256((p/'vo.wav').read_bytes()).hexdigest()==m['voice_sha256']==s['voice_sha256']
+          assert (p/'shot_timing.json').read_bytes()==pathlib.Path('inputs/cues/shot_timing.json').read_bytes()
+          print('Reused actual voice and exact cue timeline')
+          PY
+      - name: Install pinned Blender and ffmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get install -y ffmpeg; fi
+          for i in 1 2 3; do
+            if wget --no-verbose --timeout=60 --tries=2 -O /tmp/blender.tar.xz https://download.blender.org/release/Blender5.2/blender-5.2.2-linux-x64.tar.xz && tar -tJf /tmp/blender.tar.xz >/dev/null; then break; fi
+            rm -f /tmp/blender.tar.xz
+          done
+          test -s /tmp/blender.tar.xz
+          mkdir /tmp/blender; tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+          "$B" --version | grep 'Blender 5.2.2'
+      - name: RC1 independent baseline (01 only)
+        if: matrix.episode == '01'
+        run: |
+          set -euo pipefail
+          python rc/tools/prepare_assets.py
+          ROOT="$PWD"; KIT="$ROOT/rc/engine/zack-3d-short"
+          cd "$KIT/scripts"
+          "$B" -b "$KIT/ready/family_ready.blend" --python-exit-code 1 -P kitchen_set.py -- none 16 360
+          "$B" -b renders/kitchen.blend --python-exit-code 1 -P "$ROOT/rc/engine/blender-render-farm/scripts/pack.py" -- "$ROOT/evidence/baseline.blend" | tee "$ROOT/evidence/pack.log"
+          grep -Fx 'MISSING []' "$ROOT/evidence/pack.log"
+      - name: Bake pilot on actual RC1 rig and helpers
+        run: |
+          set -euo pipefail
+          SCENE=inputs/props/props.blend
+          if [ "$EP" = 01 ]; then SCENE=evidence/baseline.blend; fi
+          "$B" -b "$SCENE" --python-exit-code 1 -P working/rc1/grip_pilot01.py -- "$PWD/rc" "$EP" "$PWD/inputs/props" "$PWD/inputs/cues" "$PWD/evidence"
+          "$B" -b evidence/pilot.blend --python-exit-code 1 -P rc/engine/blender-render-farm/scripts/pack.py -- "$PWD/evidence/pilot-packed.blend" | tee evidence/pilot-pack.log
+          grep -Fx 'MISSING []' evidence/pilot-pack.log
+      - name: Render consecutive frames and mux exact audio excerpt
+        run: |
+          set -euo pipefail
+          read START END <<< "$(python -c 'import json;p=json.load(open("evidence/pilot.json"));print(p["start"],p["end"])')"
+          "$B" -b evidence/pilot-packed.blend --python-exit-code 1 -P rc/engine/zack-3d-short/scripts/render_frames.py -- "$PWD/evidence/frames" 12 360 "$START-$END"
+          python -m pip install pillow
+          python rc/tools/evidence.py frames evidence/frames 360 "$(seq -s, "$START" "$END")"
+          read OFFSET DURATION <<< "$(python -c "print(($START-1)/30,($END-$START+1)/30)")"
+          ffmpeg -nostdin -loglevel error -y -framerate 30 -start_number "$START" -i evidence/frames/k_%04d.png -ss "$OFFSET" -i inputs/voice/voice/vo.wav -t "$DURATION" -c:v libx264 -pix_fmt yuv420p -c:a aac evidence/pilot-unreviewed.mp4
+          ffprobe -v error -show_streams -show_format -of json evidence/pilot-unreviewed.mp4 > evidence/ffprobe.json
+          cp "evidence/frames/k_$(printf '%04d' "$(((START+END)/2))").png" evidence/preview.png
+          python rc/tools/evidence.py manifest evidence pilot "$EP" "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zack-working-grip-v2-${{ matrix.episode }}
+          path: |
+            evidence/pilot.json
+            evidence/pilot-unreviewed.mp4
+            evidence/preview.png
+            evidence/frames/
+            evidence/ffprobe.json
+            evidence/*pack.log
+            evidence/manifest.json
+          if-no-files-found: warn
+          retention-days: 14
