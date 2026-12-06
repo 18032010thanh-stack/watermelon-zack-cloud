@@ -57,26 +57,26 @@ jobs:
             else exit 1; fi
           fi
           rm .cloud-browser-test.mjs
-      - name: Render targeted knife material and macro motion checks
+      - name: Render knife revision and all scientific scales
         working-directory: production
         run: |
           node --input-type=module - <<'JS' > /tmp/diagnostic-times
           import {buildLedger} from './continuous-cut/cut-ledger.mjs';
-          const l=buildLedger(),indices=[1,2,3,8,10,17,24];
+          const l=buildLedger(),indices=[1,2,3,8,10,17,24,28,43,64,79,94,136,142,145,160,174];
           const times=indices.flatMap(n=>{const e=l.events[n-1];return [(e.splitFrame-2)/30,(e.splitFrame+2)/30]});
           console.log(times.map(t=>t.toFixed(4)).join(','));
           JS
           node render.mjs --stills="$(cat /tmp/diagnostic-times)" --s=0.5 --n=1 --out=diagnostic-stills
           cp /tmp/diagnostic-times out/diagnostic-times.txt
-          test "$(find diagnostic-stills -name '*.jpg' | wc -l)" -eq 14
-          # Sample actual consecutive frames for three cross-cut/rebase motion probes.
+          test "$(find diagnostic-stills -name '*.jpg' | wc -l)" -eq 34
+          # Sample actual consecutive frames for four cross-cut/rebase motion probes.
           node --input-type=module - <<'JS' > /tmp/motion-times
           import {buildLedger} from './continuous-cut/cut-ledger.mjs';
-          const l=buildLedger(),ids=[2,8,17];
+          const l=buildLedger(),ids=[2,17,28,94];
           console.log(ids.map(n=>{const e=l.events[n-1];return Array.from({length:18},(_,i)=>(e.startFrame-2+i)/30).map(t=>t.toFixed(5)).join(',')}).join('\n'));
           JS
           mapfile -t motion_times < /tmp/motion-times
-          test "${#motion_times[@]}" -eq 3
+          test "${#motion_times[@]}" -eq 4
           i=0
           for times in "${motion_times[@]}"; do
             i=$((i+1))
@@ -85,7 +85,7 @@ jobs:
             ffmpeg -nostdin -y -framerate 30 -pattern_type glob -i "motion-$i/*.jpg" -c:v libx264 -pix_fmt yuv420p "out/motion-$i.mp4"
           done
           cp /tmp/motion-times out/motion-times.txt
-          printf "file 'motion-1.mp4'\nfile 'motion-2.mp4'\nfile 'motion-3.mp4'\n" > out/motion-list.txt
+          printf "file 'motion-1.mp4'\nfile 'motion-2.mp4'\nfile 'motion-3.mp4'\nfile 'motion-4.mp4'\n" > out/motion-list.txt
           ffmpeg -nostdin -y -f concat -safe 0 -i out/motion-list.txt -c copy out/cut-motion-probe.mp4
       - name: Upload geometry probe
         if: always()

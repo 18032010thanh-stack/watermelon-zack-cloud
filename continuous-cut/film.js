@@ -20,7 +20,7 @@ const blade=knife(film);scene.add(blade);
  for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){
   const a=2*Math.PI*x/c.width,b=Math.PI*(y/c.height-.5);
   const panel=(u,v,s,t)=>Math.exp(-.5*((wrap(a-u)/s)**2+((b-v)/t)**2));
-  const val=Math.min(255,Math.round(65+155*panel(.8,-.25,.53,.32)+145*panel(3.6,.1,.42,.7)+68*panel(5.4,-.45,.22,.4)));
+  const val=Math.min(255,Math.round(115+118*panel(.8,-.25,.65,.44)+124*panel(3.6,.1,.55,.75)+74*panel(5.4,-.45,.25,.44)));
   const j=(y*c.width+x)*4;im.data[j]=im.data[j+1]=im.data[j+2]=val;im.data[j+3]=255;
  }
  ctx.putImageData(im,0,0);
@@ -43,11 +43,25 @@ const blade=knife(film);scene.add(blade);
   if(!o.isMesh||o.geometry.type!=='ExtrudeGeometry')return;
   blades++;
   o.userData.noEnv=true;
-  const face=new T.MeshStandardMaterial({color:'#b7b9bb',metalness:.96,roughness:.55,roughnessMap:rough,envMap:env,envMapIntensity:1.35});
-  const edge=new T.MeshStandardMaterial({color:'#d9dadb',metalness:.96,roughness:.20,envMap:env,envMapIntensity:1.35});
+  const face=new T.MeshStandardMaterial({color:'#c4c5c6',metalness:.88,roughness:.68,roughnessMap:rough,envMap:env,envMapIntensity:1.65});
+  const edge=new T.MeshStandardMaterial({color:'#e4e5e6',metalness:.9,roughness:.24,envMap:env,envMapIntensity:1.65});
   o.material=[face,edge];
  });
  if(blades!==1)throw Error('Expected one original extruded blade, found '+blades);
+ // V5: a narrow polished grind land follows the original quadratic cutting edge.
+ // It is attached to the blade in its local coordinates, not a floating highlight.
+ const grind=new T.MeshStandardMaterial({color:'#e0e1e2',metalness:.87,roughness:.21,envMap:env,envMapIntensity:1.7,side:T.DoubleSide});
+ for(const side of [-1,1]){
+  const verts=[];
+  const profile=t=>{const u=1-t;return [side*.00127,.006*u*u,.19*u*u+.20*u*t-.145*t*t]};
+  const inner=t=>{const p=profile(t);p[1]+=.0068*Math.pow(Math.sin(Math.PI*t),.65);return p};
+  for(let j=0;j<36;j++){
+   const a=j/36,b=(j+1)/36;
+   verts.push(...profile(a),...profile(b),...inner(b),...profile(a),...inner(b),...inner(a));
+  }
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.computeVertexNormals();
+  const m=new T.Mesh(geo,grind);m.userData.noEnv=true;blade.add(m);
+ }
 }
 
 const steel=std('#a9b8bf',.32,.7),dark=std('#42515a',.46,.22);
@@ -242,7 +256,7 @@ let lastLabel='';
 function hudAt(p){
  const n=p.n,stage=stageOf(p.event.n-1),size=labelSize(Math.max(...p.region.size)),key=n+'|'+stage.stage;
  if(key===lastLabel)return;lastLabel=key;ctx.clearRect(0,0,1024,512);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
- for(const [str,y,fs] of [[n+' CUTS',96,92],[size+' REGION',198,53],[stage.label,277,42],[n>=159?'NO OBSERVED SUBSTRUCTURE':n>=24?'IDEALIZED REGION DIVISION':'GEOMETRY STUDY',350,33]]){
+ for(const [str,y,fs] of [[n+(n===1?' CUT':' CUTS'),96,92],[size+' REGION',198,53],[stage.label,277,42],[n>=159?'NO OBSERVED SUBSTRUCTURE':n>=24?'IDEALIZED REGION DIVISION':'GEOMETRY STUDY',350,33]]){
   ctx.font='700 '+fs+'px Arial';ctx.lineWidth=9;ctx.strokeStyle='#18384d';ctx.strokeText(str,512,y);ctx.fillStyle='#ffffff';ctx.fillText(str,512,y)
  }tex.needsUpdate=true;
 }
