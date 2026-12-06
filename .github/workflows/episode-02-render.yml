@@ -45,20 +45,20 @@ jobs:
           npm run setup
           npm run log-check
           mkdir -p out
-      - name: Render D3 targeted visual regression
+      - name: Render D4 micro comparison regression
         working-directory: production
         run: |
-          node render.mjs --stills=0.03,0.18,0.30,0.5,1.2,3.6,7,10,20,22,23,24,25,27,29 --s=.5 --n=1 --out=coffee-stills
+          node render.mjs --stills=22,23,24,25,27,29,33,35,36,37,39,41,43,46,47.5 --s=.5 --n=1 --out=coffee-stills
           test "$(find coffee-stills -name '*.jpg' | wc -l)" -eq 15
-          node render.mjs --video --quality=preview --s=.5 --n=1 --from=0 --to=4 --out=out/drop-opening-d3.mp4
-          node render.mjs --video --quality=preview --s=.5 --n=1 --from=22 --to=28 --out=out/drop-atom-d3.mp4
-          for v in out/drop-opening-d3.mp4 out/drop-atom-d3.mp4; do
+          node render.mjs --video --quality=preview --s=.5 --n=1 --from=35 --to=39 --out=out/drop-nucleus-d4.mp4
+          node render.mjs --video --quality=preview --s=.5 --n=1 --from=22 --to=28 --out=out/drop-atom-d4.mp4
+          for v in out/drop-nucleus-d4.mp4 out/drop-atom-d4.mp4; do
             ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames,r_frame_rate -of json "$v" > "$v.json"
           done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: episode-02-coffee-drop-d3-evidence
+          name: episode-02-coffee-drop-d4-evidence
           path: |
             production/coffee-stills/
             production/out/

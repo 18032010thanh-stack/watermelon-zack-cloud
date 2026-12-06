@@ -101,3 +101,30 @@ rep("table.visible=sh.visible=base.visible=post.visible=link.visible=a.physical;
  table.visible=sh.visible=base.visible=post.visible=link.visible=a.physical;blade.visible=a.physical||F(t)<L.cutFrames;""")
 f.write_text(s)
 print('COFFEE DROP D3 TRIAL PREPARED')
+
+# D4: comparison against source competitor frames (molecule/atom/nucleus/quark).
+# This is an illustrative density visualization, NOT a quantum calculation.
+s=f.read_text()
+rep("if(stage==='quark-region'){if(inside(target)){const ring=new T.Mesh(new T.RingGeometry(.020,.026,32),new T.MeshBasicMaterial({color:0xffbf37,depthTest:false,depthWrite:false,side:T.DoubleSide}));ring.position.set(...toLocal(target));ring.quaternion.copy(camera.quaternion);ring.userData.noEnv=true;g.add(ring)}return;}","if(stage==='quark-region')return; // no observed internal structure; no unexplained reticle")
+rep("const a=coords[0];for(let i=0;i<coords.length;i++){\n   const q=coords[i],p=offset(target,...q.map((v,j)=>(v-a[j])*.073));\n   if(!inside(p))continue;\n   const m=new T.Mesh(new T.SphereGeometry(Math.min(.019,Math.min(...dims)*.12),20,14),wet(atomColors[i%2?'N':'P'],{roughness:.5}));\n   m.position.set(...toLocal(p));g.add(m);\n  }","""const a=coords[0],members=coords.map((q,i)=>({p:offset(target,...q.map((v,j)=>(v-a[j])*.073)),type:i%2?'N':'P'})).filter(x=>inside(x.p));
+  const centers=members.map(x=>toLocal(x.p));
+  for(let i=0;i<members.length;i++){
+   const pos=centers[i],dist=Math.min(Infinity,...centers.filter((_,j)=>i!==j).map(q=>Math.hypot(...q.map((v,k)=>v-pos[k]))));
+   const radius=Math.min(.040,Math.min(...dims)*.18,dist*.465);
+   const m=new T.Mesh(new T.SphereGeometry(radius,24,16),wet(atomColors[members[i].type],{roughness:.43,clearcoat:.15}));
+   m.position.set(...pos);g.add(m);
+  }""")
+rep("for(let i=0;i<2000;i++){","for(let i=0;i<2200;i++){")
+rep("const sigma=stage==='atom'?.22:.24,focus=stage==='atom'?.07:.12;","const sigma=stage==='atom'?.22:.24,focus=stage==='atom'?.07:.12;")
+# A radial alpha mask eliminates crisp dot/square appearance.
+rep("g.add(new T.Points(geo,new T.PointsMaterial({vertexColors:true,size:.006,transparent:true,opacity:.55,sizeAttenuation:true,depthWrite:false})));","""const c=document.createElement('canvas');c.width=c.height=64;const cx=c.getContext('2d');
+ const grad=cx.createRadialGradient(32,32,0,32,32,32);grad.addColorStop(0,'rgba(255,255,255,0.85)');grad.addColorStop(.35,'rgba(255,255,255,0.48)');grad.addColorStop(1,'rgba(255,255,255,0)');
+ cx.fillStyle=grad;cx.fillRect(0,0,64,64);
+ const cloudMap=new T.CanvasTexture(c);
+ g.add(new T.Points(geo,new T.PointsMaterial({map:cloudMap,vertexColors:true,size:.045,transparent:true,opacity:.17,sizeAttenuation:true,depthWrite:false,alphaTest:.002})));""")
+# Thin region edges: preserve bounds, don't dominate scientific content.
+rep("color:0x203d5c,transparent:true,opacity:1","color:0x54758e,transparent:true,opacity:.65")
+rep("new T.CylinderGeometry(.00095,.00095,dims[ax],6)","new T.CylinderGeometry(.00045,.00045,dims[ax],6)")
+rep("const k=1.08*span*scale/.335;blade.quaternion.copy(q)","const k=.98*span*scale/.335;blade.quaternion.copy(q)")
+f.write_text(s)
+print('COFFEE DROP D4 MICRO TRIAL PREPARED')
