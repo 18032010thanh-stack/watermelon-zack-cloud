@@ -25,13 +25,18 @@ def match(lines,heard,dur):
         bounds.append({'line':i,'start':w[0]['start'] if complete else None,'end':w[-1]['end'] if complete else None,'status':'ASR_MATCHED_NEEDS_AUDIO_QA' if complete else 'HOLD_ALIGNMENT'})
     return {'status':'ASR_MATCHED_NEEDS_AUDIO_QA' if matched==len(result) and monotonic else 'HOLD_ALIGNMENT','coverage':matched/max(1,len(result)),'monotonic':monotonic,'duration_s':dur,'words':result,'lines':bounds}
 def main():
-    p=argparse.ArgumentParser();p.add_argument('input',type=pathlib.Path);p.add_argument('output',type=pathlib.Path);p.add_argument('--model',default='small');p.add_argument('--synthesize-only',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('input',type=pathlib.Path);p.add_argument('output',type=pathlib.Path);p.add_argument('--model',default='small');p.add_argument('--synthesize-only',action='store_true');p.add_argument('--reuse-audio',action='store_true');a=p.parse_args()
     src=a.input.read_bytes();lines=[l.strip() for l in src.decode('utf-8-sig').splitlines() if l.strip()]
     if not lines:raise ValueError('empty narration')
     a.output.mkdir(parents=True,exist_ok=True)
     from gtts import gTTS
     audio=a.output/'narration.mp3'
-    gTTS(text='\n'.join(lines),lang='vi',slow=False,timeout=30).save(str(audio))
+    if a.reuse_audio:
+        if not audio.is_file():raise FileNotFoundError(audio)
+        old=json.loads((a.output/'voice.json').read_text())
+        if old['sha256_input']!=hashlib.sha256(src).hexdigest() or old['sha256_audio']!=hashlib.sha256(audio.read_bytes()).hexdigest():raise RuntimeError('audio or source digest mismatch')
+    else:
+        gTTS(text='\n'.join(lines),lang='vi',slow=False,timeout=30).save(str(audio))
     d=duration(audio)
     if not d>0:raise RuntimeError('invalid audio')
     meta={'provider':'Google Translate TTS via gTTS (unofficial endpoint, not Google Cloud TTS)','sha256_input':hashlib.sha256(src).hexdigest(),'sha256_audio':hashlib.sha256(audio.read_bytes()).hexdigest(),'duration_s':d,'line_count':len(lines),'status':'VOICE_GENERATED_UNREVIEWED'}
@@ -42,6 +47,9 @@ def main():
     segments,info=model.transcribe(str(audio),language='vi',word_timestamps=True,vad_filter=False,beam_size=5)
     heard=[{'word':w.word.strip(),'start':float(w.start),'end':float(w.end)} for seg in segments for w in seg.words]
     report=match(lines,heard,d)
+    report['model']=a.model
+    report['asr_words']=heard
+    report['unmatched_words']=[x for x in report['words'] if x['start'] is None]
     report['source_sha256']=meta['sha256_input'];report['method']='faster-whisper ASR token matching, no fabricated timing'
     (a.output/'alignment.json').write_text(json.dumps(report,indent=2,ensure_ascii=False))
 if __name__=='__main__':main()
