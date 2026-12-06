@@ -1,5 +1,5 @@
 """Calibrate the actual red R6 used by both earlier Bo openings.
-No native object changes, no save. Same actor source, three candidate scales.
+No native object changes, no save. Same actor source, scale 1.0; targeted delta only.
 Visual candidates only; seated/roof contact needs review.
 """
 import bpy,sys,pathlib,json,math
@@ -83,66 +83,72 @@ def overlaps(objects):
     return result
 def actor_targets():
     return [(center(bounds([parts[k]])),{parts[k].name}) for k in ("Head","Torso")]
-# Actual bus shelter: sample ground and overhead using native ray hits.
+# Delta only: previous park bench and B19 standing evidence remain valid.
+# Cache static native BVHs; search placement, do not change the town or actor scale.
+def colliders(actor_objects,native):
+    hits=[]
+    for p in actor_objects:
+        t=bvh(p)
+        for n,tree in native:
+            q=t.overlap(tree)
+            if q:hits.append({"actor_part":p.name,"native_mesh":n,"triangle_pairs":len(q)})
+    return hits
+actor_meshes=[o for o in rig["collection"].objects if o.type=="MESH"]
+# Bus: choose a point under the roof with no frame or glass intersection, not maximum roof height.
 reset();park_actor()
-bus=sc.objects["Bus_Stop_01_A"];bb=bounds(mesh_desc(bus));lo,hi=map(Vector,bb);mid=(lo+hi)/2
-bus_names={o.name for o in mesh_desc(bus)}
-valid=[]
+bus=sc.objects["Bus_Stop_01_A"];lo,hi=map(Vector,bounds(mesh_desc(bus)))
+native=[(o.name,bvh(o)) for o in mesh_desc(bus)];names={n for n,t in native}
+options=[]
+for fx in (.18,.30,.42,.54,.66,.78,.86):
+    for fy in (.20,.35,.50,.65,.80):
+        x=lo.x+(hi.x-lo.x)*fx;y=lo.y+(hi.y-lo.y)*fy
+        park_actor();floor=ray((x,y,lo.z+.45),(0,0,-1),3)
+        if not floor or not floor["object"].lower().startswith("sidewalk"):continue
+        z=floor["point"][2];roof=ray((x,y,z+.25),(0,0,1),20)
+        if not roof or roof["object"] not in names or roof["point"][2]-z<5.9:continue
+        for yaw in (-math.pi/2,math.pi/2,0,math.pi):
+            actor.location=(x,y,z);actor.rotation_euler=(0,0,yaw);bpy.context.view_layer.update()
+            hits=colliders(actor_meshes,native)
+            options.append((len(hits),sum(h["triangle_pairs"] for h in hits),abs(fx-.5)+abs(fy-.5),x,y,z,yaw,floor,roof,hits))
+            if not hits:break
+if options:
+    _,_,_,x,y,z,yaw,fl,rf,hits=min(options,key=lambda x:x[:3])
+    actor.location=(x,y,z);actor.rotation_euler=(0,0,yaw);bpy.context.view_layer.update()
+    focus=Vector((x,y,z+4.5))
+    v=show("Bo_bus_clearance_delta",focus,actor_targets()+[(Vector(rf["point"]),names)],[12,16,20])
+    rows.append({"test":"bus","floor":fl,"roof":rf,"actor_location":list(actor.location),"yaw":yaw,"roof_clearance":rf["point"][2]-z,"actor_top":allbase[1][2],"mesh_surface_overlaps":hits,"tested_candidates":len(options),"view":v})
+else:rows.append({"test":"bus","status":"HOLD_NO_VALID_POSITION"})
+# Dining cushion: use isolated cushion BVH for precise top surface, independent of occluding tabletop.
+# Include nearby table/chair meshes in overlap test; a collision means this seat isn't approved yet.
+reset();park_actor()
+chair=sc.objects["Kitchen_DiningChair"];seat=sc.objects["Furniture_Kitchen_Chair_Cushion"]
+lo,hi=map(Vector,bounds([seat]));mid=(lo+hi)/2;tree=bvh(seat)
+samples=[]
 for fx in (.25,.5,.75):
     for fy in (.25,.5,.75):
         x=lo.x+(hi.x-lo.x)*fx;y=lo.y+(hi.y-lo.y)*fy
-        floor=ray((x,y,lo.z+.45),(0,0,-1),3)
-        if not floor or not floor["object"].lower().startswith(("sidewalk","road","street")):continue
-        z=floor["point"][2];roof=ray((x,y,z+.25),(0,0,1),20)
-        if roof and roof["object"] in bus_names:
-            clearance=roof["point"][2]-z
-            valid.append((clearance,x,y,z,floor,roof))
-if valid:
-    h,x,y,z,fl,rf=max(valid,key=lambda v:v[0]);actor.location=(x,y,z);actor.rotation_euler=(0,0,-math.pi/2);bpy.context.view_layer.update()
-    clash=overlaps(mesh_desc(bus))
-    focus=Vector((x,y,z+4))
-    targets=actor_targets()+[(Vector(rf["point"]),bus_names)]
-    v=show("Bo_bus_shelter",focus,targets,[10,15,20])
-    rows.append({"test":"bus_shelter","floor":fl,"roof":rf,"clearance":h,"actor_top":bounds([o for o in rig["collection"].objects if o.type=="MESH"])[1][2]-z,"mesh_surface_overlaps":clash,"view":v})
-else:rows.append({"test":"bus_shelter","status":"HOLD_NO_VALID_FLOOR_ROOF_RAY"})
-# R6 seated pose: seat contact from actual surface and leg underside, not the whole prop bounding box.
-# Existing dining chair faces the table to its west; park bench faces north (+Y).
-for name,seat,yaw in [("parkBench_A","parkBenchWood",0),("Kitchen_DiningChair","Furniture_Kitchen_Chair_Cushion",math.pi/2)]:
-    reset();park_actor();o=sc.objects[name];s=sc.objects[seat];lo,hi=map(Vector,bounds([s]));mid=(lo+hi)/2
-    samples=[]
-    # Find horizontal seat below backrest: choose low, upward-facing surface inside seat footprint.
-    for fx in (.25,.5,.75):
-        for fy in (.25,.5,.75):
-            x=lo.x+(hi.x-lo.x)*fx;y=lo.y+(hi.y-lo.y)*fy
-            q=ray((x,y,hi.z+.4),(0,0,-1),hi.z-lo.z+.8)
-            if q and q["object"]==seat and q["normal"][2]>.8:samples.append(q)
-    if not samples:
-        rows.append({"test":name,"status":"HOLD_NO_SEAT_SURFACE"});continue
-    seat_z=min(q["point"][2] for q in samples)
-    usable=[q for q in samples if abs(q["point"][2]-seat_z)<.12]
-    q=min(usable,key=lambda q:(Vector(q["point"])-mid).xy.length)
-    # Neutral sitting with rigid R6 legs extending forward. Actual body and geometry remain intact.
-    actor.rotation_euler=(0,0,yaw);actor.location=(q["point"][0],q["point"][1],0)
+        q,n,idx,d=tree.ray_cast(Vector((x,y,hi.z+.25)),Vector((0,0,-1)),hi.z-lo.z+.5)
+        if q is not None and abs(n.z)>.8:samples.append((q,n))
+if samples:
+    # Limit static BVH checks to actual nearby B19 interior geometry; don't move furniture.
+    native=[]
+    for o in sc.objects:
+        if o.type!="MESH" or "/26_bldg/" not in hierarchy(o) or "/Interior/" not in hierarchy(o):continue
+        b=bounds([o])
+        if b and all(b[0][k]<=mid[k]+(5 if k<2 else 6) and b[1][k]>=mid[k]-(5 if k<2 else 3) for k in range(3)):
+            native.append((o.name,bvh(o)))
     for k in ("Left Leg","Right Leg"):joints[k].rotation_euler.x=math.pi/2
-    bpy.context.view_layer.update()
-    leg_bb=bounds([parts["Left Leg"],parts["Right Leg"]]);actor.location.z=seat_z-leg_bb[0][2]+.015
-    bpy.context.view_layer.update()
-    # Try small offsets along seat front/back to avoid actual backrest collision, keep seat contact.
-    orig=actor.location.copy();forward=Vector((-math.sin(yaw),math.cos(yaw),0))
     options=[]
-    for shift in (-.25,0,.25):
-        actor.location=orig+forward*shift;bpy.context.view_layer.update()
-        c=overlaps(mesh_desc(o));options.append((len(c),abs(shift),shift,c))
-    _,_,shift,clash=min(options,key=lambda v:(v[0],v[1]))
-    actor.location=orig+forward*shift;bpy.context.view_layer.update()
-    focus=Vector((actor.location.x,actor.location.y,seat_z+1.7))
-    v=show("Bo_seated_"+name,focus,actor_targets()+[(Vector(q["point"]),{seat})],[6,9,12])
-    rows.append({"test":name,"seat_ray":q,"seat_z":seat_z,"actor_location":list(actor.location),"mesh_surface_overlaps":clash,"view":v,"note":"R6 rigid legs; surface intersection and image still require QA, not automatic PASS"})
-# Standing in actual dining room next to native table, not the obstructed cafe set.
-reset();park_actor()
-p=Vector((412.8,-268.1,1.9));floor=ray((p.x,p.y,p.z+.45),(0,0,-1),3)
-if floor:
-    actor.location=(p.x,p.y,floor["point"][2]);actor.rotation_euler=(0,0,math.pi/2);bpy.context.view_layer.update()
-    v=show("Bo_B19_dining",actor.location+Vector((-2,0,2.7)),actor_targets(),[5,7,9])
-    rows.append({"test":"B19_dining","floor":floor,"view":v,"status":"VISUAL_ONLY"})
-dump(out/"BO_INTERACTION_REPORT.json",{"identity":"red R6 original","root_scale":1.0,"neutral_body_bounds":base,"neutral_accessory_bounds":allbase,"tests":rows,"status":"HOLD_VISUAL_QA","scope":"No scenery edits, no saved blend, no repeated scale trials. Small props deferred until story requires."})
+    for yaw in (math.pi/2,-math.pi/2,0,math.pi):
+        actor.rotation_euler=(0,0,yaw)
+        for q,n in samples:
+            actor.location=(q.x,q.y,0);bpy.context.view_layer.update()
+            b=bounds([parts["Left Leg"],parts["Right Leg"]]);actor.location.z=q.z-b[0][2]+.015;bpy.context.view_layer.update()
+            hits=colliders(actor_meshes,native)
+            options.append((len(hits),sum(h["triangle_pairs"] for h in hits),(q-mid).xy.length,yaw,actor.location.copy(),list(q),hits))
+    _,_,_,yaw,p,q,hits=min(options,key=lambda v:v[:3])
+    actor.location=p;actor.rotation_euler=(0,0,yaw);bpy.context.view_layer.update()
+    v=show("Bo_dining_seat_delta",p+Vector((0,0,3.4)),actor_targets()+[(Vector(q),{seat.name})],[7,9,11])
+    rows.append({"test":"dining_seat","seat_contact":q,"actor_location":list(p),"yaw":yaw,"mesh_surface_overlaps":hits,"tested_candidates":len(options),"native_meshes_checked":len(native),"view":v})
+else:rows.append({"test":"dining_seat","status":"HOLD_NO_CUSHION_SURFACE"})
+dump(out/"BO_INTERACTION_DELTA.json",{"identity":"red R6","scale":1.0,"tests":rows,"status":"HOLD_VISUAL_QA","scope":"Only two unresolved interactions; no native edits; no previous renders repeated. If seat has no valid pose, defer seat-specific staging to actual story rather than resizing Bo or furniture."})
