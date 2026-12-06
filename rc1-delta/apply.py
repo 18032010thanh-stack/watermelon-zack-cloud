@@ -33,3 +33,31 @@ f.write_text(s)
 for name in ['story.json','continuous-cut/story.diagnostic.json']:
  pth=k/name;d=json.loads(pth.read_text());d['lines'][0]['cam']['from']['fill']=.86;d['lines'][0]['cam']['to']['fill']=.9;pth.write_text(json.dumps(d,indent=2)+'\n')
 print('RC1 DELTA V7 APPLIED')
+
+# V8 working overlay: safe HUD margin, quantum marker semantics, settled ending.
+s=f.read_text()
+replace("info.position.set(0,.181,-d)","info.position.set(0,.156,-d)")
+replace("96,92","112,78")
+replace("198,53","205,48")
+replace("const pos=toLocal(target),r=.018;","const pos=toLocal(target),r=.030;")
+replace("color:0xe6aa48,transparent:true,opacity:.96,depthTest:false","color:0xffbf37,transparent:true,opacity:1,depthTest:false")
+replace("const reticle=new T.LineSegments(geo,mat);reticle.renderOrder=8;reticle.userData.noEnv=true;g.add(reticle);", """const reticle=new T.LineSegments(geo,mat);reticle.renderOrder=8;reticle.userData.noEnv=true;g.add(reticle);
+   const ring=new T.Mesh(new T.RingGeometry(.020,.026,32),new T.MeshBasicMaterial({color:0xffbf37,depthTest:false,depthWrite:false,side:T.DoubleSide}));ring.position.set(...pos);ring.quaternion.copy(camera.quaternion);ring.renderOrder=9;ring.userData.noEnv=true;g.add(ring);""")
+# A valence marker is a schematic symbol at an address, not a divisible sphere.
+# Never clip a quark marker into apparent chunks; crop the region, not the symbol.
+replace("marker(target,.078,'U');marker(offset(target,.17,.075,.015),.078,'U');marker(offset(target,.075,-.145,-.025),.078,'D');", """function valenceSymbol(p,type){
+   if(!inside(p))return;
+   const pos=toLocal(p),radius=Math.min(.024,Math.min(...dims)*.15);
+   const m=new T.Mesh(new T.SphereGeometry(radius,20,14),wet(atomColors[type],{roughness:.48,clearcoat:.15}));
+   m.position.set(...pos);g.add(m);
+  }
+  valenceSymbol(target,'U');valenceSymbol(offset(target,.17,.075,.015),'U');valenceSymbol(offset(target,.075,-.145,-.025),'D');""")
+# An enlarged nucleus locator is a schematic marker only, not a hard sphere sliced apart.
+replace("marker(target,.012,'P');", """if(inside(target)){
+   const m=new T.Mesh(new T.SphereGeometry(Math.min(.009,Math.min(...dims)*.08),16,12),wet(atomColors.P,{roughness:.55}));
+   m.position.set(...toLocal(target));g.add(m);
+  }""")
+replace("a.parent.visible=!p.split;a.kept.visible=a.off.visible=p.split;","a.parent.visible=!p.split;a.kept.visible=p.split;a.off.visible=p.split&&!(e.n===L.end&&F(t)>=e.endFrame);")
+replace("plane.visible=!a.physical&&p.phase<.88;","plane.visible=!a.physical&&p.phase<.88&&F(t)<L.cutFrames;")
+f.write_text(s)
+print('RC1 DELTA V8 APPLIED')

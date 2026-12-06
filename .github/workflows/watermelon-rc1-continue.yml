@@ -47,29 +47,25 @@ jobs:
           npm run setup
           mkdir -p out
           npm run log-check
-      - name: Representative V7 stills and continuity diagnostic
+      - name: V8 targeted regression stills and motion
         working-directory: production
         run: |
-          node render.mjs --stills=0.3,3.6,10.4,20.9,24.9,29,34,40.2,41.8,42.6,46.6,50.3,52.8 --s=.5 --n=1 --out=diagnostic-stills
-          test "$(find diagnostic-stills -name '*.jpg' | wc -l)" -eq 13
-          node render.mjs --video --quality=preview --s=.25 --n=1 --jobs=2 --out=out/continuous-v7.mp4
-          python3 - <<'PY'
-          import json,subprocess
-          p=json.loads(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height,nb_frames,r_frame_rate','-show_entries','format=duration','-of','json','out/continuous-v7.mp4']))
-          v=p['streams'][0]
-          assert (v['width'],v['height'],int(v['nb_frames']),v['r_frame_rate'])==(270,480,1602,'30/1'),v
-          assert abs(float(p['format']['duration'])-53.4)<.034,p
-          open('out/ffprobe.json','w').write(json.dumps(p,indent=2))
-          print(p)
-          PY
+          node render.mjs --stills=0.03,0.3,10.4,29,34,40.2,41.8,42.6,46.6,50.3,51.0,52.8 --s=.5 --n=1 --out=diagnostic-stills
+          test "$(find diagnostic-stills -name '*.jpg' | wc -l)" -eq 12
+          node render.mjs --video --quality=preview --s=.25 --n=1 --from=41 --to=44 --out=out/quark-motion-v8.mp4
+          node render.mjs --video --quality=preview --s=.25 --n=1 --from=49 --to=53.4 --out=out/ending-v8.mp4
+          for video in out/quark-motion-v8.mp4 out/ending-v8.mp4; do
+            ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames,r_frame_rate -of json "$video" > "$video.json"
+          done
       - name: Upload actual evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: watermelon-rc1-v7-evidence
+          name: watermelon-rc1-v8-evidence
           path: |
             production/diagnostic-stills/
-            production/out/continuous-v7.mp4
-            production/out/ffprobe.json
+            production/out/quark-motion-v8.mp4
+            production/out/ending-v8.mp4
+            production/out/*.mp4.json
             production/out/render.log
           if-no-files-found: warn

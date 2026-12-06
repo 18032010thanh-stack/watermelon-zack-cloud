@@ -14,9 +14,13 @@ Baseline: immutable WATERMELON_TO_QUARK_V2_RC1.zip, package run 47613480764, art
 ## Pending observations
 | ID | Observation / evidence | Classification / proposed action | State |
 |---|---|---|---|
-| P001 | V6 run 47611353297 generated 1602 frames; informational SwiftShader line matched shader regex and renderer exited 2 | Tooling false-positive documented; narrow classifier fix already included in frozen RC1. Verify runtime using RC1, do not re-edit baseline. | Runtime validation pending |
+| P001 | V6 run 47611353297 generated 1602 frames; informational SwiftShader line matched shader regex and renderer exited 2 | Tooling false-positive documented; narrow classifier fix already included in frozen RC1. Verify runtime using RC1, do not re-edit baseline. | Runtime V7 diagnostic PASS (47613963052); final production not tested |
 | P002 | V6 review: molecular diagram too small, HUD obscures details, sparse electron-field schematic | Project visual implementation or camera/HUD use, not established engine/skill defect. V7 overlay adjusts diagram, field, HUD and fill. Compare actual V6/V7 images and motion; revert any regressions. | Trial, unverified |
 | P003 | V6 final quark-scale region visually empty | Design tradeoff: preserve scientific uncertainty; V7 uses a labeled probe reticle, not an invented particle. Check marker legibility and interpretation. Do not generalize as a mandatory rule. | Trial, unverified |
 | P004 | Narration-to-ledger mapping incomplete | Known implementation task, not evidence of engine or documentation defect. Implement after wording approval; test milestone synchronization. | Open |
 
-Current run: 47613963052. No RC2 authorized. This register is separate from the build inputs and is not a trigger for rerender.
+Current V7 run: 47613963052 complete. V8 working overlay is a targeted trial. No RC2 authorized. This register is separate from the build inputs and is not a trigger for rerender.
+
+| P005 | V7 artifact 15972188450: 13 stills and 60 sampled consecutive frames (10 groups); count is too close to top, valence sphere visibly clipped at 42.60 s, end reticle weak. | Project-specific visual regression. V8 lowers count, uses intact schematic symbols instead of cut sphere, improves target marker and hides discarded region after final split. Compare targeted evidence; revert if misleading. | Trial; no RC1 changes |
+
+Episode 02 run 47614750688 failed at JavaScript unary minus before exponentiation in new coffee geometry. AI coding mistake, not RC1 documentation defect. Corrected in c58dc481f5ab375562db9bdc203d6a6f5b748ac3. Existing node --check caught it; no new Skill rule proposed.
