@@ -1,0 +1,66 @@
+{
+  "episode": "02",
+  "status": "PREPARATION_ONLY_UNAPPROVED_NARRATION",
+  "subject": "Roasted coffee bean beside a cup of coffee",
+  "initialRegionMeters": 0.012,
+  "cutCount": 159,
+  "fps": 30,
+  "expectedFrames": 1482,
+  "background": "warm cafe / muted amber, isolated project-level look; retain author lighting and post where compatible",
+  "milestones": [
+    {
+      "n": 0,
+      "label": "Roasted coffee bean"
+    },
+    {
+      "n": 9,
+      "label": "Porous roasted interior"
+    },
+    {
+      "n": 24,
+      "label": "Plant cells"
+    },
+    {
+      "n": 36,
+      "label": "Cell walls"
+    },
+    {
+      "n": 54,
+      "label": "Cellulose-containing wall matrix"
+    },
+    {
+      "n": 66,
+      "label": "Molecular-scale region"
+    },
+    {
+      "n": 81,
+      "label": "Atomic-scale region"
+    },
+    {
+      "n": 123,
+      "label": "Carbon nucleus (schematic)"
+    },
+    {
+      "n": 129,
+      "label": "Proton-scale region"
+    },
+    {
+      "n": 132,
+      "label": "Quarks and gluons (schematic)"
+    },
+    {
+      "n": 147,
+      "label": "Unresolved probe region"
+    },
+    {
+      "n": 159,
+      "label": "Endpoint: no observed quark substructure"
+    }
+  ],
+  "sources": [
+    "https://doi.org/10.1093/fqsafe/fyab012",
+    "https://pubmed.ncbi.nlm.nih.gov/11861016/",
+    "https://www.energy.gov/science/doe-explainsprotons",
+    "https://www.energy.gov/science/doe-explainsquarks-and-gluons"
+  ]
+}

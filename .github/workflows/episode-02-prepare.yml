@@ -1,0 +1,40 @@
+name: Episode 02 — Coffee preparation contract
+on:
+  push:
+    branches: [main]
+    paths: ['episode-02/**','.github/workflows/episode-02-prepare.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: watermelon-to-quark-v2-rc1
+          run-id: 47613480764
+          github-token: ${{ github.token }}
+          path: episode-02/rc1-artifact
+      - name: Verify frozen baseline and episode-specific contract
+        working-directory: episode-02
+        run: |
+          mkdir rc1
+          unzip -q rc1-artifact/WATERMELON_TO_QUARK_V2_RC1.zip -d rc1
+          (cd rc1 && sha256sum -c SHA256.txt)
+          node ledger.test.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: episode-02-preparation
+          path: |
+            episode-02/PLAN.md
+            episode-02/episode.json
+            episode-02/story.draft.json
+            episode-02/ledger-evidence.json
+          if-no-files-found: error

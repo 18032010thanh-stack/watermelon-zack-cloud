@@ -1,0 +1,44 @@
+{
+  "title": "How Far Can You Cut a Coffee Bean?",
+  "voice": "en-US-AndrewNeural",
+  "captions": true,
+  "sfx": false,
+  "status": "DRAFT_NOT_APPROVED_NOT_TIMED",
+  "lines": [
+    {
+      "text": "Imagine cutting a single roasted coffee bean in half, then cutting the remaining piece again and again.",
+      "move": "macroPush",
+      "on": "region"
+    },
+    {
+      "text": "In our idealized model, every three cuts halve the longest edge. Real roasted coffee is brittle, so it may crumble instead.",
+      "move": "reveal",
+      "on": "region"
+    },
+    {
+      "text": "Inside, roasting has changed the porous structure of the plant cells and their walls.",
+      "move": "slowPush",
+      "on": "region"
+    },
+    {
+      "text": "Now imagine dividing a region, not using a real blade. The walls contain several carbohydrates, including cellulose.",
+      "move": "follow",
+      "on": "region"
+    },
+    {
+      "text": "At smaller scales, the material contains molecules and atoms. Let's follow a carbon atom toward its nucleus.",
+      "move": "pushIn",
+      "on": "region"
+    },
+    {
+      "text": "The nucleus contains protons and neutrons. Each proton contains two up and one down valence quark, together with gluons and other quantum contributions.",
+      "move": "slowPush",
+      "on": "region"
+    },
+    {
+      "text": "Keep dividing the region, but don't mistake this for splitting a quark. No internal quark structure has been observed.",
+      "move": "reveal",
+      "on": "region"
+    }
+  ]
+}
