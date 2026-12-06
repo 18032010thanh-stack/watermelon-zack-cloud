@@ -4,7 +4,7 @@ import {createFilm} from '../engine.js';
 import {makeTable,std,contactShadow} from '../props.js';
 import {wet,membrane} from '../anatomy.js';
 import {piece,knife} from '../pilot/watermelon.js';
-import {buildLedger,poseAt,stageOf} from './cut-ledger.mjs';
+import {buildLedger,poseAt,stageOf,anchorFraction} from './cut-ledger.mjs';
 const film=await createFilm(),{THREE:T,scene,camera}=film;
 const L=buildLedger(),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const W=.34,top=.75,EPS=1e-7,root=new T.Group();scene.add(root);
@@ -86,7 +86,17 @@ function localRange(r,sr,axis){
 function hash(x,y,z){let a=Math.imul(x+113,73856093)^Math.imul(y+31,19349663)^Math.imul(z+71,83492791);a=Math.imul(a^(a>>>16),2246822519);return ((a^(a>>>13))>>>0)/4294967295}
 function field(p,stage){
  const [x,y,z]=p;
- if(stage==='flesh'){const v=.5+.5*Math.sin(x*73+Math.sin(z*83))*Math.sin(y*61+z*29);return[216+24*v,62+25*v,66+25*v]}
+ if(stage==='flesh'){
+  const smoothNoise=(freq)=>{
+   const q=p.map(v=>v*freq),b=q.map(Math.floor),t=q.map((v,a)=>smooth(v-b[a]));
+   let sum=0;
+   for(let i=0;i<2;i++)for(let j=0;j<2;j++)for(let k=0;k<2;k++)
+    sum+=hash(b[0]+i,b[1]+j,b[2]+k)*(i?t[0]:1-t[0])*(j?t[1]:1-t[1])*(k?t[2]:1-t[2]);
+   return sum;
+  };
+  const v=.65*smoothNoise(22)+.25*smoothNoise(67)+.10*smoothNoise(163);
+  return[213+31*v,59+33*v,64+31*v];
+ }
  if(stage==='cells'){
   // 3D Voronoi boundary field. Both children sample the same coordinates.
   const q=p.map(v=>v*9),b=q.map(Math.floor);let a=1e9,c=1e9;
@@ -97,8 +107,18 @@ function field(p,stage){
   return c-a<.12?[242,192,160]:[196+22*Math.min(1,a),84,97];
  }
  if(stage==='wall'||stage==='fibres'){
-  const a=.5+.5*Math.cos(85*y+2*Math.sin(30*x)+3*z),b=.5+.5*Math.cos(79*z+Math.sin(38*x));
-  const k=Math.pow(Math.max(a,b),5);return[151+92*k,119+94*k,79+95*k];
+  // Schematic cross-sections of microfibril bundles, sampled in a common 3D
+  // coordinate field. Avoid the previous repeating decorative weave.
+  const q=stage==='wall'?[y+.08*Math.sin(x*9+z*4),z+.06*Math.sin(x*11+y*5)]:[y+.04*Math.sin(x*7),z+.035*Math.cos(x*9)];
+  const n=stage==='wall'?12:7,uv=q.map(v=>v*n),base=uv.map(Math.floor);
+  let d=1e6;
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+   const u=base[0]+i,v=base[1]+j;
+   const cy=u+.26+.48*hash(u,v,9),cz=v+.26+.48*hash(v,u,11);
+   d=Math.min(d,Math.hypot(uv[0]-cy,uv[1]-cz));
+  }
+  const k=1-smooth((d-.22)/.25),m=.5+.5*Math.sin(x*19+q[0]*4+q[1]*7);
+  return stage==='wall'?[154+77*k+7*m,116+84*k+6*m,83+92*k]:[173+64*k+8*m,145+78*k,102+116*k];
  }
  return[159,191,216];
 }
@@ -119,7 +139,7 @@ const geoSphere=new T.SphereGeometry(1,12,8);
 const edgeMat=new T.LineBasicMaterial({color:0x203d5c,transparent:true,opacity:1});
 function sampleCloud(g,r,sr,dims,stage){
  const ranges=[0,1,2].map(a=>localRange(r,sr,a));
- const target=[0,1,2].map(a=>Number([43n,47n,41n][a]*(1n<<BigInt(sr.depth[a]))-100n*BigInt(sr.index[a]))/100);
+ const target=[0,1,2].map(a=>anchorFraction(sr,a));
  const factor=dims[0]/(ranges[0][1]-ranges[0][0]);
  const toLocal=p=>p.map((v,a)=>(v-(ranges[a][0]+ranges[a][1])/2)*factor);
  const offset=(p,x,y,z)=>[p[0]+x,p[1]+y,p[2]+z];
@@ -185,13 +205,13 @@ function sampleCloud(g,r,sr,dims,stage){
  if(stage==='nucleus'){
   // Carbon-12 schematic, not a measured classical arrangement of nucleons.
   const coords=[[-1,-1,0],[-1,1,0],[1,-1,0],[1,1,0],[-1,0,-1],[-1,0,1],[1,0,-1],[1,0,1],[0,-1,-1],[0,-1,1],[0,1,-1],[0,1,1]];
-  const a=coords[0];for(let i=0;i<coords.length;i++){const q=coords[i];marker(offset(target,...q.map((v,j)=>(v-a[j])*.095)),.065,i%2?'N':'P')}
+  const a=coords[0];for(let i=0;i<coords.length;i++){const q=coords[i];marker(offset(target,...q.map((v,j)=>(v-a[j])*.073)),.068,i%2?'N':'P')}
   return;
  }
  if(stage==='proton'||stage==='quarks'){
   // Valence-content markers, NOT hard particles or measured locations.
   // Keep the highlighted feature inside the proton field; no free quark.
-  marker(target,.068,'U');marker(offset(target,.19,.08,.015),.068,'U');marker(offset(target,.10,-.17,-.025),.068,'D');
+  marker(target,.078,'U');marker(offset(target,.17,.075,.015),.078,'U');marker(offset(target,.075,-.145,-.025),.078,'D');
  }
  if(stage==='quark-region')return; // deliberately unresolved, not invented internal structure
  // Probability/field sample visualization. No trajectories or measured density.

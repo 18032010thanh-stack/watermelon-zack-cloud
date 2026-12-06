@@ -14,6 +14,18 @@ export const milestones=[
  {n:144,stage:'quarks',label:'Quarks and gluons (schematic)'},
  {n:159,stage:'quark-region',label:'Region probing quark structure'}
 ];
+// Preserve the original address through 78 cuts; thereafter choose an interior
+// rational point with alternating binary digits. This avoids a feature hugging
+// the edges of deep probe regions. Exact rational arithmetic, even at 342 cuts.
+export function featureAnchor(axis){
+ const depth=26n,scale=1n<<depth,old=[43n,47n,41n][axis];
+ const prefix=old*scale/100n;
+ return {num:3n*prefix+(axis===1?2n:1n),den:3n*scale};
+}
+export function anchorFraction(region,axis){
+ const {num,den}=featureAnchor(axis);
+ return Number((num<<BigInt(region.depth[axis]))-den*BigInt(region.index[axis]))/Number(den);
+}
 export function buildLedger({count=END,start=.32}={}){
  if(!Number.isInteger(count)||count<1||!Number.isFinite(start)||start<=0)throw Error('invalid input');
  const depth=[0,0,0], index=[0n,0n,0n], events=[];
@@ -24,8 +36,8 @@ export function buildLedger({count=END,start=.32}={}){
   // Selected address alternates sides; physical feature anchoring must be implemented by material provider.
   // Fixed interior dyadic address; later material providers must anchor features here.
   // Repeat a rational coordinate indefinitely, without IEEE-754 loss at deep scales.
-  const anchor=[43n,47n,41n],nextDepth=BigInt(depth[axis]+1);
-  const keepSide=Number(((anchor[axis]*(1n<<nextDepth))/100n)%2n);
+  const {num,den}=featureAnchor(axis),nextDepth=BigInt(depth[axis]+1);
+  const keepSide=Number(((num<<nextDepth)/den)%2n);
   const offIndex=[...index];offIndex[axis]=2n*index[axis]+BigInt(1-keepSide);
   depth[axis]++;index[axis]=2n*index[axis]+BigInt(keepSide);
   const kept=snapshot(),discarded={depth:[...depth],index:offIndex.map(String),size:[...kept.size],id:depth.map((d,i)=>offIndex[i]+'/'+d).join(':')};

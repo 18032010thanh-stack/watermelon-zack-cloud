@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {buildLedger,poseAt,END,AXES} from './cut-ledger.mjs';
+import {buildLedger,poseAt,END,AXES,anchorFraction} from './cut-ledger.mjs';
 const l=buildLedger();
 assert.equal(l.events.length,174);
 let last=0;
@@ -29,6 +29,13 @@ for(let f=0;f<=l.totalFrames;f++){
  assert(p.event.endFrame-p.event.startFrame>=8);
 }
 assert.equal(prev,END);
+for(const e of l.events){
+ for(let a=0;a<3;a++){
+  const q=anchorFraction(e.kept,a);
+  assert(q>=0&&q<1,'anchor left retained child');
+  if(e.n>=78)assert(Math.abs(q-1/3)<1e-12||Math.abs(q-2/3)<1e-12,'deep feature near edge');
+ }
+}
 assert.equal(poseAt(l,l.totalFrames).stage.stage,'quark-region');
 const p=buildLedger({count:342});assert.equal(Math.max(...p.events.at(-1).kept.size),.32*2**(-114));
 console.log(JSON.stringify({status:'PASS',cuts:l.events.length,cutFrames:l.cutFrames,totalFrames:l.totalFrames,duration:l.totalFrames/l.fps,lastRegionMetres:Math.max(...l.events.at(-1).kept.size),planckCheck:Math.max(...p.events.at(-1).kept.size)},null,2));
