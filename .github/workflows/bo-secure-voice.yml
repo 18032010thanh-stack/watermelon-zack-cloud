@@ -1,0 +1,59 @@
+name: Bo production — sealed episode voice
+on:
+  workflow_dispatch:
+  push:
+    branches: [bo-town-production]
+    paths: ['bo-secure-voice/REQUEST.txt']
+permissions:
+  contents: read
+concurrency:
+  group: bo-sealed-voice-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  episode:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: [EP01, EP02]
+    steps:
+      - name: Check secret availability without revealing it
+        id: gate
+        env:
+          BO_NARRATION_PAYLOAD: ${{ secrets.BO_NARRATION_PAYLOAD }}
+        shell: bash
+        run: |
+          if [ -n "$BO_NARRATION_PAYLOAD" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Blocked: BO_NARRATION_PAYLOAD not configured."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.ready == 'true'
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python -m pip install 'gTTS==2.5.4' 'faster-whisper==1.2.1' 'cryptography==46.0.4'
+      - name: Generate voice and seal evidence
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          BO_NARRATION_PAYLOAD: ${{ secrets.BO_NARRATION_PAYLOAD }}
+        run: python bo-secure-voice/run.py "${{ matrix.episode }}"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.gate.outputs.ready == 'true'
+        with:
+          name: sealed-voice-${{ matrix.episode }}
+          path: sealed-out/*.aes
+          if-no-files-found: warn
+          retention-days: 7
