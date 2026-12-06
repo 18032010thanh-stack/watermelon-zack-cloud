@@ -1,0 +1,183 @@
+name: Zack B2-S — revised diagnostic edit
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2s-revised-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  patch:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {part: hook, first: 732, last: 772}
+          - {part: cut-a, first: 520, last: 560}
+          - {part: cut-b, first: 565, last: 600}
+          - {part: gas, first: 601, last: 641}
+          - {part: tears-a, first: 646, last: 686}
+          - {part: tears-b, first: 691, last: 731}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render only changed look samples
+        env:
+          FIRST: ${{ matrix.first }}
+          LAST: ${{ matrix.last }}
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/revised.py <<'PY'
+          import bpy,json,sys,os
+          from pathlib import Path
+          p=Path(sys.argv[sys.argv.index('--')+1]);sc=bpy.context.scene
+          original=sc.camera
+          vol=next(n for n in bpy.data.materials['GasVolume'].node_tree.nodes if n.type=='PRINCIPLED_VOLUME')
+          dens=vol.inputs['Density'].links[0].from_node
+          assert dens.type=='MATH' and dens.operation=='MULTIPLY'
+          assert abs(dens.inputs[1].default_value-170)<0.01
+          assert abs(vol.inputs['Emission Strength'].default_value-2.5)<0.01
+          cam=bpy.data.objects.new('DiagnosticLook',original.data.copy())
+          cam.data.animation_data_clear();sc.collection.objects.link(cam)
+          sc.render.resolution_x=240;sc.render.resolution_y=426;sc.render.resolution_percentage=100
+          if sc.render.engine=='CYCLES':sc.cycles.samples=8
+          sc.render.image_settings.file_format='PNG'
+          frames=list(range(int(os.environ['FIRST']),int(os.environ['LAST'])+1,5))
+          for f in frames:
+              sc.frame_set(f);bpy.context.view_layer.update()
+              cam.matrix_world=original.matrix_world.copy();cam.data.lens=original.data.lens
+              cam.data.dof.use_dof=original.data.dof.use_dof
+              cam.data.dof.focus_object=None;cam.data.dof.focus_distance=original.data.dof.focus_distance
+              cam.data.dof.aperture_fstop=8 if 520<=f<=600 else original.data.dof.aperture_fstop
+              dens.inputs[1].default_value=85;vol.inputs['Emission Strength'].default_value=1.25
+              sc.camera=cam;bpy.context.view_layer.update()
+              sc.render.filepath=str(p/'raw'/f'k_{f:04d}.png')
+              bpy.ops.render.render(write_still=True)
+              print('PATCH_SAVED',f,flush=True)
+          (p/'manifest.json').write_text(json.dumps({'frames':frames,'density':85,'emission':1.25,'cut_fstop':8,'scope':'sampled diagnostic; no source changes'},indent=2))
+          PY
+          python -m py_compile /tmp/revised.py
+          /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P /tmp/revised.py -- "$PWD/evidence" | tee evidence/render.log
+          for F in evidence/raw/k_*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image
+          p=Path('evidence');m=json.loads((p/'manifest.json').read_text())
+          names=[f'k_{f:04d}.png' for f in m['frames']]
+          assert sorted(x.name for x in (p/'post').glob('*.png'))==names
+          for n in names:
+              with Image.open(p/'post'/n) as im: assert im.size==(240,426);im.verify()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b2s-revised-patch-${{ matrix.part }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
+  assemble:
+    needs: patch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: b2s-revised-patch-*
+          path: inputs/patches
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47680335875'
+          name: b2s-rough-edit
+          path: inputs/base
+      - name: Remove rejected lift and reuse unaffected footage
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python -m pip install Pillow
+          mkdir -p base evidence/frames
+          ffmpeg -nostdin -loglevel error -i inputs/base/preview.mp4 -start_number 1 base/%04d.png
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          p=Path('evidence');patch={}
+          for folder in Path('inputs/patches').glob('b2s-revised-patch-*'):
+              m=json.loads((folder/'manifest.json').read_text())
+              for f in m['frames']:
+                  assert f not in patch
+                  patch[f]=folder/'post'/f'k_{f:04d}.png'
+          expected=set(range(732,777,5))|set(range(520,601,5))|set(range(601,646,5))|set(range(646,732,5))
+          assert set(patch)==expected and len(patch)==53
+          assert len(list(Path('base').glob('*.png')))==632
+          changed={}
+          for a,b,s in [(1,45,732),(358,438,520),(439,483,601),(484,569,646)]:
+              for o in range(a,b+1,5):
+                  for n in range(o,min(o+5,b+1)):changed[n]=patch[s+o-a]
+          indices=list(range(1,252))+list(range(358,633))
+          assert len(indices)==526
+          for n,old in enumerate(indices,1):
+              src=changed.get(old,Path('base')/f'{old:04d}.png')
+              os.link(src,p/'frames'/f'{n:04d}.png')
+          starts=[1,46,96,128,173,221,252,333,378,464]
+          sheet=Image.new('RGB',(5*240,2*450),(25,25,25));d=ImageDraw.Draw(sheet)
+          for i,n in enumerate(starts):
+              x=i%5*240;y=i//5*450
+              sheet.paste(Image.open(p/'frames'/f'{n:04d}.png').convert('RGB'),(x,y));d.text((x+4,y+429),f'Shot {i+1} / {n}',fill='white')
+          sheet.save(p/'sheet.jpg',quality=94)
+          (p/'manifest.json').write_text(json.dumps({'status':'REVISED_DIAGNOSTIC_UNREVIEWED','frames':526,'fps':30,'new_render_samples':53,'removed_old_output_range':[252,357],'changed_old_output_ranges':[[1,45],[358,569]],'scope':'sampled silent preview; 60s target unchanged; no full-speed action approval'},indent=2))
+          cues=[(1,45,'Why is she crying?'),(46,251,"She isn't sad."),(252,332,'Cutting an onion releases an invisible irritant.'),(333,463,'It reaches her eyes, and her body makes tears to wash it away.'),(464,526,'A natural defense.')]
+          def stamp(f):
+              ms=round(f/30*1000);h,ms=divmod(ms,3600000);m,ms=divmod(ms,60000);s,ms=divmod(ms,1000);return f'{h:02d}:{m:02d}:{s:02d},{ms:03d}'
+          (p/'estimated_narration.srt').write_text(''.join(f'{i}\n{stamp(a-1)} --> {stamp(b)}\n{t}\n\n' for i,(a,b,t) in enumerate(cues,1)))
+          PY
+          ffmpeg -nostdin -loglevel error -framerate 30 -start_number 1 -i evidence/frames/%04d.png -frames:v 526 -c:v libx264 -crf 18 -pix_fmt yuv420p evidence/preview.mp4
+          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_read_frames -of json evidence/preview.mp4 > evidence/ffprobe.json
+          python - <<'PY'
+          import json
+          v=json.load(open('evidence/ffprobe.json'))['streams'][0]
+          assert int(v['nb_read_frames'])==526 and v['r_frame_rate']=='30/1'
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: b2s-revised-preview
+          path: |
+            evidence/preview.mp4
+            evidence/sheet.jpg
+            evidence/manifest.json
+            evidence/ffprobe.json
+            evidence/estimated_narration.srt
+          if-no-files-found: error
+          retention-days: 14
