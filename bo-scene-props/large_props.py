@@ -128,10 +128,5 @@ def register():
     import propinfo
     if set(BUILDERS)&set(proplib.BUILDERS):raise ValueError("duplicate large prop")
     proplib.BUILDERS.update(BUILDERS)
-    propinfo.PROPS.update({
-        "bo_ice_van":dict(size=(11.1,20.3,12.5)),
-        "bo_rescue_truck":dict(size=(11.1,20.3,9.5)),
-        "bo_cargo_truck":dict(size=(11.1,20.3,8.7)),
-        "bo_open_bin":dict(size=(6.1,6.1,5.55)),
-        "bo_bin_lid":dict(size=(5.98,5.98,.81)),
-    })
+    from prop_metadata import register as register_metadata, LARGE
+    register_metadata(LARGE)
