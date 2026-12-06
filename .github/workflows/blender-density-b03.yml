@@ -1,0 +1,67 @@
+name: Blender B03 direct density isosurfaces
+on:
+  push:
+    branches: [blender-science-pilot-b01]
+    paths: ['.github/workflows/blender-density-b03.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  density:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        element: [C, O]
+    env:
+      BLENDER_VERSION: 4.5.3
+      OMP_NUM_THREADS: 2
+      OPENBLAS_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compute electron density
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python -m pip install pyscf==2.11.0 scikit-image==0.25.2
+          python -m py_compile blender-b03/*.py
+          python blender-b03/density.py "${{ matrix.element }}" evidence | tee evidence/density.log
+      - name: Install pinned Blender CPU and FFmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libgl1 libglib2.0-0t64 ffmpeg
+          f="blender-$BLENDER_VERSION-linux-x64.tar.xz"
+          fetch() {
+            local name="$1" dest="$2"
+            for url in https://mirror.blender.org/release/Blender4.5 https://download.blender.org/release/Blender4.5 https://mirror.clarkson.edu/blender/release/Blender4.5; do
+              echo "Trying $url/$name"
+              if curl --fail --retry 2 --retry-all-errors --connect-timeout 20 --max-time 600 -sSL "$url/$name" -o "$dest.part"; then
+                mv "$dest.part" "$dest"
+                return 0
+              fi
+              rm -f "$dest.part"
+            done
+            return 1
+          }
+          fetch "blender-$BLENDER_VERSION.sha256" "$RUNNER_TEMP/blender.sha256"
+          fetch "$f" "$RUNNER_TEMP/$f"
+          (cd "$RUNNER_TEMP"; grep -F "$f" blender.sha256 | sha256sum -c -)
+          sha256sum "$RUNNER_TEMP/$f" > evidence/blender-download.sha256
+          tar -xJf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-$BLENDER_VERSION-linux-x64" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/blender-$BLENDER_VERSION-linux-x64/blender" --version | tee evidence/blender-version.txt
+      - name: Render isosurfaces
+        run: |
+          set -euo pipefail
+          blender -b --python-exit-code 1 -P blender-b03/compare.py -- "$PWD/evidence" 2>&1 | tee evidence/render.log
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: density-b03-${{ matrix.element }}
+          path: evidence/
