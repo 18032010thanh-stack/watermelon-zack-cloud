@@ -61,3 +61,25 @@ replace("a.parent.visible=!p.split;a.kept.visible=a.off.visible=p.split;","a.par
 replace("plane.visible=!a.physical&&p.phase<.88;","plane.visible=!a.physical&&p.phase<.88&&F(t)<L.cutFrames;")
 f.write_text(s)
 print('RC1 DELTA V8 APPLIED')
+
+# V9 visual trial requested by user: keep recognizable steel knife in micro view.
+# Mathematical region division is unchanged. No actual physical particle slicing.
+s=f.read_text()
+replace("table.visible=sh.visible=base.visible=post.visible=link.visible=blade.visible=a.physical;","table.visible=sh.visible=base.visible=post.visible=link.visible=a.physical;blade.visible=a.physical||F(t)<L.cutFrames;")
+replace("plane.visible=!a.physical&&p.phase<.88&&F(t)<L.cutFrames;","plane.visible=false; // internal geometric plane only, never rendered")
+replace(""" }else{
+  plane.quaternion.setFromUnitVectors(V(0,0,1),normal);const u=(axis+1)%3,v=(axis+2)%3;
+  // Make the symbolic cutter a finite rectangle on the same midplane, sweeping visibly.
+  plane.scale.set(dims[u]*scale*1.10,dims[v]*scale*1.10,1);plane.position.copy(cutter);
+ }""",""" }else{
+  // Same knife mesh and steel finish; magnified illustrative cutter, not to scale.
+  // Span the shared split plane, keep the blade slim in profile, and withdraw
+  // after division. Supports/table are hidden for the schematic micro view.
+  const span=Math.abs(long.x)*dims[0]+Math.abs(long.y)*dims[1]+Math.abs(long.z)*dims[2];
+  const k=1.08*span*scale/.335;
+  blade.quaternion.copy(q);blade.scale.setScalar(k);
+  blade.position.copy(cutter).addScaledVector(long,-.0225*k);
+ }""")
+replace("n>=159?'PROBE MARKER · NO SUBSTRUCTURE OBSERVED':n>=24?'IDEALIZED REGION DIVISION':'GEOMETRY STUDY'","n>=159?'NO QUARK SUBSTRUCTURE OBSERVED':n>=24?'SYMBOLIC KNIFE · REGION DIVISION':'GEOMETRY STUDY'")
+f.write_text(s)
+print('RC1 DELTA V9 KNIFE TRIAL APPLIED')
