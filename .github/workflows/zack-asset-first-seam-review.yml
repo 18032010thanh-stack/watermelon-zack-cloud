@@ -76,7 +76,10 @@ jobs:
           set -euo pipefail
           B=/tmp/blender/blender
           K="$PWD/rc/engine/zack-3d-short/scripts"
-          mkdir -p "$K/kitchen" "$K/renders"
+          mkdir -p "$K/kitchen" "$K/renders" "$K/tex"
+          # Restore the original packed runtime texture files required by fix_tv.py; no asset downloads.
+          cp -a "$K/../tex/." "$K/tex/"
+          for i in 01 02 03; do test -s "$K/tex/tvshow_$i.png"; done
           cp rc/engine/zack-3d-short/example/voice/{vo.wav,words.json,transcript.json} "$K/kitchen/"
           "$B" -b inputs/prebake/clean-prebake.blend --python-exit-code 1 --python-expr 'import bpy; assert bpy.data.objects.get("Backpack") is None; assert not any(o.name.startswith(("Mom_rig_IK_","Kid_rig_IK_","GasPuff")) for o in bpy.context.scene.objects)' -P "$K/seam_working.py" -- "$PWD/evidence/raw" 8 240 none | tee evidence/bake.log
           for fix in fix_gas.py fix_teeth.py fix_tv.py; do
