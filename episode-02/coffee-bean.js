@@ -15,7 +15,7 @@ function sdf(p){
  const oval=Math.sqrt(((x-bend)/(.69*asym))**2+((y+.02)/.48)**2+(z/.96)**2)-1;
  // Rounded longitudinal crease recessed into the upper surface.
  const seamX=.05*Math.sin(z*4.1)+.035*z;
- const groove=(.14+.06*Math.sin(z*3.2))*Math.exp(-((x-seamX)/.095)**2)*Math.max(0,1-z*z);
+ const groove=(.14+.06*Math.sin(z*3.2))*Math.exp(-(((x-seamX)/.095)**2))*Math.max(0,1-z*z);
  const g=y>0?groove*clamp(y/.28,0,1):0;
  return oval+g+.024*(noise(x,y,z,18)-.5);
 }
