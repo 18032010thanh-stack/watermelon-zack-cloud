@@ -1,0 +1,61 @@
+name: Episode 02 — coffee bean visual diagnostic
+on:
+  push:
+    branches: [main]
+    paths: ['episode-02/coffee-bean.js','episode-02/prepare-render.py','.github/workflows/episode-02-render.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: episode-02-coffee
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: watermelon-to-quark-v2-rc1
+          run-id: 47613480764
+          github-token: ${{ github.token }}
+          path: rc1-artifact
+      - name: Prepare isolated coffee project
+        run: |
+          mkdir rc1
+          unzip -q rc1-artifact/WATERMELON_TO_QUARK_V2_RC1.zip -d rc1
+          (cd rc1 && sha256sum -c SHA256.txt)
+          cp -a rc1/kit production
+          python3 episode-02/prepare-render.py
+          node --check production/continuous-cut/film.js
+          node --check production/continuous-cut/coffee-bean.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: production/package-lock.json
+      - name: Setup original engine
+        working-directory: production
+        run: |
+          npm ci --no-audit --no-fund
+          if command -v google-chrome >/dev/null; then export CHROME_PATH="$(command -v google-chrome)"; echo "CHROME_PATH=$CHROME_PATH" >> "$GITHUB_ENV"; fi
+          npm run setup
+          npm run log-check
+          mkdir -p out
+      - name: Render representative stills and early cut motion
+        working-directory: production
+        run: |
+          node render.mjs --stills=0.03,0.18,0.30,0.50,0.80,1.20,2.5,3.6,5.2,9.1,16,21,27,34,39,43,47.8 --s=.5 --n=1 --out=coffee-stills
+          test "$(find coffee-stills -name '*.jpg' | wc -l)" -eq 17
+          node render.mjs --video --quality=preview --s=.25 --n=1 --from=0 --to=3 --out=out/coffee-opening.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames,r_frame_rate -of json out/coffee-opening.mp4 > out/coffee-opening.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: episode-02-coffee-visual-evidence
+          path: |
+            production/coffee-stills/
+            production/out/
+          if-no-files-found: warn
