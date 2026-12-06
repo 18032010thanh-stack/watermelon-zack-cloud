@@ -1,0 +1,128 @@
+name: Zack Asset-first — A3/A4 original action and parallel render test
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['working/rc1/asset-first/ACTION_CATALOG.json','.github/workflows/zack-a4-source-motion.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-motion:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - clip: laugh
+            first: 85
+            last: 116
+          - clip: hear
+            first: 117
+            last: 161
+          - clip: angry
+            first: 840
+            last: 885
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Verify source scene and render unchanged source action
+        env:
+          FIRST: ${{ matrix.first }}
+          LAST: ${{ matrix.last }}
+          CLIP: ${{ matrix.clip }}
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P rc/engine/blender-render-farm/scripts/render_frames.py -- "$PWD/evidence/raw" 16 360 "$FIRST-$LAST" | tee evidence/render.log
+          for F in evidence/raw/k_*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          python - <<'PY'
+          from pathlib import Path
+          import os,json,hashlib
+          from PIL import Image,ImageDraw
+          p=Path('evidence');a,b=int(os.environ['FIRST']),int(os.environ['LAST'])
+          expected=[f'k_{i:04d}.png' for i in range(a,b+1)]
+          for sub in ('raw','post'):
+              assert sorted(x.name for x in (p/sub).glob('*.png'))==expected
+              for n in expected:
+                  with Image.open(p/sub/n) as im: assert im.size==(360,640);im.verify()
+          pick=[a,(a+b)//2,b]
+          sheet=Image.new('RGB',(1080,668),(25,25,25));d=ImageDraw.Draw(sheet)
+          for j,f in enumerate(pick):
+              sheet.paste(Image.open(p/'post'/f'k_{f:04d}.png').convert('RGB'),(360*j,0));d.text((360*j+8,646),f'frame {f}',fill='white')
+          sheet.save(p/'sheet.jpg',quality=95)
+          (p/'manifest.json').write_text(json.dumps({'status':'SOURCE_CLIP_RENDERED_UNREVIEWED','clip':os.environ['CLIP'],'first':a,'last':b,'count':b-a+1,'fps':30,'resolution':[360,640],'samples':16,'scene_sha256':hashlib.sha256(Path('inputs/scene/author-clean-packed.blend').read_bytes()).hexdigest(),'limitation':'No voice or new story adaptation; full source clip visual/motion review required'},indent=2))
+          PY
+          ffmpeg -nostdin -loglevel error -y -framerate 30 -start_number "$FIRST" -i evidence/post/k_%04d.png -frames:v "$((LAST-FIRST+1))" -c:v libx264 -pix_fmt yuv420p -crf 19 evidence/clip.mp4
+          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_read_frames -of json evidence/clip.mp4 > evidence/ffprobe.json
+          python - <<'PY'
+          import json,os
+          v=json.load(open('evidence/ffprobe.json'))['streams'][0]
+          assert int(v['nb_read_frames'])==int(os.environ['LAST'])-int(os.environ['FIRST'])+1
+          assert v['width']==360 and v['height']==640 and v['r_frame_rate']=='30/1'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a4-source-${{ matrix.clip }}-review
+          path: |
+            evidence/sheet.jpg
+            evidence/clip.mp4
+            evidence/*.json
+            evidence/*.log
+          if-no-files-found: warn
+          retention-days: 14
+  combine:
+    needs: source-motion
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: a4-source-*-review
+          path: inputs
+      - name: Assemble exact adjacent source clips without re-render
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          mkdir evidence
+          printf "file '%s/inputs/a4-source-laugh-review/clip.mp4'\nfile '%s/inputs/a4-source-hear-review/clip.mp4'\n" "$PWD" "$PWD" > concat.txt
+          ffmpeg -nostdin -loglevel error -y -f concat -safe 0 -i concat.txt -c copy evidence/laugh-hear.mp4
+          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_read_frames -of json evidence/laugh-hear.mp4 > evidence/ffprobe.json
+          python - <<'PY'
+          import json
+          v=json.load(open('evidence/ffprobe.json'))['streams'][0]
+          assert int(v['nb_read_frames'])==77 and v['r_frame_rate']=='30/1'
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: a4-adjacent-source-join
+          path: evidence/
+          retention-days: 14

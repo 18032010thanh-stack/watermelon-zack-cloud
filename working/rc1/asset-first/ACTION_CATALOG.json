@@ -1,0 +1,216 @@
+{
+  "version": "asset-first-A3-v1",
+  "status": "CATALOG_COMPLETE_MOTION_VALIDATION_PENDING",
+  "source": {
+    "original_zip_sha256": "745c1954569c7021ddc9306c434ed2759809e0bf65d917c431389dc761fba05f",
+    "frozen_runtime_sha256": "a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9",
+    "clean_scene_run": 47667908519,
+    "clean_scene_artifact": 15995403175,
+    "clean_scene_sha256": "5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6",
+    "clean_review_artifact": 15995093467,
+    "fps": 30,
+    "frame_count": 945
+  },
+  "environment_policy": "Kitchen and appended living room are clean packed reference environments. Doc studio/room original videos only, no ready Doc rig. Street only window background. No new sets/props/actions for new stories without explicit approval.",
+  "static_actions": [
+    {
+      "id": "S_STAND",
+      "actor": "Mom/Kid",
+      "source": "kitchen_shots.py::feet_standing/place_char/pose_arms",
+      "evidence": "C019 f800, A2 f800",
+      "limits": "original stance/rig and floor; still only"
+    },
+    {
+      "id": "S_FACE",
+      "actor": "Mom/Kid",
+      "source": "family.py::set_expr; kitchen_shots.py::set_face",
+      "evidence": "author expression references + C019 f100/139/466",
+      "limits": "existing expressions only, exact rig, still only; transition not automatically approved"
+    },
+    {
+      "id": "S_TEARS",
+      "actor": "Mom/Kid",
+      "source": "family.py::add_tears; kitchen_shots.py::set_tears",
+      "evidence": "tears.jpg / tears_zoom.jpg / C019 f466",
+      "limits": "static original tears, not generalized fluid simulation"
+    }
+  ],
+  "original_motion_evidence": [
+    {
+      "id": "DOC_WALK",
+      "source": "engine/blender-walk-example/scripts/walk.py",
+      "evidence": "engine/blender-walk-example/example/doc_walk_3s.mp4",
+      "status": "ORIGINAL_VIDEO_ONLY",
+      "limits": "Doc rig not packed; not transferable by default"
+    },
+    {
+      "id": "DOC_WALK_TURN_SIT",
+      "source": "engine/blender-walk-example/scripts/room_sit.py",
+      "evidence": "engine/blender-walk-example/example/doc_room_sit_720_v2.mp4",
+      "status": "ORIGINAL_VIDEO_ONLY",
+      "limits": "Original Doc and furniture/route; no approved Mom/Kid adaptation"
+    }
+  ],
+  "baked_source_shots": [
+    {
+      "id": "ONION_COUCH",
+      "source": "engine/zack-3d-short/scripts/kitchen_shots.py::couch",
+      "frame_start": 1,
+      "frame_end": 50,
+      "action": "Kid seated, watching TV / laugh; right hand remote on thigh",
+      "dependencies": "LR original sofa, remote",
+      "status": "SOURCE_BAKED_NOT_MOTION_REVIEWED",
+      "reuse": "Direct original shot range in clean reference scene; no new motion, no arbitrary retarget, no unrelated story props; plan only if applicable, visual/continuity review required before production. No whole old onion director rerun."
+    },
+    {
+      "id": "ONION_TVSCREEN",
+      "source": "engine/zack-3d-short/scripts/kitchen_shots.py::tvscreen",
+      "frame_start": 51,
+      "frame_end": 84,
+      "action": "TV insert, Kid seated and laughing",
+      "dependencies": "LR original TV, remote",
+      "status": "SOURCE_BAKED_NOT_MOTION_REVIEWED",
+      "reuse": "Direct original shot range in clean reference scene; no new motion, no arbitrary retarget, no unrelated story props; plan only if applicable, visual/continuity review required before production. No whole old onion director rerun."
+    },
+    {
+      "id": "ONION_LAUGH",
+      "source": "engine/zack-3d-short/scripts/kitchen_shots.py::laugh",
+      "frame_start": 85,
+      "frame_end": 116,
+      "action": "Kid seated laugh; left hand on abdomen",
+      "dependencies": "LR sofa; remote on right thigh",
+      "status": "EXACT_SOURCE_MOTION_TEST_QUEUED",
+      "reuse": "Direct original shot range in clean reference scene; no new motion, no arbitrary retarget, no unrelated story props; plan only if applicable, visual/continuity review required before production. No whole old onion director rerun."
+    },
+    {
+      "id": "ONION_HEAR",
+      "source": "engine/zack-3d-short/scripts/kitchen_shots.py::hear",
+      "frame_start": 117,
+      "frame_end": 161,
+      "action": "Kid seated turns head, laugh→shock",
+      "dependencies": "LR sofa; remote on thigh",
+      "status": "EXACT_SOURCE_MOTION_TEST_QUEUED",
+      "reuse": "Direct original shot range in clean reference scene; no new motion, no arbitrary retarget, no unrelated story props; plan only if applicable, visual/continuity review required before production. No whole old onion director rerun."
+    },
+    {
+      "id": "ONION_MOMBACK",
+      "source": "engine/zack-3d-short/scripts/kitchen_shots.py::momback",
+      "frame_start": 162,
+      "frame_end": 209,
+      "action": "Mom at board, back view, sob",
+      "dependencies": "Original kitchen board; Kid stays seated elsewhere",
+      "status": "SOURCE_BAKED_NOT_MOTION_REVIEWED",
+      "reuse": "Direct original shot range in clean reference scene; no new motion, no arbitrary retarget, no unrelated story props; plan only if applicable, visual/continuity review required before production. No whole old onion director rerun."
+    },
+    {
+      "id": "ONION_OHNO",
+      "source": "engine/zack-3d-short/scripts/kitchen_shots.py::ohno",
+      "frame_start": 210,
+      "frame_end": 240,
+      "action": "Kid seated, shocked→panic",
+      "dependencies": "LR sofa",
+      "status": "SOURCE_BAKED_NOT_MOTION_REVIEWED",
+      "reuse": "Direct original shot range in clean reference scene; no new motion, no arbitrary retarget, no unrelated story props; plan only if applicable, visual/continuity review required before production. No whole old onion director rerun."
+    },
+    {
+      "id": "ONION_BAGTEST",
+      "source": "engine/zack-3d-short/scripts/kitchen_shots.py::bagtest",
+      "frame_start": 241,
+      "frame_end": 315,
+      "action": "Insert of BagTest",
+      "dependencies": "Original source bag and printed test; story-specific",
+      "status": "SOURCE_BAKED_NOT_MOTION_REVIEWED",
+      "reuse": "Direct original shot range in clean reference scene; no new motion, no arbitrary retarget, no unrelated story props; plan only if applicable, visual/continuity review required before production. No whole old onion director rerun."
+    },
+    {
+      "id": "ONION_CONFESS",
+      "source": "engine/zack-3d-short/scripts/kitchen_shots.py::confess",
+      "frame_start": 316,
+      "frame_end": 413,
+      "action": "Kid standing, pleading hands near chest",
+      "dependencies": "Original kitchen KID_STOP; original jaw envelope tied to onion narration",
+      "status": "SOURCE_BAKED_NOT_MOTION_REVIEWED",
+      "reuse": "Direct original shot range in clean reference scene; no new motion, no arbitrary retarget, no unrelated story props; plan only if applicable, visual/continuity review required before production. No whole old onion director rerun."
+    },
+    {
+      "id": "ONION_ONION",
+      "source": "engine/zack-3d-short/scripts/kitchen_shots.py::onion",
+      "frame_start": 414,
+      "frame_end": 519,
+      "action": "Mom raises onion in right hand",
+      "dependencies": "Original onion, palm offset, original station",
+      "status": "SOURCE_BAKED_NOT_MOTION_REVIEWED",
+      "reuse": "Direct original shot range in clean reference scene; no new motion, no arbitrary retarget, no unrelated story props; plan only if applicable, visual/continuity review required before production. No whole old onion director rerun."
+    },
+    {
+      "id": "ONION_CUT",
+      "source": "engine/zack-3d-short/scripts/kitchen_shots.py::cut",
+      "frame_start": 520,
+      "frame_end": 600,
+      "action": "Mom chops onion",
+      "dependencies": "Original knife/onion/board and motion; high contact risk",
+      "status": "SOURCE_BAKED_NOT_MOTION_REVIEWED",
+      "reuse": "Direct original shot range in clean reference scene; no new motion, no arbitrary retarget, no unrelated story props; plan only if applicable, visual/continuity review required before production. No whole old onion director rerun."
+    },
+    {
+      "id": "ONION_GAS",
+      "source": "engine/zack-3d-short/scripts/kitchen_shots.py::gas",
+      "frame_start": 601,
+      "frame_end": 645,
+      "action": "Onion gas approaches face",
+      "dependencies": "Source gas effects only",
+      "status": "SOURCE_BAKED_NOT_MOTION_REVIEWED",
+      "reuse": "Direct original shot range in clean reference scene; no new motion, no arbitrary retarget, no unrelated story props; plan only if applicable, visual/continuity review required before production. No whole old onion director rerun."
+    },
+    {
+      "id": "ONION_FLOOD",
+      "source": "engine/zack-3d-short/scripts/kitchen_shots.py::flood",
+      "frame_start": 646,
+      "frame_end": 776,
+      "action": "Eye close-up, sting→crying",
+      "dependencies": "Source gas and tears only",
+      "status": "SOURCE_BAKED_NOT_MOTION_REVIEWED",
+      "reuse": "Direct original shot range in clean reference scene; no new motion, no arbitrary retarget, no unrelated story props; plan only if applicable, visual/continuity review required before production. No whole old onion director rerun."
+    },
+    {
+      "id": "ONION_TWOSHOT",
+      "source": "engine/zack-3d-short/scripts/kitchen_shots.py::twoshot",
+      "frame_start": 777,
+      "frame_end": 839,
+      "action": "Mom/Kid standing, relief→happy",
+      "dependencies": "Original kitchen positions; clean chair",
+      "status": "SOURCE_BAKED_NOT_MOTION_REVIEWED",
+      "reuse": "Direct original shot range in clean reference scene; no new motion, no arbitrary retarget, no unrelated story props; plan only if applicable, visual/continuity review required before production. No whole old onion director rerun."
+    },
+    {
+      "id": "ONION_ANGRY",
+      "source": "engine/zack-3d-short/scripts/kitchen_shots.py::angry",
+      "frame_start": 840,
+      "frame_end": 885,
+      "action": "Mom angry close-up, hands near hips",
+      "dependencies": "Original kitchen station; no new gesture",
+      "status": "EXACT_SOURCE_MOTION_TEST_QUEUED",
+      "reuse": "Direct original shot range in clean reference scene; no new motion, no arbitrary retarget, no unrelated story props; plan only if applicable, visual/continuity review required before production. No whole old onion director rerun."
+    },
+    {
+      "id": "ONION_KIDCRY",
+      "source": "engine/zack-3d-short/scripts/kitchen_shots.py::kidcry",
+      "frame_start": 886,
+      "frame_end": 945,
+      "action": "Kid panic→crying",
+      "dependencies": "Original kitchen station; tears",
+      "status": "SOURCE_BAKED_NOT_MOTION_REVIEWED",
+      "reuse": "Direct original shot range in clean reference scene; no new motion, no arbitrary retarget, no unrelated story props; plan only if applicable, visual/continuity review required before production. No whole old onion director rerun."
+    }
+  ],
+  "unsupported": [
+    "spoon scoop/eating",
+    "new object grip or two-hand bowl lift",
+    "rolling apple/shim physics",
+    "phone handling",
+    "door opening/locking",
+    "continuous running",
+    "backbend/red-eye horror",
+    "new environments or arbitrary actor retargets"
+  ]
+}
