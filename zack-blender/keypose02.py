@@ -44,6 +44,20 @@ def target(view):
         pts=xyz(chair);z=min(p.z for p in pts);return [Vector((p.x,p.y,z+d)) for p in pts for d in (0,.20)]
     if view=='rug':return xyz(rug)
     return xyz(chair)
+def evaluated_points(root):
+    dep=bpy.context.evaluated_depsgraph_get()
+    pts=[]
+    for ob in [root,*root.children_recursive]:
+        if ob.type!='MESH':continue
+        ev=ob.evaluated_get(dep)
+        pts.extend(ev.matrix_world@Vector(v) for v in ev.bound_box)
+    if not pts:raise ValueError('No geometry: '+root.name)
+    lo=Vector([min(v[i] for v in pts) for i in range(3)])
+    hi=Vector([max(v[i] for v in pts) for i in range(3)])
+    return lo,hi
+def box_points(root):
+    lo,hi=evaluated_points(root)
+    return [Vector((x,y,z)) for x in (lo.x,hi.x) for y in (lo.y,hi.y) for z in (lo.z,hi.z)]
 def camera(view,lens,stop,f):
     sys.path.insert(0,str(Path(__file__).resolve().parent))
     from camera_review import choose
@@ -71,17 +85,23 @@ def camera(view,lens,stop,f):
     elif view=='mom_chair':
         pts=person(M)+center_points(chair);subjects=('Mom','ChairFront')
     elif view=='chair_mom':
-        pts=person(M)+center_points(chair);subjects=('Mom','ChairBack1')
+        pts=person(M)+box_points(chair);subjects=('Mom','ChairBack1');lens=24
     elif view.endswith('_grip'):
-        arm=M if view.startswith('mom') else K;pts=[H['wp'](arm,arm.pose.bones['lowerarm02.'+s].tail) for s in ('L','R')]+[H['chest'](arm)];subjects=('Mom','Rug') if arm==M else ('Kid','Rug')
+        arm=M if view.startswith('mom') else K
+        fwd,left=H['body_frame'](arm)
+        front=(fwd+left*.65).normalized()
+        a,b=evaluated_points(rug);edge=(a+b)/2;edge[axis]=b[axis] if arm==M else a[axis]
+        pts=[H['wp'](arm,arm.pose.bones['lowerarm02.'+s].tail) for s in ('L','R')]+[edge+left*.20,edge-left*.20,H['chest'](arm)]
+        subjects=('Mom','Rug') if arm==M else ('Kid','Rug');lens=35
     elif view=='rug':
-        p=sum([rug.matrix_world@Vector(c) for c in rug.bound_box],Vector())/8;pts=[p,p+Vector((.35,0,0)),p-Vector((.35,0,0))];subjects=('Rug',)
+        a,b=evaluated_points(rug);midp=(a+b)/2
+        pts=box_points(chair)+[midp+Vector((.65,0,0)),midp-Vector((.65,0,0))];subjects=('Rug','ChairBack1');lens=24
     else:
-        pts=center_points(chair)
+        pts=box_points(chair)
         if view=='chair_feet':
-            z=min((chair.matrix_world@Vector(c)).z for c in chair.bound_box)
-            pts=[Vector((q.x,q.y,z+.10)) for q in pts]
-        subjects=('ChairBack1',)
+            lo,hi=evaluated_points(chair)
+            pts=[Vector((x,y,z)) for x in (lo.x,hi.x) for y in (lo.y,hi.y) for z in (lo.z,min(hi.z,lo.z+.38))]
+        subjects=('ChairBack1','Rug');lens=24 if view=='chair' else 35
     return choose(H,view,pts,subjects,lens,stop,f,front)
 report=[]
 sc.render.resolution_x=360;sc.render.resolution_y=640;sc.render.resolution_percentage=100
@@ -100,21 +120,29 @@ for shot in tim['shots']:
         g=float(row[name+'_grip'])
         if name=='mom' and row['shot']<5:g=max(.4,g)
         R=H['RIG'][arm]
-        for n in H['POSE']:
-            if arm.pose.bones.get(n):arm.pose.bones[n].matrix_basis.identity()
-        loc-=direction*sign*.13*g
-        z=-.012-g*R['hip'].z*.62
-        H['place_char'](arm,loc,yaw,z,f);H['feet_standing'](arm,loc,yaw,f);H['upd']()
-        D.relaxed_hands(arm);D.pose_arms(arm,yaw_deg=yaw)
-        H['lean'](arm,52*g);H['head_turn'](arm,0,20*g);H['upd']()
+        def setup(pos,heading,drop,lean,frame):
+            for n in H['POSE']:
+                if arm.pose.bones.get(n):arm.pose.bones[n].matrix_basis.identity()
+            H['place_char'](arm,pos,heading,-.012-drop,frame)
+            H['feet_standing'](arm,pos,heading,frame);H['upd']()
+            D.relaxed_hands(arm);D.pose_arms(arm,yaw_deg=heading)
+            H['lean'](arm,lean);H['head_turn'](arm,0,20*g);H['upd']()
+        setup(loc-direction*sign*.13*g,yaw,g*R['hip'].z*.62,52*g,f)
         if g>0:
             _,left=H['body_frame'](arm)
+            goals=[]
             for side,sgn in (('L',1),('R',-1)):
                 wrist=H['wp'](arm,arm.pose.bones['lowerarm02.'+side].tail)
                 goal=edge+delta+left*(sgn*.12)+Vector((0,0,.055))
-                H['reach'](arm,side,wrist.lerp(goal,g),left*sgn-Vector((0,0,.2)));H['upd']()
-                error=(H['wp'](arm,arm.pose.bones['lowerarm02.'+side].tail)-goal).length
-                if g>=.999 and error>.025:issues.append({'actor':name,'wrist':side,'error_m':error})
+                goals.append((side,wrist.lerp(goal,g),left*sgn-Vector((0,0,.2))))
+            if g>=.999:
+                sys.path.insert(0,str(Path(__file__).resolve().parent))
+                from contact_fit import fit
+                result=fit(H,arm,goals,loc,yaw,f,setup)
+                issues.append({'actor':name,'check':'wrist fit',**result})
+            else:
+                for side,goal,pole in goals:H['reach'](arm,side,goal,pole)
+                H['upd']()
         a,b,k=row[name+'_face'];H['set_face'](body,(f-1)/30,a,b,k,0,f);H['key_pose'](arm,f)
     view,lens,stop=row['view'];ok=camera(view,lens,stop,f)
     p=out/(shot['id']+'.png');sc.render.filepath=str(p);bpy.ops.render.render(write_still=True)
