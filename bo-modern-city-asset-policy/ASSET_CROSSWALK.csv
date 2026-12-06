@@ -12,6 +12,6 @@ index,group,native_catalog_ids,native_catalog_names,external_candidates,external
 10,Quái vật,MC-R-026 MC-R-027,Giant Monster R6; Monster with jumpscare,,,RESERVE,Không đưa vào cảnh mặc định.
 11,Tủ điện / cột điện,,,T01 SF16,T01:HOLD; SF16:HOLD,CHECK_MISSING,Kiểm inventory và catalog Modern City trước. Chỉ mở ứng viên cũ nếu xác nhận thiếu công năng.
 12,Nắp cống,,Manhole_Roblox_01_A; Drain,,,CHECK_NATIVE_NAME_MATCH,Kiểm hình và công năng mẫu native; chưa PASS. Không dùng T03/SF24 thay cho nắp cống đã có.
-13,Nội thất sofa/giường/bàn học,,,18 26,18:HOLD; 26:HOLD,USE_OLD_LIBRARY_IF_CONFIRMED_MISSING,Kiểm tên và ảnh native trước. Nếu thiếu thì chọn ứng viên cũ theo đúng chức năng; không suy diễn kệ hay ghế học là sofa.
+13,Nội thất sofa/giường/bàn học,,,SRC-I02 26 31,SRC-I02:SELECTED_HOLD_SCALE_ROLE; 26:HOLD; 31:HOLD,SELECTED_GAPS_ONLY,Sofa SRC-I02 CC0 render đạt sơ bộ; giường và rèm ưu tiên bộ dựng engine khi cần; bàn học và đồng hồ HOLD.
 14,Dụng cụ gara,,,I01 I02 I03 SF01 SF14 SF19,I01:HOLD; I02:HOLD; I03:HOLD; SF01:HOLD; SF14:REWORK; SF19:REWORK,USE_OLD_LIBRARY_IF_CONFIRMED_MISSING,Kiểm công năng và thiết bị native trước; chỉ bổ sung dụng cụ thiếu. Không nhập gara ngoài vì kiến trúc dùng Modern City.
 15,Đạo cụ hero/chợ,,,M01 M02 SF02 SF07 SF09 SF21,M01:HOLD; M02:HOLD; SF02:REWORK; SF07:REWORK; SF09:REWORK; SF21:REWORK,USE_OLD_LIBRARY_IF_CONFIRMED_MISSING,Chỉ dùng ứng viên cũ khi inventory và kiểm tra thực tế xác nhận không có món tương đương đúng công năng.
