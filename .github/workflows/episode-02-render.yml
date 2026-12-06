@@ -39,6 +39,7 @@ jobs:
       - name: Setup original engine
         working-directory: production
         run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
           npm ci --no-audit --no-fund
           if command -v google-chrome >/dev/null; then export CHROME_PATH="$(command -v google-chrome)"; echo "CHROME_PATH=$CHROME_PATH" >> "$GITHUB_ENV"; fi
           npm run setup
