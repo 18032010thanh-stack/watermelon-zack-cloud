@@ -1,0 +1,108 @@
+{
+  "title": "The Apple That Wouldn't Stay Still",
+  "target_seconds": 60,
+  "language": "en",
+  "status": "WORKING_DRAFT",
+  "shot_count": 18,
+  "word_count": 175,
+  "shots": [
+    {
+      "id": "S01",
+      "action": "roll",
+      "narration": "An apple started rolling across a cutting board, even though nobody touched it!"
+    },
+    {
+      "id": "S02",
+      "action": "kid_shock",
+      "narration": "The boy jumped back, convinced something strange was happening."
+    },
+    {
+      "id": "S03",
+      "action": "push",
+      "narration": "He pushed the apple toward the other end."
+    },
+    {
+      "id": "S04",
+      "action": "return",
+      "narration": "But the moment he let go, it rolled straight back toward him."
+    },
+    {
+      "id": "S05",
+      "action": "block",
+      "narration": "He quickly put a wooden bowl in its path."
+    },
+    {
+      "id": "S06",
+      "action": "hit",
+      "narration": "The apple bumped into the bowl and stopped."
+    },
+    {
+      "id": "S07",
+      "action": "call",
+      "narration": "He called his mother over to show her the mystery."
+    },
+    {
+      "id": "S08",
+      "action": "replay",
+      "narration": "She watched as he pushed the apple away again."
+    },
+    {
+      "id": "S09",
+      "action": "return2",
+      "narration": "Once again, it rolled back down the board."
+    },
+    {
+      "id": "S10",
+      "action": "mom_notice",
+      "narration": "His mother looked closely at the edge of the cutting board."
+    },
+    {
+      "id": "S11",
+      "action": "reveal",
+      "narration": "A wooden spoon was trapped underneath, lifting one side higher than the other!"
+    },
+    {
+      "id": "S12",
+      "action": "explain",
+      "narration": "Gravity was pulling the apple toward the lower end, not some invisible creature."
+    },
+    {
+      "id": "S13",
+      "action": "remove",
+      "narration": "She slid the spoon out, and the board settled flat."
+    },
+    {
+      "id": "S14",
+      "action": "test",
+      "narration": "The boy tried his experiment one more time."
+    },
+    {
+      "id": "S15",
+      "action": "stop",
+      "narration": "This time, the apple stayed exactly where he left it."
+    },
+    {
+      "id": "S16",
+      "action": "relief",
+      "narration": "He smiled, relieved that nothing was haunting the kitchen."
+    },
+    {
+      "id": "S17",
+      "action": "twist",
+      "narration": "Then his mother tilted the board again, sending the apple rolling right back!"
+    },
+    {
+      "id": "S18",
+      "action": "laugh",
+      "narration": "He laughed."
+    }
+  ],
+  "asset_policy": "Use existing Poly Haven meshes first; verify actual appearance, dimensions and rights before replacing from external sources.",
+  "story_rules": [
+    "Hide the spoon until S11 using camera composition, not arbitrary object disappearance",
+    "Apple movement follows board slope and gravity; bowl stops apple",
+    "Remove spoon before flattening board; apple stays on level surface",
+    "Hands and prop contacts require visual verification",
+    "No Backpack; no unrelated onion story props in action area"
+  ]
+}
