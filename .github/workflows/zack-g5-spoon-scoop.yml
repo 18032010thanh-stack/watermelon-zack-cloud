@@ -1,4 +1,4 @@
-name: Zack Working — G5 C034 bowl scoop and withdrawal poses
+name: Zack Working — G5 C035 evaluate and key scoop before render
 on:
   push:
     branches: [zack-blender-stories]
@@ -48,7 +48,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: g5-c034-scoop-review
+          name: g5-c035-scoop-review
           path: |
             evidence/*.png
             evidence/*.json
@@ -58,6 +58,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: g5-c034-scoop-scene
+          name: g5-c035-scoop-scene
           path: evidence/scoop-packed.blend
           retention-days: 14

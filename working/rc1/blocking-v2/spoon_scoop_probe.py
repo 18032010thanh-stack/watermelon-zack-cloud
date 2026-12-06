@@ -1,4 +1,4 @@
-"""C034: scoop/withdraw key poses with C029 grip and source bowl."""
+"""C035: freeze each evaluated scoop pose before rendering; preserve C029 grip."""
 import bpy,sys,math
 from pathlib import Path
 from mathutils import Vector,Matrix
@@ -30,9 +30,15 @@ def center(root):
 # morphs and finger matrices. Freeze action evaluation for independent poses
 # by restoring original matrix_basis, never resetting to rest between tests.
 base={p.name:p.matrix_basis.copy() for p in P}
+root_base=arm.matrix_world.copy()
 w0=wrist();rest=spoon.matrix_world.copy();local=w0.inverted()@rest
 base_z=min(v.z for v in verts(spoon));eye=H['eye_mid'](arm)
 fw,left=H['body_frame'](arm);pole=left+Vector((0,0,-.65))
+# Clear prior one-frame pose keys, not constraints or shape keys. Keep the
+# evaluated C029 matrix bases for the independent pose candidates.
+arm.animation_data_clear();spoon.animation_data_clear();arm.matrix_world=root_base
+for p in P:p.matrix_basis=base[p.name].copy()
+spoon.matrix_world=rest;upd()
 fingers=[p.name for p in P if p.name.startswith('finger') and p.name.endswith('.L')]
 report={'status':'G5_LIFT_POSES_UNREVIEWED','source':'C029 packed resting grip scene, artifact 15992128326','owner':'Mom_rig:wrist.L','spoon_rest_bottom_z':base_z,'relative_transform':[list(x) for x in local],'poses':[],'limits':['Only independent lift poses. No motion, scoop, mouth, return or GATE5 approval.','Relative transform invariance does not prove skin contact; inspect full frame and crop.']}
 def restore():
@@ -116,7 +122,7 @@ sv=v[s>hi-.30*(hi-lo)]
 scoop=Vector(sv.mean(axis=0));local_scoop=w0.inverted()@scoop
 axis=Vector(a).normalized();flat=Vector((axis.x,axis.y,0)).normalized()
 local_verts=[w0.inverted()@Vector(q) for q in sv]
-report['status']='G5_C034_SCOOP_UNREVIEWED';report['cavity']=list(cavity)
+report['status']='G5_C035_EVALUATED_SCOOP_UNREVIEWED';report['cavity']=list(cavity)
 report['source_food']='Small procedural porridge portion on measured source bowl surface; no external asset/purchase.'
 report['limits']=['Independent scoop and withdrawal poses only. Actual skin/food contact, bowl interior and motion must be visually checked.','Food transfer is staged in key poses, not yet continuous animation. Return/release and food consumption continuity pending.']
 # Candidate pose with scoop center near porridge. Keep bowl fixed, no
@@ -154,26 +160,89 @@ for yawdeg in (-75,-45,-20,0,20,45,75):
 _,rot,pv,yawdeg,pitch,_=min(opts,key=lambda q:q[0])
 report['candidate_count']=len(opts)
 report['selected']={'yaw_delta_deg':yawdeg,'pitch_delta_deg':pitch,'pole':list(pv)}
-# Two independent poses; meal portion stays in bowl, a small visible bite
-# sits on spoon only after withdrawal. No animation or final food transfer claim.
+# Pose candidates are computed with no active arm action. Key each selected
+# pose BEFORE evaluation and render. Test the exact evaluated state, not
+# only the transient matrices just after reach().
+def clear_candidate_keys():
+    arm.animation_data_clear();spoon.animation_data_clear()
+    arm.matrix_world=root_base.copy()
+    restore()
+def freeze(goal):
+    desired=wrist().copy()
+    desired_pads=[wp(n,True) for n in ('finger1-3.L','finger2-3.L')]
+    H['key_pose'](arm,1)
+    # Preserve full local bone transforms on this one-frame diagnostic,
+    # including any spine/finger channels outside the source POSE list.
+    for p in P:
+        p.keyframe_insert('location',frame=1)
+        p.keyframe_insert('scale',frame=1)
+        rp='rotation_quaternion' if p.rotation_mode=='QUATERNION' else ('rotation_axis_angle' if p.rotation_mode=='AXIS_ANGLE' else 'rotation_euler')
+        p.keyframe_insert(rp,frame=1)
+    arm.keyframe_insert('location',frame=1)
+    arm.keyframe_insert('rotation_quaternion' if arm.rotation_mode=='QUATERNION' else ('rotation_axis_angle' if arm.rotation_mode=='AXIS_ANGLE' else 'rotation_euler'),frame=1)
+    arm.keyframe_insert('scale',frame=1)
+    sc.frame_set(1);upd()
+    # First ensure pose evaluation did not reset the actual grasp.
+    w=wrist();shift=(w.translation-desired.translation).length
+    pose_delta=max(abs(w[i][j]-desired[i][j]) for i in range(4) for j in range(4))
+    pad_delta=max((wp(n,True)-q).length for n,q in zip(('finger1-3.L','finger2-3.L'),desired_pads))
+    assert shift<.002 and pose_delta<.003 and pad_delta<.002,('Rig pose drift after key evaluation',shift,pose_delta,pad_delta)
+    # Recompute prop from the evaluated hand, then key prop itself.
+    spoon.matrix_world=w@local;upd()
+    spoon.keyframe_insert('location',frame=1)
+    spoon.keyframe_insert('rotation_quaternion' if spoon.rotation_mode=='QUATERNION' else ('rotation_axis_angle' if spoon.rotation_mode=='AXIS_ANGLE' else 'rotation_euler'),frame=1)
+    spoon.keyframe_insert('scale',frame=1)
+    sc.frame_set(1);upd()
+    m=measure(goal)
+    assert m['owner_matrix_max_delta']<.0005,('Evaluated prop ownership drift',m)
+    m['evaluated_wrist_shift_m']=shift;m['evaluated_wrist_matrix_delta']=pose_delta;m['evaluated_finger_tip_shift_m']=pad_delta
+    return m
+def render_verified(name,pos,tgt,focus,lens,stop,goal):
+    before=measure(goal)
+    assert before['owner_matrix_max_delta']<.0005
+    render(name,pos,tgt,focus,lens,stop)
+    sc.frame_set(1);upd()
+    after=measure(goal)
+    assert after['owner_matrix_max_delta']<.0005,('Post-render pose/prop drift',after)
+    return {'before_render':before,'after_render_re_evaluation':after}
+# Solve withdrawal independently instead of reusing the contact orientation
+# when the forearm rises. Limit changes to the failed scoop portion.
 for name,zadd in [('scoop-contact',0),('scoop-withdraw',.10)]:
-    m=candidate(target+Vector((0,0,zadd)),rot,pv)
-    assert m['owner_matrix_max_delta']<1e-4
+    clear_candidate_keys()
+    aim=target+Vector((0,0,zadd))
     if zadd:
-        bite.location=(wrist()@local_scoop)+Vector((0,0,.008));bite.hide_render=False
+        choices=[]
+        for yaw_delta in (-20,0,20):
+            for tilt in (-24,-12,0,12):
+                trial=Matrix.Rotation(math.radians(tilt),4,Vector((-flat.y,flat.x,0)))@Matrix.Rotation(math.radians(yaw_delta),4,'Z')@rot
+                for down in (-.9,-.6,-.3):
+                    pp=left+Vector((0,0,down))
+                    mm=candidate(aim,trial,pp)
+                    score=4*mm['scoop_error_m']+2*mm['max_sampled_bowl_penetration_m']+.004*max(0,mm['wrist_bend_deg']-30)+.25*(mm['wrist_bend_deg']>50)
+                    choices.append((score,trial.copy(),tuple(pp)))
+        _,chosen_rot,chosen_pole=min(choices,key=lambda q:q[0])
+    else:chosen_rot,chosen_pole=rot,pv
+    m=candidate(aim,chosen_rot,chosen_pole)
+    goal=aim-chosen_rot.to_3x3()@local_scoop
+    verified=freeze(goal)
+    m.update(verified)
+    q=wrist()@local_scoop
+    m['scoop_center']=list(q);m['scoop_error_m']=(q-aim).length
+    if zadd:
+        bite.location=q+Vector((0,0,.008));bite.hide_render=False
         portion.scale.z=.013
     else:bite.hide_render=True
     upd()
-    report['poses'].append({'name':name,'measurements':m})
+    entry={'name':name,'measurements':m,'render_checks':[]}
+    report['poses'].append(entry)
     (out/'scoop.json').write_text(json.dumps(report,indent=2))
-    sc.render.resolution_x=540;sc.render.resolution_y=960;sc.render.resolution_percentage=100
     tc=(eye+center(spoon))/2
-    render(name,(.65,.99,1.65),tc,center(spoon),40,5.6)
+    entry['render_checks'].append(render_verified(name,(.65,.99,1.65),tc,center(spoon),40,5.6,goal))
     if not zadd:
-        q=Vector(m['scoop_center'])
-        render('scoop-detail',q+Vector((.50,-.42,.38)),q,q,55,5.6)
-    print(name,json.dumps(m),flush=True)
-H['key_pose'](arm,1);spoon.keyframe_insert('location',frame=1)
-spoon.keyframe_insert('rotation_quaternion' if spoon.rotation_mode=='QUATERNION' else 'rotation_euler',frame=1)
+        # Include grip as well as bowl in the diagnostic view, not just dish.
+        grip=wp('wrist.L').lerp(q,.5)
+        entry['render_checks'].append(render_verified('scoop-detail',grip+Vector((.50,-.42,.38)),grip,grip,45,5.6,goal))
+    (out/'scoop.json').write_text(json.dumps(report,indent=2))
+    print(name,json.dumps(entry),flush=True)
 bpy.ops.wm.save_as_mainfile(filepath=str(out/'scoop.blend'))
-print('C034 SCOOP POSES RENDERED; VISUAL REVIEW REQUIRED')
+print('C035 SCOOP POSES RENDERED; VISUAL REVIEW REQUIRED')
