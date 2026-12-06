@@ -1,0 +1,83 @@
+name: Zack B2 — official CC BY anatomy assets
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2-official-bp3d.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Acquire and extract original licensed meshes
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/eye evidence/reference /tmp/bp3d
+          BASE=https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST
+          curl -fL --retry 2 --connect-timeout 25 --max-time 360 "$BASE/isa_BP3D_4.0_obj_99.zip" -o /tmp/bp3d/mesh.zip
+          curl -fL --retry 2 --max-time 60 "$BASE/isa_element_parts.txt" -o evidence/mapping.txt
+          curl -fL --retry 2 --max-time 60 https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html -o evidence/license.html
+          curl -fL --retry 2 --max-time 60 https://dbarchive.biosciencedbc.jp/update_histories/180 -o evidence/license_notice.html
+          python - <<'PY'
+          import json,zipfile,hashlib,math
+          from pathlib import Path
+          p=Path('evidence')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert 'Attribution 4.0' in (p/'license.html').read_text()
+          wanted={
+              'FJ1340':('FMA58239','right cornea'),
+              'FJ1368':('FMA58271','right sclera'),
+              'FJ1348':('FMA58236','right iris'),
+              'FJ1350':('FMA59102','right lacrimal gland'),
+              'FJ1375':('FMA59091','tarsal plate of right upper eyelid'),
+              'FJ1379':('FMA59089','tarsal plate of right lower eyelid'),
+              'FJ1356':('FMA58242','right lens'),
+              'FJ1352':('FMA59541','right lacrimal lake'),
+              'FJ1360':('FMA59545','right lacrimal sac'),
+              'FJ1353':('FMA59555','right nasolacrimal duct'),
+              'FJ1349':('FMA59582','right lacrimal canaliculus')}
+          table={tuple(line.strip().split('\t')) for line in (p/'mapping.txt').read_text(encoding='utf-8-sig').splitlines()}
+          rows=[];archive=Path('/tmp/bp3d/mesh.zip')
+          with zipfile.ZipFile(archive) as z:
+              for mid,(fma,name) in wanted.items():
+                  assert (fma,name,mid) in table,(mid,fma,name)
+                  matches=[n for n in z.namelist() if Path(n).name.lower()==mid.lower()+'.obj']
+                  assert len(matches)==1,(mid,matches)
+                  raw=z.read(matches[0]);vs=[];faces=0
+                  for line in raw.decode(errors='replace').splitlines():
+                      a=line.split()
+                      if a and a[0]=='v':
+                          v=tuple(map(float,a[1:4]));assert len(v)==3 and all(math.isfinite(x) for x in v);vs.append(v)
+                      elif a and a[0]=='f':faces+=1
+                  assert len(vs)>3 and faces>0,mid
+                  (p/'eye'/f'{mid}.obj').write_bytes(raw)
+                  rows.append({'id':mid,'fma':fma,'name':name,'sha256':sha(raw),'vertices':len(vs),'faces':faces,'bounds':[[min(v[i] for v in vs),max(v[i] for v in vs)] for i in range(3)]})
+          credit='BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International'
+          m={'status':'SOURCE_ACQUIRED_NOT_IMPORTED','source':'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html','archive_sha256':sha(archive.read_bytes()),'meshes':rows,'license':'CC BY 4.0 official archive, see license notice for outdated OBJ headers','credit':credit,'scope':'Original coordinates and unchanged mesh bytes; no render or clinical review. Drainage passages are not secretion pathways. This is separate from OrganUI adaptation.'}
+          (p/'manifest.json').write_text(json.dumps(m,indent=2,ensure_ascii=False))
+          (p/'ATTRIBUTION.txt').write_text(credit+'\nhttps://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html\nhttps://creativecommons.org/licenses/by/4.0/\nNo modifications to these extracted OBJ files.\n')
+          print(json.dumps({'count':len(rows),'status':m['status']}))
+          PY
+      - name: Save verified microscopy reference when available
+        run: |
+          set -euo pipefail
+          if curl -fL --retry 1 --max-time 45 -A 'ZackBlenderEducationalReference/1.0' https://upload.wikimedia.org/wikipedia/commons/8/8a/Onion_epidermal_cell.jpg -o evidence/reference/Onion_epidermal_cell.jpg; then
+            python - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          p=Path('evidence/reference/Onion_epidermal_cell.jpg');b=p.read_bytes()
+          assert b[:2]==b'\xff\xd8' and len(b)>10000
+          (p.parent/'reference.json').write_text(json.dumps({'author':'Naz Amann','license':'CC BY 4.0','source':'https://commons.wikimedia.org/wiki/File:Onion_epidermal_cell.jpg','sha256':hashlib.sha256(b).hexdigest(),'scope':'microscopy reference, not a 3D asset'},indent=2))
+          PY
+          else
+            rm -f evidence/reference/Onion_epidermal_cell.jpg
+            echo 'Reference download failed; use source page. No image acquired.' > evidence/reference/status.txt
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: b2-official-bp3d-eye
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
