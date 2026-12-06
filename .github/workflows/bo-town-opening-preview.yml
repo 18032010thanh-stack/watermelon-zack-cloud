@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        episode: [ep01, ep02]
+        episode: [ep01, ep02, world]
     env:
       BO_EP: ${{ matrix.episode }}
     steps:
@@ -68,9 +68,27 @@ jobs:
         run: |
           mkdir -p ../out
           set -o pipefail
-          xvfb-run -a -s "-screen 0 1280x1024x24" python -u bounce/run.py bounce/scenes/bo_opening.py --fps 24 --res 540x960 --samples 8 --quality preview --out "../out/$BO_EP" 2>&1 | tee "../out/$BO_EP-render.log"
-          test -s "../out/$BO_EP/out.mp4"
-          ffprobe -v error -show_streams -show_format -of json "../out/$BO_EP/out.mp4" > "../out/$BO_EP/ffprobe.json"
+          if [ "$BO_EP" = world ]; then
+            xvfb-run -a -s "-screen 0 1280x1024x24" python -u bounce/run.py bounce/scenes/bo_opening.py --fps 1 --res 540x960 --samples 8 --quality preview --sheet-only --out "../out/$BO_EP" 2>&1 | tee "../out/$BO_EP-render.log"
+            test "$(find ../out/world/frames -name '*.png' | wc -l)" -eq 15
+            python - <<'PY'
+          from PIL import Image, ImageDraw
+          from pathlib import Path
+          r=Path("../out/world")
+          names="Residential,Square,Main street,Alley,Parking,Intersection,Outskirts,Vacant lot,Market,School,Bus stop,Lamp street,Park,Garage,Basketball".split(",")
+          sheet=Image.new("RGB",(1350,1506),"#20242c")
+          draw=ImageDraw.Draw(sheet)
+          for i,(name,p) in enumerate(zip(names,sorted((r/"frames").glob("*.png")))):
+              x,y=i%5*270,i//5*502
+              im=Image.open(p).convert("RGB");im.thumbnail((270,480))
+              sheet.paste(im,(x,y));draw.text((x+8,y+482),name,fill="white")
+          sheet.save(r/"town-contact.jpg",quality=92)
+          PY
+          else
+            xvfb-run -a -s "-screen 0 1280x1024x24" python -u bounce/run.py bounce/scenes/bo_opening.py --fps 24 --res 540x960 --samples 8 --quality preview --out "../out/$BO_EP" 2>&1 | tee "../out/$BO_EP-render.log"
+            test -s "../out/$BO_EP/out.mp4"
+            ffprobe -v error -show_streams -show_format -of json "../out/$BO_EP/out.mp4" > "../out/$BO_EP/ffprobe.json"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -78,6 +96,8 @@ jobs:
           path: |
             bo-town-production/out/${{ matrix.episode }}/out.mp4
             bo-town-production/out/${{ matrix.episode }}/sheet_*.jpg
+            bo-town-production/out/${{ matrix.episode }}/town-contact.jpg
+            bo-town-production/out/${{ matrix.episode }}/frames/0001.png
             bo-town-production/out/${{ matrix.episode }}/ffprobe.json
             bo-town-production/out/${{ matrix.episode }}-render.log
           if-no-files-found: warn

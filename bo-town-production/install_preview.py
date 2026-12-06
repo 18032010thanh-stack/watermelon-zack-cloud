@@ -3,7 +3,8 @@ The two clips are visual WIP, not complete narrated episodes.
 Run this installer against a fresh copy of the pinned public engine.
 """
 from pathlib import Path
-import json, sys
+import json, sys, shutil
+shutil.copyfile(Path(__file__).with_name('town_dressing.py'), Path(sys.argv[1])/'bounce/render/bo_town_dressing.py')
 
 root=Path(sys.argv[1]).resolve()
 lib=root/"bounce/render/setlib"
@@ -22,6 +23,7 @@ import bpy
 from sets import Batch, mat, grass_mat, concrete_mat, asphalt_mat, plane
 from sets_school import _round_tree
 from mathutils import Vector
+from bo_town_dressing import dress
 W=json.loads((Path(__file__).parent/"bo_town_world.json.data").read_text())
 def light(name,pos,energy,target=None,angle=70):
     d=bpy.data.lights.new(name,"SPOT" if target else "POINT")
@@ -49,17 +51,6 @@ def build(rng,lk):
                 B.box((mx,my,-.025),(u-x,v-y,.05),road)
     for x,y,w,h in [(-36,13,25,14),(-36,49,26,14),(-72,49,27,11),(72,-14,28,12),(36,49,28,14),(108,-13,27,12),(144,-22,29,24),(159,36,29,26)]:
         B.box((x,y,-.02),(w,h,.03),paving)
-    for i,(x,y,w,d,h,floors) in enumerate(W["buildings"]):
-        wall=mat("bo_wall"+str(i),["#d5a584","#b9a491","#c2b98e","#a7b5c7","#8ca1b7","#aab7a7","#78909c"][i],.8)
-        B.box((x,y,h/2),(w,d,h),wall)
-        B.box((x,y,h+.25),(w+.7,d+.7,.5),dark)
-        for f in range(floors):
-            z=(f+.58)*h/floors
-            for k in range(max(2,int(w/4.5))):
-                xx=x-w/2+2.5+k*(w-5)/max(1,int(w/4.5)-1)
-                for yy in (y-d/2-.06,y+d/2+.06):
-                    B.box((xx,yy,z),(2.3,.18,2.9),glass)
-        B.box((x,y-d/2-.12,2.5),(4.5,.22,5),dark)
     for x in (-44,-36,-28):
         B.box((x,52,2),(5.8,2.6,.35),wood)
         for dx in (-2.4,2.4):
@@ -80,6 +71,7 @@ def build(rng,lk):
         else:
             B.box((x+11,y+11,4.6),(.35,.35,9.2),dark)
             B.box((x+11,y+10,9.3),(1,2.8,.3),dark)
+    dress(B,W,rng,rects)
     B.build()
     # Soft directional fill: retain the night sky, improve faces and silhouette separation.
     for name,energy,direction,color in [
@@ -147,6 +139,13 @@ sys.path[:0]=[str(B/x) for x in ("core","moves","camera")]
 import anim, shots as C, walk as W, act as A
 def build():
     ep=os.environ["BO_EP"]
+    if ep=="world":
+        views=[(-72,-14,12,0),(-36,17,10,180),(0,0,12,90),(36,0,12,0),(72,-17,8,180),(72,36,12,135),(108,36,12,90),(159,36,8,180),(-36,49,9,180),(-72,49,12,180),(-36,-48,8,180),(0,36,12,90),(36,55,9,180),(108,-16,10,0),(144,-24,12,180)]
+        S=anim.Scene("town_gallery",duration=float(len(views)),set_name="bo_town")
+        S.look="day"
+        for i,(x,y,h,az) in enumerate(views):
+            C.shot(S,float(i),dict(pos=(x,y,0),size=(16,14,h)),size="wide",height="high",az=az,world_az=True,move="hold")
+        return S
     S=anim.Scene(ep+"_opening",duration=5.0,set_name="bo_town")
     S.look="night"
     if ep=="ep01":
