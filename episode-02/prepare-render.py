@@ -39,3 +39,34 @@ story=json.loads((k/'story.json').read_text());story['title']='Coffee bean — g
 (k/'story.json').write_text(json.dumps(story))
 (k/'timeline.json').write_text(json.dumps({'total':49.4,'lines':[{'i':0,'t0':0,'t1':49.4}],'words':[],'captions':[]}))
 print('COFFEE DIAGNOSTIC PREPARED')
+
+# V3 coffee-only trial, frozen RC1 unchanged.
+s=f.read_text()
+rep("table.visible=sh.visible=base.visible=post.visible=link.visible=blade.visible=a.physical;cup.visible=false;","table.visible=sh.visible=base.visible=post.visible=link.visible=a.physical;blade.visible=a.physical||F(t)<L.cutFrames;cup.visible=false;")
+rep("plane.visible=!a.physical&&p.phase<.88;","plane.visible=false;")
+rep(""" }else{
+  plane.quaternion.setFromUnitVectors(V(0,0,1),normal);const u=(axis+1)%3,v=(axis+2)%3;
+  // Make the symbolic cutter a finite rectangle on the same midplane, sweeping visibly.
+  plane.scale.set(dims[u]*scale*1.10,dims[v]*scale*1.10,1);plane.position.copy(cutter);
+ }""",""" }else{
+  const span=Math.abs(long.x)*dims[0]+Math.abs(long.y)*dims[1]+Math.abs(long.z)*dims[2];
+  const k=1.08*span*scale/.335;
+  blade.quaternion.copy(q);blade.scale.setScalar(k);
+  blade.position.copy(cutter).addScaledVector(long,-.0225*k);
+ }""")
+rep("n>=147?'NO OBSERVED SUBSTRUCTURE':n>=12?'IDEALIZED REGION DIVISION':'MAGNIFIED BEAN · IDEALIZED CUT'","n>=147?'NO QUARK SUBSTRUCTURE OBSERVED':n>=12?'SYMBOLIC KNIFE · REGION DIVISION':'MAGNIFIED BEAN · IDEALIZED CUT'")
+rep("[stage.label,277,42]","[stage.label,277,36]")
+rep(",350,33]",",350,25]")
+rep("return stage==='wall'?[154+77*k+7*m,116+84*k+6*m,83+92*k]:[173+64*k+8*m,145+78*k,102+116*k];","return stage==='wall'?[103+89*k+7*m,66+81*k+6*m,39+77*k]:[132+85*k+8*m,99+85*k,66+86*k];")
+rep("marker(target,.078,'U');marker(offset(target,.17,.075,.015),.078,'U');marker(offset(target,.075,-.145,-.025),.078,'D');","""function valenceSymbol(p,type){
+   if(!inside(p))return;
+   const pos=toLocal(p),radius=Math.min(.024,Math.min(...dims)*.15);
+   const m=new T.Mesh(new T.SphereGeometry(radius,20,14),wet(atomColors[type],{roughness:.48,clearcoat:.15}));
+   m.position.set(...pos);g.add(m);
+  }
+  valenceSymbol(target,'U');valenceSymbol(offset(target,.17,.075,.015),'U');valenceSymbol(offset(target,.075,-.145,-.025),'D');""")
+rep("a.parent.visible=!p.split;a.kept.visible=a.off.visible=p.split;","a.parent.visible=!p.split;a.kept.visible=p.split;a.off.visible=p.split&&!(e.n===L.end&&F(t)>=e.endFrame);")
+# Reduce the busy wood texture without modifying the shared renderer.
+rep("tint:new T.Color(.79,.57,.36),apron:0x785032","tint:new T.Color(.53,.46,.39),apron:0x785032")
+f.write_text(s)
+print('COFFEE V3 TRIAL PREPARED')

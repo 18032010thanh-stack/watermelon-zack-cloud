@@ -45,17 +45,22 @@ jobs:
           npm run setup
           npm run log-check
           mkdir -p out
-      - name: Render representative stills and early cut motion
+      - name: Render coffee V3 full silent continuity diagnostic
         working-directory: production
         run: |
-          node render.mjs --stills=0.03,0.18,0.30,0.50,0.80,1.20,2.5,3.6 --s=.5 --n=1 --out=coffee-stills
-          test "$(find coffee-stills -name '*.jpg' | wc -l)" -eq 8
-          node render.mjs --video --quality=preview --s=.25 --n=1 --from=0 --to=3 --out=out/coffee-opening.mp4
-          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames,r_frame_rate -of json out/coffee-opening.mp4 > out/coffee-opening.json
+          node render.mjs --stills=0.03,0.30,1.20,3.6,7,10,15,20,25,29,34,38,40,43,47.8,49.1 --s=.5 --n=1 --out=coffee-stills
+          test "$(find coffee-stills -name '*.jpg' | wc -l)" -eq 16
+          node render.mjs --video --quality=preview --s=.25 --n=1 --jobs=2 --out=out/coffee-full-v3.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames,r_frame_rate -of json out/coffee-full-v3.mp4 > out/coffee-full-v3.json
+          python3 - <<'PY'
+          import json
+          v=json.load(open('out/coffee-full-v3.json'))['streams'][0]
+          assert (v['width'],v['height'],int(v['nb_frames']),v['r_frame_rate'])==(270,480,1482,'30/1'),v
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: episode-02-coffee-v2-evidence
+          name: episode-02-coffee-v3-evidence
           path: |
             production/coffee-stills/
             production/out/
