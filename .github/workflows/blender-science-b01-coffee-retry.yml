@@ -1,0 +1,118 @@
+name: Blender science B01 coffee retry
+on:
+  push:
+    branches: [blender-science-pilot-b01]
+    paths:
+      - '.github/workflows/blender-science-b01-coffee-retry.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    name: B01 - ${{ matrix.episode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: [coffee]
+    env:
+      EP: ${{ matrix.episode }}
+      BLENDER_VERSION: 4.5.3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate data and syntax
+        run: |
+          set -euo pipefail
+          python -m pip install 'rdkit==2025.9.4'
+          python -m py_compile blender-pilot/*.py
+          mkdir -p evidence
+          python blender-pilot/data.py "$EP" evidence | tee evidence/data.log
+      - name: Install pinned Blender CPU and FFmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libgl1 libglib2.0-0t64 ffmpeg
+          f="blender-$BLENDER_VERSION-linux-x64.tar.xz"
+          fetch() {
+            local name="$1" dest="$2"
+            for url in https://mirror.blender.org/release/Blender4.5 https://download.blender.org/release/Blender4.5 https://mirror.clarkson.edu/blender/release/Blender4.5; do
+              echo "Trying $url/$name"
+              if curl --fail --retry 2 --retry-all-errors --connect-timeout 20 --max-time 600 -sSL "$url/$name" -o "$dest.part"; then
+                mv "$dest.part" "$dest"
+                return 0
+              fi
+              rm -f "$dest.part"
+            done
+            return 1
+          }
+          fetch "blender-$BLENDER_VERSION.sha256" "$RUNNER_TEMP/blender.sha256"
+          fetch "$f" "$RUNNER_TEMP/$f"
+          (cd "$RUNNER_TEMP"; grep -F "$f" blender.sha256 | sha256sum -c -)
+          sha256sum "$RUNNER_TEMP/$f" > evidence/blender-download.sha256
+          tar -xJf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-$BLENDER_VERSION-linux-x64" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/blender-$BLENDER_VERSION-linux-x64/blender" --version | tee evidence/blender-version.txt
+      - name: Cycles still pilot
+        run: |
+          set -euo pipefail
+          blender -b --python-exit-code 1 -P blender-pilot/scene.py -- "$PWD/evidence/molecule.json" "$PWD/evidence" smoke 2>&1 | tee evidence/render.log
+      - name: Upload stills before motion
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-b01-coffee-stills
+          path: |
+            evidence/still_*.png
+            evidence/report.json
+            evidence/molecule.json
+      - name: Render saved scenes without rebuilding stills
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/frames
+          for stage in 0 1 2; do
+            blender -b "$PWD/evidence/stage_$stage.blend" --python-exit-code 1 -o "$PWD/evidence/frames/f_" -a 2>&1 | tee -a evidence/render.log
+          done
+      - name: Assemble and validate 8.5-second clip
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          frames=sorted(Path('evidence/frames').glob('f_*.png'))
+          assert [p.name for p in frames]==[f'f_{i:04d}.png' for i in range(1,256)],len(frames)
+          PY
+          ffmpeg -hide_banner -y -framerate 30 -start_number 1 -i evidence/frames/f_%04d.png -c:v libx264 -crf 17 -pix_fmt yuv420p -movflags +faststart evidence/pilot.mp4
+          ffprobe -v error -count_frames -show_streams -show_format -of json evidence/pilot.mp4 > evidence/ffprobe.json
+          python - <<'PY'
+          import json
+          s=json.load(open('evidence/ffprobe.json'))['streams'][0]
+          assert (s['width'],s['height'],s['nb_read_frames'],s['r_frame_rate'])==(540,960,'255','30/1'),s
+          PY
+          if [ "$EP" = watermelon ]; then
+            first='Beta-D-glucose - schematic packing'; atom='Carbon atom - illustrative density'; nucleus='Carbon-12 nucleus - schematic'
+          else
+            first='Water in brewed coffee - schematic packing'; atom='Oxygen atom - illustrative density'; nucleus='Oxygen-16 nucleus - schematic'
+          fi
+          printf '1\n00:00:00,000 --> 00:00:03,500\n%s\n\n2\n00:00:03,500 --> 00:00:06,200\n%s\n\n3\n00:00:06,200 --> 00:00:08,500\n%s\n' "$first" "$atom" "$nucleus" > evidence/pilot.srt
+          ffmpeg -hide_banner -y -i evidence/pilot.mp4 -vf "subtitles=evidence/pilot.srt:force_style='FontSize=15,Outline=2,MarginV=26'" -c:v libx264 -crf 18 -pix_fmt yuv420p evidence/pilot-labelled.mp4
+          ffmpeg -hide_banner -y -i evidence/pilot.mp4 -vf "fps=4,scale=216:384,tile=6x6" -frames:v 1 evidence/contact.jpg
+          rm -rf evidence/frames
+      - name: Upload independent pilot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-b01-${{ matrix.episode }}
+          path: |
+            evidence/*.json
+            evidence/*.sdf
+            evidence/*.log
+            evidence/*.txt
+            evidence/*.sha256
+            evidence/*.blend
+            evidence/*.png
+            evidence/*.jpg
+            evidence/*.mp4
+            evidence/*.srt
+          if-no-files-found: warn
