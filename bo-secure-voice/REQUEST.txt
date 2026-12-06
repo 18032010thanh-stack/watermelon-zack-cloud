@@ -1,1 +1,1 @@
-2026-12-07 — user continuation: check configured secret and generate both episode voices only if available. No plaintext content.
+2026-12-07 — explicit continuation request: run sealed EP01/EP02 voice only when the required Actions secret is configured. No plaintext input.
