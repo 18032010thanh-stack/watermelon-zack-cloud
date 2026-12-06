@@ -1,0 +1,102 @@
+name: Zack A3 — bounded CUT and FLOOD diagnostic
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-a3-cut-flood-sparse.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-motion:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - clip: cut
+            frames: '520,526,532,538,543,560,580,600'
+          - clip: flood
+            frames: '646,661,682,710,732,755,776'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Verify source scene and render unchanged source action
+        env:
+          FRAMES: ${{ matrix.frames }}
+          CLIP: ${{ matrix.clip }}
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/sparse_review.py <<'PY'
+          import bpy, os
+          from pathlib import Path
+          sc=bpy.context.scene
+          sc.render.resolution_x=240
+          sc.render.resolution_y=426
+          sc.render.resolution_percentage=100
+          if sc.render.engine=='CYCLES': sc.cycles.samples=8
+          sc.render.image_settings.file_format='PNG'
+          for f in map(int,os.environ['FRAMES'].split(',')):
+              sc.frame_set(f)
+              bpy.context.view_layer.update()
+              sc.render.filepath=str(Path('evidence/raw').resolve()/f'k_{f:04d}.png')
+              bpy.ops.render.render(write_still=True)
+          PY
+          /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P /tmp/sparse_review.py | tee evidence/render.log
+          for F in evidence/raw/k_*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          python - <<'PY'
+          import os,json,hashlib
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          p=Path('evidence')
+          frames=list(map(int,os.environ['FRAMES'].split(',')))
+          names=[f'k_{f:04d}.png' for f in frames]
+          sheet=Image.new('RGB',(4*240,((len(frames)+3)//4)*450),(25,25,25))
+          draw=ImageDraw.Draw(sheet)
+          for sub in ('raw','post'):
+              assert sorted(x.name for x in (p/sub).glob('*.png'))==names
+              for i,n in enumerate(names):
+                  with Image.open(p/sub/n) as im:
+                      assert im.size==(240,426)
+                      if sub=='post':
+                          x=i%4*240;y=i//4*450
+                          sheet.paste(im.convert('RGB'),(x,y))
+                          draw.text((x+6,y+430),n,fill='white')
+          sheet.save(p/'sheet.jpg',quality=95)
+          (p/'manifest.json').write_text(json.dumps({'status':'SPARSE_STILLS_UNREVIEWED','clip':os.environ['CLIP'],'frames':frames,'resolution':[240,426],'samples':8,'scene_sha256':hashlib.sha256(Path('inputs/scene/author-clean-packed.blend').read_bytes()).hexdigest(),'limitation':'Sparse source-frame diagnostic only; not native-speed playback or full animation approval. No source modifications.'},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a3-sparse-${{ matrix.clip }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
