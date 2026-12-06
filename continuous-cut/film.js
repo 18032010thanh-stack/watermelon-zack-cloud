@@ -17,8 +17,8 @@ const base=solid(new T.BoxGeometry(.14,.035,.13),dark),post=solid(new T.Cylinder
 base.position.set(.48,top+.0175,-.30);post.position.set(.48,top+.335,-.30);
 const mount=V(.48,top+.635,-.30);
 function rod(m,a,b){const d=b.clone().sub(a);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.clone().normalize());m.scale.set(1,d.length(),1)}
-const plane=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:0xd5f7ff,transparent:true,opacity:.36,side:T.DoubleSide,depthWrite:false}));scene.add(plane);
-const planeEdges=new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(1,1)),new T.LineBasicMaterial({color:0xe6fcff,transparent:true,opacity:.95}));plane.add(planeEdges);
+const plane=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:0x316e9a,transparent:true,opacity:.095,side:T.DoubleSide,depthWrite:false}));scene.add(plane);
+const planeEdges=new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(1,1)),new T.LineBasicMaterial({color:0x225575,transparent:true,opacity:.95}));plane.add(planeEdges);
 const smooth=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
 const bounds=r=>r.depth.map((d,i)=>{const lo=Number(BigInt(r.index[i]))*L.initialSize*2**(-d)-L.initialSize/2;return[lo,lo+r.size[i]]});
 const extent=(r,max)=>r.size.map(x=>W*x/max);
@@ -63,36 +63,43 @@ function faceMap(r,sr,face,stage){
  ctx.putImageData(im,0,0);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;return tex;
 }
 const geoSphere=new T.SphereGeometry(1,12,8);
-const edgeMat=new T.LineBasicMaterial({color:0xf1f8ff,transparent:true,opacity:.86});
+const edgeMat=new T.LineBasicMaterial({color:0x254e70,transparent:true,opacity:.94});
 function sampleCloud(g,r,sr,dims,stage){
- // A schematic field anchored in the SAME stage volume. This deliberately
- // does not claim a molecular bond topology or measured quantum distribution.
+ // Density samples are visualization markers, not particles or measured distributions.
+ // Sample the same continuous field in parent and children; resampling is not motion.
  const ranges=[0,1,2].map(a=>localRange(r,sr,a)),points=[],colors=[];
- const anchor=V(.43,.47,.41);
- // Coordinates are local to the stage, not to each child. Filter the same samples.
  const target=[0,1,2].map(a=>{
   const den=100n,depth=BigInt(sr.depth[a]),prefix=BigInt(sr.index[a]);
   return Number([43n,47n,41n][a]*(1n<<depth)-den*prefix)/100;
  });
- const extentStage=Math.max(...ranges.map(([a,b])=>b-a)),sigma=Math.max(.00000001,extentStage*.38);
- // For density probes, sample a fixed global dyadic lattice at a stage-specific
- // resolution. Refinement changes at stage boundaries only; out-of-region points excluded.
- const scale=stage==='atom'?2**-14:stage==='quark-region'?2**-5:stage==='molecules'?2**-3:2**-3;
- const samples=[];
- const palette=stage==='molecules'?['#e25552','#f6f0e5','#53636d']:stage==='nucleus'?['#d9685d','#8b9db5']:['#e1a550','#799cd3','#afc5f0'];
- // Finite schematic markers at fixed coordinates plus a centered field cloud.
- for(let i=0;i<360;i++){
-   const a=hash(i,8,2)*Math.PI*2,z=2*hash(i,9,3)-1,rad=scale*Math.cbrt(hash(i,10,4)),q=[target[0]+rad*Math.sqrt(1-z*z)*Math.cos(a),target[1]+rad*z,target[2]+rad*Math.sqrt(1-z*z)*Math.sin(a)];
-   samples.push({q,c:palette[i%palette.length]});
- }
- samples.push({q:target,c:stage==='atom'?'#d87f69':'#e8b36b'});
- for(const a of samples){
-  if(a.q.some((v,i)=>v<ranges[i][0]||v>=ranges[i][1]))continue;
-  const local=a.q.map((v,i)=>((v-ranges[i][0])/(ranges[i][1]-ranges[i][0])-.5)*dims[i]);
-  points.push(...local);colors.push(...new T.Color(a.c).toArray());
+ const palette=(stage==='molecules'?['#c13f44','#f2e5cd','#324355']:stage==='atom'?['#315284','#5275b2','#30446b']:stage==='nucleus'?['#c9584b','#53749b']:['#ad7045','#5264a7','#695b9c']).map(x=>new T.Color(x));
+ // Relative density field in stage coordinates; no discrete particle paths.
+ const sigma=stage==='atom'?.28:stage==='quark-region'?.13:.23;
+ const focus=stage==='atom'?.085:stage==='quark-region'?.035:.12;
+ const size=Math.max(...ranges.map(([a,b])=>b-a));
+ for(let i=0;i<2000;i++){
+  const uv=[hash(i,8,2),hash(i,9,3),hash(i,10,4)];
+  const q=uv.map((v,a)=>ranges[a][0]+v*(ranges[a][1]-ranges[a][0]));
+  const d=q.reduce((sum,v,a)=>sum+(v-target[a])**2,0);
+  const density=.64*Math.exp(-d/(2*sigma*sigma))+.25*Math.exp(-d/(2*focus*focus));
+  if(hash(i,11,5)>density)continue;
+  // Once the probe region becomes smaller than the nominal field scale, it
+  // shows unresolved density, not a new invented particle or internal structure.
+  const c=palette[Math.floor(hash(i,12,6)*palette.length)%palette.length];
+  points.push(...uv.map((v,a)=>(v-.5)*dims[a]));colors.push(...c.toArray());
  }
  const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(points,3));geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
- const m=new T.Points(geometry,new T.PointsMaterial({vertexColors:true,size:.012,transparent:true,opacity:.7,sizeAttenuation:true,depthWrite:false}));g.add(m);
+ const material=new T.PointsMaterial({vertexColors:true,size:.0085,transparent:true,opacity:.72,sizeAttenuation:true,depthWrite:false});
+ g.add(new T.Points(geometry,material));
+ // A schematic feature marker at a persistent region address, only where
+ // meaningful. Do not render an isolated quark or a quark surface.
+ if(stage==='atom'||stage==='nucleus'||stage==='proton'){
+  if(target.every((v,i)=>v>=ranges[i][0]&&v<ranges[i][1])){
+   const p=target.map((v,i)=>((v-ranges[i][0])/(ranges[i][1]-ranges[i][0])-.5)*dims[i]);
+   const rr=Math.min(Math.min(...dims)*.13,.018*Math.max(1,1/(size*10)));
+   const m=new T.Mesh(new T.SphereGeometry(rr,16,12),wet(stage==='atom'?'#d87f69':'#d49a59',{roughness:.48,clearcoat:.16}));m.position.set(...p);g.add(m);
+  }
+ }
 }
 function makeRegion(r,parent,stage,n,macro){
  const g=new T.Group(),max=Math.max(...parent.size),dims=extent(r,max);
@@ -101,7 +108,7 @@ function makeRegion(r,parent,stage,n,macro){
  }else{
    const sr=stageRoot(n),opaque=['flesh','cells','wall','fibres'].includes(stage);
    const geo=new T.BoxGeometry(...dims);
-   const mats=opaque?Array.from({length:6},(_,i)=>wet('#ffffff',{map:faceMap(r,sr,i,stage),roughness:.43,clearcoat:.22})):membrane('#9bb9d6',.09);
+   const mats=opaque?Array.from({length:6},(_,i)=>wet('#ffffff',{map:faceMap(r,sr,i,stage),roughness:.43,clearcoat:.22})):membrane('#91b9db',.045);
    const m=new T.Mesh(geo,mats);m.castShadow=opaque;m.receiveShadow=opaque;g.add(m);
    if(!opaque){g.add(new T.LineSegments(new T.EdgesGeometry(geo),edgeMat));sampleCloud(g,r,sr,dims,stage)}
  }
@@ -157,9 +164,9 @@ film.act=t=>{
  const normal=V();normal.setComponent(axis,1);const travel=axis===1?2:1,up=V();up.setComponent(travel,1);const long=normal.clone().cross(up);
  const q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(normal,up,long));
  const cutter=V();cutter.copy(root.position);const sweep=p.split?1-smooth((p.phase-.5)*2):p.sweep;
- cutter.setComponent(travel,cutter.getComponent(travel)+(0.58-1.10*sweep)*dims[travel]*scale);
+ cutter.setComponent(travel,cutter.getComponent(travel)+(0.78-1.36*sweep)*dims[travel]*scale);
  if(a.macro){
-  blade.quaternion.copy(q);blade.position.copy(cutter);blade.scale.setScalar(.85);rod(link,mount,V(0,.032,-.29).multiplyScalar(.85).applyQuaternion(q).add(cutter));
+  blade.quaternion.copy(q);blade.position.copy(cutter);blade.scale.setScalar(1.12);rod(link,mount,V(0,.032,-.29).multiplyScalar(1.12).applyQuaternion(q).add(cutter));
  }else{
   plane.quaternion.setFromUnitVectors(V(0,0,1),normal);const u=(axis+1)%3,v=(axis+2)%3;
   // Make the symbolic cutter a finite rectangle on the same midplane, sweeping visibly.
