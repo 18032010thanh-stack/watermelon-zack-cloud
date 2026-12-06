@@ -1,0 +1,134 @@
+name: Zack asset-first — laugh to hear continuity delta
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-asset-first-seam-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  seam:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47673464722'
+          name: duration-clean-prebake
+          path: inputs/prebake
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Verify source and prepare isolated timing correction
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          (cd inputs/prebake; sed 's@  evidence/@  @' prebake.sha256 | sha256sum -c -)
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, ast, difflib
+          p=Path('rc/engine/zack-3d-short/scripts/kitchen_shots.py')
+          orig=p.read_bytes()
+          assert hashlib.sha256(orig).hexdigest()=='d1ee8c2b16e6b83a030de2b57d825917415599facf84017b13d88ba122086818'
+          s=orig.decode().replace("\r\n", "\n")
+          def replace(a,b):
+              global s
+              assert s.count(a)==1, a
+              s=s.replace(a,b,1)
+          # Keep original absolute time, original shot boundaries and blink seed.
+          replace('N = int(DUR * FPS)', 'N = 161')
+          replace('    laughing = shot in ("couch", "tvscreen", "laugh") or (shot == "hear" and u < 0.25)', '    laugh_weight = 1.0 if shot in ("couch", "tvscreen", "laugh") else (1.0 - smooth((u - 0.12) / 0.28) if shot == "hear" else 0.0)')
+          replace('abs(math.sin(t * 8.5)) if laughing else 0.0','abs(math.sin(t * 8.5)) * laugh_weight')
+          replace('math.sin(t * 2.2) if laughing else 0.0','math.sin(t * 2.2) * laugh_weight')
+          old_lines=['        if laughing:', '            reach(KID, "L", c + fwd * 0.15 + left * 0.03 + Vector((0, 0, -0.13)), -fwd * 0.4 + left + Vector((0, 0, -0.2)))', '        else:', '            reach(KID, "L", on_thigh(1, 0.17), -fwd * 0.4 + left + Vector((0, 0, 0.2)))']
+          new_lines=['        belly = c + fwd * 0.15 + left * 0.03 + Vector((0, 0, -0.13))', '        hand_target = on_thigh(1, 0.17).lerp(belly, laugh_weight)', '        pole = -fwd * 0.4 + left + Vector((0, 0, lerp(0.2, -0.2, laugh_weight)))', '        reach(KID, "L", hand_target, pole)']
+          replace('\n'.join(old_lines),'\n'.join(new_lines))
+          replace('0.5 * bounce if laughing else 0','0.5 * bounce')
+          replace('        set_cam(kh + kfwd * (0.62 - 0.12 * smooth(u)) + Vector((0.05, 0, -0.02)), kh + Vector((0, 0, -0.03)), 55, kh, f, 2.0)', '        k = smooth(u / 0.35); set_cam(kh + kfwd * (0.62 - 0.12 * smooth(u)) + Vector((lerp(0.08, 0.05, k), 0, lerp(-0.03, -0.02, k))), kh + Vector((0, 0, lerp(-0.04, -0.03, k))), 55, kh, f, 2.0)')
+          assert 'if laughing' not in s
+          ast.parse(s)
+          q=p.with_name('seam_working.py');q.write_text(s)
+          Path('evidence/source.diff').write_text(''.join(difflib.unified_diff(orig.decode().splitlines(True),s.splitlines(True),fromfile=p.name,tofile=q.name)))
+          assert p.read_bytes()==orig
+          PY
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+      - name: Bake original prefix with localized correction
+        run: |
+          set -euo pipefail
+          B=/tmp/blender/blender
+          K="$PWD/rc/engine/zack-3d-short/scripts"
+          mkdir -p "$K/kitchen" "$K/renders"
+          cp rc/engine/zack-3d-short/example/voice/{vo.wav,words.json,transcript.json} "$K/kitchen/"
+          "$B" -b inputs/prebake/clean-prebake.blend --python-exit-code 1 --python-expr 'import bpy; assert bpy.data.objects.get("Backpack") is None; assert not any(o.name.startswith(("Mom_rig_IK_","Kid_rig_IK_","GasPuff")) for o in bpy.context.scene.objects)' -P "$K/seam_working.py" -- "$PWD/evidence/raw" 8 240 none | tee evidence/bake.log
+          for fix in fix_gas.py fix_teeth.py fix_tv.py; do
+            "$B" -b "$K/renders/kitchen_anim.blend" --python-exit-code 1 -P "$K/$fix"
+          done
+          "$B" -b "$K/renders/kitchen_anim.blend" --python-exit-code 1 --python-expr 'import bpy; sc=bpy.context.scene; assert (sc.frame_start,sc.frame_end,sc.render.fps)==(1,161,30); assert bpy.data.objects.get("Backpack") is None' -P rc/engine/blender-render-farm/scripts/pack.py -- "$PWD/evidence/seam-packed.blend" | tee evidence/pack.log
+          grep -Fx 'MISSING []' evidence/pack.log
+      - name: Render only seam and original head-turn duration
+        run: |
+          set -euo pipefail
+          /tmp/blender/blender -b evidence/seam-packed.blend --python-exit-code 1 -P rc/engine/blender-render-farm/scripts/render_frames.py -- "$PWD/evidence/raw" 8 240 "110-161" | tee evidence/render.log
+          for f in evidence/raw/k_*.png; do python rc/engine/blender-render-farm/scripts/post.py "$f" "evidence/post/$(basename "$f")"; done
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          import json
+          p=Path('evidence'); names=[f'k_{f:04d}.png' for f in range(110,162)]
+          for sub in ('raw','post'):
+              assert sorted(x.name for x in (p/sub).glob('*.png'))==names
+              for n in names:
+                  with Image.open(p/sub/n) as im: assert im.size==(240,426); im.verify()
+          picks=[110,116,117,122,127,128,135,145,161]
+          sheet=Image.new('RGB',(240*3,450*3),(25,25,25));d=ImageDraw.Draw(sheet)
+          for i,f in enumerate(picks):
+              x=(i%3)*240;y=(i//3)*450
+              sheet.paste(Image.open(p/'post'/f'k_{f:04d}.png').convert('RGB'),(x,y));d.text((x+5,y+430),str(f),fill='white')
+          sheet.save(p/'sheet.jpg',quality=95)
+          (p/'manifest.json').write_text(json.dumps({'status':'UNREVIEWED','frames':[110,161],'count':52,'fps':30,'resolution':[240,426],'samples':8,'scope':'seam only; source head turn duration unchanged'},indent=2))
+          PY
+          ffmpeg -nostdin -loglevel error -y -framerate 30 -start_number 110 -i evidence/post/k_%04d.png -frames:v 52 -c:v libx264 -pix_fmt yuv420p -crf 18 evidence/clip.mp4
+          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_read_frames -of json evidence/clip.mp4 > evidence/ffprobe.json
+          python - <<'PY'
+          import json
+          v=json.load(open('evidence/ffprobe.json'))['streams'][0];assert int(v['nb_read_frames'])==52 and v['r_frame_rate']=='30/1'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: laugh-hear-seam-delta
+          path: |
+            evidence/*.jpg
+            evidence/*.mp4
+            evidence/*.json
+            evidence/*.log
+            evidence/*.diff
+            evidence/raw/k_0116.png
+            evidence/raw/k_0117.png
+            evidence/raw/k_0127.png
+            evidence/raw/k_0128.png
+            evidence/post/k_0116.png
+            evidence/post/k_0117.png
+            evidence/post/k_0127.png
+            evidence/post/k_0128.png
+          if-no-files-found: warn
+          retention-days: 14
