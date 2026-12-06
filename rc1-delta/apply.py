@@ -204,3 +204,42 @@ s=s[:a]+"const d=.6,hw=2*d*Math.tan(42*Math.PI/360)*9/16;\nfunction panel(y){\n 
 replace("const F=t=>Math.min(L.totalFrames-1e-5,t*L.fps);","const lateStart=L.events[159].startFrame;const F=t=>{const f=t*L.fps;return Math.min(L.totalFrames-1e-5,f<=lateStart?f:lateStart+(f-lateStart)*4/3);};")
 f.write_text(s)
 print('V12 STAGE LOOK TRIAL APPLIED')
+
+# V13 micro composition trial from actual V12/D6 evidence.
+s=f.read_text()
+# In microscopic scenes use subtle corner guides, not a full glass cuboid.
+replace("const m=new T.Mesh(geo,mats);m.castShadow=opaque;m.receiveShadow=opaque;g.add(m);","const m=new T.Mesh(geo,mats);m.castShadow=opaque;m.receiveShadow=opaque;if(opaque)g.add(m);else {m.geometry.dispose();m.material.dispose();}")
+a=s.index("    g.add(new T.LineSegments(new T.EdgesGeometry(geo),edgeMat));")
+b=s.index("    sampleCloud(g,r,sr,dims,stage);",a)
+s=s[:a]+"""    // Only short, quiet corner guides show the abstract sampling region.
+    const marks=[];
+    for(const sx of [-1,1])for(const sy of [-1,1])for(const sz of [-1,1]){
+     const corner=[sx*dims[0]/2,sy*dims[1]/2,sz*dims[2]/2];
+     for(let ax=0;ax<3;ax++){const q=corner.slice();q[ax]-=Math.sign(corner[ax])*dims[ax]*.15;marks.push(...corner,...q);}
+    }
+    const guides=new T.BufferGeometry();guides.setAttribute('position',new T.Float32BufferAttribute(marks,3));
+    const lines=new T.LineSegments(guides,new T.LineBasicMaterial({color:0xb9cde3,transparent:true,opacity:stage==='quark-region'?.55:.23,depthWrite:false}));
+    lines.userData.guide=true;g.add(lines);
+"""+s[b:]
+# The entire schematic nucleus is shown at its selected address. No physical
+# hard-particle claim. Preserve all 12 / 16 symbols in the diagram, avoid
+# unintended intersections, keep only one schematic across the split.
+a=s.index("  const a=coords[0],members=coords.map(")
+b=s.index("  return;",a)
+s=s[:a]+"""  if(inside(target)){
+   const h=Math.min(...dims),scale=h*.32;
+   const centers=coords.map(q=>q.map(x=>x*scale));
+   for(let i=0;i<centers.length;i++){
+    const pos=centers[i],dist=Math.min(...centers.filter((_,j)=>i!==j).map(q=>Math.hypot(...q.map((v,k)=>v-pos[k]))));
+    const radius=Math.min(h*.115,dist*.465);
+    const m=new T.Mesh(new T.SphereGeometry(radius,24,16),wet(atomColors[i%2?'N':'P'],{roughness:.37,clearcoat:.18}));
+    m.position.set(...pos);g.add(m);
+   }
+  }
+"""+s[b:]
+# Keep the real count and region dimension, explicitly label schematic scale.
+replace("p.event.n-1>=MICRO_START?'ILLUSTRATIVE REGION DIVISION':'GEOMETRY STUDY'","['molecules','atom','nucleus','proton','quarks'].includes(stage.stage)?'SCHEMATIC • NOT TO SCALE':p.event.n-1>=MICRO_START?'ILLUSTRATIVE REGION DIVISION':'GEOMETRY STUDY'")
+# At the final hold, leave legible text and environment, no empty cage.
+replace("hudAt(p);","if(p.n===L.end&&p.separation>=.999){for(const g of [a.parent,a.kept,a.off])g.visible=false;}\n hudAt(p);")
+f.write_text(s)
+print('V13 COMPOSITION TRIAL APPLIED')

@@ -28,10 +28,11 @@ void main(){
   float d2=dot(delta,delta);
   float broad=exp(-d2/(2.*.22*.22));
   float core=exp(-d2/(2.*.07*.07));
-  float detail=.34+.66*noise3(local/max(halfDim,vec3(.001))*3.6+q*7.);
-  float taper=exp(-1.4*dot(local/max(halfDim,vec3(.001)),local/max(halfDim,vec3(.001))));
-  float density=(.62*broad+.38*core)*detail*(.3+.7*taper);
-  float a=1.-exp(-density*dt*6.);
+  vec3 u=local/max(halfDim,vec3(.001));
+  float detail=.16+.84*noise3(u*3.4+q*7.);
+  float taper=exp(-2.4*dot(u,u))*smoothstep(0.,.34,1.-max(abs(u.x),max(abs(u.y),abs(u.z))));
+  float density=(.62*broad+.38*core)*detail*taper;
+  float a=1.-exp(-density*dt*8.);
   vec3 tint=mix(vec3(.16,.20,.43),vec3(.77,.40,.15),1.-atom);
   vec3 glow=mix(tint,vec3(.68,.80,.98),.18+.48*core*atom);
   accum.rgb+=(1.-accum.a)*a*glow;accum.a+=(1.-accum.a)*a;

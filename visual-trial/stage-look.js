@@ -8,8 +8,8 @@ export function makeStageLook(scene,kind){
   vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec3 p;uniform vec3 upper,lower,sideColor,glowColor;
   void main(){vec3 d=normalize(p);float h=smoothstep(-.55,.6,d.y);vec3 c=mix(lower,upper,h);
-  float side=smoothstep(.0,.8,d.x*.7+d.z*.55);c=mix(c,sideColor,.55*side);
-  float k=exp(-5.*pow(d.y-.05,2.)-3.*pow(d.x+.38,2.));c=mix(c,glowColor,.25*k);
+  float side=smoothstep(.0,.8,d.x*.7+d.z*.55);c=mix(c,sideColor,.78*side);
+  float k=exp(-5.*pow(d.y-.05,2.)-3.*pow(d.x+.38,2.));c=mix(c,glowColor,.36*k);
   gl_FragColor=vec4(c,1.);}`
  });
  const backdrop=new T.Mesh(new T.SphereGeometry(12,48,24),mat);

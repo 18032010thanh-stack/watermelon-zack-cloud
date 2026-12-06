@@ -47,24 +47,24 @@ jobs:
           npm run setup
           mkdir -p out
           npm run log-check
-      - name: V12 stage environment and invisible division
+      - name: V13 subject-first micro composition
         working-directory: production
         run: |
-          node render.mjs --stills=0.3,1,4,10,13,16,19,22,25,28,31,34,40.2,43,48,52.8 --s=.5 --n=1 --out=diagnostic-stills
+          node render.mjs --stills=24.9,25,27,28,29,31,34,39.5,40.2,41,42,43,45,48,50,52.8 --s=.5 --n=1 --out=diagnostic-stills
           test "$(find diagnostic-stills -name '*.jpg' | wc -l)" -eq 16
-          node render.mjs --video --quality=preview --s=.5 --n=1 --from=27 --to=32 --out=out/watermelon-v12-molecule-atom.mp4
-          node render.mjs --video --quality=preview --s=.5 --n=1 --from=46 --to=53.4 --out=out/watermelon-v12-nucleus.mp4
-          for v in out/watermelon-v12-molecule-atom.mp4 out/watermelon-v12-nucleus.mp4; do
+          node render.mjs --video --quality=preview --s=.5 --n=1 --from=29 --to=32 --out=out/watermelon-v13-molecule-atom.mp4
+          node render.mjs --video --quality=preview --s=.5 --n=1 --from=39 --to=43 --out=out/watermelon-v13-nucleus.mp4
+          for v in out/watermelon-v13-molecule-atom.mp4 out/watermelon-v13-nucleus.mp4; do
             ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames,r_frame_rate -of json "$v" > "$v.json"
           done
       - name: Upload actual evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: watermelon-v12-evidence
+          name: watermelon-v13-evidence
           path: |
             production/diagnostic-stills/
-            production/out/watermelon-v12-*.mp4
+            production/out/watermelon-v13-*.mp4
             production/out/*.mp4.json
             production/out/render.log
           if-no-files-found: warn
