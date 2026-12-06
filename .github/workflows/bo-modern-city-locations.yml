@@ -1,0 +1,50 @@
+name: Modern City — Step 2 location survey
+on:
+  push:
+    branches: [bo-town-production]
+    paths: ['.github/workflows/bo-modern-city-locations.yml','bo-modern-city-locations/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  survey:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Retrieve immutable baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p source location-out
+          gh api repos/${{ github.repository }}/actions/artifacts/15990956814/zip > source/baseline.zip
+          echo 'f81d603423f837009b5f45b395bdcd8217bff8c8e028c12425fa3b824858b448  source/baseline.zip' | sha256sum -c -
+          unzip -j source/baseline.zip Modern_City_Original.blend -d source
+          sha256sum source/Modern_City_Original.blend > location-out/source-sha256.txt
+      - name: Set up Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender libegl1 libgl1 libgl1-mesa-dri xvfb xauth python3-numpy python3-pil fonts-dejavu-core
+          python3 -m py_compile bo-modern-city-locations/*.py
+          blender -b --factory-startup --python-exit-code 1 --python-expr 'import bpy, numpy; print(bpy.app.version_string)'
+      - name: Survey real map and locations
+        run: |
+          set -o pipefail
+          xvfb-run -a blender -b source/Modern_City_Original.blend --python-exit-code 1 --python bo-modern-city-locations/survey.py -- location-out 2>&1 | tee location-out/render.log
+          python3 bo-modern-city-locations/annotate.py location-out
+      - name: Verify original unchanged
+        if: always()
+        run: sha256sum -c location-out/source-sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: modern-city-step2-location-survey
+          path: location-out/
+          if-no-files-found: error
+          retention-days: 14
