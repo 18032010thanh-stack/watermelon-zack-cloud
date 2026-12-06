@@ -1,0 +1,113 @@
+name: Zack B2-S — measured onion contact correction
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2s-contact-fix.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  contact-fix:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Compare scoped onion offsets at six measured phases
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/contact_fix.py <<'PY'
+          import bpy, json, sys
+          from pathlib import Path
+          from mathutils import Vector
+          out=Path(sys.argv[sys.argv.index('--')+1])
+          scene=bpy.context.scene
+          onion=bpy.data.objects['OnionSpare']
+          # Source frame numbers, world-space metres. Candidate only.
+          knots=[(414,-0.005),(424,-0.030),(434,-0.020),(444,-0.010),(466,-0.010),(519,-0.010)]
+          def dz(f):
+              if not 414<=f<=519:return 0.0
+              for (a,x),(b,y) in zip(knots,knots[1:]):
+                  if a<=f<=b:
+                      u=(f-a)/(b-a);u=u*u*(3-2*u)
+                      return x+(y-x)*u
+              raise ValueError(f)
+          scene.render.resolution_x=240
+          scene.render.resolution_y=426
+          scene.render.resolution_percentage=100
+          if scene.render.engine=='CYCLES':scene.cycles.samples=8
+          scene.render.image_settings.file_format='PNG'
+          records=[]
+          for f,_ in knots:
+              scene.frame_set(f);bpy.context.view_layer.update()
+              base=onion.matrix_world.copy()
+              scene.render.filepath=str(out/'raw'/f'{f}_before.png')
+              bpy.ops.render.render(write_still=True)
+              target=base.copy();target.translation+=Vector((0,0,dz(f)))
+              onion.matrix_world=target;bpy.context.view_layer.update()
+              actual=onion.matrix_world.translation-base.translation
+              assert (actual-Vector((0,0,dz(f)))).length<0.0001, f'world transform did not apply at {f}: {actual}'
+              scene.render.filepath=str(out/'raw'/f'{f}_after.png')
+              bpy.ops.render.render(write_still=True)
+              records.append({'frame':f,'requested_dz_m':dz(f),'actual_delta_m':list(actual)})
+              onion.matrix_world=base;bpy.context.view_layer.update()
+          (out/'manifest.json').write_text(json.dumps({'status':'CANDIDATE_UNREVIEWED','scope':'six paired stills only; no saved source changes; interpolation candidate not yet motion validated','knots':knots,'records':records,'measurement_run':47684350345,'measurement_artifact':16001439799},indent=2))
+          PY
+          python -m py_compile /tmp/contact_fix.py
+          /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P /tmp/contact_fix.py -- "$PWD/evidence" | tee evidence/render.log
+          for F in evidence/raw/*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          import json,hashlib
+          p=Path('evidence');m=json.loads((p/'manifest.json').read_text());assert len(m['records'])==6
+          names=[f'{f}_{s}.png' for f in (414,424,434,444,466,519) for s in ('before','after')]
+          sheet=Image.new('RGB',(6*240,2*450),(25,25,25));d=ImageDraw.Draw(sheet);m['files']={}
+          for sub in ('raw','post'):
+              assert sorted(x.name for x in (p/sub).glob('*.png'))==sorted(names)
+              for i,name in enumerate(names):
+                  f=p/sub/name
+                  with Image.open(f) as im:
+                      assert im.size==(240,426)
+                      if sub=='post':
+                          x=i//2*240;y=i%2*450
+                          sheet.paste(im.convert('RGB'),(x,y));d.text((x+6,y+430),name,fill='white')
+                  m['files'][str(f.relative_to(p))]=hashlib.sha256(f.read_bytes()).hexdigest()
+          sheet.save(p/'sheet.jpg',quality=95)
+          (p/'manifest.json').write_text(json.dumps(m,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b2s-contact-correction-stills
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
