@@ -42,9 +42,9 @@ jobs:
           sudo apt-get install -y libegl1 libgl1 libgl1-mesa-dri xvfb xauth
           command -v ffmpeg || sudo apt-get install -y ffmpeg
           python -m pip install -r bo-town-production/engine/requirements.txt
-          curl --fail --location --retry 3 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
-          tar -xf /tmp/blender.tar.xz -C /tmp
-          echo "BLENDER=/tmp/blender-4.5.3-linux-x64/blender" >> "$GITHUB_ENV"
+          sudo apt-get install -y blender
+          blender --version
+          echo "BLENDER=$(command -v blender)" >> "$GITHUB_ENV"
           if command -v nvidia-smi >/dev/null && nvidia-smi -L; then
             echo "GPU detected"
           else
@@ -52,7 +52,16 @@ jobs:
             echo "No NVIDIA GPU detected; use Mesa software OpenGL for native EEVEE"
           fi
       - name: Install Bo-specific delta
-        run: python bo-town-production/install_preview.py bo-town-production/engine
+        run: |
+          python bo-town-production/install_preview.py bo-town-production/engine
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("bo-town-production/engine/bounce/render/blender_render.py")
+          s=p.read_text()
+          s=s.replace('scene.render.engine = "BLENDER_EEVEE"', 'try:\n    scene.render.engine = "BLENDER_EEVEE_NEXT"\nexcept TypeError:\n    scene.render.engine = "BLENDER_EEVEE"')
+          p.write_text(s)
+          PY
+          
       - name: Render native opening preview
         working-directory: bo-town-production/engine
         run: |
