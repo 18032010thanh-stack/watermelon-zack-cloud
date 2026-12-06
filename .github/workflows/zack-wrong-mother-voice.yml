@@ -1,0 +1,54 @@
+name: Zack Working — Wrong Mother approved script — full voice
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['working/rc1/projects/wrong-mother/script.txt','working/rc1/projects/wrong-mother/anchors.json','.github/workflows/zack-wrong-mother-voice.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  horror_voice:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          set -euo pipefail
+          mkdir rc
+          (cd inputs/package && sha256sum -c ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip.sha256)
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq;sudo apt-get install -y ffmpeg;fi
+          python -m pip install edge-tts faster-whisper
+          python rc/tools/voice.py --project working/rc1/projects/wrong-mother --out evidence/voice
+          python rc/tools/captions.py evidence/voice/transcript.json evidence/voice/captions.srt
+          python - <<'PY'
+          import json
+          t=json.load(open('evidence/voice/shot_timing.json'))
+          assert len(t['shots'])==16
+          assert 55<=t['duration']<=65
+          print('Actual narration seconds:',t['duration'])
+          print('Target ~60s; if outside 55-65s review rate before animation')
+          PY
+          python rc/tools/evidence.py manifest evidence voice wrong-mother "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wrong-mother-voice
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14

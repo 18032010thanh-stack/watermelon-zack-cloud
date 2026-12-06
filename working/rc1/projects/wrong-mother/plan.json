@@ -1,0 +1,143 @@
+{
+  "title": "The Wrong Mother",
+  "status": "USER_APPROVED_PREMISE_AND_SCRIPT_ENGLISH_ADAPTATION",
+  "word_count": 162,
+  "target_seconds": 60,
+  "preview": {
+    "fps": 30,
+    "start": 1,
+    "end": 600
+  },
+  "logic": "A fictional mimic copies appearance and voice but lacks human joint control, handedness and memories. At night it practices joint movement; the red eyes expose its nature. Left-handed spoon and missing family memories are clues; mother's real phone call proves impostor; it hears boy speak and copies his voice. No second bend, CCTV replay, or unrelated supernatural powers. Narration explicitly explains practice at reveal.",
+  "script_note": "English production adaptation of approved Vietnamese script. Condensed opening to fit Shorts hook; one explanatory sentence states approved cause. No new major plot event. Duration and alignment pending.",
+  "shots": [
+    {
+      "id": "S01",
+      "action_id": "CCTV_ONLY",
+      "narration": "She bent backward, smiled, and her eyes turned red!",
+      "action": "One bend, then smile and subtle red eyes; cut permanently",
+      "camera": "fixed high corner IR grayscale, OSD 2024-11-17 02:13:00",
+      "qa": "Creature rehearsing joint control; red eyes only here; clear hook by 1.5s"
+    },
+    {
+      "id": "S02",
+      "action_id": "morning",
+      "narration": "The next morning, a boy noticed that his mother was acting very strangely.",
+      "action": "Boy enters kitchen, notices different behavior",
+      "camera": "medium approach eased push; daylight",
+      "qa": "planted feet and sightline"
+    },
+    {
+      "id": "S03",
+      "action_id": "left_hand",
+      "narration": "She was eating breakfast with a spoon in her LEFT hand.",
+      "action": "Impostor eats breakfast with left-hand spoon",
+      "camera": "close insert hand and face",
+      "qa": "real spoon/bowl; solved grip and hand-to-mouth"
+    },
+    {
+      "id": "S04",
+      "action_id": "recognize",
+      "narration": "But his mother had always used her right hand.",
+      "action": "Boy notices inconsistency with mother's right-handedness",
+      "camera": "eye-focused closeup",
+      "qa": "reaction, narration establishes normal habit; no replay"
+    },
+    {
+      "id": "S05",
+      "action_id": "photos",
+      "narration": "He showed her some family photos and asked about the people in them.",
+      "action": "Boy points to family pictures and asks who they are",
+      "camera": "OTS photo + finger, cut to mom",
+      "qa": "real frame asset, project character image, contact/point"
+    },
+    {
+      "id": "S06",
+      "action_id": "blank",
+      "narration": "She stared at the photos, unable to remember a single name.",
+      "action": "Impostor cannot remember a name",
+      "camera": "face closeup; smile fades into blank look",
+      "qa": "clue: copies appearance not personal memories"
+    },
+    {
+      "id": "S07",
+      "action_id": "ring",
+      "narration": "Suddenly, the boy's phone started ringing.",
+      "action": "Phone rings on table",
+      "camera": "insert phone, screen",
+      "qa": "real phone asset; exact ring SFX"
+    },
+    {
+      "id": "S08",
+      "action_id": "caller",
+      "narration": "It was his mother!",
+      "action": "Caller ID Mom, boy surprised",
+      "camera": "screen then reaction",
+      "qa": "real mother separate from impostor"
+    },
+    {
+      "id": "S09",
+      "action_id": "call",
+      "narration": "She told him she was on her way home and asked if he had eaten breakfast yet.",
+      "action": "Mother says she is coming home, asks about breakfast",
+      "camera": "medium boy and speakerphone",
+      "qa": "narrator recounts; no fake mouth sync"
+    },
+    {
+      "id": "S10",
+      "action_id": "look",
+      "narration": "He slowly turned toward the woman who was standing right beside him.",
+      "action": "Boy turns toward woman beside him",
+      "camera": "OTS/eye-line closeup",
+      "qa": "knowledge changes; no character teleport"
+    },
+    {
+      "id": "S11",
+      "action_id": "smile",
+      "narration": "She was STILL smiling.",
+      "action": "Impostor's smile remains",
+      "camera": "face CU eased push",
+      "qa": "unsettling learned smile; no second bend"
+    },
+    {
+      "id": "S12",
+      "action_id": "explain",
+      "narration": "That thing had been practicing how to move and act like a human.",
+      "action": "Narration explains earlier practice",
+      "camera": "reaction shot and small copied gesture",
+      "qa": "same rule, no CCTV replay"
+    },
+    {
+      "id": "S13",
+      "action_id": "escape",
+      "narration": "The boy immediately ran into his room and locked the door behind him.",
+      "action": "Boy runs into room and locks door",
+      "camera": "hallway then door lock insert",
+      "qa": "actual path, foot planting, hand latch contact"
+    },
+    {
+      "id": "S14",
+      "action_id": "outside",
+      "narration": "But just a few seconds later, he heard a voice from the other side of the door.",
+      "action": "Voice from other side of locked door",
+      "camera": "inside room, boy listening",
+      "qa": "separate spatialized fictional child voice cue, no reopen"
+    },
+    {
+      "id": "S15",
+      "action_id": "not_mom",
+      "narration": "It wasn't his mother's voice.",
+      "action": "Boy recognizes voice is not mother's",
+      "camera": "close face",
+      "qa": "audience anticipation"
+    },
+    {
+      "id": "S16",
+      "action_id": "twist",
+      "narration": "It was his OWN voice!",
+      "action": "It copies boy's own voice",
+      "camera": "close reaction, cut black",
+      "qa": "mimic heard boy ask photo question; coherent payoff"
+    }
+  ]
+}
