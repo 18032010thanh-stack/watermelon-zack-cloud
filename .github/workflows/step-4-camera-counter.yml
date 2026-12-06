@@ -1,0 +1,186 @@
+name: Step 4.5 camera and frame-exact counter proof (no render)
+on:
+  push:
+    branches: [step-4-continuity-contract]
+    paths: ['.github/workflows/step-4-camera-counter.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: [watermelon, coffee]
+    env:
+      BLENDER_VERSION: 4.5.3
+      EP: ${{ matrix.episode }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch checked mesh proof and original ledger
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence source baseline
+          case "$EP" in
+            watermelon) run=47660232385 ;;
+            coffee) run=47659774126 ;;
+          esac
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "step4-$EP-proof" --dir source
+          gh run download 47646041404 --repo "$GITHUB_REPOSITORY" --name "c01-$EP-complete" --dir baseline
+          cp baseline/ledger.json source/
+          sha256sum source/*.blend source/ledger.json > evidence/source.sha256
+      - name: Install pinned Blender CPU and FFmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libgl1 libglib2.0-0t64 ffmpeg
+          f="blender-$BLENDER_VERSION-linux-x64.tar.xz"
+          fetch() {
+            local name="$1" dest="$2"
+            for url in https://mirror.blender.org/release/Blender4.5 https://download.blender.org/release/Blender4.5 https://mirror.clarkson.edu/blender/release/Blender4.5; do
+              echo "Trying $url/$name"
+              if curl --fail --retry 2 --retry-all-errors --connect-timeout 20 --max-time 600 -sSL "$url/$name" -o "$dest.part"; then
+                mv "$dest.part" "$dest"
+                return 0
+              fi
+              rm -f "$dest.part"
+            done
+            return 1
+          }
+          fetch "blender-$BLENDER_VERSION.sha256" "$RUNNER_TEMP/blender.sha256"
+          fetch "$f" "$RUNNER_TEMP/$f"
+          (cd "$RUNNER_TEMP"; grep -F "$f" blender.sha256 | sha256sum -c -)
+          sha256sum "$RUNNER_TEMP/$f" > evidence/blender-download.sha256
+          tar -xJf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-$BLENDER_VERSION-linux-x64" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/blender-$BLENDER_VERSION-linux-x64/blender" --version | tee evidence/blender-version.txt
+      - name: Evaluate projection and exact integer-frame counter
+        run: |
+          cat > "$RUNNER_TEMP/camera_counter.py" <<'PY'
+          import bpy,json,math,sys,csv
+          from pathlib import Path
+          from mathutils import Vector
+          from bpy_extras.object_utils import world_to_camera_view
+          a=sys.argv[sys.argv.index('--')+1:];ep=a[0];p=Path(a[1]);out=Path(a[2])
+          ledger=json.loads((p/'ledger.json').read_text());events=ledger['events'];N=90;W,H=540,960
+          bpy.ops.wm.open_mainfile(filepath=str((p/(ep+'-proof.blend')).resolve()))
+          s=bpy.context.scene;s.render.resolution_x=W;s.render.resolution_y=H;s.render.resolution_percentage=100;s.render.fps=30;s.frame_start=1;s.frame_end=N
+          fruit=ep=='watermelon'
+          root=bpy.data.objects['Fruit source' if fruit else 'Whole coffee droplet']
+          def obj(n,k):
+              return bpy.data.objects[(('Kept fruit %02d' if k else 'Discarded fruit %02d') if fruit else ('Kept liquid %02d' if k else 'Discard liquid %02d'))%n]
+          subjects=[root]+[obj(n,k) for n in range(1,7) for k in (True,False)]
+          def ease(t):
+              t=max(0,min(1,t));return t*t*t*(10+t*(-15+6*t))
+          def vis(o,f,v):
+              o.hide_render=not v;o.keyframe_insert(data_path='hide_render',frame=f)
+          def loc(o,f,v):
+              o.location=v;o.keyframe_insert(data_path='location',frame=f)
+          def bounds_pts(v):
+              return Vector(tuple(min(p[i] for p in v) for i in range(3))),Vector(tuple(max(p[i] for p in v) for i in range(3)))
+          if fruit:
+              for o in bpy.data.objects:
+                  if o.type=='MESH' and o not in subjects:o.hide_render=True
+              for o in subjects:o.animation_data_clear();vis(o,1,False)
+              lo,hi=bounds_pts([v.co for v in root.data.vertices]);off=Vector((0,0,-lo.z));loc(root,1,off);vis(root,1,True);parent=root
+              for e in events:
+                  n=e['n'];axis=e['axis'];split=e['splitFrame']+1;end=e['endFrame']+1;side=1 if e['keepSide'] else -1
+                  K,D=obj(n,True),obj(n,False)
+                  kl,kh=bounds_pts([v.co for v in K.data.vertices]);dl,dh=bounds_pts([v.co for v in D.data.vertices]);pl,ph=bounds_pts([v.co for v in parent.data.vertices]);span=max(ph-pl)
+                  nxt=Vector((0,0,-kl.z));dm=Vector(tuple(-side*span*1.2 if i==axis else 0 for i in range(3)))
+                  if axis==2:dm=Vector((span*1.4,0,0))
+                  dm.z=-dl.z-off.z
+                  vis(parent,split,False);vis(K,split,True);vis(D,split,True)
+                  for f in range(split,end+1):
+                      t=ease((f-split)/(end-split))
+                      loc(K,f,off.lerp(nxt,t));loc(D,f,off+dm*t)
+                  vis(D,end,False);parent=K;off=nxt
+          # Use actual evaluated vertex positions for the kept mesh. No render.
+          def pts(o):
+              q=o.evaluated_get(bpy.context.evaluated_depsgraph_get());m=q.to_mesh()
+              result=[q.matrix_world@v.co for v in m.vertices];q.to_mesh_clear();return result
+          def convex(p):
+              p=sorted(set(p))
+              if len(p)<3:return p
+              def cross(o,a,b):return (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0])
+              lo=[]
+              for x in p:
+                  while len(lo)>1 and cross(lo[-2],lo[-1],x)<=0:lo.pop()
+                  lo.append(x)
+              hi=[]
+              for x in reversed(p):
+                  while len(hi)>1 and cross(hi[-2],hi[-1],x)<=0:hi.pop()
+                  hi.append(x)
+              return lo[:-1]+hi[:-1]
+          def metrics(xy):
+              poly=convex(xy)
+              area=abs(sum(x[0]*poly[(i+1)%len(poly)][1]-x[1]*poly[(i+1)%len(poly)][0] for i,x in enumerate(poly)))/2 if len(poly)>2 else 0
+              return area,[min(x[0] for x in xy),min(x[1] for x in xy),max(x[0] for x in xy),max(x[1] for x in xy)]
+          camdata=bpy.data.cameras.new('Step4 camera test');cam=bpy.data.objects.new('Step4 camera test',camdata);s.collection.objects.link(cam);s.camera=cam
+          camdata.type='PERSP';camdata.lens=47;camdata.sensor_fit='HORIZONTAL';camdata.clip_start=.0001
+          direction=Vector((5,-8,4.8)).normalized();q=(-direction).to_track_quat('-Z','Y');cam.rotation_mode='QUATERNION';cam.rotation_quaternion=q
+          right=q@Vector((1,0,0));up=q@Vector((0,1,0))
+          vf=camdata.view_frame(scene=s);fx=max(abs(v.x/v.z) for v in vf);fy=max(abs(v.y/v.z) for v in vf)
+          # Watermelon: beat envelope from Step 2, slightly derated when reference mask is clipped/low confidence.
+          # Coffee: independent provisional framing, not inferred from competitor measurements.
+          targets=[.12642,.137948,.166341,.13,.18413,.247045,.431618] if fruit else [.14,.14,.15,.16,.18,.20,.22]
+          knots=[];fits=[]
+          for n in range(7):
+              f=1 if n==0 else events[n-1]['endFrame']+1
+              s.frame_set(f);bpy.context.view_layer.update();o=root if n==0 else obj(n,True);v=pts(o)
+              lo,hi=bounds_pts(v);c=(lo+hi)/2;span=max(hi-lo)
+              # Solve perspective framing distance, respecting 5% horizontal and 8% vertical margins.
+              v=[(float((x-c).dot(right)),float((x-c).dot(up)),float((x-c).dot(direction))) for x in v]
+              def at(d):
+                  if any(d-z<=0 for x,y,z in v):return float('inf'),[-1,-1,2,2]
+                  return metrics([(.5+x/(2*fx*(d-z)),.5+y/(2*fy*(d-z))) for x,y,z in v])
+              left=max(span*.01,max(z for x,y,z in v)+.0001);rightd=span*30
+              for i in range(22):
+                  d=(left+rightd)/2;area,b=at(d)
+                  if area>targets[n] or b[0]<.05 or b[1]<.08 or b[2]>.95 or b[3]>.92:left=d
+                  else:rightd=d
+              d=rightd;area,b=at(d)
+              knots.append(c+direction*d);fits.append({'cut':n,'frame':f,'target_area':targets[n],'fit_area':area,'bbox':b,'framing_limited':area<targets[n]*.95,'distance':d})
+          for f in range(1,N+1):
+              event=next((e for e in events if f<=e['endFrame']+1),events[-1]);n=event['n'];split=event['splitFrame']+1;end=event['endFrame']+1
+              t=ease((f-split)/(end-split));cam.location=knots[n-1].lerp(knots[n],t);cam.keyframe_insert(data_path='location',frame=f)
+          rows=[];errors=[];last_count=0
+          for f in range(1,N+1):
+              s.frame_set(f);bpy.context.view_layer.update()
+              count=sum(f>=e['splitFrame']+1 for e in events);o=root if not count else obj(count,True)
+              active=next((e for e in events if e['splitFrame']+1<=f<e['endFrame']+1),None)
+              expected={o.name}
+              if active:expected.add(obj(count,False).name)
+              actual={o.name for o in subjects if not o.hide_render}
+              if actual!=expected:errors.append([f,'visibility',sorted(actual),sorted(expected)])
+              proj=[world_to_camera_view(s,cam,x) for x in pts(o)]
+              ar,b=metrics([(float(x.x),float(x.y)) for x in proj])
+              if min(x.z for x in proj)<=0 or b[0]<0 or b[1]<0 or b[2]>1 or b[3]>1:errors.append([f,'kept_clipped',b])
+              region=events[count-1]['kept'] if count else events[0]['parent']
+              position=list(cam.matrix_world.translation)
+              rows.append({'frame_1based':f,'video_frame_0based':f-1,'counter':count,'region_max_m':max(region['size']),'camera':position,'camera_quaternion':list(cam.rotation_quaternion),'focal_mm':camdata.lens,'kept_hull_area_frac':ar,'kept_bbox_normalized':b,'kept_bbox_px':[b[0]*W,(1-b[3])*H,(b[2]-b[0])*W,(b[3]-b[1])*H],'visibility':sorted(actual)})
+              if count-last_count not in (0,1):errors.append([f,'counter_jump'])
+              if count!=last_count:
+                  if f!=events[count-1]['splitFrame']+1:errors.append([f,'counter_not_at_split'])
+                  if f>1 and (Vector(position)-Vector(rows[-2]['camera'])).length>1e-6:errors.append([f,'camera_shift_at_split'])
+              last_count=count
+          positions=[Vector(r['camera']) for r in rows];v=[(positions[i]-positions[i-1])*30 for i in range(1,N)];acc=[(v[i]-v[i-1])*30 for i in range(1,len(v))];jerk=[(acc[i]-acc[i-1])*30 for i in range(1,len(acc))]
+          report={'episode':ep,'status':'PASS_CAMERA_COUNTER_CANDIDATE' if not errors else 'FAIL','errors':errors,'frames':rows,'fits':fits,'scene_local_motion':{'max_velocity':max(x.length for x in v),'max_acceleration':max(x.length for x in acc),'max_jerk':max(x.length for x in jerk),'units':'scene units and seconds; not physical reference camera'},'limitations':['Projected convex hull, not segmented rendered silhouette. No visual approval.','Watermelon movement is a proof-only candidate; blade, seed animation, discard and floor collision not certified.','Counter is exact integer-frame manifest; burned-in pixels must be checked at preview encode.','Camera reframe target is design choice; low-confidence reference beat 3/6 not exact targets; coffee framing independent.','No render; does not prove visibility against blade, materials or captions.']}
+          (out/'camera-counter-proof.json').write_text(json.dumps(report,indent=2))
+          with (out/'counter-frames.csv').open('w') as fp:
+              w=csv.DictWriter(fp,fieldnames=['frame_1based','video_frame_0based','counter','region_max_m']);w.writeheader();w.writerows({k:r[k] for k in w.fieldnames} for r in rows)
+          print(json.dumps({k:v for k,v in report.items() if k!='frames'},indent=2))
+          bpy.ops.wm.save_as_mainfile(filepath=str((out/'camera-counter-proof.blend').resolve()))
+          if errors:raise RuntimeError('candidate failed')
+          PY
+          set -o pipefail
+          blender -b --python-exit-code 1 -P "$RUNNER_TEMP/camera_counter.py" -- "$EP" "$PWD/source" "$PWD/evidence" 2>&1 | tee evidence/proof.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step4-camera-counter-${{ matrix.episode }}
+          path: evidence/
