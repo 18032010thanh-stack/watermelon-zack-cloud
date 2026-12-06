@@ -1,0 +1,48 @@
+name: Zack Working — Step 4 Wrong Mother verified timing only
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-wrong-mother-timing.yml','working/rc1/projects/wrong-mother/retime_voice.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  timing:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47634834138'
+          name: wrong-mother-voice
+          path: inputs/candidate
+      - run: |
+          set -euo pipefail
+          mkdir rc
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          python -m pip install 'faster-whisper==1.2.1' 'numpy'
+          python -m py_compile working/rc1/projects/wrong-mother/retime_voice.py
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
+          python working/rc1/projects/wrong-mother/retime_voice.py rc working/rc1/projects/wrong-mother inputs/candidate/voice evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wrong-mother-verified-timing
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14

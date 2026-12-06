@@ -5,7 +5,8 @@ import sys,json,hashlib,subprocess,wave
 from pathlib import Path
 root,folder,source,out=map(Path,sys.argv[1:])
 sys.path.insert(0,str(root/'tools'))
-from voice import tokens,timing,transcribe
+from voice import tokens,timing
+import numpy as np
 from captions import srt
 from faster_whisper import WhisperModel
 script=(folder/'script.txt').read_text();expected=tokens(script);plan=json.loads((folder/'anchors.json').read_text())
@@ -22,7 +23,13 @@ with wave.open(str(out/'vo.wav'),'rb') as w:dur=w.getnframes()/w.getframerate()
 assert 59<=dur<=61,dur
 for name in ('small.en','medium.en'):
     model=WhisperModel(name,device='cpu',compute_type='int8')
-    rows=transcribe(model,out/'vo.wav')
+    # ffmpeg already created mono 16kHz signed 16-bit PCM. Pass validated
+    # waveform directly, bypassing the incompatible PyAV decode API.
+    with wave.open(str(out/'vo.wav'),'rb') as w:
+        assert w.getnchannels()==1 and w.getsampwidth()==2 and w.getframerate()==16000
+        pcm=np.frombuffer(w.readframes(w.getnframes()),dtype='<i2').astype(np.float32)/32768.0
+    segs,_=model.transcribe(pcm,language='en',word_timestamps=True,condition_on_previous_text=False)
+    rows=[[float(w.start),float(w.end),w.word.strip()] for s in segs for w in (s.words or [])]
     (out/f'raw-{name}.json').write_text(json.dumps(rows))
     if [t for _,_,w in rows for t in tokens(w)]==expected:break
     del model
