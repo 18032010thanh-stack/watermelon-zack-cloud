@@ -103,26 +103,7 @@ jobs:
           for w in words:
               if group and (len(group)>=5 or len(' '.join(q['word'] for q in group))+1+len(w['word'])>32 or w['start_s']-group[-1]['end_s']>.4 or w['end_s']-group[0]['start_s']>2.3):emit()
               group.append(w)
-              if re.search(r'[.!?] -af 'loudnorm=I=-16:TP=-1.5:LRA=7' -ar 48000 -c:a pcm_s16le evidence/narration.wav
-          ffmpeg -nostdin -v error -i inputs/baseline/preview_60s_voice.mp4 -i evidence/narration.wav -map 0:v:0 -map 1:a:0 -map_metadata 0 -c:v copy -c:a aac -b:a 160k -t 60 evidence/preview_60s_voice.mp4
-          ffprobe -v error -count_frames -show_entries stream=codec_type,width,height,r_frame_rate,nb_read_frames,duration -of json evidence/preview_60s_voice.mp4 > evidence/ffprobe.json
-          python - <<'PY'
-          import json
-          s=json.load(open('evidence/ffprobe.json'))['streams'];v=next(x for x in s if x['codec_type']=='video');a=next(x for x in s if x['codec_type']=='audio')
-          assert int(v['nb_read_frames'])==1800 and v['r_frame_rate']=='30/1' and abs(float(a['duration'])-60)<.1
-          PY
-          ffmpeg -v info -i evidence/preview_60s_voice.mp4 -vn -af ebur128=peak=true -f null - 2> evidence/loudness.txt
-          ffmpeg -nostdin -v error -i evidence/preview_60s_voice.mp4 -vf "subtitles=evidence/captions.srt:force_style='FontName=DejaVu Sans,FontSize=19,Outline=2,Shadow=0,Alignment=2,MarginV=65'" -map 0:v:0 -map 0:a:0 -c:v libx264 -crf 18 -c:a copy evidence/preview_captioned.mp4
-          cp inputs/baseline/ATTRIBUTION.txt evidence/
-          printf '\nNarration candidate: hexgrad/Kokoro-82M, Apache-2.0 model weights, af_heart voice, https://huggingface.co/hexgrad/Kokoro-82M\n' >> evidence/ATTRIBUTION.txt
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: b2-voice-caption-lock
-          path: evidence/
-          if-no-files-found: warn
-          retention-days: 14
-,w['word']):emit()
+              if w['word'].endswith(('.', '!', '?')):emit()
           emit()
           def stamp(t):
               n=round(t*1000);h,n=divmod(n,3600000);m,n=divmod(n,60000);s,ms=divmod(n,1000)
