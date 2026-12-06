@@ -1,0 +1,99 @@
+name: Zack B2-S — contact geometry audit
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2s-contact-delta.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  contact:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Measure onion surface proximity to evaluated right hand
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/contact.py <<'PY'
+          import bpy, json, sys, re, statistics
+          from pathlib import Path
+          from mathutils import Vector
+          from mathutils.bvhtree import BVHTree
+          sc=bpy.context.scene
+          body=bpy.data.objects['Mom_body']; rig=bpy.data.objects['Mom_rig']
+          root=bpy.data.objects['OnionSpare']
+          parts=[o for o in root.children_recursive if o.type=='MESH']
+          assert parts, 'onion mesh descendants missing'
+          names={g.index for g in body.vertex_groups if re.search(r'^(wrist|finger[1-5]-[123])\.R$',g.name)}
+          assert names, 'right hand groups missing'
+          frames=(414,424,434,444,466,519)
+          samples=[]
+          for f in frames:
+              sc.frame_set(f);bpy.context.view_layer.update()
+              dg=bpy.context.evaluated_depsgraph_get()
+              ev=body.evaluated_get(dg); bm=ev.to_mesh()
+              assert len(bm.vertices)==len(body.data.vertices),'evaluated topology differs'
+              hand=[ev.matrix_world @ v.co for v in bm.vertices if sum(g.weight for g in body.data.vertices[v.index].groups if g.group in names)>=0.65]
+              ev.to_mesh_clear();assert len(hand)>=20
+              trees=[]
+              for o in parts:
+                  eo=o.evaluated_get(dg); me=eo.to_mesh()
+                  pts=[eo.matrix_world @ v.co for v in me.vertices]
+                  faces=[tuple(p.vertices) for p in me.polygons]
+                  if faces: trees.append(BVHTree.FromPolygons(pts,faces))
+                  eo.to_mesh_clear()
+              assert trees
+              offsets=[]
+              # A bounded geometry-only diagnostic, never edit or save the original.
+              for dz in (0.0,-0.01,-0.02,-0.03,-0.04,0.01,0.02):
+                  ds=[]
+                  for p in hand:
+                      q=p-Vector((0,0,dz))
+                      near=[tree.find_nearest(q) for tree in trees]
+                      hit=min((a for a in near if a[0] is not None),key=lambda a:a[3])
+                      ds.append(float(hit[3]))
+                  ds.sort()
+                  offsets.append({'world_z_offset_m':dz,'min_distance_m':ds[0],'p05_distance_m':ds[int(len(ds)*0.05)],'within_3mm':sum(d<=0.003 for d in ds)})
+              wrist=rig.matrix_world @ rig.pose.bones['wrist.R'].head
+              samples.append({'frame':f,'hand_vertices':len(hand),'wrist_world':list(wrist),'onion_root_world':list(root.matrix_world.translation),'offsets':offsets})
+          Path(sys.argv[sys.argv.index('--')+1]).write_text(json.dumps({'status':'GEOMETRY_DIAGNOSTIC_ONLY','scope':'unsigned nearest mesh distance, not penetration proof or automatic correction; evaluate consistent offset and visual contact before applying','frames':samples},indent=2))
+          PY
+          python -m py_compile /tmp/contact.py
+          /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P /tmp/contact.py -- "$PWD/evidence/contact.json" | tee evidence/contact.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b2s-contact-geometry
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
