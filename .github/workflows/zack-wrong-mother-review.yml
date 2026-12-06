@@ -1,0 +1,91 @@
+name: Zack Working — Wrong Mother approved story — first20 visual gate
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['working/rc1/projects/wrong-mother/bake_review.py','working/rc1/projects/wrong-mother/post_opening.py','.github/workflows/zack-wrong-mother-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47620511606'
+          name: rolling-apple-stage
+          path: inputs/scene
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47634834138'
+          name: wrong-mother-voice
+          path: inputs/candidate
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Verify full narration, bake first20 and render visual gate
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          python -m py_compile working/rc1/projects/wrong-mother/bake_review.py working/rc1/projects/wrong-mother/post_opening.py
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq;sudo apt-get install -y ffmpeg;fi
+          python -m pip install Pillow numpy faster-whisper
+          python working/rc1/projects/wrong-mother/retime_voice.py rc working/rc1/projects/wrong-mother inputs/candidate/voice inputs/voice
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 fonts-dejavu-core
+          bash working/rc1/install_blender.sh
+          /tmp/blender/blender -b inputs/scene/staged-packed.blend --python-exit-code 1 -P working/rc1/projects/wrong-mother/bake_review.py -- "$PWD/rc/engine/zack-3d-short/scripts" "$PWD/inputs/voice" "$PWD/evidence"
+          python -m pip install Pillow numpy
+          python working/rc1/projects/wrong-mother/post_opening.py evidence evidence/processed inputs/voice/shot_timing.json evidence/eye-tracking.json
+          /tmp/blender/blender -b evidence/story.blend --python-exit-code 1 -P rc/engine/blender-render-farm/scripts/pack.py -- "$PWD/evidence/story-packed.blend" | tee evidence/pack.log
+          grep -Fx 'MISSING []' evidence/pack.log
+          cp inputs/voice/{vo.wav,captions.srt,shot_timing.json} evidence/
+          sha256sum evidence/story-packed.blend evidence/vo.wav > evidence/hashes.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wrong-mother-visual-review
+          path: |
+            evidence/k_*.png
+            evidence/processed/
+            evidence/story.json
+            evidence/eye-tracking.json
+            evidence/shot_timing.json
+            evidence/pack.log
+            evidence/family-*.png
+            inputs/voice/manifest.json
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: wrong-mother-bake-first20
+          path: |
+            evidence/story-packed.blend
+            evidence/story.json
+            evidence/eye-tracking.json
+            evidence/vo.wav
+            evidence/captions.srt
+            evidence/shot_timing.json
+            evidence/hashes.txt
+            inputs/voice/manifest.json
+          if-no-files-found: error
+          retention-days: 14
