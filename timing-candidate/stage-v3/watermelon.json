@@ -1,0 +1,49 @@
+{
+  "title": "How far could you divide a watermelon?",
+  "voice": "en-US-AndrewNeural",
+  "rate": "+0%",
+  "gap": 0.18,
+  "captions": true,
+  "sfx": false,
+  "status": "STAGE_SLOT_V3_DRAFT_NOT_APPROVED",
+  "startCuts": [
+    0,
+    27,
+    42,
+    63,
+    78,
+    93,
+    135,
+    144,
+    159
+  ],
+  "lines": [
+    {
+      "text": "Start with a watermelon, thirty-two centimeters across. Halve it, turn the piece, and halve it again. Every three cuts halve its longest edge."
+    },
+    {
+      "text": "Plant cells appear as we magnify the flesh. Each cell has a wall."
+    },
+    {
+      "text": "Cell walls contain cellulose. Imagine dividing a region, not cutting matter."
+    },
+    {
+      "text": "Cellulose consists of chains of linked glucose units."
+    },
+    {
+      "text": "At molecular scale, these atoms form the building blocks of the material."
+    },
+    {
+      "text": "An atom has a tiny nucleus surrounded by an electron probability distribution. Keep shrinking the region. The colored cloud is an illustration, not a photograph of electrons or their paths."
+    },
+    {
+      "text": "The nucleus contains nucleons."
+    },
+    {
+      "text": "Two up quarks, one down quark, and gluons."
+    },
+    {
+      "text": "We can shrink the region in this model, but we are not splitting quarks. No internal quark structure has been observed."
+    }
+  ]
+}
