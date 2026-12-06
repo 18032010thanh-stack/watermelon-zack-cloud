@@ -1,0 +1,88 @@
+name: Zack Working — RC1.3 G3 spatial preflight delta
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['working/rc1/author-look/preflight_space.py','.github/workflows/zack-author-space-preflight.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preflight:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: [apple, wrong-mother]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      EP: ${{ matrix.episode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47642380734'
+          name: author-look-scenes
+          path: inputs/look
+      - uses: actions/download-artifact@v4
+        if: matrix.episode == 'wrong-mother'
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47644348993'
+          name: step5-wrong-mother-visual
+          path: inputs/photos
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Verify source and measure only changed spatial staging
+        run: |
+          set -euo pipefail
+          mkdir rc evidence
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          python -m py_compile working/rc1/author-look/preflight_space.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc1/install_blender.sh
+          K="$PWD/rc/engine/zack-3d-short/scripts"
+          if [ "$EP" = wrong-mother ]; then
+            (cd "$K"; python fetch_polyhaven.py standing_picture_frame_01; find assets/standing_picture_frame_01 -type f -print0 | sort -z | xargs -0 sha256sum) > evidence/frame-provenance.log
+            printf '\nSource-listed Poly Haven CC0 frame: https://polyhaven.com/a/standing_picture_frame_01 ; license: https://polyhaven.com/license\n' >> evidence/frame-provenance.log
+          fi
+          S=$(find inputs/look -path "*/$EP/look-packed.blend" -print -quit)
+          test -f "$S"
+          /tmp/blender/blender -b "$S" --python-exit-code 1 -P working/rc1/author-look/preflight_space.py -- "$K" "$PWD/evidence" "$EP" "$PWD/inputs/photos" | tee evidence/spatial.log
+          python -m pip install Pillow numpy
+          for F in evidence/*.png; do
+            python rc/engine/blender-render-farm/scripts/post.py "$F" "${F%.png}-post.png"
+          done
+          /tmp/blender/blender -b evidence/space.blend --python-exit-code 1 -P rc/engine/blender-render-farm/scripts/pack.py -- "$PWD/evidence/space-packed.blend" | tee evidence/pack.log
+          grep -Fx 'MISSING []' evidence/pack.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g3-${{ matrix.episode }}-spatial-review
+          path: |
+            evidence/*.png
+            evidence/*.json
+            evidence/*.log
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: g3-${{ matrix.episode }}-spatial-scene
+          path: evidence/space-packed.blend
+          retention-days: 14
