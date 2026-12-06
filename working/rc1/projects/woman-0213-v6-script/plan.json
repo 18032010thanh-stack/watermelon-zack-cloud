@@ -1,0 +1,130 @@
+{
+  "title": "The Woman at 2:13",
+  "revision": "V6_CAUSAL_SCRIPT_REVIEW",
+  "status": "SCRIPT_REVIEW_PENDING",
+  "target_seconds": 60,
+  "word_count": 179,
+  "shot_count": 17,
+  "master_spec": "../../MASTER_PRODUCTION_SPEC.md",
+  "opening": {
+    "id": "S01",
+    "mode": "CCTV",
+    "date": "2024-11-17",
+    "clock": "02:13:00",
+    "single_bend": true,
+    "smile": true,
+    "subtle_red_eyes": true,
+    "blocking": "Creature initially faces away; it notices the fixed camera behind it, attempts a small neck turn, then folds its spine backward once to see the lens. Clearly readable by first 1.5 seconds; finish smile and eye tint before cut."
+  },
+  "rules": [
+    "Explicit fictional mimic rule: it can copy appearances and voices, but its underlying joints do not move like a human. Its limited neck turn motivates the single backward bend to look at camera behind it.",
+    "Do not replay the CCTV or perform another C-bend. Explain later over the boy's recognition and the copy at the window, not another deformation shot.",
+    "Show boy and real mother together while mother's voice comes from outside. Use back door with adjacent window and consistent geography; upstairs bedroom is distinct setting. No unsupported claim that staging assets already exist.",
+    "After S01 all shots cinematic per original author's documented method; maintain fast understandable Shorts pacing, actual voice timestamps, real asset first, eye focus, DOF, expressive motion, contact and audience-first visual QA.",
+    "First 20 seconds are prefix of full story, not condensed adaptation. Regenerate full narration only after this script review; old V4 voice and V5 baked scene are not valid for new timing. No render of remaining 40 seconds before user preview approval."
+  ],
+  "shots": [
+    {
+      "id": "S01",
+      "action": "cctv_once",
+      "narration": "This woman bent backward to stare into a security camera, then smiled with red eyes.",
+      "mode": "CCTV"
+    },
+    {
+      "id": "S02",
+      "action": "show_recording",
+      "narration": "The next morning, a boy showed his mother the recording.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S03",
+      "action": "alibi",
+      "narration": "She froze. She had been asleep beside him all night.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S04",
+      "action": "knock",
+      "narration": "Before he could ask another question, someone knocked at the back door.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S05",
+      "action": "voice_outside",
+      "narration": "His mother's voice came from outside, begging him to open it.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S06",
+      "action": "real_mother",
+      "narration": "But his real mother was standing right beside him.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S07",
+      "action": "copy_reveal",
+      "narration": "Through the glass, he saw a creature with his mother's exact face.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S08",
+      "action": "understand",
+      "narration": "Now he understood why the creature had bent backward.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S09",
+      "action": "rule",
+      "narration": "It could copy human faces and voices, but its joints still moved differently.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S10",
+      "action": "neck",
+      "narration": "When it noticed the camera behind it, it couldn't turn its neck far enough.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S11",
+      "action": "reason",
+      "narration": "So it had bent its entire spine just to look into the lens.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S12",
+      "action": "escape",
+      "narration": "His mother pulled him upstairs and locked his bedroom door.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S13",
+      "action": "silence",
+      "narration": "The house suddenly fell silent.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S14",
+      "action": "knock_again",
+      "narration": "Then three knocks came from the other side.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S15",
+      "action": "new_voice",
+      "narration": "This time, the voice outside wasn't his mother's.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S16",
+      "action": "twist",
+      "narration": "It was his own voice: Mom, open the door for me!",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S17",
+      "action": "end",
+      "narration": "But the boy was still standing right beside her.",
+      "mode": "CINEMATIC"
+    }
+  ]
+}
