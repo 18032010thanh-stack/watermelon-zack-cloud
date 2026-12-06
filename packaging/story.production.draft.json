@@ -1,0 +1,54 @@
+{
+  "title": "How far could you divide a watermelon?",
+  "voice": "en-US-AndrewNeural",
+  "captions": true,
+  "sfx": false,
+  "status": "DRAFT_NOT_APPROVED_NOT_TIMED",
+  "lines": [
+    {
+      "text": "Start with a watermelon, about thirty-two centimeters across. Cut it in half, then turn and cut the remaining piece again.",
+      "move": "macroPush",
+      "on": "region"
+    },
+    {
+      "text": "Every three cuts halve the longest edge in this idealized model. The pieces quickly become too small to handle.",
+      "move": "reveal",
+      "on": "region"
+    },
+    {
+      "text": "The flesh contains plant cells, surrounded by cell walls. From here, imagine dividing a region rather than using a real knife.",
+      "move": "slowPush",
+      "on": "region"
+    },
+    {
+      "text": "Inside the walls are cellulose microfibrils, made from chains of linked glucose units.",
+      "move": "orbit",
+      "on": "region"
+    },
+    {
+      "text": "At molecular scales we find carbon, hydrogen and oxygen atoms.",
+      "move": "pushIn",
+      "on": "region"
+    },
+    {
+      "text": "A carbon atom has a tiny nucleus surrounded by electron probability distributions.",
+      "move": "slowPush",
+      "on": "region"
+    },
+    {
+      "text": "Its nucleus contains protons and neutrons.",
+      "move": "reveal",
+      "on": "region"
+    },
+    {
+      "text": "A proton contains two up and one down valence quark, along with gluons and other quantum fluctuations.",
+      "move": "pushIn",
+      "on": "region"
+    },
+    {
+      "text": "The region keeps shrinking, but this does not split a quark. No internal quark structure has been observed.",
+      "move": "slowPush",
+      "on": "region"
+    }
+  ]
+}

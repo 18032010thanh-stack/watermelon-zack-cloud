@@ -1,0 +1,2 @@
+# Prompt cho Codex / AI
+Chỉ sản xuất Watermelon to Quark theo SKILL.md. Dùng kit/ và workflow đã có, không đọc ZIP cũ, không làm chủ đề khác, không render local. Tiếp tục từ V6 diagnostic: kiểm tra MP4 đầy đủ và các lỗi còn mở, sửa code theo bằng chứng, xác minh science/logic/motion. Giữ style gốc. Xây dựng đồng bộ narration→ledger sau duyệt lời thoại; chạy các gate đầy đủ; không gọi bản diagnostic là final. Báo ngắn theo format SKILL.md, đưa ảnh/MP4 thực tế.
