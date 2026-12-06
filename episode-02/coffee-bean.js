@@ -1,7 +1,7 @@
 // Episode 02 only. Analytic implicit bean with shared deterministic spatial
 // field and closed clipped boundary. All cut children sample identical coordinates.
 import * as T from 'three';
-const N=40, L=.006, eps=1e-10;
+const N=56, L=.006, eps=1e-10;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function hash(x,y,z){let a=Math.imul(x+113,73856093)^Math.imul(y+31,19349663)^Math.imul(z+71,83492791);a=Math.imul(a^(a>>>16),2246822519);return ((a^(a>>>13))>>>0)/4294967295}
 function noise(x,y,z,f){
@@ -15,7 +15,7 @@ function sdf(p){
  const oval=Math.sqrt(((x-bend)/(.69*asym))**2+((y+.02)/.48)**2+(z/.96)**2)-1;
  // Rounded longitudinal crease recessed into the upper surface.
  const seamX=.05*Math.sin(z*4.1)+.035*z;
- const groove=(.14+.06*Math.sin(z*3.2))*Math.exp(-(((x-seamX)/.095)**2))*Math.max(0,1-z*z);
+ const groove=(.48+.09*Math.sin(z*3.2))*Math.exp(-(((x-seamX)/.12)**2))*Math.max(0,1-z*z);
  const g=y>0?groove*clamp(y/.28,0,1):0;
  return oval+g+.024*(noise(x,y,z,18)-.5);
 }
@@ -56,7 +56,12 @@ function clip(poly,axis,bound,sign){
 function field(p,inside){
  const [x,y,z]=p.map(v=>v/L);
  const n=.58*noise(x,y,z,15)+.29*noise(x,y,z,48)+.13*noise(x,y,z,117);
- if(!inside)return new T.Color().setRGB(.075+.12*n,.025+.058*n,.009+.025*n);
+ if(!inside){
+  const seamX=.05*Math.sin(z*4.1)+.035*z;
+  const crease=y>0?Math.exp(-(((x-seamX)/.10)**2))*Math.max(0,1-z*z):0;
+  const shade=1-.62*crease;
+  return new T.Color().setRGB((.075+.12*n)*shade,(.025+.058*n)*shade,(.009+.025*n)*shade);
+ }
  const q=[x,y,z].map(v=>v*29),b=q.map(Math.floor);let d=10;
  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){
   const a=b[0]+i,c=b[1]+j,e=b[2]+k;
