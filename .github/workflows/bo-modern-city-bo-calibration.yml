@@ -1,0 +1,52 @@
+name: Modern City — actual Bo scale calibration
+on:
+  push:
+    branches: [bo-town-production]
+    paths: ['.github/workflows/bo-modern-city-bo-calibration.yml','bo-modern-city-bo-calibration/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: CocajolaOffical/town-story-engine
+          ref: 709befbdfc002d8065014fffa1e86fe174f5b930
+          path: engine
+          lfs: true
+          persist-credentials: false
+      - name: Retrieve working scene and camera evidence
+        run: |
+          set -euo pipefail
+          mkdir -p source qa-out
+          gh api repos/${{ github.repository }}/actions/artifacts/15994659468/zip > source/working.zip
+          echo '5e2ae8ad59d1ef7560e064e398b361d84495f201235e14299304801e581271eb  source/working.zip' | sha256sum -c -
+          unzip -j source/working.zip MODERN_CITY_OPTIMIZED_WORKING.blend -d source
+          sha256sum source/MODERN_CITY_OPTIMIZED_WORKING.blend > qa-out/input-sha256.txt
+      - name: Setup Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender libegl1 libgl1-mesa-dri xvfb xauth python3-numpy python3-pil
+          python3 -m py_compile bo-modern-city-bo-calibration/*.py
+      - name: Render actual Bo at three candidate heights
+        run: |
+          set -o pipefail
+          xvfb-run -a blender -b source/MODERN_CITY_OPTIMIZED_WORKING.blend --python-exit-code 1 --python bo-modern-city-bo-calibration/calibrate.py -- qa-out engine 2>&1 | tee qa-out/test.log
+          sha256sum -c qa-out/input-sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: modern-city-bo-calibration-evidence
+          path: qa-out/
+          if-no-files-found: error
+          retention-days: 14
