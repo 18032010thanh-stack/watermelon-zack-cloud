@@ -1,0 +1,44 @@
+name: Bo production — Vietnamese voice connectivity probe
+on:
+  push:
+    branches: [bo-town-production]
+    paths: ['.github/workflows/bo-production-voice-probe.yml','bo-production-voice/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  neutral-probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install voice and alignment dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python -m pip install 'gTTS==2.5.4' 'faster-whisper==1.2.1'
+      - name: Generate and align a neutral Vietnamese sample
+        run: |
+          set -euo pipefail
+          mkdir -p probe-out
+          printf '%s\n' 'Hôm nay trời đẹp, chúng ta cùng đi dạo.' 'Chiếc ghế nằm cạnh con đường.' > probe.txt
+          python bo-production-voice/google_vi.py probe.txt probe-out --model tiny
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path('probe-out/alignment.json').read_text())
+          assert d['duration_s'] > 0
+          print('Alignment status:',d['status'],'coverage:',d['coverage'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: neutral-vi-voice-probe
+          path: probe-out/
+          if-no-files-found: warn
+          retention-days: 7
