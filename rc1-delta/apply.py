@@ -270,3 +270,28 @@ replace("updateStageLook(e.n-1+p.phase);","updateStageLook(e.n-1+p.phase,t,e.n>=
 replace("hudAt(p);","for(const g of [a.parent,a.kept,a.off])for(const o of g.children)if(o.userData.guide)o.material.opacity=a.stage==='quark-region'?.42:(p.split?.37:.20);\n hudAt(p);")
 f.write_text(s)
 print('V14 SCHEMATIC AND ENDING TRIAL APPLIED')
+
+# V15: retain a complete glucose schematic, not a cropped fragment.
+s=f.read_text()
+a=s.index(" function marker(p,rr,type){")
+b=s.index(" function glucose(c,rot=0){",a)
+s=s[:a]+""" function marker(p,rr,type){
+  const m=new T.Mesh(new T.SphereGeometry(rr,24,16),wet(atomColors[type],{roughness:.36,clearcoat:.22}));
+  m.position.set(...p);g.add(m);
+ }
+ function bond(a,b,rr=.005){
+  const av=V(...a),bv=V(...b),v=bv.clone().sub(av);
+  const m=new T.Mesh(new T.CylinderGeometry(rr,rr,v.length(),12),std('#a2b4c2',.46,.12));
+  m.position.copy(av).add(bv).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V(0,1,0),v.normalize());g.add(m);
+ }
+"""+s[b:]
+replace("const zoom=2.1;","const zoom=Math.min(...dims)*2.4;")
+a=s.index(" if(stage==='molecules'){")
+b=s.index(" if(stage==='nucleus'){",a)
+s=s[:a]+""" if(stage==='molecules'){
+  if(inside(target))glucose([0,0,0],.35);
+  return;
+ }
+"""+s[b:]
+f.write_text(s)
+print('V15 COMPLETE MOLECULAR GRAPH TRIAL')
