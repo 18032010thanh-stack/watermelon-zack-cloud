@@ -1,0 +1,73 @@
+name: BO Town — opening preview
+on:
+  push:
+    branches: [bo-town-production]
+    paths:
+      - 'bo-town-production/**'
+      - '.github/workflows/bo-town-opening-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bo-town-opening-preview
+  cancel-in-progress: true
+jobs:
+  render:
+    name: Render ${{ matrix.episode }} opening
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: [ep01, ep02]
+    env:
+      BO_EP: ${{ matrix.episode }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: CocajolaOffical/town-story-engine
+          ref: 709befbdfc002d8065014fffa1e86fe174f5b930
+          path: bo-town-production/engine
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: bo-town-production/engine/requirements.txt
+      - name: Native cloud setup
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libegl1 libgl1 libgl1-mesa-dri xvfb xauth
+          command -v ffmpeg || sudo apt-get install -y ffmpeg
+          python -m pip install -r bo-town-production/engine/requirements.txt
+          curl --fail --location --retry 3 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          tar -xf /tmp/blender.tar.xz -C /tmp
+          echo "BLENDER=/tmp/blender-4.5.3-linux-x64/blender" >> "$GITHUB_ENV"
+          if command -v nvidia-smi >/dev/null && nvidia-smi -L; then
+            echo "GPU detected"
+          else
+            echo "LIBGL_ALWAYS_SOFTWARE=1" >> "$GITHUB_ENV"
+            echo "No NVIDIA GPU detected; use Mesa software OpenGL for native EEVEE"
+          fi
+      - name: Install Bo-specific delta
+        run: python bo-town-production/install_preview.py bo-town-production/engine
+      - name: Render native opening preview
+        working-directory: bo-town-production/engine
+        run: |
+          mkdir -p ../out
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x1024x24" python -u bounce/run.py bounce/scenes/bo_opening.py --fps 24 --res 540x960 --samples 8 --quality preview --out "../out/$BO_EP" 2>&1 | tee "../out/$BO_EP-render.log"
+          test -s "../out/$BO_EP/out.mp4"
+          ffprobe -v error -show_streams -show_format -of json "../out/$BO_EP/out.mp4" > "../out/$BO_EP/ffprobe.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bo-${{ matrix.episode }}-opening-preview
+          path: |
+            bo-town-production/out/${{ matrix.episode }}/out.mp4
+            bo-town-production/out/${{ matrix.episode }}/sheet_*.jpg
+            bo-town-production/out/${{ matrix.episode }}/ffprobe.json
+            bo-town-production/out/${{ matrix.episode }}-render.log
+          if-no-files-found: warn
