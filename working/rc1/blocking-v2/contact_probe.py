@@ -174,7 +174,12 @@ elif ep=='wrong-mother':
     report['handle_axis_xy']=ax.tolist()
     candidates=[Vector((-.785+dx,.97+dy,0)) for dx in (-.035,0) for dy in (-.025,0)]
     hd=Vector((float(ax[0]),float(ax[1]),0));across=Vector((-hd.y,hd.x,0))
-    dirs=[(across+Vector((0,0,-.35))).normalized(),(-across+Vector((0,0,-.35))).normalized(),(hd+Vector((0,0,-.25))).normalized()]
+    # C028 chose reversed wrist despite acceptable finger proximity.
+    # Start with forward/downward approach directions, not backward-facing palm.
+    dirs=[(across+Vector((0,0,-.28))).normalized(),
+          Vector((.82,.30,-.48)).normalized(),
+          Vector((.62,.60,-.50)).normalized(),
+          Vector((.94,-.08,-.32)).normalized()]
     curls={'1':(24,28,18),'2':(32,46,30),'3':(36,50,32),'4':(40,55,35),'5':(45,55,36)}
     lean=6
     pose(other,(-1.30,.32,0),H['eye_mid'](arm),0)
@@ -197,6 +202,14 @@ def pinch_score():
     gap=(a-b).length
     score=abs(da-.004)+abs(db-.004)+2*opposition+max(0,gap-.032)+max(0,.004-gap)+3*sum(max(0,.921-p.z) for p in (a,b))
     return score,{'thumb_pad':list(a),'index_pad':list(b),'thumb_surface_distance_m':da,'index_surface_distance_m':db,'cross_axis_offsets_m':[cross_a,cross_b],'pad_separation_m':gap}
+def wrist_metrics():
+    # Use evaluated forearm and wrist axes (world space); not requested yaw.
+    w=wp(arm,'wrist.'+side)
+    e=wp(arm,'lowerarm01.'+side)
+    hand=wp(arm,'wrist.'+side,True)-w
+    fore=w-e
+    d=max(-1.,min(1.,fore.normalized().dot(hand.normalized())))
+    return {'forearm_hand_dot':d,'wrist_bend_deg':math.degrees(math.acos(d))}
 for loc in candidates:
     for direction in dirs:
         for roll in (-90,-45,0,45,90,135,180):
@@ -209,7 +222,13 @@ for loc in candidates:
                 if kind=='push':
                     score=err+min(.08,dist(obvh,anchor(arm,side,kind)))+penalty
                 else:
+                    wm=wrist_metrics()
+                    bend=wm['wrist_bend_deg']
                     score=err+pinch_score()[0]+penalty
+                    # Do not trade an anatomically implausible wrist for mm
+                    # of proxy contact. Prefer <=35 degrees, strongly reject
+                    # >60 degrees when a plausible alternative exists.
+                    score+=.0025*max(0,bend-35)+.18*(bend>60)
                 options.append((score,tuple(loc),tuple(direction),roll,vi))
 assert options
 score,loc,direction,roll,vi=min(options,key=lambda x:x[0])
@@ -217,7 +236,12 @@ fw,left,dot=pose(arm,loc,target,lean)
 solve(arm,side,target,Vector(direction),roll,kind,variants[vi],left)
 commit_pose(arm)
 m=inspect(arm,side,obj,target,kind,fw)
-if kind=='grip':m['pinch']=pinch_score()[1];m['curl_variant']=vi
+if kind=='grip':
+    m['pinch']=pinch_score()[1];m['curl_variant']=vi
+    m['wrist']=wrist_metrics()
+    # Record, never certify from the numerical test alone.
+    m['wrist_probe_within_60deg']=m['wrist']['wrist_bend_deg']<=60
+    m['limitations']='Visual check of thumb/index closure, skin folding, counter penetration and natural wrist is mandatory.'
 assert max(abs(obj.matrix_world[i][j]-initial[i][j]) for i in range(4) for j in range(4))<1e-6,'Prop moved before verified grip'
 report['diagnostics'].append({'actor':arm.name,'anatomical_side':side,'station':list(loc),'evaluated_forward_dot':dot,'direction':list(direction),'wrist_roll':roll,'prop_unchanged':True,'candidate_count':len(options),'measurements':m})
 (out/'risk-pose.json').write_text(json.dumps(report,indent=2))
