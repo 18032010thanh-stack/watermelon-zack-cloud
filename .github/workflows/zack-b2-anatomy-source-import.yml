@@ -1,0 +1,89 @@
+name: Zack B2 — anatomical source import
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2-anatomy-source-import.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Fetch pinned anatomical candidate and preserve attribution
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          BASE=https://raw.githubusercontent.com/organui/eye-3d/99f74f1c096ae2813dd18e1ecb2c9cbbd701c530/public/models
+          for F in eye.glb manifest.json LICENSE.txt; do
+            curl --fail --location --retry 2 --max-time 90 "$BASE/$F" -o "evidence/$F"
+          done
+          echo '1def428a2a2631662aab830908e45f44f6580034f76f74c6790ee8fbaed166b0  evidence/eye.glb' | sha256sum -c -
+          test "$(stat -c%s evidence/eye.glb)" = 3947432
+          python - <<'PY'
+          import json,struct
+          from pathlib import Path
+          p=Path('evidence');m=json.loads((p/'manifest.json').read_text())
+          b=(p/'eye.glb').read_bytes()
+          magic,version,size=struct.unpack_from('<4sII',b)
+          assert magic==b'glTF' and version==2 and size==len(b)
+          n,t=struct.unpack_from('<I4s',b,12);assert t==b'JSON'
+          j=json.loads(b[20:20+n])
+          assert len(m['structures'])==21
+          assert m['license']=='CC-BY-SA-2.1-JP'
+          ids={s['id'] for s in m['structures']}
+          assert {'cornea','sclera','iris','lacrimal-gland'}<=ids,ids
+          (p/'glb_inventory.json').write_text(json.dumps({'node_count':len(j.get('nodes',[])),'mesh_count':len(j.get('meshes',[])),'structure_ids':sorted(ids),'source_commit':'99f74f1c096ae2813dd18e1ecb2c9cbbd701c530'},indent=2))
+          PY
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc1/install_blender.sh
+      - name: Import into isolated Blender collection without rendering
+        run: |
+          set -euo pipefail
+          cat >/tmp/import_eye.py <<'PY'
+          import bpy,json,math
+          from pathlib import Path
+          from mathutils import Vector
+          p=Path.cwd()/'evidence'
+          bpy.ops.wm.read_factory_settings(use_empty=True)
+          bpy.ops.import_scene.gltf(filepath=str(p/'eye.glb'))
+          scene=bpy.context.scene
+          col=bpy.data.collections.new('EDU_Eye_Anatomy_Candidate')
+          scene.collection.children.link(col)
+          objs=list(scene.objects)
+          meshes=[o for o in objs if o.type=='MESH']
+          assert len(meshes)==21,[(o.name,o.type) for o in objs]
+          rows=[]
+          for o in objs:
+              for c in list(o.users_collection):c.objects.unlink(o)
+              col.objects.link(o)
+          bpy.context.view_layer.update()
+          for o in meshes:
+              assert len(o.data.vertices)>0 and len(o.data.polygons)>0
+              assert all(math.isfinite(v) for b in o.bound_box for v in b)
+              rows.append({'name':o.name,'vertices':len(o.data.vertices),'polygons':len(o.data.polygons),'properties':{k:str(o[k]) for k in o.keys()}})
+          col['source']='https://github.com/organui/eye-3d/tree/99f74f1c096ae2813dd18e1ecb2c9cbbd701c530'
+          col['license']='CC BY-SA 2.1 Japan'
+          col['credit']='BodyParts3D / Anatomography, © The Database Center for Life Science (DBCLS). Adapted by OrganUI.'
+          col['status']='Unreviewed import candidate; preserve independent license; not production approved'
+          col.asset_mark()
+          bpy.ops.wm.save_as_mainfile(filepath=str(p/'eye_anatomy_candidate.blend'))
+          (p/'blender_inventory.json').write_text(json.dumps({'status':'IMPORT_ONLY','objects':len(objs),'meshes':rows,'rendered_frames':0},indent=2))
+          PY
+          /tmp/blender/blender -b --python-exit-code 1 -P /tmp/import_eye.py | tee evidence/import.log
+          sha256sum evidence/eye_anatomy_candidate.blend > evidence/blend.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b2-anatomy-source-candidate
+          path: evidence/
+          retention-days: 14
