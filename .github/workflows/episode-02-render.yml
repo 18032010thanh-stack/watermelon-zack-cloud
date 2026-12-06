@@ -1,4 +1,4 @@
-name: Episode 02 — coffee bean visual diagnostic
+name: Episode 02 — coffee droplet visual diagnostic
 on:
   push:
     branches: [main]
@@ -45,22 +45,20 @@ jobs:
           npm run setup
           npm run log-check
           mkdir -p out
-      - name: Render coffee drop D1 full silent continuity diagnostic
+      - name: Render D2 targeted visual regression
         working-directory: production
         run: |
-          node render.mjs --stills=0.03,0.30,1.20,3.6,7,10,15,20,25,29,34,38,40,43,46,47.5 --s=.5 --n=1 --out=coffee-stills
-          test "$(find coffee-stills -name '*.jpg' | wc -l)" -eq 16
-          node render.mjs --video --quality=preview --s=.25 --n=1 --jobs=2 --out=out/coffee-drop-d1.mp4
-          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames,r_frame_rate -of json out/coffee-drop-d1.mp4 > out/coffee-drop-d1.json
-          python3 - <<'PY'
-          import json
-          v=json.load(open('out/coffee-drop-d1.json'))['streams'][0]
-          assert (v['width'],v['height'],int(v['nb_frames']),v['r_frame_rate'])==(270,480,1434,'30/1'),v
-          PY
+          node render.mjs --stills=0.03,0.30,1.20,3.6,7,10,20,27,28,29,30,34,38,43,47.5 --s=.5 --n=1 --out=coffee-stills
+          test "$(find coffee-stills -name '*.jpg' | wc -l)" -eq 15
+          node render.mjs --video --quality=preview --s=.5 --n=1 --from=0 --to=4 --out=out/drop-opening-d2.mp4
+          node render.mjs --video --quality=preview --s=.5 --n=1 --from=27 --to=31 --out=out/drop-atom-d2.mp4
+          for v in out/drop-opening-d2.mp4 out/drop-atom-d2.mp4; do
+            ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames,r_frame_rate -of json "$v" > "$v.json"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: episode-02-coffee-drop-d1-evidence
+          name: episode-02-coffee-drop-d2-evidence
           path: |
             production/coffee-stills/
             production/out/

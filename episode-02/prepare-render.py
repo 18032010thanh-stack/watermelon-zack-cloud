@@ -36,3 +36,39 @@ story=json.loads((k/'story.json').read_text());story['title']='Coffee droplet â€
 (k/'story.json').write_text(json.dumps(story))
 (k/'timeline.json').write_text(json.dumps({'total':47.8,'lines':[{'i':0,'t0':0,'t1':47.8}],'words':[],'captions':[]}))
 print('COFFEE DROP D1 TRIAL PREPARED')
+
+# D2 corrections from actual D1 stills. No changes to RC1.
+s=f.read_text()
+rep("marker(target,.012,'P');","""if(inside(target)){
+   const m=new T.Mesh(new T.SphereGeometry(Math.min(.012,Math.min(...dims)*.09),20,14),wet(atomColors.P,{roughness:.55}));
+   m.position.set(...toLocal(target));g.add(m);
+  }""")
+rep("const a=coords[0];for(let i=0;i<coords.length;i++){const q=coords[i];marker(offset(target,...q.map((v,j)=>(v-a[j])*.073)),.068,i%2?'N':'P')}","""const a=coords[0];for(let i=0;i<coords.length;i++){
+   const q=coords[i],p=offset(target,...q.map((v,j)=>(v-a[j])*.073));
+   if(!inside(p))continue;
+   const m=new T.Mesh(new T.SphereGeometry(Math.min(.019,Math.min(...dims)*.12),20,14),wet(atomColors[i%2?'N':'P'],{roughness:.5}));
+   m.position.set(...toLocal(p));g.add(m);
+  }""")
+# Avoid an empty 7s region; neutral solute samples are schematic, not measured density.
+rep(" if(stage==='solution')return; // dissolved solutes: no solid tissue or false cell structures",""" if(stage==='solution'){
+   const xyz=[],rgb=[],colors=['#a26b3e','#ba9b78','#ddcfaf'].map(c=>new T.Color(c));
+   for(let i=0;i<240;i++){const q=[hash(i,71,3),hash(i,72,4),hash(i,73,5)];xyz.push(...q.map((x,a)=>(x-.5)*dims[a]));rgb.push(...colors[i%3].toArray());}
+   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
+   g.add(new T.Points(geo,new T.PointsMaterial({vertexColors:true,size:.009,transparent:true,opacity:.56,depthWrite:false})));
+   return;
+  }""")
+# Volume-preserving flattening at the illustrative split, relaxation afterward.
+# Retained/removed drops spread before settling rather than two rigid spheres.
+rep("a.parent.visible=!p.split;a.kept.visible=p.split;a.off.visible=p.split&&!(e.n===L.end&&F(t)>=e.endFrame);a.kept.position.copy(keptPos);a.off.position.copy(offPos);","""a.parent.visible=!p.split;a.kept.visible=p.split;a.off.visible=p.split&&!(e.n===L.end&&F(t)>=e.endFrame);
+ a.kept.scale.setScalar(1);a.off.scale.setScalar(1);a.parent.scale.setScalar(1);
+ if(a.macro){
+  const f=p.split?.62+.38*p.separation:1-.12*p.sweep;
+  const stretch=1/Math.sqrt(f);
+  for(const m of p.split?[a.kept,a.off]:[a.parent]){m.scale.setScalar(stretch);m.scale.setComponent(axis,f);}
+  if(p.split){const extra=.22*dims[axis]*p.separation;offPos.setComponent(axis,offPos.getComponent(axis)-side*extra);}
+ }
+ a.kept.position.copy(keptPos);a.off.position.copy(offPos);""")
+# Broader but quieter support surface; not a shared engine change.
+rep("tint:new T.Color(.65,.68,.71),apron:0x9c5936","tint:new T.Color(.51,.49,.45),apron:0x785032")
+f.write_text(s)
+print('COFFEE DROP D2 TRIAL PREPARED')
