@@ -122,3 +122,7 @@ Wrong Mother voice 47634834138 exact script match (162 words, 16 beats) but 51.9
 
 ## C018 — Foundation audit and active-spec cleanup
 Audit against author ZIP and real evidence completed without changing source, scripts or workflows. Findings and Step 2 gate: change-ledger/C018_AUTHOR_QUALITY_FOUNDATION_AUDIT.md. Previous active spec archived verbatim at change-ledger/history/MASTER_PRODUCTION_SPEC_before_C018.md; active Master Spec now contains only current requirements. Current approved stories unchanged. No new render triggered intentionally. No proof of author parity yet.
+
+
+## C019 — Step 2 benchmark result
+Actual matched 5-frame original-author reproduction visually reviewed; near-parity for sampled stills only. Run 47639146840 / artifact 15983808270. Original source chair artifact reproduced; do not copy into new stories. See change-ledger/C019_AUTHOR_BENCHMARK_RESULT.md. No frozen package, source or episode changes. Step 3 next.
