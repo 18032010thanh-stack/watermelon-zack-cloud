@@ -1,0 +1,224 @@
+name: Zack B2 — localized integrated story revision
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2-integrated-20s-revision.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  macro:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include:
+          - {part: 1, first: 333, last: 366}
+          - {part: 2, first: 367, last: 400}
+          - {part: 3, first: 401, last: 434}
+          - {part: 4, first: 435, last: 468}
+          - {part: 5, first: 469, last: 502}
+          - {part: 6, first: 503, last: 536}
+          - {part: 7, first: 537, last: 540}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47694787574'
+          name: b2-educational-assets-v2
+          path: inputs/assets
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render only new story frames
+        timeout-minutes: 18
+        env:
+          FIRST: ${{ matrix.first }}
+          LAST: ${{ matrix.last }}
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo 'b5628075c4b083a726fda5f6f589ebb678eb411fdf414783635b6bc2f990c923  inputs/assets/educational_assets_v2.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/story.py <<'PY'
+          import bpy,os,sys,math,json
+          from pathlib import Path
+          from mathutils import Vector
+          out=Path(sys.argv[sys.argv.index('--')+1])
+          cell=bpy.data.scenes['OnionCellMacro'];mol=bpy.data.scenes['LachrymatoryFactor']
+          for s in (cell,mol):
+              s.render.resolution_x=240;s.render.resolution_y=426;s.render.resolution_percentage=100
+              s.render.image_settings.file_format='PNG';s.cycles.samples=8;s.cycles.use_denoising=True
+          bpy.context.window.scene=cell
+          col=bpy.data.collections.new('Story_Schematic_Markers');cell.collection.children.link(col)
+          def mat(name,c):
+              m=bpy.data.materials.new(name);m.use_nodes=True
+              p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*c,1);p.inputs['Roughness'].default_value=.27
+              return m
+          mats=[mat('Schematic_A',(.13,.66,.95)),mat('Schematic_B',(.98,.66,.08))]
+          # Open a localized gap in both adjoining wall faces; never modify the asset file.
+          tissue=bpy.data.collections['EDU_Onion_Tissue']
+          walls=[bpy.data.objects['Cell_1_0_WallX1'],bpy.data.objects['Cell_1_1_WallX-1']]
+          pieces=[]
+          for wall in walls:
+              for side in (-1,1):
+                  o=wall.copy();o.data=wall.data.copy();tissue.objects.link(o)
+                  o.name=wall.name+('_upper' if side>0 else '_lower')
+                  o.scale.y*=.30;o.location.y+=side*.28
+                  pieces.append(o)
+          markers=[]
+          for j,m in enumerate(mats):
+              for i in range(4):
+                  bpy.ops.mesh.primitive_uv_sphere_add(segments=20,ring_count=10,radius=.105)
+                  o=bpy.context.object
+                  for c in list(o.users_collection):c.objects.unlink(o)
+                  col.objects.link(o);o.data.materials.append(m)
+                  for p in o.data.polygons:p.use_smooth=True
+                  a=Vector(((-.53 if j==0 else .53)+(i%2-.5)*.22,(i//2-.5)*.28,.84))
+                  z=Vector(((i%2-.5)*.25+(j-.5)*.19,(i//2-.5)*.24+(j-.5)*.06,.88+j*.10))
+                  markers.append((o,a,z))
+          ccam=cell.camera;mcam=mol.camera
+          cs=ccam.data.ortho_scale;ms=mcam.data.ortho_scale
+          cl=ccam.location.copy();ml=mcam.location.copy()
+          def smooth(u):
+              u=max(0,min(1,u));return u*u*(3-2*u)
+          def aim(o,t):o.rotation_euler=(Vector(t)-o.location).to_track_quat('-Z','Y').to_euler()
+          # First show tissue, then a schematic of previously separated substances mixing.
+          # The product molecule is a separate illustrative cut, not a simulated chemical reaction.
+          for f in range(int(os.environ['FIRST']),int(os.environ['LAST'])+1):
+              if f<=540:
+                  s=cell;bpy.context.window.scene=s
+                  s.frame_set(f)
+                  u=smooth((f-333)/117)
+                  ccam.location=cl.copy();ccam.data.ortho_scale=cs*(1-.30*u)
+                  for o in walls:o.hide_render=f>=390
+                  for o in pieces:o.hide_render=f<390
+                  for o,a,z in markers:
+                      o.hide_render=False
+                      o.location=a.lerp(z,smooth((f-390)/125))
+              else:
+                  s=mol;bpy.context.window.scene=s
+                  s.frame_set(f)
+                  u=(f-541)/59
+                  mcam.location=ml.copy();mcam.data.ortho_scale=ms*(1-.06*smooth(u))
+              bpy.context.view_layer.update()
+              s.render.filepath=str(out/'raw'/f'k_{f:04d}.png')
+              bpy.ops.render.render(write_still=True)
+              print('FRAME_SAVED',f,flush=True)
+          PY
+          /tmp/blender/blender -b inputs/assets/educational_assets_v2.blend --python-exit-code 1 -P /tmp/story.py -- "$PWD/evidence" | tee evidence/render.log
+      - name: Preserve completed frames
+        if: always()
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for F in evidence/raw/*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b2-20s-revision-${{ matrix.part }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+  assemble:
+    needs: macro
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: b2-20s-revision-*
+          path: inputs/macro
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47695311221'
+          name: b2-integrated-20s-preview
+          path: inputs/previous
+      - name: Integrate source character footage and educational visuals
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core
+          python -m pip install Pillow
+          mkdir -p evidence/frames evidence/tmp
+          ffmpeg -nostdin -loglevel error -i inputs/previous/preview_20s.mp4 -frames:v 600 -start_number 1 evidence/frames/%04d.png
+          python - <<'PY'
+          import json,os,subprocess,wave
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          p=Path('evidence')
+          frames={}
+          for file in Path('inputs/macro').glob('*/post/k_*.png'):
+              n=int(file.stem[2:]);assert n not in frames;frames[n]=file
+          assert set(frames)==set(range(333,541))
+          for n,f in frames.items():
+              with Image.open(f) as im:assert im.size==(240,426);im.verify()
+              dest=p/'frames'/f'{n:04d}.png';dest.unlink();os.link(f,dest)
+          assert len(list((p/'frames').glob('*.png')))==600
+          starts=[1,46,173,252,333,389,390,451,530,541]
+          sheet=Image.new('RGB',(5*240,2*450),(25,25,25));d=ImageDraw.Draw(sheet)
+          for i,n in enumerate(starts):
+              x=i%5*240;y=i//5*450
+              sheet.paste(Image.open(p/'frames'/f'{n:04d}.png').convert('RGB'),(x,y));d.text((x+4,y+429),str(n),fill='white')
+          sheet.save(p/'sheet.jpg',quality=95)
+          cues=[(1,45,'Why is she crying?'),(46,251,"This boy hears his mother in the kitchen. She isn't sad. The answer is right there on the cutting board."),(252,450,'Cutting the onion damages its cells, allowing substances normally kept apart to mix.'),(451,540,'Two enzymes help these substances react.'),(541,600,'Forming a volatile irritant.')]
+          rate=22050;master=bytearray(20*rate*2);report=[]
+          # Select one common narration rate; never time-stretch individual cues.
+          for speed in (160,165,170,175,180,185,190):
+              audio=[]
+              for i,(a,b,t) in enumerate(cues):
+                  f=p/'tmp'/f'{i}.wav'
+                  subprocess.run(['espeak-ng','-v','en-us','-s',str(speed),'-w',str(f),t],check=True)
+                  with wave.open(str(f)) as w:
+                      assert w.getframerate()==rate and w.getnchannels()==1 and w.getsampwidth()==2
+                      audio.append(w.readframes(w.getnframes()))
+              if all(len(pcm)//2<=round(b*rate/30)-round((a-1)*rate/30) for (a,b,t),pcm in zip(cues,audio)):break
+          else:raise RuntimeError('Narration cues do not fit at a common rate')
+          for (a,b,t),pcm in zip(cues,audio):
+              start=round((a-1)*rate/30);end=round(b*rate/30)
+              master[start*2:start*2+len(pcm)]=pcm
+              report.append({'text':t,'start_s':start/rate,'end_s':(start+len(pcm)//2)/rate,'slot_end_s':end/rate})
+          with wave.open(str(p/'voice.wav'),'wb') as w:
+              w.setnchannels(1);w.setsampwidth(2);w.setframerate(rate);w.writeframes(master)
+          (p/'manifest.json').write_text(json.dumps({'status':'INTEGRATED_REVISION_UNREVIEWED','frames':600,'fps':30,'existing_frames':392,'new_frames':208,'common_voice_speed':speed,'cues':report,'scope':'Localized wall-gap and marker mixing revision; 392 decoded reused frames from prior preview including molecule; illustrative geometry, not a physical simulation; provisional eSpeak narration; no production approval.'},indent=2))
+          PY
+          ffmpeg -nostdin -loglevel error -framerate 30 -start_number 1 -i evidence/frames/%04d.png -i evidence/voice.wav -vf "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='Illustration':fontsize=13:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=4:x=(w-tw)/2:y=h-th-12:enable='gte(t,11.066667)*lt(t,18)'" -af 'loudnorm=I=-16:TP=-1.5:LRA=7' -map 0:v:0 -map 1:a:0 -frames:v 600 -t 20 -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 96k evidence/preview_20s.mp4
+          ffprobe -v error -count_frames -show_entries stream=codec_type,width,height,r_frame_rate,nb_read_frames,duration -of json evidence/preview_20s.mp4 > evidence/ffprobe.json
+          python - <<'PY'
+          import json
+          s=json.load(open('evidence/ffprobe.json'))['streams']
+          v=next(x for x in s if x['codec_type']=='video');a=next(x for x in s if x['codec_type']=='audio')
+          assert int(v['nb_read_frames'])==600 and v['r_frame_rate']=='30/1'
+          assert abs(float(a['duration'])-20)<.1
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: b2-integrated-20s-revision
+          path: |
+            evidence/preview_20s.mp4
+            evidence/sheet.jpg
+            evidence/manifest.json
+            evidence/voice.wav
+            evidence/ffprobe.json
+          if-no-files-found: error
+          retention-days: 14
