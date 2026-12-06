@@ -1,0 +1,126 @@
+name: Zack Step 4 — six candidate camera stills
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-asset-first-coverage-preflight.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  coverage:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Sample six alternative framings without rebaking or new animation
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/coverage.py <<'PY'
+          import bpy, math, json, sys
+          from pathlib import Path
+          from mathutils import Vector, Matrix
+          out=Path(sys.argv[sys.argv.index('--')+1])
+          sc=bpy.context.scene
+          original=bpy.data.objects['Cam']
+          mom=bpy.data.objects['Mom_rig']; kid=bpy.data.objects['Kid_rig']
+          assert bpy.data.objects.get('Backpack') is None
+          camera=bpy.data.objects.new('Coverage_QA', original.data.copy())
+          camera.data.animation_data_clear()
+          sc.collection.objects.link(camera);sc.camera=camera
+          def bone(arm,n):
+              return arm.matrix_world @ arm.pose.bones[n].head
+          def mid(a,b):return (a+b)*0.5
+          def obj(n):return bpy.data.objects[n].matrix_world.translation.copy()
+          def eye(arm):return mid(bone(arm,'eye.L'),bone(arm,'eye.R'))
+          shots=[('C01',185,50,1.25,0,4.0),('C03',365,50,1.1,0,4.0),('C04',500,42,0.7,0,5.6),('C05',560,42,0.38,22,4.0),('C06',580,42,0.65,-15,4.0),('C07',625,50,0.55,12,3.2)]
+          sc.render.resolution_x=360;sc.render.resolution_y=640;sc.render.resolution_percentage=100
+          sc.cycles.samples=16;sc.render.image_settings.file_format='PNG'
+          report=[]
+          for id,f,lens,dist,angle,stop in shots:
+              sc.frame_set(f);bpy.context.view_layer.update()
+              if id=='C01':
+                  target=mid(bone(mom,'shoulder01.L'),bone(mom,'shoulder01.R'))
+              elif id=='C03':
+                  target=mid(bone(kid,'wrist.L'),bone(kid,'wrist.R'))
+              elif id=='C04':
+                  target=obj('OnionWhole')+Vector((0,0,0.02))
+              elif id=='C05':
+                  target=obj('OnionWhole')+Vector((0,0,0.045))
+              elif id=='C06':
+                  target=obj('OnionWhole')+Vector((0,0,0.16))
+              else:
+                  target=eye(mom)+Vector((0,0,-0.10))
+              direction=(original.matrix_world.translation-target).normalized()
+              if id=='C04':
+                  direction=Vector((0.22,-0.21,0.2)).normalized()
+              direction=Matrix.Rotation(math.radians(angle),3,'Z') @ direction
+              loc=target+dist*direction
+              # Same look-at and focus-distance conventions as source set_cam; no changes to original camera.
+              camera.location=loc;camera.rotation_euler=(target-loc).to_track_quat('-Z','Y').to_euler()
+              camera.data.lens=lens;camera.data.dof.use_dof=True
+              camera.data.dof.focus_distance=dist;camera.data.dof.aperture_fstop=stop
+              bpy.context.view_layer.update()
+              sc.render.filepath=str(out/'raw'/f'{id}_{f:04d}.png')
+              bpy.ops.render.render(write_still=True)
+              report.append({'id':id,'source_frame':f,'lens':lens,'location':list(loc),'target':list(target),'fstop':stop,'status':'STILL_UNREVIEWED'})
+          (out/'manifest.json').write_text(json.dumps({'scope':'camera-only diagnostic stills; zero additional validated motion frames; no production approval','source_scene_sha256':'5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6','shots':report},indent=2))
+          PY
+          python -m py_compile /tmp/coverage.py
+          /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P /tmp/coverage.py -- "$PWD/evidence" | tee evidence/render.log
+          for F in evidence/raw/*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          import json,hashlib
+          p=Path('evidence');m=json.loads((p/'manifest.json').read_text());assert len(m['shots'])==6
+          names=[f"{s['id']}_{s['source_frame']:04d}.png" for s in m['shots']]
+          sheet=Image.new('RGB',(1080,2*668),(25,25,25));d=ImageDraw.Draw(sheet);m['files']={}
+          for sub in ('raw','post'):
+              assert sorted(x.name for x in (p/sub).glob('*.png'))==sorted(names)
+              for i,name in enumerate(names):
+                  f=p/sub/name
+                  with Image.open(f) as im:
+                      assert im.size==(360,640)
+                      if sub=='post':
+                          x=(i%3)*360;y=(i//3)*668
+                          sheet.paste(im.convert('RGB'),(x,y));d.text((x+8,y+645),name,fill='white')
+                  m['files'][str(f.relative_to(p))]=hashlib.sha256(f.read_bytes()).hexdigest()
+          sheet.save(p/'sheet.jpg',quality=95)
+          (p/'manifest.json').write_text(json.dumps(m,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step4-six-camera-stills
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
