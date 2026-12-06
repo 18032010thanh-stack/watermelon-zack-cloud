@@ -128,3 +128,33 @@ rep("new T.CylinderGeometry(.00095,.00095,dims[ax],6)","new T.CylinderGeometry(.
 rep("const k=1.08*span*scale/.335;blade.quaternion.copy(q)","const k=.98*span*scale/.335;blade.quaternion.copy(q)")
 f.write_text(s)
 print('COFFEE DROP D4 MICRO TRIAL PREPARED')
+
+# D5: targeted dark-micro contrast and continuous field, based on D4 evidence.
+s=f.read_text()
+shutil.copy2('episode-02/density-volume.js',k/'continuous-cut/density-volume.js')
+rep("import {coffeeDrop} from './coffee-drop.js';","import {coffeeDrop} from './coffee-drop.js';\nimport {makeDensityVolume} from './density-volume.js';")
+# Replace the point-cloud provider ONLY for atom/proton/quarks; leave
+# molecule/nucleus/solution providers and exact cut ledger intact.
+a=s.index(" // Probability/field sample visualization.")
+b=s.index(" if(stage==='atom'){",a)
+s=s[:a]+" g.add(makeDensityVolume(dims,ranges,target,factor,stage));\n"+s[b:]
+rep("color:0x54758e,transparent:true,opacity:.65","color:0xb9cde3,transparent:true,opacity:.60")
+rep("std('#294d68',.65,.05)","std('#99b1c6',.65,.05)")
+# Project-local backdrop. No changes to engine LOOK, lights, or reflection rig.
+rep("const W=.34,top=.75,EPS=1e-7,root=new T.Group();scene.add(root);","""const W=.34,top=.75,EPS=1e-7,root=new T.Group();scene.add(root);
+const microBackdrop=new T.Mesh(new T.SphereGeometry(12,32,20),new T.ShaderMaterial({
+ side:T.BackSide,depthWrite:false,toneMapped:false,
+ vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'varying vec3 p;void main(){float h=clamp(normalize(p).y*.5+.5,0.,1.);gl_FragColor=vec4(mix(vec3(.012,.018,.032),vec3(.045,.060,.10),h),1.);}'
+}));microBackdrop.userData.noEnv=true;microBackdrop.renderOrder=-100;microBackdrop.visible=false;scene.add(microBackdrop);""")
+rep("const p=poseAt(L,F(t)),e=p.event,a=active?.id===e.n?active:buildEvent(e);","const p=poseAt(L,F(t)),e=p.event,a=active?.id===e.n?active:buildEvent(e);microBackdrop.visible=e.n>69;")
+# Keep a true schematic, enlarge the whole H2O graph with proportional
+# spacing, not the oxygen ball in isolation.
+rep("const rr=Math.min(.036*factor,Math.min(...dims)*.16);","const rr=Math.min(.12*factor,Math.min(...dims)*.20);")
+rep("offset(c,.079*Math.cos(angle),.079*Math.sin(angle),0)","offset(c,.255*Math.cos(angle),.255*Math.sin(angle),0)")
+rep("[[-.23,.20,.19,.5],[.24,-.21,-.17,1.2],[.22,.22,-.21,2.0],[-.22,-.24,.22,3.2]]","[[-.55,.48,.39,.5],[.56,-.51,-.38,1.2],[.52,.53,-.54,2.0],[-.53,-.49,.50,3.2]]")
+# Center explanatory text during final hold, not an unexplained glyph.
+rep("const n=p.n,stage=stageOf(p.event.n-1),size=labelSize(Math.max(...p.region.size)),key=n+'|'+stage.stage;","const n=p.n,stage=stageOf(p.event.n-1),size=labelSize(Math.max(...p.region.size)),ending=p.n===L.end&&p.separation>=.999,key=n+'|'+stage.stage+'|'+ending;info.position.y=ending?0:.156;")
+rep("for(const [str,y,fs] of [[n+(n===1?' CUT':' CUTS'),112,78],[size+' REGION',205,48],[stage.label,277,36],[n>=141?'NO QUARK SUBSTRUCTURE OBSERVED':n>=42?'SYMBOLIC KNIFE · REGION DIVISION':'IDEALIZED LIQUID DIVISION',350,25]])","for(const [str,y,fs] of (ending?[[n+' CUTS',105,80],[size+' REGION',205,49],['NO OBSERVED',298,43],['QUARK SUBSTRUCTURE',362,38]]:[[n+(n===1?' CUT':' CUTS'),112,78],[size+' REGION',205,48],[stage.label,277,36],[n>=141?'NO QUARK SUBSTRUCTURE OBSERVED':n>=42?'SYMBOLIC KNIFE · REGION DIVISION':'IDEALIZED LIQUID DIVISION',350,25]]))")
+f.write_text(s)
+print('COFFEE DROP D5 VOLUME CONTRAST TRIAL PREPARED')

@@ -2,7 +2,7 @@ name: Episode 02 — coffee droplet visual diagnostic
 on:
   push:
     branches: [main]
-    paths: ['episode-02/coffee-drop.js','episode-02/prepare-render.py','.github/workflows/episode-02-render.yml']
+    paths: ['episode-02/coffee-drop.js','episode-02/density-volume.js','episode-02/prepare-render.py','.github/workflows/episode-02-render.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,6 +31,7 @@ jobs:
           python3 episode-02/prepare-render.py
           node --check production/continuous-cut/film.js
           node --check production/continuous-cut/coffee-drop.js
+          node --check production/continuous-cut/density-volume.js
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -45,20 +46,20 @@ jobs:
           npm run setup
           npm run log-check
           mkdir -p out
-      - name: Render D4 micro comparison regression
+      - name: Render D5 volume and endpoint regression
         working-directory: production
         run: |
-          node render.mjs --stills=22,23,24,25,27,29,33,35,36,37,39,41,43,46,47.5 --s=.5 --n=1 --out=coffee-stills
+          node render.mjs --stills=22,22.6,23,23.5,24,25,27,29,33,36,37,39,41,43,47.5 --s=.5 --n=1 --out=coffee-stills
           test "$(find coffee-stills -name '*.jpg' | wc -l)" -eq 15
-          node render.mjs --video --quality=preview --s=.5 --n=1 --from=35 --to=39 --out=out/drop-nucleus-d4.mp4
-          node render.mjs --video --quality=preview --s=.5 --n=1 --from=22 --to=28 --out=out/drop-atom-d4.mp4
-          for v in out/drop-nucleus-d4.mp4 out/drop-atom-d4.mp4; do
+          node render.mjs --video --quality=preview --s=.5 --n=1 --from=45 --to=47.8 --out=out/drop-ending-d5.mp4
+          node render.mjs --video --quality=preview --s=.5 --n=1 --from=23 --to=26 --out=out/drop-atom-d5.mp4
+          for v in out/drop-ending-d5.mp4 out/drop-atom-d5.mp4; do
             ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames,r_frame_rate -of json "$v" > "$v.json"
           done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: episode-02-coffee-drop-d4-evidence
+          name: episode-02-coffee-drop-d5-evidence
           path: |
             production/coffee-stills/
             production/out/
