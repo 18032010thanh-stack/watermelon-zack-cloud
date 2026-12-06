@@ -1,0 +1,63 @@
+name: Zack Working — blue artifact A/B and scene cleanup
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['working/rc1/backpack_ab.py','working/rc1/remove_story_props.py','.github/workflows/zack-blue-artifact-ab.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        ep: ['01','02']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47616433553'
+          name: story-bake-${{ matrix.ep }}
+          path: inputs
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Validate working scripts and install Blender
+        run: |
+          set -euo pipefail
+          python3 -m py_compile working/rc1/backpack_ab.py working/rc1/remove_story_props.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc1/install_blender.sh
+      - name: Compare exact frames before and after removing named Backpack
+        run: |
+          set -euo pipefail
+          /tmp/blender/blender -b inputs/story-packed.blend --python-exit-code 1 -P working/rc1/backpack_ab.py -- "${{ matrix.ep }}" "$PWD/evidence"
+          test -s evidence/story-cleaned.blend
+          test -s evidence/report.json
+          sha256sum inputs/story-packed.blend evidence/story-cleaned.blend > evidence/scene-sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blue-artifact-ab-${{ matrix.ep }}
+          path: |
+            evidence/*.png
+            evidence/report.json
+            evidence/scene-sha256.txt
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: story-cleaned-${{ matrix.ep }}
+          path: evidence/story-cleaned.blend
+          if-no-files-found: error
+          retention-days: 14
