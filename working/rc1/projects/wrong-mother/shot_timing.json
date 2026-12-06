@@ -1,0 +1,122 @@
+{
+  "status": "MACHINE_TIMING_VERIFIED_LISTENING_PENDING",
+  "fps": 30,
+  "duration": 59.959375,
+  "frame_count": 1799,
+  "voice_sha256": "402ecf951e4e84913accfe2d23b8fbf8cd1c5ff2d147f6fae911a6048d62cb7c",
+  "method": "exact blockwise ASR; two individual model insertions retained",
+  "shots": [
+    {
+      "id": "S01",
+      "word_index": 0,
+      "anchor": "she",
+      "frame_start": 1,
+      "frame_end": 124
+    },
+    {
+      "id": "S02",
+      "word_index": 9,
+      "anchor": "the",
+      "frame_start": 125,
+      "frame_end": 271
+    },
+    {
+      "id": "S03",
+      "word_index": 22,
+      "anchor": "she",
+      "frame_start": 272,
+      "frame_end": 386
+    },
+    {
+      "id": "S04",
+      "word_index": 33,
+      "anchor": "but",
+      "frame_start": 387,
+      "frame_end": 488
+    },
+    {
+      "id": "S05",
+      "word_index": 42,
+      "anchor": "he",
+      "frame_start": 489,
+      "frame_end": 613
+    },
+    {
+      "id": "S06",
+      "word_index": 55,
+      "anchor": "she",
+      "frame_start": 614,
+      "frame_end": 745
+    },
+    {
+      "id": "S07",
+      "word_index": 66,
+      "anchor": "suddenly",
+      "frame_start": 746,
+      "frame_end": 838
+    },
+    {
+      "id": "S08",
+      "word_index": 72,
+      "anchor": "it",
+      "frame_start": 839,
+      "frame_end": 900
+    },
+    {
+      "id": "S09",
+      "word_index": 76,
+      "anchor": "she",
+      "frame_start": 901,
+      "frame_end": 1048
+    },
+    {
+      "id": "S10",
+      "word_index": 93,
+      "anchor": "he",
+      "frame_start": 1049,
+      "frame_end": 1176
+    },
+    {
+      "id": "S11",
+      "word_index": 105,
+      "anchor": "she",
+      "frame_start": 1177,
+      "frame_end": 1245
+    },
+    {
+      "id": "S12",
+      "word_index": 109,
+      "anchor": "that",
+      "frame_start": 1246,
+      "frame_end": 1369
+    },
+    {
+      "id": "S13",
+      "word_index": 122,
+      "anchor": "the",
+      "frame_start": 1370,
+      "frame_end": 1503
+    },
+    {
+      "id": "S14",
+      "word_index": 135,
+      "anchor": "but",
+      "frame_start": 1504,
+      "frame_end": 1647
+    },
+    {
+      "id": "S15",
+      "word_index": 152,
+      "anchor": "it",
+      "frame_start": 1648,
+      "frame_end": 1731
+    },
+    {
+      "id": "S16",
+      "word_index": 157,
+      "anchor": "it",
+      "frame_start": 1732,
+      "frame_end": 1799
+    }
+  ]
+}

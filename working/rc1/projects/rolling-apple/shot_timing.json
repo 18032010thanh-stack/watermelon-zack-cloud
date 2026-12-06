@@ -1,0 +1,136 @@
+{
+  "status": "MACHINE_TIMING_VERIFIED_LISTENING_PENDING",
+  "fps": 30,
+  "duration": 59.832,
+  "frame_count": 1795,
+  "voice_sha256": "c38f5cf2f85fdf8fd08b0b9e7b63d65d771a0955238af917938cd057f896f69b",
+  "method": "exact ASR source rows",
+  "shots": [
+    {
+      "id": "S01",
+      "word_index": 0,
+      "anchor": "an",
+      "frame_start": 1,
+      "frame_end": 136
+    },
+    {
+      "id": "S02",
+      "word_index": 13,
+      "anchor": "the",
+      "frame_start": 137,
+      "frame_end": 245
+    },
+    {
+      "id": "S03",
+      "word_index": 22,
+      "anchor": "he",
+      "frame_start": 246,
+      "frame_end": 325
+    },
+    {
+      "id": "S04",
+      "word_index": 30,
+      "anchor": "but",
+      "frame_start": 326,
+      "frame_end": 426
+    },
+    {
+      "id": "S05",
+      "word_index": 42,
+      "anchor": "he",
+      "frame_start": 427,
+      "frame_end": 512
+    },
+    {
+      "id": "S06",
+      "word_index": 51,
+      "anchor": "the",
+      "frame_start": 513,
+      "frame_end": 595
+    },
+    {
+      "id": "S07",
+      "word_index": 59,
+      "anchor": "he",
+      "frame_start": 596,
+      "frame_end": 687
+    },
+    {
+      "id": "S08",
+      "word_index": 69,
+      "anchor": "she",
+      "frame_start": 688,
+      "frame_end": 779
+    },
+    {
+      "id": "S09",
+      "word_index": 78,
+      "anchor": "once",
+      "frame_start": 780,
+      "frame_end": 855
+    },
+    {
+      "id": "S10",
+      "word_index": 86,
+      "anchor": "his",
+      "frame_start": 856,
+      "frame_end": 955
+    },
+    {
+      "id": "S11",
+      "word_index": 97,
+      "anchor": "a",
+      "frame_start": 956,
+      "frame_end": 1093
+    },
+    {
+      "id": "S12",
+      "word_index": 110,
+      "anchor": "gravity",
+      "frame_start": 1094,
+      "frame_end": 1227
+    },
+    {
+      "id": "S13",
+      "word_index": 123,
+      "anchor": "she",
+      "frame_start": 1228,
+      "frame_end": 1324
+    },
+    {
+      "id": "S14",
+      "word_index": 133,
+      "anchor": "the",
+      "frame_start": 1325,
+      "frame_end": 1418
+    },
+    {
+      "id": "S15",
+      "word_index": 141,
+      "anchor": "this",
+      "frame_start": 1419,
+      "frame_end": 1516
+    },
+    {
+      "id": "S16",
+      "word_index": 151,
+      "anchor": "he",
+      "frame_start": 1517,
+      "frame_end": 1622
+    },
+    {
+      "id": "S17",
+      "word_index": 160,
+      "anchor": "then",
+      "frame_start": 1623,
+      "frame_end": 1752
+    },
+    {
+      "id": "S18",
+      "word_index": 173,
+      "anchor": "he",
+      "frame_start": 1753,
+      "frame_end": 1795
+    }
+  ]
+}
