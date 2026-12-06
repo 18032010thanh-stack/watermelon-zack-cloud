@@ -1,0 +1,133 @@
+{
+  "title": "The Woman at 2:13",
+  "revision": "V4_USER_NARRATED_HORROR",
+  "word_count": 178,
+  "target_seconds": 60,
+  "shot_count": 18,
+  "master_spec": "../../MASTER_PRODUCTION_SPEC.md",
+  "opening": {
+    "id": "S01",
+    "mode": "CCTV",
+    "date": "2024-11-17",
+    "clock": "02:13:00",
+    "single_bend": true,
+    "smile": true,
+    "subtle_red_eyes": true
+  },
+  "shots": [
+    {
+      "id": "S01",
+      "action": "cctv_once",
+      "narration": "She bent backward, smiled, and her eyes turned red.",
+      "mode": "CCTV"
+    },
+    {
+      "id": "S02",
+      "action": "boy_wakes",
+      "narration": "That morning, her son came downstairs, still thinking about the strange recording.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S03",
+      "action": "normal_mom",
+      "narration": "His mother was standing in the kitchen, looking completely normal.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S04",
+      "action": "question",
+      "narration": "He asked what she had been doing there during the night.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S05",
+      "action": "reaction",
+      "narration": "Her smile disappeared, and she told him never to watch that camera again.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S06",
+      "action": "door",
+      "narration": "Then she hurried toward the hallway and locked the door.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S07",
+      "action": "listen",
+      "narration": "The boy heard someone knocking from the other side.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S08",
+      "action": "voice",
+      "narration": "A familiar voice called his name, asking him to open it.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S09",
+      "action": "look",
+      "narration": "He turned to his mother, but she silently shook her head.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S10",
+      "action": "warning",
+      "narration": "She whispered that whatever was outside could imitate anyone's voice.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S11",
+      "action": "step",
+      "narration": "The boy took a step back as the knocking grew louder.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S12",
+      "action": "silence",
+      "narration": "Then everything suddenly went quiet.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S13",
+      "action": "reveal",
+      "narration": "His mother pointed toward the kitchen window.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S14",
+      "action": "outside",
+      "narration": "A figure with her face was standing outside, smiling at him.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S15",
+      "action": "escape",
+      "narration": "She grabbed his hand and led him away from the window.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S16",
+      "action": "clock",
+      "narration": "As they left the kitchen, the clock stopped at two thirteen.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S17",
+      "action": "twist",
+      "narration": "And from behind the locked door, the boy heard his own voice.",
+      "mode": "CINEMATIC"
+    },
+    {
+      "id": "S18",
+      "action": "end",
+      "narration": "He never answered it.",
+      "mode": "CINEMATIC"
+    }
+  ],
+  "rules": [
+    "One opening surveillance shot; never replay or repeat it; one bend only.",
+    "Subsequent scenes use original author cinematic rules: motivated shots, eye focus, eased motion, lighting, IK, face and story causality.",
+    "Full voice and 60s story, preview only first 600 frames; original old version superseded, not overwritten.",
+    "No gore; subtle fictional red eye effect only on opening smile."
+  ]
+}
