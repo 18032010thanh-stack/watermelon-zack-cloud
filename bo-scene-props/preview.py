@@ -5,9 +5,10 @@ from mathutils import Vector
 out,engine=map(pathlib.Path,sys.argv[sys.argv.index("--")+1:]);out=out.resolve();out.mkdir(parents=True,exist_ok=True)
 sys.path[:0]=[str(engine.resolve()/"bounce/render"),str(engine.resolve()/"bounce/core"),str(pathlib.Path(__file__).resolve().parent)]
 import proplib,propinfo
-from small_props import register,set_lamps,BUILDERS
+from small_props import register,set_lamps
+import large_props
 bpy.ops.wm.read_factory_settings(use_empty=True)
-register()
+register();large_props.register()
 sc=bpy.context.scene
 try:sc.render.engine="BLENDER_EEVEE_NEXT"
 except TypeError:sc.render.engine="BLENDER_EEVEE"
@@ -35,7 +36,7 @@ def frame(root,name):
     return [list(lo),list(hi)]
 results=[]
 selected=set(filter(None,os.environ.get("BO_PROP_QA","").split(",")))
-for name,count in [("bo_flashlight",1),("bo_headlamp",1),("bo_four_lamp_hat",4),("bo_bread_basket",0)]:
+for name,count in [("bo_flashlight",1),("bo_headlamp",1),("bo_four_lamp_hat",4),("bo_bread_basket",0), *[(n,0) for n in large_props.BUILDERS]]:
     if selected and name not in selected:continue
     root=proplib.build(name);bpy.context.view_layer.update()
     lights=set_lamps(root,True);assert len(lights)==count
@@ -62,6 +63,26 @@ for name,count in [("bo_flashlight",1),("bo_headlamp",1),("bo_four_lamp_hat",4),
             assert mn[0]>=-.795 and mx[0]<=.795 and mn[1]>=-.505 and mx[1]<=.505, "Loaf protrudes outside inner wall footprint"
             ranges.append([mn,mx])
         checks["loaf_bounds"]=ranges
+    if name in ("bo_ice_van","bo_rescue_truck","bo_cargo_truck"):
+        dg=bpy.context.evaluated_depsgraph_get();seats=[]
+        for x in (-2.45,2.45):
+            hit,p,*_=sc.ray_cast(dg,Vector((x,3.55,7.9)),Vector((0,0,-1)),distance=7)
+            assert hit and abs(p.z-2.8)<.03, "seat obstruction or missing pad"
+            hit,r,*_=sc.ray_cast(dg,Vector((x,3.55,2.85)),Vector((0,0,1)),distance=7)
+            assert hit and abs(r.z-8.25)<.03, "roof clearance not as authored"
+            seats.append({"x":x,"seat_z":float(p.z),"roof_z":float(r.z)})
+        checks["seat_vertical_rays"]=seats
+        doors=[o for o in root.children if o.name.startswith("door_")];assert len(doors)==2
+        for o in doors:o.rotation_euler.z=math.radians(o["open_yaw_deg"])
+        bpy.context.view_layer.update()
+        if name=="bo_ice_van":
+            mid=Vector((0,4.4,4.9));cam.location=mid+Vector((12,5,3));cam.rotation_euler=(mid-cam.location).to_track_quat("-Z","Y").to_euler();cam.data.ortho_scale=13
+            sc.render.filepath=str(out/"bo_ice_van_cabin.png");bpy.ops.render.render(write_still=True)
+        for o in doors:o.rotation_euler.z=0
+    if name=="bo_open_bin":
+        hit,p,*_=sc.ray_cast(bpy.context.evaluated_depsgraph_get(),Vector((0,0,6)),Vector((0,0,-1)),distance=7)
+        assert hit and abs(p.z-.24)<.03, "bin interior filled or missing base"
+        checks["cavity_depth"]=5.55-float(p.z)
     if count:
         set_lamps(root,False);assert all(ob.data.energy==0 for ob in lights)
         for lens in [o for o in root.children_recursive if o.get("bo_lens")]:
