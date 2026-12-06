@@ -1,4 +1,4 @@
-name: Zack Working — RC1.3 G5 first contact risk poses
+name: Zack Working — G5 C028 spoon grip delta only
 on:
   push:
     branches: [zack-blender-stories]
@@ -14,14 +14,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - episode: apple
-            run: '47649772636'
-            scene: g3-apple-spatial-scene
           - episode: wrong-mother
             run: '47651572117'
             scene: g3-c025-breakfast-scene
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,7 +56,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: g5-${{ matrix.episode }}-first-contact-review
+          name: g5-${{ matrix.episode }}-c028-grip-review
           path: |
             evidence/*.png
             evidence/*.json
@@ -69,6 +66,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: g5-${{ matrix.episode }}-first-contact-scene
+          name: g5-${{ matrix.episode }}-c028-grip-scene
           path: evidence/risk-pose-packed.blend
           retention-days: 14
