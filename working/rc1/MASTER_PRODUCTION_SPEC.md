@@ -45,3 +45,8 @@ Parallelize independent preparation, rendering and QA. Keep this spec linked fro
 
 ## 7. Working checkpoint
 Episode 02 full script and recording schedule now in projects/woman-0213/{script.txt,anchors.json,plan.json}; 173 words / 18 beats, actual duration and alignment pending. Full story includes deliberate final timestamp anomaly, no footage claim. Episode 01 staging now collects object names before deleting hierarchies (fix for removed StructRNA); confirmed voice remains artifact 15974357462, do not regenerate. New independent preparation workflow runs apple stage and horror voice; visual validation remains outstanding.
+
+## Mandatory parallel dispatch — user rule (C013)
+Do not stop after writing plan/code. Dispatch a render-ready episode immediately, then continue the independent other episode. Dispatch it as soon as ready without waiting for the first to finish. Preparation/voice jobs are not render jobs. Continue every executable independent task; stop only at a genuine dependency wait after both preview workflows are dispatched and no independent work remains, or disclose an actual tool/access/approval blocker. Keep quality and user 20s approval gate; no remaining 40s render before approval. RC1 frozen; rule-only RC1.1-policy archive prepared separately, not an engine release.
+
+Apple staging run 47620511606 PASS, artifact 15974549056; actual stills: board camera blocked by Mom, board floating, wide view hides boy. These are not visually approved. First20 bake attempts lower board/pivot, corrected camera positions and physical contact; visual proof required. Horror voice failed on clock token representation; repair in parallel.

@@ -1,0 +1,145 @@
+name: Zack Working — rolling-apple first 20s preview
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['working/rc1/projects/rolling-apple/bake20.py','working/rc1/projects/rolling-apple/post.py','.github/workflows/zack-rolling-apple-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  B: /tmp/blender/blender
+jobs:
+  bake:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47620511606'
+          name: rolling-apple-stage
+          path: inputs/scene
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47618911424'
+          name: rolling-apple-voice
+          path: inputs/voice
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - run: |
+          set -euo pipefail
+          mkdir -p rc evidence
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          python -m py_compile working/rc1/projects/rolling-apple/bake20.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc1/install_blender.sh
+          "$B" -b inputs/scene/staged-packed.blend --python-exit-code 1 -P working/rc1/projects/rolling-apple/bake20.py -- "$PWD/rc/engine/zack-3d-short/scripts" "$PWD/inputs/voice/voice" "$PWD/evidence"
+          "$B" -b evidence/story.blend --python-exit-code 1 -P rc/engine/blender-render-farm/scripts/pack.py -- "$PWD/evidence/story-packed.blend" | tee evidence/pack.log
+          grep -Fx 'MISSING []' evidence/pack.log
+          cp inputs/voice/voice/{vo.wav,captions.srt,shot_timing.json} evidence/
+          sha256sum evidence/story-packed.blend evidence/vo.wav > evidence/hashes.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rolling-apple-bake-first20
+          path: |
+            evidence/story-packed.blend
+            evidence/story.json
+            evidence/vo.wav
+            evidence/captions.srt
+            evidence/shot_timing.json
+            evidence/hashes.txt
+          if-no-files-found: error
+          retention-days: 14
+  render:
+    needs: bake
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: rolling-apple-bake-first20
+          path: evidence
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - run: |
+          set -euo pipefail
+          mkdir rc
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          sha256sum -c evidence/hashes.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc1/install_blender.sh
+          START=$(( ${{ matrix.shard }} * 100 + 1 ))
+          END=$(( START + 99 ))
+          "$B" -b evidence/story-packed.blend --python-exit-code 1 -P rc/engine/blender-render-farm/scripts/render_frames.py -- "$PWD/frames" 12 540 "$START-$END"
+          test "$(find frames -name 'k_*.png' | wc -l)" -eq 100
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rolling-apple-frames-${{ matrix.shard }}
+          path: frames
+          if-no-files-found: error
+          retention-days: 14
+  assemble:
+    needs: render
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: rolling-apple-bake-first20
+          path: evidence
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rolling-apple-frames-*
+          path: frames
+          merge-multiple: true
+      - run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          assert all((Path('frames')/f'k_{f:04d}.png').stat().st_size>0 for f in range(1,601))
+          PY
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq;sudo apt-get install -y ffmpeg;fi
+          ffmpeg -nostdin -loglevel error -y -framerate 30 -start_number 1 -i frames/k_%04d.png -i evidence/vo.wav -t 20 -vf "subtitles=evidence/captions.srt:force_style='FontSize=15,Alignment=2,MarginV=26,Outline=2'" -c:v libx264 -crf 19 -pix_fmt yuv420p -c:a aac evidence/first20-unreviewed.mp4
+          ffprobe -v error -show_streams -show_format -of json evidence/first20-unreviewed.mp4 > evidence/ffprobe.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rolling-apple-first20-unreviewed
+          path: |
+            evidence/first20-unreviewed.mp4
+            evidence/story.json
+            evidence/ffprobe.json
+            evidence/shot_timing.json
+          if-no-files-found: error
+          retention-days: 14
