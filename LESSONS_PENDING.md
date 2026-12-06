@@ -1,0 +1,22 @@
+# LESSONS_PENDING — staging register (not production instructions)
+
+Baseline: immutable WATERMELON_TO_QUARK_V2_RC1.zip, package run 47613480764, artifact 15972082662, source commit 04bdd0c38038b56e7c4a5b396f24bc9cb1a8df4a. Retain baseline and SHA256 manifest. Never overwrite it. Current working overlay: rc1-delta/; it is experimental and reversible via Git history, not a released Skill update.
+
+## Change-control policy (user decision)
+- Record material defects and proposed generalizable lessons here, not immediately in RC1, SKILL.md, or the original engine.
+- Separate observation, root-cause hypothesis, evidence, proposed fix, actual test result, regression risk, rollback, and promotion status. A defect can be AI misuse, project implementation, asset, infrastructure, documentation, engine, or unresolved. Do not label an instruction missing without verifying it against the frozen skill and code.
+- Apply necessary production fixes only in the working overlay; keep deltas minimal. Retain the baseline, commit IDs and before/after evidence. A failed hypothesis is rejected or reverted; preserve the record, not the bad change.
+- Record recurring or consequential issues; combine duplicates. Do not add one-off incidental mistakes to the future Skill.
+- Review in batches at completion of the watermelon video or at an explicit milestone when there is sufficient evidence; do not automatically promote by elapsed time alone. User approval is required before publishing RC2 as a replacement baseline.
+- Promotion requires confirmed root cause, proof the proposed remedy solves it, evidence that relevant regression tests and visual quality checks pass, and proof the lesson is reusable or necessary for this project. Distinguish project-specific code from general rules. Build a NEW ZIP, never replace RC1 in place. Preserve both versions and independent SHA256 manifests; provide rollback instructions and change summary.
+- No promotion from unreviewed stills, successful CI alone, speculation, or an unapproved video. No new validation infrastructure unless existing checks cannot cover a material risk.
+
+## Pending observations
+| ID | Observation / evidence | Classification / proposed action | State |
+|---|---|---|---|
+| P001 | V6 run 47611353297 generated 1602 frames; informational SwiftShader line matched shader regex and renderer exited 2 | Tooling false-positive documented; narrow classifier fix already included in frozen RC1. Verify runtime using RC1, do not re-edit baseline. | Runtime validation pending |
+| P002 | V6 review: molecular diagram too small, HUD obscures details, sparse electron-field schematic | Project visual implementation or camera/HUD use, not established engine/skill defect. V7 overlay adjusts diagram, field, HUD and fill. Compare actual V6/V7 images and motion; revert any regressions. | Trial, unverified |
+| P003 | V6 final quark-scale region visually empty | Design tradeoff: preserve scientific uncertainty; V7 uses a labeled probe reticle, not an invented particle. Check marker legibility and interpretation. Do not generalize as a mandatory rule. | Trial, unverified |
+| P004 | Narration-to-ledger mapping incomplete | Known implementation task, not evidence of engine or documentation defect. Implement after wording approval; test milestone synchronization. | Open |
+
+Current run: 47613963052. No RC2 authorized. This register is separate from the build inputs and is not a trigger for rerender.
