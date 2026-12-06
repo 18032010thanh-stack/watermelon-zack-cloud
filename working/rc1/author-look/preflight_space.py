@@ -112,24 +112,25 @@ table=bpy.data.objects['Table'];bowl=bpy.data.objects['P_wooden_bowl_01'];spoon=
 if ep=='apple':
     hide(M,True);hide(K,False)
     board=bpy.data.objects['Board'];apple=bpy.data.objects['P_food_apple_01.001']
-    tl,th=bounds(table);tx=(tl.x+th.x)/2;ty=th.y-.20;tb=tree([table])
+    table.scale.z*=1.32;upd();place(table,-.55,-.45,0)
+    tl,th=bounds(table);tx=(tl.x+th.x)/2;ty=th.y-.175;tb=tree([table])
     z=surface(tb,tx,ty);assert z is not None
     place(board,tx,ty,z);bb=tree([board]);a,b=bounds(board)
     bx=(a.x+b.x)/2;by=(a.y+b.y)/2
     ax=bx-.12;az=surface(bb,ax,by);assert az is not None
     place(apple,ax,by,az)
-    bx2=bx-.32;by2=th.y-.06;bz=surface(tb,bx2,by2);assert bz is not None
+    bx2=bx-.46;by2=th.y-.17;bz=surface(tb,bx2,by2);assert bz is not None
     place(bowl,bx2,by2,bz)
     # Rest the future shim beside board only; slope/contact solve belongs G5.
     sx=bx+.33;sy=th.y-.10;sz=surface(tb,sx,sy);assert sz is not None
     place(spoon,sx,sy,sz)
     for lab,o,tr in [('board/table',board,tb),('apple/board',apple,bb),('bowl/table',bowl,tb),('spoon/table',spoon,tb)]:check_support(lab,o,tr)
-    target=center(apple)+Vector((0,.03,0))
-    stations=[(target.x+dx,th.y+dy,0) for dx in (-.09,.04,.16) for dy in (.10,.18)]
+    target=center(apple)+Vector((0,.04,0))
+    stations=[(target.x+dx,th.y+dy,0) for dx in (-.12,0,.12) for dy in (.065,.10)]
     arow=select_station(K,target,stations,'R',15)
     eye=H['eye_mid'](K)
     render('apple-interaction-space',(target.x+.68,by-1.05,1.28),(eye+target)/2,target,36)
-    bt=center(bowl)+Vector((.05,.04,.02));brow=select_station(K,bt,[(bt.x+dx,th.y+dy,0) for dx in (-.08,.05,.14) for dy in (.10,.18)],'R',12)
+    bt=center(bowl)+Vector((.02,.105,.018));brow=select_station(K,bt,[(bt.x+dx,th.y+dy,0) for dx in (-.10,0,.10) for dy in (.065,.10)],'R',12)
     eye=H['eye_mid'](K)
     render('apple-bowl-space',(bt.x+.80,by-1.08,1.30),(eye+bt)/2,bt,36)
     report['assets']=[{'name':o.name,'source':'original packed C020', 'dimensions_m':list(bounds(o)[1]-bounds(o)[0])} for o in (table,board,apple,bowl,spoon)]
@@ -144,9 +145,9 @@ elif ep=='wrong-mother':
     check_support('bowl/counter',bowl,cb);check_support('spoon/counter',spoon,cb)
     target=center(spoon)+Vector((0,0,.015))
     mrow=select_station(M,target,[(target.x+dx,.83+dy,0) for dx in (-.12,0,.12) for dy in (0,.08)],'L',6)
-    mpos=Vector(mrow['position']);stand(K,(.28,.38,0),H['eye_mid'](M))
+    mpos=Vector(mrow['position']);stand(K,(-1.22,.38,0),H['eye_mid'](M))
     me,ke=H['eye_mid'](M),H['eye_mid'](K)
-    render('mother-breakfast-space',(.85,.10,1.54),(me+center(bowl))/2,center(bowl),36)
+    render('mother-breakfast-space',(mpos.x+1.05,1.13,1.48),(me+center(bowl))/2,me,40,4.5)
     # Reuse actual source-listed CC0 standing frame (not an invented flat
     # picture); re-use the rendered project cast photograph from evidence.
     framepath=src/'assets/standing_picture_frame_01/standing_picture_frame_01.gltf'
@@ -171,16 +172,41 @@ elif ep=='wrong-mother':
                     n.image=image;replaced.append(m.name)
     assert replaced,('No artwork diffuse replaced',[m.name for m in artwork])
     # Put evidence on clear dining table, away from red countertop appliance.
-    place(table,-.55,-.45,0);tl,th=bounds(table);tb=tree([table])
-    fx=-.55;fy=th.y-.16;fz=surface(tb,fx,fy);assert fz is not None
-    fr.rotation_euler.z=math.pi;upd();place(fr,fx,fy,fz)
+    table.scale.z*=1.32;upd();place(table,-.55,-.45,0);tl,th=bounds(table);tb=tree([table])
+    fx=-.55;fy=th.y-.18;fz=surface(tb,fx,fy);assert fz is not None
+    # Determine the visible artwork face from its evaluated polygon normal,
+    # rather than guessing the imported mesh orientation.
+    upd();dep=bpy.context.evaluated_depsgraph_get();faces=[]
+    for ob in meshes(fr):
+        ev=ob.evaluated_get(dep);me=ev.to_mesh()
+        try:
+            for poly in me.polygons:
+                if poly.material_index<len(ob.material_slots) and ob.material_slots[poly.material_index].material in artwork:
+                    normal=(ev.matrix_world.to_3x3().inverted().transposed()@poly.normal).normalized()
+                    if abs(normal.z)<.80:faces.append((poly.area,normal))
+        finally:ev.to_mesh_clear()
+    assert faces,'Artwork front missing'
+    front=max(faces,key=lambda q:q[0])[1];fr.rotation_euler.z+=math.pi/2-math.atan2(front.y,front.x)
+    upd();place(fr,fx,fy,fz)
     check_support('photo frame/table',fr,tb)
     pt=center(fr)+Vector((0,0,.025))
-    krow=select_station(K,pt,[(pt.x+dx,th.y+dy,0) for dx in (-.10,.02,.14) for dy in (.10,.18)],'R',12)
+    krow=select_station(K,pt,[(pt.x+dx,th.y+dy,0) for dx in (-.15,-.05,.08) for dy in (.065,.10)],'R',15)
     # Mother has room at the side of the table and can look toward evidence.
-    stand(M,(tl.x-.26,fy+.18,0),pt,4)
-    render('family-photo-space',(pt.x+.67,fy+.94,1.26),(H['eye_mid'](K)+pt)/2,pt,38)
-    render('family-photo-insert',(pt.x+.14,fy+.51,pt.z+.17),pt,pt,50,4)
+    stand(M,(th.x+.18,fy+.20,0),pt,4)
+    # Off-axis insert: inspect actual camera→artwork rays and choose clear view.
+    candidates=[Vector((pt.x+dx,fy+dy,pt.z+dz)) for dx in (.35,-.35,.50,-.50) for dy in (.36,.52) for dz in (.18,.30)]
+    def clear_view(pos):
+        direction=pt-pos;distance=direction.length;direction.normalize()
+        dep=bpy.context.evaluated_depsgraph_get()
+        hit,loc,normal,idx,obj,matrix=sc.ray_cast(dep,pos,direction,distance=distance+.04)
+        return bool(hit and (obj==fr or obj in fr.children_recursive))
+    clear=[pos for pos in candidates if clear_view(pos)]
+    report['checks'].append({'photo_center_ray_clear_candidates':len(clear),'total':len(candidates)})
+    assert clear,'No unobstructed photo insert camera'
+    render('family-photo-insert',clear[0],pt,pt,50,4)
+    # Two-shot from table side, keep actor and framed image in useful space.
+    eye=H['eye_mid'](K);me=H['eye_mid'](M)
+    render('family-photo-space',(pt.x+.10,fy-1.12,1.48),(eye+me+pt)/3,pt,29,5.6)
     report['assets']=[{'name':o.name,'source':'original packed C020','dimensions_m':list(bounds(o)[1]-bounds(o)[0])} for o in (table,bowl,spoon)]
     report['assets'].append({'name':fr.name,'source':'source polyhaven_assets.txt / standing_picture_frame_01; original CC0 fetcher','photo':'actual Mom/Kid rendered family-1.png from step5 visual artifact, not real-person photo','replaced_artwork':replaced,'dimensions_m':list(bounds(fr)[1]-bounds(fr)[0])})
     report['limitations'].append('Phone, door and latch only needed later; preflight before relevant shots. Source frame orientation/artwork UV and photo readability need visual review.')
