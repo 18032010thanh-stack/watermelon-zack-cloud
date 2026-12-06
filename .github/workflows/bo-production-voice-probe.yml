@@ -1,8 +1,5 @@
 name: Bo production — Vietnamese voice connectivity probe
 on:
-  push:
-    branches: [bo-town-production]
-    paths: ['.github/workflows/bo-production-voice-probe.yml','bo-production-voice/**']
   workflow_dispatch:
 permissions:
   contents: read
