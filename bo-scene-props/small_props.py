@@ -34,13 +34,36 @@ def headlamp(k):
     k.box((.15,.13,.06),(.16,.79,.46),"#e2b74f",bevel=.02)
 
 def four_lamp_hat(k):
-    k.cyl(1.02,.16,(0,0,.08),"#e4b742",sides=28,bevel=.04)
-    k.sphere(.87,(0,0,.16),"#d7a02d",scale=(1,1,.73),rough=.5)
-    # Four independent visible fixtures across brim: two rows, forward lenses.
-    for x in (-.53,.53):
-        for z,y in ((.29,.91),(.70,.64)):
+    # Closed-thickness, open-bottom ellipsoidal shell, not a solid sphere.
+    import bmesh
+    bm=bmesh.new();n=40;levels=8
+    rings=[]
+    for inner in (False,True):
+        rx,ry,h=(.99,1.16,.65) if inner else (1.07,1.24,.73)
+        rs=[]
+        for j in range(levels):
+            a=(math.pi/2)*j/levels
+            rs.append([bm.verts.new((rx*math.cos(a)*math.cos(2*math.pi*i/n),ry*math.cos(a)*math.sin(2*math.pi*i/n),.04+h*math.sin(a))) for i in range(n)])
+        pole=bm.verts.new((0,0,.04+h))
+        for j in range(levels-1):
+            for i in range(n):
+                face=(rs[j][i],rs[j][(i+1)%n],rs[j+1][(i+1)%n],rs[j+1][i])
+                bm.faces.new(tuple(reversed(face)) if inner else face)
+        for i in range(n):
+            face=(rs[-1][i],rs[-1][(i+1)%n],pole)
+            bm.faces.new(tuple(reversed(face)) if inner else face)
+        rings.append(rs[0])
+    # Annular lip joins inner and outer surfaces; center remains open.
+    for i in range(n):
+        j=(i+1)%n;bm.faces.new((rings[0][j],rings[0][i],rings[1][i],rings[1][j]))
+    bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+    k._ob(bm,"#d7a02d",(0,0,0),(0,0,0),.5,0,0,True)
+    brim=k.torus(1.10,.065,(0,0,.06),"#e4b742",seg=40,ring=10)
+    brim.scale.y=1.16
+    for x in (-.55,.55):
+        for z,y in ((.27,1.12),(.60,.82)):
             _lamp(k,x,y,z,.92)
-    k.box((.45,.36,.19),(0,-.69,.23),"#263746",bevel=.04)
+    k.box((.45,.24,.19),(0,-1.10,.22),"#263746",bevel=.04)
 
 def bread_basket(k):
     # Real open interior, no solid cube masquerading as a container.
@@ -62,11 +85,11 @@ def bread_basket(k):
     for x in (-.83,.83):
         k.box((.12,.16,.48),(x,0,.87),edge,bevel=.04)
     k.box((1.66,.16,.14),(0,0,1.11),edge,bevel=.04)
-    for x,y,a in ((-.46,-.16,12),(.36,.06,-15),(.02,.32,5)):
-        ob=k.sphere(.37,(x,y,.55),"#d89d48",scale=(.78,1.34,.8),rough=.72)
+    for x,y,a in ((-.50,-.02,5),(0,.02,-5),(.50,-.02,5)):
+        ob=k.sphere(.30,(x,y,.52),"#d89d48",scale=(.74,1.22,.83),rough=.72)
         ob.rotation_euler.z=math.radians(a)
-        for dy in (-.18,.13):
-            k.box((.24,.045,.012),(x,y+dy,.813),"#f3cc81",rot=(0,0,a-25),bevel=.004)
+        for dy in (-.10,.10):
+            k.box((.17,.03,.016),(x,y+dy,.759),"#f3cc81",rot=(0,0,a-25),bevel=.004)
 
 BUILDERS={"bo_flashlight":flashlight,"bo_headlamp":headlamp,"bo_four_lamp_hat":four_lamp_hat,"bo_bread_basket":bread_basket}
 
@@ -76,10 +99,10 @@ def register():
     if overlap:raise ValueError("prop name collision: "+str(overlap))
     proplib.BUILDERS.update(BUILDERS)
     propinfo.PROPS.update({
-        "bo_flashlight":dict(size=(.60,1.37,.56),hand=True,grip=(0,0,-1.38),hold_rot=(-90,0,0)),
+        "bo_flashlight":dict(size=(.58,1.43,.58),hand=True,grip=(0,0,-1.38),hold_rot=(-90,0,0)),
         "bo_headlamp":dict(size=(1.67,1.93,.51)),
-        "bo_four_lamp_hat":dict(size=(2.04,2.13,.90)),
-        "bo_bread_basket":dict(size=(1.84,1.26,1.18),hand=True,grip=(0,0,-1.45),hold_rot=(-90,0,0)),
+        "bo_four_lamp_hat":dict(size=(2.33,2.70,.86)),
+        "bo_bread_basket":dict(size=(1.844,1.26,1.18),hand=True,grip=(0,0,-1.45),hold_rot=(-90,0,0)),
     })
     propinfo.HAND.update(("bo_flashlight","bo_bread_basket"))
 
