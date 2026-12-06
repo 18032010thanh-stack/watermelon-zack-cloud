@@ -2,7 +2,7 @@ name: Bo production — small prop candidates
 on:
   push:
     branches: [bo-town-production]
-    paths: ['.github/workflows/bo-small-props.yml','bo-scene-props/**']
+    paths: ['bo-scene-props/REQUEST.txt']
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 15
     env:
       LIBGL_ALWAYS_SOFTWARE: '1'
+      BO_PROP_QA: 'bo_four_lamp_hat,bo_bread_basket'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,6 +36,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: original-small-props-qa
+          name: original-small-props-delta-qa
           path: qa-out/
           retention-days: 14
