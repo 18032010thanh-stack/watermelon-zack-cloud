@@ -33,6 +33,7 @@ jobs:
           node production/continuous-cut/cut-ledger.test.mjs
           node production/tools/log-check.test.mjs
           node --check production/continuous-cut/film.js
+          node next-trial/molecular-layout.test.mjs
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -47,24 +48,24 @@ jobs:
           npm run setup
           mkdir -p out
           npm run log-check
-      - name: V15 complete molecule regression
+      - name: V16 molecular density regression
         working-directory: production
         run: |
           node render.mjs --stills=24.8,25,25.5,26,26.5,27,27.5,28,28.3,28.5,28.7,28.9,29.1,29.5,30,31 --s=.5 --n=1 --out=diagnostic-stills
           test "$(find diagnostic-stills -name '*.jpg' | wc -l)" -eq 16
-          node render.mjs --video --quality=preview --s=.5 --n=1 --from=24.8 --to=29.8 --out=out/watermelon-v15-molecule-atom.mp4
-          node render.mjs --video --quality=preview --s=.5 --n=1 --from=29.8 --to=32 --out=out/watermelon-v15-nucleus.mp4
-          for v in out/watermelon-v15-molecule-atom.mp4 out/watermelon-v15-nucleus.mp4; do
+          node render.mjs --video --quality=preview --s=.5 --n=1 --from=24.8 --to=29.1 --out=out/watermelon-v16-molecule-atom.mp4
+          node render.mjs --video --quality=preview --s=.5 --n=1 --from=29.1 --to=31 --out=out/watermelon-v16-nucleus.mp4
+          for v in out/watermelon-v16-molecule-atom.mp4 out/watermelon-v16-nucleus.mp4; do
             ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames,r_frame_rate -of json "$v" > "$v.json"
           done
       - name: Upload actual evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: watermelon-v15-evidence
+          name: watermelon-v16-evidence
           path: |
             production/diagnostic-stills/
-            production/out/watermelon-v15-*.mp4
+            production/out/watermelon-v16-*.mp4
             production/out/*.mp4.json
             production/out/render.log
           if-no-files-found: warn

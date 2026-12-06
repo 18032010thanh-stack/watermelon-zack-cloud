@@ -295,3 +295,24 @@ s=s[:a]+""" if(stage==='molecules'){
 """+s[b:]
 f.write_text(s)
 print('V15 COMPLETE MOLECULAR GRAPH TRIAL')
+
+# V16 — isolated molecular visual trial: whole glossy diagrams, no rods
+# or blade occlusion. These are illustrative groups, not measured packing.
+s=f.read_text()
+shutil.copy2('next-trial/molecular-layout.mjs',k/'continuous-cut/molecular-layout.mjs')
+replace("import {makeStageLook} from './stage-look.js';","import {makeStageLook} from './stage-look.js';\nimport {layoutMolecules} from './molecular-layout.mjs';")
+a=s.index(" if(stage==='molecules'){")
+b=s.index(" if(stage==='nucleus'){",a)
+s=s[:a]+""" if(stage==='molecules'){
+  const n=r.depth.reduce((a,b)=>a+b,0);
+  for(const atom of layoutMolecules(dims,n,'glucose')){
+   const mat=wet(atomColors[atom.type],{roughness:.26,clearcoat:.35});
+   const m=new T.Mesh(new T.SphereGeometry(atom.r,24,16),mat);
+   m.position.set(...atom.p);g.add(m);
+  }
+  return;
+ }
+"""+s[b:]
+replace("blade.visible=e.n<=MICRO_START&&F(t)<L.cutFrames;","blade.visible=e.n<=78&&F(t)<L.cutFrames;")
+f.write_text(s)
+print('V16 MOLECULAR COMPOSITION TRIAL')

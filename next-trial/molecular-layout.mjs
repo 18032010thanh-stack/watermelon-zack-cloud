@@ -19,13 +19,18 @@ export function glucoseAtoms(rot=0){
  // Radius bounds avoid unintended intersections, including between H and O.
  return atoms.map((x,i)=>({...x,r:Math.min({C:.025,O:.022,H:.014}[x.type],.49*Math.min(...atoms.filter((_,j)=>i!==j).map(y=>dist(x.p,y.p))))}));
 }
-export function layoutMolecules(dims,n){
+function waterAtoms(rot){
+ const a=104.5*Math.PI/360,pts=[{type:'O',p:[0,0,0],r:.019},...[-1,1].map(s=>({type:'H',p:[s*.037*Math.sin(a),.037*Math.cos(a),0],r:.010}))];
+ const c=Math.cos(rot),s=Math.sin(rot);
+ return pts.map(x=>({...x,p:[c*x.p[0]-s*x.p[1],s*x.p[0]+c*x.p[1],x.p[2]]}));
+}
+export function layoutMolecules(dims,n,kind='glucose'){
  if(!Array.isArray(dims)||dims.length!==3||dims.some(x=>!Number.isFinite(x)||x<=0)||!Number.isInteger(n))throw Error('invalid sampling region');
- const grid=n<83?[2,2,2]:n<88?[2,1,1]:[1,1,1];
+ const grid=kind==='water'?(n<73?[2,2,1]:[1,1,1]):n<83?[2,2,2]:n<88?[2,1,1]:[1,1,1];
  const cell=dims.map((x,i)=>x/grid[i]),result=[];
  let group=0;
  for(let x=0;x<grid[0];x++)for(let y=0;y<grid[1];y++)for(let z=0;z<grid[2];z++){
-  const atoms=glucoseAtoms(.35+group*1.11);
+  const atoms=kind==='water'?waterAtoms(.35+group*1.11):glucoseAtoms(.35+group*1.11);
   const lo=dims.map((_,i)=>Math.min(...atoms.map(a=>a.p[i]-a.r)));
   const hi=dims.map((_,i)=>Math.max(...atoms.map(a=>a.p[i]+a.r)));
   const scale=.92*Math.min(...cell.map((v,i)=>v/(hi[i]-lo[i])));

@@ -32,6 +32,7 @@ jobs:
           node --check production/continuous-cut/film.js
           node --check production/continuous-cut/coffee-drop.js
           node --check production/continuous-cut/density-volume.js
+          node next-trial/molecular-layout.test.mjs
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -46,20 +47,20 @@ jobs:
           npm run setup
           npm run log-check
           mkdir -p out
-      - name: Render D9 daughter drop clearance
+      - name: Render D10 water molecule density regression
         working-directory: production
         run: |
-          node render.mjs --stills=0.03,0.2,0.3,0.5,0.8,1,1.3,1.7,2,2.4,3,4,6,8,10,14 --s=.5 --n=1 --out=coffee-stills
+          node render.mjs --stills=21.8,22,22.2,22.4,22.5,22.6,22.7,22.8,23,23.2,23.4,23.6,23.8,24,24.2,25 --s=.5 --n=1 --out=coffee-stills
           test "$(find coffee-stills -name '*.jpg' | wc -l)" -eq 16
-          node render.mjs --video --quality=preview --s=.5 --n=1 --from=0 --to=4 --out=out/drop-opening-d9.mp4
-          node render.mjs --video --quality=preview --s=.5 --n=1 --from=4 --to=8 --out=out/drop-atom-d9.mp4
-          for v in out/drop-opening-d9.mp4 out/drop-atom-d9.mp4; do
+          node render.mjs --video --quality=preview --s=.5 --n=1 --from=22 --to=24.5 --out=out/drop-opening-d10.mp4
+          node render.mjs --video --quality=preview --s=.5 --n=1 --from=24.5 --to=27 --out=out/drop-atom-d10.mp4
+          for v in out/drop-opening-d10.mp4 out/drop-atom-d10.mp4; do
             ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames,r_frame_rate -of json "$v" > "$v.json"
           done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: episode-02-coffee-drop-d9-evidence
+          name: episode-02-coffee-drop-d10-evidence
           path: |
             production/coffee-stills/
             production/out/
