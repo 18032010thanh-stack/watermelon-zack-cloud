@@ -1,0 +1,131 @@
+"""Actual episode opening staging on the frozen full native city.
+No source blend save, no private narration text in public CI.
+Render four review frames per episode at 540x960, using the author's actual Scene.bake and renderer.
+Draft narration timing is measured from the separately generated offline voice.
+"""
+import bpy, pathlib, sys, json, math
+from mathutils import Vector
+out,engine,ep= sys.argv[sys.argv.index("--")+1:]
+out=pathlib.Path(out).resolve();engine=pathlib.Path(engine).resolve();out.mkdir(parents=True,exist_ok=True)
+assert ep in ("EP01","EP02")
+B=engine/"bounce"
+sys.path[:0]=[str(B/x) for x in ("core","moves","camera","render")]
+import anim,act,walk,sets as bsets,creatures,proplib
+scene=bpy.context.scene
+native_count=len(scene.objects)
+def floor(x,y):
+    bpy.context.view_layer.update()
+    ok,p,n,i,o,m=scene.ray_cast(bpy.context.evaluated_depsgraph_get(),(x,y,5.5),(0,0,-1),distance=12)
+    if not ok or not o.name.lower().startswith(("road_","sidewalk","crosswalk")):raise RuntimeError("invalid native support at "+str((x,y))+": "+(o.name if ok else "none"))
+    return float(p.z),o.name
+FPS=24
+S=anim.Scene(ep+"_opening_actual",duration=7.76 if ep=="EP01" else 8.663,set_name="modern_city_native")
+S.look="night"
+rays=[]
+def check(x,y):
+    z,n=floor(x,y);rays.append({"xy":[x,y],"z":z,"object":n});return z
+if ep=="EP01":
+    # Road J04, existing native intersection, not the old procedural stand-in.
+    gx,gy=598.,-322.5
+    gz=check(gx,gy)
+    x,y=622.,-320.
+    z=check(x,y)
+    bo=S.actor("bo",avatar="red",x=x,y=y,yaw=90)
+    act.shock(bo,2.15)
+    walk.walk(bo,3.05,630.,-320.,scene=S,gait="run")
+    S.props.append(dict(kind="turkey",style="bo_eyeless",pos=(gx,gy,gz-13),yaw=-90,scale=2.6,path=[(0,gx,gy,-90,gz-13,12),(1.5,gx+1,gy,-90,gz-8,12),(3.9,gx+3,gy,-90,gz,5),(4.47,gx+3,gy,-90,gz,0),(7.76,gx+4,gy,-62,gz,0)]))
+    c=S.cut(0,tx=611,ty=-322.5,tz=gz+8.6,dist=35,az=-105,el=15,fov=48)
+    c.move(0,4.4,tx=612,dist=42,tz=gz+10.5)
+    c=S.cut(4.471519,tx=601,ty=gy,tz=gz+17,dist=18,az=-100,el=9,fov=42)
+    c.move(4.471519,3.1,dist=15,az=-72)
+    sample=[1,49,99,173]
+else:
+    # Real lamp mesh bulbs.024, native sidewalk west of J01–J04 road.
+    x,y=574.4,-173.8
+    z=check(x,y);check(x,-166.5)
+    owner=S.actor("pedestrian",avatar="ben",x=x,y=y,yaw=-90)
+    act.shock(owner,3.1)
+    walk.walk(owner,5.4,x,-166.5,scene=S,gait="run")
+    sh=S.actor("live_shadow",avatar="ben",x=x,y=y-3,yaw=-90)
+    sh.visible=[(0,False),(3.1,True)]
+    walk.walk(sh,5.65,x,-170.2,scene=S,gait="run")
+    c=S.cut(0,tx=x,ty=-176,tz=z+10,dist=30,az=-90,el=7,fov=52)
+    c.move(0,2.8,dist=27,tz=z+9.6)
+    c=S.cut(3.1,tx=x,ty=y-1,tz=z+2.4,dist=12,az=-95,el=18,fov=50)
+    c.move(3.1,2.05,dist=15,tz=z+3.2,az=-80)
+    c=S.cut(5.27356,tx=x,ty=-171,tz=z+3.7,dist=20,az=-95,el=14,fov=51)
+    c.move(5.27356,3.2,ty=-168.8,dist=23)
+    sample=[1,69,106,190]
+data=S.bake(FPS)
+# Resolve floor against native road/sidewalk before creating actors. Cache at 0.1-unit intervals.
+cache={}
+for fr in data["frames"]:
+    for name,st in fr["actors"].items():
+        x,y,z=st["loc"];k=(round(x,1),round(y,1))
+        if k not in cache:cache[k]=check(*k)
+        st["loc"]=[x,y,z+cache[k]]
+assert all(1<=f<=len(data["frames"]) for f in sample)
+bake=out/"opening-bake.json";bake.write_text(json.dumps(data))
+# Author's exact set lighting and grade, without generating a replacement town.
+def native_build(name,sc,lk):
+    bsets.sky(sc,"night",lk)
+    s=lk["sun"];bsets.sun(s["energy"],s["elev"],s["az"],s["color"],s["angle"],s.get("shadow",True))
+    if ep=="EP02":
+        bulb=sc.objects["bulbs.024"]
+        corners=[bulb.matrix_world@Vector(v) for v in bulb.bound_box]
+        p=sum(corners,Vector((0,0,0)))/8
+        d=bpy.data.lights.new("EP02_native_lamp_light","SPOT");o=bpy.data.objects.new("EP02_native_lamp_light",d);sc.collection.objects.link(o)
+        o.location=(p.x,p.y,p.z-.6);o.rotation_euler=(Vector((574.4,-173.8,1.75))-o.location).to_track_quat("-Z","Y").to_euler()
+        d.energy=15000;d.color=(1,.85,.60);d.spot_size=math.radians(46);d.spot_blend=.35
+        material=bsets.emit_mat("EP02_private_bulb","#ffe3ad",3.0)
+        for slot in bulb.material_slots:slot.material=material
+        strength=next(n for n in material.node_tree.nodes if n.type=="EMISSION").inputs["Strength"]
+        off=round(3.1*FPS)+1
+        for f,e,a in [(1,15000,3.),(off-1,15000,3.),(off,0,0.)]:
+            d.energy=e;d.keyframe_insert("energy",frame=f);strength.default_value=a;strength.keyframe_insert("default_value",frame=f)
+    return dict(night=True,look=lk)
+bsets.build=native_build
+if ep=="EP01":
+    # Existing gatekeeper recipe, omit eye meshes rather than merely recoloring eyes.
+    original=creatures.build
+    def eyeless(style,loc=(0,0,0),yaw=0,scale=1):
+        if style!="bo_eyeless":return original(style,loc,yaw,scale)
+        k=proplib.Kit("bo_eyeless")
+        box=k.box
+        def dark_box(size,pos,color,*args,**kw):
+            if abs(pos[1]-1.78)<.001 and abs(pos[2]-6.95)<.001:return None
+            if kw.get("emit",0):kw["emit"]=0;color="#30343e"
+            return box(size,pos,color,*args,**kw)
+        k.box=dark_box;creatures.gatekeeper(k,pose="reach")
+        k.root.location=loc;k.root.rotation_euler=(0,0,math.radians(yaw));k.root.scale=(scale,)*3
+        return k.root
+    creatures.STYLES=creatures.STYLES+("bo_eyeless",);creatures.build=eyeless
+    original_prop=bsets.prop
+    def prop(p,fps=24):
+        result=original_prop(p,fps)
+        if p.get("style")=="bo_eyeless" and bsets.MOVERS:bsets.MOVERS.pop()
+        return result
+    bsets.prop=prop
+# Execute exact author renderer, only bypass fresh-scene reset and select review frames.
+renderer=B/"render/blender_render.py";code=renderer.read_text(encoding="utf-8")
+def replace(a,b):
+    global code
+    assert code.count(a)==1,a
+    code=code.replace(a,b,1)
+replace("bpy.ops.wm.read_factory_settings(use_empty=True)","# native scene loaded by command; do not reset")
+if ep=="EP02":
+    anchor="# hand props (phone / camera)"
+    insert="""# Dark duplicate uses the actual owner's mesh; no new character rig.
+_shadow=rigs["live_shadow"]
+_shadow_mat=bsets.mat("EP02_shadow_private","#08090e",rough=.95,spec=0)
+for _ob in _shadow["collection"].objects:
+    if _ob.type=="MESH":
+        for _slot in _ob.material_slots:_slot.material=_shadow_mat
+for _f,_s in [(1,(1,1,.025)),(75,(1,1,.025)),(106,(1,1,.65)),(128,(1.18,1.18,1.18)),(208,(1.28,1.28,1.28))]:
+    _shadow["root"].scale=_s;_shadow["root"].keyframe_insert("scale",frame=_f)
+"""
+    replace(anchor,insert+"\n"+anchor)
+replace("bpy.ops.render.render(animation=True)","\nfor _frame in "+repr(sample)+":\n    scene.frame_set(_frame)\n    scene.render.filepath=os.path.join(outdir, f'{_frame:04d}.png')\n    bpy.ops.render.render(write_still=True)")
+(out/"STAGING.json").write_text(json.dumps(dict(episode=ep,source_native_objects=native_count,ground_rays=rays,frames=sample,fps=FPS,duration=S.duration,status="OPENING_VISUAL_QA_PENDING",note="Actual author bake + native scene; sampled frames only; not full clip; draft voice timing, no audio uploaded."),indent=2))
+sys.argv=["blender","--",str(bake),str(out),"--res","540x960","--samples","16","--quality","preview","--blur","0","--dof","-1"]
+exec(compile(code,str(renderer),"exec"),{"__file__":str(renderer),"__name__":"__main__"})
