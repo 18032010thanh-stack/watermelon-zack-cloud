@@ -1,4 +1,4 @@
-"""G5 C032: independent approach and mouth-contact poses from C031 high lift."""
+"""G5 C033: independently solve natural mouth approach; preserve C031 grip."""
 import bpy,sys,math
 from pathlib import Path
 from mathutils import Vector,Matrix
@@ -125,31 +125,46 @@ report['spoon_bowl_tip_in_wrist']=list(tip_local)
 # Keep tip just outside surface; no penetration requirement. Search
 # modest directions and head-relative target, with natural wrist penalty.
 # Solve the arm BEFORE placing prop from unchanged wrist-local transform.
+# C032 selected lip height .082 after visual inspection. Keep the actual
+# surface sample and the spoon unchanged. Solve approach separately; do
+# not translate the contact pose outward with identical orientation.
+drop,lip=min(landmarks,key=lambda row:abs(row[0]-.082))
+world_axis=(w0.to_3x3()@axis_local).normalized()
 options=[]
-for drop,lip in landmarks:
-    for side in (-.025,0,.025):
-        for dz in (-.014,0,.014):
-            desired=(-fw+left*side*8+up*dz*8).normalized()
-            # Aim bowl end toward mouth with a rotation from C031 world pose.
-            world_axis=(w0.to_3x3()@axis_local).normalized()
-            align=world_axis.rotation_difference(desired)
-            for twist in (-25,0,25):
-                rot=Matrix.Rotation(math.radians(twist),4,desired)@align.to_matrix().to_4x4()@w0
-                goal=lip+fw*.012-rot.to_3x3()@tip_local
-                restore();open_mouth();solve(goal,rot)
-                m=measure(goal);end=wrist()@tip_local
-                # Penalize implausible flexion, unreachable wrist, and
-                # anything approaching lip from behind instead of front.
-                gap=(end-(lip+fw*.012)).length
-                score=gap+2*m['wrist_error_m']+.003*max(0,m['wrist_bend_deg']-30)+.20*(m['wrist_bend_deg']>55)+.10*abs(drop-.072)
-                options.append((score,drop,lip.copy(),rot.copy(),tuple(goal),m,twist))
+# Keep the utensil on the front side of the lips, below the nose.
+# Evaluate elbow pole choices, wrist rotation and a lower approach path.
+for offset in (.065,.085):
+    for lowering in (.015,.035):
+        aimpoint=lip+fw*(.012+offset)-up*lowering
+        for lateral in (-.35,0,.35):
+            for slope in (-.24,0,.24):
+                desired=(-fw+left*lateral+up*slope).normalized()
+                align=world_axis.rotation_difference(desired)
+                for twist in (-35,-15,5,25,45):
+                    rot=Matrix.Rotation(math.radians(twist),4,desired)@align.to_matrix().to_4x4()@w0
+                    goal=aimpoint-rot.to_3x3()@tip_local
+                    for pole_side in (.45,1.0):
+                        for pole_down in (-1.2,-.65,-.25):
+                            pole=left*pole_side+Vector((0,0,pole_down))
+                            restore();open_mouth();solve(goal,rot)
+                            m=measure(goal);end=wrist()@tip_local
+                            gap=(end-aimpoint).length
+                            # Avoid high elbow and sharp wrist while keeping
+                            # tip in front and the same owned utensil.
+                            elbow=wp('lowerarm01.L')
+                            bend=m['wrist_bend_deg']
+                            score=gap+2*m['wrist_error_m']+.0035*max(0,bend-28)+.20*(bend>50)+.7*max(0,elbow.z-(lip.z-.065))
+                            options.append((score,rot.copy(),tuple(goal),tuple(pole),offset,lowering,twist,m))
 assert options
-_,drop,lip,rot,g,_,twist=min(options,key=lambda r:r[0])
-report['status']='G5_MOUTH_PROBE_UNREVIEWED'
-report['limits']=['Two independent held poses. Candidate facial surface is not guaranteed to be a lip landmark; inspect full face and spoon in actual images.','No scoop/food, release, continuous motion or GATE5 approval. C029 grip and C031 high lift preserved.']
+_,rot,g,pole_vec,offset,lowering,twist,_=min(options,key=lambda r:r[0])
+pole=Vector(pole_vec)
+report['approach_candidates']=len(options)
+report['selected_approach']={'offset_m':offset,'lowering_m':lowering,'elbow_pole':list(pole),'twist_deg':twist}
+report['status']='G5_C033_APPROACH_UNREVIEWED'
+report['limits']=['One corrected approach pose, two views. C032 mouth-contact pose retained separately, not rerendered. Candidate facial surface is not a semantic lip landmark.','No scoop/food, release, continuous motion or GATE5 approval. C029 grip and C031 high lift preserved; spoon size unchanged pending actual eating QA.']
 report['poses']=[]
 def pose_at(name,offset):
-    goal=Vector(g)+fw*offset
+    goal=Vector(g)
     restore();open_mouth();solve(goal,rot)
     m=measure(goal);end=wrist()@tip_local
     m.update({'spoon_tip':list(end),'candidate_lip_surface':list(lip),'lip_tip_gap_m':(end-lip).length,'selected_eye_offset_m':drop,'approach_offset_m':offset,'twist_deg':twist})
@@ -164,10 +179,9 @@ def pose_at(name,offset):
     (out/'mouth.json').write_text(json.dumps(report,indent=2))
     # Proven audience side; close detail on face/hand/spoon separately.
     render(name,(.65,.99,1.65),tgt,lip,45,4.5)
-    if name=='mouth-contact':
-        render('mouth-detail',lip+fw*.48-left*.31+Vector((0,0,.08)),(lip+center(spoon))/2,lip,55,4.5)
+    if name=='mouth-approach':
+        render('approach-detail',lip+fw*.48-left*.31+Vector((0,0,.08)),(lip+center(spoon))/2,lip,55,4.5)
     print(name,json.dumps(m),flush=True)
-pose_at('mouth-approach',.065)
-pose_at('mouth-contact',0)
+pose_at('mouth-approach',offset)
 bpy.ops.wm.save_as_mainfile(filepath=str(out/'lift.blend'))
 print('MOUTH POSES RENDERED; VISUAL REVIEW REQUIRED')

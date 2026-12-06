@@ -1,4 +1,4 @@
-name: Zack Working — G5 C032 spoon mouth approach and contact
+name: Zack Working — G5 C033 natural spoon mouth approach
 on:
   push:
     branches: [zack-blender-stories]
@@ -31,7 +31,7 @@ jobs:
         with:
           path: ~/.cache/zack-blender
           key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
-      - name: Verify source and render two mouth poses
+      - name: Verify source and render corrected approach only
         run: |
           set -euo pipefail
           mkdir rc evidence
@@ -48,7 +48,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: g5-c032-mouth-review
+          name: g5-c033-approach-review
           path: |
             evidence/*.png
             evidence/*.json
@@ -58,6 +58,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: g5-c032-mouth-scene
+          name: g5-c033-approach-scene
           path: evidence/lift-packed.blend
           retention-days: 14
