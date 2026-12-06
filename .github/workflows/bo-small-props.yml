@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 15
     env:
       LIBGL_ALWAYS_SOFTWARE: '1'
-      BO_PROP_QA: 'bo_ice_van,bo_rescue_truck,bo_cargo_truck,bo_open_bin,bo_bin_lid'
+      BO_PROP_QA: 'interaction'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,6 +36,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: original-large-props-qa
+          name: neutral-interaction-qa
           path: qa-out/
           retention-days: 14
