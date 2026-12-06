@@ -66,3 +66,27 @@ Reopened original nested zack-3d-short.zip: scripts/kitchen_shots.py, METHOD.md,
 - FLOOD: smooth(u) and smooth(u*1.4) couple reaction, tears and 85mm camera. Do not stretch arbitrarily.
 - HEAR: retain 1.5s and corrected camera seam, hand and playback pending. TWOSHOT: keep 2.1s; tears remain (mt=0.9), do not imply they disappear. Mom yaw/location switches between CUT and GAS/ONION; no invented turning animation.
 Proposed 60s editorial allocation (not a locked timeline): 0–5 consequence/question; 5–12 living-room reaction and kitchen context; 12–20 intact onion/cause; 20–32 tissue damage and emission, CUT source cycle and C06 only if validated; 32–43 board plume then eye approach, GAS/C07 with illustrative label; 43–55 irritation/tears, FLOOD progression, no new anatomy; 55–60 payoff with original TWOSHOT. No padding; distinct visual information required per beat. The 1168 extra frames beyond 632 remain unverified. The proposed windows are targets, not footage. Avoid new generic benchmark. After explicit B2 approval, validate only story-specific hand/knife contact, gas phase boundary and tear progression on GitHub using clean-prebake. Preserve original 60s target, 21s alternative remains optional. No voice, no production render, no freeze until required approvals. Original source unchanged.
+
+
+## B1/B2 revision — production eligibility after revised diagnostic
+This section supersedes earlier selection/status tables for this story; base ACTION_CATALOG.json is retained unchanged to avoid triggering the old full-render workflow. Evidence: A4_RENDER_CONTRACT.md through run 47686636143. Do not promote stills or sampled holds to approved native motion.
+
+| Action | Frames | Disposition |
+|---|---:|---|
+| COUCH / LAUGH / HEAR | 1–50,85–161 (127f) | Conditional existing living-room context; use original 1.5s HEAR and corrected seam; hand transition pending |
+| MOMBACK / OHNO | 162–240 (79f) | Conditional context/reaction, do not imply walking |
+| ONION_ONION | 414–519 (106f) | REJECT for this episode; measured offset did not establish natural grip |
+| CUT | 520–600 (81f) | Conditional brief preparation; knife contact obscured; no visible sliced onion claim |
+| GAS | 601–645 (45f) | Sampled visual PASS original 1.5s only; illustration; board→face continuity pending |
+| FLOOD | 646–776 (131f) | Conditional reaction; gas obscuration and focus not fully resolved; no claim of internal anatomy |
+| TWOSHOT | 777–839 (63f) | Conditional closure; tears remain; original 2.1s only |
+| TVSCREEN | 51–84 (34f) | Optional source-only insert, not included in 526f; not motion approved |
+| BAGTEST / CONFESS / ANGRY / KIDCRY | 241–413,840–945 (279f) | Exclude: original test plot, unaligned speech, anger/crying would imply unsupported causal relationship |
+
+Selected unique candidate frames: 526 / 1800 (29.22%), 17.533s; gap 1274f / 42.467s. Even the entire original baked 945f is only 31.5s; 945f is NOT an approved pool. No arbitrary looping, slower playback, repeating coverage or fabricated animation to claim 60s. The original 60s narration remains the draft subject to revision and approval. In particular remove any shot of a raised onion from the 12–20s block: introduce cause with board/knife context, only if existing framing makes the onion clear. The 60s timeline remains UNRESOLVED until additional distinct, source-supported visuals and real timing exist; do not pretend this revision completes duration feasibility.
+
+### Narrated diagnostic (not B3 official voice)
+Concurrent branch workflow run 47688050843 SUCCESS; artifact 16003632622. Workflow source uses synthetic eSpeak NG six-cue narration on existing 526f preview, overlays Illustration, does not render Blender or create new motion. Its CI assertions require 526 frames/30fps and audio duration within 0.1s of 17.533s. Artifact metadata verified, not independently played or inspected here. This is an editorial timing demonstration only: neither production voice approval nor shortening of the 60s requirement. Existing gates remain. No new diagnostic run needed.
+
+### Next production decision
+B1 selection revision complete as a conditional whitelist, not full library approval. B2 can be reviewed as a draft but cannot honestly pass 60s feasibility. RC1.4 remains unfrozen. No further generic render tests; resolve 60s editorial coverage with source-backed action/shot timing at the story level, then obtain explicit script approval before official voice. The diagnostic 17.533s option is evidence only, not an accepted deliverable.
