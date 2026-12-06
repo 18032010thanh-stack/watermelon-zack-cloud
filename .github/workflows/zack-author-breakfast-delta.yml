@@ -1,0 +1,64 @@
+name: Zack Working — G3 C025 breakfast-only diagonal staging
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['working/rc1/author-look/breakfast_delta.py','.github/workflows/zack-author-breakfast-delta.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  photo:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47650795720'
+          name: g3-c023-horror-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render only breakfast spatial delta
+        run: |
+          set -euo pipefail
+          mkdir rc evidence
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          python -m py_compile working/rc1/author-look/breakfast_delta.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libgl1 libegl1
+          bash working/rc1/install_blender.sh
+          /tmp/blender/blender -b inputs/scene/space-packed.blend --python-exit-code 1 -P working/rc1/author-look/breakfast_delta.py -- "$PWD/rc/engine/zack-3d-short/scripts" "$PWD/evidence" | tee evidence/render.log
+          python -m pip install Pillow numpy
+          for F in evidence/*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "${F%.png}-post.png"; done
+          /tmp/blender/blender -b evidence/space.blend --python-exit-code 1 -P rc/engine/blender-render-farm/scripts/pack.py -- "$PWD/evidence/space-packed.blend" | tee evidence/pack.log
+          grep -Fx 'MISSING []' evidence/pack.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g3-c025-breakfast-review
+          path: |
+            evidence/*.png
+            evidence/*.json
+            evidence/*.log
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: g3-c025-breakfast-scene
+          path: evidence/space-packed.blend
+          retention-days: 14
