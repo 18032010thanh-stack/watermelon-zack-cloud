@@ -1,0 +1,17 @@
+index,group,native_catalog_ids,native_catalog_names,external_candidates,external_previous_status,decision,next_check
+0,Nhà/đường,MC-R-028 MC-R-029 MC-R-030 MC-R-031 MC-R-032,t_intersection; road_straight; sidewalk; 17_bldg; 44_BLDG,H01 H02 H03 K01 K02 K03 K04 K05 K06 Q01 SF13 SF23 02 04 06,H01:HOLD; H02:HOLD; H03:HOLD; K01:HOLD; K02:HOLD; K03:HOLD; K04:HOLD; K05:HOLD; K06:HOLD; Q01:REWORK; SF13:HOLD; SF23:HOLD; 02:HOLD; 04:HOLD; 06:HOLD,DEFAULT_NATIVE,Không tìm nhà/đường mới. Chỉ kiểm công năng ở vị trí cần.
+1,Ghế công viên,MC-R-001,parkBench_A,24 17,24:HOLD; 17:HOLD,DEFAULT_NATIVE,Chỉ thay nếu cần biến thể hoặc tương tác.
+2,Trạm bus,MC-R-002,Bus_Stop_01_A,SF17,SF17:HOLD,COMPARE_VARIANT,"Có sẵn; SF17 chỉ là biến thể dự phòng, chưa PASS."
+3,Đèn đường,MC-R-003 MC-R-004,StreetLamp_A; Streetlamp_B,08 T02,08:HOLD; T02:REWORK,DEFAULT_NATIVE,"Kiểm chóa, nguồn sáng, vùng sáng; T02 chỉ dùng điểm nhấn nếu đạt."
+4,Thùng rác,MC-R-005 MC-R-006,trashCan_a; dumpster,28 P01 SF06,28:HOLD; P01:REWORK; SF06:HOLD,COMPARE_FUNCTION,Đồ phố dùng native; hero chứa người cần kiểm lòng rỗng/nắp độc lập.
+5,Hộp thư,MC-R-008,mailBox,25,25:HOLD,DEFAULT_NATIVE,Không tìm trùng.
+6,Cây lớn,MC-R-010 MC-R-011 MC-R-012 MC-R-013,BeechwoodTree_Var02; DogwoodTree_Var01; MapleLeafTreeVar01; BroadLeafTree_Var01,,,NATIVE_ONLY,Chỉ chọn cây Modern City; điều chỉnh vị trí và tỷ lệ; loại cây không phù hợp khỏi bản sản xuất.
+7,Bụi/hoa,MC-R-014 MC-R-015 MC-R-016,RhododendronVar01; MountainLaurelBush_Var01; Marigold_A,,,NATIVE_ONLY,Chỉ dùng thực vật Modern City; không tìm hoặc nhập foliage ngoài.
+8,Ghế/bàn/quầy nội thất,MC-R-017 MC-R-018 MC-R-019 MC-R-020 MC-R-021 MC-R-022 MC-R-023,cafeSet; Kitchen_DiningChair; Kitchen_BarStool; Furniture_Console_A; Furniture_Kitchen_LowerCabinetDoors_Sink; Piano; DiningRoom_Hutch,14 18 26,14:HOLD; 18:HOLD; 26:HOLD,CHECK_EXISTING,Kiểm phòng hiện có và chức năng; bổ sung phần thiếu.
+9,Xe nền,MC-R-024 MC-R-025,Sedan (red); Sedan (white),03 SF04,03:HOLD; SF04:HOLD,DEFAULT_NATIVE,"Sedan nền có sẵn; xe buýt/cứu hộ là công năng khác, chưa thay thế được."
+10,Quái vật,MC-R-026 MC-R-027,Giant Monster R6; Monster with jumpscare,,,RESERVE,Không đưa vào cảnh mặc định.
+11,Tủ điện / cột điện,,,T01 SF16,T01:HOLD; SF16:HOLD,CHECK_MISSING,"Không thấy tên utility/power rõ; cần đối chiếu model chưa nhận diện, sau đó thử mẫu ngoài."
+12,Nắp cống,,,T03 SF24,T03:HOLD; SF24:HOLD,NAME_MATCH_ONLY,Có Manhole_Roblox_01_A và Drain trong inventory; chưa kiểm hình riêng.
+13,Nội thất sofa/giường/bàn học,,,18 26,18:HOLD; 26:HOLD,CHECK_MISSING,"Không thấy tên sofa/couch/desk; bed khớp nhiều bồn hoa, không xác nhận giường ngủ. Kiểm hình và engine trước khi tải."
+14,Dụng cụ gara,,,I01 I02 I03 SF01 SF14 SF19,I01:HOLD; I02:HOLD; I03:HOLD; SF01:HOLD; SF14:REWORK; SF19:REWORK,NEED_FUNCTION_CHECK,Cửa gara không chứng minh có gara dùng được; dùng shortlist nếu cần.
+15,Đạo cụ hero/chợ,,,M01 M02 SF02 SF07 SF09 SF21,M01:HOLD; M02:HOLD; SF02:REWORK; SF07:REWORK; SF09:REWORK; SF21:REWORK,NEED_FUNCTION_CHECK,"Giữ ứng viên, không tải lại nếu bằng chứng hợp lệ; kiểm tương tác trước PASS."
