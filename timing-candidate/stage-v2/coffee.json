@@ -1,0 +1,41 @@
+{
+  "title": "How far could you divide a drop of coffee?",
+  "voice": "en-US-AndrewNeural",
+  "rate": "+0%",
+  "gap": 0.18,
+  "captions": true,
+  "sfx": false,
+  "status": "STAGE_SLOT_DRAFT_NOT_APPROVED",
+  "startCuts": [
+    0,
+    42,
+    69,
+    75,
+    117,
+    126,
+    141
+  ],
+  "lines": [
+    {
+      "text": "Take one drop of brewed black coffee. Imagine dividing it in half, and then dividing the remaining drop again. A liquid rounds up because of surface tension. The knife illustrates equal division, not a solid cut."
+    },
+    {
+      "text": "Coffee is mostly water, with dissolved substances including caffeine. Now imagine magnifying a smaller and smaller liquid region."
+    },
+    {
+      "text": "Water molecules appear."
+    },
+    {
+      "text": "Each water molecule contains two hydrogen atoms and one oxygen atom. Follow the oxygen. An electron probability distribution surrounds its tiny nucleus. These colors and shapes illustrate scale, rather than actual microscopic photographs."
+    },
+    {
+      "text": "Oxygen sixteen has eight protons and eight neutrons."
+    },
+    {
+      "text": "Inside a proton are two up and one down valence quark, plus gluons."
+    },
+    {
+      "text": "The region shrinks further in our model. We are not splitting quarks. No internal quark structure has been observed."
+    }
+  ]
+}
