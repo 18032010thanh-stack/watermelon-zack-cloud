@@ -26,12 +26,24 @@ jobs:
       - name: Setup Blender
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y blender xvfb xauth libgl1 libgl1-mesa-dri python3-numpy
+          sudo apt-get install -y xvfb xauth libgl1 libgl1-mesa-dri libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libice6 libxxf86vm1 python3-numpy
+          if [ "$BO_PROP_QA" = runtime ]; then
+            base=https://download.blender.org/release/Blender5.0
+            archive=blender-5.0.1-linux-x64.tar.xz
+            curl -fL --retry 3 "$base/$archive" -o "$RUNNER_TEMP/$archive"
+            curl -fL --retry 3 "$base/blender-5.0.1.sha256" -o "$RUNNER_TEMP/blender.sha256"
+            (cd "$RUNNER_TEMP" && grep " $archive\$" blender.sha256 | sha256sum -c -)
+            tar -xf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+            echo "$RUNNER_TEMP/blender-5.0.1-linux-x64" >> "$GITHUB_PATH"
+          else
+            sudo apt-get install -y blender
+          fi
           python3 -m py_compile bo-scene-props/*.py
       - name: Render original prop candidates only
         run: |
           set -o pipefail
           mkdir -p qa-out
+          blender --version | head -n 1
           if [ "$BO_PROP_QA" = runtime ]; then
             python3 bo-scene-props/install_runtime.py engine
             PYTHONPATH=engine/bounce/tools:engine/bounce/core python3 - <<'PY'
