@@ -25,11 +25,15 @@ jobs:
           python3 -m py_compile zack-blender/prepare.py zack-blender/smoke.py
           python3 zack-blender/prepare.py --self-test
       - name: Install pinned Blender from original notebook
+        env:
+          BLENDER_URL: ${{ secrets.ZACK_BLENDER_URL }}
         run: |
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
-          curl --fail --location --retry 2 https://download.blender.org/release/Blender5.2/blender-5.2.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          wget --no-verbose --timeout=60 --tries=2 -O /tmp/blender.tar.xz "${BLENDER_URL:-https://download.blender.org/release/Blender5.2/blender-5.2.2-linux-x64.tar.xz}"
+          test -s /tmp/blender.tar.xz
+          tar -tJf /tmp/blender.tar.xz >/dev/null
           mkdir /tmp/blender
           tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
           /tmp/blender/blender --version | grep 'Blender 5.2.2'
