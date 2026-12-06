@@ -37,7 +37,7 @@ def clip(obj,lo,hi,name):
         p.use_smooth=not any(all(abs(o.data.vertices[i].co[j]-b)<1e-5 for i in p.vertices) for j in range(3) for b in (lo[j],hi[j]))
     return o
 water,p=mat("Watermelon continuous rind and flesh",(.65,.045,.032),.29)
-nt=water.node_tree;n=nt.nodes;l=nt.links;tex=n.new("ShaderNodeTexCoord");vec=n.new("ShaderNodeVectorMath");vec.operation="LENGTH";l(tex.outputs["Object"],vec.inputs[0]);ramp=n.new("ShaderNodeValToRGB");r=ramp.color_ramp;r.elements[0].position=0;r.elements[0].color=(.72,.035,.027,1);r.elements[1].position=1;r.elements[1].color=(.035,.18,.018,1)
+nt=water.node_tree;n=nt.nodes;l=nt.links.new;tex=n.new("ShaderNodeTexCoord");vec=n.new("ShaderNodeVectorMath");vec.operation="LENGTH";l(tex.outputs["Object"],vec.inputs[0]);ramp=n.new("ShaderNodeValToRGB");r=ramp.color_ramp;r.elements[0].position=0;r.elements[0].color=(.72,.035,.027,1);r.elements[1].position=1;r.elements[1].color=(.035,.18,.018,1)
 for pos,c in [(.84,(.78,.075,.055)),(.90,(.91,.8,.49)),(.945,(.68,.77,.38)),(.965,(.12,.35,.045)),(.99,(.045,.23,.015))]:r.elements.new(pos).color=(*c,1)
 div=n.new("ShaderNodeMath");div.operation="DIVIDE";div.inputs[1].default_value=1.6;l(vec.outputs["Value"],div.inputs[0]);l(div.outputs[0],ramp.inputs[0])
 # Skin stripes vary along local coordinates, preserved when fragments move.
@@ -49,7 +49,7 @@ coffee,p=mat("Coffee amber liquid",(.20,.065,.015),.13);p.inputs["Transmission W
 v=coffee.node_tree.nodes.new("ShaderNodeVolumeAbsorption");v.inputs["Color"].default_value=(.45,.15,.027,1);v.inputs["Density"].default_value=.45;coffee.node_tree.links.new(v.outputs[0],coffee.node_tree.nodes["Material Output"].inputs["Volume"])
 steel,p=mat("Brushed stainless",(.64,.68,.72),.25);p.inputs["Metallic"].default_value=.94
 handle,_=mat("Dark knife handle",(.035,.022,.016),.38)
-wood,p=mat("Warm wooden board",(.38,.19,.08),.52);nt=wood.node_tree;n=nt.nodes;l=nt.links;tex=n.new("ShaderNodeTexCoord");mapping=n.new("ShaderNodeVectorMath");mapping.operation="MULTIPLY";mapping.inputs[1].default_value=(.4,22,2);l(tex.outputs["Object"],mapping.inputs[0]);noise=n.new("ShaderNodeTexNoise");noise.inputs["Scale"].default_value=3;l(mapping.outputs[0],noise.inputs["Vector"]);r=n.new("ShaderNodeValToRGB");r.color_ramp.elements[0].color=(.13,.06,.025,1);r.color_ramp.elements[1].color=(.58,.31,.13,1);l(noise.outputs["Fac"],r.inputs[0]);l(r.outputs[0],p.inputs["Base Color"])
+wood,p=mat("Warm wooden board",(.38,.19,.08),.52);nt=wood.node_tree;n=nt.nodes;l=nt.links.new;tex=n.new("ShaderNodeTexCoord");mapping=n.new("ShaderNodeVectorMath");mapping.operation="MULTIPLY";mapping.inputs[1].default_value=(.4,22,2);l(tex.outputs["Object"],mapping.inputs[0]);noise=n.new("ShaderNodeTexNoise");noise.inputs["Scale"].default_value=3;l(mapping.outputs[0],noise.inputs["Vector"]);r=n.new("ShaderNodeValToRGB");r.color_ramp.elements[0].color=(.13,.06,.025,1);r.color_ramp.elements[1].color=(.58,.31,.13,1);l(noise.outputs["Fac"],r.inputs[0]);l(r.outputs[0],p.inputs["Base Color"])
 floor= cube("Board" if ep=="watermelon" else "Dark ceramic surface",(0,0,-.12),(200,200,.24),wood if ep=="watermelon" else mat("Ceramic",(.045,.064,.078),.26)[0])
 def light(loc,power,col,size):
     bpy.ops.object.light_add(type="AREA",location=loc);o=bpy.context.object;o.data.energy=power;o.data.color=col;o.data.size=size;o.rotation_euler=(Vector((0,0,1))-o.location).to_track_quat("-Z","Y").to_euler()
