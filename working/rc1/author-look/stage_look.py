@@ -68,6 +68,12 @@ for ob in list(bpy.data.objects):
     if ob.parent is None and ob.type=='EMPTY' and ob.name.startswith(('P_bananas','P_carrot_cake','P_croissant','P_food_pears_asian_01','P_hamburger_buns')):
         delete(ob.name)
 delete('ChairFront')
+# Remove source lemons only in the dining foreground; keep counter dressing.
+for n in [o.name for o in bpy.data.objects if o.parent is None and o.name.startswith('P_lemon')]:
+    ob=bpy.data.objects.get(n)
+    if ob:
+        a,b=bounds(ob)
+        if (a.y+b.y)/2<.50:delete(n)
 shots=[];roots={}
 if ep=='apple':
     # Preserve original child-scaled table; use a front-facing camera with
@@ -100,11 +106,12 @@ elif ep=='wrong-mother':
     delete('Board');delete(apple.name)
     size(bowl,.21);place(bowl,-.66,1.27,.92)
     size(spoon,.18);place(spoon,-.41,1.26,.92)
-    stand(M,(-.90,.75,0),-72,'neutral')
-    stand(K,(.24,.30,0),72,'neutral')
+    delete('ChairBack1');delete('ChairBack2')
+    stand(M,(-.90,.75,0),55,'neutral')
+    stand(K,(.24,.30,0),-110,'neutral')
     me=H['eye_mid'](M);ke=H['eye_mid'](K)
     # Stage assets and normal-day look; no unverified hand contact here.
-    shots.append(shot('mother-breakfast',(.46,-1.12,1.52),(-.55,.86,1.22),me,38,4.5))
+    shots.append(shot('mother-breakfast',(.46,-1.55,1.44),(-.38,.70,1.08),me,32,4.5))
     shots.append(shot('mother-face',(.30,-.05,1.48),me-Vector((0,0,.07)),me,55,2.8))
     roots={'bowl':bowl,'spoon':spoon}
 else:raise ValueError(ep)
