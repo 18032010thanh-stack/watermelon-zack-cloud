@@ -66,7 +66,7 @@ def build(rng,lk):
             for dy in (-1,1):
                 B.box((x+dx,52+dy,3),(.2,.2,6),dark)
         B.box((x,52,6.1),(6.5,3.7,.28),mat("bo_stall","#b8493e",.65))
-    for x,y in ((23,55),(49,55),(24,60),(48,60)):
+    for x,y in ((23,67),(49,67),(24,73),(48,73)):
         _round_tree(B,x,y,1,green,wood,rng)
     for x,y in ((26,46),(46,46),(-36,18),(-42,-42)):
         B.box((x,y,1.5),(5,1.1,.35),wood)
@@ -81,15 +81,24 @@ def build(rng,lk):
             B.box((x+11,y+11,4.6),(.35,.35,9.2),dark)
             B.box((x+11,y+10,9.3),(1,2.8,.3),dark)
     B.build()
+    # Soft directional fill: retain the night sky, improve faces and silhouette separation.
+    for name,energy,direction,color in [
+        ("bo_front_fill",0.85,(0,-1,-0.65),(0.81,0.89,1.0)),
+        ("bo_side_fill",0.55,(-1,0.2,-0.55),(1.0,0.88,0.74))]:
+        d=bpy.data.lights.new(name,"SUN"); o=bpy.data.objects.new(name,d)
+        bpy.context.scene.collection.objects.link(o)
+        o.rotation_euler=Vector(direction).to_track_quat("-Z","Y").to_euler()
+        d.energy=energy; d.color=color; d.angle=.3
+        if hasattr(d,"use_shadow"): d.use_shadow=False
     if os.environ.get("BO_EP")=="ep02":
         lamp=light("story_lamp",(0,36,9),2600,(0,36,0),55)
         lamp.keyframe_insert("energy",frame=1)
         lamp.keyframe_insert("energy",frame=20)
         lamp.energy=0; lamp.keyframe_insert("energy",frame=21)
-        light("night_fill",(9,45,14),700)
+        light("night_fill",(9,45,14),1400)
     else:
-        light("street_fill",(6,11,16),1800)
-        light("rim",(-17,-9,18),1800)
+        light("street_fill",(6,11,16),3800)
+        light("rim",(-17,-9,18),5200)
 ''')
 creatures=root/"bounce/render/creatures.py"
 with creatures.open("a",encoding="utf8") as f:
@@ -149,7 +158,7 @@ def build():
         W.walk(bo,1.4,20,2,scene=S,gait="run")
         W.walk(dad,1.65,23,2,scene=S,gait="run")
         C.shot(S,0,[bo,dad,giant],size="wide",height="high",az=0,world_az=True,move="pull",amount=.3)
-        C.shot(S,2.35,[bo,dad],size="medium",height="chest",az=-35,world_az=True,move="pull",follow=True)
+        C.shot(S,2.35,[bo,dad,giant],size="wide",height="high",az=-20,world_az=True,move="pull",follow=True)
     else:
         dad=S.actor("dad",avatar="dad",x=0,y=36,yaw=0)
         bo=S.actor("bo",avatar="red",x=6,y=36,yaw=35)
@@ -159,7 +168,7 @@ def build():
         W.walk(bo,2.55,24,36,scene=S,gait="run")
         C.shot(S,0,[dad,bo],size="wide",height="high",az=0,world_az=True,move="orbit",orbit=22)
         C.shot(S,1.0,[dad,dict(pos=(0,35,0),size=(4,3,6))],size="medium",height="chest",az=-28,world_az=True,move="orbit",orbit=28)
-        C.shot(S,2.6,[dad,bo],size="wide",height="chest",az=0,world_az=True,move="pull",follow=True)
+        C.shot(S,2.6,[dad,bo],size="wide",height="high",az=165,world_az=True,move="pull",follow=True)
     return S
 ''')
 print("Installed BO Town opening scene and shared world")
