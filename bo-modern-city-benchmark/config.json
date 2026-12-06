@@ -1,0 +1,81 @@
+{
+  "B": {
+    "region": [
+      90,
+      970,
+      -445,
+      80
+    ],
+    "description": "Dense built-up district, removing remote city perimeter groups."
+  },
+  "C": {
+    "region": [
+      230,
+      750,
+      -430,
+      65
+    ],
+    "description": "Central district trial, retaining complete intersecting model roots."
+  },
+  "cameras": [
+    {
+      "name": "J04_start",
+      "camera": [
+        667.4993896484375,
+        -322.49957275390625,
+        6.750013828277588
+      ],
+      "target": [
+        599.99951171875,
+        -322.49993896484375,
+        6.7500128746032715
+      ]
+    },
+    {
+      "name": "J04_mid",
+      "camera": [
+        657.4993896484375,
+        -322.499627,
+        6.7500137
+      ],
+      "target": [
+        599.99951171875,
+        -322.49993896484375,
+        6.7500128746032715
+      ]
+    },
+    {
+      "name": "J04_end",
+      "camera": [
+        647.4993896484375,
+        -322.499681,
+        6.7500135
+      ],
+      "target": [
+        599.99951171875,
+        -322.49993896484375,
+        6.7500128746032715
+      ]
+    },
+    {
+      "name": "P01_park",
+      "camera": [
+        352.4998474121094,
+        -209.999755859375,
+        6.75001335144043
+      ],
+      "target": [
+        312.74249267578125,
+        -198.71444702148438,
+        5.719123363494873
+      ]
+    }
+  ],
+  "settings": {
+    "width": 720,
+    "height": 1280,
+    "samples": 8,
+    "lens": 30
+  },
+  "note": "Exact original Step 2 J04/P01 cameras, plus two 10-unit motion samples from J04. Trial bounds chosen by map review, not a final town layout. Keep non-city objects and terrain in all modes for controlled comparison; creatures/helpers not removed in this benchmark. No final production approval."
+}
