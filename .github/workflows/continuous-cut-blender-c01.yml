@@ -1,0 +1,93 @@
+name: C01 continuous macro cut
+on:
+  push:
+    branches: [continuous-cut-blender-c01]
+    paths: ['.github/workflows/continuous-cut-blender-c01.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: [watermelon, coffee]
+    env:
+      EP: ${{ matrix.episode }}
+      BLENDER_VERSION: 4.5.3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate original ledger and C01 schedule
+        run: |
+          node --test continuous-cut/cut-ledger.test.mjs
+          node continuous-cut-blender/ledger.mjs "$EP" evidence
+          python -m py_compile continuous-cut-blender/scene.py
+      - name: Install pinned Blender CPU and FFmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libgl1 libglib2.0-0t64 ffmpeg
+          f="blender-$BLENDER_VERSION-linux-x64.tar.xz"
+          fetch() {
+            local name="$1" dest="$2"
+            for url in https://mirror.blender.org/release/Blender4.5 https://download.blender.org/release/Blender4.5 https://mirror.clarkson.edu/blender/release/Blender4.5; do
+              echo "Trying $url/$name"
+              if curl --fail --retry 2 --retry-all-errors --connect-timeout 20 --max-time 600 -sSL "$url/$name" -o "$dest.part"; then
+                mv "$dest.part" "$dest"
+                return 0
+              fi
+              rm -f "$dest.part"
+            done
+            return 1
+          }
+          fetch "blender-$BLENDER_VERSION.sha256" "$RUNNER_TEMP/blender.sha256"
+          fetch "$f" "$RUNNER_TEMP/$f"
+          (cd "$RUNNER_TEMP"; grep -F "$f" blender.sha256 | sha256sum -c -)
+          sha256sum "$RUNNER_TEMP/$f" > evidence/blender-download.sha256
+          tar -xJf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-$BLENDER_VERSION-linux-x64" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/blender-$BLENDER_VERSION-linux-x64/blender" --version | tee evidence/blender-version.txt
+      - name: Build and render actual geometry stills
+        run: |
+          set -euo pipefail
+          blender -b --python-exit-code 1 -P continuous-cut-blender/scene.py -- "$EP" "$PWD/evidence/ledger.json" "$PWD/evidence" 2>&1 | tee evidence/build.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c01-${{ matrix.episode }}-stills
+          path: |
+            evidence/still_*.png
+            evidence/*report.json
+            evidence/ledger.json
+            evidence/build.log
+      - name: Render 90 frames from saved scene
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/frames
+          blender -b "$PWD/evidence/c01.blend" --python-exit-code 1 -o "$PWD/evidence/frames/f_" -a 2>&1 | tee evidence/motion.log
+          python - <<'PY'
+          from pathlib import Path
+          assert [x.name for x in sorted(Path('evidence/frames').glob('*.png'))]==[f'f_{i:04d}.png' for i in range(1,91)]
+          PY
+          ffmpeg -hide_banner -y -framerate 30 -start_number 1 -i evidence/frames/f_%04d.png -c:v libx264 -crf 17 -pix_fmt yuv420p evidence/pilot.mp4
+          ffmpeg -hide_banner -y -i evidence/pilot.mp4 -vf "subtitles=evidence/counter.srt:force_style='FontSize=16,Outline=2,MarginV=28'" -c:v libx264 -crf 18 -pix_fmt yuv420p evidence/pilot-labelled.mp4
+          ffmpeg -hide_banner -y -i evidence/pilot.mp4 -vf 'fps=4,scale=270:480,tile=4x3' -frames:v 1 evidence/contact.jpg
+          ffprobe -v error -count_frames -show_streams -show_format -of json evidence/pilot.mp4 > evidence/ffprobe.json
+          rm -rf evidence/frames
+      - name: Upload evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: c01-${{ matrix.episode }}-complete
+          path: |
+            evidence/*.png
+            evidence/*.json
+            evidence/*.mp4
+            evidence/*.blend
+            evidence/*.jpg
+            evidence/*.log
+            evidence/*.srt
