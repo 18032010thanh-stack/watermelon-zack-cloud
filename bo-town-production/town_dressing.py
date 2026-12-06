@@ -37,9 +37,10 @@ def dress(B,W,rng,rects):
         x,y=W["nodes"][a];u,v=W["nodes"][b];dx,dy=u-x,v-y;L=math.hypot(dx,dy);ax,ay=dx/L,dy/L
         for q in range(13,int(L)-10,6):
             box(x+ax*q,y+ay*q,.025,3 if dx else .22,.22 if dx else 3,.035,"yellow")
-        for q in (10.7,L-10.7):
-            for v in (-6,-3,0,3,6):
-                box(x+ax*q-ay*v,y+ay*q+ax*v,.028,1.6 if dx else .9,.9 if dx else 1.6,.036,"white")
+        for q,node in ((10.7,a),(L-10.7,b)):
+            if node not in ("square","intersection","school","market","park"): continue
+            for v in (-6,-4,-2,0,2,4,6):
+                box(x+ax*q-ay*v,y+ay*q+ax*v,.028,2.2 if dx else .85,.85 if dx else 2.2,.036,"white")
         xx,yy=x+ax*L/2-ay*7.8,y+ay*L/2+ax*7.8
         box(xx,yy,.035,1.25,1.25,.06,"metal")
         for v in (-.4,-.2,0,.2,.4): box(xx+v,yy,.071,.08,1.05,.02,"black")
@@ -48,7 +49,24 @@ def dress(B,W,rng,rects):
     walls=["#d5a584","#b9a491","#c2b98e","#a7b5c7","#8ca1b7","#aab7a7","#78909c"]
     for i,(x,y,w,d,h,floors) in enumerate(buildings):
         k="wall"+str(i);M[k]=mat("bo2_"+k,walls[i%len(walls)],.82)
-        for side in (-1,1): box(x+side*(w/2-.25),y,h/2,.5,d,h,k)
+        for side in (-1,1):
+            front=x+side*w/2;xx=front-side*.26
+            bays=max(2,int(d/4.5));bw=d/bays
+            for f in range(floors):
+                z0=f*h/floors;fh=h/floors
+                for n in range(bays):
+                    yy=y-d/2+(n+.5)*bw;ww=min(2.5,bw-.9)
+                    lo=z0+1.55;hi=min(z0+fh-.4,lo+3);mid=(lo+hi)/2
+                    for sign in (-1,1): box(xx,yy+sign*(bw+ww)/4,z0+fh/2,.52,(bw-ww)/2,fh,k)
+                    box(xx,yy,(z0+lo)/2,.52,ww,lo-z0,k)
+                    box(xx,yy,(hi+z0+fh)/2,.52,ww,z0+fh-hi,k)
+                    box(front-side*.22,yy,mid,.12,ww-.14,hi-lo-.12,"curtain")
+                    box(front-side*.10,yy,mid,.08,ww-.24,hi-lo-.22,"glass")
+                    for sign in (-1,1):
+                        box(front+side*.09,yy+sign*(ww/2-.07),mid,.26,.14,hi-lo,"frame")
+                        box(front+side*.09,yy,mid+sign*((hi-lo)/2-.07),.26,ww,.14,"frame")
+                    box(front+side*.12,yy,mid,.2,.1,hi-lo,"frame")
+                    box(front+side*.21,yy,lo-.1,.62,ww+.45,.21,"trim")
         box(x,y,.22,w+.15,d+.15,.44,"trim")
         for f in range(floors):
             z0=f*h/floors;fh=h/floors;z=z0+fh/2;bays=max(2,int(w/4.4));bw=w/bays
@@ -56,8 +74,8 @@ def dress(B,W,rng,rects):
                 yy=y+side*(d/2-.26);front=y+side*d/2
                 for n in range(bays):
                     xx=x-w/2+(n+.5)*bw;door=f==0 and n==bays//2 and side==-1
-                    ww=min(2.5,bw-.8);bottom=z0+.34 if door else z0+1.25
-                    top=min(z0+fh-.5,bottom+(3.5 if door else 2.9));mid=(top+bottom)/2;hh=top-bottom
+                    ww=min(3.6 if door else 2.5,bw-.6);bottom=z0+.34 if door else z0+1.55
+                    top=min(z0+fh-.35,bottom+(5.9 if door else 3.0));mid=(top+bottom)/2;hh=top-bottom
                     for sign in (-1,1): box(xx+sign*(bw+ww)/4,yy,z,(bw-ww)/2,.52,fh,k)
                     box(xx,yy,(z0+bottom)/2,ww,.52,bottom-z0,k)
                     box(xx,yy,(top+z0+fh)/2,ww,.52,z0+fh-top,k)
@@ -81,7 +99,7 @@ def dress(B,W,rng,rects):
         if i%3==0:
             vs,fs=B.parts.setdefault(M["roof"],([],[]));o=len(vs);a=w/2+.45;b=d/2+.45;z=h+.28;ridge=z+2.6
             vs.extend([(x-a,y-b,z),(x+a,y-b,z),(x,y-b,ridge),(x-a,y+b,z),(x+a,y+b,z),(x,y+b,ridge)])
-            fs.extend(tuple(o+j for j in face) for face in ((0,2,1),(3,4,5),(0,1,4,3),(0,3,5,2),(1,2,5,4)))
+            fs.extend(tuple(o+j for j in reversed(face)) for face in ((0,2,1),(3,4,5),(0,1,4,3),(0,3,5,2),(1,2,5,4)))
             box(x+w*.25,y,h+2,.8,.9,2.8,"brick")
         else:
             box(x,y,h+.37,w+.55,d+.55,.43,"roof")
@@ -93,6 +111,17 @@ def dress(B,W,rng,rects):
             label={2:"SCHOOL",3:"TOWN SHOP",6:"AUTO REPAIR",8:"BAKERY"}[i]
             box(x,y-d/2-.35,5.65,min(w-2,10),.42,1.5,"blue")
             text(label,(x,y-d/2-.59,5.65),.88,"#fff2d4",rot=(math.pi/2,0,0),extrude=.015)
+        # Distinct entrance silhouettes and scale.
+        if i==2:
+            box(x,y-d/2-1.45,7.0,13,2.7,.4,"blue")
+            for dx in (-5.6,5.6): box(x+dx,y-d/2-2.3,3.5,.38,.38,7,"trim")
+            box(x,y-d/2-1.2,.24,12,2.4,.48,"trim")
+        elif i in (3,8):
+            for n in range(int(w/1.6)):
+                box(x-w/2+.9+n*1.6,y-d/2-.9,6.35,1.58,1.7,.30,"blue" if n%2==0 else "white")
+        elif i in (0,1,5,7,9,10,11):
+            box(x,y-d/2-.85,5.7,min(w-2,6),1.5,.3,"roof")
+            for dx in (-2.5,2.5): box(x+dx,y-d/2-1.35,2.8,.26,.26,5.6,"trim")
     def bench(x,y):
         for dx in (-1.8,1.8):
             box(x+dx,y,.65,.35,.9,1.3,"metal");box(x+dx,y+.45,1.9,.20,.25,2.7,"metal")
@@ -119,6 +148,11 @@ def dress(B,W,rng,rects):
             for q in (-1.1,0,1.1): cone(x,y+q,11.65,.18,.14,.38,"white",8)
         for x in (-68,-34,0,34,68,102):
             for q in (-1.1,0,1.1): cable("bo_power_cable",[(x+34*t/8,y+q,12-1.25*math.sin(math.pi*t/8)) for t in range(9)])
+    # Park paths and planting.
+    for x,y,w,h in [(36,55,22,3),(36,60,3,16),(30,64,15,3),(47,55,3,14)]:
+        box(x,y,.018,w,h,.08,"concrete")
+    for x,y in [(22,57),(27,61),(45,63),(51,58),(22,65),(48,67)]:
+        if not inside(x,y): planter(x,y)
     # Market tables, produce, crates, signs and stools.
     for j,x in enumerate((-44,-36,-28)):
         for q in (-1.8,0,1.8):
@@ -146,6 +180,20 @@ def dress(B,W,rng,rects):
         box(x,-18,.025,.16,6,.035,"white");box(x+1.7,-20.7,.20,2.7,.32,.40,"yellow")
     box(83,48,1.65,2.7,1.6,3.3,"metal");box(83,47.14,2.15,2.25,.16,1.65,"frame");box(83,47.03,2.15,.85,.1,.8,"yellow")
     text("!",(83,46.96,2.15),.64,"#242e36",rot=(math.pi/2,0,0),extrude=.01)
+    # Parked cars use native Kit wheels, sized to the actual parking bays.
+    for n,x in enumerate((64,72,80)):
+        y=-17.6;c=("blue","red","white")[n]
+        box(x,y,1.15,3.0,5.3,1.5,c)
+        box(x,y+.30,2.25,2.6,2.6,1.2,"glass")
+        box(x,y+.30,2.91,2.65,2.65,.16,c)
+        for dx in (-1.40,1.40):
+            for dy in (-1.65,1.65):
+                k=proplib.Kit("parked_wheel")
+                k.cyl(.52,.35,(0,0,.52),"#222831",rot=(0,90,0),sides=16)
+                k.root.location=(x+dx,y+dy,0)
+        for dx in (-.95,.95):
+            box(x+dx,y-2.67,1.30,.48,.08,.35,"white")
+            box(x+dx,y+2.67,1.30,.48,.08,.35,"red")
     for x in (100,106,112):
         for z in (.1,.7,1.3): cone(x,-18,z,.75,.75,.55,"rubber",16)
     box(111,-19,2.1,5,2,.25,"wood")
@@ -160,5 +208,20 @@ def dress(B,W,rng,rects):
     for side in (-1,1):
         x=144+side*12;box(x,-24,4,.35,.35,8,"metal");box(x-side*1.2,-24,7.8,.25,3.4,2,"white")
         cable("bo_hoop",[(x-side*2.05+.67*math.cos(i*math.pi/12),-24+.67*math.sin(i*math.pi/12),7.1) for i in range(25)],.07)
+    # Court fence with open north gate and visible hoop nets.
+    for y in (-35.2,-12.8):
+        for x in range(129,160,2):
+            if y==-12.8 and 141<=x<=147: continue
+            box(x,y,2.0,.12,.12,4,"metal")
+        for x,w in ([(144,30)] if y==-35.2 else [(135,12),(153,12)]):
+            for z in (.35,1.2,2.05,2.9,3.75): box(x,y,z,w,.065,.065,"metal")
+    for x in (129,159):
+        for y in range(-35,-12,2): box(x,y,2,.12,.12,4,"metal")
+        for z in (.35,1.2,2.05,2.9,3.75): box(x,-24,z,.065,22,.065,"metal")
+    for side in (-1,1):
+        x=144+side*12-side*2.05
+        for j in range(10):
+            a=j*math.tau/10;b=(j+1)*math.tau/10
+            cable("bo_net",[(x+.67*math.cos(a),-24+.67*math.sin(a),7.1),(x+.43*math.cos(b),-24+.43*math.sin(b),6.35)],.026)
     asset("bleachers",144,-40,.1,.7,180)
     for x,y in [(169,25),(169,31),(169,43),(169,49)]: box(x,y,.75,1.2,1.2,1.5,"wood");box(x,y,1.65,1.5,.14,.32,"yellow")
