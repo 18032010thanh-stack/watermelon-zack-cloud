@@ -80,16 +80,24 @@ def blade_for(e,center,extent,plane,begin,split,end):
 def halfdrop(name,r,axis,side):
     N=64;K=32;verts=[];targets=[];faces=[];axisvec=Vector([int(i==axis)*side for i in range(3)]);u=axisvec.cross(Vector((0,0,1)) if axis!=2 else Vector((0,1,0))).normalized();v=axisvec.cross(u)
     rr=r*2**(-1/3)
+    rings=[]
     for j in range(K+1):
         t=j/K
         if t<=.5:ang=t*math.pi;z=r*math.cos(ang);rad=r*math.sin(ang)
         else:z=0;rad=r*(2-2*t)
-        for k in range(N):
+        ring=[]
+        for k in range(1 if j in (0,K) else N):
             th=2*math.pi*k/N;w=u*math.cos(th)+v*math.sin(th)
-            verts.append(tuple(axisvec*z+w*rad))
-            targets.append(tuple(axisvec*(side*0+rr*math.cos(math.pi*t))+w*(rr*math.sin(math.pi*t))))
+            ring.append(len(verts));verts.append(tuple(axisvec*z+w*rad))
+            targets.append(tuple(axisvec*(rr*math.cos(math.pi*t))+w*(rr*math.sin(math.pi*t))))
+        rings.append(ring)
     for j in range(K):
-        for k in range(N):faces.append((j*N+k,j*N+(k+1)%N,(j+1)*N+(k+1)%N,(j+1)*N+k))
+        a,b=rings[j],rings[j+1]
+        for k in range(N):
+            q=(k+1)%N
+            if j==0:faces.append((a[0],b[k],b[q]))
+            elif j==K-1:faces.append((a[k],b[0],a[q]))
+            else:faces.append((a[k],b[k],b[q],a[q]))
     mesh=bpy.data.meshes.new(name);mesh.from_pydata(verts,[],faces);mesh.update();o=bpy.data.objects.new(name,mesh);s.collection.objects.link(o);o.data.materials.append(coffee)
     for p in mesh.polygons:p.use_smooth=True
     o.shape_key_add(name="cut hemisphere");m=o.shape_key_add(name="surface tension schematic")
