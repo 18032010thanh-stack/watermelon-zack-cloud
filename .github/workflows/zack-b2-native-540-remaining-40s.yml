@@ -1,0 +1,438 @@
+name: Zack B2 — native 540x960 remaining 40s and full preview
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2-native-540-remaining-40s.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  anatomy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        include:
+          - {part: 1, first: 601, last: 624, shot_first: 601, shot_last: 750, beat: release}
+          - {part: 2, first: 625, last: 648, shot_first: 601, shot_last: 750, beat: release}
+          - {part: 3, first: 649, last: 672, shot_first: 601, shot_last: 750, beat: release}
+          - {part: 4, first: 673, last: 696, shot_first: 601, shot_last: 750, beat: release}
+          - {part: 5, first: 697, last: 720, shot_first: 601, shot_last: 750, beat: release}
+          - {part: 6, first: 721, last: 744, shot_first: 601, shot_last: 750, beat: release}
+          - {part: 7, first: 745, last: 750, shot_first: 601, shot_last: 750, beat: release}
+          - {part: 8, first: 751, last: 774, shot_first: 751, shot_last: 900, beat: air}
+          - {part: 9, first: 775, last: 798, shot_first: 751, shot_last: 900, beat: air}
+          - {part: 10, first: 799, last: 822, shot_first: 751, shot_last: 900, beat: air}
+          - {part: 11, first: 823, last: 846, shot_first: 751, shot_last: 900, beat: air}
+          - {part: 12, first: 847, last: 870, shot_first: 751, shot_last: 900, beat: air}
+          - {part: 13, first: 871, last: 894, shot_first: 751, shot_last: 900, beat: air}
+          - {part: 14, first: 895, last: 900, shot_first: 751, shot_last: 900, beat: air}
+          - {part: 15, first: 901, last: 924, shot_first: 901, shot_last: 1050, beat: approach}
+          - {part: 16, first: 925, last: 948, shot_first: 901, shot_last: 1050, beat: approach}
+          - {part: 17, first: 949, last: 972, shot_first: 901, shot_last: 1050, beat: approach}
+          - {part: 18, first: 973, last: 996, shot_first: 901, shot_last: 1050, beat: approach}
+          - {part: 19, first: 997, last: 1020, shot_first: 901, shot_last: 1050, beat: approach}
+          - {part: 20, first: 1021, last: 1044, shot_first: 901, shot_last: 1050, beat: approach}
+          - {part: 21, first: 1045, last: 1050, shot_first: 901, shot_last: 1050, beat: approach}
+          - {part: 22, first: 1096, last: 1119, shot_first: 1096, shot_last: 1260, beat: surface}
+          - {part: 23, first: 1120, last: 1143, shot_first: 1096, shot_last: 1260, beat: surface}
+          - {part: 24, first: 1144, last: 1167, shot_first: 1096, shot_last: 1260, beat: surface}
+          - {part: 25, first: 1168, last: 1191, shot_first: 1096, shot_last: 1260, beat: surface}
+          - {part: 26, first: 1192, last: 1215, shot_first: 1096, shot_last: 1260, beat: surface}
+          - {part: 27, first: 1216, last: 1239, shot_first: 1096, shot_last: 1260, beat: surface}
+          - {part: 28, first: 1240, last: 1260, shot_first: 1096, shot_last: 1260, beat: surface}
+          - {part: 29, first: 1261, last: 1284, shot_first: 1261, shot_last: 1410, beat: gland}
+          - {part: 30, first: 1285, last: 1308, shot_first: 1261, shot_last: 1410, beat: gland}
+          - {part: 31, first: 1309, last: 1332, shot_first: 1261, shot_last: 1410, beat: gland}
+          - {part: 32, first: 1333, last: 1356, shot_first: 1261, shot_last: 1410, beat: gland}
+          - {part: 33, first: 1357, last: 1380, shot_first: 1261, shot_last: 1410, beat: gland}
+          - {part: 34, first: 1381, last: 1404, shot_first: 1261, shot_last: 1410, beat: gland}
+          - {part: 35, first: 1405, last: 1410, shot_first: 1261, shot_last: 1410, beat: gland}
+          - {part: 36, first: 1411, last: 1434, shot_first: 1411, shot_last: 1545, beat: tear}
+          - {part: 37, first: 1435, last: 1458, shot_first: 1411, shot_last: 1545, beat: tear}
+          - {part: 38, first: 1459, last: 1482, shot_first: 1411, shot_last: 1545, beat: tear}
+          - {part: 39, first: 1483, last: 1506, shot_first: 1411, shot_last: 1545, beat: tear}
+          - {part: 40, first: 1507, last: 1530, shot_first: 1411, shot_last: 1545, beat: tear}
+          - {part: 41, first: 1531, last: 1545, shot_first: 1411, shot_last: 1545, beat: tear}
+          - {part: 42, first: 1632, last: 1655, shot_first: 1632, shot_last: 1737, beat: protection}
+          - {part: 43, first: 1656, last: 1679, shot_first: 1632, shot_last: 1737, beat: protection}
+          - {part: 44, first: 1680, last: 1703, shot_first: 1632, shot_last: 1737, beat: protection}
+          - {part: 45, first: 1704, last: 1727, shot_first: 1632, shot_last: 1737, beat: protection}
+          - {part: 46, first: 1728, last: 1737, shot_first: 1632, shot_last: 1737, beat: protection}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47699553171'
+          name: b2-integrated-anatomy-replacement
+          path: inputs/assets
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render only revised explanatory footage
+        env:
+          FIRST: ${{ matrix.first }}
+          LAST: ${{ matrix.last }}
+          SHOT_FIRST: ${{ matrix.shot_first }}
+          SHOT_LAST: ${{ matrix.shot_last }}
+          BEAT: ${{ matrix.beat }}
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '49ea2006829df48f1cdfc3c0f9e2e58fa296240b09273d83a87c74272018110f  inputs/assets/story_anatomy_working.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/native.py <<'PY'
+          import bpy,os,sys,math,json
+          from pathlib import Path
+          from mathutils import Vector
+          from bpy_extras.object_utils import world_to_camera_view
+          out=Path(sys.argv[sys.argv.index('--')+1])
+          first,last=int(os.environ['FIRST']),int(os.environ['LAST'])
+          a,b=int(os.environ['SHOT_FIRST']),int(os.environ['SHOT_LAST']);beat=os.environ['BEAT']
+          is_tissue=beat in ('cell','mix','release','air')
+          s=bpy.data.scenes['StoryOrganicTissue' if is_tissue else 'StoryEyeAnatomy']
+          bpy.context.window.scene=s
+          col=bpy.data.collections['EDU_Onion_Organic' if is_tissue else 'EDU_BP3D_RightEye']
+          s.render.resolution_x=540;s.render.resolution_y=960;s.render.resolution_percentage=100
+          s.render.image_settings.file_format='PNG';s.cycles.samples=16;s.cycles.use_denoising=True
+          cam=s.camera
+          def aim(o,t):o.rotation_euler=(Vector(t)-o.location).to_track_quat('-Z','Y').to_euler()
+          def smooth(u):
+              u=max(0,min(1,u));return u*u*(3-2*u)
+          def lerp(a,b,u):return a+(b-a)*u
+          def setup_camera(loc,target,scale):
+              cam.location=loc;aim(cam,target);cam.data.ortho_scale=scale
+          if is_tissue:
+              markers=[(bpy.data.objects[f'Illustrative_Group_{j}_{i}'],j,i,Vector(((-.69 if j==0 else .69)+(i%2-.5)*.19,(i//2-.5)*.18,.30)),Vector(((i%2-.5)*.18+(j-.5)*.12,(i//2-.5)*.19,.35+j*.08))) for j in range(2) for i in range(4)]
+              breaks=[o for o in col.objects if o.name in {f'Wall_2_1_{i}' for i in (2,3,4)}|{f'Wall_2_2_{i}' for i in (6,7,0)}]
+              assert len(breaks)==6
+              for o,j,i,x,z in markers:
+                  o.scale=(1.35,)*3
+          else:
+              anatomy={o['source_id']:o for o in col.objects if 'source_id' in o}
+              assert len(anatomy)==11
+              dots=[bpy.data.objects[f'Illustrative_Irritant_{i}'] for i in range(6)]
+              tears=[bpy.data.objects[f'Illustrative_Tear_{i}'] for i in range(5)]
+              def bbox(o):
+                  pts=[o.matrix_world@Vector(p) for p in o.bound_box]
+                  return Vector(tuple(min(v[i] for v in pts) for i in range(3))),Vector(tuple(max(v[i] for v in pts) for i in range(3)))
+              for mid,o in anatomy.items():o.hide_render=mid in ('FJ1352','FJ1360','FJ1353','FJ1349','FJ1356')
+              bpy.context.view_layer.update()
+              mn,mx=bbox(anatomy['FJ1340']);cor=(mn+mx)*.5
+              gm,gx=bbox(anatomy['FJ1350']);gland=(gm+gx)*.5
+              em,ex=bbox(anatomy['FJ1368']);globe=(em+ex)*.5
+              eye_r=(ex.x-em.x)/2
+              gland_mat=anatomy['FJ1350'].data.materials[0].node_tree.nodes.get('Principled BSDF')
+              gland_color=(.78,.37,.23,1)
+              def fit_eye(loc,target):
+                  setup_camera(loc,target,7)
+                  bpy.context.view_layer.update()
+                  pts=[o.matrix_world@Vector(p) for o in anatomy.values() if not o.hide_render for p in o.bound_box]
+                  uv=[world_to_camera_view(s,cam,p) for p in pts]
+                  ext=max(max(abs(v.x-.5),abs(v.y-.5)) for v in uv)
+                  return 7*ext/.39
+              overview_scale=fit_eye((0,-12,5),(0,0,3.1))
+              assert overview_scale>0
+          for f in range(first,last+1):
+              if f in (a,(a+b)//2,b):continue
+              s.frame_set(f);u=smooth((f-a)/max(1,b-a))
+              if is_tissue:
+                  # Intentional closer crop: a localized tissue region rather than a floating slab.
+                  if beat=='cell':
+                      setup_camera((2,-5,9),(0,0,.2),lerp(6.4,3.25,u))
+                      for w in breaks:w.hide_render=f>=390
+                      for o,j,i,x,z in markers:o.hide_render=False;o.location=x.lerp(z,.15*smooth((f-390)/60))
+                  elif beat=='mix':
+                      setup_camera((1,-3.2,8),(0,0,.26),lerp(3.25,2.7,u))
+                      for w in breaks:w.hide_render=True
+                      for o,j,i,x,z in markers:o.hide_render=False;o.location=x.lerp(z,.15+.85*u)
+                  elif beat=='release':
+                      setup_camera((2,-5,7),(0,0,lerp(.25,.65,u)),lerp(3.5,4.5,u))
+                      for w in breaks:w.hide_render=True
+                      for o,j,i,x,z in markers:
+                          o.hide_render=j==0
+                          o.location=z+Vector(((i%2-.5)*.25*u,(i//2-.5)*.2*u,(.9+i*.18)*u))
+                  else:
+                      setup_camera((2.5,-6,6),(0,0,lerp(.65,1.7,u)),lerp(4.5,4.0,u))
+                      for w in breaks:w.hide_render=True
+                      for o,j,i,x,z in markers:
+                          o.hide_render=j==0
+                          o.location=z+Vector(((i%2-.5)*.25+(i-1.5)*.12*u,(i//2-.5)*.2+.25*u,(.9+i*.18)+1.8*u))
+              else:
+                  for o in dots+tears:o.hide_render=True;o.scale=(1,1,1)
+                  gland_mat.inputs['Base Color'].default_value=gland_color
+                  if beat=='approach':
+                      setup_camera((0,-12,5),(0,0,3.1),overview_scale*(1.13-.08*u))
+                      for i,o in enumerate(dots):
+                          o.hide_render=False;o.location=(cor.x+(i%3-1)*.26,lerp(mn.y-1.1,mn.y-.12,u),cor.z+(i//3-.5)*.22)
+                  elif beat=='surface':
+                      setup_camera((1.8,-11,4.4),cor,overview_scale*(.96-.30*u))
+                      for i,o in enumerate(dots):
+                          o.hide_render=False;o.location=(cor.x+(i%3-1)*.23,mn.y-.12+.04*u,cor.z+(i//3-.5)*.19)
+                  elif beat=='gland':
+                      setup_camera((-4,-11,6),Vector((0,0,3.1)).lerp(gland,.52*u),overview_scale*(1.03-.30*u))
+                      gland_mat.inputs['Base Color'].default_value=(.78+.14*u,.37+.19*u,.23,1)
+                      # Focus and material highlight are conceptual reflex cues, not a nerve route.
+                  elif beat=='tear':
+                      setup_camera((0,-12,4.8),cor.lerp(globe,.25),overview_scale*(.80+.10*u))
+                      for i,o in enumerate(tears):
+                          o.hide_render=False
+                          x=cor.x+(i-2)*.16;z=lerp(cor.z+.16,cor.z-.48,u)+.035*(i%2)
+                          y=globe.y-math.sqrt(max(.025,eye_r**2-(x-globe.x)**2-(z-globe.z)**2))-.10
+                          o.location=(x,min(y,mn.y-.08),z);o.scale=(1,.8,1+u*.65)
+                      for i,o in enumerate(dots):
+                          o.hide_render=False;o.location=(cor.x+(i%3-1)*.23,mn.y-.12-.4*u,cor.z+(i//3-.5)*.19-.65*u)
+                          o.scale=(max(.025,1-u),)*3
+                  else:
+                      setup_camera((0,-12,5),(0,0,3.1),overview_scale*(.88+.12*u))
+                      for i,o in enumerate(tears):
+                          o.hide_render=False;o.location=(cor.x+(i-2)*.16,mn.y-.12,cor.z-.48-.18*u)
+                          o.scale=(1-.65*u,.8,1.2)
+              bpy.context.view_layer.update()
+              s.render.filepath=str(out/'raw'/f'k_{f:04d}.png')
+              bpy.ops.render.render(write_still=True)
+              print('FRAME_SAVED',f,beat,flush=True)
+          PY
+          python -m py_compile /tmp/native.py
+          /tmp/blender/blender -b inputs/assets/story_anatomy_working.blend --python-exit-code 1 -P /tmp/native.py -- "$PWD/evidence" | tee evidence/render.log
+      - name: Postprocess completed frames
+        if: always()
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for F in evidence/raw/*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: remaining-anatomy-${{ matrix.part }}
+          path: |
+            evidence/post/
+            evidence/render.log
+          if-no-files-found: warn
+          retention-days: 14
+  character:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - {part: 1, look: 1, frames: '602,603,604,605,606,607,608,609,610,611'}
+          - {part: 2, look: 1, frames: '612,613,614,615,616,617,618,619,620,621'}
+          - {part: 3, look: 1, frames: '622,623,624,626,627,628,629,630,631,632'}
+          - {part: 4, look: 1, frames: '633,634,635,636,637,638,639,640,641,642'}
+          - {part: 5, look: 1, frames: '643,644'}
+          - {part: 6, look: 1, frames: '647,648,649,650,651,652,653,654,655,656'}
+          - {part: 7, look: 1, frames: '657,658,659,660,661,662,663,664,665,666'}
+          - {part: 8, look: 1, frames: '667,668,669,670,671,672,673,674,675,676'}
+          - {part: 9, look: 1, frames: '677,678,679,680,681,682,683,684,685,686'}
+          - {part: 10, look: 1, frames: '687,689,690,691,692,693,694,695,696,697'}
+          - {part: 11, look: 1, frames: '698,699,700,701,702,703,704,705,706,707'}
+          - {part: 12, look: 1, frames: '708,709,710,711,712,713,714,715,716,717'}
+          - {part: 13, look: 1, frames: '718,719,720,721,722,723,724,725,726,727'}
+          - {part: 14, look: 1, frames: '728,729,730'}
+          - {part: 15, look: 0, frames: '778,779,780,781,782,783,784,785,786,787'}
+          - {part: 16, look: 0, frames: '788,789,790,791,792,793,794,795,796,797'}
+          - {part: 17, look: 0, frames: '798,799,800,801,802,803,804,805,806,807'}
+          - {part: 18, look: 0, frames: '809,810,811,812,813,814,815,816,817,818'}
+          - {part: 19, look: 0, frames: '819,820,821,822,823,824,825,826,827,828'}
+          - {part: 20, look: 0, frames: '829,830,831,832,833,834,835,836,837,838'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render missing native frames only
+        timeout-minutes: 45
+        env:
+          FRAMES: ${{ matrix.frames }}
+          LOOK: ${{ matrix.look }}
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/native.py <<'PY'
+          import bpy,sys,os,json
+          from pathlib import Path
+          p=Path(sys.argv[sys.argv.index('--')+1]);sc=bpy.context.scene
+          original=sc.camera;look=os.environ['LOOK']=='1'
+          if look:
+              vol=next(n for n in bpy.data.materials['GasVolume'].node_tree.nodes if n.type=='PRINCIPLED_VOLUME')
+              dens=vol.inputs['Density'].links[0].from_node
+              assert dens.type=='MATH' and dens.operation=='MULTIPLY'
+              assert abs(dens.inputs[1].default_value-170)<0.01
+              assert abs(vol.inputs['Emission Strength'].default_value-2.5)<0.01
+              cam=bpy.data.objects.new('DiagnosticLook',original.data.copy())
+              cam.data.animation_data_clear();sc.collection.objects.link(cam)
+          sc.render.resolution_x=540;sc.render.resolution_y=960;sc.render.resolution_percentage=100
+          if sc.render.engine=='CYCLES':sc.cycles.samples=16
+          frames=list(map(int,os.environ['FRAMES'].split(',')))
+          for f in frames:
+              sc.frame_set(f);bpy.context.view_layer.update()
+              if look:
+                  cam.matrix_world=original.matrix_world.copy();cam.data.lens=original.data.lens
+                  cam.data.dof.use_dof=original.data.dof.use_dof and not 646<=f<=776;cam.data.dof.focus_object=None
+                  cam.data.dof.focus_distance=original.data.dof.focus_distance
+                  cam.data.dof.aperture_fstop=8 if 520<=f<=600 else original.data.dof.aperture_fstop
+                  dens.inputs[1].default_value=42.5 if 646<=f<=776 else 85;vol.inputs['Emission Strength'].default_value=.625 if 646<=f<=776 else 1.25
+                  sc.camera=cam;bpy.context.view_layer.update()
+              sc.render.filepath=str(p/'raw'/f'k_{f:04d}.png')
+              bpy.ops.render.render(write_still=True)
+              print('NATIVE_SAVED',f,flush=True)
+          (p/'manifest.json').write_text(json.dumps({'frames':frames,'look':look,'scope':'native diagnostic only'},indent=2))
+          PY
+          /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P /tmp/native.py -- "$PWD/evidence" | tee evidence/render.log
+      - name: Post-process completed frames even after interrupted render
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d evidence/raw ] && [ -f rc/engine/blender-render-farm/scripts/post.py ]; then
+            shopt -s nullglob
+            for F in evidence/raw/k_*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: remaining-character-${{ matrix.part }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+  assemble:
+    needs: [anatomy,character]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: remaining-*
+          path: inputs/new
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47705715982'
+          pattern: hd-*
+          path: inputs/reuse
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47705038179'
+          name: b2-voice-caption-lock
+          path: inputs/voice
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47711251083'
+          name: b2-native-540-continuous-20s
+          path: inputs/first20
+      - name: Verify exact frame coverage and assemble native preview
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install Pillow
+          mkdir -p evidence/frames evidence/captioned
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          from PIL import Image,ImageDraw,ImageFont
+          p=Path('evidence');pool={};reuse=0;reused=set()
+          groups=[(601,645,1051),(646,731,1546),(777,839,1738)]
+          for kind in ('reuse','new'):
+              for folder in (Path('inputs')/kind).iterdir():
+                  for f in (folder.rglob('k_*.png') if folder.name.endswith('-seam') else folder.glob('post/k_*.png')):
+                      n=int(f.stem[2:])
+                      if 'character-' in folder.name or folder.name.endswith('-seam'):
+                          n=next((start+n-a for a,b,start in groups if a<=n<=b),0)
+                      if not 601<=n<=1800:continue
+                      assert n not in pool,(n,f,pool.get(n))
+                      with Image.open(f) as im:assert im.size==(540,960),(f,im.size);im.verify()
+                      pool[n]=f
+                      reuse+=kind=='reuse'
+                      if kind=='reuse':reused.add(n)
+          assert set(pool)==set(range(601,1801)),sorted(set(range(601,1801))-set(pool))
+          assert reused==set([601,675,750,751,825,900,901,975,1050,1051,1075,1095,1096,1178,1260,1261,1335,1410,1411,1478,1545,1546,1588,1631,1632,1684,1737,1738,1769,1800]),sorted(reused)
+          assert reuse==30,reuse
+          def sec(s):
+              h,m,v=s.split(':');return int(h)*3600+int(m)*60+float(v.replace(',','.'))
+          subs=[]
+          for block in Path('inputs/voice/captions.srt').read_text().strip().split('\n\n'):
+              lines=block.splitlines();a,b=lines[1].split(' --> ');subs.append((sec(a),sec(b),' '.join(lines[2:])))
+          font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',25)
+          label=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',16)
+          for n,f in sorted(pool.items()):
+              im=Image.open(f).convert('RGB');d=ImageDraw.Draw(im);t=(n-1)/30
+              if 601<=n<=1050 or 1096<=n<=1545 or 1632<=n<=1737:d.text((270,924),'Illustration',anchor='mm',font=label,fill='white',stroke_width=2,stroke_fill='black')
+              im.save(p/'frames'/f'{n:04d}.png')
+              cap=next((s for a,b,s in subs if a<=t<b),'')
+              if cap:
+                  assert d.textlength(cap,font=font)<=520,cap
+                  d.text((270,795),cap,anchor='mm',font=font,fill='white',stroke_width=3,stroke_fill='black')
+              im.save(p/'captioned'/f'{n:04d}.png')
+          (p/'manifest.json').write_text(json.dumps({'status':'CONTINUOUS_NATIVE_PREVIEW_UNREVIEWED','resolution':[540,960],'fps':30,'frames':1800,'duration_s':60,'reused_first20_frames':600,'reused_native_samples':reuse,'new_native_frames':1200-reuse,'scope':'Full 60s native-resolution preview, existing first 20s video retained, V3 candidate narration and sampled caption placement; no final approval, no upscaling.'},indent=2))
+          PY
+          for K in frames captioned; do
+            ffmpeg -nostdin -v error -framerate 30 -start_number 601 -i "evidence/$K/%04d.png" -frames:v 1200 -an -c:v libx264 -crf 18 -pix_fmt yuv420p "evidence/tail_$K.mp4"
+            ffmpeg -nostdin -v error -i "inputs/first20/preview_$K.mp4" -i "evidence/tail_$K.mp4" -i inputs/voice/narration.wav -filter_complex '[0:v]setpts=PTS-STARTPTS[v0];[1:v]setpts=PTS-STARTPTS[v1];[v0][v1]concat=n=2:v=1:a=0[v]' -map '[v]' -map 2:a:0 -r 30 -frames:v 1800 -t 60 -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 160k "evidence/preview_$K.mp4"
+            ffprobe -v error -count_frames -show_entries stream=codec_type,width,height,r_frame_rate,nb_read_frames,duration -of json "evidence/preview_$K.mp4" > "evidence/ffprobe_$K.json"
+          done
+          python - <<'PY'
+          import json
+          for k in ('frames','captioned'):
+              s=json.load(open(f'evidence/ffprobe_{k}.json'))['streams'];v=next(x for x in s if x['codec_type']=='video');a=next(x for x in s if x['codec_type']=='audio')
+              assert (v['width'],v['height'],int(v['nb_read_frames']),v['r_frame_rate'])==(540,960,1800,'30/1')
+              assert abs(float(a['duration'])-60)<.1
+          PY
+          cp inputs/voice/{captions.srt,ATTRIBUTION.txt} evidence/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: b2-native-540-continuous-60s
+          path: |
+            evidence/preview_*.mp4
+            evidence/ffprobe_*.json
+            evidence/manifest.json
+            evidence/captions.srt
+            evidence/ATTRIBUTION.txt
+          if-no-files-found: error
+          retention-days: 14
