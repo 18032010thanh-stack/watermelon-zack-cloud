@@ -1,0 +1,86 @@
+{
+  "F08": {
+    "id": "island_tree_01",
+    "status": "USER_EXCLUDED",
+    "reason": "All variants in F08 sheet explicitly rejected by user: needs straight long trunk, proportional size."
+  },
+  "F09": {
+    "id": "island_tree_02",
+    "status": "USER_EXCLUDED",
+    "reason": "All variants in F09 sheet explicitly rejected by user."
+  },
+  "replacement_candidates": [
+    {
+      "code": "F10",
+      "uid": "7c2493f8cad34619a92634ea22769df0",
+      "name": "Black poplar (young)",
+      "author": "PlantCatalog",
+      "role": "large tree",
+      "target_height_m": 4.2,
+      "source_height_m": 4.2,
+      "status": "PENDING_VISUAL_QA"
+    },
+    {
+      "code": "F11",
+      "uid": "23a16e74154443d7b67149db31eee816",
+      "name": "Birch Tree",
+      "author": "blend.file",
+      "role": "large tree",
+      "target_height_m": 5,
+      "status": "PENDING_VISUAL_QA"
+    },
+    {
+      "code": "F12",
+      "id": "pine_tree_01",
+      "name": "Pine Tree 01",
+      "role": "large tree",
+      "target_height_m": 6,
+      "status": "PENDING_VISUAL_QA"
+    },
+    {
+      "code": "F13",
+      "id": "fir_sapling_medium",
+      "name": "Fir Sapling Medium",
+      "role": "large tree",
+      "target_height_m": 4,
+      "status": "PENDING_VISUAL_QA"
+    },
+    {
+      "code": "F14",
+      "uid": "d989c0f801d847b9a74992ec4ddcfdfc",
+      "name": "Realistic Tree",
+      "author": "Daniel",
+      "role": "large tree",
+      "target_height_m": 6,
+      "status": "PENDING_SOURCE_AND_VISUAL_QA"
+    },
+    {
+      "code": "F15",
+      "uid": "6aa09f2f68ac438f8ad185fe2aaa031f",
+      "name": "Tree with LOD",
+      "author": "FarukJoy",
+      "role": "large tree",
+      "target_height_m": 6,
+      "status": "PENDING_SOURCE_AND_VISUAL_QA"
+    },
+    {
+      "code": "F16",
+      "uid": "376eef142dde4a9e8e7705bbec2de75a",
+      "name": "Oak Tree",
+      "author": "Control Shifté",
+      "role": "large tree",
+      "target_height_m": 6,
+      "status": "PENDING_SOURCE_AND_VISUAL_QA"
+    },
+    {
+      "code": "F17",
+      "uid": "8d372f9742e742febd0130742a6d21da",
+      "name": "Low Poly Broadleaf Tree",
+      "author": "EliXO",
+      "role": "large tree",
+      "target_height_m": 6,
+      "status": "PENDING_SOURCE_AND_VISUAL_QA"
+    }
+  ],
+  "criteria": "Straight long trunk; broad natural canopy; sparse or dense leaves acceptable. Semi-realistic or photorealistic foliage. Initial pre-download and actual mesh screening cap 30000 tris per new source model; reject above cap without rendering. Uniform scale variants and shared mesh instances. Cost cap is a screening proxy, not a measured render budget. Retain F10 as candidate; F08/F09 USER_EXCLUDED. No town or engine changes."
+}

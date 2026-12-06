@@ -1,0 +1,34 @@
+[
+  {
+    "code": "F14",
+    "uid": "d989c0f801d847b9a74992ec4ddcfdfc",
+    "name": "Realistic Tree",
+    "author": "Daniel",
+    "role": "large tree",
+    "target_height_m": 6
+  },
+  {
+    "code": "F15",
+    "uid": "6aa09f2f68ac438f8ad185fe2aaa031f",
+    "name": "Tree with LOD",
+    "author": "FarukJoy",
+    "role": "large tree",
+    "target_height_m": 6
+  },
+  {
+    "code": "F16",
+    "uid": "376eef142dde4a9e8e7705bbec2de75a",
+    "name": "Oak Tree",
+    "author": "Control Shifté",
+    "role": "large tree",
+    "target_height_m": 6
+  },
+  {
+    "code": "F17",
+    "uid": "8d372f9742e742febd0130742a6d21da",
+    "name": "Low Poly Broadleaf Tree",
+    "author": "EliXO",
+    "role": "large tree",
+    "target_height_m": 6
+  }
+]
