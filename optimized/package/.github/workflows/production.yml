@@ -1,0 +1,163 @@
+name: Zack optimized — production (RC)
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        type: choice
+        options: [baseline, voice, preview, final]
+        required: true
+      project:
+        description: Project slug (baseline uses shared)
+        type: string
+        default: shared
+        required: true
+      baseline_run:
+        description: Baseline run ID (preview only)
+        type: string
+        default: ''
+      voice_run:
+        description: Voice run ID (preview only)
+        type: string
+        default: ''
+      preview_run:
+        description: Preview run ID (final only)
+        type: string
+        default: ''
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      STAGE: ${{ inputs.stage }}
+      PROJECT: ${{ inputs.project }}
+      B: /tmp/blender/blender
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Preflight
+        run: |
+          set -euo pipefail
+          [[ "$PROJECT" =~ ^[a-z0-9][a-z0-9-]*$ ]]
+          python -m pip install pillow numpy
+          if [ "$STAGE" != baseline ]; then test -d "projects/$PROJECT"; fi
+          if [ "$STAGE" = preview ]; then test -s "projects/$PROJECT/bake.py"; fi
+          if [ "$STAGE" = final ]; then test -s "projects/$PROJECT/approval.json"; fi
+          mkdir -p output
+      - uses: actions/download-artifact@v4
+        if: inputs.stage == 'preview'
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.baseline_run }}
+          name: zack-baseline-shared
+          path: inputs/baseline
+      - uses: actions/download-artifact@v4
+        if: inputs.stage == 'preview'
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.voice_run }}
+          name: zack-voice-${{ inputs.project }}
+          path: inputs/voice
+      - uses: actions/download-artifact@v4
+        if: inputs.stage == 'final'
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.preview_run }}
+          name: zack-preview-${{ inputs.project }}
+          path: inputs/preview
+      - name: Verify upstream before expensive work
+        run: |
+          set -euo pipefail
+          if [ "$STAGE" = preview ]; then
+            python tools/evidence.py verify inputs/baseline baseline shared
+            python tools/evidence.py verify inputs/voice voice "$PROJECT"
+          fi
+          if [ "$STAGE" = final ]; then
+            python tools/evidence.py approval inputs/preview "projects/$PROJECT/approval.json" "$PROJECT"
+          fi
+      - name: Dependencies
+        run: |
+          set -euo pipefail
+          if [ "$STAGE" = voice ] || [ "$STAGE" = final ]; then
+            if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
+          fi
+          if [ "$STAGE" = voice ]; then python -m pip install edge-tts faster-whisper; else
+            sudo apt-get update -qq
+            sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+            for i in 1 2 3; do
+              if wget --no-verbose --timeout=60 --tries=2 -O /tmp/blender.tar.xz https://download.blender.org/release/Blender5.2/blender-5.2.2-linux-x64.tar.xz && tar -tJf /tmp/blender.tar.xz >/dev/null; then break; fi
+              rm -f /tmp/blender.tar.xz
+            done
+            test -s /tmp/blender.tar.xz
+            sha256sum /tmp/blender.tar.xz > output/blender-archive.sha256
+            mkdir /tmp/blender; tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+            "$B" --version | grep 'Blender 5.2.2'
+          fi
+      - name: Baseline
+        if: inputs.stage == 'baseline'
+        run: |
+          set -euo pipefail
+          test "$PROJECT" = shared
+          python tools/prepare_assets.py
+          ROOT="$PWD"
+          KIT="$ROOT/engine/zack-3d-short"
+          cd "$KIT/scripts"
+          "$B" -b "$KIT/ready/family_ready.blend" --python-exit-code 1 -P kitchen_set.py -- none 16 360
+          "$B" -b renders/kitchen.blend --python-exit-code 1 -P "$ROOT/engine/blender-render-farm/scripts/pack.py" -- "$ROOT/output/baseline.blend" | tee "$ROOT/output/pack.log"
+          grep -Fx 'MISSING []' "$ROOT/output/pack.log"
+          "$B" -b "$ROOT/output/baseline.blend" --python-exit-code 1 -P render_frames.py -- "$ROOT/output/frames" 16 360 1
+          cd "$ROOT"
+          python tools/evidence.py frames output/frames 360 1
+      - name: Voice
+        if: inputs.stage == 'voice'
+        run: |
+          set -euo pipefail
+          python tools/voice.py --project "projects/$PROJECT" --out output/voice
+          python tools/captions.py output/voice/transcript.json output/voice/captions.srt
+      - name: Preview actual continuous bake
+        if: inputs.stage == 'preview'
+        run: |
+          set -euo pipefail
+          ROOT="$PWD"
+          mkdir -p output/voice
+          cp -r inputs/voice/voice/. output/voice/
+          "$B" -b inputs/baseline/baseline.blend --python-exit-code 1 -P "projects/$PROJECT/bake.py" -- "$ROOT/output/voice" "$ROOT/output"
+          test -s output/baked.blend
+          "$B" -b output/baked.blend --python-exit-code 1 -P engine/blender-render-farm/scripts/pack.py -- "$ROOT/output/packed.blend" | tee output/pack.log
+          grep -Fx 'MISSING []' output/pack.log
+          rm output/baked.blend
+          "$B" -b output/packed.blend --python-exit-code 1 -P tools/check_bake.py -- "$ROOT/output/voice/shot_timing.json" "$ROOT/output/preview_plan.json"
+          FRAMES="$(python -c 'import json; p=json.load(open("output/preview_plan.json")); print(",".join(map(str,sorted(set(p["still_frames"])|{i for a,b in p["motion_ranges"] for i in range(a,b+1)}))))')"
+          "$B" -b output/packed.blend --python-exit-code 1 -P engine/zack-3d-short/scripts/render_frames.py -- "$ROOT/output/frames" 16 360 "$FRAMES"
+          python tools/evidence.py frames output/frames 360 "$FRAMES"
+          python tools/make_sheet.py output/frames output/preview_plan.json output/contact-sheet.jpg
+      - name: Final render from exact approved bake
+        if: inputs.stage == 'final'
+        run: |
+          set -euo pipefail
+          ROOT="$PWD"
+          N="$(python -c 'import json;print(json.load(open("inputs/preview/voice/shot_timing.json"))["frame_count"])')"
+          "$B" -b inputs/preview/packed.blend --python-exit-code 1 -P engine/zack-3d-short/scripts/render_frames.py -- "$ROOT/output/frames" 64 1080 "1-$N"
+          python tools/evidence.py frames output/frames 1080 "$(seq -s, 1 "$N")"
+          mkdir output/post
+          for f in output/frames/k_*.png; do python engine/zack-3d-short/scripts/post.py "$f" "output/post/$(basename "$f")"; done
+          cp inputs/preview/voice/captions.srt output/captions.srt
+          ffmpeg -nostdin -loglevel error -y -framerate 30 -start_number 1 -i output/post/k_%04d.png -i inputs/preview/voice/vo.wav -vf "subtitles=output/captions.srt:force_style='FontSize=16,Alignment=2,MarginV=38,Outline=2'" -c:v libx264 -pix_fmt yuv420p -crf 17 -c:a aac -b:a 192k -shortest output/final-unreviewed.mp4
+          ffprobe -v error -show_streams -show_format -of json output/final-unreviewed.mp4 > output/ffprobe.json
+          # Frame archive is optional; retain final and evidence, no automatic final approval.
+          rm -rf output/post output/frames
+      - name: Evidence manifest
+        run: python tools/evidence.py manifest output "$STAGE" "$PROJECT" "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zack-${{ inputs.stage }}-${{ inputs.project }}
+          path: output/
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,26 @@
+name: Zack optimized — package RC
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['optimized/**', '.github/workflows/zack-package.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Assemble original source and adapters
+        run: python3 optimized/build_package.py "$RUNNER_TEMP/package"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zack-blender-optimized-rc1
+          path: |
+            ${{ runner.temp }}/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip
+            ${{ runner.temp }}/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip.sha256
+          retention-days: 14
