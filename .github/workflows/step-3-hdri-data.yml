@@ -1,0 +1,122 @@
+name: Step 3 HDRI and molecule source audit
+on:
+  push:
+    branches: [step-3-asset-audit]
+    paths: ['.github/workflows/step-3-hdri-data.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      BLENDER_VERSION: 4.5.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch exact author HDRI and source records
+        run: |
+          mkdir -p evidence
+          python - <<'PY'
+          import hashlib,json,urllib.request,time
+          from pathlib import Path
+          p=Path('evidence')
+          def get(url):
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'scientific-asset-audit/1.0'}),timeout=60) as r:return r.read()
+          f=json.loads(get('https://api.polyhaven.com/files/studio_small_09'))
+          (p/'api.json').write_text(json.dumps(f,indent=2))
+          item=f['hdri']['2k']['hdr'];b=get(item['url'])
+          assert hashlib.md5(b).hexdigest()==item['md5']
+          assert hashlib.sha256(b).hexdigest()=='36724313c0fc66dab126ff90f081b85a0b1ef47be65eda1417bd20b033f0573f'
+          (p/'studio_small_09_2k.hdr').write_bytes(b)
+          (p/'hdri_source.json').write_text(json.dumps({'url':item['url'],'sha256':hashlib.sha256(b).hexdigest(),'license':'CC0','matches_author_pack':True},indent=2))
+          # Download only one already verified prop, to assess the new light.
+          u='https://cdn.mint.gg/owned-artifacts/7961aed43ee8b31f720b1b950dd62e16bf7633361f3a82e155ddaeb964eef5d6'
+          b=get(u);assert hashlib.sha256(b).hexdigest()=='53917e39e4332cbdfe1554d4325f75f3772498f82acfb4e2759211b6ee34aded'
+          (p/'knife.glb').write_bytes(b)
+          report={}
+          for cid,formula in [(962,'H2O'),(64689,'C6H12O6'),(5988,'C12H22O11'),(439178,'C12H22O11'),(2519,'C8H10N4O2')]:
+              row=report[str(cid)]={'expected_formula':formula}
+              for typ in ['3d','2d']:
+                  url=f'https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/{cid}/record/SDF?record_type={typ}'
+                  try:
+                      b=get(url);assert b'$$$$' in b
+                      (p/f'{cid}.sdf').write_bytes(b);row.update(status='DOWNLOADED',record_type=typ,url=url,sha256=hashlib.sha256(b).hexdigest());break
+                  except Exception as e:row[typ+'_error']=repr(e)
+              else:row['status']='BLOCKED'
+              time.sleep(.3)
+          (p/'pubchem_download.json').write_text(json.dumps(report,indent=2))
+          PY
+      - name: Verify molecular identity and topology with RDKit
+        run: |
+          python -m pip install 'rdkit==2025.9.4'
+          python - <<'PY'
+          from rdkit import Chem
+          from rdkit.Chem import rdMolDescriptors
+          import rdkit,json,numpy as np
+          from pathlib import Path
+          p=Path('evidence');r=json.loads((p/'pubchem_download.json').read_text())
+          for cid,v in r.items():
+              if v['status']!='DOWNLOADED':continue
+              try:
+                  m=Chem.SDMolSupplier(str(p/f'{cid}.sdf'),removeHs=False)[0];assert m is not None
+                  formula=rdMolDescriptors.CalcMolFormula(m);assert formula==v['expected_formula']
+                  pos=m.GetConformer().GetPositions();assert np.isfinite(pos).all()
+                  v.update(status='PASS_DATA_ONLY',formula=formula,atoms=m.GetNumAtoms(),bonds=m.GetNumBonds(),explicit_H=sum(a.GetAtomicNum()==1 for a in m.GetAtoms()),stereo=Chem.FindMolChiralCenters(Chem.RemoveHs(m),includeUnassigned=True),smiles=Chem.MolToSmiles(Chem.RemoveHs(m),isomericSmiles=True),rdkit_version=rdkit.__version__,representation='database conformer or 2D structure, not measured liquid or tissue; not new official narration')
+              except Exception as e:v.update(status='FAILED',error=repr(e))
+          (p/'molecule_validation.json').write_text(json.dumps(r,indent=2))
+          PY
+      - name: Install pinned Blender CPU and FFmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libgl1 libglib2.0-0t64 ffmpeg
+          f="blender-$BLENDER_VERSION-linux-x64.tar.xz"
+          fetch() {
+            local name="$1" dest="$2"
+            for url in https://mirror.blender.org/release/Blender4.5 https://download.blender.org/release/Blender4.5 https://mirror.clarkson.edu/blender/release/Blender4.5; do
+              echo "Trying $url/$name"
+              if curl --fail --retry 2 --retry-all-errors --connect-timeout 20 --max-time 600 -sSL "$url/$name" -o "$dest.part"; then
+                mv "$dest.part" "$dest"
+                return 0
+              fi
+              rm -f "$dest.part"
+            done
+            return 1
+          }
+          fetch "blender-$BLENDER_VERSION.sha256" "$RUNNER_TEMP/blender.sha256"
+          fetch "$f" "$RUNNER_TEMP/$f"
+          (cd "$RUNNER_TEMP"; grep -F "$f" blender.sha256 | sha256sum -c -)
+          sha256sum "$RUNNER_TEMP/$f" > evidence/blender-download.sha256
+          tar -xJf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-$BLENDER_VERSION-linux-x64" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/blender-$BLENDER_VERSION-linux-x64/blender" --version | tee evidence/blender-version.txt
+      - name: Verify source HDRI in Blender and render one lighting smoke
+        run: |
+          cat > "$RUNNER_TEMP/hdri_smoke.py" <<'PY'
+          import bpy,json
+          from pathlib import Path
+          from mathutils import Vector
+          p=Path('evidence')
+          bpy.ops.wm.read_factory_settings(use_empty=True)
+          bpy.ops.import_scene.gltf(filepath=str((p/'knife.glb').resolve()))
+          meshes=[o for o in bpy.context.scene.objects if o.type=='MESH']
+          assert meshes
+          sc=bpy.context.scene
+          sc.world=bpy.data.worlds.new('AuthorHDRI');sc.world.use_nodes=True
+          t=sc.world.node_tree.nodes.new('ShaderNodeTexEnvironment');t.image=bpy.data.images.load(str((p/'studio_small_09_2k.hdr').resolve()))
+          assert tuple(t.image.size)==(2048,1024)
+          bg=sc.world.node_tree.nodes.get('Background');sc.world.node_tree.links.new(t.outputs['Color'],bg.inputs['Color'])
+          bg.inputs['Strength'].default_value=.8
+          bpy.ops.object.camera_add(location=(4,-.8,.7));cam=bpy.context.object;cam.rotation_euler=(-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.type='ORTHO';cam.data.ortho_scale=2.2;sc.camera=cam
+          sc.render.engine='CYCLES';sc.cycles.device='CPU';sc.cycles.samples=24;sc.cycles.use_denoising=True
+          sc.render.resolution_x=512;sc.render.resolution_y=512;sc.render.resolution_percentage=100
+          sc.render.film_transparent=True;sc.render.filepath=str((p/'hdri_smoke.png').resolve());bpy.ops.render.render(write_still=True)
+          (p/'hdri_validation.json').write_text(json.dumps({'status':'IMAGE_LOAD_AND_LIGHT_SMOKE_OK','size':list(t.image.size),'source':'exact byte match author HDRI','production_approval':False},indent=2))
+          PY
+          set -o pipefail
+          blender -b --python-exit-code 1 -P "$RUNNER_TEMP/hdri_smoke.py" 2>&1 | tee evidence/hdri_smoke.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step3-hdri-data
+          path: evidence/
