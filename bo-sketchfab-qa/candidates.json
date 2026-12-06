@@ -1,21 +1,5 @@
 [
   {
-    "code": "SF01",
-    "src": "SRC-I09",
-    "uid": "1b4ae76820294373bc19ee16b9a4db61",
-    "name": "Car lift",
-    "author": "Sargone",
-    "role": "garage"
-  },
-  {
-    "code": "SF02",
-    "src": "SRC-M09",
-    "uid": "3a3ffc68e286474a85377f4e9e7292bf",
-    "name": "French baguette",
-    "author": "Albert Gregl",
-    "role": "bread"
-  },
-  {
     "code": "SF03",
     "src": "SRC-V01",
     "uid": "fbb88c3ed270427c92a7412d6d84bed0",
@@ -88,6 +72,14 @@
     "role": "hero hybrid"
   },
   {
+    "code": "SF02",
+    "src": "SRC-M09",
+    "uid": "3a3ffc68e286474a85377f4e9e7292bf",
+    "name": "French baguette",
+    "author": "Albert Gregl",
+    "role": "bread"
+  },
+  {
     "code": "SF12",
     "src": "SRC-H06",
     "uid": "6ab2e922a5194b6081db6c5d8872602f",
@@ -112,12 +104,12 @@
     "role": "architecture"
   },
   {
-    "code": "SF15",
-    "src": "SRC-F10",
-    "uid": "4b186052228d43d8b3fbb63213677de8",
-    "name": "Mango Tree",
-    "author": "stealth86",
-    "role": "large tree"
+    "code": "SF01",
+    "src": "SRC-I09",
+    "uid": "1b4ae76820294373bc19ee16b9a4db61",
+    "name": "Car lift",
+    "author": "Sargone",
+    "role": "garage"
   },
   {
     "code": "SF16",
@@ -190,5 +182,14 @@
     "name": "Storm Drain",
     "author": "f0li0",
     "role": "street"
+  },
+  {
+    "code": "SF15",
+    "src": "SRC-F10",
+    "uid": "4b186052228d43d8b3fbb63213677de8",
+    "name": "Mango Tree",
+    "author": "stealth86",
+    "role": "large tree",
+    "defer": true
   }
 ]

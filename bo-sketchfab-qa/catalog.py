@@ -21,13 +21,14 @@ for s in ("Token","Bearer"):
 status["auth"]="VERIFIED" if scheme else "FAILED";write()
 if not scheme:sys.exit(2)
 sources=[]
+rate_limited=False
 for item in json.loads((pathlib.Path(__file__).parent/"candidates.json").read_text()):
     uid=item["uid"];cid=item["code"];author=item["author"]
     rec=dict(item,id=uid)
     status["models"].append(rec)
     code,m=call("models/"+uid)
     rec["metadata_http"]=code
-    if code!=200:write();continue
+    if code!=200:rec["status"]="HOLD_METADATA";write();continue
     lic=m.get("license") or {};licurl=lic.get("url","");rec["license"]=licurl
     rec["source"]="https://sketchfab.com/3d-models/"+uid
     rec["name"]=m.get("name") or rec["name"]
@@ -35,9 +36,14 @@ for item in json.loads((pathlib.Path(__file__).parent/"candidates.json").read_te
     rec["downloadable"]=m.get("isDownloadable")
     if not ("creativecommons.org/licenses/by/" in licurl or "creativecommons.org/publicdomain/zero/" in licurl):
         rec["status"]="HOLD_LICENSE";write();continue
+    if item.get("defer"):
+        rec["status"]="HOLD_REPLACEMENT_TREE";write();continue
+    if rate_limited:
+        rec["status"]="HOLD_RATE_LIMIT";write();continue
     code,d=call("models/"+uid+"/download",scheme)
+    if code==429:rate_limited=True
     rec["download_http"]=code
-    if code!=200:rec["status"]="HOLD_DOWNLOAD";write();continue
+    if code!=200:rec["status"]="HOLD_RATE_LIMIT" if code==429 else "HOLD_DOWNLOAD";write();continue
     obj=d.get("gltf") or d.get("glb")
     if not obj or not obj.get("url"):rec["status"]="HOLD_FORMAT";write();continue
     try:

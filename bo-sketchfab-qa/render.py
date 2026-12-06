@@ -10,13 +10,15 @@ sys.path.insert(0,str(engine/"blender"))
 
 def clear():
     for o in list(bpy.data.objects): bpy.data.objects.remove(o,do_unlink=True)
+    for im in list(bpy.data.images):
+        if im.name not in ("Render Result","Viewer Node"): bpy.data.images.remove(im,do_unlink=True)
 def camera_scene():
     sc=bpy.context.scene
     try: sc.render.engine="BLENDER_EEVEE_NEXT"
     except TypeError: sc.render.engine="BLENDER_EEVEE"
-    if hasattr(sc,"eevee"): sc.eevee.taa_render_samples=16
+    if hasattr(sc,"eevee"): sc.eevee.taa_render_samples=8
     sc.render.resolution_percentage=100
-    sc.render.resolution_x=900;sc.render.resolution_y=900
+    sc.render.resolution_x=720;sc.render.resolution_y=720
     sc.render.image_settings.file_format="PNG";sc.render.image_settings.color_mode="RGBA"
     sc.render.film_transparent=True
     sc.world=bpy.data.worlds.new("Catalog world");sc.world.use_nodes=True
