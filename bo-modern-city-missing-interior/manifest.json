@@ -1,0 +1,12 @@
+{
+  "native": [],
+  "external": [
+    {
+      "code": "SRC-I02",
+      "id": "sofa_02",
+      "group": "interior",
+      "role": "reusable living-room seating",
+      "source": "prior ASSET_CANDIDATES.md"
+    }
+  ]
+}
