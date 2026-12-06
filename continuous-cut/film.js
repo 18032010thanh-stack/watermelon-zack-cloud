@@ -11,6 +11,45 @@ const W=.34,top=.75,EPS=1e-7,root=new T.Group();scene.add(root);
 const table=makeTable({plank:true,x0:-.75,x1:.75,z0:-.5,z1:.5,maps:film.TEX.wood,tint:new T.Color(.65,.68,.71),apron:0x9c5936});scene.add(table);
 const sh=contactShadow(scene,0,top,0,.18);sh.userData.noEnv=true;
 const blade=knife(film);scene.add(blade);
+// V4: neutral stainless steel, restricted to the knife. Retain original geometry,
+// scene LOOK and camera. The grayscale reflection map prevents a blue/green blade.
+{
+ const c=document.createElement('canvas');c.width=512;c.height=256;
+ const ctx=c.getContext('2d'),im=ctx.createImageData(c.width,c.height);
+ const wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
+ for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){
+  const a=2*Math.PI*x/c.width,b=Math.PI*(y/c.height-.5);
+  const panel=(u,v,s,t)=>Math.exp(-.5*((wrap(a-u)/s)**2+((b-v)/t)**2));
+  const val=Math.min(255,Math.round(65+155*panel(.8,-.25,.53,.32)+145*panel(3.6,.1,.42,.7)+68*panel(5.4,-.45,.22,.4)));
+  const j=(y*c.width+x)*4;im.data[j]=im.data[j+1]=im.data[j+2]=val;im.data[j+3]=255;
+ }
+ ctx.putImageData(im,0,0);
+ const env=new T.CanvasTexture(c);env.mapping=T.EquirectangularReflectionMapping;env.colorSpace=T.SRGBColorSpace;
+ const grain=document.createElement('canvas');grain.width=256;grain.height=256;
+ const gc=grain.getContext('2d'),gi=gc.createImageData(256,256);
+ let seed=72013;
+ for(let y=0;y<256;y++){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  const streak=(seed>>>24)/255-.5;
+  for(let x=0;x<256;x++){
+   const v=Math.round(124+10*streak+3*Math.sin(x*.15+y*.4)),j=4*(y*256+x);
+   gi.data[j]=gi.data[j+1]=gi.data[j+2]=v;gi.data[j+3]=255;
+  }
+ }
+ gc.putImageData(gi,0,0);const rough=new T.CanvasTexture(grain);
+ rough.wrapS=rough.wrapT=T.RepeatWrapping;rough.repeat.set(1/.36,1/.052);rough.colorSpace=T.NoColorSpace;
+ let blades=0;
+ blade.traverse(o=>{
+  if(!o.isMesh||o.geometry.type!=='ExtrudeGeometry')return;
+  blades++;
+  o.userData.noEnv=true;
+  const face=new T.MeshStandardMaterial({color:'#b7b9bb',metalness:.96,roughness:.55,roughnessMap:rough,envMap:env,envMapIntensity:1.35});
+  const edge=new T.MeshStandardMaterial({color:'#d9dadb',metalness:.96,roughness:.20,envMap:env,envMapIntensity:1.35});
+  o.material=[face,edge];
+ });
+ if(blades!==1)throw Error('Expected one original extruded blade, found '+blades);
+}
+
 const steel=std('#a9b8bf',.32,.7),dark=std('#42515a',.46,.22);
 function solid(geo,mat){const m=new T.Mesh(geo,mat);m.castShadow=m.receiveShadow=true;scene.add(m);return m}
 const base=solid(new T.BoxGeometry(.14,.035,.13),dark),post=solid(new T.CylinderGeometry(.018,.025,.60,24),steel),link=solid(new T.CylinderGeometry(.011,.011,1,16),steel);

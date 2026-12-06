@@ -57,22 +57,22 @@ jobs:
             else exit 1; fi
           fi
           rm .cloud-browser-test.mjs
-      - name: Render before and after cut at each scale
+      - name: Render targeted knife material and macro motion checks
         working-directory: production
         run: |
           node --input-type=module - <<'JS' > /tmp/diagnostic-times
           import {buildLedger} from './continuous-cut/cut-ledger.mjs';
-          const l=buildLedger(),indices=[1,2,3,8,10,28,43,64,79,94,136,142,145,160,174];
+          const l=buildLedger(),indices=[1,2,3,8,10,17,24];
           const times=indices.flatMap(n=>{const e=l.events[n-1];return [(e.splitFrame-2)/30,(e.splitFrame+2)/30]});
           console.log(times.map(t=>t.toFixed(4)).join(','));
           JS
           node render.mjs --stills="$(cat /tmp/diagnostic-times)" --s=0.5 --n=1 --out=diagnostic-stills
           cp /tmp/diagnostic-times out/diagnostic-times.txt
-          test "$(find diagnostic-stills -name '*.jpg' | wc -l)" -eq 30
+          test "$(find diagnostic-stills -name '*.jpg' | wc -l)" -eq 14
           # Sample actual consecutive frames for three cross-cut/rebase motion probes.
           node --input-type=module - <<'JS' > /tmp/motion-times
           import {buildLedger} from './continuous-cut/cut-ledger.mjs';
-          const l=buildLedger(),ids=[2,28,94];
+          const l=buildLedger(),ids=[2,8,17];
           console.log(ids.map(n=>{const e=l.events[n-1];return Array.from({length:18},(_,i)=>(e.startFrame-2+i)/30).map(t=>t.toFixed(5)).join(',')}).join('\n'));
           JS
           mapfile -t motion_times < /tmp/motion-times
