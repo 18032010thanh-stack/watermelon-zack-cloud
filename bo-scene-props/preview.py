@@ -1,5 +1,5 @@
 """Render only newly authored prop geometry on an empty stage, no third-party models."""
-import sys,pathlib,json,math
+import sys,pathlib,json,math,os
 import bpy
 from mathutils import Vector
 out,engine=map(pathlib.Path,sys.argv[sys.argv.index("--")+1:]);out=out.resolve();out.mkdir(parents=True,exist_ok=True)
@@ -34,7 +34,9 @@ def frame(root,name):
     cam.data.ortho_scale=max(1.5,max(hi-lo)*1.45);sc.render.filepath=str(out/(name+".png"));bpy.ops.render.render(write_still=True)
     return [list(lo),list(hi)]
 results=[]
+selected=set(filter(None,os.environ.get("BO_PROP_QA","").split(",")))
 for name,count in [("bo_flashlight",1),("bo_headlamp",1),("bo_four_lamp_hat",4),("bo_bread_basket",0)]:
+    if selected and name not in selected:continue
     root=proplib.build(name);bpy.context.view_layer.update()
     lights=set_lamps(root,True);assert len(lights)==count
     for ob in lights:
@@ -43,13 +45,30 @@ for name,count in [("bo_flashlight",1),("bo_headlamp",1),("bo_four_lamp_hat",4),
         assert direction.normalized().dot(Vector((0,1,0)))>.999
         assert ob.data.energy>0
     b=frame(root,name)
+    checks={}
+    if name=="bo_four_lamp_hat":
+        ok,p,n,i,o,m=sc.ray_cast(bpy.context.evaluated_depsgraph_get(),Vector((0,0,-.1)),Vector((0,0,1)),distance=2)
+        assert ok and p.z>.60, "Hat center must open from below to inner roof"
+        checks["cavity_center_ray_z"]=float(p.z)
+        mid=Vector((0,0,.35));cam.location=mid+Vector((2.5,3.5,-3.0));cam.rotation_euler=(mid-cam.location).to_track_quat("-Z","Y").to_euler()
+        sc.render.filepath=str(out/"bo_four_lamp_hat_underside.png");bpy.ops.render.render(write_still=True)
+    if name=="bo_bread_basket":
+        loaves=[o for o in root.children_recursive if o.type=="MESH" and o.data.materials and o.data.materials[0].name.startswith("prop_d89d48")]
+        assert len(loaves)==3
+        dg=bpy.context.evaluated_depsgraph_get();ranges=[]
+        for o in loaves:
+            e=o.evaluated_get(dg);pts=[e.matrix_world@Vector(p) for p in e.bound_box]
+            mn=[min(p[i] for p in pts) for i in range(3)];mx=[max(p[i] for p in pts) for i in range(3)]
+            assert mn[0]>=-.795 and mx[0]<=.795 and mn[1]>=-.505 and mx[1]<=.505, "Loaf protrudes outside inner wall footprint"
+            ranges.append([mn,mx])
+        checks["loaf_bounds"]=ranges
     if count:
         set_lamps(root,False);assert all(ob.data.energy==0 for ob in lights)
         for lens in [o for o in root.children_recursive if o.get("bo_lens")]:
             assert next(n for n in lens.data.materials[0].node_tree.nodes if n.type=="BSDF_PRINCIPLED").inputs["Emission Strength"].default_value==0
         if name=="bo_flashlight":frame(root,name+"_off")
         assert len(set_lamps(root,True))==count
-    results.append({"name":name,"mesh_bounds":b,"lens_count":count,"mesh_count":sum(o.type=="MESH" for o in root.children_recursive),"metadata":propinfo.PROPS[name],"status":"CANDIDATE_VISUAL_QA"})
+    results.append({"name":name,"mesh_bounds":b,"lens_count":count,"mesh_count":sum(o.type=="MESH" for o in root.children_recursive),"metadata":propinfo.PROPS[name],"delta_checks":checks,"status":"CANDIDATE_VISUAL_QA"})
     for o in list(root.children_recursive):bpy.data.objects.remove(o,do_unlink=True)
     bpy.data.objects.remove(root,do_unlink=True)
 (out/"PROP_QA.json").write_text(json.dumps({"scope":"original prop meshes only; no actor fit, no real beam coverage, no city, no episode","props":results},indent=2))
