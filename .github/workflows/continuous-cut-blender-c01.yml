@@ -1,9 +1,12 @@
-name: C01 continuous macro cut
+name: C01 continuous macro cut corrected
 on:
   push:
     branches: [continuous-cut-blender-c01]
     paths: ['.github/workflows/continuous-cut-blender-c01.yml']
   workflow_dispatch:
+concurrency:
+  group: continuous-cut-c01-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
