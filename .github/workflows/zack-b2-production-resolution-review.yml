@@ -1,0 +1,571 @@
+name: Zack B2 — native 540p production shot review
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2-production-resolution-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  anatomy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        include:
+          - {part: 1, first: 333, last: 450, shot_first: 333, shot_last: 450, beat: cell}
+          - {part: 2, first: 451, last: 540, shot_first: 451, shot_last: 540, beat: mix}
+          - {part: 3, first: 601, last: 750, shot_first: 601, shot_last: 750, beat: release}
+          - {part: 4, first: 751, last: 900, shot_first: 751, shot_last: 900, beat: air}
+          - {part: 5, first: 901, last: 1050, shot_first: 901, shot_last: 1050, beat: approach}
+          - {part: 6, first: 1096, last: 1260, shot_first: 1096, shot_last: 1260, beat: surface}
+          - {part: 7, first: 1261, last: 1410, shot_first: 1261, shot_last: 1410, beat: gland}
+          - {part: 8, first: 1411, last: 1545, shot_first: 1411, shot_last: 1545, beat: tear}
+          - {part: 9, first: 1632, last: 1737, shot_first: 1632, shot_last: 1737, beat: protection}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47699553171'
+          name: b2-integrated-anatomy-replacement
+          path: inputs/assets
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render only revised explanatory footage
+        env:
+          FIRST: ${{ matrix.first }}
+          LAST: ${{ matrix.last }}
+          SHOT_FIRST: ${{ matrix.shot_first }}
+          SHOT_LAST: ${{ matrix.shot_last }}
+          BEAT: ${{ matrix.beat }}
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '49ea2006829df48f1cdfc3c0f9e2e58fa296240b09273d83a87c74272018110f  inputs/assets/story_anatomy_working.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/native.py <<'PY'
+          import bpy,os,sys,math,json
+          from pathlib import Path
+          from mathutils import Vector
+          from bpy_extras.object_utils import world_to_camera_view
+          out=Path(sys.argv[sys.argv.index('--')+1])
+          first,last=int(os.environ['FIRST']),int(os.environ['LAST'])
+          a,b=int(os.environ['SHOT_FIRST']),int(os.environ['SHOT_LAST']);beat=os.environ['BEAT']
+          is_tissue=beat in ('cell','mix','release','air')
+          s=bpy.data.scenes['StoryOrganicTissue' if is_tissue else 'StoryEyeAnatomy']
+          bpy.context.window.scene=s
+          col=bpy.data.collections['EDU_Onion_Organic' if is_tissue else 'EDU_BP3D_RightEye']
+          s.render.resolution_x=540;s.render.resolution_y=960;s.render.resolution_percentage=100
+          s.render.image_settings.file_format='PNG';s.cycles.samples=16;s.cycles.use_denoising=True
+          cam=s.camera
+          def aim(o,t):o.rotation_euler=(Vector(t)-o.location).to_track_quat('-Z','Y').to_euler()
+          def smooth(u):
+              u=max(0,min(1,u));return u*u*(3-2*u)
+          def lerp(a,b,u):return a+(b-a)*u
+          def setup_camera(loc,target,scale):
+              cam.location=loc;aim(cam,target);cam.data.ortho_scale=scale
+          if is_tissue:
+              markers=[(bpy.data.objects[f'Illustrative_Group_{j}_{i}'],j,i,Vector(((-.69 if j==0 else .69)+(i%2-.5)*.19,(i//2-.5)*.18,.30)),Vector(((i%2-.5)*.18+(j-.5)*.12,(i//2-.5)*.19,.35+j*.08))) for j in range(2) for i in range(4)]
+              breaks=[o for o in col.objects if o.name in {f'Wall_2_1_{i}' for i in (2,3,4)}|{f'Wall_2_2_{i}' for i in (6,7,0)}]
+              assert len(breaks)==6
+              for o,j,i,x,z in markers:
+                  o.scale=(1.35,)*3
+          else:
+              anatomy={o['source_id']:o for o in col.objects if 'source_id' in o}
+              assert len(anatomy)==11
+              dots=[bpy.data.objects[f'Illustrative_Irritant_{i}'] for i in range(6)]
+              tears=[bpy.data.objects[f'Illustrative_Tear_{i}'] for i in range(5)]
+              def bbox(o):
+                  pts=[o.matrix_world@Vector(p) for p in o.bound_box]
+                  return Vector(tuple(min(v[i] for v in pts) for i in range(3))),Vector(tuple(max(v[i] for v in pts) for i in range(3)))
+              for mid,o in anatomy.items():o.hide_render=mid in ('FJ1352','FJ1360','FJ1353','FJ1349','FJ1356')
+              bpy.context.view_layer.update()
+              mn,mx=bbox(anatomy['FJ1340']);cor=(mn+mx)*.5
+              gm,gx=bbox(anatomy['FJ1350']);gland=(gm+gx)*.5
+              em,ex=bbox(anatomy['FJ1368']);globe=(em+ex)*.5
+              eye_r=(ex.x-em.x)/2
+              gland_mat=anatomy['FJ1350'].data.materials[0].node_tree.nodes.get('Principled BSDF')
+              gland_color=(.78,.37,.23,1)
+              def fit_eye(loc,target):
+                  setup_camera(loc,target,7)
+                  bpy.context.view_layer.update()
+                  pts=[o.matrix_world@Vector(p) for o in anatomy.values() if not o.hide_render for p in o.bound_box]
+                  uv=[world_to_camera_view(s,cam,p) for p in pts]
+                  ext=max(max(abs(v.x-.5),abs(v.y-.5)) for v in uv)
+                  return 7*ext/.39
+              overview_scale=fit_eye((0,-12,5),(0,0,3.1))
+              assert overview_scale>0
+          for f in (first,(first+last)//2,last):
+              s.frame_set(f);u=smooth((f-a)/max(1,b-a))
+              if is_tissue:
+                  # Intentional closer crop: a localized tissue region rather than a floating slab.
+                  if beat=='cell':
+                      setup_camera((2,-5,9),(0,0,.2),lerp(6.4,3.25,u))
+                      for w in breaks:w.hide_render=f>=390
+                      for o,j,i,x,z in markers:o.hide_render=False;o.location=x.lerp(z,.15*smooth((f-390)/60))
+                  elif beat=='mix':
+                      setup_camera((1,-3.2,8),(0,0,.26),lerp(3.25,2.7,u))
+                      for w in breaks:w.hide_render=True
+                      for o,j,i,x,z in markers:o.hide_render=False;o.location=x.lerp(z,.15+.85*u)
+                  elif beat=='release':
+                      setup_camera((2,-5,7),(0,0,lerp(.25,.65,u)),lerp(3.5,4.5,u))
+                      for w in breaks:w.hide_render=True
+                      for o,j,i,x,z in markers:
+                          o.hide_render=j==0
+                          o.location=z+Vector(((i%2-.5)*.25*u,(i//2-.5)*.2*u,(.9+i*.18)*u))
+                  else:
+                      setup_camera((2.5,-6,6),(0,0,lerp(.65,1.7,u)),lerp(4.5,4.0,u))
+                      for w in breaks:w.hide_render=True
+                      for o,j,i,x,z in markers:
+                          o.hide_render=j==0
+                          o.location=z+Vector(((i%2-.5)*.25+(i-1.5)*.12*u,(i//2-.5)*.2+.25*u,(.9+i*.18)+1.8*u))
+              else:
+                  for o in dots+tears:o.hide_render=True;o.scale=(1,1,1)
+                  gland_mat.inputs['Base Color'].default_value=gland_color
+                  if beat=='approach':
+                      setup_camera((0,-12,5),(0,0,3.1),overview_scale*(1.13-.08*u))
+                      for i,o in enumerate(dots):
+                          o.hide_render=False;o.location=(cor.x+(i%3-1)*.26,lerp(mn.y-1.1,mn.y-.12,u),cor.z+(i//3-.5)*.22)
+                  elif beat=='surface':
+                      setup_camera((1.8,-11,4.4),cor,overview_scale*(.96-.30*u))
+                      for i,o in enumerate(dots):
+                          o.hide_render=False;o.location=(cor.x+(i%3-1)*.23,mn.y-.12+.04*u,cor.z+(i//3-.5)*.19)
+                  elif beat=='gland':
+                      setup_camera((-4,-11,6),Vector((0,0,3.1)).lerp(gland,.52*u),overview_scale*(1.03-.30*u))
+                      gland_mat.inputs['Base Color'].default_value=(.78+.14*u,.37+.19*u,.23,1)
+                      # Focus and material highlight are conceptual reflex cues, not a nerve route.
+                  elif beat=='tear':
+                      setup_camera((0,-12,4.8),cor.lerp(globe,.25),overview_scale*(.80+.10*u))
+                      for i,o in enumerate(tears):
+                          o.hide_render=False
+                          x=cor.x+(i-2)*.16;z=lerp(cor.z+.16,cor.z-.48,u)+.035*(i%2)
+                          y=globe.y-math.sqrt(max(.025,eye_r**2-(x-globe.x)**2-(z-globe.z)**2))-.10
+                          o.location=(x,min(y,mn.y-.08),z);o.scale=(1,.8,1+u*.65)
+                      for i,o in enumerate(dots):
+                          o.hide_render=False;o.location=(cor.x+(i%3-1)*.23,mn.y-.12-.4*u,cor.z+(i//3-.5)*.19-.65*u)
+                          o.scale=(max(.025,1-u),)*3
+                  else:
+                      setup_camera((0,-12,5),(0,0,3.1),overview_scale*(.88+.12*u))
+                      for i,o in enumerate(tears):
+                          o.hide_render=False;o.location=(cor.x+(i-2)*.16,mn.y-.12,cor.z-.48-.18*u)
+                          o.scale=(1-.65*u,.8,1.2)
+              bpy.context.view_layer.update()
+              s.render.filepath=str(out/'raw'/f'k_{f:04d}.png')
+              bpy.ops.render.render(write_still=True)
+              print('FRAME_SAVED',f,beat,flush=True)
+          PY
+          python -m py_compile /tmp/native.py
+          /tmp/blender/blender -b inputs/assets/story_anatomy_working.blend --python-exit-code 1 -P /tmp/native.py -- "$PWD/evidence" | tee evidence/render.log
+      - name: Postprocess completed frames
+        if: always()
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for F in evidence/raw/*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hd-anatomy-${{ matrix.part }}
+          path: |
+            evidence/post/
+            evidence/render.log
+          if-no-files-found: warn
+          retention-days: 14
+  molecule:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      matrix:
+        include:
+          - {part: 1, first: 541, last: 600}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47694787574'
+          name: b2-educational-assets-v2
+          path: inputs/assets
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render only new story frames
+        timeout-minutes: 18
+        env:
+          FIRST: ${{ matrix.first }}
+          LAST: ${{ matrix.last }}
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo 'b5628075c4b083a726fda5f6f589ebb678eb411fdf414783635b6bc2f990c923  inputs/assets/educational_assets_v2.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/story.py <<'PY'
+          import bpy,os,sys,math,json
+          from pathlib import Path
+          from mathutils import Vector
+          out=Path(sys.argv[sys.argv.index('--')+1])
+          cell=bpy.data.scenes['OnionCellMacro'];mol=bpy.data.scenes['LachrymatoryFactor']
+          for s in (cell,mol):
+              s.render.resolution_x=540;s.render.resolution_y=960;s.render.resolution_percentage=100
+              s.render.image_settings.file_format='PNG';s.cycles.samples=16;s.cycles.use_denoising=True
+          bpy.context.window.scene=cell
+          col=bpy.data.collections.new('Story_Schematic_Markers');cell.collection.children.link(col)
+          def mat(name,c):
+              m=bpy.data.materials.new(name);m.use_nodes=True
+              p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*c,1);p.inputs['Roughness'].default_value=.27
+              return m
+          mats=[mat('Schematic_A',(.13,.66,.95)),mat('Schematic_B',(.98,.66,.08))]
+          markers=[]
+          for j,m in enumerate(mats):
+              for i in range(4):
+                  bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,radius=.065)
+                  o=bpy.context.object
+                  for c in list(o.users_collection):c.objects.unlink(o)
+                  col.objects.link(o);o.data.materials.append(m)
+                  for p in o.data.polygons:p.use_smooth=True
+                  a=Vector((-.98+j*.48+(i%2)*.13,-.19+(i//2)*.19,.86))
+                  z=Vector((-.79+(i%2)*.13+(j-.5)*.08,-.19+(i//2)*.19,.90+(j-.5)*.05))
+                  markers.append((o,a,z))
+          ccam=cell.camera;mcam=mol.camera
+          cs=ccam.data.ortho_scale;ms=mcam.data.ortho_scale
+          cl=ccam.location.copy();ml=mcam.location.copy()
+          def smooth(u):
+              u=max(0,min(1,u));return u*u*(3-2*u)
+          def aim(o,t):o.rotation_euler=(Vector(t)-o.location).to_track_quat('-Z','Y').to_euler()
+          # First show tissue, then a schematic of previously separated substances mixing.
+          # The product molecule is a separate illustrative cut, not a simulated chemical reaction.
+          for f in (541,570,600):
+              if f<=540:
+                  s=cell;bpy.context.window.scene=s
+                  s.frame_set(f)
+                  u=smooth((f-333)/117)
+                  ccam.location=cl.copy();ccam.data.ortho_scale=cs*(1-.17*u)
+                  for o,a,z in markers:
+                      o.hide_render=f<400
+                      o.location=a.lerp(z,smooth((f-451)/89))
+              else:
+                  s=mol;bpy.context.window.scene=s
+                  s.frame_set(f)
+                  u=(f-541)/59
+                  mcam.location=ml.copy();mcam.data.ortho_scale=ms*(1-.06*smooth(u))
+              bpy.context.view_layer.update()
+              s.render.filepath=str(out/'raw'/f'k_{f:04d}.png')
+              bpy.ops.render.render(write_still=True)
+              print('FRAME_SAVED',f,flush=True)
+          PY
+          /tmp/blender/blender -b inputs/assets/educational_assets_v2.blend --python-exit-code 1 -P /tmp/story.py -- "$PWD/evidence" | tee evidence/render.log
+      - name: Preserve completed frames
+        if: always()
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for F in evidence/raw/*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hd-molecule-${{ matrix.part }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+  character:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - {part: 1, look: 1, frames: '732,754,776'}
+          - {part: 2, look: 0, frames: '1,25,50,85,109'}
+          - {part: 3, look: 0, frames: '162,185,209,210,225,240'}
+          - {part: 4, look: 1, frames: '520,560,600,601,625,645'}
+          - {part: 5, look: 1, frames: '646,688,731'}
+          - {part: 6, look: 0, frames: '777,808,839'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render missing native frames only
+        timeout-minutes: 22
+        env:
+          FRAMES: ${{ matrix.frames }}
+          LOOK: ${{ matrix.look }}
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/native.py <<'PY'
+          import bpy,sys,os,json
+          from pathlib import Path
+          p=Path(sys.argv[sys.argv.index('--')+1]);sc=bpy.context.scene
+          original=sc.camera;look=os.environ['LOOK']=='1'
+          if look:
+              vol=next(n for n in bpy.data.materials['GasVolume'].node_tree.nodes if n.type=='PRINCIPLED_VOLUME')
+              dens=vol.inputs['Density'].links[0].from_node
+              assert dens.type=='MATH' and dens.operation=='MULTIPLY'
+              assert abs(dens.inputs[1].default_value-170)<0.01
+              assert abs(vol.inputs['Emission Strength'].default_value-2.5)<0.01
+              cam=bpy.data.objects.new('DiagnosticLook',original.data.copy())
+              cam.data.animation_data_clear();sc.collection.objects.link(cam)
+          sc.render.resolution_x=540;sc.render.resolution_y=960;sc.render.resolution_percentage=100
+          if sc.render.engine=='CYCLES':sc.cycles.samples=16
+          frames=list(map(int,os.environ['FRAMES'].split(',')))
+          for f in frames:
+              sc.frame_set(f);bpy.context.view_layer.update()
+              if look:
+                  cam.matrix_world=original.matrix_world.copy();cam.data.lens=original.data.lens
+                  cam.data.dof.use_dof=original.data.dof.use_dof and not 646<=f<=776;cam.data.dof.focus_object=None
+                  cam.data.dof.focus_distance=original.data.dof.focus_distance
+                  cam.data.dof.aperture_fstop=8 if 520<=f<=600 else original.data.dof.aperture_fstop
+                  dens.inputs[1].default_value=42.5 if 646<=f<=776 else 85;vol.inputs['Emission Strength'].default_value=.625 if 646<=f<=776 else 1.25
+                  sc.camera=cam;bpy.context.view_layer.update()
+              sc.render.filepath=str(p/'raw'/f'k_{f:04d}.png')
+              bpy.ops.render.render(write_still=True)
+              print('NATIVE_SAVED',f,flush=True)
+          (p/'manifest.json').write_text(json.dumps({'frames':frames,'look':look,'scope':'native diagnostic only'},indent=2))
+          PY
+          /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P /tmp/native.py -- "$PWD/evidence" | tee evidence/render.log
+      - name: Post-process completed frames even after interrupted render
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d evidence/raw ] && [ -f rc/engine/blender-render-farm/scripts/post.py ]; then
+            shopt -s nullglob
+            for F in evidence/raw/k_*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hd-character-${{ matrix.part }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+  seam:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47673464722'
+          name: duration-clean-prebake
+          path: inputs/prebake
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Verify source and prepare isolated timing correction
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          (cd inputs/prebake; sed 's@  evidence/@  @' prebake.sha256 | sha256sum -c -)
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, ast, difflib
+          p=Path('rc/engine/zack-3d-short/scripts/kitchen_shots.py')
+          orig=p.read_bytes()
+          assert hashlib.sha256(orig).hexdigest()=='d1ee8c2b16e6b83a030de2b57d825917415599facf84017b13d88ba122086818'
+          s=orig.decode().replace("\r\n", "\n")
+          def replace(a,b):
+              global s
+              assert s.count(a)==1, a
+              s=s.replace(a,b,1)
+          # Keep original absolute time, original shot boundaries and blink seed.
+          replace('N = int(DUR * FPS)', 'N = 161')
+          replace('    laughing = shot in ("couch", "tvscreen", "laugh") or (shot == "hear" and u < 0.25)', '    laugh_weight = 1.0 if shot in ("couch", "tvscreen", "laugh") else (1.0 - smooth((u - 0.12) / 0.28) if shot == "hear" else 0.0)')
+          replace('abs(math.sin(t * 8.5)) if laughing else 0.0','abs(math.sin(t * 8.5)) * laugh_weight')
+          replace('math.sin(t * 2.2) if laughing else 0.0','math.sin(t * 2.2) * laugh_weight')
+          old_lines=['        if laughing:', '            reach(KID, "L", c + fwd * 0.15 + left * 0.03 + Vector((0, 0, -0.13)), -fwd * 0.4 + left + Vector((0, 0, -0.2)))', '        else:', '            reach(KID, "L", on_thigh(1, 0.17), -fwd * 0.4 + left + Vector((0, 0, 0.2)))']
+          new_lines=['        belly = c + fwd * 0.15 + left * 0.03 + Vector((0, 0, -0.13))', '        hand_target = on_thigh(1, 0.17).lerp(belly, laugh_weight)', '        pole = -fwd * 0.4 + left + Vector((0, 0, lerp(0.2, -0.2, laugh_weight)))', '        reach(KID, "L", hand_target, pole)']
+          replace('\n'.join(old_lines),'\n'.join(new_lines))
+          replace('0.5 * bounce if laughing else 0','0.5 * bounce')
+          replace('        set_cam(kh + kfwd * (0.62 - 0.12 * smooth(u)) + Vector((0.05, 0, -0.02)), kh + Vector((0, 0, -0.03)), 55, kh, f, 2.0)', '        k = smooth(u / 0.35); set_cam(kh + kfwd * (0.62 - 0.12 * smooth(u)) + Vector((lerp(0.08, 0.05, k), 0, lerp(-0.03, -0.02, k))), kh + Vector((0, 0, lerp(-0.04, -0.03, k))), 55, kh, f, 2.0)')
+          assert 'if laughing' not in s
+          ast.parse(s)
+          q=p.with_name('seam_working.py');q.write_text(s)
+          Path('evidence/source.diff').write_text(''.join(difflib.unified_diff(orig.decode().splitlines(True),s.splitlines(True),fromfile=p.name,tofile=q.name)))
+          assert p.read_bytes()==orig
+          PY
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+      - name: Bake original prefix with localized correction
+        run: |
+          set -euo pipefail
+          B=/tmp/blender/blender
+          K="$PWD/rc/engine/zack-3d-short/scripts"
+          mkdir -p "$K/kitchen" "$K/renders" "$K/tex"
+          # Restore the original packed runtime texture files required by fix_tv.py; no asset downloads.
+          cp -a "$K/../tex/." "$K/tex/"
+          for i in 01 02 03; do test -s "$K/tex/tvshow_$i.png"; done
+          cp rc/engine/zack-3d-short/example/voice/{vo.wav,words.json,transcript.json} "$K/kitchen/"
+          "$B" -b inputs/prebake/clean-prebake.blend --python-exit-code 1 --python-expr 'import bpy; assert bpy.data.objects.get("Backpack") is None; assert not any(o.name.startswith(("Mom_rig_IK_","Kid_rig_IK_","GasPuff")) for o in bpy.context.scene.objects)' -P "$K/seam_working.py" -- "$PWD/evidence/raw" 8 240 none | tee evidence/bake.log
+          for fix in fix_gas.py fix_teeth.py fix_tv.py; do
+            "$B" -b "$K/renders/kitchen_anim.blend" --python-exit-code 1 -P "$K/$fix"
+          done
+          "$B" -b "$K/renders/kitchen_anim.blend" --python-exit-code 1 --python-expr 'import bpy; sc=bpy.context.scene; assert (sc.frame_start,sc.frame_end,sc.render.fps)==(1,161,30); assert bpy.data.objects.get("Backpack") is None' -P rc/engine/blender-render-farm/scripts/pack.py -- "$PWD/evidence/seam-packed.blend" | tee evidence/pack.log
+          grep -Fx 'MISSING []' evidence/pack.log
+      - name: Render corrected seam at native production-review resolution
+        run: |
+          set -euo pipefail
+          cat > /tmp/hd_seam.py <<'PY'
+          import bpy,sys
+          from pathlib import Path
+          p=Path(sys.argv[sys.argv.index('--')+1]);s=bpy.context.scene
+          s.render.resolution_x=540;s.render.resolution_y=960;s.render.resolution_percentage=100
+          s.cycles.samples=16
+          for f in (110,116,117,135,161):
+              s.frame_set(f)
+              s.render.filepath=str(p/'raw'/f'k_{f:04d}.png')
+              bpy.ops.render.render(write_still=True)
+          PY
+          /tmp/blender/blender -b evidence/seam-packed.blend --python-exit-code 1 -P /tmp/hd_seam.py -- "$PWD/evidence"
+          for F in evidence/raw/k_*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hd-seam
+          path: evidence/post/
+          if-no-files-found: error
+          retention-days: 14
+  review:
+    needs: [anatomy,molecule,character,seam]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: hd-*
+          path: inputs/renders
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47705038179'
+          name: b2-voice-caption-lock
+          path: inputs/voice
+      - name: Verify native resolution and place actual caption samples
+        run: |
+          set -euo pipefail
+          python -m pip install Pillow
+          mkdir -p evidence
+          python - <<'PY'
+          import json,re
+          from pathlib import Path
+          from PIL import Image,ImageDraw,ImageFont
+          p=Path('evidence');root=Path('inputs/renders');pool={}
+          groups=[(732,776,1),(1,50,46),(85,161,96),(162,209,173),(210,240,221),(520,600,252),(601,645,1051),(646,731,1546),(777,839,1738)]
+          for folder in root.iterdir():
+              for f in (folder.rglob('k_*.png') if folder.name=='hd-seam' else folder.glob('post/k_*.png')):
+                  n=int(f.stem[2:])
+                  if folder.name.startswith(('hd-character','hd-seam')):
+                      n=next(start+n-a for a,b,start in groups if a<=n<=b)
+                  assert n not in pool,(folder,n)
+                  with Image.open(f) as im:assert im.size==(540,960),(f,im.size);im.verify()
+                  pool[n]=f
+          assert len(pool)==61,len(pool)
+          def seconds(s):
+              h,m,v=s.split(':');return int(h)*3600+int(m)*60+float(v.replace(',','.'))
+          subs=[]
+          for block in Path('inputs/voice/captions.srt').read_text().strip().split('\n\n'):
+              lines=block.splitlines();a,b=lines[1].split(' --> ');subs.append((seconds(a),seconds(b),' '.join(lines[2:])))
+          font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',25)
+          label=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',16)
+          manifest=[]
+          for i,(n,f) in enumerate(sorted(pool.items())):
+              t=(n-1)/30
+              im=Image.open(f).convert('RGB');d=ImageDraw.Draw(im)
+              caption=next((s for a,b,s in subs if a<=t<b),'')
+              if caption:
+                  d.text((270,795),caption,anchor='mm',font=font,fill='white',stroke_width=3,stroke_fill='black')
+              if 333<=n<=1050 or 1096<=n<=1545 or 1632<=n<=1737:
+                  d.text((270,924),'Illustration',anchor='mm',font=label,fill='white',stroke_width=2,stroke_fill='black')
+              im.save(p/f'frame_{n:04d}.jpg',quality=96)
+              manifest.append({'output_frame':n,'time_s':t,'caption':caption,'source':str(f)})
+          # Contact sheets retain the native frames separately for detailed inspection.
+          for j in range(0,len(manifest),20):
+              items=manifest[j:j+20];sheet=Image.new('RGB',(5*270,((len(items)+4)//5)*510),(22,22,22));d=ImageDraw.Draw(sheet)
+              for i,q in enumerate(items):
+                  n=q['output_frame'];x=(i%5)*270;y=(i//5)*510
+                  sheet.paste(Image.open(p/f'frame_{n:04d}.jpg').resize((270,480),Image.Resampling.LANCZOS),(x,y))
+                  d.text((x+5,y+484),f"{q['time_s']:.2f}s | {n}",font=label,fill='white')
+              sheet.save(p/f'sheet_{j//20+1}.jpg',quality=95)
+          (p/'manifest.json').write_text(json.dumps({'status':'NATIVE_540P_SAMPLED_REVIEW_UNREVIEWED','resolution':[540,960],'rendered_frames':len(pool),'timeline_frames':1800,'full_motion_preview':False,'frames':manifest,'scope':'Native sampled shots, caption-position candidate. Not a full 540p video or final production acceptance.'},indent=2))
+          PY
+          cp inputs/voice/{captions.srt,ATTRIBUTION.txt} evidence/
+          cp inputs/voice/manifest.json evidence/voice_manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: b2-native-540p-shot-review
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
