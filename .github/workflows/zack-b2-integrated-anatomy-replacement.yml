@@ -1,0 +1,262 @@
+name: Zack B2 — integrated anatomy replacement
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2-integrated-anatomy-replacement.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47694787574'
+          name: b2-educational-assets-v2
+          path: inputs/assets
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47698968318'
+          name: b2-official-bp3d-eye
+          path: inputs/anatomy
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47697585367'
+          name: b2-60s-editorial-layout
+          path: inputs/layout
+      - name: Build official eye collection and microscopy-informed tissue in working story scenes
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo 'b5628075c4b083a726fda5f6f589ebb678eb411fdf414783635b6bc2f990c923  inputs/assets/educational_assets_v2.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/replacement.py <<'PY'
+          import bpy,json,sys,math,random,hashlib
+          from pathlib import Path
+          from mathutils import Vector
+          from bpy_extras.object_utils import world_to_camera_view
+          out=Path(sys.argv[sys.argv.index('--')+1])
+          src=Path('inputs/anatomy')
+          manifest=json.loads((src/'manifest.json').read_text())
+          reference=json.loads((src/'reference/reference.json').read_text())
+          assert hashlib.sha256((src/'reference/Onion_epidermal_cell.jpg').read_bytes()).hexdigest()==reference['sha256']
+          assert 'CC BY 4.0' in manifest['license'] and len(manifest['meshes'])==11
+          settings={k:getattr(bpy.context.scene.view_settings,k) for k in ('view_transform','look','exposure','gamma')}
+          def mat(name,c,r=.35):
+              m=bpy.data.materials.new(name);m.use_nodes=True
+              p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*c,1);p.inputs['Roughness'].default_value=r
+              return m
+          def place(o,col,m):
+              for c in list(o.users_collection):c.objects.unlink(o)
+              col.objects.link(o);o.data.materials.append(m);return o
+          def cube(col,name,loc,dims,m,bevel=.04):
+              bpy.ops.mesh.primitive_cube_add(size=1,location=loc)
+              o=bpy.context.object;o.name=name;o.dimensions=dims;bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+              if bevel:
+                  q=o.modifiers.new('Rounded edge','BEVEL');q.width=bevel;q.segments=3
+                  o.modifiers.new('Normals','WEIGHTED_NORMAL')
+              return place(o,col,m)
+          def ball(col,name,loc,r,m,scale=None):
+              bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=12,radius=r,location=loc)
+              o=bpy.context.object;o.name=name
+              if scale:o.scale=scale
+              for p in o.data.polygons:p.use_smooth=True
+              return place(o,col,m)
+          def rod(col,name,a,b,r,m):
+              a,b=Vector(a),Vector(b);d=b-a
+              bpy.ops.mesh.primitive_cylinder_add(vertices=20,radius=r,depth=d.length,location=(a+b)/2)
+              o=bpy.context.object;o.name=name;o.rotation_euler=d.to_track_quat('Z','Y').to_euler()
+              return place(o,col,m)
+          def aim(o,target):
+              o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
+          def stage(name,asset,camera,target,ortho):
+              s=bpy.data.scenes.new(name);bpy.context.window.scene=s
+              for k,v in settings.items():setattr(s.view_settings,k,v)
+              s.render.engine='CYCLES';s.cycles.samples=12;s.cycles.use_denoising=True
+              s.render.resolution_x=360;s.render.resolution_y=640;s.render.resolution_percentage=100;s.render.fps=30;s.render.image_settings.file_format='PNG'
+              world=bpy.data.worlds.new(name+'_World');world.use_nodes=True
+              world.node_tree.nodes['Background'].inputs[0].default_value=(.14,.18,.24,1)
+              world.node_tree.nodes['Background'].inputs[1].default_value=.35;s.world=world
+              col=bpy.data.collections.new(asset);s.collection.children.link(col);col.asset_mark()
+              st=bpy.data.collections.new(name+'_Stage');s.collection.children.link(st)
+              cd=bpy.data.cameras.new(name+'_Camera');co=bpy.data.objects.new(cd.name,cd);st.objects.link(co)
+              co.location=camera;aim(co,target);cd.type='ORTHO';cd.ortho_scale=ortho;s.camera=co
+              for i,(loc,power,size) in enumerate([((3,-4,6),550,4),((-3,-1,4),280,3),((1,4,5),400,3)]):
+                  ld=bpy.data.lights.new(name+f'_Light{i}','AREA');ld.energy=power;ld.shape='DISK';ld.size=size
+                  lo=bpy.data.objects.new(ld.name,ld);st.objects.link(lo);lo.location=loc;aim(lo,target)
+              cube(st,name+'_Floor',(0,0,-.2),(200,200,.1),mat(name+'_Backdrop',(.10,.16,.22),.55),0)
+              return s,col
+          eye,ec=stage('StoryEyeAnatomy','EDU_BP3D_RightEye',(0,-12,5),(0,0,3.1),7.0)
+          palette={'FJ1340':(.66,.85,.91),'FJ1368':(.85,.77,.70),'FJ1348':(.22,.38,.42),'FJ1350':(.78,.37,.23),'FJ1375':(.65,.32,.28),'FJ1379':(.63,.30,.26),'FJ1356':(.72,.85,.90),'FJ1352':(.19,.50,.72),'FJ1360':(.24,.50,.71),'FJ1353':(.20,.43,.68),'FJ1349':(.25,.54,.76)}
+          objects={};rows=[]
+          center=Vector((-30,-153,1518));scale=.085;shift=Vector((0,0,3.1))
+          for row in manifest['meshes']:
+              mid=row['id'];raw=(src/'eye'/f'{mid}.obj').read_bytes()
+              assert hashlib.sha256(raw).hexdigest()==row['sha256']
+              vs=[];fs=[]
+              for line in raw.decode().splitlines():
+                  a=line.split()
+                  if a and a[0]=='v':vs.append(Vector(tuple(map(float,a[1:4]))))
+                  elif a and a[0]=='f':
+                      ids=[int(t.split('/')[0])-1 for t in a[1:]]
+                      assert all(0<=i<len(vs) for i in ids);fs.append(ids)
+              assert len(vs)==row['vertices'] and len(fs)==row['faces']
+              assert not any(min(vs[i].x for i in face)<0<max(vs[i].x for i in face) for face in fs)
+              keep=[i for i,v in enumerate(vs) if v.x<0]
+              remap={i:j for j,i in enumerate(keep)}
+              faces=[[remap[i] for i in face] for face in fs if all(i in remap for i in face)]
+              coords=[(vs[i]-center)*scale+shift for i in keep]
+              assert faces
+              mesh=bpy.data.meshes.new(mid);mesh.from_pydata(coords,[],faces);mesh.update()
+              o=bpy.data.objects.new(mid+'_'+row['name'],mesh);ec.objects.link(o);objects[mid]=o
+              m=mat('BP3D_'+mid,palette[mid],.32);mesh.materials.append(m)
+              if mid in ('FJ1340','FJ1356'):
+                  p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Transmission Weight'].default_value=.92;p.inputs['Roughness'].default_value=.16;p.inputs['IOR'].default_value=1.376 if mid=='FJ1340' else 1.41
+              for poly in mesh.polygons:poly.use_smooth=True
+              o['source_id']=mid;o['fma']=row['fma'];o['source_sha256']=row['sha256']
+              rows.append({'id':mid,'original_vertices':len(vs),'retained_vertices':len(keep),'retained_faces':len(faces),'removed_positive_x_vertices':len(vs)-len(keep)})
+          assert sum(x['removed_positive_x_vertices'] for x in rows)==66
+          ec['credit']=manifest['credit'];ec['license']='CC BY 4.0'
+          ec['changes']='Discarded 66 detached positive-X vertices (no crossing faces), common translation/scale, visualization materials; no independent repositioning of anatomical parts'
+          ec['source']=manifest['source']
+          # Microscopy-informed elongated staggered tissue; no photographic texture, not a histology reconstruction.
+          tissue,tc=stage('StoryOrganicTissue','EDU_Onion_Organic',(3,-6,8),(0,0,.28),7.0)
+          rng=random.Random(184)
+          walls=mat('Organic_Cell_Wall',(.49,.24,.32),.49)
+          colors=[mat(f'Organic_Cell_{i}',c,.32) for i,c in enumerate(((.76,.48,.51),(.83,.58,.55),(.72,.42,.46),(.88,.68,.60)))]
+          for m in colors:
+              p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Subsurface Weight'].default_value=.11
+          nucleus=mat('Organic_Nucleus',(.48,.20,.25),.37)
+          # 5 rows, staggered 4 elongated cells, continuous shared edge paths with slight irregularity.
+          cells=[];breaks=[]
+          for row in range(5):
+              y=(row-2)*.67;offset=.36*(row%2)
+              for j in range(4):
+                  x=(j-1.5)*1.38+offset-.18
+                  q=[(-.67,-.19),(-.43,-.31),(.39,-.32),(.68,-.16),(.67,.16),(.39,.31),(-.42,.32),(-.68,.15)]
+                  poly=[(x+a+rng.uniform(-.018,.018),y+b+rng.uniform(-.013,.013)) for a,b in q]
+                  height=.14+rng.uniform(-.025,.025);n=len(poly)
+                  coords=[(a,b,z) for z in (.015,height) for a,b in poly]
+                  faces=[tuple(reversed(range(n))),tuple(range(n,2*n))]+[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]
+                  mesh=bpy.data.meshes.new(f'Tissue_{row}_{j}');mesh.from_pydata(coords,[],faces);mesh.update()
+                  o=bpy.data.objects.new(mesh.name,mesh);tc.objects.link(o);mesh.materials.append(colors[(row+j)%4])
+                  bevel=o.modifiers.new('Soft tissue boundary','BEVEL');bevel.width=.045;bevel.segments=3
+                  for i in range(n):
+                      a=poly[i];b=poly[(i+1)%n]
+                      w=rod(tc,f'Wall_{row}_{j}_{i}',(*a,height+.018),(*b,height+.018),.021,walls)
+                      if row==2 and ((j==1 and i in (2,3,4)) or (j==2 and i in (6,7,0))):breaks.append(w)
+                  ball(tc,f'Nucleus_{row}_{j}',(x-.36,y+.03,height+.017),.071,nucleus,(1.3,.85,.45))
+                  cells.append(o)
+          tc['reference']=reference['source'];tc['reference_credit']=reference['author']+', CC BY 4.0'
+          tc['scope']='Microscopy-informed stylized elongated cells; not exact anatomy, scale, segmentation or enzyme reaction'
+          a_mat=mat('Illustrative_Substance_A',(.15,.54,.84),.24)
+          b_mat=mat('Illustrative_Substance_B',(.91,.66,.10),.24)
+          markers=[]
+          for j,m in enumerate((a_mat,b_mat)):
+              for i in range(4):
+                  a=Vector(((-.69 if j==0 else .69)+(i%2-.5)*.19,(i//2-.5)*.18,.30))
+                  z=Vector(((i%2-.5)*.18+(j-.5)*.12,(i//2-.5)*.19,.35+j*.08))
+                  o=ball(tc,f'Illustrative_Group_{j}_{i}',a,.075,m);markers.append((o,a,z))
+          # Eye dots are diagram markers, not a new anatomical structure or physical simulation.
+          bpy.context.window.scene=eye
+          dotmat=mat('Irritant_Marker',(.91,.63,.11),.25)
+          tear=mat('Tear_Illustration',(.16,.58,.80),.22)
+          dots=[ball(ec,f'Illustrative_Irritant_{i}',(0,0,3),.075,dotmat) for i in range(6)]
+          tear_dots=[ball(ec,f'Illustrative_Tear_{i}',(0,0,3),.055,tear,(1,.7,1)) for i in range(5)]
+          for s in (eye,tissue):
+              s.render.resolution_x=360;s.render.resolution_y=640;s.render.resolution_percentage=100;s.cycles.samples=12;s.cycles.use_denoising=True
+          def fit(s,objs,target,margin=.38):
+              bpy.context.window.scene=s;bpy.context.view_layer.update()
+              cam=s.camera;aim(cam,target);bpy.context.view_layer.update()
+              pts=[o.matrix_world@Vector(p) for o in objs if not o.hide_render and o.type=='MESH' for p in o.bound_box]
+              inv=cam.matrix_world.inverted();q=[inv@p for p in pts]
+              dx=(min(v.x for v in q)+max(v.x for v in q))/2;dy=(min(v.y for v in q)+max(v.y for v in q))/2
+              cam.location+=cam.matrix_world.to_quaternion()@Vector((dx,dy,0));bpy.context.view_layer.update()
+              uv=[world_to_camera_view(s,cam,p) for p in pts]
+              extent=max(max(abs(v.x-.5),abs(v.y-.5)) for v in uv)
+              cam.data.ortho_scale*=extent/margin;bpy.context.view_layer.update()
+              uv=[world_to_camera_view(s,cam,p) for p in pts]
+              assert all(.07<=v.x<=.93 and .07<=v.y<=.93 and v.z>0 for v in uv)
+          # Render story key positions only, never a standalone asset catalog.
+          records=[]
+          for f in (333,451,601,901,1096,1261,1411,1632):
+              if f<900:
+                  s=tissue;bpy.context.window.scene=s
+                  s.camera.location=(2,-5,9);s.camera.data.ortho_scale=7
+                  for w in breaks:w.hide_render=f>=451
+                  for o,a,z in markers:
+                      o.location=a if f==333 else z if f==451 else z+Vector((.1,0,.62))
+                  fit(s,list(tc.objects),(0,0,.20))
+              else:
+                  s=eye;bpy.context.window.scene=s
+                  s.camera.location=(0,-12,5) if f!=1261 else (-4,-11,6)
+                  s.camera.data.ortho_scale=7
+                  for mid,o in objects.items():
+                      o.hide_render=mid in ('FJ1352','FJ1360','FJ1353','FJ1349','FJ1356')
+                  for o in dots:o.hide_render=f not in (901,1096)
+                  for i,o in enumerate(dots):
+                      o.location=((i%3-1)*.32,-2.4 if f==901 else -1.24,2.95+(i//3)*.28)
+                  for i,o in enumerate(tear_dots):
+                      o.hide_render=f not in (1411,1632);o.location=((i-2)*.19,-1.02,2.55-.11*(i%2))
+                  fit(s,list(ec.objects),(0,0,3.1))
+              s.render.filepath=str(out/'raw'/f'k_{f:04d}.png')
+              bpy.ops.render.render(write_still=True);records.append({'output_frame':f,'scene':s.name})
+          bpy.context.window.scene=tissue
+          bpy.ops.wm.save_as_mainfile(filepath=str(out/'story_anatomy_working.blend'))
+          (out/'manifest.json').write_text(json.dumps({'status':'INTEGRATED_KEYFRAME_CANDIDATES_UNREVIEWED','anatomy':rows,'transform':{'center':list(center),'uniform_scale':scale,'translation':list(shift)},'source_license':manifest['license'],'credit':manifest['credit'],'reference':reference,'records':records,'limitations':'Anatomical mesh context not clinical review; eye-region plates not full skin/orbit; markers illustrative; no nerve pathway or secretion simulation; tissue schematic; only eight story keyframes, not continuous animation or final approval.'},indent=2,ensure_ascii=False))
+          PY
+          python -m py_compile /tmp/replacement.py
+          /tmp/blender/blender -b inputs/assets/educational_assets_v2.blend --python-exit-code 1 -P /tmp/replacement.py -- "$PWD/evidence" | tee evidence/build.log
+          for F in evidence/raw/*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          python - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          p=Path('evidence');m=json.loads((p/'manifest.json').read_text())
+          old=Image.open('inputs/layout/sheet.jpg').convert('RGB')
+          assert old.size==(1440,1350)
+          starts=[1,46,173,252,333,451,541,601,751,901,1051,1096,1261,1411,1546,1632,1738]
+          for r in m['records']:
+              n=r['output_frame'];i=starts.index(n);x=(i%6)*240;y=(i//6)*450
+              im=Image.open(p/'post'/f'k_{n:04d}.png').convert('RGB');assert im.size==(360,640)
+              old.paste(im.resize((240,426),Image.Resampling.LANCZOS),(x,y))
+              ImageDraw.Draw(old).text((x+110,y+429),'NEW',fill='yellow')
+          old.save(p/'integrated_sheet.jpg',quality=95)
+          m['blend_sha256']=hashlib.sha256((p/'story_anatomy_working.blend').read_bytes()).hexdigest()
+          (p/'manifest.json').write_text(json.dumps(m,indent=2,ensure_ascii=False))
+          PY
+          cp inputs/anatomy/ATTRIBUTION.txt evidence/
+          cp inputs/anatomy/reference/reference.json evidence/microscopy_reference.json
+          printf '\nAdaptations: common coordinate transform; removed 66 positive-X vertices; illustrative materials; microscopy-informed new tissue geometry.\nMicroscopy reference: Naz Amann, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Onion_epidermal_cell.jpg\n' >> evidence/ATTRIBUTION.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b2-integrated-anatomy-replacement
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
