@@ -1,0 +1,170 @@
+name: Zack B2 — educational asset V2
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2-educational-asset-delta.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  integrate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47694334482'
+          name: b2-educational-assets
+          path: inputs/assets
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Fit existing assets and prepare eye exterior
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5e172d0f81758a93e9fb73ae33c64956cb3076faf91e91ea989388eb24a4921e  inputs/assets/educational_assets.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/delta.py <<'PY'
+          import bpy,json,sys,math,hashlib
+          from pathlib import Path
+          from mathutils import Vector
+          from bpy_extras.object_utils import world_to_camera_view
+          out=Path(sys.argv[sys.argv.index('--')+1])
+          settings={k:getattr(bpy.context.scene.view_settings,k) for k in ('view_transform','look','exposure','gamma')}
+          def mat(name,c,r=.35):
+              m=bpy.data.materials.new(name);m.use_nodes=True
+              p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*c,1);p.inputs['Roughness'].default_value=r
+              return m
+          def place(o,col,m):
+              for c in list(o.users_collection):c.objects.unlink(o)
+              col.objects.link(o);o.data.materials.append(m);return o
+          def cube(col,name,loc,dims,m,bevel=.04):
+              bpy.ops.mesh.primitive_cube_add(size=1,location=loc)
+              o=bpy.context.object;o.name=name;o.dimensions=dims;bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+              if bevel:
+                  q=o.modifiers.new('Rounded edge','BEVEL');q.width=bevel;q.segments=3
+                  o.modifiers.new('Normals','WEIGHTED_NORMAL')
+              return place(o,col,m)
+          def ball(col,name,loc,r,m,scale=None):
+              bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=12,radius=r,location=loc)
+              o=bpy.context.object;o.name=name
+              if scale:o.scale=scale
+              for p in o.data.polygons:p.use_smooth=True
+              return place(o,col,m)
+          def rod(col,name,a,b,r,m):
+              a,b=Vector(a),Vector(b);d=b-a
+              bpy.ops.mesh.primitive_cylinder_add(vertices=20,radius=r,depth=d.length,location=(a+b)/2)
+              o=bpy.context.object;o.name=name;o.rotation_euler=d.to_track_quat('Z','Y').to_euler()
+              return place(o,col,m)
+          def aim(o,target):
+              o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
+          def stage(name,asset,camera,target,ortho):
+              s=bpy.data.scenes.new(name);bpy.context.window.scene=s
+              for k,v in settings.items():setattr(s.view_settings,k,v)
+              s.render.engine='CYCLES';s.cycles.samples=12;s.cycles.use_denoising=True
+              s.render.resolution_x=360;s.render.resolution_y=640;s.render.resolution_percentage=100;s.render.fps=30;s.render.image_settings.file_format='PNG'
+              world=bpy.data.worlds.new(name+'_World');world.use_nodes=True
+              world.node_tree.nodes['Background'].inputs[0].default_value=(.14,.18,.24,1)
+              world.node_tree.nodes['Background'].inputs[1].default_value=.35;s.world=world
+              col=bpy.data.collections.new(asset);s.collection.children.link(col);col.asset_mark()
+              st=bpy.data.collections.new(name+'_Stage');s.collection.children.link(st)
+              cd=bpy.data.cameras.new(name+'_Camera');co=bpy.data.objects.new(cd.name,cd);st.objects.link(co)
+              co.location=camera;aim(co,target);cd.type='ORTHO';cd.ortho_scale=ortho;s.camera=co
+              for i,(loc,power,size) in enumerate([((3,-4,6),550,4),((-3,-1,4),280,3),((1,4,5),400,3)]):
+                  ld=bpy.data.lights.new(name+f'_Light{i}','AREA');ld.energy=power;ld.shape='DISK';ld.size=size
+                  lo=bpy.data.objects.new(ld.name,ld);st.objects.link(lo);lo.location=loc;aim(lo,target)
+              cube(st,name+'_Floor',(0,0,-.2),(200,200,.1),mat(name+'_Backdrop',(.10,.16,.22),.55),0)
+              return s,col
+          s1=bpy.data.scenes['OnionCellMacro'];c1=bpy.data.collections['EDU_Onion_Tissue']
+          s2=bpy.data.scenes['LachrymatoryFactor'];c2=bpy.data.collections['EDU_PubChem_441491']
+          assert len(c1.objects)==42 and len(c2.objects)==23
+          bpy.context.window.scene=s1
+          for o in c1.objects:
+              if o.name.endswith('_Nucleus'):o.location.z=.60
+          def fit(s,col):
+              bpy.context.window.scene=s
+              bpy.context.view_layer.update()
+              cam=s.camera;cam.data.type='ORTHO'
+              pts=[o.matrix_world @ Vector(p) for o in col.all_objects if o.type=='MESH' for p in o.bound_box]
+              q=[cam.matrix_world.inverted() @ p for p in pts]
+              x0,x1=min(v.x for v in q),max(v.x for v in q)
+              y0,y1=min(v.y for v in q),max(v.y for v in q)
+              cam.location+=cam.matrix_world.to_quaternion() @ Vector(((x0+x1)/2,(y0+y1)/2,0))
+              bpy.context.view_layer.update()
+              uv=[world_to_camera_view(s,cam,p) for p in pts]
+              extent=max(max(abs(v.x-.5),abs(v.y-.5)) for v in uv)
+              cam.data.ortho_scale*=extent/.40
+              bpy.context.view_layer.update()
+              uv=[world_to_camera_view(s,cam,p) for p in pts]
+              assert all(.08<=v.x<=.92 and .08<=v.y<=.92 and v.z>0 for v in uv),'asset clipped'
+              return {'bounds':[min(v.x for v in uv),max(v.x for v in uv),min(v.y for v in uv),max(v.y for v in uv)],'ortho_scale':cam.data.ortho_scale}
+          # Simplified right eye exterior; not detailed cross-section or neural anatomy.
+          s3,c3=stage('EyeSurfaceSchematic','EDU_Eye_Surface',(1.5,-8,3.5),(0,0,1.4),6.0)
+          sclera=mat('EDU_Sclera',(.82,.84,.80),.28);iris=mat('EDU_Iris',(.12,.34,.46),.25)
+          pupil=mat('EDU_Pupil',(.012,.018,.024),.18);gland=mat('EDU_Lacrimal_Gland',(.86,.48,.33),.4)
+          tear=mat('EDU_Tear_Illustration',(.18,.62,.88),.16)
+          ball(c3,'Eye_Globe',(0,0,1.35),1.1,sclera)
+          ball(c3,'Iris_Anterior',(0,-1.005,1.35),.43,iris,(1,.26,1))
+          ball(c3,'Pupil',(0,-1.113,1.35),.18,pupil,(1,.18,1))
+          for i,(x,y,z,rad) in enumerate([(-1.02,-.02,2.35,.24),(-.83,.02,2.49,.23),(-1.20,.06,2.19,.22),(-1.21,.18,2.40,.19),(-.94,.22,2.44,.18)]):
+              ball(c3,f'Lacrimal_Lobule_{i}',(x,y,z),rad,gland,(1,.85,.75))
+          for i,(x,z) in enumerate([(-.54,.68),(-.32,.56),(0,.51),(.32,.56),(.54,.68)]):
+              y=-math.sqrt(max(.01,1.1**2-x*x-(z-1.35)**2))-.04
+              ball(c3,f'Tear_Marker_{i}',(x,y,z),.065,tear,(1,.65,1))
+          c3['scope']='Eye exterior and upper-temporal gland schematic; blue markers illustrative; no neural pathway or tear duct claim'
+          c3['reference']='https://www.ncbi.nlm.nih.gov/books/NBK572136/'
+          records=[]
+          for s,c in ((s1,c1),(s2,c2),(s3,c3)):
+              records.append({'scene':s.name,'collection':c.name,'objects':len(c.objects),**fit(s,c)})
+              s.render.filepath=str(out/'raw'/f'{s.name}.png')
+          bpy.context.window.scene=s1
+          bpy.ops.wm.save_as_mainfile(filepath=str(out/'educational_assets_v2.blend'))
+          for s in (s1,s2,s3):
+              bpy.context.window.scene=s
+              bpy.ops.render.render(write_still=True)
+          (out/'manifest.json').write_text(json.dumps({'status':'CANDIDATE_ASSET_V2_UNREVIEWED','records':records,'source_asset_sha256':'5e172d0f81758a93e9fb73ae33c64956cb3076faf91e91ea989388eb24a4921e','cid':441491,'limitations':'Framing and mesh evidence only; simplified anatomy; no nerve relay, cell fracture, enzyme reaction or story motion approved.'},indent=2))
+          PY
+          python -m py_compile /tmp/delta.py
+          /tmp/blender/blender -b inputs/assets/educational_assets.blend --python-exit-code 1 -P /tmp/delta.py -- "$PWD/evidence" | tee evidence/build.log
+          for F in evidence/raw/*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          python - <<'PY'
+          from pathlib import Path
+          import json,hashlib
+          from PIL import Image,ImageDraw
+          p=Path('evidence');m=json.loads((p/'manifest.json').read_text())
+          sheet=Image.new('RGB',(1080,666),(22,22,22));d=ImageDraw.Draw(sheet)
+          for i,r in enumerate(m['records']):
+              with Image.open(p/'post'/f"{r['scene']}.png") as im:
+                  assert im.size==(360,640)
+                  sheet.paste(im.convert('RGB'),(i*360,0));d.text((i*360+6,646),r['scene'],fill='white')
+          sheet.save(p/'sheet.jpg',quality=95)
+          m['blend_sha256']=hashlib.sha256((p/'educational_assets_v2.blend').read_bytes()).hexdigest()
+          (p/'manifest.json').write_text(json.dumps(m,indent=2))
+          PY
+          cp inputs/assets/{441491.sdf,molecule.json} evidence/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b2-educational-assets-v2
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
