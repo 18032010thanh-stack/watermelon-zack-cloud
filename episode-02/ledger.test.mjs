@@ -17,7 +17,7 @@ for(let i=0;i<l.events.length;i++){
  for(let a=0;a<3;a++){const q=anchorFraction(e.kept,a);assert(q>=0&&q<1);}
 }
 const last=l.events.at(-1);
-assert.equal(Math.max(...last.kept.size),c.initialRegionMeters*2**(-53));
+assert.equal(Math.max(...last.kept.size),c.initialRegionMeters*2**(-Math.floor(c.cutCount/3)));
 assert(c.milestones.every((m,i)=>m.n>=0&&m.n<=c.cutCount&&(!i||m.n>c.milestones[i-1].n)));
 const result={status:'NUMERIC_CONTRACT_ONLY',frames:l.totalFrames,duration:l.totalFrames/l.fps,cuts:l.end,endpointMeters:Math.max(...last.kept.size),milestones:c.milestones.map(m=>({...m,regionMeters:c.initialRegionMeters*2**(-Math.floor(m.n/3)),time:m.n?l.events[m.n-1].splitFrame/l.fps:0}))};
 fs.writeFileSync(new URL('./ledger-evidence.json',import.meta.url),JSON.stringify(result,null,2)+'\n');

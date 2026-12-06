@@ -1,66 +1,67 @@
 {
   "episode": "02",
-  "status": "PREPARATION_ONLY_UNAPPROVED_NARRATION",
-  "subject": "Roasted coffee bean beside a cup of coffee",
-  "initialRegionMeters": 0.012,
-  "cutCount": 159,
+  "status": "DROP_DIAGNOSTIC_NOT_APPROVED_NARRATION",
+  "subject": "One drop of brewed black coffee",
+  "initialRegionMeters": 0.003,
+  "cutCount": 153,
   "fps": 30,
-  "expectedFrames": 1482,
-  "background": "warm cafe / muted amber, isolated project-level look; retain author lighting and post where compatible",
+  "expectedFrames": 1434,
+  "background": "stock blue author scene; warm amber-brown coffee liquid",
   "milestones": [
     {
       "n": 0,
-      "label": "Roasted coffee bean"
+      "stage": "fruit",
+      "label": "Brewed coffee droplet"
     },
     {
       "n": 9,
-      "label": "Porous roasted interior"
+      "stage": "fruit",
+      "label": "Smaller liquid droplet"
     },
     {
-      "n": 24,
-      "label": "Plant cells"
+      "n": 42,
+      "stage": "solution",
+      "label": "Magnified liquid region"
     },
     {
-      "n": 36,
-      "label": "Cell walls"
+      "n": 69,
+      "stage": "molecules",
+      "label": "Water molecules (schematic)"
     },
     {
-      "n": 54,
-      "label": "Cellulose-containing wall matrix"
+      "n": 75,
+      "stage": "atom",
+      "label": "Oxygen atom (schematic)"
     },
     {
-      "n": 66,
-      "label": "Molecular-scale region"
-    },
-    {
-      "n": 81,
-      "label": "Atomic-scale region"
+      "n": 117,
+      "stage": "nucleus",
+      "label": "Oxygen-16 nucleus (schematic)"
     },
     {
       "n": 123,
-      "label": "Carbon nucleus (schematic)"
-    },
-    {
-      "n": 129,
+      "stage": "proton",
       "label": "Proton-scale region"
     },
     {
-      "n": 132,
+      "n": 126,
+      "stage": "quarks",
       "label": "Quarks and gluons (schematic)"
     },
     {
-      "n": 147,
-      "label": "Unresolved probe region"
+      "n": 141,
+      "stage": "quark-region",
+      "label": "Region probing quark structure"
     },
     {
-      "n": 159,
-      "label": "Endpoint: no observed quark substructure"
+      "n": 153,
+      "stage": "quark-region",
+      "label": "No observed quark substructure"
     }
   ],
   "sources": [
-    "https://doi.org/10.1093/fqsafe/fyab012",
-    "https://pubmed.ncbi.nlm.nih.gov/11861016/",
-    "https://www.energy.gov/science/doe-explainsprotons",
+    "https://www.ncbi.nlm.nih.gov/books/NBK507020/",
+    "https://openstax.org/books/chemistry/pages/2-3-atomic-structure-and-symbolism",
     "https://www.energy.gov/science/doe-explainsquarks-and-gluons"
   ]
 }

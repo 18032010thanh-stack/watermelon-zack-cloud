@@ -2,7 +2,7 @@ name: Episode 02 — coffee bean visual diagnostic
 on:
   push:
     branches: [main]
-    paths: ['episode-02/coffee-bean.js','episode-02/prepare-render.py','.github/workflows/episode-02-render.yml']
+    paths: ['episode-02/coffee-drop.js','episode-02/prepare-render.py','.github/workflows/episode-02-render.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,7 +30,7 @@ jobs:
           cp -a rc1/kit production
           python3 episode-02/prepare-render.py
           node --check production/continuous-cut/film.js
-          node --check production/continuous-cut/coffee-bean.js
+          node --check production/continuous-cut/coffee-drop.js
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -45,22 +45,22 @@ jobs:
           npm run setup
           npm run log-check
           mkdir -p out
-      - name: Render coffee V3 full silent continuity diagnostic
+      - name: Render coffee drop D1 full silent continuity diagnostic
         working-directory: production
         run: |
-          node render.mjs --stills=0.03,0.30,1.20,3.6,7,10,15,20,25,29,34,38,40,43,47.8,49.1 --s=.5 --n=1 --out=coffee-stills
+          node render.mjs --stills=0.03,0.30,1.20,3.6,7,10,15,20,25,29,34,38,40,43,46,47.5 --s=.5 --n=1 --out=coffee-stills
           test "$(find coffee-stills -name '*.jpg' | wc -l)" -eq 16
-          node render.mjs --video --quality=preview --s=.25 --n=1 --jobs=2 --out=out/coffee-full-v3.mp4
-          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames,r_frame_rate -of json out/coffee-full-v3.mp4 > out/coffee-full-v3.json
+          node render.mjs --video --quality=preview --s=.25 --n=1 --jobs=2 --out=out/coffee-drop-d1.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames,r_frame_rate -of json out/coffee-drop-d1.mp4 > out/coffee-drop-d1.json
           python3 - <<'PY'
           import json
-          v=json.load(open('out/coffee-full-v3.json'))['streams'][0]
-          assert (v['width'],v['height'],int(v['nb_frames']),v['r_frame_rate'])==(270,480,1482,'30/1'),v
+          v=json.load(open('out/coffee-drop-d1.json'))['streams'][0]
+          assert (v['width'],v['height'],int(v['nb_frames']),v['r_frame_rate'])==(270,480,1434,'30/1'),v
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: episode-02-coffee-v3-evidence
+          name: episode-02-coffee-drop-d1-evidence
           path: |
             production/coffee-stills/
             production/out/
