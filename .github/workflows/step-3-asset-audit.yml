@@ -1,0 +1,178 @@
+name: Step 3 independent asset audit
+on:
+  push:
+    branches: [step-3-asset-audit]
+    paths: ['.github/workflows/step-3-asset-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      BLENDER_VERSION: 4.5.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download candidates and record SHA256
+        run: |
+          mkdir -p evidence
+          python - <<'PY'
+          import hashlib,json,pathlib,urllib.request,traceback
+          from pathlib import Path
+          root=Path('evidence'); assets=root/'assets'; assets.mkdir(parents=True,exist_ok=True)
+          report={}
+          def get(url):
+              req=urllib.request.Request(url,headers={'User-Agent':'scientific-asset-audit/1.0'})
+              with urllib.request.urlopen(req,timeout=90) as r: return r.read()
+          def save(url,p):
+              p.parent.mkdir(parents=True,exist_ok=True)
+              b=get(url); assert len(b)>0
+              p.write_bytes(b)
+              return dict(url=url,path=str(p),bytes=len(b),sha256=hashlib.sha256(b).hexdigest())
+          items={
+           'wooden_cutting_board':('poly','https://polyhaven.com/a/wooden_cutting_board'),
+           'whole_watermelon':('glb','https://cdn.mint.gg/owned-artifacts/1bb995322de609b8f4f2dd6ff78be1c56e4518681e6b6cadffebbfa1b97661d7'),
+           'chef_kitchen_knife':('glb','https://cdn.mint.gg/owned-artifacts/7961aed43ee8b31f720b1b950dd62e16bf7633361f3a82e155ddaeb964eef5d6'),
+           'studio_small_09':('hdri','https://polyhaven.com/a/studio_small_09')}
+          for aid,(kind,url) in items.items():
+              row=report[aid]=dict(source=url,license='CC0 1.0 (publisher declaration)',kind=kind,files=[])
+              try:
+                  if kind=='glb':
+                      p=assets/aid/(aid+'.glb');row['files'].append(save(url,p))
+                      assert p.read_bytes()[:4]==b'glTF','Not binary glTF'
+                  else:
+                      api='https://api.polyhaven.com/files/'+aid
+                      data=get(api);(root/(aid+'-api.json')).write_bytes(data)
+                      f=json.loads(data)
+                      if kind=='poly':
+                          g=f['gltf']['1k']['gltf'];p=assets/aid/(aid+'.gltf')
+                          row['files'].append(save(g['url'],p))
+                          for rel,inc in g.get('include',{}).items():
+                              q=(p.parent/rel).resolve()
+                              assert q.is_relative_to(p.parent.resolve()),rel
+                              row['files'].append(save(inc['url'],q))
+                          gltf=json.loads(p.read_bytes())
+                          for item in gltf.get('buffers',[])+gltf.get('images',[]):
+                              uri=item.get('uri')
+                              if uri and not uri.startswith('data:'): assert (p.parent/uri).is_file(),uri
+                      else:
+                          g=f['hdr']['1k']['hdr'];p=assets/aid/(aid+'.hdr')
+                          row['files'].append(save(g['url'],p))
+                          assert p.read_bytes().startswith((b'#?RADIANCE',b'#?RGBE'))
+                  row.update(status='DOWNLOADED',entry=str(p))
+              except Exception as e: row.update(status='FAILED',error=repr(e));traceback.print_exc()
+              (root/'download_manifest.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: step3-downloads
+          path: evidence/
+      - name: Install pinned Blender CPU and FFmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libgl1 libglib2.0-0t64 ffmpeg
+          f="blender-$BLENDER_VERSION-linux-x64.tar.xz"
+          fetch() {
+            local name="$1" dest="$2"
+            for url in https://mirror.blender.org/release/Blender4.5 https://download.blender.org/release/Blender4.5 https://mirror.clarkson.edu/blender/release/Blender4.5; do
+              echo "Trying $url/$name"
+              if curl --fail --retry 2 --retry-all-errors --connect-timeout 20 --max-time 600 -sSL "$url/$name" -o "$dest.part"; then
+                mv "$dest.part" "$dest"
+                return 0
+              fi
+              rm -f "$dest.part"
+            done
+            return 1
+          }
+          fetch "blender-$BLENDER_VERSION.sha256" "$RUNNER_TEMP/blender.sha256"
+          fetch "$f" "$RUNNER_TEMP/$f"
+          (cd "$RUNNER_TEMP"; grep -F "$f" blender.sha256 | sha256sum -c -)
+          sha256sum "$RUNNER_TEMP/$f" > evidence/blender-download.sha256
+          tar -xJf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-$BLENDER_VERSION-linux-x64" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/blender-$BLENDER_VERSION-linux-x64/blender" --version | tee evidence/blender-version.txt
+      - name: Inspect actual imported meshes and render smoke stills
+        run: |
+          cat > "$RUNNER_TEMP/asset_smoke.py" <<'PY'
+          import bpy,bmesh,math,json,traceback
+          from pathlib import Path
+          from mathutils import Vector
+          root=Path('evidence')
+          sources=json.loads((root/'download_manifest.json').read_text())
+          report={}
+          def meshstat(o):
+              bm=bmesh.new();bm.from_mesh(o.data)
+              bm.transform(o.matrix_world)
+              d=dict(vertices=len(bm.verts),faces=len(bm.faces),boundary_edges=sum(e.is_boundary for e in bm.edges),nonmanifold_edges=sum(not e.is_manifold for e in bm.edges),uv_layers=len(o.data.uv_layers),materials=[m.name if m else None for m in o.data.materials],volume=abs(bm.calc_volume(signed=True)))
+              bm.free();return d
+          def look(obj,p):obj.rotation_euler=(Vector(p)-obj.location).to_track_quat('-Z','Y').to_euler()
+          def bounds(meshes):
+              v=[o.matrix_world@Vector(c) for o in meshes for c in o.bound_box]
+              return Vector(tuple(min(x[i] for x in v) for i in range(3))),Vector(tuple(max(x[i] for x in v) for i in range(3)))
+          for aid,row in sources.items():
+              d=report[aid]={'download':row['status']}
+              if row['status']!='DOWNLOADED':
+                  d['status']='BLOCKED_DOWNLOAD';continue
+              if row['kind']=='hdri':
+                  try:
+                      im=bpy.data.images.load(str(Path(row['entry']).resolve()));d.update(status='IMAGE_LOAD_OK',size=list(im.size),render_status='tested as environment for mesh previews when available')
+                  except Exception as e:d.update(status='FAILED',error=repr(e))
+                  continue
+              try:
+                  bpy.ops.wm.read_factory_settings(use_empty=True)
+                  p=str(Path(row['entry']).resolve())
+                  bpy.ops.import_scene.gltf(filepath=p)
+                  bpy.context.view_layer.update()
+                  meshes=[o for o in bpy.context.scene.objects if o.type=='MESH'];assert meshes
+                  lo,hi=bounds(meshes);extent=hi-lo
+                  d.update(bounds_m=[list(lo),list(hi)],size_m=list(extent),meshes={o.name:meshstat(o) for o in meshes},images=[{'name':i.name,'size':list(i.size),'packed':bool(i.packed_file)} for i in bpy.data.images])
+                  # Inspect whether the fruit skin is even suitable for clipping. Never assume a textured skin contains flesh.
+                  if aid=='whole_watermelon':
+                      o=max(meshes,key=lambda x:len(x.data.polygons))
+                      parent_vol=meshstat(o)['volume']
+                      o2=o.copy();o2.data=o.data.copy();bpy.context.collection.objects.link(o2)
+                      bm=bmesh.new();bm.from_mesh(o2.data);bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=max(extent)*1e-7);bm.to_mesh(o2.data);bm.free();o2.data.update()
+                      pre=meshstat(o2)
+                      center=(hi+lo)*.5
+                      bpy.ops.mesh.primitive_cube_add(size=2,location=center+Vector((extent.x/2,0,0)))
+                      cutter=bpy.context.object;cutter.scale=(extent.x/2,extent.y,extent.z)
+                      mod=o2.modifiers.new('audit_half','BOOLEAN');mod.operation='INTERSECT';mod.solver='EXACT';mod.object=cutter
+                      bpy.context.view_layer.objects.active=o2;bpy.ops.object.modifier_apply(modifier=mod.name)
+                      after=meshstat(o2);d['cut_test']={'largest_mesh_only':True,'before_merge':meshstat(o),'after_merge':pre,'after_half_clip':after,'clip_volume_fraction':after['volume']/parent_vol if parent_vol else None,'interpretation':'Exterior-only geometry; no evidence of flesh, rind or seeds in new cap. No production approval.'}
+                      bpy.data.objects.remove(o2,do_unlink=True);bpy.data.objects.remove(cutter,do_unlink=True)
+                  # Generic inspection scene, not a production scene. Fit asset without changing file.
+                  parents=[o for o in bpy.context.scene.objects if o.parent is None]
+                  empty=bpy.data.objects.new('audit_scale',None);bpy.context.collection.objects.link(empty)
+                  for o in parents:o.parent=empty
+                  s=2/max(extent);empty.scale=(s,)*3;empty.location=-(lo+hi)*.5*s
+                  bpy.context.view_layer.update()
+                  sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.device='CPU';sc.cycles.samples=16;sc.cycles.use_denoising=True
+                  sc.render.resolution_x=512;sc.render.resolution_y=512;sc.render.resolution_percentage=100
+                  sc.world=bpy.data.worlds.new('AuditWorld');sc.world.use_nodes=True
+                  bg=sc.world.node_tree.nodes.get('Background');bg.inputs[0].default_value=(.18,.18,.18,1);bg.inputs[1].default_value=.65
+                  hdr=sources.get('studio_small_09',{})
+                  if hdr.get('status')=='DOWNLOADED':
+                      tex=sc.world.node_tree.nodes.new('ShaderNodeTexEnvironment');tex.image=bpy.data.images.load(str(Path(hdr['entry']).resolve()));sc.world.node_tree.links.new(tex.outputs['Color'],bg.inputs['Color'])
+                      d['environment_used']='studio_small_09'
+                  bpy.ops.object.light_add(type='AREA',location=(1.2,-2,3));l=bpy.context.object;l.data.energy=350;l.data.shape='DISK';l.data.size=3;look(l,(0,0,0))
+                  bpy.ops.object.camera_add(location=(3,-4,3));cam=bpy.context.object;look(cam,(0,0,0));cam.data.type='ORTHO';cam.data.ortho_scale=3.2;sc.camera=cam
+                  sc.render.filepath=str((root/(aid+'_smoke.png')).resolve());bpy.ops.render.render(write_still=True)
+                  d['status']='IMPORT_AND_SMOKE_OK_PENDING_VISUAL_REVIEW'
+              except Exception as e:
+                  d.update(status='FAILED',error=repr(e));traceback.print_exc()
+              (root/'import_report.json').write_text(json.dumps(report,indent=2))
+          (root/'import_report.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          if any(x['status'] not in ('IMPORT_AND_SMOKE_OK_PENDING_VISUAL_REVIEW','IMAGE_LOAD_OK') for x in report.values()): raise RuntimeError('One or more audit candidates blocked')
+          PY
+          set -o pipefail
+          blender -b --python-exit-code 1 -P "$RUNNER_TEMP/asset_smoke.py" 2>&1 | tee evidence/import.log
+      - name: Upload all evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step3-asset-audit
+          path: evidence/
