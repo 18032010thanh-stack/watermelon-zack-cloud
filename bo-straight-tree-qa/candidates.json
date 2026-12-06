@@ -1,0 +1,19 @@
+[
+  {
+    "code": "F10",
+    "uid": "7c2493f8cad34619a92634ea22769df0",
+    "name": "Black poplar (young)",
+    "author": "PlantCatalog",
+    "role": "large tree",
+    "target_height_m": 4.2,
+    "source_height_m": 4.2
+  },
+  {
+    "code": "F11",
+    "uid": "23a16e74154443d7b67149db31eee816",
+    "name": "Birch Tree",
+    "author": "blend.file",
+    "role": "large tree",
+    "target_height_m": 5
+  }
+]

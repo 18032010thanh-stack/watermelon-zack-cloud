@@ -1,0 +1,50 @@
+{
+  "F08": {
+    "id": "island_tree_01",
+    "status": "USER_EXCLUDED",
+    "reason": "All variants in F08 sheet explicitly rejected by user: needs straight long trunk, proportional size."
+  },
+  "F09": {
+    "id": "island_tree_02",
+    "status": "USER_EXCLUDED",
+    "reason": "All variants in F09 sheet explicitly rejected by user."
+  },
+  "replacement_candidates": [
+    {
+      "code": "F10",
+      "uid": "7c2493f8cad34619a92634ea22769df0",
+      "name": "Black poplar (young)",
+      "author": "PlantCatalog",
+      "role": "large tree",
+      "target_height_m": 4.2,
+      "source_height_m": 4.2,
+      "status": "PENDING_VISUAL_QA"
+    },
+    {
+      "code": "F11",
+      "uid": "23a16e74154443d7b67149db31eee816",
+      "name": "Birch Tree",
+      "author": "blend.file",
+      "role": "large tree",
+      "target_height_m": 5,
+      "status": "PENDING_VISUAL_QA"
+    },
+    {
+      "code": "F12",
+      "id": "pine_tree_01",
+      "name": "Pine Tree 01",
+      "role": "large tree",
+      "target_height_m": 6,
+      "status": "PENDING_VISUAL_QA"
+    },
+    {
+      "code": "F13",
+      "id": "fir_sapling_medium",
+      "name": "Fir Sapling Medium",
+      "role": "large tree",
+      "target_height_m": 4,
+      "status": "PENDING_VISUAL_QA"
+    }
+  ],
+  "criteria": "Large trees semi-realistic or photorealistic, straight long main trunk, moderate crown, appropriate width and height; no gnarled or giant sprawling trees. Proposed height 4–6 m is a review assumption, not a fixed spec. Source size and width/height recorded. Broadleaf first, conifers secondary; user decides after visual evidence. No upstream asset deletion. No town/engine changes."
+}
