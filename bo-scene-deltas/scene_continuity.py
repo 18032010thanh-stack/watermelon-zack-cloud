@@ -67,3 +67,37 @@ def shadow_step(active, *, night, off_street_owners, directly_lit_owners):
     # explicit release evidence; daylight is not an invented cure rule.
     new=(old|(off if night else set()))-lit
     return {"active":sorted(new),"detached":sorted(new-old),"returned":sorted(old-new)}
+
+
+def vehicle_camera_layer(path, fps, start_frame, end_frame):
+    """Use original Camera.layer() to translate an authored camera with its vehicle.
+    Camera offsets and orbit/push remain authored by the engine. Do not also
+    follow the stationary pre-bake actor in this interval. No camera auto-hide.
+    Frame boundaries are explicit. For a cut, use a separate Camera instance.
+    """
+    keys=_keyframes(path,fps)
+    if not (isinstance(start_frame,int) and isinstance(end_frame,int) and keys[0][0]<=start_frame<=end_frame<=keys[-1][0]):raise ValueError("camera interval outside path")
+    def layer(t):
+        frame=t*fps
+        if frame<start_frame-1e-7 or frame>end_frame+1e-7:return {}
+        x,y,_,z=_sample(keys,frame)
+        return {"tx":x,"ty":y,"tz":z}
+    return layer
+
+def bake_bound_scene(scene, fps, path, windows):
+    """Run the actual engine bake, then bind authored seated poses.
+    Camera.follow() reads root channels, not final bound positions. Reject
+    stale follows during seated windows; author vehicle_camera_layer instead.
+    Caller must check actor/prop contact and camera framing after binding.
+    """
+    cams=[scene.cam]+[c for _,c in scene.cuts]
+    for cam in cams:
+        for follow in cam.follows:
+            for w in windows:
+                if follow["actor"].name==w["actor"] and follow["start"]<=w["end_frame"]/fps and follow["end"]>=w["start_frame"]/fps:
+                    raise ValueError("camera follows unbound actor; use explicit vehicle camera layer")
+    # Ensure the rendered prop actually uses this exact path, not a second
+    # independently interpolated path. Multiple identical paths are ambiguous.
+    matches=[p for p in scene.props if p.get("kind") in ("model","bus","lib") and p.get("path")==path]
+    if len(matches)!=1:raise ValueError("one authored vehicle prop with exact path required")
+    return seat_track(scene.bake(fps=fps),path,windows)
