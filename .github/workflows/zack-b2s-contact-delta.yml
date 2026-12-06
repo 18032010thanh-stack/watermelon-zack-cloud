@@ -61,9 +61,10 @@ jobs:
           for f in frames:
               sc.frame_set(f);bpy.context.view_layer.update()
               dg=bpy.context.evaluated_depsgraph_get()
-              ev=body.evaluated_get(dg); bm=ev.to_mesh()
-              assert len(bm.vertices)==len(body.data.vertices),'evaluated topology differs'
-              hand=[ev.matrix_world @ v.co for v in bm.vertices if sum(g.weight for g in body.data.vertices[v.index].groups if g.group in names)>=0.65]
+              ev=body.evaluated_get(dg); bm=ev.to_mesh(preserve_all_data_layers=True,depsgraph=dg)
+              hand_groups={g.index for g in ev.vertex_groups if g.name in {a.name for a in body.vertex_groups if a.index in names}}
+              assert hand_groups, 'evaluated hand groups missing'
+              hand=[ev.matrix_world @ v.co for v in bm.vertices if sum(g.weight for g in v.groups if g.group in hand_groups)>=0.65]
               ev.to_mesh_clear();assert len(hand)>=20
               trees=[]
               for o in parts:
