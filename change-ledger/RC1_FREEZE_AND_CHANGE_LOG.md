@@ -118,3 +118,7 @@ Apple: S01–S07 first20 from exact timing; S07 begins f596; no artificial endin
 
 ### C017 — First production execution after approval
 Wrong Mother voice 47634834138 exact script match (162 words, 16 beats) but 51.936s duration failed 55–65s gate, artifact 15981104088. Preserve all words; retime pitch-preserving atempo to target 60s, re-transcribe exact and rebuild timing, never reuse old timestamps. New approved story review uses existing real spoon/bowl models and actual project-character portraits rendered as printed images, one CCTV bend only, daylight breakfast/left hand and photo clue. Real grip and readable photos, face/lighting/OSD require actual visual QA. Full phone and door scenes belong to later timeline; no final acceptance. Apple V6 reviewed sheet shows two-hand bowl manipulation improved but continuous motion remains unverified, some framing/hand issues may remain; dispatch all 600 frames for motion review with same approved voice and V6 geometry, no remaining 40s. No RC1 modifications. No claim of final quality; actual review required.
+
+
+## C018 — Foundation audit and active-spec cleanup
+Audit against author ZIP and real evidence completed without changing source, scripts or workflows. Findings and Step 2 gate: change-ledger/C018_AUTHOR_QUALITY_FOUNDATION_AUDIT.md. Previous active spec archived verbatim at change-ledger/history/MASTER_PRODUCTION_SPEC_before_C018.md; active Master Spec now contains only current requirements. Current approved stories unchanged. No new render triggered intentionally. No proof of author parity yet.
