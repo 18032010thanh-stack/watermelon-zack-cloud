@@ -111,3 +111,63 @@ replace("vertexColors:true,size:.009,transparent:true,opacity:.65","vertexColors
 replace("const k=1.08*span*scale/.335;","const k=.94*span*scale/.335;")
 f.write_text(s)
 print('RC1 DELTA V10 SURFACE AND MARKER TRIAL APPLIED')
+
+# V11: direct-reference micro composition trial. Preserve the steel knife,
+# exact region ledger, original lighting and V10 surface improvements.
+s=f.read_text()
+a=s.index("if(stage==='quark-region'){")
+b=s.index(" // Probability/field sample visualization.",a)
+s=s[:a]+"if(stage==='quark-region')return; // no unexplained marker or invented quark interior\n"+s[b:]
+replace("color:0x203d5c,transparent:true,opacity:1","color:0x54758e,transparent:true,opacity:.65")
+replace("new T.CylinderGeometry(.00095,.00095,dims[ax],6)","new T.CylinderGeometry(.00045,.00045,dims[ax],6)")
+replace("for(let i=0;i<4200;i++){","for(let i=0;i<2200;i++){")
+replace("g.add(new T.Points(geo,new T.PointsMaterial({vertexColors:true,size:.006,transparent:true,opacity:.48,sizeAttenuation:true,depthWrite:false})));","""const c=document.createElement('canvas');c.width=c.height=64;const cx=c.getContext('2d');
+ const grad=cx.createRadialGradient(32,32,0,32,32,32);
+ grad.addColorStop(0,'rgba(255,255,255,.85)');grad.addColorStop(.35,'rgba(255,255,255,.48)');grad.addColorStop(1,'rgba(255,255,255,0)');
+ cx.fillStyle=grad;cx.fillRect(0,0,64,64);
+ const cloudMap=new T.CanvasTexture(c);
+ g.add(new T.Points(geo,new T.PointsMaterial({map:cloudMap,vertexColors:true,size:.045,transparent:true,opacity:.17,sizeAttenuation:true,depthWrite:false,alphaTest:.002})));""")
+# No cut-off shell fragments: keep a molecular sphere only when its center
+# lies in the retained region. Limit the display radius to the local box.
+a=s.index(" function marker(p,rr,type){")
+b=s.index(" function bond(a,b,rr=.005){",a)
+s=s[:a]+""" function marker(p,rr,type){
+  if(!inside(p))return;
+  const mat=wet(atomColors[type],{roughness:.40,clearcoat:.15});
+  const m=new T.Mesh(new T.SphereGeometry(Math.min(rr*factor,Math.min(...dims)*.14),24,16),mat);
+  m.position.set(...toLocal(p));g.add(m);
+ }
+"""+s[b:]
+replace(" function bond(a,b,rr=.005){\n  const d="," function bond(a,b,rr=.005){\n  if(!inside(a)||!inside(b))return;\n  const d=")
+# Scale all coordinates of the glucose schematic coherently around its center;
+# do not enlarge individual spheres alone. Keep its selected C1 at the anchor.
+a=s.index(" function glucose(c,rot=0){")
+b=s.index(" if(stage==='molecules'){",a)
+g=s[a:b]
+g=g.replace(" function glucose(c,rot=0){",""" function glucose(c,rot=0){
+  const zoom=2.1;
+  const place=p=>p.map((v,i)=>c[i]+zoom*(v-c[i]));
+  const atom=(p,r,t)=>marker(place(p),r*zoom,t);
+  const link=(a,b,r=.005)=>bond(place(a),place(b),r*zoom);""")
+# Replace only call sites in the body, not wrappers.
+q=g.index("  // Schematic")
+g=g[:q]+g[q:].replace("marker(","atom(").replace("bond(","link(")
+s=s[:a]+g+s[b:]
+replace("const c=offset(target,-.066,0,.009);glucose(c);","const c=offset(target,-.1386,0,.0189);glucose(c);")
+replace("[[-.23,.20,.19,.5],[.24,-.21,-.17,1.2],[.22,.22,-.21,2.0],[-.22,-.24,.22,3.2]]","[[-.62,.47,.36,.5],[.61,-.52,-.38,1.2],[.53,.57,-.58,2.0],[-.58,-.50,.53,3.2]]")
+# Nearest-neighbor bounded nucleus symbols (no unintended mesh intersections).
+replace("""const a=coords[0];for(let i=0;i<coords.length;i++){
+   const q=coords[i],p=offset(target,...q.map((v,j)=>(v-a[j])*.073));
+   if(!inside(p))continue;
+   const m=new T.Mesh(new T.SphereGeometry(Math.min(.025,Math.min(...dims)*.14),20,14),wet(atomColors[i%2?'N':'P'],{roughness:.5}));
+   m.position.set(...toLocal(p));g.add(m);
+  }""","""const a=coords[0],members=coords.map((q,i)=>({p:offset(target,...q.map((v,j)=>(v-a[j])*.073)),type:i%2?'N':'P'})).filter(x=>inside(x.p));
+  const centers=members.map(x=>toLocal(x.p));
+  for(let i=0;i<members.length;i++){
+   const pos=centers[i],dist=Math.min(Infinity,...centers.filter((_,j)=>i!==j).map(q=>Math.hypot(...q.map((v,k)=>v-pos[k]))));
+   const radius=Math.min(.040,Math.min(...dims)*.18,dist*.465);
+   const m=new T.Mesh(new T.SphereGeometry(radius,24,16),wet(atomColors[members[i].type],{roughness:.43,clearcoat:.15}));
+   m.position.set(...pos);g.add(m);
+  }""")
+f.write_text(s)
+print('RC1 DELTA V11 MICRO COMPOSITION TRIAL APPLIED')
