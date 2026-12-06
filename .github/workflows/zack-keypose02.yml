@@ -1,0 +1,67 @@
+name: Zack Blender — episode 02 key-pose preview
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths:
+      - '.github/workflows/zack-keypose02.yml'
+      - 'zack-blender/keypose02.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          python3 -m py_compile zack-blender/keypose02.py
+          cat zack-source.zip.part01 zack-source.zip.part02 > "$RUNNER_TEMP/zack-original.zip"
+          python3 zack-blender/risk-gates.py source "$RUNNER_TEMP/zack-original.zip"
+          python3 -c "import zipfile,io,os; z=zipfile.ZipFile(os.environ['RUNNER_TEMP']+'/zack-original.zip'); zipfile.ZipFile(io.BytesIO(z.read('Zack-Blender-Pack/zack-3d-short.zip'))).extractall(os.environ['RUNNER_TEMP']+'/source')"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47608597643'
+          name: zack-staging-02
+          path: inputs/props
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47608264464'
+          name: zack-cues-02
+          path: inputs/cues
+      - name: Install pinned Blender
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          for attempt in 1 2 3; do
+            if wget --no-verbose --timeout=60 --tries=2 -O /tmp/blender.tar.xz https://download.blender.org/release/Blender5.2/blender-5.2.2-linux-x64.tar.xz && tar -tJf /tmp/blender.tar.xz >/dev/null; then break; fi
+            rm -f /tmp/blender.tar.xz
+            sleep 3
+          done
+          test -s /tmp/blender.tar.xz
+          mkdir /tmp/blender
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+          /tmp/blender/blender --version | grep 'Blender 5.2.2'
+      - name: Render 12 key poses using actual staging and original rig
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          /tmp/blender/blender -b inputs/props/props.blend --python-exit-code 1 -P zack-blender/keypose02.py -- "$RUNNER_TEMP/source/zack-3d-short/scripts" "$PWD/inputs/props" "$PWD/inputs/cues" "$PWD/evidence"
+          test "$(find evidence -name 'S*.png' | wc -l)" -eq 12
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zack-episode02-unreviewed-stills
+          path: |
+            evidence/S*.png
+            evidence/preview.json
+          if-no-files-found: warn
+          retention-days: 7
