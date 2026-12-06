@@ -1,0 +1,156 @@
+name: Zack B2 — narration delta and caption candidate
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2-voice-caption-lock.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47703645999'
+          name: b2-voice-timing-revision
+          path: inputs/baseline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU speech synthesis
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg espeak-ng libsndfile1
+          python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install kokoro==0.9.4 soundfile numpy faster-whisper==1.1.1
+          mkdir -p evidence
+      - name: Synthesize and measure one voice at a common speed
+        env:
+          CUDA_VISIBLE_DEVICES: ''
+          OMP_NUM_THREADS: '2'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,math
+          from pathlib import Path
+          import numpy as np
+          import soundfile as sf
+          import torch
+          from kokoro import KPipeline
+          torch.set_num_threads(2)
+          torch.manual_seed(42)
+          p=Path('evidence');sr=24000;fps=30
+          import shutil
+          base=Path('inputs/baseline')
+          old=json.loads((base/'manifest.json').read_text())
+          pcm,rate=sf.read(base/'narration_raw.wav',dtype='float32')
+          assert rate==sr and len(pcm)==60*sr
+          cues=old['cue_timing']
+          assert len(cues)==6 and abs(old['common_speed']-1.15)<1e-6
+          cue=cues[3]
+          start=cue['start_sample'];end=round(cue['slot_end_s']*sr)
+          assert start==20*sr and end==round(36.5*sr)
+          revised="The irritant escapes from the damaged tissue and spreads through the air. These colored markers illustrate its movement, but the actual vapor is invisible. You don't even have to touch the onion for the irritant to reach your eyes. Even a small amount reaching the moist surface of your eye can cause irritation."
+          pipe=KPipeline(lang_code='a',repo_id='hexgrad/Kokoro-82M',device='cpu')
+          parts=[np.asarray(x,dtype=np.float32).reshape(-1) for _,_,x in pipe(revised,voice='af_heart',speed=old['common_speed'])]
+          x=np.concatenate(parts);active=np.flatnonzero(np.abs(x)>.002)
+          x=x[max(0,active[0]-480):min(len(x),active[-1]+721)]
+          # If the new sentence does not fit at the same voice speed, keep the original and flag it.
+          accepted=len(x)<=end-start and len(x)>cue['end_sample']-start
+          if accepted:
+              n=min(120,len(x)//2);x[:n]*=np.linspace(0,1,n);x[-n:]*=np.linspace(1,0,n)
+              pcm[start:end]=0;pcm[start:start+len(x)]=x
+              cue.update(text=revised,end_sample=start+len(x),end_s=(start+len(x))/sr,slot_gap_s=(end-start-len(x))/sr)
+          sf.write(p/'narration_raw.wav',pcm,sr,subtype='PCM_16')
+          (p/'narration.txt').write_text('\n'.join(q['text'] for q in cues)+'\n')
+          old.update(status='VOICE_CAPTION_CANDIDATE_UNREVIEWED',cue_timing=cues,total_slot_gap_s=sum(q['slot_gap_s'] for q in cues),delta_accepted=accepted,delta_candidate_seconds=len(x)/sr,scope='Only group four resynthesized, common voice speed preserved; fallback if it does not fit. Captions use estimated ASR timestamps; subjective voice and visual approval pending.')
+          (p/'manifest.json').write_text(json.dumps(old,indent=2))
+          PY
+          python - <<'PY'
+          import json,re,difflib
+          from pathlib import Path
+          from faster_whisper import WhisperModel
+          p=Path('evidence')
+          model=WhisperModel('tiny.en',device='cpu',compute_type='int8',cpu_threads=2)
+          segments,info=model.transcribe(str(p/'narration_raw.wav'),language='en',word_timestamps=True,beam_size=3,vad_filter=False,condition_on_previous_text=False)
+          words=[]
+          for seg in segments:
+              for w in seg.words or []:
+                  words.append({'word':w.word.strip(),'start_s':w.start,'end_s':w.end,'probability':w.probability})
+          assert words and all(0<=w['start_s']<=w['end_s']<=60.1 for w in words)
+          expected=re.findall(r"[a-z]+(?:'[a-z]+)?",(p/'narration.txt').read_text().lower())
+          recognized=re.findall(r"[a-z]+(?:'[a-z]+)?",' '.join(w['word'] for w in words).lower())
+          similarity=difflib.SequenceMatcher(None,expected,recognized,autojunk=False).ratio()
+          (p/'narration_words.json').write_text(json.dumps({'status':'ASR_ESTIMATED_NOT_FORCED_ALIGNMENT','model':'faster-whisper tiny.en','sequence_similarity':similarity,'expected_word_count':len(expected),'recognized_word_count':len(recognized),'words':words,'scope':'ASR estimated word timings on raw candidate; verify recognition and timings before final captions'},indent=2))
+          PY
+          python - <<'PY'
+          import json,re
+          from pathlib import Path
+          p=Path('evidence');m=json.loads((p/'narration_words.json').read_text())
+          assert m['sequence_similarity']>=.97,'ASR transcript mismatch; inspect before producing captions'
+          words=m['words'];cues=[];group=[]
+          def emit():
+              if not group:return
+              text=' '.join(q['word'] for q in group)
+              cues.append([max(0,group[0]['start_s']),min(60,group[-1]['end_s']),text])
+              group.clear()
+          for w in words:
+              if group and (len(group)>=5 or len(' '.join(q['word'] for q in group))+1+len(w['word'])>32 or w['start_s']-group[-1]['end_s']>.4 or w['end_s']-group[0]['start_s']>2.3):emit()
+              group.append(w)
+              if re.search(r'[.!?] -af 'loudnorm=I=-16:TP=-1.5:LRA=7' -ar 48000 -c:a pcm_s16le evidence/narration.wav
+          ffmpeg -nostdin -v error -i inputs/baseline/preview_60s_voice.mp4 -i evidence/narration.wav -map 0:v:0 -map 1:a:0 -map_metadata 0 -c:v copy -c:a aac -b:a 160k -t 60 evidence/preview_60s_voice.mp4
+          ffprobe -v error -count_frames -show_entries stream=codec_type,width,height,r_frame_rate,nb_read_frames,duration -of json evidence/preview_60s_voice.mp4 > evidence/ffprobe.json
+          python - <<'PY'
+          import json
+          s=json.load(open('evidence/ffprobe.json'))['streams'];v=next(x for x in s if x['codec_type']=='video');a=next(x for x in s if x['codec_type']=='audio')
+          assert int(v['nb_read_frames'])==1800 and v['r_frame_rate']=='30/1' and abs(float(a['duration'])-60)<.1
+          PY
+          ffmpeg -v info -i evidence/preview_60s_voice.mp4 -vn -af ebur128=peak=true -f null - 2> evidence/loudness.txt
+          ffmpeg -nostdin -v error -i evidence/preview_60s_voice.mp4 -vf "subtitles=evidence/captions.srt:force_style='FontName=DejaVu Sans,FontSize=19,Outline=2,Shadow=0,Alignment=2,MarginV=65'" -map 0:v:0 -map 0:a:0 -c:v libx264 -crf 18 -c:a copy evidence/preview_captioned.mp4
+          cp inputs/baseline/ATTRIBUTION.txt evidence/
+          printf '\nNarration candidate: hexgrad/Kokoro-82M, Apache-2.0 model weights, af_heart voice, https://huggingface.co/hexgrad/Kokoro-82M\n' >> evidence/ATTRIBUTION.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b2-voice-caption-lock
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+,w['word']):emit()
+          emit()
+          def stamp(t):
+              n=round(t*1000);h,n=divmod(n,3600000);m,n=divmod(n,60000);s,ms=divmod(n,1000)
+              return f'{h:02d}:{m:02d}:{s:02d},{ms:03d}'
+          blocks=[]
+          for i,(a,b,t) in enumerate(cues):
+              limit=cues[i+1][0] if i+1<len(cues) else 60
+              b=min(limit,max(b,a+.6))
+              if b<=a:continue
+              blocks.append(f'{len(blocks)+1}\n{stamp(a)} --> {stamp(b)}\n{t}\n')
+          (p/'captions.srt').write_text('\n'.join(blocks),encoding='utf-8')
+          (p/'caption_manifest.json').write_text(json.dumps({'status':'CAPTION_CANDIDATE','cue_count':len(blocks),'asr_similarity':m['sequence_similarity'],'max_words_per_cue':5,'scope':'Estimated ASR timings, short caption groups, sidecar only; visual positioning not yet approved'},indent=2))
+          PY
+          ffmpeg -nostdin -v error -i evidence/narration_raw.wav -af 'loudnorm=I=-16:TP=-1.5:LRA=7' -ar 48000 -c:a pcm_s16le evidence/narration.wav
+          ffmpeg -nostdin -v error -i inputs/baseline/preview_60s_voice.mp4 -i evidence/narration.wav -map 0:v:0 -map 1:a:0 -map_metadata 0 -c:v copy -c:a aac -b:a 160k -t 60 evidence/preview_60s_voice.mp4
+          ffprobe -v error -count_frames -show_entries stream=codec_type,width,height,r_frame_rate,nb_read_frames,duration -of json evidence/preview_60s_voice.mp4 > evidence/ffprobe.json
+          python - <<'PY'
+          import json
+          s=json.load(open('evidence/ffprobe.json'))['streams'];v=next(x for x in s if x['codec_type']=='video');a=next(x for x in s if x['codec_type']=='audio')
+          assert int(v['nb_read_frames'])==1800 and v['r_frame_rate']=='30/1' and abs(float(a['duration'])-60)<.1
+          PY
+          ffmpeg -v info -i evidence/preview_60s_voice.mp4 -vn -af ebur128=peak=true -f null - 2> evidence/loudness.txt
+          cp inputs/baseline/ATTRIBUTION.txt evidence/
+          printf '\nNarration candidate: hexgrad/Kokoro-82M, Apache-2.0 model weights, af_heart voice, https://huggingface.co/hexgrad/Kokoro-82M\n' >> evidence/ATTRIBUTION.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b2-voice-caption-lock
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
