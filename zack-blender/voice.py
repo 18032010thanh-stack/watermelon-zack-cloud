@@ -1,9 +1,8 @@
-"""New adapter for the original ZIP's Gemini Fenrir + faster-whisper procedure."""
-import argparse, base64, hashlib, json, math, os, re, subprocess, sys, urllib.request, wave
+"""User-approved Edge TTS substitution; retain original word timing and QA."""
+import argparse, hashlib, json, math, os, re, subprocess, sys, wave
 from pathlib import Path
-MODEL='gemini-3.8-flash-tts'
-VOICE='Fenrir'
-STYLE='Read the following short story in an energetic, fast, clear English narration style, with emphasis on capitalized words and a dramatic hook. Speak only the story.'
+MODEL='edge-tts'
+VOICE='en-US-GuyNeural'
 def tokens(text):
     return re.findall(r"[a-z0-9]+(?:'[a-z0-9]+)?",text.lower().replace('’',"'"))
 def trim_start(expected, rows):
@@ -27,24 +26,9 @@ def timing(expected, rows, duration, anchors):
     if any(a>=b for a,b in zip(cuts,cuts[1:])):raise ValueError('Invalid shot frame range')
     return {'fps':30,'duration':duration,'frame_count':cuts[-1],'shots':[{'id':f'S{i+1:02}','word_index':n,'anchor':expected[n],'frame_start':cuts[i]+1,'frame_end':cuts[i+1]} for i,n in enumerate(anchors)]}
 def generate(script, path):
-    key=os.environ.get('ZACK_GEMINI_API_KEY')
-    if not key:raise ValueError('Gemini key missing')
-    body={'contents':[{'parts':[{'text':STYLE+'\n\n'+script}]}],'generationConfig':{'responseModalities':['AUDIO'],'speechConfig':{'voiceConfig':{'prebuiltVoiceConfig':{'voiceName':VOICE}}}}}
-    req=urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/'+MODEL+':generateContent',data=json.dumps(body).encode(),headers={'Content-Type':'application/json','x-goog-api-key':key},method='POST')
-    try:
-        with urllib.request.urlopen(req,timeout=180) as r: data=json.load(r)
-    except urllib.error.HTTPError as e:
-        raise RuntimeError('Gemini HTTP '+str(e.code)+'; no automatic retry') from None
-    parts=data['candidates'][0]['content']['parts']
-    audio=[p['inlineData'] for p in parts if 'inlineData' in p]
-    if len(audio)!=1:raise ValueError('Expected one audio payload')
-    mime=audio[0]['mimeType'].lower()
-    rate=re.search(r'rate=(\d+)',mime)
-    if not mime.startswith('audio/l16') or not rate:raise ValueError('Unexpected audio format: '+mime)
-    pcm=base64.b64decode(audio[0]['data'],validate=True)
-    if not pcm or len(pcm)%2:raise ValueError('Invalid PCM')
-    with wave.open(str(path),'wb') as f:
-        f.setnchannels(1);f.setsampwidth(2);f.setframerate(int(rate.group(1)));f.writeframes(pcm)
+    subprocess.run([sys.executable, '-m', 'edge_tts', '--voice', VOICE, '--rate=+10%', '--text', script, '--write-media', str(path)], check=True, timeout=180)
+    if not path.is_file() or path.stat().st_size < 1000:
+        raise ValueError('Missing or empty synthesized audio')
 def transcribe(model,path):
     segs,_=model.transcribe(str(path),language='en',word_timestamps=True,condition_on_previous_text=False)
     return [[float(w.start),float(w.end),w.word.strip()] for s in segs for w in (s.words or [])]
@@ -66,7 +50,7 @@ def main():
             plan=json.loads((folder/'anchors.json').read_text())
             assert all(tokens(script)[i]==w for i,w in plan['anchors'])
             assert len(tokens(script))==plan['word_count']
-        print('Voice adapter self-test PASS (no API calls)');return
+        print('Voice adapter self-test PASS (no network calls)');return
     if a.episode not in ('01','02') or not a.out:raise ValueError('Episode/output required')
     from faster_whisper import WhisperModel
     folder=Path(__file__).resolve().parent/'projects'/a.episode
@@ -74,7 +58,7 @@ def main():
     plan=json.loads((folder/'anchors.json').read_text());anchors=[i for i,w in plan['anchors']]
     assert all(expected[i]==w for i,w in plan['anchors'])
     a.out.mkdir(parents=True,exist_ok=False)
-    raw=a.out/'raw.wav';candidate=a.out/'candidate.wav';final=a.out/'vo.wav'
+    raw=a.out/'raw.mp3';candidate=a.out/'candidate.wav';final=a.out/'vo.wav'
     generate(script,raw)
     ffmpeg(raw,candidate)
     model=WhisperModel('small.en',device='cpu',compute_type='int8')

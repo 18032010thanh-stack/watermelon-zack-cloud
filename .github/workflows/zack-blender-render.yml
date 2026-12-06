@@ -4,7 +4,10 @@ on:
     branches: [zack-blender-stories]
     paths:
       - '.github/workflows/zack-blender-render.yml'
-      - 'zack-blender/**'
+      - 'zack-source.zip.part*'
+      - 'zack-blender/prepare.py'
+      - 'zack-blender/risk-gates.py'
+      - 'zack-blender/measure_geometry.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,22 +29,15 @@ jobs:
           python3 zack-blender/prepare.py --self-test
           python3 -m py_compile zack-blender/risk-gates.py
           python3 zack-blender/risk-gates.py self-test
-      - name: Gate 0 — verify original input before expensive work
-        env:
-          SOURCE_URL: ${{ secrets.ZACK_SOURCE_URL }}
-          ZACK_SOURCE_KEY: ${{ secrets.ZACK_SOURCE_KEY }}
+      - name: Gate 0 — verify unencrypted original ZIP
         run: |
           set -euo pipefail
           mkdir -p evidence
-          umask 077
-          if [ -f zack-blender/private-input/source.zip.enc ] && [ -n "$ZACK_SOURCE_KEY" ]; then
-            openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -salt -pass env:ZACK_SOURCE_KEY -in zack-blender/private-input/source.zip.enc -out "$RUNNER_TEMP/zack-original.zip"
-          elif [ -n "$SOURCE_URL" ]; then
-            curl --fail --silent --show-error --location --retry 2 --max-time 180 "$SOURCE_URL" -o "$RUNNER_TEMP/zack-original.zip"
-          else
-            echo 'BLOCKED: encrypted ZIP/key or private source URL required; no Blender install.' > evidence/status.txt
+          if [ ! -s zack-source.zip.part01 ] || [ ! -s zack-source.zip.part02 ]; then
+            echo 'BLOCKED: upload both original ZIP parts to this branch.' > evidence/status.txt
             exit 1
           fi
+          cat zack-source.zip.part01 zack-source.zip.part02 > "$RUNNER_TEMP/zack-original.zip"
           python3 zack-blender/risk-gates.py source "$RUNNER_TEMP/zack-original.zip"
           echo 'Original ZIP verified; baseline pending.' > evidence/status.txt
       - name: Install pinned Blender from original notebook

@@ -1,4 +1,4 @@
-name: Zack Blender — original voice
+name: Zack Blender — Edge voice
 on:
   push:
     branches: [zack-blender-stories]
@@ -7,7 +7,6 @@ on:
       - 'zack-blender/voice.py'
       - 'zack-blender/projects/01/**'
       - 'zack-blender/projects/02/**'
-      - 'zack-blender/private-input/request.json'
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,25 +30,14 @@ jobs:
         run: |
           python3 -m py_compile zack-blender/voice.py
           python3 zack-blender/voice.py --self-test
-      - name: Gate voice credentials
-        env:
-          ZACK_GEMINI_API_KEY: ${{ secrets.ZACK_GEMINI_API_KEY }}
-        run: |
-          mkdir -p evidence
-          if [ -z "$ZACK_GEMINI_API_KEY" ]; then
-            echo 'BLOCKED: ZACK_GEMINI_API_KEY missing; no API call.' > evidence/status.txt
-            exit 1
-          fi
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Install original transcription dependencies
         run: |
-          python -m pip install faster-whisper
+          python -m pip install edge-tts faster-whisper
           ffmpeg -version | head -1
       - name: Generate and verify voice
-        env:
-          ZACK_GEMINI_API_KEY: ${{ secrets.ZACK_GEMINI_API_KEY }}
         run: |
           set -euo pipefail
           python zack-blender/voice.py --episode "${{ matrix.episode }}" --out evidence/voice

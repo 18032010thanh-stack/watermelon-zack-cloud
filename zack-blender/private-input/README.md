@@ -1,2 +1,2 @@
-# Encrypted input only
-Do not commit unencrypted ZIP or keys. Use setup_zack_inputs.py to verify and encrypt the original source locally, store the random key in ZACK_SOURCE_KEY, and push ciphertext only. The optional Gemini key is stored in ZACK_GEMINI_API_KEY. These secrets require authorized user setup. Baseline and voice are independent jobs. The new voice adapter follows ZIP's Gemini Fenrir model and exact Whisper timing checks; API and audio listening are not yet verified.
+# Superseded input method
+User approved direct source upload without encryption and Edge TTS without Gemini API key. Upload zack-source.zip.part01 and zack-source.zip.part02 to branch root; original SHA-256 is verified before rendering. Do not commit keys. No encrypted source is required.

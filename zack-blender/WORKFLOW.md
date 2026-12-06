@@ -3,7 +3,7 @@ Only the supplied Zack Blender ZIP is authoritative. GitHub is a transport/compu
 
 | Stage | Gate / evidence | Failure action |
 |---|---|---|
-| 0 INPUT | Original hash and inner CRC, private source access, approved script, plan reviewed twice | Stop costly work; prepare the other episode; no substitute assets or fabricated timing |
+| 0 INPUT | Original hash and inner CRC, authorized original source access, approved script, plan reviewed twice | Stop costly work; prepare the other episode; no substitute assets or fabricated timing |
 | 1 BASELINE | Pinned Blender 5.2.2, original kitchen_set.py, original pack.py MISSING [], measured geometry, original 360px/16-sample still, visual comparison to reference | Fix only the cause, rerun affected stage |
 | 2 VOICE | Approved exact narration; actual voice; remove spoken style prefix; 16k mono; faster-whisper word times, verify text, duration and three-word captions | No guessed time or borrowed sample narration; correct ASR or request voice |
 | 3 PLAN + BAKE | Two reviews (story and implementation); actual word-cut timing; original rig helpers; stage-specific .blend files; verify object/bone/face-key names and frame coverage | Fix, recheck twice; keep last good evidence |
@@ -14,8 +14,8 @@ Only the supplied Zack Blender ZIP is authoritative. GitHub is a transport/compu
 ## Known risks specific to the current episodes
 - 01: cue schedule is not a baked character animation. Measure table underside and actual crawl sweep; seated pelvis/feet and spoon-hand contact; align knock sound with impact; do not infer seat clearance from bounding box or grid alone.
 - 02: current local bake schedules both routes in S08 although plan starts the approach earlier; S08 may be too short. Fix after real timestamps; allocate approach across S05–08 and retreat in S11. Confirm feet planted, realistic turns, grip and chair/rug contact, no intersection with furniture; central camera ray alone is insufficient.
-- Local 63 tests cover timing/math only. Code packages for both episodes are not yet fully deployed. Voice and original ZIP delivery remain blocked; tts_gemini.py and captions.py are absent from ZIP. No final render until implemented and tested; any replacement requires explicit decision.
-- Original pack not committed to public repo; do not upload original ZIP or packed .blend as public artifacts. Do not put access tokens in commits/logs. Source secret must be configured before downloading. Generated evidence may be visible in the public repository; only publish outputs authorized for it.
+- Local 63 tests cover timing/math only. Code packages for both episodes are not yet fully deployed. User approved Edge TTS replacing Gemini; captions.py is absent from ZIP. No final render until captions and actual audio are tested.
+- User permits public source transport without encryption when authorized to distribute. Upload original ZIP in two parts at branch root (zack-source.zip.part01 and .part02); concatenate and verify the original SHA-256. No source or Gemini secrets required. Never commit credentials.
 - Existing Blender download failed once with HTTP 403; wget succeeded in infrastructure smoke. Keep version pinned, test archive, record build archive hash. Do not treat smoke as story output.
 - CI status and artifact presence are not acceptance. Record commit/run/hash and stage scope; distinguish BLOCKED, FAILED, MACHINE_PASS, VISUAL_PASS and FINAL_ACCEPTED.
 - No automatic full render trigger exists yet. Current executable gates are 0 (source), 1 (baseline machine evidence). Stages 2–6 are required acceptance criteria, not implemented CI gates.
