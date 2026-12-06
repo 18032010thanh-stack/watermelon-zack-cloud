@@ -1,1 +1,1 @@
-2026-12-07: retry original renderer on pinned official Blender 5.0.1 after verified 4.0.2 compositor incompatibility. Same two frames, no other change.
+2026-12-07: verify lit attachments on native parent transforms and actor visibility state. No avatar assets, no render repetition.
