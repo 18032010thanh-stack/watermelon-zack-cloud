@@ -1,0 +1,69 @@
+name: Zack Working — V2 visual correction evidence
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['working/rc1/projects/rolling-apple/review_v2.py','working/rc1/projects/woman-0213/review_v2.py','.github/workflows/zack-v2-visual-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ep: rolling-apple
+            voice_run: '47621172099'
+            voice_artifact: rolling-apple-bake-first20
+          - ep: woman-0213
+            voice_run: '47621368697'
+            voice_artifact: woman-0213-bake-first20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47620511606'
+          name: rolling-apple-stage
+          path: inputs/scene
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.voice_run }}
+          name: ${{ matrix.voice_artifact }}
+          path: inputs/voice
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - run: |
+          set -euo pipefail
+          mkdir -p rc evidence
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          (cd inputs/voice && test -s vo.wav && test -s shot_timing.json)
+          python -m py_compile working/rc1/projects/${{ matrix.ep }}/review_v2.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc1/install_blender.sh
+          /tmp/blender/blender -b inputs/scene/staged-packed.blend --python-exit-code 1 -P working/rc1/projects/${{ matrix.ep }}/review_v2.py -- "$PWD/rc/engine/zack-3d-short/scripts" "$PWD/inputs/voice" "$PWD/evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-review-${{ matrix.ep }}
+          path: |
+            evidence/k_*.png
+            evidence/story.json
+          if-no-files-found: warn
+          retention-days: 14
