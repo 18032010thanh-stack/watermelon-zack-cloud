@@ -1,0 +1,39 @@
+[
+  {
+    "cut": 42,
+    "line": 2,
+    "word": "Coffee"
+  },
+  {
+    "cut": 69,
+    "line": 3,
+    "word": "molecule"
+  },
+  {
+    "cut": 75,
+    "line": 3,
+    "word": "oxygen",
+    "occurrence": 2
+  },
+  {
+    "cut": 117,
+    "line": 4,
+    "word": "nucleus",
+    "occurrence": 1
+  },
+  {
+    "cut": 123,
+    "line": 5,
+    "word": "proton"
+  },
+  {
+    "cut": 126,
+    "line": 5,
+    "word": "quark"
+  },
+  {
+    "cut": 141,
+    "line": 6,
+    "word": "region"
+  }
+]
