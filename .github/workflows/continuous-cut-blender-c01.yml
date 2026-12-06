@@ -1,4 +1,4 @@
-name: C01 continuous macro cut corrected
+name: C01 continuous macro cut validated API
 on:
   push:
     branches: [continuous-cut-blender-c01]
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 concurrency:
   group: continuous-cut-c01-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
