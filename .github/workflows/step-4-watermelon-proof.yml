@@ -1,0 +1,166 @@
+name: Step 4.3 source watermelon geometry proof (no render)
+on:
+  push:
+    branches: [step-4-continuity-contract]
+    paths: ['.github/workflows/step-4-watermelon-proof.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BLENDER_VERSION: 4.5.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch unchanged approved asset and ledger
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence source audit baseline
+          gh run download 47657916457 --repo "$GITHUB_REPOSITORY" --name step3-asset-audit --dir audit
+          gh run download 47646041404 --repo "$GITHUB_REPOSITORY" --name c01-watermelon-complete --dir baseline
+          cp audit/assets/whole_watermelon/whole_watermelon.glb source/
+          cp baseline/ledger.json source/
+          echo 'd884ff034d70606e9a6fc0f39c1130792da0479ba33bedfefe09a8fc308e04cb  source/whole_watermelon.glb' | sha256sum -c -
+          sha256sum source/* > evidence/source.sha256
+      - name: Install pinned Blender CPU and FFmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libgl1 libglib2.0-0t64 ffmpeg
+          f="blender-$BLENDER_VERSION-linux-x64.tar.xz"
+          fetch() {
+            local name="$1" dest="$2"
+            for url in https://mirror.blender.org/release/Blender4.5 https://download.blender.org/release/Blender4.5 https://mirror.clarkson.edu/blender/release/Blender4.5; do
+              echo "Trying $url/$name"
+              if curl --fail --retry 2 --retry-all-errors --connect-timeout 20 --max-time 600 -sSL "$url/$name" -o "$dest.part"; then
+                mv "$dest.part" "$dest"
+                return 0
+              fi
+              rm -f "$dest.part"
+            done
+            return 1
+          }
+          fetch "blender-$BLENDER_VERSION.sha256" "$RUNNER_TEMP/blender.sha256"
+          fetch "$f" "$RUNNER_TEMP/$f"
+          (cd "$RUNNER_TEMP"; grep -F "$f" blender.sha256 | sha256sum -c -)
+          sha256sum "$RUNNER_TEMP/$f" > evidence/blender-download.sha256
+          tar -xJf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-$BLENDER_VERSION-linux-x64" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/blender-$BLENDER_VERSION-linux-x64/blender" --version | tee evidence/blender-version.txt
+      - name: Inspect exact source mesh partitions and retained seed IDs
+        run: |
+          cat > "$RUNNER_TEMP/watermelon_proof.py" <<'PY'
+          import bpy,bmesh,json,math,sys,random
+          from pathlib import Path
+          from mathutils import Vector,Matrix
+          from mathutils.bvhtree import BVHTree
+          a=sys.argv[sys.argv.index('--')+1:];source=Path(a[0]);out=Path(a[1])
+          ledger=json.loads((source/'ledger.json').read_text())
+          bpy.ops.wm.read_factory_settings(use_empty=True)
+          bpy.ops.import_scene.gltf(filepath=str((source/'whole_watermelon.glb').resolve()))
+          bpy.context.view_layer.update()
+          root=max((o for o in bpy.context.scene.objects if o.type=='MESH'),key=lambda o:len(o.data.polygons))
+          world=root.matrix_world.copy();root.parent=None;root.matrix_world=Matrix.Identity(4);root.data.transform(world)
+          # Long axis of asset is Z. Orient horizontally along X, then use uniform local normalization.
+          root.data.transform(Matrix.Rotation(math.pi/2,4,'Y'))
+          coords=[v.co for v in root.data.vertices]
+          lo=Vector(tuple(min(v[i] for v in coords) for i in range(3)));hi=Vector(tuple(max(v[i] for v in coords) for i in range(3)))
+          center=(lo+hi)/2;scale=3.2/max(hi-lo)
+          root.data.transform(Matrix.Scale(scale,4)@Matrix.Translation(-center))
+          bm=bmesh.new();bm.from_mesh(root.data);bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=3.2e-7);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(root.data);bm.free();root.data.update()
+          root.name='Fruit source'
+          # Material placeholder only for cap geometry. Object-space coordinates are preserved by every clip.
+          cap=bpy.data.materials.new('Interior proof only');cap.use_nodes=True
+          nt=cap.node_tree;ns=nt.nodes;lk=nt.links
+          t=ns.new('ShaderNodeTexCoord');mul=ns.new('ShaderNodeVectorMath');mul.operation='MULTIPLY'
+          rad=[max(abs(v.co[i]) for v in root.data.vertices) for i in range(3)]
+          mul.inputs[1].default_value=tuple(1/x for x in rad);lk.new(t.outputs['Object'],mul.inputs[0])
+          length=ns.new('ShaderNodeVectorMath');length.operation='LENGTH';lk.new(mul.outputs[0],length.inputs[0])
+          r=ns.new('ShaderNodeValToRGB');r.color_ramp.elements[0].position=0;r.color_ramp.elements[0].color=(.65,.025,.015,1);r.color_ramp.elements[1].position=1;r.color_ramp.elements[1].color=(.04,.20,.015,1)
+          for q,c in [(.84,(.65,.025,.015,1)),(.91,(.85,.75,.45,1)),(.97,(.35,.55,.08,1))]:r.color_ramp.elements.new(q).color=c
+          lk.new(length.outputs['Value'],r.inputs[0]);lk.new(r.outputs[0],ns.get('Principled BSDF').inputs['Base Color'])
+          root.data.materials.append(cap);capindex=len(root.data.materials)-1
+          def stat(o):
+              b=bmesh.new();b.from_mesh(o.data);b.transform(o.matrix_world);v=b.calc_volume(signed=True)
+              q={'signed_volume':v,'volume':abs(v),'nonmanifold':sum(not e.is_manifold for e in b.edges),'faces':len(b.faces),'vertices':len(b.verts),'uv_layers':len(o.data.uv_layers)}
+              b.free();return q
+          def uv_check(o):
+              uv=o.data.uv_layers.active
+              if uv is None:return {'outer_faces':0,'valid_outer_uv_faces':0,'invalid_outer_uv_faces':0,'cap_faces':0}
+              outer=[p for p in o.data.polygons if p.material_index!=capindex]
+              valid=0
+              for p in outer:
+                  ps=[uv.data[i].uv for i in p.loop_indices]
+                  area=abs(sum(ps[j].x*ps[(j+1)%len(ps)].y-ps[(j+1)%len(ps)].x*ps[j].y for j in range(len(ps))))*.5
+                  valid+=int(area>1e-12 and all(math.isfinite(q.x) and math.isfinite(q.y) for q in ps))
+              return {'outer_faces':len(outer),'valid_outer_uv_faces':valid,'invalid_outer_uv_faces':len(outer)-valid,'cap_faces':sum(p.material_index==capindex for p in o.data.polygons)}
+          def clip(o,lo,hi,name,fruit=False):
+              q=o.copy();q.data=o.data.copy();q.animation_data_clear();bpy.context.collection.objects.link(q);q.name=name
+              bpy.ops.mesh.primitive_cube_add(size=1,location=tuple((x+y)/2 for x,y in zip(lo,hi)));c=bpy.context.object;c.dimensions=tuple(y-x for x,y in zip(lo,hi));bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+              mod=q.modifiers.new('Exact complementary region','BOOLEAN');mod.operation='INTERSECT';mod.solver='EXACT';mod.object=c
+              bpy.context.view_layer.objects.active=q;bpy.ops.object.modifier_apply(modifier=mod.name);bpy.data.objects.remove(c,do_unlink=True)
+              if not q.data.polygons:bpy.data.objects.remove(q,do_unlink=True);return None
+              if fruit:
+                  for p in q.data.polygons:
+                      # Cap faces are aligned to bounding planes, original curved skin otherwise retains UV.
+                      on_plane=any(all(abs(q.data.vertices[v].co[i]-b)<2e-6 for v in p.vertices) for i in range(3) for b in (lo[i],hi[i]))
+                      if on_plane:p.material_index=capindex;p.use_smooth=False
+              return q
+          def region_bounds(reg):
+              lo=[];hi=[]
+              for i in range(3):
+                  d=reg['depth'][i];j=int(reg['index'][i]);a=-1.6+3.2*j/(2**d);b=-1.6+3.2*(j+1)/(2**d);lo.append(a);hi.append(b)
+              return lo,hi
+          def inside_bvh(bvh,p):
+              hit,n,idx,dist=bvh.ray_cast(p,Vector((1,.171,.093)).normalized())
+              return hit is not None and (hit-p).dot(n)>0
+          # Deterministic seed markers as proof of source identity/partition, not approved fruit interior.
+          b=bmesh.new();b.from_mesh(root.data);tree=BVHTree.FromBMesh(b)
+          rng=random.Random(20261206);seeds={}
+          seedmat=bpy.data.materials.new('Seed geometry marker');seedmat.diffuse_color=(.05,.025,.008,1)
+          for i in range(24):
+              for attempt in range(300):
+                  p=Vector(tuple(rng.uniform(-.65,.65)*x for x in rad))
+                  if inside_bvh(tree,p) and (tree.find_nearest(p)[3] or 0)>.09 and all((p-q.location).length>.13 for q in seeds.values()):break
+              else:raise RuntimeError('no interior seed sample')
+              bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,radius=1,location=p);o=bpy.context.object;o.name='seed_%02d'%i;o.scale=(.065,.025,.035);bpy.ops.object.transform_apply(location=True,rotation=False,scale=True);o.data.materials.append(seedmat);o['seed_id']=str(i);seeds[str(i)]=o
+          b.free()
+          errors=[];events=[];parent=root;active=seeds.copy()
+          before=stat(root);rootuv=uv_check(root)
+          if before['nonmanifold'] or before['signed_volume']<=0:errors.append(['root',before])
+          for e in ledger['events']:
+              n=e['n'];kl,kh=region_bounds(e['kept']);dl,dh=region_bounds(e['discarded'])
+              k=clip(root,kl,kh,'Kept fruit %02d'%n,True);d=clip(root,dl,dh,'Discarded fruit %02d'%n,True)
+              assert k and d
+              vp,vk,vd=stat(parent),stat(k),stat(d);ku,du=uv_check(k),uv_check(d)
+              err=abs((vk['volume']+vd['volume'])/vp['volume']-1)
+              if err>.006 or any(v['nonmanifold'] or v['signed_volume']<=0 for v in (vk,vd)) or min(ku['cap_faces'],du['cap_faces'])==0:errors.append([n,'geometry',err,vk,vd,ku,du])
+              # UV degeneracy measured relative to root rather than forcing all original authored faces to be valid.
+              ids=[];nextactive={}
+              for sid,p in active.items():
+                  a=clip(seeds[sid],kl,kh,'Seed '+sid+' kept '+str(n));z=clip(seeds[sid],dl,dh,'Seed '+sid+' discard '+str(n))
+                  pv=stat(p)['volume'];av=stat(a) if a else None;zv=stat(z) if z else None
+                  err_seed=abs(((av['volume'] if av else 0)+(zv['volume'] if zv else 0))/pv-1)
+                  if err_seed>.006 or any(q and q['nonmanifold'] for q in (av,zv)):errors.append([n,'seed',sid,err_seed,av,zv])
+                  if a:nextactive[sid]=a
+                  ids.append({'seed_id':sid,'kept':bool(a),'discarded':bool(z),'relative_sum_error':err_seed})
+              events.append({'cut':n,'axis':e['axis'],'parent':vp,'kept':vk,'discarded':vd,'relative_sum_error':err,'kept_material_fraction':vk['volume']/vp['volume'],'kept_uv':ku,'discarded_uv':du,'seed_partition':ids,'source_bounds_kept':[kl,kh]})
+              parent=k;active=nextactive
+          report={'status':'PASS_GEOMETRY_ONLY' if not errors else 'FAIL','source':'Step 3 exact SHA256 asset','root':before,'root_uv':rootuv,'events':events,'errors':errors,'limitations':['Static geometry proof; no rendered look approval.','Cap color and seed markers are provisional, not validated biological interior.','UV area is a basic check; no pixel texture fidelity proof.','No blade motion, animation visibility or camera QA in this test.']}
+          (out/'watermelon-proof.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          # Save meshes as independent data; no scene render.
+          bpy.ops.wm.save_as_mainfile(filepath=str((out/'watermelon-proof.blend').resolve()))
+          if errors:raise RuntimeError('geometry failed')
+          PY
+          set -o pipefail
+          blender -b --python-exit-code 1 -P "$RUNNER_TEMP/watermelon_proof.py" -- "$PWD/source" "$PWD/evidence" 2>&1 | tee evidence/proof.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step4-watermelon-proof
+          path: evidence/
