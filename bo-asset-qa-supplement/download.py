@@ -51,14 +51,15 @@ if group.startswith("houses-") and group not in ("houses-direct","houses-direct-
             stem=p.stem.lower()
             if not re.search(r"house|building|residential",stem): continue
             if re.search(r"roof|wall|window|door|floor|corner|fence|garage|chimney|foundation|lod[123]|preview|texture|_alt|[-_]variant",stem): continue
-            key=re.sub(r"[-_ ](?:color|colour|variant|alt|red|blue|green|yellow|brown|white|[a-z])$","",stem)
+            if is_k and stem not in {"building-type-b","building-type-c","building-type-d","building-type-e","building-type-f"}:continue
+            key=stem if is_k else re.sub(r"[-_ ](?:color|colour|variant|alt|red|blue|green|yellow|brown|white)$","",stem)
             if key in seen:continue
             seen.add(key);chosen.append(p)
             if len(chosen)==(6 if is_k else 4):break
         if not chosen:raise ValueError("No distinct complete house candidates identified; inspect file list")
         (folder/"inventory.json").write_text(json.dumps([str(p.relative_to(folder)) for p in files],indent=2))
         for i,p in enumerate(chosen):
-            items.append(dict(code="K%02d"%(i+1) if is_k else "Q%02d"%(i+1),id=p.stem,name=p.stem,source=source,license="CC0",file=str(p.resolve()),unit="source units; scale pending",archive_url=url))
+            items.append(dict(code="K%02d"%(i+2) if is_k else "Q%02d"%(i+1),id=p.stem,name=p.stem,source=source,license="CC0",file=str(p.resolve()),unit="source units; scale pending",archive_url=url))
     except Exception as e:
         items.append(dict(code="K00" if is_k else "Q00",id="pack_unavailable",name=group,source=source,license="CC0",error=str(e)))
         (folder/"download_error.txt").write_text(str(e))
@@ -79,6 +80,16 @@ else:
                     g=json.loads(raw[20:20+n])
                     if "EXT_meshopt_compression" in g.get("extensionsUsed",[]):raise ValueError("Meshopt still present after copy")
                     item["decoded_sha256"]=hashlib.sha256(raw).hexdigest()
+                    if "KHR_texture_basisu" in g.get("extensionsUsed",[]):
+                        decoded=folder/"decoded_textures.glb"
+                        subprocess.run(["npx","--yes","@gltf-transform/cli@4.5.1","ktxdecompress",str(converted),str(decoded)],check=True,timeout=360)
+                        raw=decoded.read_bytes()
+                        n,kind=struct.unpack_from("<II",raw,12)
+                        g=json.loads(raw[20:20+n])
+                        if any(e in g.get("extensionsUsed",[]) for e in ("EXT_meshopt_compression","KHR_texture_basisu")):raise ValueError("Unsupported compression still present")
+                        if any(i.get("mimeType")=="image/ktx2" for i in g.get("images",[])):raise ValueError("KTX2 image still present")
+                        item["texture_decoded_sha256"]=hashlib.sha256(raw).hexdigest()
+                        converted=decoded
                     p=converted
                 item.update(file=str(p.resolve()),sha256=sha,unit="metres (source import)")
             else:
