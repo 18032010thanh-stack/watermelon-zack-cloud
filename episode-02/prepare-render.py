@@ -280,3 +280,21 @@ rep("updateStageLook(e.n-1+p.phase);","updateStageLook(e.n-1+p.phase,t,e.n>=142)
 rep("hudAt(p);","for(const g of [a.parent,a.kept,a.off])for(const o of g.children)if(o.userData.guide)o.material.opacity=a.stage==='quark-region'?.42:(p.split?.37:.20);\n hudAt(p);")
 f.write_text(s)
 print('D8 SCHEMATIC AND ENDING TRIAL APPLIED')
+
+# D9: separate daughter drop surfaces, preserving analytical region ledger.
+s=f.read_text()
+rep("const scale=1+(Math.max(...e.parent.size)/Math.max(...e.kept.size)-1)*p.separation;","""if(a.macro&&p.split){
+  const sepAxis=a.physical&&axis===1?0:axis;
+  const geom=a.kept.children[0].children[0].geometry;
+  geom.computeBoundingBox();
+  const size=geom.boundingBox.getSize(V()).getComponent(sepAxis);
+  const distance=size/Math.sqrt(.80)+.08*dims[sepAxis]*p.separation;
+  keptPos.set(0,0,0);offPos.set(0,0,0);
+  keptPos.setComponent(sepAxis,side*distance*.5);
+  offPos.setComponent(sepAxis,-side*distance*.5);
+ }
+ const scale=1+(Math.max(...e.parent.size)/Math.max(...e.kept.size)-1)*p.separation;""")
+rep("if(p.split){const extra=.22*dims[axis]*p.separation;offPos.setComponent(axis,offPos.getComponent(axis)-side*extra);}","// D9 clearance calculated before camera recentering.")
+rep("['molecules','atom','nucleus','proton','quarks'].includes(stage.stage)?'SCHEMATIC • NOT TO SCALE':p.event.n-1>=MICRO_START?'ILLUSTRATIVE REGION DIVISION':'GEOMETRY STUDY'","['molecules','atom','nucleus','proton','quarks'].includes(stage.stage)?'SCHEMATIC • NOT TO SCALE':p.event.n-1>=MICRO_START?'ILLUSTRATIVE REGION DIVISION':p.event.n-1<42?'ILLUSTRATIVE LIQUID DIVISION':'MAGNIFIED SOLUTION'")
+f.write_text(s)
+print('D9 DAUGHTER DROP CLEARANCE TRIAL')

@@ -9,7 +9,7 @@ export function coffeeDrop(region,parent,initial,W){
  if(parentCount<6){
   // Sessile spherical cap with contact surface and rounded meniscus.
   // Chosen contact angle is illustrative, not measured for the board.
-  const theta=1.70,H=1-Math.cos(theta),R=r*Math.cbrt(4/(3*H*H*(1-H/3)));
+  const theta=1.22,H=1-Math.cos(theta),R=r*Math.cbrt(4/(3*H*H*(1-H/3)));
   const profile=[new T.Vector2(0,0),new T.Vector2(R*Math.sin(theta),0)];
   for(let i=1;i<=40;i++){
    const a=theta*(1-i/40);
@@ -23,7 +23,7 @@ export function coffeeDrop(region,parent,initial,W){
   geo.scale(1/Math.sqrt(.92),.92,1/Math.sqrt(.92));
  }
  geo.computeVertexNormals();
- const mat=new T.MeshPhysicalMaterial({color:'#77401e',roughness:.09,metalness:0,clearcoat:.15,clearcoatRoughness:.12,ior:1.333,transmission:.72,thickness:r*.72,attenuationColor:new T.Color('#a35b24'),attenuationDistance:r*.55,envMapIntensity:.9});
+ const mat=new T.MeshPhysicalMaterial({color:'#8f4c22',roughness:.12,metalness:0,clearcoat:.15,clearcoatRoughness:.12,ior:1.333,transmission:.80,thickness:r*.55,attenuationColor:new T.Color('#a35b24'),attenuationDistance:r*.76,envMapIntensity:.9});
  const m=new T.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;g.add(m);
  return g;
 }

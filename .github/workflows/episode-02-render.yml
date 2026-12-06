@@ -46,20 +46,20 @@ jobs:
           npm run setup
           npm run log-check
           mkdir -p out
-      - name: Render D8 liquid contact shape and micro continuity
+      - name: Render D9 daughter drop clearance
         working-directory: production
         run: |
-          node render.mjs --stills=0.1,0.3,0.5,1,2,4,8,23.5,24,27,33,36,39,41,44,47.5 --s=.5 --n=1 --out=coffee-stills
+          node render.mjs --stills=0.03,0.2,0.3,0.5,0.8,1,1.3,1.7,2,2.4,3,4,6,8,10,14 --s=.5 --n=1 --out=coffee-stills
           test "$(find coffee-stills -name '*.jpg' | wc -l)" -eq 16
-          node render.mjs --video --quality=preview --s=.5 --n=1 --from=0 --to=4 --out=out/drop-opening-d8.mp4
-          node render.mjs --video --quality=preview --s=.5 --n=1 --from=37 --to=47.8 --out=out/drop-atom-d8.mp4
-          for v in out/drop-opening-d8.mp4 out/drop-atom-d8.mp4; do
+          node render.mjs --video --quality=preview --s=.5 --n=1 --from=0 --to=4 --out=out/drop-opening-d9.mp4
+          node render.mjs --video --quality=preview --s=.5 --n=1 --from=4 --to=8 --out=out/drop-atom-d9.mp4
+          for v in out/drop-opening-d9.mp4 out/drop-atom-d9.mp4; do
             ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames,r_frame_rate -of json "$v" > "$v.json"
           done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: episode-02-coffee-drop-d8-evidence
+          name: episode-02-coffee-drop-d9-evidence
           path: |
             production/coffee-stills/
             production/out/
