@@ -29,15 +29,19 @@ jobs:
       - name: Gate 0 — verify original input before expensive work
         env:
           SOURCE_URL: ${{ secrets.ZACK_SOURCE_URL }}
+          ZACK_SOURCE_KEY: ${{ secrets.ZACK_SOURCE_KEY }}
         run: |
           set -euo pipefail
           mkdir -p evidence
-          if [ -z "$SOURCE_URL" ]; then
-            echo 'BLOCKED: ZACK_SOURCE_URL missing; no Blender install or render.' > evidence/status.txt
+          umask 077
+          if [ -f zack-blender/private-input/source.zip.enc ] && [ -n "$ZACK_SOURCE_KEY" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -salt -pass env:ZACK_SOURCE_KEY -in zack-blender/private-input/source.zip.enc -out "$RUNNER_TEMP/zack-original.zip"
+          elif [ -n "$SOURCE_URL" ]; then
+            curl --fail --silent --show-error --location --retry 2 --max-time 180 "$SOURCE_URL" -o "$RUNNER_TEMP/zack-original.zip"
+          else
+            echo 'BLOCKED: encrypted ZIP/key or private source URL required; no Blender install.' > evidence/status.txt
             exit 1
           fi
-          umask 077
-          curl --fail --silent --show-error --location --retry 2 --max-time 180 "$SOURCE_URL" -o "$RUNNER_TEMP/zack-original.zip"
           python3 zack-blender/risk-gates.py source "$RUNNER_TEMP/zack-original.zip"
           echo 'Original ZIP verified; baseline pending.' > evidence/status.txt
       - name: Install pinned Blender from original notebook
