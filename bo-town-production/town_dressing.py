@@ -69,23 +69,24 @@ def dress(B,W,rng,rects):
                     box(front+side*.21,yy,lo-.1,.62,ww+.45,.21,"trim")
         box(x,y,.22,w+.15,d+.15,.44,"trim")
         for f in range(floors):
-            z0=f*h/floors;fh=h/floors;z=z0+fh/2;bays=max(2,int(w/4.4));bw=w/bays
+            z0=f*h/floors;fh=h/floors;z=z0+fh/2;bays=3 if i==6 else max(2,int(w/4.4));bw=w/bays
             for side in (-1,1):
                 yy=y+side*(d/2-.26);front=y+side*d/2
                 for n in range(bays):
-                    xx=x-w/2+(n+.5)*bw;door=f==0 and n==bays//2 and side==-1
-                    ww=min(3.6 if door else 2.5,bw-.6);bottom=z0+.34 if door else z0+1.55
-                    top=min(z0+fh-.35,bottom+(5.9 if door else 3.0));mid=(top+bottom)/2;hh=top-bottom
+                    xx=x-w/2+(n+.5)*bw;garage=i==6 and f==0 and n==1 and side==1
+                    door=garage or (i!=6 and f==0 and n==bays//2 and side==-1)
+                    ww=min(8.0 if garage else (3.6 if door else 2.5),bw-.6);bottom=z0+.34 if door else z0+1.55
+                    top=min(z0+fh-.35,bottom+(7.2 if garage else (5.9 if door else 3.0)));mid=(top+bottom)/2;hh=top-bottom
                     for sign in (-1,1): box(xx+sign*(bw+ww)/4,yy,z,(bw-ww)/2,.52,fh,k)
                     box(xx,yy,(z0+bottom)/2,ww,.52,bottom-z0,k)
                     box(xx,yy,(top+z0+fh)/2,ww,.52,z0+fh-top,k)
-                    box(xx,front-side*.32,mid,ww-.12,.12,hh-.10,"wood" if door else "curtain")
+                    if not garage: box(xx,front-side*.32,mid,ww-.12,.12,hh-.10,"wood" if door else "curtain")
                     if not door: box(xx,front-side*.12,mid,ww-.28,.10,hh-.22,"glass")
                     for sign in (-1,1):
                         box(xx+sign*(ww/2-.07),front+side*.09,mid,.14,.26,hh,"frame")
                         box(xx,front+side*.09,mid+sign*(hh/2-.07),ww,.26,.14,"frame")
                     if door:
-                        box(xx+ww*.31,front+side*.2,mid-.4,.18,.23,.45,"yellow")
+                        if not garage: box(xx+ww*.31,front+side*.2,mid-.4,.18,.23,.45,"yellow")
                         box(xx,front+side*.85,.19,ww+.7,1.6,.38,"trim")
                     else:
                         box(xx,front+side*.14,mid,.10,.20,hh,"frame")
@@ -109,8 +110,9 @@ def dress(B,W,rng,rects):
         box(x,y-d/2-.35,4.45,.42,.48,.5,"yellow")
         if i in (2,3,6,8):
             label={2:"SCHOOL",3:"TOWN SHOP",6:"AUTO REPAIR",8:"BAKERY"}[i]
-            box(x,y-d/2-.35,5.65,min(w-2,10),.42,1.5,"blue")
-            text(label,(x,y-d/2-.59,5.65),.88,"#fff2d4",rot=(math.pi/2,0,0),extrude=.015)
+            sy=y+d/2+.35 if i==6 else y-d/2-.35;zz=8.65 if i==6 else 5.65
+            box(x,sy,zz,min(w-2,10),.42,1.5,"blue")
+            text(label,(x,sy+(.24 if i==6 else -.24),zz),.88,"#fff2d4",rot=(math.pi/2,0,math.pi if i==6 else 0),extrude=.015)
         # Distinct entrance silhouettes and scale.
         if i==2:
             box(x,y-d/2-1.45,7.0,13,2.7,.4,"blue")
@@ -122,6 +124,24 @@ def dress(B,W,rng,rects):
         elif i in (0,1,5,7,9,10,11):
             box(x,y-d/2-.85,5.7,min(w-2,6),1.5,.3,"roof")
             for dx in (-2.5,2.5): box(x+dx,y-d/2-1.35,2.8,.26,.26,5.6,"trim")
+        if i==6:
+            box(x,y,.46,w-.8,d-.8,.15,"concrete")
+            # Raised roller shutter slats and header, not a sealed decorative rectangle.
+            for j in range(5): box(x,y+d/2+.15,8.1+j*.24,8,.24,.22,"metal")
+            box(x-8,y-2.8,3.15,5,1.3,.3,"wood")
+            for dx in (-10,-6): box(x+dx,y-2.8,1.65,.35,.7,3,"metal")
+            for z in (1.6,3.3,5.0): box(x+8,y-3.9,z,5,1.5,.23,"metal")
+            for xx in (x+6.2,x+8,x+9.8): box(xx,y-3.9,3.85,1.25,1,.85,"red")
+            for xx in (x-9,x-7.5,x-6): box(xx,y-2.8,3.65,.75,.6,.6,"blue")
+            # Clock with hands on interior back wall.
+            kclock=proplib.Kit("garage_clock")
+            kclock.cyl(.76,.18,(0,0,0),"#e7dfc9",rot=(90,0,0),sides=24)
+            kclock.box((.08,.08,.54),(0,.13,.17),"#29303a",rot=(0,35,0))
+            kclock.box((.42,.08,.075),(.16,.14,0),"#29303a")
+            kclock.root.location=(x,y-d/2+.55,6.65)
+            box(x,y-1.2,8.8,7,.5,.18,"white")
+            # Work stool.
+            cone(x-5,y+1,.5,.4,.4,1.5,"metal",8);cone(x-5,y+1,2,.65,.65,.18,"blue",12)
     def bench(x,y):
         for dx in (-1.8,1.8):
             box(x+dx,y,.65,.35,.9,1.3,"metal");box(x+dx,y+.45,1.9,.20,.25,2.7,"metal")
@@ -136,9 +156,9 @@ def dress(B,W,rng,rects):
         for i in range(7):
             a=i*math.pi*2/7;xx=x+.65*math.cos(a);yy=y+.65*math.sin(a)
             cone(xx,yy,.68,.07,.04,.55,"leaf",6);cone(xx,yy,1.15,.23,.15,.18,("pink","yellow","white")[i%3],7)
-    for x,y in [(-53,-12),(-18,-12),(16,12),(54,-12),(90,-12),(-54,48),(-18,48),(54,48),(90,48),(126,48)]: bin_(x,y)
-    for x,y in [(-24,12),(12,48),(46,60),(-45,-44),(65,-22),(143,-35)]: bench(x,y)
-    for x,y in [(-46,19),(-27,19),(12,53),(34,55),(46,55),(100,-18),(155,-36)]: planter(x,y)
+    for x,y in [(-53,-12),(-18,-12),(14,12),(54,-12),(90,-12),(-54,48),(-18,48),(54,48),(90,48),(126,48)]: bin_(x,y)
+    for x,y in [(-25,11.8),(12,48),(46,60),(-45,-44),(65,-23),(143,-37)]: bench(x,y)
+    for x,y in [(-44,22),(-27,22),(12,53),(34,55),(46,55),(101,-15),(155,-38)]: planter(x,y)
     for x,y in [(-57,-16),(-22,-17),(56,-22),(88,57),(121,57),(-61,57)]:
         if not inside(x,y): _round_tree(B,x,y,.8,M["leaf"],M["wood"],rng)
     # Overhead electricity with cable sag, crossbars and insulators.
@@ -194,11 +214,11 @@ def dress(B,W,rng,rects):
         for dx in (-.95,.95):
             box(x+dx,y-2.67,1.30,.48,.08,.35,"white")
             box(x+dx,y+2.67,1.30,.48,.08,.35,"red")
-    for x in (100,106,112):
+    for x in (99,117):
         for z in (.1,.7,1.3): cone(x,-18,z,.75,.75,.55,"rubber",16)
-    box(111,-19,2.1,5,2,.25,"wood")
-    for dx in (-2,2): box(111+dx,-19,1,.3,1.3,2,"metal")
-    box(110,-19,2.6,1.4,.9,.75,"red")
+    box(117,-16,2.1,4,1.5,.25,"wood")
+    for dx in (-1.5,1.5): box(117+dx,-16,1,.3,1.1,2,"metal")
+    box(117,-16,2.6,1.4,.9,.75,"red")
     # Court and hoop rings.
     box(144,-24,.035,28,20,.07,"court")
     for xx in (130,144,158): box(xx,-24,.083,.12,20,.03,"white")

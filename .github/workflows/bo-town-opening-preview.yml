@@ -10,7 +10,7 @@ permissions:
   contents: read
 concurrency:
   group: bo-town-opening-preview
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   render:
     name: Render ${{ matrix.episode }} opening
@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        episode: [ep01, ep02, world]
+        episode: [ep01, ep02, world, world_night]
     env:
       BO_EP: ${{ matrix.episode }}
     steps:
@@ -68,18 +68,19 @@ jobs:
         run: |
           mkdir -p ../out
           set -o pipefail
-          if [ "$BO_EP" = world ]; then
+          if [[ "$BO_EP" == world* ]]; then
             xvfb-run -a -s "-screen 0 1280x1024x24" python -u bounce/run.py bounce/scenes/bo_opening.py --fps 1 --res 540x960 --samples 8 --quality preview --sheet-only --out "../out/$BO_EP" 2>&1 | tee "../out/$BO_EP-render.log"
-            test "$(find ../out/world/frames -name '*.png' | wc -l)" -eq 15
+            test "$(find "../out/$BO_EP/frames" -name '*.png' | wc -l)" -eq 18
             python - <<'PY'
           from PIL import Image, ImageDraw
           from pathlib import Path
-          r=Path("../out/world")
-          names="Residential,Square,Main street,Alley,Parking,Intersection,Outskirts,Vacant lot,Market,School,Bus stop,Lamp street,Park,Garage,Basketball".split(",")
-          sheet=Image.new("RGB",(1350,1506),"#20242c")
+          import os
+          r=Path("../out")/os.environ["BO_EP"]
+          names="Residential,Square,Main street,Alley,Parking,Intersection,Outskirts,Vacant lot,Market,School,Bus stop,Lamp street,Park,Garage,Basketball,House facade,Garage entrance,Shop facade".split(",")
+          sheet=Image.new("RGB",(1620,1506),"#20242c")
           draw=ImageDraw.Draw(sheet)
           for i,(name,p) in enumerate(zip(names,sorted((r/"frames").glob("*.png")))):
-              x,y=i%5*270,i//5*502
+              x,y=i%6*270,i//6*502
               im=Image.open(p).convert("RGB");im.thumbnail((270,480))
               sheet.paste(im,(x,y));draw.text((x+8,y+482),name,fill="white")
           sheet.save(r/"town-contact.jpg",quality=92)
@@ -97,7 +98,7 @@ jobs:
             bo-town-production/out/${{ matrix.episode }}/out.mp4
             bo-town-production/out/${{ matrix.episode }}/sheet_*.jpg
             bo-town-production/out/${{ matrix.episode }}/town-contact.jpg
-            bo-town-production/out/${{ matrix.episode }}/frames/0001.png
+            bo-town-production/out/${{ matrix.episode }}/frames/*.png
             bo-town-production/out/${{ matrix.episode }}/ffprobe.json
             bo-town-production/out/${{ matrix.episode }}-render.log
           if-no-files-found: warn

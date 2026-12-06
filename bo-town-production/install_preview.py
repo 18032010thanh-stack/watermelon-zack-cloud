@@ -53,15 +53,14 @@ def build(rng,lk):
         B.box((x,y,-.02),(w,h,.03),paving)
     for x in (-44,-36,-28):
         B.box((x,52,2),(5.8,2.6,.35),wood)
+        for dx in (-2.35,2.35):
+            for dy in (-.9,.9): B.box((x+dx,52+dy,.94),(.27,.27,1.88),wood)
         for dx in (-2.4,2.4):
             for dy in (-1,1):
                 B.box((x+dx,52+dy,3),(.2,.2,6),dark)
         B.box((x,52,6.1),(6.5,3.7,.28),mat("bo_stall","#b8493e",.65))
     for x,y in ((23,67),(49,67),(24,73),(48,73)):
         _round_tree(B,x,y,1,green,wood,rng)
-    for x,y in ((26,46),(46,46),(-36,18),(-42,-42)):
-        B.box((x,y,1.5),(5,1.1,.35),wood)
-        for dx in (-1.8,1.8): B.box((x+dx,y,.65),(.35,.8,1.3),dark)
     for name in ("residential","square","main_street","parking","intersection","lamp_street","market","school","bus_stop","park","garage","basketball"):
         x,y=W["nodes"][name]
         if name=="lamp_street":
@@ -73,7 +72,8 @@ def build(rng,lk):
             B.box((x+11,y+10,9.3),(1,2.8,.3),dark)
     dress(B,W,rng,rects)
     B.build()
-    # Soft directional fill: retain the night sky, improve faces and silhouette separation.
+    # Soft directional fill only at night; avoid flattening the daytime gallery.
+    if os.environ.get("BO_EP")=="world": return
     for name,energy,direction,color in [
         ("bo_front_fill",0.85,(0,-1,-0.65),(0.81,0.89,1.0)),
         ("bo_side_fill",0.55,(-1,0.2,-0.55),(1.0,0.88,0.74))]:
@@ -88,7 +88,7 @@ def build(rng,lk):
         lamp.keyframe_insert("energy",frame=20)
         lamp.energy=0; lamp.keyframe_insert("energy",frame=21)
         light("night_fill",(9,45,14),1400)
-    else:
+    elif os.environ.get("BO_EP")=="ep01":
         light("street_fill",(6,11,16),3800)
         light("rim",(-17,-9,18),5200)
 ''')
@@ -139,10 +139,10 @@ sys.path[:0]=[str(B/x) for x in ("core","moves","camera")]
 import anim, shots as C, walk as W, act as A
 def build():
     ep=os.environ["BO_EP"]
-    if ep=="world":
-        views=[(-72,-14,12,0),(-36,17,10,180),(0,0,12,90),(36,0,12,0),(72,-17,8,180),(72,36,12,135),(108,36,12,90),(159,36,8,180),(-36,49,9,180),(-72,49,12,180),(-36,-48,8,180),(0,36,12,90),(36,55,9,180),(108,-16,10,0),(144,-24,12,180)]
+    if ep in ("world","world_night"):
+        views=[(-72,-14,12,0),(-36,17,10,180),(0,0,12,90),(36,0,12,0),(72,-17,8,180),(72,36,12,135),(108,36,12,90),(159,36,8,180),(-36,49,9,180),(-72,49,12,180),(-36,-48,8,180),(0,36,12,90),(36,55,9,180),(108,-20,10,180),(144,-24,12,180),(-72,-25,8,15),(108,-22,7,180),(0,-16,10,25)]
         S=anim.Scene("town_gallery",duration=float(len(views)),set_name="bo_town")
-        S.look="day"
+        S.look="night" if ep=="world_night" else "day"
         for i,(x,y,h,az) in enumerate(views):
             C.shot(S,float(i),dict(pos=(x,y,0),size=(16,14,h)),size="wide",height="high",az=az,world_az=True,move="hold")
         return S
