@@ -1,0 +1,174 @@
+name: Zack B2 — educational asset candidates
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2-educational-asset-build.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47693663328'
+          name: b2-educational-molecule-data
+          path: inputs/molecule
+      - name: Build reusable candidate collections
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          echo '68f6977da21ddcde6ab09005ea2bdec531881f6314b4147450477ca113735465  inputs/molecule/441491.sdf' | sha256sum -c -
+          cat > /tmp/educational.py <<'PY'
+          import bpy,json,sys,hashlib
+          from pathlib import Path
+          from mathutils import Vector
+          out=Path(sys.argv[sys.argv.index('--')+1])
+          data=json.loads(Path('inputs/molecule/molecule.json').read_text())
+          assert data['cid']==441491 and data['atom_counts']=={'S':1,'O':1,'C':3,'H':6}
+          assert data['record_sha256']==hashlib.sha256(Path('inputs/molecule/441491.sdf').read_bytes()).hexdigest()
+          original=bpy.context.scene
+          settings={k:getattr(original.view_settings,k) for k in ('view_transform','look','exposure','gamma')}
+          def mat(name,c,r=.35):
+              m=bpy.data.materials.new(name);m.use_nodes=True
+              p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*c,1);p.inputs['Roughness'].default_value=r
+              return m
+          def place(o,col,m):
+              for c in list(o.users_collection):c.objects.unlink(o)
+              col.objects.link(o);o.data.materials.append(m);return o
+          def cube(col,name,loc,dims,m,bevel=.04):
+              bpy.ops.mesh.primitive_cube_add(size=1,location=loc)
+              o=bpy.context.object;o.name=name;o.dimensions=dims;bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+              if bevel:
+                  q=o.modifiers.new('Rounded edge','BEVEL');q.width=bevel;q.segments=3
+                  o.modifiers.new('Normals','WEIGHTED_NORMAL')
+              return place(o,col,m)
+          def ball(col,name,loc,r,m,scale=None):
+              bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=12,radius=r,location=loc)
+              o=bpy.context.object;o.name=name
+              if scale:o.scale=scale
+              for p in o.data.polygons:p.use_smooth=True
+              return place(o,col,m)
+          def rod(col,name,a,b,r,m):
+              a,b=Vector(a),Vector(b);d=b-a
+              bpy.ops.mesh.primitive_cylinder_add(vertices=20,radius=r,depth=d.length,location=(a+b)/2)
+              o=bpy.context.object;o.name=name;o.rotation_euler=d.to_track_quat('Z','Y').to_euler()
+              return place(o,col,m)
+          def aim(o,target):
+              o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
+          def stage(name,asset,camera,target,ortho):
+              s=bpy.data.scenes.new(name);bpy.context.window.scene=s
+              for k,v in settings.items():setattr(s.view_settings,k,v)
+              s.render.engine='CYCLES';s.cycles.samples=12;s.cycles.use_denoising=True
+              s.render.resolution_x=360;s.render.resolution_y=640;s.render.resolution_percentage=100;s.render.fps=30;s.render.image_settings.file_format='PNG'
+              world=bpy.data.worlds.new(name+'_World');world.use_nodes=True
+              world.node_tree.nodes['Background'].inputs[0].default_value=(.14,.18,.24,1)
+              world.node_tree.nodes['Background'].inputs[1].default_value=.35;s.world=world
+              col=bpy.data.collections.new(asset);s.collection.children.link(col);col.asset_mark()
+              st=bpy.data.collections.new(name+'_Stage');s.collection.children.link(st)
+              cd=bpy.data.cameras.new(name+'_Camera');co=bpy.data.objects.new(cd.name,cd);st.objects.link(co)
+              co.location=camera;aim(co,target);cd.type='ORTHO';cd.ortho_scale=ortho;s.camera=co
+              for i,(loc,power,size) in enumerate([((3,-4,6),550,4),((-3,-1,4),280,3),((1,4,5),400,3)]):
+                  ld=bpy.data.lights.new(name+f'_Light{i}','AREA');ld.energy=power;ld.shape='DISK';ld.size=size
+                  lo=bpy.data.objects.new(ld.name,ld);st.objects.link(lo);lo.location=loc;aim(lo,target)
+              cube(st,name+'_Floor',(0,0,-.2),(200,200,.1),mat(name+'_Backdrop',(.10,.16,.22),.55),0)
+              return s,col
+          s1,c1=stage('OnionCellMacro','EDU_Onion_Tissue',(4.5,-6.5,8),(0,0,.35),6.4)
+          wall=mat('EDU_Cell_Wall',(.64,.45,.77));cyto=mat('EDU_Cytoplasm',(.33,.16,.48),.45)
+          vac=mat('EDU_Vacuole',(.68,.44,.82),.25);nuc=mat('EDU_Nucleus',(.34,.08,.36),.4)
+          for row in range(3):
+              for j in range(2):
+                  x=(j-.5)*1.49;y=(row-1)*.86;prefix=f'Cell_{row}_{j}'
+                  cube(c1,prefix+'_Cytoplasm',(x,y,.12),(1.43,.8,.24),cyto,.06)
+                  for sign in (-1,1):
+                      cube(c1,prefix+f'_WallX{sign}',(x+sign*.71,y,.36),(.07,.8,.72),wall,.025)
+                      cube(c1,prefix+f'_WallY{sign}',(x,y+sign*.4,.36),(1.49,.07,.72),wall,.025)
+                  ball(c1,prefix+'_Vacuole',(x-.07,y,.35),.5,vac,(1.16,.56,.45))
+                  ball(c1,prefix+'_Nucleus',(x+.51,y-.23,.38),.12,nuc,(1,.8,.8))
+          c1['scope']='Schematic open-top onion tissue; not exact anatomy or scale'
+          c1['reference']='https://pmc.ncbi.nlm.nih.gov/articles/PMC10698848/'
+          s2,c2=stage('LachrymatoryFactor','EDU_PubChem_441491',(4.8,-7.5,5.2),(0,0,1.5),6.2)
+          colors={'C':(.12,.15,.19),'H':(.88,.88,.88),'O':(.78,.055,.04),'S':(.92,.66,.035)}
+          radii={'C':.23,'H':.14,'O':.24,'S':.29};mm={e:mat('EDU_Element_'+e,c) for e,c in colors.items()}
+          bondmat=mat('EDU_Bond',(.38,.40,.45))
+          xyz=[Vector(a['xyz_angstrom']) for a in data['atoms']]
+          center=sum(xyz,Vector((0,0,0)))/len(xyz);pts=[(p-center)*.78+Vector((0,0,1.5)) for p in xyz]
+          for i,a in enumerate(data['atoms']):
+              o=ball(c2,f"Atom_{i+1}_{a['element']}",pts[i],radii[a['element']],mm[a['element']]);o['source_index']=i
+          for i,b in enumerate(data['bonds']):
+              a,z=pts[b['a']],pts[b['b']];d=(z-a).normalized();ort=d.cross(Vector((0,0,1)))
+              if ort.length<.01:ort=d.cross(Vector((1,0,0)))
+              ort.normalize()
+              for j in range(b['order']):
+                  offset=ort*(j-(b['order']-1)/2)*.13
+                  rod(c2,f'Bond_{i+1}_{j+1}',a+offset,z+offset,.065,bondmat)
+          c2['cid']=441491;c2['source_sha256']=data['record_sha256']
+          c2['scope']='PubChem coordinates, illustrative radii; no specific stereoisomer claim or molecular dynamics'
+          assert sum(o.name.startswith('Atom_') for o in c2.objects)==11
+          assert sum(o.name.startswith('Bond_') for o in c2.objects)==sum(b['order'] for b in data['bonds'])
+          bpy.context.window.scene=s1
+          for sc in list(bpy.data.scenes):
+              if sc not in (s1,s2):bpy.data.scenes.remove(sc)
+          bpy.data.orphans_purge(do_local_ids=True,do_linked_ids=True,do_recursive=True)
+          bpy.ops.wm.save_as_mainfile(filepath=str(out/'educational_assets.blend'))
+          for s in (s1,s2):
+              bpy.context.window.scene=s;s.render.filepath=str(out/'raw'/f'{s.name}.png');bpy.ops.render.render(write_still=True)
+          (out/'manifest.json').write_text(json.dumps({'status':'CANDIDATE_ASSETS_UNREVIEWED','collections':[{'name':c.name,'objects':len(c.objects)} for c in (c1,c2)],'cid':441491,'source_record_sha256':data['record_sha256'],'atoms':11,'bonds':len(data['bonds']),'source_color_management':settings,'scope':'New schematic assets and independent macro lighting, no character rig changes, two candidate stills; no official voice, shot duration or final approval'},indent=2))
+          PY
+          python -m py_compile /tmp/educational.py
+          /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P /tmp/educational.py -- "$PWD/evidence" | tee evidence/build.log
+          for F in evidence/raw/*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          python - <<'PY'
+          from PIL import Image,ImageDraw
+          from pathlib import Path
+          import json,hashlib
+          p=Path('evidence');m=json.loads((p/'manifest.json').read_text())
+          sheet=Image.new('RGB',(720,665),(22,22,22));d=ImageDraw.Draw(sheet)
+          for i,n in enumerate(('OnionCellMacro','LachrymatoryFactor')):
+              with Image.open(p/'post'/f'{n}.png') as im:
+                  assert im.size==(360,640);sheet.paste(im.convert('RGB'),(i*360,0));d.text((i*360+6,646),n,fill='white')
+          sheet.save(p/'sheet.jpg',quality=95)
+          m['blend_sha256']=hashlib.sha256((p/'educational_assets.blend').read_bytes()).hexdigest()
+          (p/'manifest.json').write_text(json.dumps(m,indent=2))
+          PY
+          cp inputs/molecule/{441491.sdf,molecule.json} evidence/
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b2-educational-assets
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
