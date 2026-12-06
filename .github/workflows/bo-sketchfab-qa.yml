@@ -1,4 +1,4 @@
-name: BO Sketchfab — encrypted one-time API test
+name: BO Sketchfab — Step 2 licensed catalog
 on:
   push:
     branches: [bo-town-production]
@@ -14,7 +14,7 @@ concurrency:
 jobs:
   authorized-download:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 85
     steps:
       - uses: actions/checkout@v4
         with:
@@ -57,7 +57,23 @@ jobs:
             exit 2
           fi
           echo "Encrypted credential received; testing official API."
-          python3 bo-sketchfab-qa/probe.py "$private/token" qa-out
+          python3 bo-sketchfab-qa/catalog.py "$private/token" qa-out
+      - name: Setup Blender
+        if: success()
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender libegl1 libgl1 libgl1-mesa-dri xvfb xauth python3-pil fonts-dejavu-core
+      - name: Render downloaded models only
+        if: success()
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          set -o pipefail
+          xvfb-run -a blender -b --factory-startup --python-exit-code 1 --python bo-sketchfab-qa/render.py -- external . qa-out 0 0 2>&1 | tee qa-out/render.log
+      - name: Compose numbered evidence
+        if: always()
+        run: |
+          if [ -f qa-out/results.json ]; then /usr/bin/python3 bo-sketchfab-qa/sheet.py qa-out; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -65,5 +81,9 @@ jobs:
           path: |
             qa-out/api_status.json
             qa-out/source_manifest.json
+            qa-out/results.json
+            qa-out/*.png
+            qa-out/*.jpg
+            qa-out/render.log
           retention-days: 14
           if-no-files-found: warn
