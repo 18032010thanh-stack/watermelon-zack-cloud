@@ -1,7 +1,7 @@
 # B2 — minimal 3D adaptation: Why onions make us cry
 DRAFT FOR APPROVAL; no new assets, official voice, or render executed. This proposal preserves 60s / 1800f / 30fps and source character acting while adding distinct scientific visual information instead of repeated actions. It is a scope expansion relative to strict source-only reuse.
 
-## Narrator draft (1 words, unmeasured)
+## Narrator draft (153 words, unmeasured)
 Why can an onion make someone cry without touching their eyes? This boy hears his mother in the kitchen. She isn't sad. The answer is on the cutting board. As the knife damages the onion's tissue, the tiny compartments inside its cells break open. Substances that were previously separated can now react with each other. Two enzymes help turn a sulfur-containing compound into a volatile irritant. That irritant escapes from the damaged tissue into the surrounding air. You don't need to rub your eyes or even touch the onion. It can reach you through the air. When it irritates the sensitive surface of the eye, sensory nerves detect the irritation. A reflex signals the tear glands to release more fluid. The extra tears help dilute and wash away the irritant. That's why her eyes start watering, even though there's nothing to be upset about. It's a protective reflex. Not sadness. A natural defense.
 
 ## Editorial plan
@@ -33,3 +33,36 @@ Scientific references (external, not evidence of source assets): Library of Cong
 
 ## Production gate
 Existing native diagnostic run 47688698868 is retained, no rerender. B2_60S_3D_ONLY_PLAN.md Step 12 rejected 645f repetitive extension. This new plan requires approval of the two proposed 3D explanatory asset sets and script before B3 official voice or asset implementation. If strict source-only policy is maintained, this plan is blocked; no further generic benchmarks. Existing native motion and contact quality gates remain open. Review added visuals within actual story preview, no separate benchmark loop. RC1.4 not frozen. No source changes.
+
+
+## B2 script revision and B3/B4 readiness — supersedes narration cues above
+The preceding 16-shot visual plan is retained. Earlier cue-per-shot approach overloaded the 1.5s hook and underused later shots. Group narration across adjacent cuts instead. The prior header "1 words" was a counting error: original draft 153 words; revised draft 125 words. All cue times below are provisional allocations, not synthesized or measured voice.
+
+| Output frame group | Slot seconds | Words | Nominal WPM | Revised English narrator |
+|---|---:|---:|---:|---|
+| 1–45 | 1.50 | 4 | 160 | Why is she crying? |
+| 46–251 | 6.87 | 16 | 140 | This boy hears his mother in the kitchen. She isn't sad. The answer is an onion. |
+| 252–450 | 6.63 | 13 | 118 | Cutting the onion damages its cells, allowing substances normally kept apart to mix. |
+| 451–750 | 10.00 | 15 | 90 | Two enzymes help convert a sulfur-containing compound into a volatile irritant called a lachrymatory factor. |
+| 751–1095 | 11.50 | 24 | 125 | It escapes from the damaged tissue into the air. You don't need to touch the onion. The irritant can travel right to your eyes. |
+| 1096–1260 | 5.50 | 11 | 120 | Sensitive nerves on the surface of your eyes detect the irritation. |
+| 1261–1545 | 9.50 | 18 | 114 | A reflex then signals your tear glands to produce extra fluid, helping dilute and wash the irritant away. |
+| 1546–1800 | 8.50 | 24 | 169 | So these tears aren't caused by sadness. They are part of your body's automatic defense, protecting your eyes from something you cannot even see. |
+
+Continuous narrator draft:
+Why is she crying? This boy hears his mother in the kitchen. She isn't sad. The answer is an onion. Cutting the onion damages its cells, allowing substances normally kept apart to mix. Two enzymes help convert a sulfur-containing compound into a volatile irritant called a lachrymatory factor. It escapes from the damaged tissue into the air. You don't need to touch the onion. The irritant can travel right to your eyes. Sensitive nerves on the surface of your eyes detect the irritation. A reflex then signals your tear glands to produce extra fluid, helping dilute and wash the irritant away. So these tears aren't caused by sadness. They are part of your body's automatic defense, protecting your eyes from something you cannot even see.
+
+Fact review: successive alliinase and lachrymatory-factor synthase reactions produce the volatile lachrymatory factor, (Z)-propanethial S-oxide (https://pubmed.ncbi.nlm.nih.gov/27048847/ ; https://pubmed.ncbi.nlm.nih.gov/28708375/). Reflex tearing follows stimulation of ocular sensory nerves and helps flush irritants (https://www.ncbi.nlm.nih.gov/books/NBK572136/ ; https://pmc.ncbi.nlm.nih.gov/articles/PMC3652637/). Do not depict enzymes themselves as airborne, a direct single nerve from cornea to gland, or tears as stored drops released by the brain. Use schematic labels; not scale-accurate molecule or fluid dynamics.
+
+### B3 readiness (not official voice)
+One English narration track, no actor dialogue or new lip-sync. Target approximately 60s, 30fps, exact word alignment after real approved recording. No per-cue TTS speed changes. Let narration span cuts; adapt shot boundaries to measured duration. The first cue has 4 words/1.5s and should start promptly. No official voice provider or voice ID selected or assumed. Final audio normalization is a post step, not a reason to rerender Blender. No API call or audio creation in this step.
+
+### B4 readiness (two reusable asset sets, still proposed)
+| Asset set | Proposed objects and motion | Reuse and review |
+|---|---|---|
+| A: onion tissue | Cross-section, cell walls, separated compartment markers, enzyme/substrate/product markers, local exit direction | Static base mesh; reveal/visibility and simple marker transforms. No simulated tissue fracture or knife contact. Shots 5–8 use one set and existing onion/board as appropriate. |
+| B: ocular reflex | Eye exterior/cornea, upper-outer lacrimal gland, tear film, simplified pathway through central relay, schematic irritant markers | Same set for shots 9,11–13,15; use camera reveal, color/highlight and marker motion. Do not imply a direct cornea-to-gland nerve or exact molecular structure. |
+Use author camera/light/material/post conventions wherever relevant; existing source animation remains untouched. Asset models and schematic highlights are scope additions and have not been approved or built. No additional rig, physics solver or animation system. Review within actual story preview, not independent benchmark renders. If assets are externally sourced, license and geometry suitability must be checked before import.
+
+### Gate
+B2 revised draft ready for explicit scope/script decision; B3/B4 preparation complete, execution blocked. Preserve 60s, 526 existing native candidate frames and 1274 proposed new visual frames. No new render, official voice, asset creation, or RC1.4 freeze. If scope approved, execute B3–B4 together where dependencies permit; review the first actual 20s production preview before full render. If strict reuse-only remains mandatory, stop this premise rather than repeating diagnostics.
