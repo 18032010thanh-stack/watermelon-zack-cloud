@@ -1,0 +1,160 @@
+name: Zack B2-S — source-only rough edit
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2s-edit-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  samples:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render cut-aware samples on original packed scene
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          # output inclusive start/end, source start; split at the corrected seam.
+          groups=[[(1,45,732),(46,95,1),(96,120,85),(173,220,162),(221,251,210)],
+                  [(252,357,414),(358,438,520),(439,483,601)],
+                  [(484,569,646),(570,632,777)]]
+          records=[]
+          for a,b,s in groups[int(os.environ['PART'])-1]:
+              for o in range(a,b+1,5):
+                  records.append({'out':o,'source':s+o-a,'hold':min(5,b-o+1)})
+          assert len(set(x['source'] for x in records))==len(records)
+          Path('evidence/map.json').write_text(json.dumps(records))
+          Path('evidence/list.txt').write_text(','.join(str(x['source']) for x in sorted(records,key=lambda x:x['source'])))
+          PY
+          /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P rc/engine/blender-render-farm/scripts/render_frames.py -- "$PWD/evidence/raw" 8 240 "$(cat evidence/list.txt)" | tee evidence/render.log
+          for F in evidence/raw/k_*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import json
+          p=Path('evidence'); m=json.loads((p/'map.json').read_text())
+          for x in m:
+              f=p/'post'/f"k_{x['source']:04d}.png"
+              with Image.open(f) as im: assert im.size==(240,426); im.verify()
+          assert len(list((p/'post').glob('*.png')))==len(m)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: b2s-samples-${{ matrix.part }}
+          path: |
+            evidence/post/
+            evidence/map.json
+            evidence/render.log
+          if-no-files-found: error
+          retention-days: 14
+  edit:
+    needs: samples
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: b2s-samples-*
+          path: inputs/samples
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47676986466'
+          name: laugh-hear-seam-delta
+          path: inputs/seam
+      - name: Assemble silent rough edit and estimated cue sheet
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python -m pip install Pillow
+          mkdir -p evidence/frames seam
+          ffmpeg -nostdin -loglevel error -i inputs/seam/clip.mp4 -start_number 110 seam/k_%04d.png
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          import os,json,hashlib
+          p=Path('evidence'); records=[]
+          for part in sorted(Path('inputs/samples').glob('b2s-samples-*')):
+              for x in json.loads((part/'map.json').read_text()):
+                  x['path']=str(part/'post'/f"k_{x['source']:04d}.png");x['type']='sample';records.append(x)
+          assert len(list(Path('seam').glob('k_*.png')))==52
+          for f in range(110,162):
+              records.append({'out':f+11,'source':f,'hold':1,'path':f'seam/k_{f:04d}.png','type':'corrected_native'})
+          records.sort(key=lambda x:x['out'])
+          seen=[]
+          for x in records:
+              f=Path(x['path'])
+              with Image.open(f) as im: assert im.size==(240,426);im.verify()
+              for n in range(x['out'],x['out']+x['hold']):
+                  assert n not in seen;seen.append(n);os.link(f,p/'frames'/f'{n:04d}.png')
+          assert seen==list(range(1,633))
+          starts=[1,46,96,128,173,221,252,358,439,484,570]
+          sheet=Image.new('RGB',(4*240,3*450),(25,25,25));d=ImageDraw.Draw(sheet)
+          for i,n in enumerate(starts):
+              x=i%4*240;y=i//4*450
+              sheet.paste(Image.open(p/'frames'/f'{n:04d}.png').convert('RGB'),(x,y));d.text((x+4,y+429),f'Shot {i+1} / {n}',fill='white')
+          sheet.save(p/'sheet.jpg',quality=94)
+          (p/'manifest.json').write_text(json.dumps({'status':'ROUGH_EDIT_UNREVIEWED','scope':'21.067s diagnostic only; not 60s scope change or motion PASS; sampled holds except native corrected seam','output_frames':632,'fps':30,'resolution':[240,426],'new_render_samples':sum(x['type']=='sample' for x in records),'native_corrected_frames':52,'records':records},indent=2))
+          cues=[(1,45,'Why is she crying?'),(46,172,'He hears his mom in the kitchen.'),(173,251,"But she isn't sad."),(252,357,"It's the onion."),(358,438,'Cutting it damages its cells.'),(439,483,'An invisible irritant [illustration]'),(484,569,'reaches her eyes. Tears help wash it away.'),(570,632,'Not sadness. A defense.')]
+          def stamp(f):
+              ms=round(f/30*1000);h,ms=divmod(ms,3600000);m,ms=divmod(ms,60000);s,ms=divmod(ms,1000);return f'{h:02d}:{m:02d}:{s:02d},{ms:03d}'
+          (p/'estimated_narration.srt').write_text(''.join(f'{i}\n{stamp(a-1)} --> {stamp(b)}\n{t}\n\n' for i,(a,b,t) in enumerate(cues,1)))
+          PY
+          ffmpeg -nostdin -loglevel error -framerate 30 -start_number 1 -i evidence/frames/%04d.png -frames:v 632 -c:v libx264 -crf 18 -pix_fmt yuv420p evidence/preview.mp4
+          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_read_frames -of json evidence/preview.mp4 > evidence/ffprobe.json
+          python - <<'PY'
+          import json
+          v=json.load(open('evidence/ffprobe.json'))['streams'][0]
+          assert int(v['nb_read_frames'])==632 and v['r_frame_rate']=='30/1'
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: b2s-rough-edit
+          path: |
+            evidence/preview.mp4
+            evidence/sheet.jpg
+            evidence/manifest.json
+            evidence/ffprobe.json
+            evidence/estimated_narration.srt
+          if-no-files-found: error
+          retention-days: 14
