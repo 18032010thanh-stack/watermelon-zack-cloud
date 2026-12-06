@@ -1,1 +1,1 @@
-2026-12-07: compact native seated pose vs actual moving cabin and bin. Neutral R6 geometry only; 4 images, 55-frame numeric check.
+2026-12-07: native planner metadata and renderer integration of original props. Two neutral frames, no actors or city.
