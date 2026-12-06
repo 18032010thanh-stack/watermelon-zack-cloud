@@ -1,0 +1,129 @@
+name: Zack Working — Step 5 two independent blocking renders
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['working/rc1/author-blocking/**','.github/workflows/zack-author-blocking.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  blocking:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: [apple, wrong-mother]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      EP: ${{ matrix.episode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47642380734'
+          name: author-look-scenes
+          path: inputs/look
+      - uses: actions/download-artifact@v4
+        if: matrix.episode == 'apple'
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47621172099'
+          name: rolling-apple-bake-first20
+          path: inputs/voice
+      - uses: actions/download-artifact@v4
+        if: matrix.episode == 'wrong-mother'
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47634834138'
+          name: wrong-mother-voice
+          path: inputs/original
+      - uses: actions/download-artifact@v4
+        if: matrix.episode == 'wrong-mother'
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47643466798'
+          name: wrong-mother-verified-timing
+          path: inputs/retry
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Verify frozen inputs and narration
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          python -m py_compile working/rc1/author-blocking/*.py
+          if [ "$EP" = apple ]; then
+            (cd inputs/voice && sed 's@  evidence/@  @' hashes.txt | sha256sum -c -)
+          else
+            python working/rc1/author-blocking/reconcile_voice.py rc working/rc1/projects/wrong-mother inputs/original/voice inputs/retry inputs/voice
+          fi
+          cp inputs/voice/shot_timing.json evidence/
+          if [ -f inputs/voice/manifest.json ]; then cp inputs/voice/manifest.json evidence/voice-manifest.json; fi
+      - name: Render blocking key poses on GitHub
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 fonts-dejavu-core ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          SCENE=$(find inputs/look -path "*/$EP/look-packed.blend" -print -quit)
+          test -f "$SCENE"
+          B=/tmp/blender/blender
+          "$B" -b "$SCENE" --python-exit-code 1 -P working/rc1/author-blocking/"$EP".py -- "$PWD/rc/engine/zack-3d-short/scripts" "$PWD/inputs/voice" "$PWD/evidence"
+          mkdir -p evidence/processed
+          if [ "$EP" = wrong-mother ]; then
+            python working/rc1/projects/wrong-mother/post_opening.py evidence evidence/processed inputs/voice/shot_timing.json evidence/eye-tracking.json
+            END=$(python -c "import json;print(json.load(open('inputs/voice/shot_timing.json'))['shots'][0]['frame_end'])")
+            for F in evidence/k_*.png; do
+              N=$(basename "$F" .png); N=${N#k_}
+              if [ "$((10#$N))" -gt "$END" ]; then
+                python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/processed/$(basename "$F")"
+              fi
+            done
+          else
+            for F in evidence/k_*.png; do
+              python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/processed/$(basename "$F")"
+            done
+          fi
+          python working/rc1/author-blocking/assemble_animatic.py evidence "$EP" inputs/voice
+          "$B" -b evidence/story.blend --python-exit-code 1 -P rc/engine/blender-render-farm/scripts/pack.py -- "$PWD/evidence/blocking-packed.blend" | tee evidence/pack.log
+          grep -Fx 'MISSING []' evidence/pack.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step5-${{ matrix.episode }}-visual
+          path: |
+            evidence/k_*.png
+            evidence/processed/
+            evidence/family-*.png
+            evidence/*.json
+            evidence/blocking-animatic.mp4
+            evidence/blocking-sheet.jpg
+            evidence/pack.log
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: step5-${{ matrix.episode }}-blocking-scene
+          path: |
+            evidence/blocking-packed.blend
+            inputs/voice/vo.wav
+            inputs/voice/captions.srt
+            inputs/voice/shot_timing.json
+          retention-days: 14
