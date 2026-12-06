@@ -17,7 +17,7 @@ const base=solid(new T.BoxGeometry(.14,.035,.13),dark),post=solid(new T.Cylinder
 base.position.set(.48,top+.0175,-.30);post.position.set(.48,top+.335,-.30);
 const mount=V(.48,top+.635,-.30);
 function rod(m,a,b){const d=b.clone().sub(a);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.clone().normalize());m.scale.set(1,d.length(),1)}
-const plane=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:0x316e9a,transparent:true,opacity:.095,side:T.DoubleSide,depthWrite:false}));scene.add(plane);
+const plane=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:0x316e9a,transparent:true,opacity:.14,side:T.DoubleSide,depthWrite:false}));scene.add(plane);
 const planeEdges=new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(1,1)),new T.LineBasicMaterial({color:0x225575,transparent:true,opacity:.95}));plane.add(planeEdges);
 const smooth=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
 const bounds=r=>r.depth.map((d,i)=>{const lo=Number(BigInt(r.index[i]))*L.initialSize*2**(-d)-L.initialSize/2;return[lo,lo+r.size[i]]});
@@ -63,42 +63,98 @@ function faceMap(r,sr,face,stage){
  ctx.putImageData(im,0,0);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;return tex;
 }
 const geoSphere=new T.SphereGeometry(1,12,8);
-const edgeMat=new T.LineBasicMaterial({color:0x254e70,transparent:true,opacity:.94});
+const edgeMat=new T.LineBasicMaterial({color:0x203d5c,transparent:true,opacity:1});
 function sampleCloud(g,r,sr,dims,stage){
- // Density samples are visualization markers, not particles or measured distributions.
- // Sample the same continuous field in parent and children; resampling is not motion.
- const ranges=[0,1,2].map(a=>localRange(r,sr,a)),points=[],colors=[];
- const target=[0,1,2].map(a=>{
-  const den=100n,depth=BigInt(sr.depth[a]),prefix=BigInt(sr.index[a]);
-  return Number([43n,47n,41n][a]*(1n<<depth)-den*prefix)/100;
- });
- const palette=(stage==='molecules'?['#c13f44','#f2e5cd','#324355']:stage==='atom'?['#315284','#5275b2','#30446b']:stage==='nucleus'?['#c9584b','#53749b']:['#ad7045','#5264a7','#695b9c']).map(x=>new T.Color(x));
- // Relative density field in stage coordinates; no discrete particle paths.
- const sigma=stage==='atom'?.28:stage==='quark-region'?.13:.23;
- const focus=stage==='atom'?.085:stage==='quark-region'?.035:.12;
- const size=Math.max(...ranges.map(([a,b])=>b-a));
- for(let i=0;i<2000;i++){
-  const uv=[hash(i,8,2),hash(i,9,3),hash(i,10,4)];
-  const q=uv.map((v,a)=>ranges[a][0]+v*(ranges[a][1]-ranges[a][0]));
-  const d=q.reduce((sum,v,a)=>sum+(v-target[a])**2,0);
-  const density=.64*Math.exp(-d/(2*sigma*sigma))+.25*Math.exp(-d/(2*focus*focus));
-  if(hash(i,11,5)>density)continue;
-  // Once the probe region becomes smaller than the nominal field scale, it
-  // shows unresolved density, not a new invented particle or internal structure.
-  const c=palette[Math.floor(hash(i,12,6)*palette.length)%palette.length];
-  points.push(...uv.map((v,a)=>(v-.5)*dims[a]));colors.push(...c.toArray());
+ const ranges=[0,1,2].map(a=>localRange(r,sr,a));
+ const target=[0,1,2].map(a=>Number([43n,47n,41n][a]*(1n<<BigInt(sr.depth[a]))-100n*BigInt(sr.index[a]))/100);
+ const factor=dims[0]/(ranges[0][1]-ranges[0][0]);
+ const toLocal=p=>p.map((v,a)=>(v-(ranges[a][0]+ranges[a][1])/2)*factor);
+ const offset=(p,x,y,z)=>[p[0]+x,p[1]+y,p[2]+z];
+ const inside=p=>p.every((v,a)=>v>=ranges[a][0]&&v<=ranges[a][1]);
+ // Clip all triangle surfaces to the same AABB. No fake new particle is created.
+ function clipPoly(poly,axis,bound,sign){
+  const out=[];if(!poly.length)return out;
+  let a=poly.at(-1),da=(a[axis]-bound)*sign;
+  for(const b of poly){
+   const db=(b[axis]-bound)*sign;
+   if((da>=0)!=(db>=0)){const k=da/(da-db);out.push(a.map((v,i)=>v+(b[i]-v)*k))}
+   if(db>=0)out.push(b);
+   a=b;da=db;
+  }return out;
  }
- const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(points,3));geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
- const material=new T.PointsMaterial({vertexColors:true,size:.0085,transparent:true,opacity:.72,sizeAttenuation:true,depthWrite:false});
- g.add(new T.Points(geometry,material));
- // A schematic feature marker at a persistent region address, only where
- // meaningful. Do not render an isolated quark or a quark surface.
- if(stage==='atom'||stage==='nucleus'||stage==='proton'){
-  if(target.every((v,i)=>v>=ranges[i][0]&&v<ranges[i][1])){
-   const p=target.map((v,i)=>((v-ranges[i][0])/(ranges[i][1]-ranges[i][0])-.5)*dims[i]);
-   const rr=Math.min(Math.min(...dims)*.13,.018*Math.max(1,1/(size*10)));
-   const m=new T.Mesh(new T.SphereGeometry(rr,16,12),wet(stage==='atom'?'#d87f69':'#d49a59',{roughness:.48,clearcoat:.16}));m.position.set(...p);g.add(m);
+ function clippedGeometry(base,transform){
+  const a=base.attributes.position,idx=base.index,verts=[];
+  const len=idx?idx.count:a.count;
+  for(let i=0;i<len;i+=3){
+   let p=[0,1,2].map(j=>{const q=idx?idx.getX(i+j):i+j;return transform([a.getX(q),a.getY(q),a.getZ(q)])});
+   for(let ax=0;ax<3&&p.length;ax++){p=clipPoly(p,ax,ranges[ax][0],1);p=clipPoly(p,ax,ranges[ax][1],-1)}
+   for(let k=1;k+1<p.length;k++)verts.push(...toLocal(p[0]),...toLocal(p[k]),...toLocal(p[k+1]));
   }
+  if(!verts.length)return null;
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.computeVertexNormals();return geo;
+ }
+ const atomColors={C:'#374c5a',O:'#db4847',H:'#f8f4ea',P:'#dc6158',N:'#7899c0',U:'#e5a04b',D:'#6588c9'};
+ function marker(p,rr,type){
+  if(p.some((v,a)=>v+rr<ranges[a][0]||v-rr>ranges[a][1]))return;
+  const color=atomColors[type],mat=wet(color,{roughness:.42,clearcoat:.23,side:T.DoubleSide});
+  if(p.every((v,a)=>v-rr>=ranges[a][0]&&v+rr<=ranges[a][1])){
+   const m=new T.Mesh(new T.SphereGeometry(rr*factor,20,14),mat);m.position.set(...toLocal(p));g.add(m);return;
+  }
+  const base=new T.SphereGeometry(1,20,14),geo=clippedGeometry(base,v=>offset(p,...v.map(x=>x*rr)));base.dispose();
+  if(geo)g.add(new T.Mesh(geo,mat));else mat.dispose();
+ }
+ function bond(a,b,rr=.005){
+  const d=new T.Vector3(...b).sub(new T.Vector3(...a)),mid=a.map((v,i)=>(v+b[i])/2),q=new T.Quaternion().setFromUnitVectors(V(0,1,0),d.clone().normalize());
+  const base=new T.CylinderGeometry(rr,rr,d.length(),8,1,false);
+  const geo=clippedGeometry(base,v=>offset(mid,...new T.Vector3(...v).applyQuaternion(q).toArray()));base.dispose();
+  if(geo)g.add(new T.Mesh(geo,std('#a2b4c2',.46,.12)));
+ }
+ function glucose(c,rot=0){
+  // Schematic glucopyranose graph: C1..C5, O5 ring, C6 branch,
+  // five hydroxyl groups and seven C-bound hydrogens. Not an exact conformer.
+  const angle=i=>i*Math.PI/3+rot,ring=Array.from({length:6},(_,i)=>offset(c,.043*Math.cos(angle(i)),.043*Math.sin(angle(i)),.006*(i%2?1:-1)));
+  const types=['C','C','C','C','C','O'];
+  for(let i=0;i<6;i++){marker(ring[i],types[i]==='C'?.017:.015,types[i]);bond(ring[i],ring[(i+1)%6])}
+  for(let i=0;i<5;i++){
+   const p=ring[i],h=offset(p,0,0,i%2?-.031:.031);marker(h,.009,'H');bond(p,h,.0035);
+   if(i<4){const o=offset(p,.032*Math.cos(angle(i)),.032*Math.sin(angle(i)),i%2?.016:-.016),hh=offset(o,.018*Math.cos(angle(i)),.018*Math.sin(angle(i)),.009);marker(o,.015,'O');marker(hh,.009,'H');bond(p,o);bond(o,hh,.0035)}
+  }
+  const p=ring[4],c6=offset(p,.045*Math.cos(angle(4)),.045*Math.sin(angle(4)),.014),o=offset(c6,.029*Math.cos(angle(4)),.029*Math.sin(angle(4)),.014),h=offset(o,0,0,.022);
+  marker(c6,.017,'C');marker(o,.015,'O');marker(h,.009,'H');bond(p,c6);bond(c6,o);bond(o,h,.0035);
+  for(const sign of [-1,1]){const hh=offset(c6,sign*.021,0,-.026);marker(hh,.009,'H');bond(c6,hh,.0035)}
+ }
+ if(stage==='molecules'){
+  // Place C1 of one glucose molecule at the persistent feature anchor.
+  const c=offset(target,-.043,0,.006);glucose(c);
+  for(const [x,y,z,rot] of [[-.23,.20,.19,.5],[.24,-.21,-.17,1.2],[.22,.22,-.21,2.0],[-.22,-.24,.22,3.2]])glucose(offset(c,x,y,z),rot);
+  return;
+ }
+ if(stage==='nucleus'){
+  // Carbon-12 schematic, not a measured classical arrangement of nucleons.
+  const coords=[[-1,-1,0],[-1,1,0],[1,-1,0],[1,1,0],[-1,0,-1],[-1,0,1],[1,0,-1],[1,0,1],[0,-1,-1],[0,-1,1],[0,1,-1],[0,1,1]];
+  const a=coords[0];for(let i=0;i<coords.length;i++){const q=coords[i];marker(offset(target,...q.map((v,j)=>(v-a[j])*.095)),.065,i%2?'N':'P')}
+  return;
+ }
+ if(stage==='proton'||stage==='quarks'){
+  // Valence-content markers, NOT hard particles or measured locations.
+  // Keep the highlighted feature inside the proton field; no free quark.
+  marker(target,.068,'U');marker(offset(target,.19,.08,.015),.068,'U');marker(offset(target,.10,-.17,-.025),.068,'D');
+ }
+ if(stage==='quark-region')return; // deliberately unresolved, not invented internal structure
+ // Probability/field sample visualization. No trajectories or measured density.
+ const points=[],colors=[],palette=(stage==='atom'?['#244a85','#446ba8','#203d69']:['#624d93','#8463ab','#b98152']).map(x=>new T.Color(x));
+ const sigma=stage==='atom'?.22:.24,focus=stage==='atom'?.07:.12;
+ for(let i=0;i<2000;i++){
+  const uv=[hash(i,8,2),hash(i,9,3),hash(i,10,4)],q=uv.map((v,a)=>ranges[a][0]+v*(ranges[a][1]-ranges[a][0]));
+  const d=q.reduce((sum,v,a)=>sum+(v-target[a])**2,0),density=.66*Math.exp(-d/(2*sigma*sigma))+.23*Math.exp(-d/(2*focus*focus));
+  if(hash(i,11,5)>density)continue;
+  points.push(...uv.map((v,a)=>(v-.5)*dims[a]));colors.push(...palette[Math.floor(hash(i,12,6)*palette.length)%palette.length].toArray());
+ }
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(points,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ g.add(new T.Points(geo,new T.PointsMaterial({vertexColors:true,size:.012,transparent:true,opacity:.78,sizeAttenuation:true,depthWrite:false})));
+ if(stage==='atom'){
+  // Nucleus marker intentionally enlarged for legibility, not to scale.
+  marker(target,.012,'P');
  }
 }
 function makeRegion(r,parent,stage,n,macro){
@@ -110,7 +166,19 @@ function makeRegion(r,parent,stage,n,macro){
    const geo=new T.BoxGeometry(...dims);
    const mats=opaque?Array.from({length:6},(_,i)=>wet('#ffffff',{map:faceMap(r,sr,i,stage),roughness:.43,clearcoat:.22})):membrane('#91b9db',.045);
    const m=new T.Mesh(geo,mats);m.castShadow=opaque;m.receiveShadow=opaque;g.add(m);
-   if(!opaque){g.add(new T.LineSegments(new T.EdgesGeometry(geo),edgeMat));sampleCloud(g,r,sr,dims,stage)}
+   if(!opaque){
+    g.add(new T.LineSegments(new T.EdgesGeometry(geo),edgeMat));
+    // Real thin rods keep region boundaries legible at preview resolution.
+    for(let ax=0;ax<3;ax++){
+     const u=(ax+1)%3,v=(ax+2)%3;
+     for(const a of [-1,1])for(const b of [-1,1]){
+      const pos=V();pos.setComponent(u,a*dims[u]/2);pos.setComponent(v,b*dims[v]/2);
+      const e=new T.Mesh(new T.CylinderGeometry(.00095,.00095,dims[ax],6),std('#294d68',.65,.05));
+      e.quaternion.setFromUnitVectors(V(0,1,0),V().setComponent(ax,1));e.position.copy(pos);g.add(e);
+     }
+    }
+    sampleCloud(g,r,sr,dims,stage);
+   }
  }
  return g;
 }
@@ -121,10 +189,10 @@ function dispose(g){
 let active=null;
 function buildEvent(e){
  if(active){for(const g of [active.parent,active.kept,active.off])dispose(g)}
- const n=e.n-1,stage=stageOf(n).stage,macro=n<9;
+ const n=e.n-1,stage=stageOf(n).stage,macro=n<9,physical=n<24;
  const parent=makeRegion(e.parent,e.parent,stage,n,macro),kept=makeRegion(e.kept,e.parent,stage,n,macro),off=makeRegion(e.discarded,e.parent,stage,n,macro);
  root.add(parent,kept,off);
- active={id:e.n,parent,kept,off,macro,stage};
+ active={id:e.n,parent,kept,off,macro,physical,stage};
  return active;
 }
 function labelSize(m){if(m>=.01)return(m*100).toPrecision(3)+' cm';if(m>=.001)return(m*1000).toPrecision(3)+' mm';if(m>=1e-6)return(m*1e6).toPrecision(3)+' µm';if(m>=1e-9)return(m*1e9).toPrecision(3)+' nm';if(m>=1e-12)return(m*1e12).toPrecision(3)+' pm';if(m>=1e-15)return(m*1e15).toPrecision(3)+' fm';return m.toExponential(2)+' m'}
@@ -135,7 +203,7 @@ let lastLabel='';
 function hudAt(p){
  const n=p.n,stage=stageOf(p.event.n-1),size=labelSize(Math.max(...p.region.size)),key=n+'|'+stage.stage;
  if(key===lastLabel)return;lastLabel=key;ctx.clearRect(0,0,1024,512);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
- for(const [str,y,fs] of [[n+' CUTS',96,92],[size+' REGION',198,53],[stage.label,277,42],[n>=9?'IDEALIZED REGION DIVISION':'GEOMETRY STUDY',350,33]]){
+ for(const [str,y,fs] of [[n+' CUTS',96,92],[size+' REGION',198,53],[stage.label,277,42],[n>=159?'NO OBSERVED SUBSTRUCTURE':n>=24?'IDEALIZED REGION DIVISION':'GEOMETRY STUDY',350,33]]){
   ctx.font='700 '+fs+'px Arial';ctx.lineWidth=9;ctx.strokeStyle='#18384d';ctx.strokeText(str,512,y);ctx.fillStyle='#ffffff';ctx.fillText(str,512,y)
  }tex.needsUpdate=true;
 }
@@ -146,26 +214,26 @@ film.act=t=>{
  const max=Math.max(...e.parent.size),dims=extent(e.parent,max),dimChild=extent(e.kept,max),side=e.keepSide?1:-1,axis=e.axis;
  const offGap=.65*dims[axis]*p.separation,centerOffset=side*dims[axis]/4;
  const keptPos=V(),offPos=V();keptPos.setComponent(axis,centerOffset);offPos.setComponent(axis,-centerOffset);
- if(axis===1&&a.macro){offPos.x+=.32*p.separation;offPos.y=-dims[1]/4;}
+ if(axis===1&&a.physical){offPos.x+=.32*p.separation;offPos.y=-dims[1]/4;}
  else offPos.setComponent(axis,-centerOffset-side*offGap);
  // Reframe retained child by moving the local region, not by swapping to a new model.
  const scale=1+(Math.max(...e.parent.size)/Math.max(...e.kept.size)-1)*p.separation;
  root.scale.setScalar(scale);root.position.set(0,top+.17,0);
  if(p.split)root.position.addScaledVector(keptPos,-p.separation*scale);
  a.parent.visible=!p.split;a.kept.visible=a.off.visible=p.split;a.kept.position.copy(keptPos);a.off.position.copy(offPos);
- if(a.macro){
+ if(a.physical){
    // Rest retained piece on the support; offcut moves down to the same support.
    const main=p.split?a.kept:a.parent;root.updateMatrixWorld(true);
    const box=new T.Box3().setFromObject(main);root.position.y+=top-box.min.y;
    if(p.split&&p.separation>.1){root.updateMatrixWorld(true);const ob=new T.Box3().setFromObject(a.off);a.off.position.y+=Math.max(0,top-ob.min.y)/scale;}
  }
- table.visible=sh.visible=base.visible=post.visible=link.visible=blade.visible=a.macro;
- plane.visible=!a.macro&&p.phase<.88;
+ table.visible=sh.visible=base.visible=post.visible=link.visible=blade.visible=a.physical;
+ plane.visible=!a.physical&&p.phase<.88;
  const normal=V();normal.setComponent(axis,1);const travel=axis===1?2:1,up=V();up.setComponent(travel,1);const long=normal.clone().cross(up);
  const q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(normal,up,long));
  const cutter=V();cutter.copy(root.position);const sweep=p.split?1-smooth((p.phase-.5)*2):p.sweep;
  cutter.setComponent(travel,cutter.getComponent(travel)+(0.78-1.36*sweep)*dims[travel]*scale);
- if(a.macro){
+ if(a.physical){
   blade.quaternion.copy(q);blade.position.copy(cutter);blade.scale.setScalar(1.12);rod(link,mount,V(0,.032,-.29).multiplyScalar(1.12).applyQuaternion(q).add(cutter));
  }else{
   plane.quaternion.setFromUnitVectors(V(0,0,1),normal);const u=(axis+1)%3,v=(axis+2)%3;
