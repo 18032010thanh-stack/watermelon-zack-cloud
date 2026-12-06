@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/zack-keypose01.yml'
       - 'zack-blender/keypose01.py'
+      - 'zack-blender/camera_review.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,7 +26,7 @@ jobs:
       - name: Check adapter syntax and original source
         run: |
           set -euo pipefail
-          python3 -m py_compile zack-blender/keypose01.py
+          python3 -m py_compile zack-blender/keypose01.py zack-blender/camera_review.py
           cat zack-source.zip.part01 zack-source.zip.part02 > "$RUNNER_TEMP/zack-original.zip"
           python3 zack-blender/risk-gates.py source "$RUNNER_TEMP/zack-original.zip"
       - uses: actions/download-artifact@v4
@@ -66,7 +67,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: zack-episode01-unreviewed-stills
+          name: zack-episode01-v2-unreviewed-stills
           path: |
             evidence/S*.png
             evidence/preview.json

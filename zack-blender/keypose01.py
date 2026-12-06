@@ -70,28 +70,44 @@ def hand(arm,goal):
     _,left=H['body_frame'](arm);H['reach'](arm,'R',goal,-left+Vector((0,0,-.3)));H['upd']()
     return (wrist(arm)-goal).length
 def camera(view,lens,stop,f):
-    if view in ('kid_eyes','mom_eyes','kid_ear'):
-        p=eye(M if view=='mom_eyes' else K)
-        pts=[p+Vector((x,y,z)) for x in (-.10,.10) for y in (-.09,.09) for z in (-.15,.13)]
+    sys.path.insert(0,str(Path(__file__).resolve().parent))
+    from camera_review import choose
+    front=None
+    def face(arm):
+        nonlocal front
+        front=H['body_frame'](arm)[0]
+        q=eye(arm)
+        return [q,q+Vector((0,0,.10)),q-Vector((0,0,.12))]
+    def person(arm):
+        return [eye(arm),H['chest'](arm),H['wp'](arm,arm.pose.bones['lowerleg02.L'].tail),H['wp'](arm,arm.pose.bones['lowerleg02.R'].tail)]
+    def center_points(o):
+        pts=[o.matrix_world@Vector(c) for c in o.bound_box]
+        p=sum(pts,Vector())/len(pts);return [p,p+Vector((0,0,.12)),p-Vector((0,0,.12))]
+    if view in ('kid_eyes','kid_ear','mom_eyes'):
+        arm=M if view=='mom_eyes' else K;pts=face(arm);subjects=('Mom',) if arm==M else ('Kid',)
+    elif view=='pair':
+        pts=person(M)+person(K);subjects=('Mom','Kid')
     elif view=='kid_fridge':
-        a,b=bounds(fridge);pts=points(K)+[Vector((x,y,z)) for x in (a.x,b.x) for y in (a.y,) for z in (a.z,b.z)]
+        pts=person(K)+center_points(fridge);subjects=('Kid','Fridge')
     elif view=='spoon_table':
-        a,b=bounds(spoon);pts=[Vector((x,y,z)) for x in (a.x,b.x) for y in (a.y,b.y) for z in (top,b.z)]+[wrist(M)]
+        pts=center_points(spoon)+[H['wp'](M,M.pose.bones['lowerarm02.R'].tail)];subjects=('Mom','P_wooden_spoon','Table')
     elif view in ('kid_table','knuckle_table'):
-        pts=points(K) if view=='kid_table' else [wrist(K),eye(K),wrist(K)+Vector((0,0,.16))]
-    elif view=='mom_chair':pts=points(M)+points(chair)
-    else:pts=points(M)+points(K)
-    aim=sum(pts,Vector())/len(pts)
-    for deg in (0,45,-45,90,-90,135,-135,180):
-        r=math.radians(deg)
-        v=Vector((math.sin(r),-math.cos(r),.06 if view in ('kid_table','knuckle_table') else .22)).normalized()
-        for dist in (.55,.8,1.1,1.5,2.1,2.8,3.7,4.7):
-            pos=aim+v*dist;cam.location=pos;cam.rotation_euler=(aim-pos).to_track_quat('-Z','Y').to_euler();cam.data.lens=lens;H['upd']()
-            if not all(q.z>0 and .05<=q.x<=.95 and .05<=q.y<=.95 for q in (world_to_camera_view(sc,cam,p) for p in pts)):continue
-            # Reject camera locations outside original room.
-            if not (-2.25<pos.x<2.25 and -2.55<pos.y<1.75 and .10<pos.z<2.6):continue
-            H['set_cam'](pos,aim,lens,aim,f,stop);return True
-    H['set_cam'](aim+Vector((0,-2.0,.7)),aim,24,aim,f,5.6);return False
+        pts=[eye(K),H['chest'](K),H['wp'](K,K.pose.bones['lowerarm02.R'].tail)];subjects=('Kid',)
+    elif view=='mom_chair':
+        pts=person(M)+center_points(chair);subjects=('Mom','ChairFront')
+    elif view=='chair_mom':
+        pts=person(M)+center_points(chair);subjects=('Mom','ChairBack1')
+    elif view.endswith('_grip'):
+        arm=M if view.startswith('mom') else K;pts=[H['wp'](arm,arm.pose.bones['lowerarm02.'+s].tail) for s in ('L','R')]+[H['chest'](arm)];subjects=('Mom','Rug') if arm==M else ('Kid','Rug')
+    elif view=='rug':
+        p=sum([rug.matrix_world@Vector(c) for c in rug.bound_box],Vector())/8;pts=[p,p+Vector((.35,0,0)),p-Vector((.35,0,0))];subjects=('Rug',)
+    else:
+        pts=center_points(chair)
+        if view=='chair_feet':
+            z=min((chair.matrix_world@Vector(c)).z for c in chair.bound_box)
+            pts=[Vector((q.x,q.y,z+.10)) for q in pts]
+        subjects=('ChairBack1',)
+    return choose(H,view,pts,subjects,lens,stop,f,front)
 report=[]
 sc.render.resolution_x=360;sc.render.resolution_y=640;sc.render.resolution_percentage=100
 if sc.render.engine=='CYCLES':sc.cycles.samples=16
@@ -121,10 +137,10 @@ for shot in tim['shots']:
         mloc=Vector(((clo.x+chi.x)/2,(clo.y+chi.y)/2,0));my=yaw(mloc,tm)
         standing(M,mloc,my,f,drop=max(0,H['RIG'][M]['hip'].z-seat-.09),lean=-6 if j==14 else 3)
         issues.append({'check':'seat contact','status':'PROVISIONAL','seat_z':seat})
-    else:standing(M,mom_stand,my,f,drop=.20 if j in (1,5,9) else 0,lean=22 if j in (1,5,9) else 0)
+    else:standing(M,mom_stand,my,f,drop=.27 if j in (1,5,9) else 0,lean=35 if j in (1,5,9) else 0)
     standing(K,kloc,ky,f,lean=-8 if j in (1,5) else 8 if j in (4,7) else 0)
     if j in (1,5,6,8,9):
-        goal=Vector((tm.x+.22,tlo.y+.52,top+.055)) if j in (1,5,9) else wrist(M)
+        goal=Vector((tm.x+.10,thi.y-.10,top+.065)) if j in (1,5,9) else wrist(M)
         err=hand(M,goal)
         if err>.025:issues.append({'check':'spoon grip','error_m':err})
         spoon.matrix_world=spoon_home.copy()

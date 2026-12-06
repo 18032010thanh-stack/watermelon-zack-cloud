@@ -44,22 +44,45 @@ def target(view):
         pts=xyz(chair);z=min(p.z for p in pts);return [Vector((p.x,p.y,z+d)) for p in pts for d in (0,.20)]
     if view=='rug':return xyz(rug)
     return xyz(chair)
-def camera(view,lens,fstop,f):
-    pts=target(view);aim=sum(pts,Vector())/len(pts)
-    for angle in (0,45,-45,90,-90,135,-135,180):
-        rad=math.radians(angle);v=Vector((math.sin(rad),-math.cos(rad),.36 if view=='rug' else .22)).normalized()
-        for dist in (.65,.9,1.2,1.6,2.1,2.8,3.6,4.5,5.5):
-            pos=aim+v*dist;cam.location=pos;cam.rotation_euler=(aim-pos).to_track_quat('-Z','Y').to_euler();cam.data.lens=lens;bpy.context.view_layer.update()
-            if not all(q.z>0 and .05<=q.x<=.95 and .08<=q.y<=.94 for q in (world_to_camera_view(sc,cam,p) for p in pts)):continue
-            delta=aim-pos;hit,_,_,_,o,_=sc.ray_cast(bpy.context.evaluated_depsgraph_get(),pos,delta.normalized(),distance=max(0,delta.length-.06))
-            allowed={'chair':('ChairBack1',),'chair_feet':('ChairBack1','Rug'),'rug':('Rug',),'mom_grip':('Mom','Rug'),'kid_grip':('Kid','Rug'),'mom_eyes':('Mom',),'kid_eyes':('Kid',),'pair':('Mom','Kid'),'chair_mom':('ChairBack1','Mom')}[view]
-            names=[]
-            if hit:
-                while o:names.append(o.name);o=o.parent
-                if not any(n.startswith(allowed) for n in names):continue
-            H['set_cam'](pos,aim,lens,aim,f,fstop);return True
-    # Do not hide camera failure: retain best-effort wide diagnostic explicitly flagged.
-    H['set_cam'](aim+Vector((0,-3,1.2)),aim,24,aim,f,5.6);return False
+def camera(view,lens,stop,f):
+    sys.path.insert(0,str(Path(__file__).resolve().parent))
+    from camera_review import choose
+    front=None
+    def face(arm):
+        nonlocal front
+        front=H['body_frame'](arm)[0]
+        q=eye(arm)
+        return [q,q+Vector((0,0,.10)),q-Vector((0,0,.12))]
+    def person(arm):
+        return [eye(arm),H['chest'](arm),H['wp'](arm,arm.pose.bones['lowerleg02.L'].tail),H['wp'](arm,arm.pose.bones['lowerleg02.R'].tail)]
+    def center_points(o):
+        pts=[o.matrix_world@Vector(c) for c in o.bound_box]
+        p=sum(pts,Vector())/len(pts);return [p,p+Vector((0,0,.12)),p-Vector((0,0,.12))]
+    if view in ('kid_eyes','kid_ear','mom_eyes'):
+        arm=M if view=='mom_eyes' else K;pts=face(arm);subjects=('Mom',) if arm==M else ('Kid',)
+    elif view=='pair':
+        pts=person(M)+person(K);subjects=('Mom','Kid')
+    elif view=='kid_fridge':
+        pts=person(K)+center_points(fridge);subjects=('Kid','Fridge')
+    elif view=='spoon_table':
+        pts=center_points(spoon)+[H['wp'](M,M.pose.bones['lowerarm02.R'].tail)];subjects=('Mom','P_wooden_spoon','Table')
+    elif view in ('kid_table','knuckle_table'):
+        pts=[eye(K),H['chest'](K),H['wp'](K,K.pose.bones['lowerarm02.R'].tail)];subjects=('Kid',)
+    elif view=='mom_chair':
+        pts=person(M)+center_points(chair);subjects=('Mom','ChairFront')
+    elif view=='chair_mom':
+        pts=person(M)+center_points(chair);subjects=('Mom','ChairBack1')
+    elif view.endswith('_grip'):
+        arm=M if view.startswith('mom') else K;pts=[H['wp'](arm,arm.pose.bones['lowerarm02.'+s].tail) for s in ('L','R')]+[H['chest'](arm)];subjects=('Mom','Rug') if arm==M else ('Kid','Rug')
+    elif view=='rug':
+        p=sum([rug.matrix_world@Vector(c) for c in rug.bound_box],Vector())/8;pts=[p,p+Vector((.35,0,0)),p-Vector((.35,0,0))];subjects=('Rug',)
+    else:
+        pts=center_points(chair)
+        if view=='chair_feet':
+            z=min((chair.matrix_world@Vector(c)).z for c in chair.bound_box)
+            pts=[Vector((q.x,q.y,z+.10)) for q in pts]
+        subjects=('ChairBack1',)
+    return choose(H,view,pts,subjects,lens,stop,f,front)
 report=[]
 sc.render.resolution_x=360;sc.render.resolution_y=640;sc.render.resolution_percentage=100
 if sc.render.engine=='CYCLES':sc.cycles.samples=16
@@ -79,10 +102,11 @@ for shot in tim['shots']:
         R=H['RIG'][arm]
         for n in H['POSE']:
             if arm.pose.bones.get(n):arm.pose.bones[n].matrix_basis.identity()
-        z=-.012-g*R['hip'].z*.56
+        loc-=direction*sign*.13*g
+        z=-.012-g*R['hip'].z*.62
         H['place_char'](arm,loc,yaw,z,f);H['feet_standing'](arm,loc,yaw,f);H['upd']()
         D.relaxed_hands(arm);D.pose_arms(arm,yaw_deg=yaw)
-        H['lean'](arm,35*g);H['head_turn'](arm,0,20*g);H['upd']()
+        H['lean'](arm,52*g);H['head_turn'](arm,0,20*g);H['upd']()
         if g>0:
             _,left=H['body_frame'](arm)
             for side,sgn in (('L',1),('R',-1)):

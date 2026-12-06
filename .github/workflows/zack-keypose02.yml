@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/zack-keypose02.yml'
       - 'zack-blender/keypose02.py'
+      - 'zack-blender/camera_review.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,7 +21,7 @@ jobs:
           persist-credentials: false
       - run: |
           set -euo pipefail
-          python3 -m py_compile zack-blender/keypose02.py
+          python3 -m py_compile zack-blender/keypose02.py zack-blender/camera_review.py
           cat zack-source.zip.part01 zack-source.zip.part02 > "$RUNNER_TEMP/zack-original.zip"
           python3 zack-blender/risk-gates.py source "$RUNNER_TEMP/zack-original.zip"
           python3 -c "import zipfile,io,os; z=zipfile.ZipFile(os.environ['RUNNER_TEMP']+'/zack-original.zip'); zipfile.ZipFile(io.BytesIO(z.read('Zack-Blender-Pack/zack-3d-short.zip'))).extractall(os.environ['RUNNER_TEMP']+'/source')"
@@ -59,7 +60,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: zack-episode02-unreviewed-stills
+          name: zack-episode02-v2-unreviewed-stills
           path: |
             evidence/S*.png
             evidence/preview.json
