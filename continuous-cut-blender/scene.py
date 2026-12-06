@@ -26,7 +26,7 @@ def volume(o):
 def bounds(o):
     return [min(v.co[i] for v in o.data.vertices) for i in range(3)],[max(v.co[i] for v in o.data.vertices) for i in range(3)]
 def clip(obj,lo,hi,name):
-    o=obj.copy();o.data=obj.data.copy();s.collection.objects.link(o);o.name=name;o.location=(0,0,0)
+    o=obj.copy();o.animation_data_clear();o.data=obj.data.copy();s.collection.objects.link(o);o.name=name;o.location=(0,0,0)
     center=[(x+y)/2 for x,y in zip(lo,hi)];dim=[y-x for x,y in zip(lo,hi)]
     cutter=cube("temporary clip",center,dim)
     mod=o.modifiers.new("exact retained volume","BOOLEAN");mod.operation="INTERSECT";mod.solver="EXACT";mod.object=cutter
@@ -96,7 +96,7 @@ def halfdrop(name,r,axis,side):
     for i,co in enumerate(targets):m.data[i].co=co
     return o,m
 report=[];root=sphere("Whole watermelon" if ep=="watermelon" else "Whole coffee droplet");root.data.materials.append(water if ep=="watermelon" else coffee)
-lo=[-1.6]*3;hi=[1.6]*3;offset=Vector((0,0,1.6));key(root,1,offset);parent=root;prev_center=Vector((0,0,1.6));radius=1.6
+lo=[-1.6]*3;hi=[1.6]*3;offset=Vector((0,0,1.6));key(root,1,offset);show(root,1,True);parent=root;prev_center=Vector((0,0,1.6));radius=1.6
 camera(1,prev_center,[3.2]*3)
 for e in ledger["events"]:
     n=e["n"];axis=e["axis"];side=1 if e["keepSide"] else -1
