@@ -46,9 +46,10 @@ jobs:
       - name: Setup Blender and image tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y blender libegl1 libgl1 libgl1-mesa-dri xvfb xauth python3-pil fonts-dejavu-core
+          sudo apt-get install -y blender libegl1 libgl1 libgl1-mesa-dri xvfb xauth python3-pil python3-numpy fonts-dejavu-core
           blender --version
           mkdir -p qa-out
+          blender -b --factory-startup --python-exit-code 1 --python-expr 'import numpy; print("Blender NumPy:", numpy.__version__)'
       - name: Fetch selected licensed foliage
         if: matrix.mode == 'external'
         run: python3 bo-asset-qa/download.py qa-out/downloads "$START" "$END"
