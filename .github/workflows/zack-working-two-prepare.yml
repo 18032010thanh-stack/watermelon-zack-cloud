@@ -2,7 +2,7 @@ name: Zack Working — two 60s stories prepare
 on:
   push:
     branches: [zack-blender-stories]
-    paths: ['working/rc1/projects/rolling-apple/stage.py','working/rc1/projects/woman-0213/**','.github/workflows/zack-working-two-prepare.yml']
+    paths: ['working/rc1/projects/rolling-apple/stage.py','working/rc1/projects/woman-0213/script.txt','working/rc1/projects/woman-0213/anchors.json']
   workflow_dispatch:
 permissions:
   contents: read
