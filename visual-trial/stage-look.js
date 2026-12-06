@@ -4,12 +4,17 @@ import * as T from 'three';
 export function makeStageLook(scene,kind){
  const mat=new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,toneMapped:false,
-  uniforms:{upper:{value:new T.Color()},lower:{value:new T.Color()},sideColor:{value:new T.Color()},glowColor:{value:new T.Color()}},
+  uniforms:{upper:{value:new T.Color()},lower:{value:new T.Color()},sideColor:{value:new T.Color()},glowColor:{value:new T.Color()},clock:{value:0},late:{value:0}},
   vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec3 p;uniform vec3 upper,lower,sideColor,glowColor;
+  fragmentShader:`varying vec3 p;uniform vec3 upper,lower,sideColor,glowColor;uniform float clock,late;
   void main(){vec3 d=normalize(p);float h=smoothstep(-.55,.6,d.y);vec3 c=mix(lower,upper,h);
   float side=smoothstep(.0,.8,d.x*.7+d.z*.55);c=mix(c,sideColor,.78*side);
   float k=exp(-5.*pow(d.y-.05,2.)-3.*pow(d.x+.38,2.));c=mix(c,glowColor,.36*k);
+  // Abstract, slow moving side illumination; no particles or purported
+  // Planck-scale structure. Keep the central reading area quiet.
+  float bands=.5+.5*sin(12.*d.x+8.*d.y+2.*sin(6.*d.z+clock*.45)+clock*.35);
+  float sideMask=smoothstep(.20,.80,abs(d.x))*smoothstep(-.9,.25,d.y);
+  c+=late*sideMask*pow(bands,5.)*.12*mix(vec3(.18,.30,.65),vec3(.55,.35,.68),h);
   gl_FragColor=vec4(c,1.);}`
  });
  const backdrop=new T.Mesh(new T.SphereGeometry(12,48,24),mat);
@@ -29,7 +34,7 @@ export function makeStageLook(scene,kind){
  const names=['upper','lower','sideColor','glowColor'];
  const lightBase=[];scene.traverse(o=>{if(o.isLight&&o.color)lightBase.push([o,o.color.clone()])});
  const tint=new T.Color(),a=new T.Color(),b=new T.Color();
- return n=>{
+ return (n,t=0,late=false)=>{mat.uniforms.clock.value=t;mat.uniforms.late.value=late?1:0;
   let i=palettes.findIndex((v,j)=>j>0&&n<v[0]);if(i<0)i=palettes.length;
   const prev=palettes[Math.max(0,i-1)],next=palettes[Math.min(i,palettes.length-1)];
   const q=prev===next?0:T.MathUtils.smoothstep(n,next[0]-3,next[0]);

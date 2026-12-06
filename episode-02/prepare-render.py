@@ -253,3 +253,30 @@ rep("neck.visible=a.macro&&p.split&&p.separation<.62;","neck.visible=false;")
 rep("const f=p.split?.62+.38*p.separation:1-.12*p.sweep;","const f=p.split?.80+.20*p.separation:1-.20*p.sweep;")
 f.write_text(s)
 print('D7 LIQUID BRIDGE REMOVED')
+
+# D8: keep complete schematic valence content, not isolated hard quark pieces.
+s=f.read_text()
+a=s.index(" if(stage==='proton'||stage==='quarks'){")
+b=s.index(" if(stage==='quark-region')",a)
+s=s[:a]+""" if(stage==='proton'||stage==='quarks'){
+  // A complete illustrative 2u+1d symbol diagram, never physically isolated.
+  if(inside(target)){
+   const h=Math.min(...dims),r=h*.102;
+   const points=[V(-h*.13,h*.06,0),V(h*.13,h*.06,0),V(0,-h*.16,h*.045)];
+   for(let i=0;i<3;i++){
+    const m=new T.Mesh(new T.SphereGeometry(r,28,20),wet(atomColors[i===2?'D':'U'],{roughness:.34,clearcoat:.20}));
+    m.position.copy(points[i]);g.add(m);
+   }
+  }
+ }
+"""+s[b:]
+# Strengthen the illustrative nucleus while maintaining pairwise non-intersection.
+rep("const h=Math.min(...dims),scale=h*.32;","const h=Math.min(...dims),scale=h*.35;")
+rep("const radius=Math.min(h*.115,dist*.465);","const radius=Math.min(h*.145,dist*.465);")
+# The moving field in the ending is background only, never an invented
+# substructure inside the sampling region.
+rep("updateStageLook(e.n-1+p.phase);","updateStageLook(e.n-1+p.phase,t,e.n>=142);")
+# Slightly brighten region guides on the actual division phase only.
+rep("hudAt(p);","for(const g of [a.parent,a.kept,a.off])for(const o of g.children)if(o.userData.guide)o.material.opacity=a.stage==='quark-region'?.42:(p.split?.37:.20);\n hudAt(p);")
+f.write_text(s)
+print('D8 SCHEMATIC AND ENDING TRIAL APPLIED')
