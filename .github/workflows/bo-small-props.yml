@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 15
     env:
       LIBGL_ALWAYS_SOFTWARE: '1'
-      BO_PROP_QA: 'runtime'
+      BO_PROP_QA: 'attachment'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -57,12 +57,16 @@ jobs:
           with open("qa-out/neutral-bake.json","w") as f:json.dump(s.bake(fps=24),f)
           PY
             xvfb-run -a blender -b --factory-startup --python-exit-code 1 --python engine/bounce/render/blender_render.py -- qa-out/neutral-bake.json qa-out --res 320x568 --samples 8 --frames 1-2 --blur 0 --dof -1 2>&1 | tee qa-out/render.log
+          elif [ "$BO_PROP_QA" = attachment ]; then
+            python3 bo-scene-props/install_runtime.py engine
+            python3 -m py_compile engine/bounce/tools/plan_story.py engine/bounce/core/anim.py engine/bounce/render/blender_render.py
+            xvfb-run -a blender -b --factory-startup --python-exit-code 1 --python bo-scene-props/attachment_qa.py -- engine qa-out 2>&1 | tee qa-out/render.log
           else
             xvfb-run -a blender -b --factory-startup --python-exit-code 1 --python bo-scene-props/preview.py -- qa-out engine 2>&1 | tee qa-out/render.log
           fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: native-runtime-prop-integration
+          name: lit-attachment-qa
           path: qa-out/
           retention-days: 14
