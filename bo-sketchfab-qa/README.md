@@ -1,0 +1,2 @@
+# One-time Sketchfab API test
+No secrets in Git or artifacts. The runner generates an ephemeral keypair; only the public key is exported. An authorized caller may submit one RSA-OAEP/SHA-256 ciphertext to the per-run inbox. The private key and decrypted credential are destroyed on job exit. Official Sketchfab API only; no model archive redistribution. License gate allows CC BY or CC0 for this test. Download verification is not visual QA. Source: https://sketchfab.com/developers/download-api/downloading-models. No engine or town modifications.

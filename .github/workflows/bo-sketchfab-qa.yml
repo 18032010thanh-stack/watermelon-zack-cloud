@@ -1,0 +1,69 @@
+name: BO Sketchfab — encrypted one-time API test
+on:
+  push:
+    branches: [bo-town-production]
+    paths:
+      - '.github/workflows/bo-sketchfab-qa.yml'
+      - 'bo-sketchfab-qa/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bo-sketchfab-qa
+  cancel-in-progress: false
+jobs:
+  authorized-download:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate one-run encryption key
+        shell: bash
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/bo-sf-private" "$RUNNER_TEMP/bo-sf-public" qa-out
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$RUNNER_TEMP/bo-sf-private/key.pem" 2>/dev/null
+          openssl pkey -in "$RUNNER_TEMP/bo-sf-private/key.pem" -pubout -out "$RUNNER_TEMP/bo-sf-public/public.pem"
+          printf '%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$RUNNER_TEMP/bo-sf-public/run.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sketchfab-one-time-public-key
+          path: ${{ runner.temp }}/bo-sf-public/
+          retention-days: 1
+      - name: Receive encrypted token and verify official API
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          private="$RUNNER_TEMP/bo-sf-private"
+          inbox="bo-sketchfab-inbox/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.b64"
+          trap 'rm -rf "$private"' EXIT
+          received=0
+          for i in $(seq 1 80); do
+            if gh api --method GET "repos/$GITHUB_REPOSITORY/contents/$inbox?ref=bo-town-production" --jq '.content' > "$private/outer" 2>/dev/null; then
+              if base64 -d "$private/outer" | base64 -d > "$private/cipher.bin" 2>/dev/null && openssl pkeyutl -decrypt -inkey "$private/key.pem" -in "$private/cipher.bin" -out "$private/token" -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -pkeyopt rsa_mgf1_md:sha256 2>/dev/null; then
+                received=1
+                break
+              fi
+            fi
+            sleep 10
+          done
+          if [ "$received" != 1 ]; then
+            echo "No valid encrypted credential received for this run."
+            exit 2
+          fi
+          echo "Encrypted credential received; testing official API."
+          python3 bo-sketchfab-qa/probe.py "$private/token" qa-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sketchfab-api-verification
+          path: |
+            qa-out/api_status.json
+            qa-out/source_manifest.json
+          retention-days: 14
+          if-no-files-found: warn

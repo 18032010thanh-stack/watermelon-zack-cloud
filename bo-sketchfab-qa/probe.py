@@ -1,0 +1,66 @@
+"""Authorized Sketchfab API probe, never log tokens or signed download URLs."""
+import sys,json,pathlib,urllib.request,urllib.error,zipfile,io,hashlib
+token=pathlib.Path(sys.argv[1]).read_text().strip()
+out=pathlib.Path(sys.argv[2]);out.mkdir(exist_ok=True)
+status={"auth":"NOT_VERIFIED","models":[]}
+def write():
+    (out/"api_status.json").write_text(json.dumps(status,indent=2))
+def call(path,scheme=None):
+    h={"User-Agent":"BO-Town-Asset-QA/1.0","Accept":"application/json"}
+    if scheme:h["Authorization"]=scheme+" "+token
+    try:
+        with urllib.request.urlopen(urllib.request.Request("https://api.sketchfab.com/v3/"+path,headers=h),timeout=40) as r:
+            return r.status,json.load(r)
+    except urllib.error.HTTPError as e:return e.code,None
+    except Exception as e:return type(e).__name__,None
+scheme=None
+for s in ("Token","Bearer"):
+    code,data=call("me",s)
+    status["auth_"+s]=code
+    if code==200:scheme=s;break
+status["auth"]="VERIFIED" if scheme else "FAILED";write()
+if not scheme:sys.exit(2)
+sources=[]
+for cid,uid,title,author in [
+    ("SF01","1b4ae76820294373bc19ee16b9a4db61","Car lift","Sargone"),
+    ("SF02","3a3ffc68e286474a85377f4e9e7292bf","French baguette","Albert Gregl")]:
+    rec={"code":cid,"uid":uid,"name":title,"author":author}
+    status["models"].append(rec)
+    code,m=call("models/"+uid)
+    rec["metadata_http"]=code
+    if code!=200:write();continue
+    lic=m.get("license") or {};licurl=lic.get("url","");rec["license"]=licurl
+    rec["source"]="https://sketchfab.com/3d-models/"+uid
+    rec["author"]=m.get("user",{}).get("displayName") or author
+    rec["downloadable"]=m.get("isDownloadable")
+    if not ("creativecommons.org/licenses/by/" in licurl or "creativecommons.org/publicdomain/zero/" in licurl):
+        rec["status"]="HOLD_LICENSE";write();continue
+    code,d=call("models/"+uid+"/download",scheme)
+    rec["download_http"]=code
+    if code!=200:rec["status"]="HOLD_DOWNLOAD";write();continue
+    obj=d.get("gltf") or d.get("glb")
+    if not obj or not obj.get("url"):rec["status"]="HOLD_FORMAT";write();continue
+    try:
+        # Signed archive URLs go directly to provider CDN without forwarding auth.
+        with urllib.request.urlopen(obj["url"],timeout=120) as response:
+            raw=response.read(120_000_001)
+        if len(raw)>120_000_000:raise ValueError("archive limit")
+        rec["archive_bytes"]=len(raw);rec["sha256"]=hashlib.sha256(raw).hexdigest()
+        if zipfile.is_zipfile(io.BytesIO(raw)):
+            with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                files=z.namelist()
+                rec["format"]="glTF ZIP"
+                rec["gltf_count"]=sum(x.lower().endswith(".gltf") for x in files)
+                rec["texture_count"]=sum(x.lower().endswith((".png",".jpg",".jpeg",".ktx2",".webp")) for x in files)
+                if not rec["gltf_count"]:raise ValueError("no glTF")
+                if sum(i.file_size for i in z.infolist())>450_000_000:raise ValueError("expanded archive limit")
+                if z.testzip():raise ValueError("ZIP CRC failure")
+        elif raw[:4]==b"glTF":rec["format"]="GLB"
+        else:raise ValueError("unknown archive")
+        rec["status"]="DOWNLOADED_VERIFIED_PENDING_RENDER"
+        sources.append(dict(rec))
+    except Exception as e:rec["status"]="HOLD_ARCHIVE";rec["error_type"]=type(e).__name__
+    write()
+(out/"source_manifest.json").write_text(json.dumps(sources,indent=2))
+print("API probe:",status["auth"],"downloaded",len(sources),"of",len(status["models"]))
+if not sources:sys.exit(3)
