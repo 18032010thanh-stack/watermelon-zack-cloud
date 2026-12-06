@@ -137,18 +137,38 @@ for distance in (.40,.52,.65):
                 if all(inside(q) for q in corners):candidates.append(pos)
 assert candidates,'No visible front photo insert'
 render('photo-insert',candidates[0],pt,45,pt,4)
-# Wide shot: score only front-side views where both faces and frame are in
-# view, with a physically clear ray. Faces need not be frontal: they're
-# looking at the same object. Preserve scene and actors.
+# Do not force all three subjects into one shot. In a vertical frame the
+# front-facing photograph and people looking at it naturally face opposite
+# directions. Preserve the real spatial relationship; show a side two-shot
+# and a separate front insert, as in the original director's coverage.
+# Candidate layout prioritizes visible faces and frame position; the frame
+# may show its side/back here, its content must read in the insert above.
 wide=[]
-for pos in [pt+forward*r+tangent*s+Vector((0,0,z)) for r in (.72,1.0,1.25) for s in (-.85,-.55,.55,.85) for z in (.50,.75)]:
+for pos in [Vector((x,y,z)) for x in (-1.75,-1.35,-1.0,-.15,.35,.80,1.25) for y in (-1.55,-1.15,-.75,.40,.75,1.05) for z in (1.25,1.55,1.8)]:
     target=(pt+ke+me)/3
-    for lens in (26,30,35):
+    for lens in (24,28,32):
         setcam(pos,target,lens,pt,5.6)
-        if all(inside(q) for q in (pt,ke,me)) and cast_clear(pos,pt,[fr]) and cast_clear(pos,ke,[K]) and cast_clear(pos,me,[M]):
-            wide.append((pos,target,lens))
-assert wide,'No unobstructed two-person photo view'
-pos,tgt,lens=wide[0];render('photo-layout',pos,tgt,lens,pt,5.6)
+        if not all(inside(q) for q in (pt,ke,me)):continue
+        clear=[cast_clear(pos,p,roots) for p,roots in [(pt,[fr]),(ke,[K]),(me,[M])]]
+        if not all(clear):continue
+        front=[]
+        for arm,eye in ((K,ke),(M,me)):
+            p=arm.pose.bones
+            left=H['wp'](arm,p['upperarm01.L'].head)-H['wp'](arm,p['upperarm01.R'].head);left.z=0;left.normalize()
+            fwd=left.cross(Vector((0,0,1))).normalized()
+            d=pos-eye;d.z=0;d.normalize()
+            front.append(fwd.dot(d))
+        wide.append((min(front)+.25*sum(front),pos,target,lens,front))
+report['photo_layout_candidates']=len(wide)
+if wide:
+    score,pos,tgt,lens,front=max(wide,key=lambda q:q[0])
+    report['photo_layout_face_dots']=front
+    render('photo-layout',pos,tgt,lens,pt,5.6)
+else:
+    # Keep the failed condition explicit and produce a diagnostic view,
+    # not a fake pass or a skipped review.
+    report['photo_layout_blocker']='No jointly visible two-shot; diagnostic side view only'
+    pos=Vector((.85,-1.20,1.55));render('photo-layout-diagnostic',pos,(pt+ke+me)/3,26,pt,5.6)
 # Breakfast space: keep source support and existing measured mother station.
 # The counter-facing actor needs a three-quarter side angle, not an angle
 # through the counter or the boy. Candidate rays verify face and bowl.
@@ -169,8 +189,14 @@ for x in (-1.45,-1.20,-1.0,.20,.45,.65):
                 fwd=left.cross(Vector((0,0,1))).normalized()
                 side=(pos-me);side.z=0;side.normalize()
                 views.append((fwd.dot(side),pos,tgt,lens))
-assert views,'No visible breakfast face/bowl view'
-_,pos,tgt,lens=max(views,key=lambda q:q[0]);render('breakfast-layout',pos,tgt,lens,me,4.5)
+report['breakfast_candidates']=len(views)
+if views:
+    score,pos,tgt,lens=max(views,key=lambda q:q[0])
+    report['breakfast_face_dot']=score
+    render('breakfast-layout',pos,tgt,lens,me,4.5)
+else:
+    report['breakfast_blocker']='No clear face and bowl view; diagnostic side only'
+    render('breakfast-layout-diagnostic',Vector((.45,.65,1.52)),(me+bc)/2,35,me,4.5)
 report['limitations']=['Static spatial tests only; actual spoon-mouth grip, walking, holding/pointing photo and horror animation remain G5/G6.','No later phone/door/lock preflight yet.']
 (out/'space-delta.json').write_text(json.dumps(report,indent=2))
 bpy.ops.wm.save_as_mainfile(filepath=str(out/'space.blend'))
