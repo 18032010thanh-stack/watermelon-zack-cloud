@@ -37,3 +37,23 @@ The mechanism is a volatile chemical irritant formed after onion tissue damage, 
 
 ## Gate
 B1 shortlist defined for this premise, but not all motion validated. B2 draft only; 60s image budget FAIL/UNRESOLVED. Native playback acceptance of source/pilot/seam pending; hand transition not visible. Do not freeze or proceed to B3. No new action, engine or asset changes.
+
+
+## Alternative B2-S — 21.067 s candidate, explicit user approval required
+A compact version that fits the candidate frame budget without duplicated source frames, slow motion, or additional motion creation. Original 60s goal remains unchanged unless user explicitly approves this alternate scope. Narrator-only draft: "Why is she crying? He hears his mom in the kitchen. But she isn't sad. It's the onion. Cutting it damages its cells. An invisible irritant reaches her eyes. Tears help wash it away. Not sadness. A defense." Narration is not recorded or measured; align after approval, adjust text if necessary. Overlay "Illustration" on colored gas effect. The opening is a flash-forward to tears, then return to the living room; source flood range is partitioned, not repeated. The corrected seam was rendered only at f110–161; use scoped corrected source working copy for the laugh/hear pair, no approval of hand motion by close-up. A short version has fewer candidate frames than the 60s version, but is NOT yet an approved production timeline.
+
+| Output frame | Action ID | Original source frame | Count | Beat/narration |
+|---|---|---|---:|---|
+| 1–45 | ONION_FLOOD | 732–776 | 45 | Why is she crying? |
+| 46–95 | ONION_COUCH | 1–50 | 50 | He hears his mom in the kitchen. |
+| 96–127 | ONION_LAUGH | 85–116 | 32 | (continue preceding narration) |
+| 128–172 | ONION_HEAR | 117–161 | 45 | (reaction; corrected seam) |
+| 173–220 | ONION_MOMBACK | 162–209 | 48 | But she isn't sad. |
+| 221–251 | ONION_OHNO | 210–240 | 31 | (reaction) |
+| 252–357 | ONION_ONION | 414–519 | 106 | It's the onion. |
+| 358–438 | ONION_CUT | 520–600 | 81 | Cutting it damages its cells. |
+| 439–483 | ONION_GAS | 601–645 | 45 | An invisible irritant |
+| 484–569 | ONION_FLOOD | 646–731 | 86 | reaches her eyes. Tears help wash it away. |
+| 570–632 | ONION_TWOSHOT | 777–839 | 63 | Not sadness. A defense. |
+
+Total 632 frames at 30fps = 21.067s. Before production: explicit approval of shortened story and scope, native-speed playback acceptance and review of source clip motion/contact (especially CUT, ONION, FLOOD), continuity at all new cuts. No audio, no render, no freeze while gates remain pending. If user chooses 60s, retain the original draft and require distinct verified source capabilities or an explicitly authorized production scope expansion. No extra generic benchmark.
