@@ -1,0 +1,74 @@
+name: Zack Working — RC1.3 G5 first contact risk poses
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['working/rc1/blocking-v2/contact_probe.py','.github/workflows/zack-g5-contact-probe.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  contact:
+    if: github.ref == 'refs/heads/zack-blender-stories'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - episode: apple
+            run: '47649772636'
+            scene: g3-apple-spatial-scene
+          - episode: wrong-mother
+            run: '47651572117'
+            scene: g3-c025-breakfast-scene
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.run }}
+          name: ${{ matrix.scene }}
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render first resting-contact pose, two views only
+        run: |
+          set -euo pipefail
+          mkdir rc evidence
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          python -m py_compile working/rc1/blocking-v2/contact_probe.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc1/install_blender.sh
+          /tmp/blender/blender -b inputs/scene/space-packed.blend --python-exit-code 1 -P working/rc1/blocking-v2/contact_probe.py -- "$PWD/rc/engine/zack-3d-short/scripts" "$PWD/evidence" "${{ matrix.episode }}" | tee evidence/probe.log
+          /tmp/blender/blender -b evidence/risk-pose.blend --python-exit-code 1 -P rc/engine/blender-render-farm/scripts/pack.py -- "$PWD/evidence/risk-pose-packed.blend" | tee evidence/pack.log
+          grep -Fx 'MISSING []' evidence/pack.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g5-${{ matrix.episode }}-first-contact-review
+          path: |
+            evidence/*.png
+            evidence/*.json
+            evidence/*.log
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: g5-${{ matrix.episode }}-first-contact-scene
+          path: evidence/risk-pose-packed.blend
+          retention-days: 14
