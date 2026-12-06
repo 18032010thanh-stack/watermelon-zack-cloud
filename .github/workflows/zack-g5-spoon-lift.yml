@@ -1,4 +1,4 @@
-name: Zack Working — G5 C030 spoon owner lift poses
+name: Zack Working — G5 C031 high spoon lift wrist alignment delta
 on:
   push:
     branches: [zack-blender-stories]
@@ -31,7 +31,7 @@ jobs:
         with:
           path: ~/.cache/zack-blender
           key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
-      - name: Verify source and render two owner-driven lift poses
+      - name: Verify source and render high lift only
         run: |
           set -euo pipefail
           mkdir rc evidence
@@ -48,7 +48,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: g5-c030-spoon-lift-review
+          name: g5-c031-high-lift-review
           path: |
             evidence/*.png
             evidence/*.json
@@ -58,6 +58,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: g5-c030-spoon-lift-scene
+          name: g5-c031-high-lift-scene
           path: evidence/lift-packed.blend
           retention-days: 14

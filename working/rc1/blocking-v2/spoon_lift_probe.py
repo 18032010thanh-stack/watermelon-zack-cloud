@@ -1,5 +1,4 @@
-"""G5 C030: verify first owner-driven lift from reviewed C029 grip.
-Only two held poses, not animation or mouth-contact certification."""
+"""G5 C031: correct high lift only; preserve reviewed C029 grip and C030 low pose evidence."""
 import bpy,sys,math
 from pathlib import Path
 from mathutils import Vector,Matrix
@@ -64,36 +63,53 @@ def render(name,pos,tgt,focus,lens,stop):
     sc.render.resolution_x=540;sc.render.resolution_y=960;sc.render.resolution_percentage=100
     sc.cycles.samples=16;sc.render.image_settings.file_format='PNG'
     sc.render.filepath=str(out/(name+'.png'));bpy.ops.render.render(write_still=True)
-for i,(rise,back) in enumerate(((.075,.025),(.18,.065)),1):
-    goal=w0.translation+Vector((0,0,rise))-fw*back
-    opts=[]
-    # Gentle wrist rotation only; preserve the spoon's established grip.
-    # Candidate search is unrendered, one image for each selected phase.
-    for tilt in (-18,-9,0,9,18):
+# C030 high lift has ~60 degrees of wrist flexion because it preserves
+# almost the same WORLD hand orientation while the forearm rises.
+# Retain the local grip, but rotate the whole hand/utensil together.
+restore()
+hand0=(wp('wrist.L',True)-wp('wrist.L')).normalized()
+opts=[]
+for rise in (.16,.18):
+    for back in (.025,.045,.065):
+        goal=w0.translation+Vector((0,0,rise))-fw*back
         restore()
-        r=Matrix.Rotation(math.radians(tilt),4,left)@w0
-        solve(goal,r)
-        m=measure(goal)
-        score=m['wrist_error_m']+max(0,rise*.6-m['minimum_spoon_rise_m'])*2+.002*max(0,m['wrist_bend_deg']-35)
-        opts.append((score,tilt,m))
-    _,tilt,_=min(opts,key=lambda q:q[0]);restore()
-    solve(goal,Matrix.Rotation(math.radians(tilt),4,left)@w0)
-    m=measure(goal)
-    assert m['owner_matrix_max_delta']<1e-4,'Spoon owner transform drift'
-    assert m['minimum_spoon_rise_m']>.025,'Spoon failed to clear support'
-    # Key the evaluated pose before saving; actual animation will be created
-    # separately only after G5. Capture head/gaze inherited from grip, with
-    # the raised utensil as focal target.
-    H['key_pose'](arm,1)
-    spoon.keyframe_insert('location',frame=1)
-    spoon.keyframe_insert('rotation_quaternion' if spoon.rotation_mode=='QUATERNION' else 'rotation_euler',frame=1)
-    oc=center(spoon);tgt=(eye+oc)/2
-    name=f'lift-{i}'
-    report['poses'].append({'name':name,'goal':list(goal),'tilt_deg':tilt,'measurements':m,'camera_target':list(tgt)})
-    (out/'lift.json').write_text(json.dumps(report,indent=2))
-    render(name,(.65,.99,1.65),tgt,oc,40,5.6)
-    if i==2:
-        # Extra close detail only at the more demanding lifted pose.
-        render('lift-detail',oc+Vector((.49,-.43,.27)),oc,oc,55,5.6)
+        H['reach'](arm,'L',goal,pole);upd()
+        fore=(wp('wrist.L')-wp('lowerarm01.L')).normalized()
+        align=hand0.rotation_difference(fore)
+        for weight in (.60,.80,1.0):
+            from mathutils import Quaternion
+            blend=Quaternion().slerp(align,weight)
+            for twist in (-20,0,20):
+                restore()
+                delta=Matrix.Rotation(math.radians(twist),4,fore)@blend.to_matrix().to_4x4()
+                rot=delta@w0
+                solve(goal,rot)
+                m=measure(goal)
+                # Preserve a usable spoon orientation; approximation assumes
+                # the reviewed resting spoon bowl opens toward world +Z.
+                # The actual spoon bowl must still be inspected in the image.
+                up=(delta.to_3x3()@Vector((0,0,1))).normalized()
+                m['spoon_up_dot']=up.z
+                score=m['wrist_error_m']+2*max(0,.10-m['minimum_spoon_rise_m'])+.004*max(0,m['wrist_bend_deg']-30)+.20*(m['wrist_bend_deg']>45)+.06*max(0,.65-up.z)
+                opts.append((score,tuple(goal),rot.copy(),m,weight,twist))
+assert opts
+score,g,rot,_,weight,twist=min(opts,key=lambda v:v[0])
+goal=Vector(g);restore();solve(goal,rot)
+m=measure(goal)
+delta=rot.to_3x3()@w0.to_3x3().inverted()
+m['spoon_up_dot']=(delta@Vector((0,0,1))).normalized().z
+assert m['owner_matrix_max_delta']<1e-4,'Spoon owner transform drift'
+assert m['minimum_spoon_rise_m']>.10,'High lift insufficient'
+H['key_pose'](arm,1)
+spoon.keyframe_insert('location',frame=1)
+spoon.keyframe_insert('rotation_quaternion' if spoon.rotation_mode=='QUATERNION' else 'rotation_euler',frame=1)
+oc=center(spoon);tgt=(eye+oc)/2
+report['status']='G5_HIGH_LIFT_DELTA_UNREVIEWED'
+report['limits']=['High lift pose only, C030 low lift retained. Not motion, scoop, mouth, release, or GATE5 approval.','Bend and spoon orientation metrics are diagnostics, not visual certification.']
+report['poses']=[{'name':'high-lift','goal':list(goal),'alignment_weight':weight,'forearm_twist_deg':twist,'candidate_count':len(opts),'measurements':m}]
+(out/'lift.json').write_text(json.dumps(report,indent=2))
+print('HIGH LIFT CANDIDATE',json.dumps(report),flush=True)
+render('high-lift',(.65,.99,1.65),tgt,oc,40,5.6)
+render('high-lift-detail',oc+Vector((.49,-.43,.27)),oc,oc,55,5.6)
 bpy.ops.wm.save_as_mainfile(filepath=str(out/'lift.blend'))
-print('G5 LIFT POSES COMPLETE; VISUAL REVIEW REQUIRED',json.dumps(report),flush=True)
+print('G5 HIGH LIFT DELTA RENDERED; VISUAL REVIEW REQUIRED')
