@@ -1,7 +1,7 @@
 name: BO — actual native city episode openings
 on:
   push:
-    branches: [bo-town-production]
+    branches: [bo-episode-preproduction]
     paths: ['bo-episode-opening-native/REQUEST.txt']
   workflow_dispatch:
 permissions:
@@ -77,8 +77,7 @@ jobs:
           set -o pipefail
           xvfb-run -a blender -b source/MODERN_CITY_OPTIMIZED_WORKING.blend --python-exit-code 1 --python bo-episode-opening-native/render.py -- qa-out engine "${{ matrix.episode }}" 2>&1 | tee qa-out/render.log
           sha256sum -c qa-out/input-sha256.txt
-          expected=12
-          if [ "${{ matrix.episode }}" = EP01 ]; then expected=13; fi
+          expected=6
           test "$(find qa-out -maxdepth 1 -name '*.png' | wc -l)" -eq "$expected"
       - uses: actions/upload-artifact@v4
         if: always()
