@@ -1,0 +1,75 @@
+name: RC1 Native Seat Support Survey
+on:
+  push:
+    branches: [bo-episode-preproduction]
+    paths: ['rc1-native-pilot/seat_support_survey.py', '.github/workflows/rc1-seat-support.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fail fast on Python syntax before asset setup
+        run: python3 -m py_compile rc1-native-pilot/seat_support_survey.py
+      - name: Verify frozen native city
+        run: |
+          set -euo pipefail
+          mkdir -p source qa-out
+          gh api repos/${{ github.repository }}/actions/artifacts/15994659468/zip > source/working.zip
+          echo '5e2ae8ad59d1ef7560e064e398b361d84495f201235e14299304801e581271eb  source/working.zip' | sha256sum -c -
+          unzip -j source/working.zip MODERN_CITY_OPTIMIZED_WORKING.blend -d source
+          sha256sum source/MODERN_CITY_OPTIMIZED_WORKING.blend > qa-out/input-sha256.txt
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Setup pinned author-compatible Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1 libgl1-mesa-dri libegl1 libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libice6 libxxf86vm1 python3-numpy ffmpeg
+          cache="$HOME/.cache/bo-blender-5.0.1"
+          mkdir -p "$cache"
+          archive=blender-5.0.1-linux-x64.tar.xz
+          checksum=blender-5.0.1.sha256
+          fetch_release() {
+            local file="$1"
+            local base
+            for base in https://mirror.blender.org/release/Blender5.0 https://download.blender.org/release/Blender5.0; do
+              if curl -fL --connect-timeout 20 --retry 1 --retry-all-errors "$base/$file" -o "$cache/$file.part"; then
+                mv "$cache/$file.part" "$cache/$file"
+                return 0
+              fi
+              rm -f "$cache/$file.part"
+            done
+            return 1
+          }
+          if [ ! -s "$cache/$checksum" ]; then fetch_release "$checksum"; fi
+          verify() { (cd "$cache" && grep " $archive\$" "$checksum" | sha256sum -c -); }
+          if ! verify; then
+            rm -f "$cache/$archive"
+            fetch_release "$archive"
+            verify
+          fi
+          tar -xf "$cache/$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-5.0.1-linux-x64" >> "$GITHUB_PATH"
+          python3 -m py_compile rc1-native-pilot/seat_support_survey.py
+      - name: Measure native support surfaces
+        run: |
+          set -euo pipefail
+          blender -b source/MODERN_CITY_OPTIMIZED_WORKING.blend --python-exit-code 1 --python rc1-native-pilot/seat_support_survey.py -- qa-out 2>&1 | tee qa-out/survey.log
+          test -s qa-out/SEAT_SUPPORT_RECEIPT.json
+          sha256sum -c qa-out/input-sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc1-seat-support-receipt
+          path: qa-out/
+          retention-days: 14
