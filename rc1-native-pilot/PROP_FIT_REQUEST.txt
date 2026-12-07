@@ -3,3 +3,5 @@ Candidate fit checks on existing Red rig and native location. Four frames per pr
 R2: correct author act.point side token to r and invoke fit_sample in outer Python module scope. Same eight representative frames and original fit checks.
 
 R3: R2 eight frames complete. Inspect existing offsets at side angle 55 using original night preset, equal attachment positions in first OFF and ON frames. Preserve lamp energy and geometry. Scope: visual fit and actual lighting review, not episode approval.
+
+R4: lower existing helmet by 0.24 times measured scale relative to original base, three offsets, night preset with fill/exposure and key direction adjustment; 16 samples to reduce preview noise. Same eight frames; no lamp power change or final fit approval.
