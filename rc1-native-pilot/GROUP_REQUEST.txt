@@ -1,0 +1,1 @@
+Anonymous two- and three-actor native route probes at verified anchors. Existing avatar import and wardrobe adapter; author walk/run and camera, floor and native visibility checks, body envelope overlap gates. No story, prop or final approval.
