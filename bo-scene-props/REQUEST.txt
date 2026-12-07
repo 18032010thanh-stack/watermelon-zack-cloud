@@ -1,1 +1,1 @@
-2026-12-07 ACTUAL_CAST_CONTACT_V1 BO_HATLESS_HEADGEAR_V1: user approved removal of Red Bear Beanie only. Preserve Messy Hair and native Bo proportions. One batch, head closeups only: bare hair, headlamp, four-lamp hat. No repeats of other interactions.
+2026-12-07 CC0_CAST_CATALOG_V1: download creator-published Kenney blocky characters; batch preview all models with original textures in one scene. No production character replacement or animation retargeting. Bo remains supporting candidate, remove original hair only in separate approved redesign.
