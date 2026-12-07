@@ -47,7 +47,11 @@ def clear(a,b):
 def support(x,y):
     hit,p,n,i,o,m=sc.ray_cast(dg,(x,y,12),(0,0,-1),distance=16)
     if hit and o.name.lower().startswith(("road_","sidewalk","crosswalk")):return p,o.name
-    return None,None
+    return None,(o.name if hit else "NO_HIT")
+def blocker(a,b):
+    d=b-a
+    hit,p,n,i,o,m=sc.ray_cast(dg,a,d.normalized(),distance=max(.001,d.length-.12))
+    return o.name if hit else None
 receipts=[]
 for label,root_name,lens_name,grill_name,axis in [
     ("red","Sedan (red)","light_white","grill",(1,0,0)),
@@ -67,16 +71,24 @@ for label,root_name,lens_name,grill_name,axis in [
         origins.append(q)
     # Test reachable points before any rendering. No fabricated floor.
     trials=[]
-    for dist in (5,8,11,15):
-        for lateral in (0,-1.5,1.5,-3,3):
+    for dist in (3,5,8,11,15,20):
+        for lateral in (0,-1.5,1.5,-3,3,-5,5):
             center=sum(origins,Vector((0,0,0)))/2+dist*direction+lateral*side
             ground,obj=support(center.x,center.y)
-            if ground is None:continue
+            if ground is None:
+                trials.append(dict(distance=dist,lateral=lateral,support=obj,clear=[False,False]));continue
             target=ground+Vector((0,0,2.5))
-            visible=[clear(p,target) for p in origins]
-            trials.append(dict(distance=dist,lateral=lateral,ground=list(ground),support=obj,clear=visible))
+            blockers=[blocker(p,target) for p in origins]
+            visible=[b is None and (target-p).normalized().dot(direction)>.85 for p,b in zip(origins,blockers)]
+            trials.append(dict(distance=dist,lateral=lateral,ground=list(ground),support=obj,clear=visible,blockers=blockers))
     valid=[t for t in trials if all(t["clear"])]
-    if not valid:raise RuntimeError("no clear native beam target "+label)
+    if not valid:
+        receipts.append(dict(car=root_name,lens=lens_name,origins=[list(p) for p in origins],trials=trials,status="HOLD_NO_CLEAR_BEAM"))
+        (out/"CAR_DIAGNOSTICS.json").write_text(json.dumps(receipts,indent=2))
+        mid=sum(origins,Vector((0,0,0)))/2
+        for sign in (-1,1):
+            render(label+"_blocked_diagnostic_"+str(sign),mid+direction*10+side*sign*12+Vector((0,0,6)),mid,w=960,h=640)
+        continue
     choice=min(valid,key=lambda t:abs(t["distance"]-8)+abs(t["lateral"]))
     ground=Vector(choice["ground"]);target=ground+Vector((0,0,2.5))
     lights=[]
@@ -88,12 +100,18 @@ for label,root_name,lens_name,grill_name,axis in [
     mid=(origin+ground)/2+Vector((0,0,2))
     candidates=[mid+direction*8+side*s+Vector((0,0,6)) for s in (14,-14,20,-20)]
     good=[p for p in candidates if clear(p,target) and clear(p,sum(origins,Vector((0,0,0)))/2)]
-    if not good:raise RuntimeError("no clear camera "+label)
+    if not good:
+        for ob in lights:ob.data.energy=0
+        receipts.append(dict(car=root_name,lens=lens_name,origins=[list(p) for p in origins],trials=trials,status="HOLD_NO_CLEAR_CAMERA"))
+        (out/"CAR_DIAGNOSTICS.json").write_text(json.dumps(receipts,indent=2))
+        for sign in (-1,1):render(label+"_camera_diagnostic_"+str(sign),mid+direction*10+side*sign*12+Vector((0,0,6)),mid,w=960,h=640)
+        continue
     for energy in (3500,10000):
         for ob in lights:ob.data.energy=energy
         render(label+"_energy_"+str(energy),good[0],mid,w=960,h=640)
     receipts.append(dict(car=root_name,lens=lens_name,origins=[list(p) for p in origins],target=list(target),chosen=choice,trials=trials,energy_variants=[3500,10000],scope="geometry and light comparison only"))
     for ob in lights:ob.data.energy=0
+    (out/"CAR_DIAGNOSTICS.json").write_text(json.dumps(receipts,indent=2))
 # One bench size/access view, no jump proof.
 bench=sc.objects.get("parkBench_A.001")
 if bench is None:raise RuntimeError("missing native bench")
