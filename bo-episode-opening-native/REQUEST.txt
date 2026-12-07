@@ -1,1 +1,1 @@
-2026-12-07 WINDOW_ONLY_V1 — EP01 missing observer window shot, 2 frames. Select existing native pane with plausible foot support and unobstructed head/torso/pane sightlines; do not remove or alter native geometry. If no candidate passes, report HOLD.
+2026-12-07 SEQUENCE_HD_V1 — EP01 bin, EP02 park rescue. Existing actor bake + actual prop/light/visibility state into native Blender keyframes, Cycles CPU persistent, 1080x1920, 24 sampled frames at 8fps, 3s MP4 each. Record render time, preserve source city and original pilot. Final 24fps timing/quality approval pending.
