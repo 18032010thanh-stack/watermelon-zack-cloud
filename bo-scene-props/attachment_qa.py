@@ -227,6 +227,12 @@ def actual_cast():
     (out/"ACTUAL_CAST_ATTACHMENT_QA.json").write_text(json.dumps({"scope":"actual red R6 static contact candidate only; no story scene, no motion sweep or final lighting approval","tests":rows},indent=2))
     print("Actual cast attachment candidate evidence generated")
 
+if "CC0_CAST_CATALOG_V1" in pathlib.Path(__file__).with_name("REQUEST.txt").read_text():
+    sys.path.insert(0,str(pathlib.Path(__file__).parent))
+    from cast_catalog_qa import run
+    run(sys.argv[sys.argv.index("--")+2])
+    raise SystemExit(0)
+
 if "ACTUAL_CAST_CONTACT_V1" in pathlib.Path(__file__).with_name("REQUEST.txt").read_text():
     actual_cast()
     raise SystemExit(0)
