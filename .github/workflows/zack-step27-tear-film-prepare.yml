@@ -1,0 +1,200 @@
+name: Zack Step 27 — tear film preparation
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-step27-tear-film-prepare.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: zack-step27-tear-film-prepare
+  cancel-in-progress: false
+jobs:
+  inputs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47673464722'
+          name: duration-clean-prebake
+          path: inputs/prebake
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47699553171'
+          name: b2-integrated-anatomy-replacement
+          path: inputs/assets
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Verify identities and inspect exact reusable scene objects
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '49ea2006829df48f1cdfc3c0f9e2e58fa296240b09273d83a87c74272018110f  inputs/assets/story_anatomy_working.blend' | sha256sum -c -
+          (cd inputs/prebake; sed 's@  evidence/@  @' prebake.sha256 | sha256sum -c -)
+          PRE=$(find inputs/prebake -type f -name '*.blend' -print -quit)
+          test -n "$PRE"
+          echo "59a01e6b7fb1d88d1a9b64c2eb24f767a3d793b21433d73c2793a29725755bfb  $PRE" | sha256sum -c -
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc1/install_blender.sh
+          cat > /tmp/inspect.py <<'PY'
+          import bpy,sys,json
+          from pathlib import Path
+          from mathutils import Vector
+          out=Path(sys.argv[sys.argv.index('--')+1])
+          def v(x):return list(x)
+          def obj(o):
+              return dict(name=o.name,type=o.type,location=v(o.matrix_world.translation),dimensions=v(o.dimensions),hide_render=o.hide_render,source_id=o.get('source_id'),materials=[m.name for m in getattr(o.data,'materials',[]) if m])
+          data={}
+          for s in bpy.data.scenes:
+              bpy.context.window.scene=s
+              rows=[]
+              for f in ([1,51,777,886,945] if 'StoryEyeAnatomy' not in bpy.data.scenes else [1]):
+                  s.frame_set(f);bpy.context.view_layer.update()
+                  rows.append(dict(frame=f,camera=obj(s.camera) if s.camera else None,objects=[obj(o) for o in s.objects if o.type in ('MESH','CAMERA','ARMATURE','CURVE') and (o.get('source_id') or any(k in o.name.lower() for k in ('tv','screen','sofa','couch','tear','irritant','onion','knife','kid','mom','camera')))]))
+              data[s.name]=dict(fps=s.render.fps,start=s.frame_start,end=s.frame_end,frames=rows)
+          if 'StoryEyeAnatomy' in bpy.data.scenes:
+              ids={o.get('source_id') for o in bpy.data.collections['EDU_BP3D_RightEye'].objects}
+              assert {'FJ1340','FJ1350','FJ1368'}<=ids
+              assert all(f'Illustrative_Tear_{i}' in bpy.data.objects for i in range(5))
+          out.write_text(json.dumps(data,indent=2))
+          PY
+          /tmp/blender/blender -b "$PRE" --python-exit-code 1 -P /tmp/inspect.py -- "$PWD/evidence/character_scene.json"
+          /tmp/blender/blender -b inputs/assets/story_anatomy_working.blend --python-exit-code 1 -P /tmp/inspect.py -- "$PWD/evidence/anatomy_scene.json"
+          find inputs -type f \( -name '*.blend' -o -name '*.zip' \) -exec sha256sum {} + > evidence/inputs.sha256
+          date -u +%FT%TZ > evidence/preflight_end_utc.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step27-verified-inputs
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install existing CPU speech pipeline
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          date -u +%FT%TZ > evidence/voice_start_utc.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg espeak-ng libsndfile1
+          python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install kokoro==0.9.4 soundfile numpy faster-whisper==1.1.1
+      - name: Synthesize continuous English voice and measure real duration
+        env:
+          CUDA_VISIBLE_DEVICES: ''
+          OMP_NUM_THREADS: '2'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          set -euo pipefail
+          cat > evidence/narration.txt <<'TXT'
+          Why does everything go blurry when you cry? Imagine trying to watch your favorite show with tears filling your eyes. The screen hasn't changed at all, but suddenly, its picture looks fuzzy. The explanation starts at the very front of your eye. Even when you're not crying, a thin layer of tears covers that surface. This tear film helps keep the surface smooth, so incoming light can form a clearer image. But when your eyes fill with extra tears, the surface can become uneven. Instead of entering the eye through a smooth layer, some light can be scattered or bent differently. The result can look like a blurry camera, even though your eyes haven't suddenly changed shape. As extra tears collect, some spill over the edge of your eyelids and run down your face. Blinking helps redistribute the tear film, and as the excess tears clear, your view can become sharper again. So the next time you cry and the world looks blurry, remember that even a tiny layer of liquid can change the way you see.
+          TXT
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import numpy as np
+          import soundfile as sf
+          import torch
+          from kokoro import KPipeline
+          torch.set_num_threads(2)
+          torch.manual_seed(42)
+          p=Path('evidence');sr=24000
+          script=(p/'narration.txt').read_text().strip()
+          pipe=KPipeline(lang_code='a',repo_id='hexgrad/Kokoro-82M',device='cpu')
+          def synth(speed):
+              chunks=[np.asarray(x,dtype=np.float32).reshape(-1) for _,_,x in pipe(script,voice='af_heart',speed=speed)]
+              x=np.concatenate(chunks);a=np.flatnonzero(np.abs(x)>.002)
+              assert len(a)
+              return x[max(0,a[0]-480):min(len(x),a[-1]+721)]
+          speed=1.15;x=synth(speed);first=len(x)/sr;attempts=[dict(speed=speed,seconds=first)]
+          if not 56<=first<=59.5:
+              speed=max(.85,min(1.35,speed*first/58.0));x=synth(speed);attempts.append(dict(speed=speed,seconds=len(x)/sr))
+          duration=len(x)/sr
+          sf.write(p/'narration_unpadded.wav',x,sr,subtype='PCM_16')
+          m=dict(status='VOICE_TIMING_CANDIDATE',word_count=len(script.split()),common_speed=speed,attempts=attempts,spoken_span_s=duration,slot_gap_s=60-duration,fit=56<=duration<=59.5,scope='One global speaking speed, no per-cue stretch; subjective listening pending.')
+          (p/'manifest.json').write_text(json.dumps(m,indent=2))
+          assert m['fit'], 'Voice does not fit 60s with acceptable padding; revise script, not frames'
+          n=round(.005*sr);x[:n]*=np.linspace(0,1,n);x[-n:]*=np.linspace(1,0,n)
+          sf.write(p/'narration_raw.wav',np.pad(x,(0,60*sr-len(x))),sr,subtype='PCM_16')
+          PY
+          python - <<'PY'
+          import json,re,difflib
+          from pathlib import Path
+          from faster_whisper import WhisperModel
+          p=Path('evidence')
+          model=WhisperModel('tiny.en',device='cpu',compute_type='int8',cpu_threads=2)
+          segments,info=model.transcribe(str(p/'narration_raw.wav'),language='en',word_timestamps=True,beam_size=3,vad_filter=False,condition_on_previous_text=False)
+          words=[]
+          for seg in segments:
+              for w in seg.words or []:
+                  words.append({'word':w.word.strip(),'start_s':w.start,'end_s':w.end,'probability':w.probability})
+          assert words and all(0<=w['start_s']<=w['end_s']<=60.1 for w in words)
+          expected=re.findall(r"[a-z]+(?:'[a-z]+)?",(p/'narration.txt').read_text().lower())
+          recognized=re.findall(r"[a-z]+(?:'[a-z]+)?",' '.join(w['word'] for w in words).lower())
+          similarity=difflib.SequenceMatcher(None,expected,recognized,autojunk=False).ratio()
+          (p/'narration_words.json').write_text(json.dumps({'status':'ASR_ESTIMATED_NOT_FORCED_ALIGNMENT','model':'faster-whisper tiny.en','sequence_similarity':similarity,'expected_word_count':len(expected),'recognized_word_count':len(recognized),'words':words,'scope':'ASR estimated word timings on raw candidate; verify recognition and timings before final captions'},indent=2))
+          PY
+          python - <<'PY'
+          import json,re
+          from pathlib import Path
+          p=Path('evidence');m=json.loads((p/'narration_words.json').read_text())
+          assert m['sequence_similarity']>=.97,'ASR transcript mismatch; inspect before producing captions'
+          words=m['words'];cues=[];group=[]
+          def emit():
+              if not group:return
+              text=' '.join(q['word'] for q in group)
+              cues.append([max(0,group[0]['start_s']),min(60,group[-1]['end_s']),text])
+              group.clear()
+          for w in words:
+              if group and (len(group)>=5 or len(' '.join(q['word'] for q in group))+1+len(w['word'])>32 or w['start_s']-group[-1]['end_s']>.4 or w['end_s']-group[0]['start_s']>2.3):emit()
+              group.append(w)
+              if w['word'].endswith(('.', '!', '?')):emit()
+          emit()
+          def stamp(t):
+              n=round(t*1000);h,n=divmod(n,3600000);m,n=divmod(n,60000);s,ms=divmod(n,1000)
+              return f'{h:02d}:{m:02d}:{s:02d},{ms:03d}'
+          blocks=[]
+          for i,(a,b,t) in enumerate(cues):
+              limit=cues[i+1][0] if i+1<len(cues) else 60
+              b=min(limit,max(b,a+.6))
+              if b<=a:continue
+              blocks.append(f'{len(blocks)+1}\n{stamp(a)} --> {stamp(b)}\n{t}\n')
+          (p/'captions.srt').write_text('\n'.join(blocks),encoding='utf-8')
+          (p/'caption_manifest.json').write_text(json.dumps({'status':'CAPTION_CANDIDATE','cue_count':len(blocks),'asr_similarity':m['sequence_similarity'],'max_words_per_cue':5,'scope':'Estimated ASR timings, short caption groups, sidecar only; visual positioning not yet approved'},indent=2))
+          PY
+          ffmpeg -nostdin -v error -i evidence/narration_raw.wav -af 'loudnorm=I=-16:TP=-1.5:LRA=7' -ar 48000 -c:a pcm_s16le evidence/narration.wav
+          ffmpeg -v info -i evidence/narration.wav -af ebur128=peak=true -f null - 2> evidence/loudness.txt
+          ffprobe -v error -show_entries format=duration -of json evidence/narration.wav > evidence/ffprobe.json
+          sha256sum evidence/narration.wav evidence/captions.srt > evidence/voice.sha256
+          date -u +%FT%TZ > evidence/voice_end_utc.txt
+          printf '%s\n' 'Narration candidate: Kokoro-82M (Apache-2.0 model weights), af_heart. Scientific references: https://pubmed.ncbi.nlm.nih.gov/29907632/ ; https://pmc.ncbi.nlm.nih.gov/articles/PMC3990466/ ; https://pmc.ncbi.nlm.nih.gov/articles/PMC7857002/ . Schematic optical illustration, not physical ray tracing.' > evidence/ATTRIBUTION.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step27-voice-candidate
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
