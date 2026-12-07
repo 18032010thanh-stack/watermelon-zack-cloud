@@ -1,1 +1,1 @@
-2026-12-07 ACTUAL_CAST_CONTACT_V1: red R6 original scale 1; flashlight and bread basket measured grip/mesh contact and targeted preview; no neutral fixture rerun or city changes.
+2026-12-07 ACTUAL_CAST_CONTACT_V1: basket delta only; upright handle alignment, real R6 contact candidates, one selected frame. Reuse flashlight result.
