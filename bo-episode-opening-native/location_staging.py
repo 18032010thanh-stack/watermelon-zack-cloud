@@ -11,22 +11,33 @@ small_props.register();large_props.register()
 sc=bpy.context.scene
 native=set(bpy.data.objects); native_count=len(native)
 ground_names={"Part.170","Part.171","Part.173","Part.174","Part.175","Part.176","Part.177"}
-def support(x,y):
-    dg=bpy.context.evaluated_depsgraph_get()
-    hit,p,n,_,o,_=sc.ray_cast(dg,(x,y,300),(0,0,-1),distance=305)
+# Keep ground and obstacle tests separate. Tree canopy above head height
+# is not floor obstruction. Nothing is hidden or deleted.
+def support(x,y,dg):
+    hit,p,n,_,o,_=sc.ray_cast(dg,(x,y,4.5),(0,0,-1),distance=9)
     if not hit or not (o.name in ground_names or o.name.lower().startswith(("road_","sidewalk","crosswalk"))):raise ValueError(f"{x:.2f},{y:.2f}: {o.name if hit else 'no surface'}")
     if n.z<.9:raise ValueError("sloped support")
     return float(p.z),o.name
 def select(sites,half):
+    dg=bpy.context.evaluated_depsgraph_get()
     attempts=[]
-    for x,y in sites:
-        try:
-            pts=[support(x+dx,y+dy) for dx in (-half[0],0,half[0]) for dy in (-half[1],0,half[1])]
-            zs=[a[0] for a in pts]
-            if max(zs)-min(zs)>.45:raise ValueError("height variation")
-            return x,y,support(x,y)[0],attempts,pts
-        except ValueError as e:attempts.append({"xy":[x,y],"reason":str(e)})
-    raise ValueError(str(attempts))
+    # Evaluate a coarse neighbourhood before selecting; sample the actual
+    # footprint, not only the center. Reject walls and debris on the ground.
+    offsets=sorted(((dx,dy) for dx in range(-24,25,4) for dy in range(-24,25,4)),key=lambda q:q[0]**2+q[1]**2)
+    seen=set()
+    for dx,dy in offsets:
+        for sx,sy in sites:
+            x,y=sx+dx,sy+dy
+            if (x,y) in seen:continue
+            seen.add((x,y))
+            try:
+                pts=[support(x+ox,y+oy,dg) for ox in (-half[0],-half[0]/2,0,half[0]/2,half[0]) for oy in (-half[1],-half[1]/2,0,half[1]/2,half[1])]
+                zs=[a[0] for a in pts]
+                if max(zs)-min(zs)>.45:raise ValueError("height variation")
+                return x,y,support(x,y,dg)[0],attempts,pts
+            except ValueError as e:
+                if len(attempts)<25:attempts.append({"xy":[x,y],"reason":str(e)})
+    raise ValueError("No usable sampled site: "+str(attempts))
 def asset(kind,x,y,z,yaw=0,scale=1):
     o=proplib.build(kind);o.location=(x,y,z);o.rotation_euler.z=math.radians(yaw);o.scale=(scale,)*3
     return o
@@ -99,13 +110,10 @@ def stage(role,x,y,z):
 # Source coordinates from verified LOCATION_MAP and native object inventory.
 # These are explicit candidates, not automatically approved locations.
 roles=[
- ("market",[(455,-56),(465,-58),(477,-57),(455,-61)],(10,8),(0,-33,9),18),
- ("school",[(242,-50),(249,-51),(250,-53),(282,-49)],(7,7),(0,-29,8),15),
- ("residential",[(170,-145),(171,-138),(169,-129),(171,-217),(173,-225),(172,-237),(175,-245)],(5,5),(18,0,7),14),
- ("square",[(285,-433),(300,-440),(270,-440)],(12,10),(-29,0,10),23),
- ("parking",[(420,-470),(460,-470),(500,-470)],(13,13),(24,25,13),24),
- ("repair",[(827,-253),(827,-265),(825,-277),(828,-290),(831,-242),(825,-180),(828,-171),(835,-207)],(6,12),(19,-22,10),22),
- ("vacant", [(-150,-400),(-160,-420),(-180,-380)],(22,16),(-35,-30,15),36)
+ ("market",[(455,-56),(465,-58),(477,-57),(455,27)],(10,8),(0,-33,9),18),
+ ("school",[(242,-50),(249,-51),(282,-49),(242,25)],(7,7),(0,-29,8),15),
+ ("residential",[(170,-145),(171,-138),(171,-217),(173,-225)],(7,6),(18,0,7),14),
+ ("repair",[(827,-253),(827,-265),(825,-277),(828,-290),(835,-207)],(9,12),(19,-22,10),22)
 ]
 
 # Reuse the same native scene, lighting and rig import; no repeated Blender launch.
