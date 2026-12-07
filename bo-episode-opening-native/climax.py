@@ -4,7 +4,7 @@ Uses existing frozen town, production wardrobe, poses and prop helpers.
 import sys,pathlib,math
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
 from adaptation import *
-from incident import giant,shadow,held,visible,look_at
+from incident import giant,shadow,held,visible,look_at,readable_camera
 import fall,jump
 from interaction_pose import compact_sit
 def stage_end(role,base,half):
@@ -27,7 +27,7 @@ def stage_end(role,base,half):
                 g.location.y=y-14+min(8,(t-1.7)*4)
                 for arm in g.children:
                     if arm.name.startswith("gk_arm_"):arm.rotation_euler.x=math.radians(65)
-        focus=(x,y,z+4.5);offset=(14,18,8)
+        focus=(x,y,z+3.1);offset=(3,16,5);frames=[12,58,116]
     elif role=="ride":
         a,r=person("jax","jax",2.45,3.55);d,dr=person("dad","dad",-2.45,3.55)
         for actor,dx in ((a,2.45),(d,-2.45)):compact_sit(actor,.05,dict(h=2.8,x=x+dx,y=y+3.55,yaw=0),scene=S)
@@ -37,7 +37,7 @@ def stage_end(role,base,half):
             van.location.y=y+travel
             for name in ("jax","dad"):rigs[name]["root"].location.y+=travel
             g.location.y=y-25+travel*.9
-        frames=[24,64,116];focus=(x,y+6,z+8);offset=(24,28,14)
+        frames=[24,64,116];focus=(x,y-3,z+9);offset=(32,38,13)
     elif role=="dawn":
         a,r=person("jax","jax",5,-4,0);d,dr=person("dad","dad",-5,-4,0)
         van=p("bo_ice_van",0,4);g=giant(x,y+28,z);look_at(g,x,y)
@@ -58,7 +58,7 @@ def stage_end(role,base,half):
                 visible(smoke.root,True);smoke.root.location.z=z+6+5*u
                 sun.data.energy=1.35+3*u;sun.data.color=(1,.83,.62)
                 bg.inputs[1].default_value=.45+.65*u
-        frames=[18,62,104,128];focus=(x,y+11,z+10);offset=(37,-50,22)
+        frames=[18,104,128];focus=(x,y+11,z+9);offset=(50,-68,28)
     elif role=="party":
         a,r=person("jax","jax",-4,0);d,dr=person("dad","dad",-7,2);n,nr=person("neighbor","red",0,0)
         b=p("bo_open_bin",4,0);p("bo_bin_lid",4,0,5.55)
@@ -71,7 +71,7 @@ def stage_end(role,base,half):
         act.point(n,.3,at_xy=(x+4,y));act.shock(n,2.2)
         sun.data.energy=3.5;bg.inputs[1].default_value=1.05
         def update(f):pass
-        focus=(x,y,z+3.5);offset=(10,-19,7);frames=[18,65,116]
+        focus=(x,y-1,z+3.2);offset=(3,20,5.5);frames=[65,116]
     elif role=="repair":
         a,r=person("jax","jax",-5,-4);d,dr=person("dad","dad",-1,-4)
         n,nr=person("neighbor","red",5,-4);m,mr=person("mechanic","ben",1,1,180)
@@ -81,7 +81,7 @@ def stage_end(role,base,half):
         act.point(d,.5,at_xy=(x,y+8));m.move(.8,.3,{"rarm.swing":80},ease="smooth")
         a.move(1.7,.3,{"rarm.swing":80},ease="smooth")
         def update(f):held(mr if f<54 else dr,k.root,(0,0,0))
-        focus=(x,y+2,z+4);offset=(15,-20,8)
+        focus=(x,y-2,z+3.6);offset=(8,-16,5);frames=[12,58]
     elif role=="court":
         k=kit("court",x,y,z);k.box((28,20,.08),(0,0,.04),"#658f91")
         for dx in (-14,0,14):k.box((.12,20,.025),(dx,0,.09),"#f6f3df")
@@ -102,17 +102,21 @@ def stage_end(role,base,half):
         beams=[light("rescue beam","SPOT",(x+dx,y-14.4,z+3),(x+dx,y+4,z+2.5),0,(1,.91,.73)) for dx in (-3.5,3.5)]
         def update(f):
             t=(f-1)/24
-            for beam in beams:beam.data.energy=35000 if t>=1.4 else 0
+            for beam in beams:
+                beam.data.energy=75000 if t>=1.4 else 0
+                beam.data.spot_size=math.radians(60)
+            sun.data.energy=.35 if t<1.4 else .60
+            bg.inputs[1].default_value=.20
             for qr,sr,i in crowd:
                 # Only owners within the authored beam enter the return phase.
                 start=1.5+i*.18 if i<3 else 3.25+(i-3)*.3
                 u=max(0,min(1,(t-start)/.8))
                 sr["root"].location=sr["root"].location.lerp(qr["root"].location,u)
                 sr["root"].scale=(1-.95*u,1-.95*u,max(.015,1-u));visible(sr["root"],u<1)
-        frames=[22,48,78,118];focus=(x,y-5,z+4);offset=(23,28,17)
+        frames=[22,48,118];focus=(x,y-6,z+4);offset=(31,19,14)
     elif role=="ending":
         a,r=person("jax","jax",-3,0);n,nr=person("neighbor","red",1,0)
-        m,mr=person("worker","ben",5,5);v=p("bo_rescue_truck",7,13,0,90)
+        m,mr=person("worker","ben",5,5);v=p("bo_rescue_truck",16,20,0,90)
         k=kit("bench",x+1,y+3,z);k.box((5.4,1.6,.25),(0,0,1.6),"#926b4c")
         for i in (-2.2,2.2):k.box((.4,1.4,1.5),(i,0,.75),"#687482")
         torch=p("bo_flashlight",1,0);torch.scale=(2.3,)*3
@@ -124,14 +128,24 @@ def stage_end(role,base,half):
             held(nr,torch,(0,0,.23))
             torch.scale=(2.3,)*3
             if f>=95:nr["root"].location.z=max(nr["root"].location.z,z+1.74)
-        frames=[20,46,82,116];focus=(x,y+1,z+3);offset=(10,15,6)
+        frames=[20,82,116];focus=(x-1,y+1,z+3.2);offset=(-4,16,5)
     data=S.bake(24)
     light("later fill","AREA",(x+10,y+10,z+15),(x,y,z+4),1800,size=12)
     for f in frames:
         for name,r in rigs.items():pose(r,data["frames"][f-1]["actors"][name],z)
         update(f);bpy.context.view_layer.update()
+        target=Vector(focus)
+        if role=="ride":target.y+=max(0,((f-1)/24-.8)*4)
+        pts=[]
+        for n,r in rigs.items():
+            if "shadow" not in n:pts.extend(r["parts"][part].matrix_world.translation.copy() for part in ("Head","Torso"))
+        if role=="alley":pts.append(lid.matrix_world.translation.copy())
+        if role=="party":pts.append(b.matrix_world.translation+Vector((0,0,3)))
+        if role=="court":pts.append(v.matrix_world.translation+Vector((0,0,4)))
+        if role=="ride":pts.append(van.matrix_world.translation+Vector((0,0,4)))
+        shot_offset=readable_camera(target,offset,pts)
         name=role+"_"+str(f).zfill(3)
-        rows.append(dict(role=role,frame=f,file=name+".png",center=[x,y,z],seconds=render(name,focus,offset,f),status="VISUAL_QA_PENDING"))
+        rows.append(dict(role=role,frame=f,file=name+".png",center=[x,y,z],camera_offset=list(shot_offset),seconds=render(name,target,shot_offset,f),status="VISUAL_QA_PENDING"))
 roles=[("alley",(663,-410),(4,10)),("ride",(420,-470),(11,15)),("dawn",(-150,-400),(32,30)),("party",(285,-433),(12,10))] if ep=="EP01" else [("repair",(835,-253),(9,12)),("court",(350,48),(18,15)),("ending",(285,-433),(12,10))]
 for role,base,half in roles:
     try:stage_end(role,base,half)
