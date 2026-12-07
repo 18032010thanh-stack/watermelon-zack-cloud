@@ -1,0 +1,72 @@
+{
+  "episode": "B",
+  "status": "TIMING_LOCKED_VISUAL_QA_PENDING",
+  "voice": {
+    "run_id": 47854346594,
+    "artifact": "simple-story-voice-B",
+    "duration_seconds": 20.184,
+    "sha256": "769ba9f908c95ae41550b02a502e904e04075f4bf2d5769965c3b49c5ee92c08",
+    "lufs": -16,
+    "true_peak_dbfs": -1.5
+  },
+  "fps": 30,
+  "frame_count": 606,
+  "shot_plan": [
+    {
+      "first": 1,
+      "last": 81,
+      "actor": "Mom",
+      "expression": "angry",
+      "camera": "medium three-quarter"
+    },
+    {
+      "first": 82,
+      "last": 186,
+      "actor": "Kid",
+      "expression": "neutral to nervous smile",
+      "camera": "close three-quarter"
+    },
+    {
+      "first": 187,
+      "last": 275,
+      "actor": "Kid",
+      "expression": "guilty to restrained smile",
+      "camera": "close, slight push"
+    },
+    {
+      "first": 276,
+      "last": 366,
+      "actor": "Mom",
+      "expression": "angry",
+      "camera": "medium, off-axis"
+    },
+    {
+      "first": 367,
+      "last": 439,
+      "actor": "Kid",
+      "expression": "laugh",
+      "camera": "close"
+    },
+    {
+      "first": 440,
+      "last": 499,
+      "actor": "Mom",
+      "expression": "shock to neutral",
+      "camera": "close reverse angle"
+    },
+    {
+      "first": 500,
+      "last": 606,
+      "actor": "Mom and Kid",
+      "expression": "happy and relieved",
+      "camera": "two-shot if unobstructed, fallback to separate reaction shots"
+    }
+  ],
+  "qa": [
+    "Avoid direct-to-camera gaze unless motivated; use source head-turn and source camera helpers.",
+    "Keep camera side consistent with actor facing, not arbitrary front-on compositions.",
+    "Use source relaxed hands; do not add new contact action.",
+    "Validate the final two-shot against scene occlusion before rendering.",
+    "No completed full-render or listening approval claimed."
+  ]
+}
