@@ -129,3 +129,14 @@ def set_lamps(root,on,frame=None,energy=30.0,angle_deg=38.0):
         if frame is not None:d.keyframe_insert("energy",frame=frame)
         out.append(o)
     return out
+
+def remove_bo_beanie(rig, actor_name):
+    """Remove only Bo's separate red bear beanie mesh; keep source and hair."""
+    prefix=actor_name+"_"
+    matches=[o for o in rig["collection"].objects if o.type=="MESH" and o.name==prefix+"Red Bear Beanie"]
+    hair=[o for o in rig["collection"].objects if o.type=="MESH" and o.name==prefix+"Messy Hair"]
+    if len(matches)!=1 or len(hair)!=1:
+        raise ValueError("Expected exact Bo beanie and hair objects: "+str([o.name for o in rig["collection"].objects]))
+    bpy.data.objects.remove(matches[0],do_unlink=True)
+    assert hair[0].name in rig["collection"].objects
+    return hair[0].name
