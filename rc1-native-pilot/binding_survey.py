@@ -68,33 +68,64 @@ def pairs(cx,cy,offsets,length):
                 results.append(dict(anchor=a[0][:3],direction=[dx,dy],offset=[lateral,along],track_a=a,track_b=b))
                 if len(results)>=12:return results
     return results
-# Known tested reference anchor, not location-root center.
-j02=pairs(824.49951171875,-359.4998779296875,[(0,0),(2,0),(-2,0),(0,2),(0,-2),(4,0),(-4,0),(0,4),(0,-4)],7)
-park=scene.objects.get("Park_Benches")
-assert park is not None,"P01 native root absent"
-pc=Vector((312.74249267578125,-198.71444702148438,0))
-grid=sorted([(x,y) for x in range(-24,25,4) for y in range(-24,25,4)],key=lambda p:p[0]*p[0]+p[1]*p[1])
-p01=pairs(pc.x,pc.y,grid,5)
-# Locate real nearby lens geometry without asserting its illumination or light pool.
-jc=Vector((285.49951171875,-285.4999694824219,1.75))
-lens=[]
-for o in scene.objects:
-    if not o.name.lower().startswith("lantern_glass"):continue
-    p=o.matrix_world.translation
-    d=(p-jc).xy.length
-    if d<=100:lens.append((d,o))
-lamp_candidates=[]
-for d,o in sorted(lens,key=lambda t:t[0])[:10]:
-    p=o.matrix_world.translation
-    sites=[]
-    for radius in (1,2,4,6):
+# Delta survey: anonymous 4-person staging and 3-person longer travel footprints.
+# Local +Y is forward; local +X is the right-hand side of the layout.
+def world(x,y,dx,dy,u,v):
+    return x+dy*u+dx*v,y-dx*u+dy*v
+
+def formation(x,y,dx,dy,spec):
+    paths=[]
+    for u,v,length in spec:
+        px,py=world(x,y,dx,dy,u,v)
+        p=track(px,py,dx,dy,length)
+        if p is None:return None
+        paths.append(p)
+    if max(p[0][2] for p in paths)-min(p[0][2] for p in paths)>.35:return None
+    return paths
+
+directions=((0,1),(0,-1),(1,0),(-1,0))
+lamp_names=("lantern_glass.013","lantern_glass.027","lantern_glass.009","lantern_glass.023","lantern_glass.020")
+lamp_layout=[(-4,0,0),(0,0,6),(5,5,5),(9,5,5)]
+lamp_results=[]
+lamp_attempts=0
+for name in lamp_names:
+    obj=scene.objects.get(name)
+    if obj is None:continue
+    p=obj.matrix_world.translation
+    per_lamp=0
+    for radius in (4,6,8,10):
+        if per_lamp>=4:break
         for k in range(8):
-            a=k*math.pi/4;x=p.x+radius*math.cos(a);y=p.y+radius*math.sin(a)
-            h=floor(x,y)
-            if h and clear((p.x,p.y,p.z),(x,y,h[0]+2.6)):
-                sites.append(dict(anchor=[x,y,h[0]],surface=h[1],radius=radius))
-    lamp_candidates.append(dict(lens=o.name,location=list(p),distance_from_anchor=d,clear_support=sites))
+            if per_lamp>=4:break
+            a=k*math.pi/4
+            x,y=p.x+radius*math.cos(a),p.y+radius*math.sin(a)
+            for dx,dy in directions:
+                lamp_attempts+=1
+                tracks=formation(x,y,dx,dy,lamp_layout)
+                if tracks is None:continue
+                q=tracks[1][0]
+                qend=tracks[1][-1]
+                # Geometry only: require lens-to-body line of sight at both ends.
+                if not clear(tuple(p),(q[0],q[1],q[2]+2.6)):continue
+                if not clear(tuple(p),(qend[0],qend[1],qend[2]+2.6)):continue
+                lamp_results.append(dict(lens=name,lens_location=list(p),origin=[x,y,q[2]],direction=[dx,dy],radius=radius,tracks=tracks,scope="support and lens line of sight only"))
+                per_lamp+=1
+                if per_lamp>=4:break
+# Reuse R4 route, then nearby translations. Preserve exact 14/6/6-stud path lengths.
+route_layout=[(0,0,14),(4,6,6),(8,6,6)]
+route_results=[]
+route_attempts=0
+offsets=sorted([(x,y) for x in range(-24,25,2) for y in range(-24,25,2)],key=lambda t:t[0]*t[0]+t[1]*t[1])
+for ox,oy in offsets:
+    if len(route_results)>=12:break
+    x=377.49951171875+ox;y=-193.49993896484375+oy
+    for dx,dy in directions:
+        route_attempts+=1
+        tracks=formation(x,y,dx,dy,route_layout)
+        if tracks is None:continue
+        route_results.append(dict(origin=tracks[0][0][:3],direction=[dx,dy],offset=[ox,oy],tracks=tracks))
+        if len(route_results)>=12:break
 assert len(scene.objects)==initial_count and sha(native_path)==native_hash
-report=dict(scope="read-only native support and geometry; no visual approval or light-pool proof",native_sha256=native_hash,native_objects=initial_count,j02_pairs=j02,p01_pairs=p01,j06_lens_candidates=lamp_candidates,surface_counts=counts)
+report=dict(scope="anonymous native support and corridor survey only; no production camera, light-pool, or visual approval",native_sha256=native_hash,native_objects=initial_count,lamp_formation_spec=lamp_layout,route_formation_spec=route_layout,lamp_formations=lamp_results,route_formations=route_results,lamp_attempts=lamp_attempts,route_attempts=route_attempts,surface_counts=dict(counts))
 (out/"BINDING_SURVEY.json").write_text(json.dumps(report,indent=2))
-print(json.dumps(dict(j02=len(j02),p01=len(p01),j06_lenses=len(lamp_candidates),surface_queries=len(cache))))
+print(json.dumps(dict(lamp_formations=len(lamp_results),route_formations=len(route_results),lamp_attempts=lamp_attempts,route_attempts=route_attempts,surface_queries=len(cache))))
