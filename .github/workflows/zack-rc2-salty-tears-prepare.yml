@@ -1,0 +1,163 @@
+name: Zack RC2 — Salty tears voice and packed-scene preparation
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-rc2-salty-tears-prepare.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU speech synthesis
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg espeak-ng libsndfile1
+          python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install kokoro==0.9.4 soundfile numpy faster-whisper==1.1.1
+          mkdir -p evidence
+      - name: Synthesize and measure one voice at a common speed
+        env:
+          CUDA_VISIBLE_DEVICES: ''
+          OMP_NUM_THREADS: '2'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,math
+          from pathlib import Path
+          import numpy as np
+          import soundfile as sf
+          import torch
+          from kokoro import KPipeline
+          torch.set_num_threads(2)
+          torch.manual_seed(42)
+          p=Path('evidence');sr=24000;fps=30
+          groups=[["hook","Have you ever cried so much that a tear rolled down to your lips? That tiny drop might taste surprisingly salty. But your body isn't making salt water just because you're sad."],["gland","Tears are made by glands around your eyes. Even when you aren't crying, a thin layer of liquid keeps the surface of your eyes moist."],["ions","Most of a tear is water. Dissolved inside it are tiny charged particles, including sodium and chloride. Those are also the ions that make ordinary table salt taste salty."],["function","These substances aren't just there for flavor. Together with water and other components, they help maintain a healthy surface on the eye."],["overflow","When extra tears collect faster than they drain away, some spill over your eyelids and run down your cheeks. If a drop reaches your lips, you can taste those dissolved salts."],["payoff","So whether you're laughing, upset, or just wiping away a tear, that salty taste comes from what's already in the liquid. Your eyes have their own tiny supply of salty water."]]
+          pipe=KPipeline(lang_code='a',repo_id='hexgrad/Kokoro-82M',device='cpu')
+          def speak(speed):
+              out=[]
+              for key,txt in groups:
+                  arr=[np.asarray(x,dtype=np.float32).reshape(-1) for _,_,x in pipe(txt,voice='af_heart',speed=speed)]
+                  x=np.concatenate(arr);active=np.flatnonzero(np.abs(x)>.002)
+                  assert len(active)
+                  x=x[max(0,active[0]-480):min(len(x),active[-1]+721)]
+                  n=min(120,len(x)//2);x[:n]*=np.linspace(0,1,n);x[-n:]*=np.linspace(1,0,n)
+                  out.append(x)
+              return out
+          speed=1.2;parts=speak(speed);gap=round(.16*sr)
+          spoken=(sum(map(len,parts))+(len(parts)-1)*gap)/sr
+          # One adaptive retry at a common speed, not six independently stretched cues.
+          if not 55<=spoken<=58:
+              speed=max(.82,min(1.35,speed*spoken/56.8));parts=speak(speed)
+          spoken=(sum(map(len,parts))+(len(parts)-1)*gap)/sr
+          assert spoken<=59.5,spoken
+          pcm=np.zeros(60*sr,dtype=np.float32);pos=0;cues=[]
+          for i,((key,txt),x) in enumerate(zip(groups,parts)):
+              pcm[pos:pos+len(x)]=x
+              cues.append(dict(beat=key,text=txt,start_sample=pos,end_sample=pos+len(x),start_s=pos/sr,end_s=(pos+len(x))/sr))
+              pos+=len(x)+(gap if i+1<len(parts) else 0)
+          sf.write(p/'narration_raw.wav',pcm,sr,subtype='PCM_16')
+          (p/'narration.txt').write_text('\n'.join(q['text'] for q in cues)+'\n')
+          (p/'manifest.json').write_text(json.dumps(dict(status='RC2_SALTY_TEARS_VOICE_CANDIDATE',common_speed=speed,spoken_with_gaps_s=spoken,ending_gap_s=60-spoken,cue_timing=cues,scope='Measured narration for salty tears, no visual approval.'),indent=2))
+          PY
+          python - <<'PY'
+          import json,re,difflib
+          from pathlib import Path
+          from faster_whisper import WhisperModel
+          p=Path('evidence')
+          model=WhisperModel('tiny.en',device='cpu',compute_type='int8',cpu_threads=2)
+          segments,info=model.transcribe(str(p/'narration_raw.wav'),language='en',word_timestamps=True,beam_size=3,vad_filter=False,condition_on_previous_text=False)
+          words=[]
+          for seg in segments:
+              for w in seg.words or []:
+                  words.append({'word':w.word.strip(),'start_s':w.start,'end_s':w.end,'probability':w.probability})
+          assert words and all(0<=w['start_s']<=w['end_s']<=60.1 for w in words)
+          expected=re.findall(r"[a-z]+(?:'[a-z]+)?",(p/'narration.txt').read_text().lower())
+          recognized=re.findall(r"[a-z]+(?:'[a-z]+)?",' '.join(w['word'] for w in words).lower())
+          similarity=difflib.SequenceMatcher(None,expected,recognized,autojunk=False).ratio()
+          (p/'narration_words.json').write_text(json.dumps({'status':'ASR_ESTIMATED_NOT_FORCED_ALIGNMENT','model':'faster-whisper tiny.en','sequence_similarity':similarity,'expected_word_count':len(expected),'recognized_word_count':len(recognized),'words':words,'scope':'ASR estimated word timings on raw candidate; verify recognition and timings before final captions'},indent=2))
+          PY
+          python - <<'PY'
+          import json,re
+          from pathlib import Path
+          p=Path('evidence');m=json.loads((p/'narration_words.json').read_text())
+          assert m['sequence_similarity']>=.97,'ASR transcript mismatch; inspect before producing captions'
+          words=m['words'];cues=[];group=[]
+          def emit():
+              if not group:return
+              text=' '.join(q['word'] for q in group)
+              cues.append([max(0,group[0]['start_s']),min(60,group[-1]['end_s']),text])
+              group.clear()
+          for w in words:
+              if group and (len(group)>=5 or len(' '.join(q['word'] for q in group))+1+len(w['word'])>32 or w['start_s']-group[-1]['end_s']>.4 or w['end_s']-group[0]['start_s']>2.3):emit()
+              group.append(w)
+              if w['word'].endswith(('.', '!', '?')):emit()
+          emit()
+          def stamp(t):
+              n=round(t*1000);h,n=divmod(n,3600000);m,n=divmod(n,60000);s,ms=divmod(n,1000)
+              return f'{h:02d}:{m:02d}:{s:02d},{ms:03d}'
+          blocks=[]
+          for i,(a,b,t) in enumerate(cues):
+              limit=cues[i+1][0] if i+1<len(cues) else 60
+              b=min(limit,max(b,a+.6))
+              if b<=a:continue
+              blocks.append(f'{len(blocks)+1}\n{stamp(a)} --> {stamp(b)}\n{t}\n')
+          (p/'captions.srt').write_text('\n'.join(blocks),encoding='utf-8')
+          (p/'caption_manifest.json').write_text(json.dumps({'status':'CAPTION_CANDIDATE','cue_count':len(blocks),'asr_similarity':m['sequence_similarity'],'max_words_per_cue':5,'scope':'Estimated ASR timings, short caption groups, sidecar only; visual positioning not yet approved'},indent=2))
+          PY
+          ffmpeg -nostdin -v error -i evidence/narration_raw.wav -af 'loudnorm=I=-16:TP=-1.5:LRA=7' -ar 48000 -c:a pcm_s16le evidence/narration.wav
+          ffprobe -v error -show_entries stream=codec_type,duration,sample_rate -of json evidence/narration.wav > evidence/ffprobe.json
+          ffmpeg -v info -i evidence/narration.wav -af ebur128=peak=true -f null - 2> evidence/loudness.txt
+          printf 'Narration candidate: hexgrad/Kokoro-82M, Apache-2.0 model weights, af_heart voice, https://huggingface.co/hexgrad/Kokoro-82M\n' > evidence/ATTRIBUTION.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc2-salty-tears-voice
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+  bake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47699553171'
+          name: b2-integrated-anatomy-replacement
+          path: inputs/assets
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Bake two working scenes in one Blender session
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          echo '49ea2006829df48f1cdfc3c0f9e2e58fa296240b09273d83a87c74272018110f  inputs/assets/story_anatomy_working.blend' | sha256sum -c -
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc2/install_blender.sh
+          python -m py_compile working/rc2/episodes/salty-tears/bake_scenes.py
+          /tmp/blender/blender -b inputs/assets/story_anatomy_working.blend --python-exit-code 1 -P working/rc2/episodes/salty-tears/bake_scenes.py -- "$PWD/evidence" | tee evidence/bake.log
+          rm -f evidence/*.blend1
+          (cd evidence && sha256sum salt_gland.blend salt_macro.blend > scenes.sha256)
+          printf '%s\n' 'BodyParts3D © The Database Center for Life Science, CC Attribution 4.0 International; https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html ; scene visibility and camera adapted. Macro symbols illustrative.' > evidence/ATTRIBUTION.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc2-salty-tears-scenes
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
