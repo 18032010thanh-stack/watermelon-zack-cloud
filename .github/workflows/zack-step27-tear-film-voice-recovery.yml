@@ -1,0 +1,110 @@
+name: Zack Step 27 — voice recovery only
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-step27-tear-film-voice-recovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: zack-step27-tear-film-voice-recovery
+  cancel-in-progress: false
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47782039623'
+          name: step27-voice-candidate
+          path: inputs/voice
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Reuse generated voice and apply one modest global tempo correction
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          date -u +%FT%TZ > evidence/recovery_start_utc.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python -m pip install faster-whisper==1.1.1
+          cp inputs/voice/narration.txt evidence/
+          python - <<'PY'
+          import json,wave,subprocess
+          from pathlib import Path
+          p=Path('evidence');base=Path('inputs/voice')
+          m=json.loads((base/'manifest.json').read_text())
+          with wave.open(str(base/'narration_unpadded.wav')) as w:
+              original=w.getnframes()/w.getframerate()
+          assert abs(original-54.724041666666665)<.02
+          factor=original/58.0
+          assert .93<=factor<=1.07
+          subprocess.run(['ffmpeg','-nostdin','-v','error','-i',str(base/'narration_unpadded.wav'),'-af',f'atempo={factor:.9f}','-ar','24000','-ac','1','-c:a','pcm_s16le',str(p/'narration_unpadded.wav')],check=True)
+          with wave.open(str(p/'narration_unpadded.wav')) as w:duration=w.getnframes()/w.getframerate()
+          assert 56<=duration<=59.5,duration
+          subprocess.run(['ffmpeg','-nostdin','-v','error','-i',str(p/'narration_unpadded.wav'),'-af','apad','-t','60','-ar','24000','-c:a','pcm_s16le',str(p/'narration_raw.wav')],check=True)
+          m.update(status='VOICE_TIMING_RECOVERED_CANDIDATE',original_spoken_span_s=original,spoken_span_s=duration,slot_gap_s=60-duration,fit=True,global_tempo_factor=factor,reused_artifact=16043277701,tts_calls_this_run=0,scope='One global pitch-preserving tempo correction; no individual cue stretching, no Blender. Subjective listening pending.')
+          (p/'manifest.json').write_text(json.dumps(m,indent=2))
+          PY
+          python - <<'PY'
+          import json,re,difflib
+          from pathlib import Path
+          from faster_whisper import WhisperModel
+          p=Path('evidence')
+          model=WhisperModel('tiny.en',device='cpu',compute_type='int8',cpu_threads=2)
+          segments,info=model.transcribe(str(p/'narration_raw.wav'),language='en',word_timestamps=True,beam_size=3,vad_filter=False,condition_on_previous_text=False)
+          words=[]
+          for seg in segments:
+              for w in seg.words or []:
+                  words.append({'word':w.word.strip(),'start_s':w.start,'end_s':w.end,'probability':w.probability})
+          assert words and all(0<=w['start_s']<=w['end_s']<=60.1 for w in words)
+          expected=re.findall(r"[a-z]+(?:'[a-z]+)?",(p/'narration.txt').read_text().lower())
+          recognized=re.findall(r"[a-z]+(?:'[a-z]+)?",' '.join(w['word'] for w in words).lower())
+          similarity=difflib.SequenceMatcher(None,expected,recognized,autojunk=False).ratio()
+          (p/'narration_words.json').write_text(json.dumps({'status':'ASR_ESTIMATED_NOT_FORCED_ALIGNMENT','model':'faster-whisper tiny.en','sequence_similarity':similarity,'expected_word_count':len(expected),'recognized_word_count':len(recognized),'words':words,'scope':'ASR estimated word timings on raw candidate; verify recognition and timings before final captions'},indent=2))
+          PY
+          python - <<'PY'
+          import json,re
+          from pathlib import Path
+          p=Path('evidence');m=json.loads((p/'narration_words.json').read_text())
+          assert m['sequence_similarity']>=.97,'ASR transcript mismatch; inspect before producing captions'
+          words=m['words'];cues=[];group=[]
+          def emit():
+              if not group:return
+              text=' '.join(q['word'] for q in group)
+              cues.append([max(0,group[0]['start_s']),min(60,group[-1]['end_s']),text])
+              group.clear()
+          for w in words:
+              if group and (len(group)>=5 or len(' '.join(q['word'] for q in group))+1+len(w['word'])>32 or w['start_s']-group[-1]['end_s']>.4 or w['end_s']-group[0]['start_s']>2.3):emit()
+              group.append(w)
+              if w['word'].endswith(('.', '!', '?')):emit()
+          emit()
+          def stamp(t):
+              n=round(t*1000);h,n=divmod(n,3600000);m,n=divmod(n,60000);s,ms=divmod(n,1000)
+              return f'{h:02d}:{m:02d}:{s:02d},{ms:03d}'
+          blocks=[]
+          for i,(a,b,t) in enumerate(cues):
+              limit=cues[i+1][0] if i+1<len(cues) else 60
+              b=min(limit,max(b,a+.6))
+              if b<=a:continue
+              blocks.append(f'{len(blocks)+1}\n{stamp(a)} --> {stamp(b)}\n{t}\n')
+          (p/'captions.srt').write_text('\n'.join(blocks),encoding='utf-8')
+          (p/'caption_manifest.json').write_text(json.dumps({'status':'CAPTION_CANDIDATE','cue_count':len(blocks),'asr_similarity':m['sequence_similarity'],'max_words_per_cue':5,'scope':'Estimated ASR timings, short caption groups, sidecar only; visual positioning not yet approved'},indent=2))
+          PY
+          ffmpeg -nostdin -v error -i evidence/narration_raw.wav -af 'loudnorm=I=-16:TP=-1.5:LRA=7' -ar 48000 -c:a pcm_s16le evidence/narration.wav
+          ffmpeg -v info -i evidence/narration.wav -af ebur128=peak=true -f null - 2> evidence/loudness.txt
+          ffprobe -v error -show_entries format=duration -of json evidence/narration.wav > evidence/ffprobe.json
+          sha256sum evidence/narration.wav evidence/captions.srt > evidence/voice.sha256
+          date -u +%FT%TZ > evidence/recovery_end_utc.txt
+          printf '%s\n' 'Narration: Kokoro-82M (Apache-2.0 model weights), af_heart, recovered from run 47782039623.' > evidence/ATTRIBUTION.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step27-voice-recovered
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
