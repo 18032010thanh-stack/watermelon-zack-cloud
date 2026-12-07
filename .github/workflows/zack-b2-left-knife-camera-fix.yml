@@ -1,0 +1,220 @@
+name: Zack B2 — V2 — correct blade direction and unobstructed chop camera
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2-left-knife-camera-fix.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  character:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        kind: [character]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Fit actual blade direction and screen camera visibility
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          # Use the original licensed scan rather than the overly pink substitute.
+          cat > /tmp/sweep.py <<'PY'
+          import bpy,sys,math,json,time
+          from pathlib import Path
+          from mathutils import Vector,Quaternion
+          from bpy_extras.object_utils import world_to_camera_view
+          out=Path(sys.argv[sys.argv.index('--')+1]);out.mkdir(exist_ok=True)
+          records=[]
+          def center(o):
+              pts=[o.matrix_world@Vector(p) for p in o.bound_box]
+              return Vector(tuple((min(p[i] for p in pts)+max(p[i] for p in pts))/2 for i in range(3)))
+          def aim(c,t):c.rotation_euler=(Vector(t)-c.location).to_track_quat('-Z','Y').to_euler()
+          def setscene(s):
+              bpy.context.window.scene=s;s.render.resolution_x=360;s.render.resolution_y=640;s.render.resolution_percentage=100
+              s.render.image_settings.file_format='PNG'
+              if s.render.engine=='CYCLES':s.cycles.samples=8;s.cycles.use_denoising=True
+          def render(s,name,params):
+              bpy.context.view_layer.update();s.render.filepath=str(out/'raw'/f'{name}.png');t=time.monotonic()
+              bpy.ops.render.render(write_still=True)
+              records.append({'name':name,'params':params,'render_seconds':round(time.monotonic()-t,2),'samples':s.cycles.samples if s.render.engine=='CYCLES' else None,'engine':s.render.engine,'resolution':[360,640]})
+              (out/'variants.json').write_text(json.dumps(records,indent=2))
+          def bsdf(name):return next(n for n in bpy.data.materials[name].node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+          import ast
+          from mathutils import Matrix
+          from mathutils.bvhtree import BVHTree
+          src=Path('rc/engine/zack-3d-short/scripts/kitchen_shots.py')
+          sys.path.insert(0,str(src.parent))
+          import doc_pose as D
+          def upd():bpy.context.view_layer.update()
+          tree=ast.parse(src.read_text())
+          for node in tree.body:
+              if isinstance(node,ast.FunctionDef) and node.name in ('wp','reach','body_frame'):
+                  exec(compile(ast.Module(body=[node],type_ignores=[]),str(src),'exec'),globals())
+          s=bpy.context.scene;setscene(s);s.frame_set(550);upd()
+          old=bpy.data.objects['yellow_onion'];mom=bpy.data.objects['Mom_rig'];body=bpy.data.objects['Mom_body'];knife=bpy.data.objects['Knife'];board=bpy.data.objects['wooden_cutting_board']
+          original=s.camera;cam=bpy.data.objects.new('ContactReviewCamera',original.data.copy());cam.data.animation_data_clear();s.collection.objects.link(cam);cam.data.dof.use_dof=False;s.camera=cam
+          def bbox(objs):
+              pts=[o.matrix_world@Vector(p) for o in objs for p in o.bound_box]
+              return Vector(tuple(min(v[i] for v in pts) for i in range(3))),Vector(tuple(max(v[i] for v in pts) for i in range(3)))
+          lo,hi=bbox([old]);target=(lo+hi)*.5;base=original.matrix_world.translation-target
+          cam.location=target+Quaternion(Vector((0,0,1)),math.radians(65))@base+Vector((0,0,.10));aim(cam,target);cam.data.lens=original.data.lens
+          # Cutaway gas belongs after the cut, not over the hero prop.
+          vol=next(n for n in bpy.data.materials['GasVolume'].node_tree.nodes if n.type=='PRINCIPLED_VOLUME')
+          dens=vol.inputs['Density'].links[0].from_node
+          assert dens.type=='MATH' and dens.operation=='MULTIPLY'
+          dens.inputs[1].default_value=0;vol.inputs['Emission Strength'].default_value=0
+          oc=center(old);meshes=[old];old.hide_render=False
+          def world_bvh(o):
+              dg=bpy.context.evaluated_depsgraph_get();ev=o.evaluated_get(dg);me=ev.to_mesh()
+              try:return BVHTree.FromPolygons([ev.matrix_world@v.co for v in me.vertices],[tuple(p.vertices) for p in me.polygons],all_triangles=False)
+              finally:ev.to_mesh_clear()
+          onion_bvh=world_bvh(old)
+          bones=list(mom.pose.bones);saved={b.name:b.matrix_basis.copy() for b in bones}
+          fwd,left=body_frame(mom);right=-left
+          knife.animation_data_clear();knife.rotation_mode='QUATERNION'
+          blade_parts=[o for o in knife.children if o.type=='MESH' and 'blade' in o.name.lower()]
+          handle_parts=[o for o in knife.children if o.type=='MESH' and 'handle' in o.name.lower()]
+          assert blade_parts and handle_parts
+          handle_local=Vector((-.06,0,.022))
+          p=mom.pose.bones
+          def left_wrist():return mom.matrix_world@p['wrist.L'].matrix
+          def set_pose(height):
+              for b in bones:b.matrix_basis=saved[b.name]
+              upd()
+              rt=oc+right*(max(hi-lo)*.5+.045)+Vector((0,0,.055))-fwd*.015
+              lt=oc+left*.16+Vector((0,0,height))
+              reach(mom,'R',rt,-fwd*.2-left+Vector((0,0,-.8)))
+              reach(mom,'L',lt,-fwd*.2+left+Vector((0,0,-.8)))
+              upd()
+          # The author rig uses an analytic reach solver but does not actually attach the knife.
+          # Fit the grip from the proximal finger bones, then freeze the transform relative to wrist.
+          set_pose(.15)
+          palm=sum((wp(mom,p[f'finger{i}-1.L'].head) for i in '2345'),Vector((0,0,0)))/4
+          across=(wp(mom,p['finger2-1.L'].head)-wp(mom,p['finger5-1.L'].head)).normalized()
+          if across.dot(oc-palm)<0:across=-across
+          to_onion=oc-palm
+          horiz=Vector((to_onion.x,to_onion.y,0))
+          if horiz.length<.01:horiz=right.copy()
+          horiz.normalize()
+          wrist=left_wrist();m=world_bvh(body)
+          results=[]
+          for angle in (-18,0,18):
+              x=Quaternion(Vector((0,0,1)),math.radians(angle))@horiz
+              z=Vector((0,0,1));y=z.cross(x).normalized()
+              rot=Matrix((x,y,z)).transposed().to_quaternion()
+              for dz in (-.012,0,.012):
+                  for df in (-.012,0,.012):
+                      g=palm+Vector((0,0,dz))+fwd*df
+                      knife.rotation_quaternion=rot;knife.location=g-rot@handle_local;upd()
+                      blade=[world_bvh(o) for o in blade_parts];hb=world_bvh(handle_parts[0])
+                      n=sum(len(m.overlap(b)) for b in blade)
+                      h=len(m.overlap(hb))
+                      fingers=[wp(mom,p[f'finger{i}-2.L'].head) for i in '2345']
+                      dist=sum(hb.find_nearest(t)[3] for t in fingers)/4
+                      # Contact near handle is desirable; no blade/body or blade/onion intersection in approach.
+                      on=sum(len(onion_bvh.overlap(b)) for b in blade)
+                      tip=knife.matrix_world@Vector((.20,0,0))
+                      midblade=knife.matrix_world@Vector((.10,0,0))
+                      horizontal_error=Vector((midblade.x-oc.x,midblade.y-oc.y,0)).length
+                      score=100*(n+on)+1000*dist+500*horizontal_error
+                      rel=wrist.inverted()@knife.matrix_world
+                      results.append((score,rel.copy(),dict(angle=angle,dz=dz,df=df,blade_body=n,blade_onion=on,handle_surface_pairs=h,finger_handle_distance=dist,score=score)))
+          results.sort(key=lambda x:x[0]);best=results[0]
+          (out/'grip_search.json').write_text(json.dumps([x[2] for x in results],indent=2))
+          rel=best[1]
+          # Pre-cut approach only: lower quickly and cut away before crossing the intact scan.
+          # Numerically evaluate all frame poses before selecting an approach amplitude.
+          trials=[]
+          for drop in (.025,.045,.065):
+              rows=[]
+              for i in range(12):
+                  u=i/11;v=u*u*(3-2*u)
+                  set_pose(.15-drop*v)
+                  knife.matrix_world=left_wrist()@rel;upd()
+                  m=world_bvh(body);bl=[world_bvh(o) for o in blade_parts]
+                  rows.append(dict(frame=i,body_onion=len(m.overlap(onion_bvh)),body_blade=sum(len(m.overlap(x)) for x in bl),blade_onion=sum(len(onion_bvh.overlap(x)) for x in bl)))
+              trials.append(dict(drop=drop,frames=rows,intersections=sum(sum(x[k] for k in ('body_onion','body_blade','blade_onion')) for x in rows)))
+          trials.sort(key=lambda t:(t['intersections'],-t['drop']));selected=trials[0]
+          (out/'motion_screen.json').write_text(json.dumps({'trials':trials,'selected':selected,'scope':'surface intersection screening; intended handle contact allowed; no actual slicing'},indent=2))
+          assert selected['intersections']==0,'No collision-free approach found; preserve diagnostic, do not render invalid motion'
+          # Choose an overhead viewpoint using actual camera rays at the midpoint.
+          # Never remove cabinets or other scene objects just to make an arbitrary camera fit.
+          set_pose(.15-selected['drop']*.5);knife.matrix_world=left_wrist()@rel;upd()
+          middle_blade=knife.matrix_world@Vector((.10,0,.022))
+          grip_world=knife.matrix_world@handle_local
+          look=(oc+grip_world+middle_blade)/3
+          hero={'onion':(oc,{old.name}),'blade':(middle_blade,{o.name for o in blade_parts}),'handle':(grip_world,{o.name for o in handle_parts}|{body.name})}
+          cams=[]
+          for yawdeg in (-90,-45,0,45,90,135,180,225):
+              for elev in (45,60,75):
+                  direction=Quaternion(Vector((0,0,1)),math.radians(yawdeg))@Vector((0,-math.cos(math.radians(elev)),math.sin(math.radians(elev))))
+                  cam.location=look+direction*.68;aim(cam,look);cam.data.lens=48;upd()
+                  dg=bpy.context.evaluated_depsgraph_get()
+                  hits={};score=0
+                  for name,(p0,allowed) in hero.items():
+                      v=p0-cam.location;ok,loc,n,idx,o,matrix=s.ray_cast(dg,cam.location,v.normalized(),distance=v.length+.04)
+                      hits[name]=o.name if ok else None
+                      visible=not ok or o.name in allowed or (loc-p0).length<.014
+                      uv=world_to_camera_view(s,cam,p0)
+                      score+=int(visible and .12<uv.x<.88 and .10<uv.y<.90)
+                  cams.append((score,yawdeg,elev,cam.matrix_world.copy(),hits))
+          cams.sort(key=lambda c:(c[0],-abs(c[2]-60)),reverse=True)
+          (out/'camera_screen.json').write_text(json.dumps([dict(score=c[0],yaw=c[1],elevation=c[2],hits=c[4]) for c in cams],indent=2))
+          bestcam=cams[0];cam.matrix_world=bestcam[3];cam.data.lens=48;upd()
+          assert bestcam[0]>=2,'No readable candidate from 24 screened cameras'
+          for i in range(12):
+              u=i/11;v=u*u*(3-2*u);set_pose(.15-selected['drop']*v);knife.matrix_world=left_wrist()@rel;upd()
+              render(s,f'motion_{i:04d}',{'frame':i,'drop_m':selected['drop'],'scope':'fast pre-cut motion; correct blade direction and ray-screened camera; no actual slice'})
+          PY
+          python -m py_compile /tmp/sweep.py
+          /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P /tmp/sweep.py -- "$PWD/evidence" | tee evidence/render.log
+          for F in evidence/raw/*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          p=Path('evidence');r=json.loads((p/'variants.json').read_text())
+          assert len(r)==12
+          im=Image.new('RGB',(960,1380),(25,25,25));d=ImageDraw.Draw(im)
+          for i,x in enumerate(r):
+              im.paste(Image.open(p/'post'/(x['name']+'.png')).convert('RGB').resize((240,427)),((i%4)*240,(i//4)*460))
+              d.text(((i%4)*240+5,(i//4)*460+430),x['name'],fill='white')
+          im.save(p/'comparison.jpg',quality=94)
+          PY
+          ffmpeg -v error -framerate 30 -i evidence/post/motion_%04d.png -frames:v 12 -c:v libx264 -crf 18 -pix_fmt yuv420p evidence/motion.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b2-left-knife-camera-fix
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
