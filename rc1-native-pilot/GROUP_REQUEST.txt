@@ -3,3 +3,5 @@ Anonymous two- and three-actor native route probes at verified anchors. Existing
 R2: J02 diagnostics rejected 96 candidates (50 crop, 24 unsupported slope, 18 screen overlap, 4 body intersection). Use fixed group-centered mid-motion framing with explicit width/height margins, staggered routes and larger spacing. Preserve support/occlusion/intersection gates; no final approval.
 
 R3: R2 rejected 288 variants. J02: 91 crop, 48 unsupported, 5 overlap. Road076: 30 crop, 48 foreground occlusion, 14 overlap, 4 trajectory obstruction, 48 unsupported. Stop long parallel paths: use stationary paired point/reaction at J02 and short staggered running at Road076. Fit camera via author box subject from swept actor bounds across 36 frames. Preserve all support, visibility, collision and projection gates. No final approval.
+
+R4: retain R3 staging; tighter group framing, elevated oblique camera, multiple low foot visibility rays, longer run 8/6/4.5 studs on proven corridors. Validate all 36 baked frames, render frames 12–27 per site. No final approval.
