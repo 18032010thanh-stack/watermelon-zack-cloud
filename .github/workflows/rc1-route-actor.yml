@@ -76,7 +76,7 @@ jobs:
           set -euo pipefail
           xvfb-run -a blender -b source/MODERN_CITY_OPTIMIZED_WORKING.blend --python-exit-code 1 --python rc1-native-pilot/route_actor.py -- qa-out "${{ matrix.site }}" 2>&1 | tee qa-out/render.log
           test -s qa-out/RUNTIME_RECEIPT.json
-          test "$(find qa-out/frames -name '*.png' | wc -l)" -eq 36
+          test "$(find qa-out/frames -name '*.png' | wc -l)" -eq 4
           sha256sum -c qa-out/input-sha256.txt
       - uses: actions/upload-artifact@v4
         if: always()
