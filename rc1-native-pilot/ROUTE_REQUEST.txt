@@ -1,1 +1,3 @@
 Anonymous technical route proof across four existing native roots. One actor per site; author walk/run and camera; ground support, trajectory clearance, framing. No story data, wardrobe/prop/contact/group approval, or final render.
+
+R2: reuse all four verified native anchors and motions. Evaluate thirty camera profiles per site, check feet and body occlusion, prefer native background coverage, brighten author lighting. Render only frames 12–15 per site. Visual review required; no final approval.
