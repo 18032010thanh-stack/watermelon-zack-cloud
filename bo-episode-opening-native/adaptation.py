@@ -83,7 +83,7 @@ def stage(role,base,half,times):
     if role=="market":
         table(k,padded=ep=="EP01")
         if ep=="EP01":
-            prop("bo_bread_basket",x,y,z+3.14)
+            basket=prop("bo_bread_basket",x,y,z+3.14);basket.parent=k.root;basket.location=(0,0,3.14)
             a,r=person("vendor","dad",0,-2.6)
             a.move(.2,.55,{"rarm.swing":65,"larm.swing":65},ease="smooth")
             a.move(1.0,.7,{"rarm.swing":72,"larm.swing":72,"torso.pitch":12},ease="smooth")
@@ -147,18 +147,19 @@ def stage(role,base,half,times):
     elif role=="bus":
         # Native bus-stop anchor; use original author school bus recipe.
         import sets_school
-        bus=sets_school.school_bus((x+7,y+1,z),90)
-        a,r=person("neighbor","red",-1,0,90)
-        sh,sr=person("shadow","red",-4,0,90)
+        bus=sets_school.school_bus((x,y-8,z),90)
+        a,r=person("neighbor","red",0,13,0)
+        sh,sr=person("shadow","red",0,10,0)
         for ob in sr["collection"].objects:
             if ob.type=="MESH":
                 m=bpy.data.materials.get("adaptation black shadow")
                 if m is None:m=bpy.data.materials.new("adaptation black shadow");m.diffuse_color=(.009,.009,.014,1)
                 for slot in ob.material_slots:slot.material=m
-        walk.walk(a,.25,x+1,y,scene=S,gait="run");walk.walk(sh,.35,x-1,y,scene=S,gait="run")
+        walk.walk(a,.25,x,y+16,scene=S,gait="run");walk.walk(sh,.35,x,y+13,scene=S,gait="run")
         actions["shadow"]=sr["root"]
-        actions["beam"]=light("bus rescue headlight","SPOT",(x+3,y+1,z+2.3),(x+1,y,z+2.5),0,(1,.9,.68))
-        focus=(x+1,y,z+3);offset=(5,-16,6);frames=[10,40,65]
+        actions["beams"]=[light("bus rescue headlight","SPOT",(x+dx,y+10.2,z+4.2),(x,y+16,z+2.5),0,(1,.9,.68)) for dx in (-3.2,3.2)]
+        actions["bus_mats"]=[m for ob in bus.children_recursive if ob.type=="MESH" for m in ob.data.materials if m and m.name.startswith("bus_light")]
+        focus=(x,y+10,z+4);offset=(13,22,8);frames=[10,40,65]
     data=S.bake(24)
     local_fill=light("shot fill","AREA",(x+7,y+10,z+11),(x,y,z+2.5),1800,size=10)
     for f in frames:
@@ -170,7 +171,12 @@ def stage(role,base,half,times):
             root=actions["shadow"]
             if f>=40:
                 root.location=rigs["neighbor"]["root"].location.copy();root.scale=(.75,.75,.04) if f<60 else (.02,.02,.02)
-            actions["beam"].data.energy=4200 if f>=40 else 0
+            for beam in actions["beams"]:beam.data.energy=4200 if f>=40 else 0
+            for mat in actions["bus_mats"]:
+                if mat.use_nodes:
+                    for node in mat.node_tree.nodes:
+                        sock=node.inputs.get("Strength") if node.type=="EMISSION" else node.inputs.get("Emission Strength") if node.type=="BSDF_PRINCIPLED" else None
+                        if sock is not None:sock.default_value=3 if f>=40 else 0
         sec=render(role+"_"+str(f).zfill(3),focus,offset,f)
         rows.append({"role":role,"frame":f,"file":role+"_"+str(f).zfill(3)+".png","center":[x,y,z],"draft_line_window":times,"seconds":sec,"status":"VISUAL_QA_PENDING"})
     return
@@ -178,7 +184,7 @@ roles=[
  ("market",(455,27),(6,5),[10.703,15.2] if ep=="EP01" else [12.228,16.1]),
  ("school",(242,25),(6,6),[15.2,17.6] if ep=="EP01" else [16.1,18.0]),
  ("ice_van",(420,-470),(11,12),[17.6,20.176]) if ep=="EP01" else ("resident",(163,-217),(6,4),[18,23.114]),
- ("resident",(163,-217),(6,4),[20.176,26.492]) if ep=="EP01" else ("bus",(378.4,-136.4),(12,7),[23.114,28.758])
+ ("resident",(163,-217),(6,4),[20.176,26.492]) if ep=="EP01" else ("bus",(352.5,-143),(5,26),[23.114,28.758])
 ]
 for role,base,half,times in roles:
     try:stage(role,base,half,times)
