@@ -1,0 +1,57 @@
+name: Zack RC2 - simple story narration
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-rc2-simple-story-voice.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  narration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: [A, B]
+    env:
+      EPISODE: ${{ matrix.episode }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate Vietnamese voice and timed subtitles
+        run: |
+          set -euo pipefail
+          python -m pip install edge-tts
+          mkdir -p evidence
+          python - <<'PY'
+          import os,re
+          from pathlib import Path
+          source=Path('working/rc2/episodes/simple-stories/PRODUCTION_PAIR.md').read_text()
+          lines=re.findall(r'^Narration: "(.*)"$',source,re.M)
+          assert len(lines)==2, 'Expected two narration scripts'
+          Path('evidence/script.txt').write_text(lines['AB'.index(os.environ['EPISODE'])],encoding='utf-8')
+          PY
+          edge-tts --voice vi-VN-NamMinhNeural --rate=+10% --file evidence/script.txt --write-media evidence/narration.mp3 --write-subtitles evidence/narration.srt
+          ffmpeg -hide_banner -y -i evidence/narration.mp3 -af 'loudnorm=I=-16:TP=-1.5:LRA=7' -ar 48000 -ac 1 -c:a pcm_s16le evidence/narration.wav
+          ffprobe -v error -show_format -show_streams -of json evidence/narration.wav > evidence/ffprobe.json
+          ffmpeg -hide_banner -i evidence/narration.wav -af ebur128=peak=true -f null - 2> evidence/loudness.txt
+          python - <<'PY'
+          import json,math,hashlib,os
+          from pathlib import Path
+          p=Path('evidence')
+          seconds=float(json.loads((p/'ffprobe.json').read_text())['format']['duration'])
+          assert seconds>0
+          manifest={'episode':os.environ['EPISODE'],'voice':'vi-VN-NamMinhNeural','rate':'+10%','actual_seconds':seconds,'native_frames_30fps':math.ceil(seconds*30),'sha256':hashlib.sha256((p/'narration.wav').read_bytes()).hexdigest(),'status':'GENERATED_NOT_LISTENING_APPROVED'}
+          (p/'voice_manifest.json').write_text(json.dumps(manifest,indent=2))
+          print(manifest)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simple-story-voice-${{ matrix.episode }}
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: warn
