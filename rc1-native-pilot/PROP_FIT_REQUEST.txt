@@ -1,3 +1,5 @@
 Candidate fit checks on existing Red rig and native location. Four frames per prop, actual parent transforms and lamp state, three attachment offsets, no contact or beam approval. No private episode data.
 
 R2: correct author act.point side token to r and invoke fit_sample in outer Python module scope. Same eight representative frames and original fit checks.
+
+R3: R2 eight frames complete. Inspect existing offsets at side angle 55 using original night preset, equal attachment positions in first OFF and ON frames. Preserve lamp energy and geometry. Scope: visual fit and actual lighting review, not episode approval.
