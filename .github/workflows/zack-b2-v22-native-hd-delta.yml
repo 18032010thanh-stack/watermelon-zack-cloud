@@ -1,0 +1,696 @@
+name: Zack B2 V2.2 — native 1080x1920 delta
+on:
+  push:
+    branches:
+      - zack-blender-stories
+    paths:
+      - '.github/workflows/zack-b2-v22-native-hd-delta.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  knife:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        kind: [character]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Fit actual handle center to evaluated hand geometry
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          # Use the original licensed scan rather than the overly pink substitute.
+          cat > /tmp/sweep.py <<'PY'
+          import bpy,sys,math,json,time
+          from pathlib import Path
+          from mathutils import Vector,Quaternion
+          from bpy_extras.object_utils import world_to_camera_view
+          out=Path(sys.argv[sys.argv.index('--')+1]);out.mkdir(exist_ok=True)
+          records=[]
+          def center(o):
+              pts=[o.matrix_world@Vector(p) for p in o.bound_box]
+              return Vector(tuple((min(p[i] for p in pts)+max(p[i] for p in pts))/2 for i in range(3)))
+          def aim(c,t):c.rotation_euler=(Vector(t)-c.location).to_track_quat('-Z','Y').to_euler()
+          def setscene(s):
+              bpy.context.window.scene=s;s.render.resolution_x=1080;s.render.resolution_y=1920;s.render.resolution_percentage=100
+              s.render.image_settings.file_format='PNG'
+              if s.render.engine=='CYCLES':s.cycles.samples=8;s.cycles.use_denoising=True
+          def render(s,name,params):
+              bpy.context.view_layer.update();s.render.filepath=str(out/'raw'/f'{name}.png');t=time.monotonic()
+              bpy.ops.render.render(write_still=True)
+              records.append({'name':name,'params':params,'render_seconds':round(time.monotonic()-t,2),'samples':s.cycles.samples if s.render.engine=='CYCLES' else None,'engine':s.render.engine,'resolution':[360,640]})
+              (out/'variants.json').write_text(json.dumps(records,indent=2))
+          def bsdf(name):return next(n for n in bpy.data.materials[name].node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+          import ast
+          from mathutils import Matrix
+          from mathutils.bvhtree import BVHTree
+          src=Path('rc/engine/zack-3d-short/scripts/kitchen_shots.py')
+          sys.path.insert(0,str(src.parent))
+          import doc_pose as D
+          def upd():bpy.context.view_layer.update()
+          tree=ast.parse(src.read_text())
+          for node in tree.body:
+              if isinstance(node,ast.FunctionDef) and node.name in ('wp','reach','body_frame'):
+                  exec(compile(ast.Module(body=[node],type_ignores=[]),str(src),'exec'),globals())
+          s=bpy.context.scene;setscene(s);s.frame_set(550);upd()
+          old=bpy.data.objects['yellow_onion'];mom=bpy.data.objects['Mom_rig'];body=bpy.data.objects['Mom_body'];knife=bpy.data.objects['Knife'];board=bpy.data.objects['wooden_cutting_board']
+          original=s.camera;cam=bpy.data.objects.new('ContactReviewCamera',original.data.copy());cam.data.animation_data_clear();s.collection.objects.link(cam);cam.data.dof.use_dof=False;s.camera=cam
+          def bbox(objs):
+              pts=[o.matrix_world@Vector(p) for o in objs for p in o.bound_box]
+              return Vector(tuple(min(v[i] for v in pts) for i in range(3))),Vector(tuple(max(v[i] for v in pts) for i in range(3)))
+          lo,hi=bbox([old]);target=(lo+hi)*.5;base=original.matrix_world.translation-target
+          cam.location=target+Quaternion(Vector((0,0,1)),math.radians(65))@base+Vector((0,0,.10));aim(cam,target);cam.data.lens=original.data.lens
+          # Cutaway gas belongs after the cut, not over the hero prop.
+          vol=next(n for n in bpy.data.materials['GasVolume'].node_tree.nodes if n.type=='PRINCIPLED_VOLUME')
+          dens=vol.inputs['Density'].links[0].from_node
+          assert dens.type=='MATH' and dens.operation=='MULTIPLY'
+          dens.inputs[1].default_value=0;vol.inputs['Emission Strength'].default_value=0
+          oc=center(old);meshes=[old];old.hide_render=False
+          def world_bvh(o):
+              dg=bpy.context.evaluated_depsgraph_get();ev=o.evaluated_get(dg);me=ev.to_mesh()
+              try:return BVHTree.FromPolygons([ev.matrix_world@v.co for v in me.vertices],[tuple(p.vertices) for p in me.polygons],all_triangles=False)
+              finally:ev.to_mesh_clear()
+          onion_bvh=world_bvh(old)
+          bones=list(mom.pose.bones);saved={b.name:b.matrix_basis.copy() for b in bones}
+          # Freeze the baked source action for this isolated shot. Render evaluation must
+          # not restore the original right-hand cutting pose over our live IK edit.
+          source_world=mom.matrix_world.copy()
+          mom.animation_data_clear();mom.matrix_world=source_world
+          for bone in bones:bone.matrix_basis=saved[bone.name]
+          upd()
+          # Match viewport and render subdivision for contact evidence.
+          for mod in body.modifiers:
+              if mod.type=='SUBSURF':mod.levels=mod.render_levels
+          upd()
+          fwd,left=body_frame(mom);right=-left
+          knife.animation_data_clear();knife.rotation_mode='QUATERNION'
+          blade_parts=[o for o in knife.children if o.type=='MESH' and 'blade' in o.name.lower()]
+          handle_parts=[o for o in knife.children if o.type=='MESH' and 'handle' in o.name.lower()]
+          assert blade_parts and handle_parts
+          p=mom.pose.bones
+          upd()
+          handle=handle_parts[0]
+          # Derive actual coordinates from evaluated scene rather than assumed authored offsets.
+          handle_local=knife.matrix_world.inverted()@center(handle)
+          blade_local=knife.matrix_world.inverted()@center(blade_parts[0])
+          axis=(blade_local-handle_local).normalized()
+          groupnames={g.index:g.name for g in body.vertex_groups}
+          ids=[v.index for v in body.data.vertices if sum(g.weight for g in v.groups if groupnames[g.group].lower() in ('wrist.l','finger2-1.l','finger3-1.l','finger4-1.l','finger5-1.l'))>.6]
+          assert ids,'Missing left-hand skin weights; do not guess'
+          def palm_mesh():
+              # Subdivision changes vertex counts. Read interpolated skin weights on evaluated mesh.
+              dg=bpy.context.evaluated_depsgraph_get();ev=body.evaluated_get(dg);me=ev.to_mesh(preserve_all_data_layers=True,depsgraph=dg)
+              try:
+                  names={g.index:g.name.lower() for g in ev.vertex_groups}
+                  wanted={'wrist.l','finger2-1.l','finger3-1.l','finger4-1.l','finger5-1.l'}
+                  pairs=[(ev.matrix_world@v.co,sum(g.weight for g in v.groups if names.get(g.group) in wanted)) for v in me.vertices]
+                  pairs=[(v,w) for v,w in pairs if w>.6]
+                  assert pairs,'Evaluated mesh has no usable left palm weights'
+                  return sum((v*w for v,w in pairs),Vector((0,0,0)))/sum(w for _,w in pairs)
+              finally:ev.to_mesh_clear()
+          def set_pose(height,side):
+              for b in bones:b.matrix_basis=saved[b.name]
+              upd()
+              rt=oc+right*(max(hi-lo)*.5+.045)+Vector((0,0,.055))-fwd*.015
+              lt=oc+left*side+Vector((0,0,height))
+              reach(mom,'R',rt,-fwd*.2-left+Vector((0,0,-.8)))
+              reach(mom,'L',lt,-fwd*.2+left+Vector((0,0,-.8)))
+              upd()
+          def place_knife(dz,df,yaw):
+              palm=palm_mesh()
+              direction=oc-palm;direction.z=0
+              if direction.length<.001:direction=right.copy()
+              direction.normalize()
+              x=Quaternion(Vector((0,0,1)),math.radians(yaw))@direction
+              z=Vector((0,0,1));y=z.cross(x).normalized()
+              rot=Matrix((x,y,z)).transposed().to_quaternion()
+              if axis.x<0:rot=rot@Quaternion(Vector((0,0,1)),math.pi)
+              knife.rotation_quaternion=rot
+              upd()
+              anchor=palm+Vector((0,0,dz))+fwd*df
+              # Correct actual world center directly, including any scale/parent transform.
+              knife.location+=anchor-center(handle);upd()
+              return palm,anchor
+          results=[]
+          for side in (.10,.14,.18):
+              set_pose(.15,side);m=world_bvh(body)
+              for yaw in (-12,0,12):
+                  for dz in (-.008,.008):
+                      for df in (-.008,.008):
+                          palm,anchor=place_knife(dz,df,yaw)
+                          bl=[world_bvh(o) for o in blade_parts];hb=world_bvh(handle)
+                          b=sum(len(m.overlap(x)) for x in bl);on=sum(len(onion_bvh.overlap(x)) for x in bl);n=len(m.overlap(onion_bvh))
+                          near=hb.find_nearest(palm)[3];actual=center(handle);error=(actual-anchor).length
+                          bd=center(blade_parts[0])-oc;bd.z=0
+                          h=len(m.overlap(hb))
+                          score=100*(b+on+n)+1000*near+500*bd.length+1000*error
+                          results.append(dict(side=side,yaw=yaw,dz=dz,df=df,blade_body=b,blade_onion=on,body_onion=n,palm_surface_distance=near,handle_center_error=error,handle_surface_pairs=h,blade_horizontal_error=bd.length,score=score))
+          results.sort(key=lambda x:x['score'])
+          (out/'grip_search.json').write_text(json.dumps({'skin_vertices':len(ids),'handle_local':list(handle_local),'blade_local':list(blade_local),'candidates':results},indent=2))
+          # Hide the actual gas geometry in this shot, including ray visibility.
+          for o in s.objects:
+              if o.name.startswith('GasPuff'):o.hide_render=True;o.hide_set(True)
+          viable=[v for v in results if v['blade_body']+v['blade_onion']+v['body_onion']==0 and v['handle_center_error']<.001]
+          assert viable,'No viable geometry fit'
+          best=viable[0]
+          def framepose(u,drop):
+              set_pose(.15-drop*u,best['side'])
+              return place_knife(best['dz'],best['df'],best['yaw'])
+          trials=[]
+          for drop in (.025,.045,.065):
+              rows=[]
+              for i in range(12):
+                  u=i/11;u=u*u*(3-2*u);palm,anchor=framepose(u,drop)
+                  m=world_bvh(body);bl=[world_bvh(o) for o in blade_parts]
+                  rows.append(dict(frame=i,body_onion=len(m.overlap(onion_bvh)),body_blade=sum(len(m.overlap(x)) for x in bl),blade_onion=sum(len(onion_bvh.overlap(x)) for x in bl),palm_handle_center_distance=(palm-center(handle)).length))
+              trials.append(dict(drop=drop,frames=rows,intersections=sum(sum(x[k] for k in ('body_onion','body_blade','blade_onion')) for x in rows)))
+          trials.sort(key=lambda x:(x['intersections'],-x['drop']));selected=trials[0]
+          (out/'motion_screen.json').write_text(json.dumps({'best':best,'trials':trials,'selected':selected},indent=2))
+          assert selected['intersections']==0,'No safe pre-cut approach'
+          framepose(.5,selected['drop'])
+          look=(oc+center(handle)+center(blade_parts[0]))/3
+          # Overhead camera from prior accepted clear angle; slightly tighter view of both hands.
+          cam.location=look+Quaternion(Vector((0,0,1)),math.radians(-90))@Vector((0,-.38,.62));aim(cam,look);cam.data.lens=53;upd()
+          for i in range(12):
+              u=i/11;u=u*u*(3-2*u);framepose(u,selected['drop'])
+              # Force evaluated pose to survive frame evaluation, record world-space alignment.
+              pose_before={b.name:b.matrix_basis.copy() for b in bones}
+              knife_before=knife.matrix_world.copy()
+              s.frame_set(s.frame_current);upd()
+              pose_delta=max(abs(b.matrix_basis[row][col]-pose_before[b.name][row][col]) for b in bones for row in range(4) for col in range(4))
+              assert pose_delta<1e-4,('pose reset on frame evaluation',pose_delta)
+              assert (knife.matrix_world.translation-knife_before.translation).length<1e-4
+              render(s,f'motion_{i:04d}',{'frame':i,'drop_m':selected['drop'],'pose_delta_after_frame_evaluation':pose_delta,'scope':'frozen source action and matched subdivision; visual grip still requires review'})
+          PY
+          python -m py_compile /tmp/sweep.py
+          /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P /tmp/sweep.py -- "$PWD/evidence" | tee evidence/render.log
+          for F in evidence/raw/*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          p=Path('evidence');r=json.loads((p/'variants.json').read_text())
+          assert len(r)==12
+          im=Image.new('RGB',(960,1380),(25,25,25));d=ImageDraw.Draw(im)
+          for i,x in enumerate(r):
+              im.paste(Image.open(p/'post'/(x['name']+'.png')).convert('RGB').resize((240,427)),((i%4)*240,(i//4)*460))
+              d.text(((i%4)*240+5,(i//4)*460+430),x['name'],fill='white')
+          im.save(p/'comparison.jpg',quality=94)
+          PY
+          ffmpeg -v error -framerate 30 -i evidence/post/motion_%04d.png -frames:v 12 -c:v libx264 -crf 18 -pix_fmt yuv420p evidence/motion.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v22-hd-knife
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
+  tissue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        kind: [tissue]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47699553171'
+          name: b2-integrated-anatomy-replacement
+          path: inputs/assets
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render two appearance options and one continuous motion candidate
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '49ea2006829df48f1cdfc3c0f9e2e58fa296240b09273d83a87c74272018110f  inputs/assets/story_anatomy_working.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/sweep.py <<'PY'
+          import bpy,sys,math,json,time
+          from pathlib import Path
+          from mathutils import Vector,Quaternion
+          from bpy_extras.object_utils import world_to_camera_view
+          out=Path(sys.argv[sys.argv.index('--')+1]);out.mkdir(exist_ok=True)
+          records=[]
+          def center(o):
+              pts=[o.matrix_world@Vector(p) for p in o.bound_box]
+              return Vector(tuple((min(p[i] for p in pts)+max(p[i] for p in pts))/2 for i in range(3)))
+          def aim(c,t):c.rotation_euler=(Vector(t)-c.location).to_track_quat('-Z','Y').to_euler()
+          def setscene(s):
+              bpy.context.window.scene=s;s.render.resolution_x=1080;s.render.resolution_y=1920;s.render.resolution_percentage=100
+              s.render.image_settings.file_format='PNG'
+              if s.render.engine=='CYCLES':s.cycles.samples=8;s.cycles.use_denoising=True
+          def render(s,name,params):
+              bpy.context.view_layer.update();s.render.filepath=str(out/'raw'/f'{name}.png');t=time.monotonic()
+              bpy.ops.render.render(write_still=True)
+              records.append({'name':name,'params':params,'render_seconds':round(time.monotonic()-t,2),'samples':s.cycles.samples if s.render.engine=='CYCLES' else None,'engine':s.render.engine,'resolution':[360,640]})
+              (out/'variants.json').write_text(json.dumps(records,indent=2))
+          def bsdf(name):return next(n for n in bpy.data.materials[name].node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+          s=bpy.data.scenes['StoryOrganicTissue'];setscene(s);s.frame_set(450);cam=s.camera
+          col=bpy.data.collections['EDU_Onion_Organic']
+          lights=[o for o in s.objects if o.type=='LIGHT'];energies={o.name:o.data.energy for o in lights}
+          mats={m.name:m for o in col.objects if o.type=='MESH' for m in o.data.materials if m and m.use_nodes and any(n.type=='BSDF_PRINCIPLED' for n in m.node_tree.nodes)}
+          walls={n for n in mats if 'wall' in n.lower()}
+          assert walls
+          # Rounded cell-wall silhouettes and fine organic relief. No change to source file.
+          wallobjs=[o for o in col.objects if o.type=='MESH' and o.name.startswith('Wall_')]
+          assert wallobjs
+          for o in wallobjs:
+              o.data=o.data.copy()
+              d=Vector(tuple(max(v.co[i] for v in o.data.vertices)-min(v.co[i] for v in o.data.vertices) for i in range(3)))
+              positive=[v for v in d if v>1e-5]
+              if positive:
+                  mod=o.modifiers.new('V2 rounded membrane','BEVEL');mod.width=min(positive)*.22;mod.segments=3
+              for p in o.data.polygons:p.use_smooth=True
+          for n in walls:
+              mat=mats[n];p=bsdf(n)
+              p.inputs['Roughness'].default_value=.28;p.inputs['Transmission Weight'].default_value=.12
+              nodes=mat.node_tree.nodes;links=mat.node_tree.links
+              noise=nodes.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=12;noise.inputs['Detail'].default_value=3
+              bump=nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.23;bump.inputs['Distance'].default_value=.025
+              links.new(noise.outputs['Fac'],bump.inputs['Height']);links.new(bump.outputs['Normal'],p.inputs['Normal'])
+          # Use existing marker geometry and staged local separation, not a molecular simulation.
+          breaks=[o for o in wallobjs if o.name in {f'Wall_2_1_{i}' for i in (2,3,4)}|{f'Wall_2_2_{i}' for i in (6,7,0)}];assert len(breaks)==6
+          orig={o.name:[v.co.copy() for v in o.data.vertices] for o in breaks}
+          cent={o.name:sum(orig[o.name],Vector((0,0,0)))/len(orig[o.name]) for o in breaks}
+          markers=[(bpy.data.objects[f'Illustrative_Group_{j}_{i}'],j,i,Vector(((-.69 if j==0 else .69)+(i%2-.5)*.19,(i//2-.5)*.18,.30)),Vector(((i%2-.5)*.18+(j-.5)*.12,(i//2-.5)*.19,.35+j*.08))) for j in range(2) for i in range(4)]
+          def smooth(x):x=max(0,min(1,x));return x*x*(3-2*x)
+          def stage(u,variant):
+              damage=smooth((u-.12)/.35);mix=smooth((u-.35)/.65)
+              for o in breaks:
+                  o.hide_render=damage>=.999
+                  for v,q in zip(o.data.vertices,orig[o.name]):v.co=cent[o.name]+(q-cent[o.name])*max(.025,1-damage)
+                  o.data.update()
+              for o,j,i,x,z in markers:
+                  o.hide_render=False;o.scale=(1.45,)*3
+                  o.location=x.lerp(z,mix)+Vector((0,0,.04*math.sin(math.pi*mix+i*.45)*mix))
+              angle=math.radians(25+variant*15+10*u)
+              cam.location=Quaternion(Vector((0,0,1)),angle)@Vector((1,-3.2,8));aim(cam,(0,0,.26));cam.data.ortho_scale=3.6-.55*u
+              for o in lights:o.data.energy=energies[o.name]*(1.35 if o.name.endswith('2') else 1)
+          for j in range(2):
+              stage(.75,j);render(s,f'option_{j}',{'variant':j,'scope':'rounded membrane and local damage, schematic'})
+          for i in range(30):
+              stage(i/29,0);render(s,f'motion_{i:04d}',{'frame':i,'scope':'1 second 30fps illustrative cell damage and mixing'})
+          PY
+          python -m py_compile /tmp/sweep.py
+          /tmp/blender/blender -b inputs/assets/story_anatomy_working.blend --python-exit-code 1 -P /tmp/sweep.py -- "$PWD/evidence" | tee evidence/render.log
+          for F in evidence/raw/*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          p=Path('evidence');r=json.loads((p/'variants.json').read_text());assert len(r)==32,len(r)
+          names=['option_0','option_1','motion_0000','motion_0014','motion_0029']
+          im=Image.new('RGB',(1200,460),(25,25,25));d=ImageDraw.Draw(im)
+          for i,n in enumerate(names):
+              im.paste(Image.open(p/'post'/f'{n}.png').convert('RGB').resize((240,427)),(i*240,0));d.text((i*240+5,430),n,fill='white')
+          im.save(p/'comparison.jpg',quality=94)
+          PY
+          ffmpeg -v error -framerate 30 -i evidence/post/motion_%04d.png -frames:v 30 -c:v libx264 -crf 18 -pix_fmt yuv420p evidence/motion.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v22-hd-${{ matrix.kind }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
+  eye:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        kind: [eye]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47699553171'
+          name: b2-integrated-anatomy-replacement
+          path: inputs/assets
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render two appearance options and one continuous motion candidate
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '49ea2006829df48f1cdfc3c0f9e2e58fa296240b09273d83a87c74272018110f  inputs/assets/story_anatomy_working.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/sweep.py <<'PY'
+          import bpy,sys,math,json,time
+          from pathlib import Path
+          from mathutils import Vector,Quaternion
+          from bpy_extras.object_utils import world_to_camera_view
+          out=Path(sys.argv[sys.argv.index('--')+1]);out.mkdir(exist_ok=True)
+          records=[]
+          def center(o):
+              pts=[o.matrix_world@Vector(p) for p in o.bound_box]
+              return Vector(tuple((min(p[i] for p in pts)+max(p[i] for p in pts))/2 for i in range(3)))
+          def aim(c,t):c.rotation_euler=(Vector(t)-c.location).to_track_quat('-Z','Y').to_euler()
+          def setscene(s):
+              bpy.context.window.scene=s;s.render.resolution_x=1080;s.render.resolution_y=1920;s.render.resolution_percentage=100
+              s.render.image_settings.file_format='PNG'
+              if s.render.engine=='CYCLES':s.cycles.samples=8;s.cycles.use_denoising=True
+          def render(s,name,params):
+              bpy.context.view_layer.update();s.render.filepath=str(out/'raw'/f'{name}.png');t=time.monotonic()
+              bpy.ops.render.render(write_still=True)
+              records.append({'name':name,'params':params,'render_seconds':round(time.monotonic()-t,2),'samples':s.cycles.samples if s.render.engine=='CYCLES' else None,'engine':s.render.engine,'resolution':[360,640]})
+              (out/'variants.json').write_text(json.dumps(records,indent=2))
+          def bsdf(name):return next(n for n in bpy.data.materials[name].node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+          from mathutils.bvhtree import BVHTree
+          s=bpy.data.scenes['StoryEyeAnatomy'];setscene(s);cam=s.camera
+          col=bpy.data.collections['EDU_BP3D_RightEye'];an={o['source_id']:o for o in col.objects if 'source_id' in o};assert len(an)==11
+          for n,o in an.items():o.hide_render=n in ('FJ1352','FJ1360','FJ1353','FJ1349','FJ1356','FJ1350')
+          for o in bpy.data.objects:
+              if o.name.startswith(('Illustrative_Tear_','Illustrative_Irritant_')):o.hide_render=True
+          bpy.context.view_layer.update()
+          cor=center(an['FJ1340']);globe=center(an['FJ1368'])
+          def worldtree(o):
+              dg=bpy.context.evaluated_depsgraph_get();e=o.evaluated_get(dg);m=e.to_mesh()
+              try:return BVHTree.FromPolygons([e.matrix_world@v.co for v in m.vertices],[tuple(p.vertices) for p in m.polygons],all_triangles=False)
+              finally:e.to_mesh_clear()
+          trees=[worldtree(an[k]) for k in ('FJ1340','FJ1368')]
+          pts=[an['FJ1368'].matrix_world@Vector(v) for v in an['FJ1368'].bound_box]
+          lo=Vector(tuple(min(v[i] for v in pts) for i in range(3)));hi=Vector(tuple(max(v[i] for v in pts) for i in range(3)))
+          radius=(hi.z-lo.z)*.5;assert radius>0
+          def surface(x,z):
+              p=Vector((x,lo.y-radius*3,z));hits=[t.ray_cast(p,Vector((0,1,0))) for t in trees]
+              hits=[h for h in hits if h[0] is not None]
+              return min(hits,key=lambda h:h[3])[0]+Vector((0,-radius*.018,0)) if hits else None
+          # One connected illustrative rivulet on the visible ocular surface. No fabricated cheek geometry.
+          water=bpy.data.materials['Tear_Illustration'].copy();water.name='V2_ConnectedTear';p=next(n for n in water.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+          p.inputs['Base Color'].default_value=(.82,.94,1,1);p.inputs['Transmission Weight'].default_value=.75;p.inputs['Roughness'].default_value=.16;p.inputs['IOR'].default_value=1.333
+          cu=bpy.data.curves.new('V2_TearPath','CURVE');cu.dimensions='3D';cu.resolution_u=16;cu.bevel_resolution=4
+          ob=bpy.data.objects.new('V2_ConnectedTear',cu);s.collection.objects.link(ob);cu.materials.append(water)
+          path=[]
+          for i in range(25):
+              t=i/24;x=globe.x+radius*(.27+.05*math.sin(t*math.pi));z=globe.z+radius*(.12-.95*t)
+              q=surface(x,z)
+              if q is not None:path.append(q)
+          assert len(path)>=12, len(path)
+          def shape(u,width):
+              cu.splines.clear();sp=cu.splines.new('POLY');length=max(2,round(2+(len(path)-2)*u));sp.points.add(length-1)
+              for i,pt in enumerate(sp.points):
+                  q=path[i];pt.co=(*q,1);pt.radius=.50+(.5*i/max(1,length-1))
+              cu.bevel_depth=radius*width
+          def view(u):
+              cam.location=(3-.6*u,-12,5);aim(cam,cor.lerp(globe,.4));cam.data.ortho_scale=7;bpy.context.view_layer.update()
+              uv=[world_to_camera_view(s,cam,v) for v in pts];ext=max(max(abs(v.x-.5),abs(v.y-.5)) for v in uv);cam.data.ortho_scale=7*ext/.42
+          for j,w in enumerate((.025,.045)):
+              view(.8);shape(1,w);render(s,f'option_{j}',{'radius_fraction':w,'scope':'surface-attached illustrative flow'})
+          for i in range(30):
+              u=i/29;view(u);shape(.10+.90*u,.035);render(s,f'motion_{i:04d}',{'frame':i,'scope':'1 second 30fps surface-attached schematic flow'})
+          PY
+          python -m py_compile /tmp/sweep.py
+          /tmp/blender/blender -b inputs/assets/story_anatomy_working.blend --python-exit-code 1 -P /tmp/sweep.py -- "$PWD/evidence" | tee evidence/render.log
+          for F in evidence/raw/*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          p=Path('evidence');r=json.loads((p/'variants.json').read_text());assert len(r)==32,len(r)
+          names=['option_0','option_1','motion_0000','motion_0014','motion_0029']
+          im=Image.new('RGB',(1200,460),(25,25,25));d=ImageDraw.Draw(im)
+          for i,n in enumerate(names):
+              im.paste(Image.open(p/'post'/f'{n}.png').convert('RGB').resize((240,427)),(i*240,0));d.text((i*240+5,430),n,fill='white')
+          im.save(p/'comparison.jpg',quality=94)
+          PY
+          ffmpeg -v error -framerate 30 -i evidence/post/motion_%04d.png -frames:v 30 -c:v libx264 -crf 18 -pix_fmt yuv420p evidence/motion.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v22-hd-${{ matrix.kind }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
+  payoff:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        include:
+          - {part: 1, look: 0, frames: '840,841,842,843,844,845,846,847,848,849,850,851'}
+          - {part: 2, look: 0, frames: '852,853,854,855,856,857,858,859,860,861,862,863'}
+          - {part: 3, look: 0, frames: '864,865,866,867,868,869,870,871,872,873,874,875'}
+          - {part: 4, look: 0, frames: '876,877,878,879,880,881,882,883,884,885,886,887'}
+          - {part: 5, look: 0, frames: '888,889,890,891,892,893,894,895,896,897,898,899'}
+          - {part: 6, look: 0, frames: '900,901,902,903,904,905,906,907,908,909,910,911'}
+          - {part: 7, look: 0, frames: '912,913,914,915,916,917,918,919,920,921,922,923'}
+          - {part: 8, look: 0, frames: '924,925,926,927,928,929,930,931,932,933,934,935'}
+          - {part: 9, look: 0, frames: '936,937,938,939,940,941,942,943,944,945'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render missing native frames only
+        timeout-minutes: 45
+        env:
+          FRAMES: ${{ matrix.frames }}
+          LOOK: ${{ matrix.look }}
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/native.py <<'PY'
+          import bpy,sys,os,json
+          from pathlib import Path
+          p=Path(sys.argv[sys.argv.index('--')+1]);sc=bpy.context.scene
+          original=sc.camera;look=os.environ['LOOK']=='1'
+          if look:
+              vol=next(n for n in bpy.data.materials['GasVolume'].node_tree.nodes if n.type=='PRINCIPLED_VOLUME')
+              dens=vol.inputs['Density'].links[0].from_node
+              assert dens.type=='MATH' and dens.operation=='MULTIPLY'
+              assert abs(dens.inputs[1].default_value-170)<0.01
+              assert abs(vol.inputs['Emission Strength'].default_value-2.5)<0.01
+              cam=bpy.data.objects.new('DiagnosticLook',original.data.copy())
+              cam.data.animation_data_clear();sc.collection.objects.link(cam)
+          sc.render.resolution_x=1080;sc.render.resolution_y=1920;sc.render.resolution_percentage=100
+          if sc.render.engine=='CYCLES':sc.cycles.samples=8
+          # Source closing shots contain no explanatory gas; disable volume locally.
+          vol=next(n for n in bpy.data.materials['GasVolume'].node_tree.nodes if n.type=='PRINCIPLED_VOLUME')
+          dens=vol.inputs['Density'].links[0].from_node
+          assert dens.type=='MATH' and dens.operation=='MULTIPLY'
+          dens.inputs[1].default_value=0;vol.inputs['Emission Strength'].default_value=0
+          frames=list(map(int,os.environ['FRAMES'].split(',')))
+          for f in frames:
+              sc.frame_set(f);bpy.context.view_layer.update()
+              if look:
+                  cam.matrix_world=original.matrix_world.copy();cam.data.lens=original.data.lens
+                  cam.data.dof.use_dof=original.data.dof.use_dof and not 646<=f<=776;cam.data.dof.focus_object=None
+                  cam.data.dof.focus_distance=original.data.dof.focus_distance
+                  cam.data.dof.aperture_fstop=8 if 520<=f<=600 else original.data.dof.aperture_fstop
+                  dens.inputs[1].default_value=42.5 if 646<=f<=776 else 85;vol.inputs['Emission Strength'].default_value=.625 if 646<=f<=776 else 1.25
+                  sc.camera=cam;bpy.context.view_layer.update()
+              sc.render.filepath=str(p/'raw'/f'k_{f:04d}.png')
+              bpy.ops.render.render(write_still=True)
+              print('NATIVE_SAVED',f,flush=True)
+          (p/'manifest.json').write_text(json.dumps({'frames':frames,'look':look,'scope':'native diagnostic only'},indent=2))
+          PY
+          /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P /tmp/native.py -- "$PWD/evidence" | tee evidence/render.log
+      - name: Post-process completed frames even after interrupted render
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d evidence/raw ] && [ -f rc/engine/blender-render-farm/scripts/post.py ]; then
+            shopt -s nullglob
+            for F in evidence/raw/k_*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v22-hd-payoff-${{ matrix.part }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+  reaction:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        include:
+          - {part: 1, look: 0, frames: '316,317,318,319,320,321,322,323,324,325,326,327'}
+          - {part: 2, look: 0, frames: '328,329,330,331,332,333,334,335,336,337,338,339'}
+          - {part: 3, look: 0, frames: '340,341,342,343,344,345,346,347,348,349,350,351'}
+          - {part: 4, look: 0, frames: '352,353,354,355,356,357,358,359,360,361,362,363'}
+          - {part: 5, look: 0, frames: '364,365,366,367,368,369,370,371,372,373,374,375'}
+          - {part: 6, look: 0, frames: '376,377,378,379,380,381,382,383,384,385,386,387'}
+          - {part: 7, look: 0, frames: '388,389,390,391,392,393,394,395,396,397,398,399'}
+          - {part: 8, look: 0, frames: '400,401,402,403,404,405,406,407,408,409,410,411'}
+          - {part: 9, look: 0, frames: '412,413'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render missing native frames only
+        timeout-minutes: 45
+        env:
+          FRAMES: ${{ matrix.frames }}
+          LOOK: ${{ matrix.look }}
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/native.py <<'PY'
+          import bpy,sys,os,json
+          from pathlib import Path
+          p=Path(sys.argv[sys.argv.index('--')+1]);sc=bpy.context.scene
+          original=sc.camera;look=os.environ['LOOK']=='1'
+          if look:
+              vol=next(n for n in bpy.data.materials['GasVolume'].node_tree.nodes if n.type=='PRINCIPLED_VOLUME')
+              dens=vol.inputs['Density'].links[0].from_node
+              assert dens.type=='MATH' and dens.operation=='MULTIPLY'
+              assert abs(dens.inputs[1].default_value-170)<0.01
+              assert abs(vol.inputs['Emission Strength'].default_value-2.5)<0.01
+              cam=bpy.data.objects.new('DiagnosticLook',original.data.copy())
+              cam.data.animation_data_clear();sc.collection.objects.link(cam)
+          sc.render.resolution_x=1080;sc.render.resolution_y=1920;sc.render.resolution_percentage=100
+          if sc.render.engine=='CYCLES':sc.cycles.samples=8
+          # Source closing shots contain no explanatory gas; disable volume locally.
+          vol=next(n for n in bpy.data.materials['GasVolume'].node_tree.nodes if n.type=='PRINCIPLED_VOLUME')
+          dens=vol.inputs['Density'].links[0].from_node
+          assert dens.type=='MATH' and dens.operation=='MULTIPLY'
+          dens.inputs[1].default_value=0;vol.inputs['Emission Strength'].default_value=0
+          frames=list(map(int,os.environ['FRAMES'].split(',')))
+          for f in frames:
+              sc.frame_set(f);bpy.context.view_layer.update()
+              if look:
+                  cam.matrix_world=original.matrix_world.copy();cam.data.lens=original.data.lens
+                  cam.data.dof.use_dof=original.data.dof.use_dof and not 646<=f<=776;cam.data.dof.focus_object=None
+                  cam.data.dof.focus_distance=original.data.dof.focus_distance
+                  cam.data.dof.aperture_fstop=8 if 520<=f<=600 else original.data.dof.aperture_fstop
+                  dens.inputs[1].default_value=42.5 if 646<=f<=776 else 85;vol.inputs['Emission Strength'].default_value=.625 if 646<=f<=776 else 1.25
+                  sc.camera=cam;bpy.context.view_layer.update()
+              sc.render.filepath=str(p/'raw'/f'k_{f:04d}.png')
+              bpy.ops.render.render(write_still=True)
+              print('NATIVE_SAVED',f,flush=True)
+          (p/'manifest.json').write_text(json.dumps({'frames':frames,'look':look,'scope':'native diagnostic only'},indent=2))
+          PY
+          /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P /tmp/native.py -- "$PWD/evidence" | tee evidence/render.log
+      - name: Post-process completed frames even after interrupted render
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d evidence/raw ] && [ -f rc/engine/blender-render-farm/scripts/post.py ]; then
+            shopt -s nullglob
+            for F in evidence/raw/k_*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v22-hd-reaction-${{ matrix.part }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
