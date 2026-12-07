@@ -1,1 +1,1 @@
-2026-12-07: switch to Edge TTS Vietnamese male voice. One neutral provider compatibility check only; no actual script exposure.
+2026-12-07: retry Edge neutral check after ffprobe installation. No actual script exposure.
