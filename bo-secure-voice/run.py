@@ -17,11 +17,11 @@ def run():
     del raw
     if len(key)!=32 or len(source)>40000:raise ValueError("bad key/input")
     source.decode("utf-8-sig")
-    script=(pathlib.Path(__file__).resolve().parent.parent/"bo-production-voice/google_vi.py")
+    script=(pathlib.Path(__file__).resolve().parent.parent/"bo-production-voice/edge_vi.py")
     with tempfile.TemporaryDirectory(prefix="private-voice-") as tmp:
         p=pathlib.Path(tmp);(p/"narration.txt").write_bytes(source)
         dest=p/"voice";dest.mkdir()
-        proc=subprocess.run([sys.executable,str(script),str(p/"narration.txt"),str(dest),"--model","small"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,env=os.environ.copy(),timeout=1200)
+        proc=subprocess.run([sys.executable,str(script),str(p/"narration.txt"),str(dest)],stdout=subprocess.PIPE,stderr=subprocess.PIPE,env=os.environ.copy(),timeout=1200)
         # Raw errors may contain text; never print stdout/stderr to public logs.
         package=io.BytesIO()
         with zipfile.ZipFile(package,"w",compression=zipfile.ZIP_DEFLATED) as z:
