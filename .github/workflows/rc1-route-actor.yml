@@ -22,6 +22,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Fail fast on Python syntax before asset setup
+        run: python3 -m py_compile rc1-native-pilot/route_actor.py
       - uses: actions/checkout@v4
         with:
           repository: CocajolaOffical/town-story-engine
