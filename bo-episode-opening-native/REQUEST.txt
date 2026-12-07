@@ -1,1 +1,1 @@
-2026-12-07 EP01 and EP02 major opening fixes; six frames per episode. Dark eyeless giant, improved scale and framing; shadow originates at owner and detaches after lamp off. Use native frozen town and existing camera and motion. No generic asset QA.
+2026-12-07 EP01 only: replace protagonist with verified JAX original white hair/face and blue hoodie, Red exact jeans. Preserve existing dark eyeless giant and accepted staging. EP02 opening unchanged; no repeat.
