@@ -1,1 +1,1 @@
-2026-12-07 CLIMAX_V1 — remaining later-beat visual staging: EP01 alley, seated ice van, dawn community fleet placeholder and plaza gift; EP02 repair shop, court rescue, restored-light ending. Reuse existing props/rigs; no repeated earlier renders. Diagnostic frames only; final timing, continuity and vehicle fleet not approved.
+2026-12-07 INCIDENT_V1 delta: repair tree occlusion in blackout, giant hand placement, JAX basket contact and reduce samples to 13 total. Preserve native city; no repeat climax. Actual visual confirmation pending.
