@@ -81,7 +81,7 @@ def candidates():
             else:continue
             break
 OFF=13; RESTORE=53; RETURN=65; N=72
-def build(az,gap,profile):
+def build(az,gap,profile,delay,end_y):
     S=anim.Scene("native_light_integration",duration=N/24,set_name="modern_city_native")
     S.look=dict(exposure=.45,sat=1.04,contrast=.02,ambient=dict(color="#9ba7cf",strength=.75),sun=dict(energy=3.6,elev=48,az=-35,color="#d8e5ff",angle=6))
     a=S.actor("resident",avatar="kai",x=x,y=y,yaw=0)
@@ -91,13 +91,13 @@ def build(az,gap,profile):
     act.shock(a,.62,face="worried",scene=S)
     a.face(2.45,"neutral")
     walk.walk(a,.83,x,y+4.5,scene=S,gait="run")
-    walk.walk(sh,1.05,x,y+(.2-(gap-3.6)*.65),scene=S,gait="run")
+    walk.walk(sh,delay,x,y+end_y,scene=S,gait="run")
     act.look(a,2.32,turn=-25,nod=12,scene=S)
     sh.visible=[(0,False),((OFF-1)/24,True),((RETURN-1)/24,False)]
     shots.shot(S,0,a,size="wide",height="chest",az=az,move="pull",amount=.10,follow=True)
     # Preserve the proven opening and return; change only pursuit coverage.
-    width,height,elev=profile
-    shots.shot(S,1.0,[a,sh],size=.45,height=height,el=elev,az=az,move="pull",amount=.07,width=width,follow=False,face_y=.48,pose_t=1.5)
+    width,height,elev,pursuit_az=profile
+    shots.shot(S,1.0,[a,sh],size=.45,height=height,el=elev,az=pursuit_az,move="pull",amount=.07,width=width,follow=False,face_y=.48,pose_t=1.5)
     shots.shot(S,2.125,[a,sh],size="group",height="chest",az=az,move="push",amount=.06,follow=True)
     data=S.bake(24)
     for i,fr in enumerate(data["frames"],1):
@@ -164,20 +164,24 @@ def inspect(data):
 # One joint selection pass; reject candidate lanes rather than forcing a light through flowers.
 attempts=[];data=None;selected_lane=None
 for x,y,z,lamp_pos,lamp_dir,lamp_target in candidates():
-    for profile in ((.65,"high",22),(.65,"high",38),(.60,"chest",8)):
-        for gap in (4.8,3.6):
-            for az in (30,25,35,20,40,-30):
+    # R4 opening/return angle already verified. Decouple pursuit camera from it.
+    # The shadow starts later so the owner creates a real lead, not just apparent camera separation.
+    az=30;gap=3.6
+    for delay,end_y in ((1.55,-.9),(1.75,-1.4),(1.35,-.4)):
+        for pursuit_az in (70,-70,75,-75,60,-60,80,-80):
+            for elev in (12,28):
+                profile=(.68,"high",elev,pursuit_az)
                 try:
-                    candidate=build(az,gap,profile);blocked,back,beam=inspect(candidate)
+                    candidate=build(az,gap,profile,delay,end_y);blocked,back,beam=inspect(candidate)
                 except ValueError as e:
-                    attempts.append(dict(lane=[x,y],az=az,gap=gap,profile=profile,error=str(e)));continue
-                attempts.append(dict(lane=[x,y],az=az,gap=gap,profile=profile,blocked=len(blocked),back=len(back),beam_miss=len(beam),examples=blocked[:3]))
+                    attempts.append(dict(lane=[x,y],az=az,gap=gap,profile=profile,delay=delay,end_y=end_y,error=str(e)));continue
+                attempts.append(dict(lane=[x,y],az=az,gap=gap,profile=profile,delay=delay,end_y=end_y,blocked=len(blocked),back=len(back),beam_miss=len(beam),examples=blocked[:3]))
                 if not blocked and not back and not beam:
                     data=candidate;selected_lane=[x,y,z];break
             if data is not None:break
         if data is not None:break
     if data is not None:break
-(out/"CAMERA_LIGHT_PATH.json").write_text(json.dumps(dict(attempts=attempts,selected=az if data is not None else None,selected_gap=gap if data is not None else None,selected_profile=profile if data is not None else None,lamp="bulbs.024",lens="lantern_glass.024",lane=selected_lane,lamp_bottom=bottom,lamp_trials=lamp_trials,selected_lamp=list(lamp_pos) if data is not None else None,beam_scope="geometric cone and line of sight"),indent=2))
+(out/"CAMERA_LIGHT_PATH.json").write_text(json.dumps(dict(attempts=attempts,selected=az if data is not None else None,selected_gap=gap if data is not None else None,selected_profile=profile if data is not None else None,selected_delay=delay if data is not None else None,selected_end_y=end_y if data is not None else None,lamp="bulbs.024",lens="lantern_glass.024",lane=selected_lane,lamp_bottom=bottom,lamp_trials=lamp_trials,selected_lamp=list(lamp_pos) if data is not None else None,beam_scope="geometric cone and line of sight"),indent=2))
 require(data is not None,"no nearby native lane with clear author camera and light; stop")
 require(len(data["frames"])==N,"duration mismatch")
 require(all(a["cam"]!=b["cam"] for a,b in zip(data["frames"],data["frames"][1:])),"static camera")
