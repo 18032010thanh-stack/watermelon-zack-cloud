@@ -1,3 +1,83 @@
+"""Actual red R6 attachment candidate QA. Reuses author rig and baked pose."""
+import sys,pathlib,json,math
+import bpy
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
+def actual_cast():
+    engine,out=map(pathlib.Path,sys.argv[sys.argv.index("--")+1:])
+    engine=engine.resolve();out=out.resolve();out.mkdir(exist_ok=True,parents=True)
+    sys.path[:0]=[str(engine/"bounce/render"),str(engine/"bounce/core"),str(engine/"bounce/moves"),str(engine/"blender"),str(pathlib.Path(__file__).parent)]
+    import anim,rbx_import,proplib,propinfo,small_props
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    small_props.register()
+    sc=bpy.context.scene
+    rig=rbx_import.import_avatar(str(engine/"assets/avatars_classic/red"),"Bo")
+    assert rig["type"]=="R6" and tuple(rig["root"].scale)==(1.,1.,1.)
+    meshes=[o for o in rig["collection"].objects if o.type=="MESH"]
+    arm=rig["parts"]["Right Arm"]
+    try:sc.render.engine="BLENDER_EEVEE_NEXT"
+    except TypeError:sc.render.engine="BLENDER_EEVEE"
+    if hasattr(sc,"eevee") and hasattr(sc.eevee,"taa_render_samples"):sc.eevee.taa_render_samples=16
+    sc.render.resolution_x=540;sc.render.resolution_y=960;sc.render.resolution_percentage=100
+    sc.render.image_settings.file_format="PNG"
+    w=bpy.data.worlds.new("Contact QA");w.use_nodes=True;sc.world=w
+    w.node_tree.nodes.get("Background").inputs[0].default_value=(.25,.3,.4,1)
+    w.node_tree.nodes.get("Background").inputs[1].default_value=.65
+    for name,pos,energy,size in [("key",(3,6,7),700,5),("fill",(-5,2,5),350,4),("rim",(0,-4,6),400,4)]:
+        d=bpy.data.lights.new(name,"AREA");d.energy=energy;d.size=size
+        o=bpy.data.objects.new(name,d);sc.collection.objects.link(o);o.location=pos
+        o.rotation_euler=(Vector((0,0,3))-o.location).to_track_quat("-Z","Y").to_euler()
+    cam=bpy.data.objects.new("QA camera",bpy.data.cameras.new("QA camera"));sc.collection.objects.link(cam);sc.camera=cam;cam.data.type="ORTHO";cam.data.ortho_scale=7.2
+    def tree(o):
+        e=o.evaluated_get(bpy.context.evaluated_depsgraph_get());m=e.to_mesh()
+        try:return BVHTree.FromPolygons([e.matrix_world@v.co for v in m.vertices],[tuple(p.vertices) for p in m.polygons])
+        finally:e.to_mesh_clear()
+    rows=[]
+    for kind,pose,grip_point in [
+        ("bo_flashlight",{"rarm.swing":88.0,"rarm.raise":-6.0},(0,-.20,.23)),
+        ("bo_bread_basket",{"rarm.swing":15.0,"rarm.raise":8.0},(0,0,1.11)),
+    ]:
+        s=anim.Scene("actual_cast_contact",duration=2);a=s.actor("bo",avatar="red")
+        a.move(0,.3,pose,ease="smooth")
+        st=s.bake(fps=24)["frames"][24]["actors"]["bo"]
+        rig["root"].location=st["loc"];rig["root"].rotation_euler=(0,0,st["yaw"])
+        for name,e in st["joints"].items():
+            j=rig["joints"][name];j.rotation_mode=anim.JOINT_ORDER.get(name,"XYZ");j.rotation_euler=e
+        root=proplib.build(kind,parent=arm)
+        loc,rot=propinfo.grip(kind);root.location=loc;root.rotation_euler=tuple(map(math.radians,rot))
+        lights=small_props.set_lamps(root,True) if kind=="bo_flashlight" else []
+        bpy.context.view_layer.update()
+        actor_trees=[(o,tree(o)) for o in meshes]
+        prop_mesh=[o for o in root.children_recursive if o.type=="MESH"]
+        overlaps=[]
+        for p in prop_mesh:
+            pt=tree(p)
+            for o,ot in actor_trees:
+                hits=pt.overlap(ot)
+                if hits:overlaps.append(dict(prop=p.name,actor=o.name,is_grip_arm=o==arm,triangle_pairs=len(hits)))
+        grip_world=root.matrix_world@Vector(grip_point)
+        nearest=tree(arm).find_nearest(grip_world)
+        rays=[]
+        for l in lights:
+            origin=l.matrix_world.translation;direction=l.matrix_world.to_quaternion()@Vector((0,0,-1))
+            for o,t in actor_trees:
+                hit,normal,idx,dist=t.ray_cast(origin,direction,10)
+                if hit is not None:rays.append(dict(actor=o.name,distance=float(dist)))
+        # Choose front 3/4 from actual grip side and keep full face/action visible.
+        focus=Vector((0,0,3));side=1 if grip_world.x>=0 else -1
+        cam.location=focus+Vector((side*8,12,3));cam.rotation_euler=(focus-cam.location).to_track_quat("-Z","Y").to_euler()
+        sc.render.filepath=str(out/(kind+"_actual_red.png"));bpy.ops.render.render(write_still=True)
+        rows.append(dict(prop=kind,avatar="red",scale=1.0,pose=pose,loc=list(loc),rot_deg=list(rot),grip_reference_world=list(grip_world),grip_reference_to_arm_surface=float(nearest[3]) if nearest[0] is not None else None,overlaps=overlaps,own_body_beam_hits=rays,status="CANDIDATE_VISUAL_QA"))
+        for o in list(root.children_recursive):bpy.data.objects.remove(o,do_unlink=True)
+        bpy.data.objects.remove(root,do_unlink=True)
+    (out/"ACTUAL_CAST_ATTACHMENT_QA.json").write_text(json.dumps({"scope":"actual red R6 static contact candidate only; no story scene, no motion sweep or final lighting approval","tests":rows},indent=2))
+    print("Actual cast attachment candidate evidence generated")
+
+if "ACTUAL_CAST_CONTACT_V1" in pathlib.Path(__file__).with_name("REQUEST.txt").read_text():
+    actual_cast()
+    raise SystemExit(0)
+
 """Targeted attachment regression. Neutral empties only, no real avatar assets."""
 import sys,pathlib,json
 import bpy
