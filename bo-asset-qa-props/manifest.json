@@ -1,100 +1,60 @@
 {
   "external": [
     {
-      "code": "P01",
-      "id": "metal_trash_can",
-      "role": "EP01 hero: independent lid and usable interior",
-      "source": "https://polyhaven.com/a/metal_trash_can",
-      "license": "CC0",
-      "status": "SOURCE_VERIFIED_DOWNLOAD_PENDING"
+      "code": "D01",
+      "id": "SchoolDesk_01",
+      "role": "school desk with texture",
+      "source": "https://polyhaven.com/a/SchoolDesk_01",
+      "license": "CC0"
     },
     {
-      "code": "P02",
-      "id": "signal_flashlight",
-      "role": "EP02 hero: housing, lens and grip; beam integration pending",
-      "source": "https://polyhaven.com/a/signal_flashlight",
-      "license": "CC0",
-      "status": "SOURCE_VERIFIED_DOWNLOAD_PENDING"
+      "code": "D02",
+      "id": "SchoolChair_01",
+      "role": "school chair with texture",
+      "source": "https://polyhaven.com/a/SchoolChair_01",
+      "license": "CC0"
     },
     {
-      "code": "T01",
-      "id": "utility_box_01",
-      "role": "EP02 hero: cabinet and latch; collision/damage state pending",
-      "source": "https://polyhaven.com/a/utility_box_01",
-      "license": "CC0",
-      "status": "SOURCE_VERIFIED_DOWNLOAD_PENDING"
+      "code": "D03",
+      "id": "wall_clock",
+      "role": "clock for school and repair shop",
+      "source": "https://polyhaven.com/a/wall_clock",
+      "license": "CC0"
     },
     {
-      "code": "T02",
-      "id": "street_lamp_01",
-      "role": "EP02 lighting: source anchor, glass and scale",
-      "source": "https://polyhaven.com/a/street_lamp_01",
-      "license": "CC0",
-      "status": "SOURCE_VERIFIED_DOWNLOAD_PENDING"
+      "code": "D04",
+      "id": "vintage_day_bed",
+      "role": "reusable residential interior candidate",
+      "source": "https://polyhaven.com/a/vintage_day_bed",
+      "license": "CC0"
     },
     {
-      "code": "T03",
-      "id": "water_manhole_cover",
-      "role": "street near/mid",
-      "source": "https://polyhaven.com/a/water_manhole_cover",
-      "license": "CC0",
-      "status": "SOURCE_VERIFIED_DOWNLOAD_PENDING"
+      "code": "S01",
+      "id": "modular_street_seating",
+      "role": "alternate public seating",
+      "source": "https://polyhaven.com/a/modular_street_seating",
+      "license": "CC0"
     },
     {
-      "code": "I01",
-      "id": "metal_tool_chest",
-      "role": "garage storage and drawer structure",
-      "source": "https://polyhaven.com/a/metal_tool_chest",
-      "license": "CC0",
-      "status": "SOURCE_VERIFIED_DOWNLOAD_PENDING"
+      "code": "S02",
+      "id": "concrete_road_barrier",
+      "role": "barrier / wall module candidate",
+      "source": "https://polyhaven.com/a/concrete_road_barrier",
+      "license": "CC0"
     },
     {
-      "code": "I02",
-      "id": "ratchet_wrench",
-      "role": "garage small tool",
-      "source": "https://polyhaven.com/a/ratchet_wrench",
-      "license": "CC0",
-      "status": "SOURCE_VERIFIED_DOWNLOAD_PENDING"
+      "code": "S03",
+      "id": "trashbag",
+      "role": "refuse, street detail",
+      "source": "https://polyhaven.com/a/trashbag",
+      "license": "CC0"
     },
     {
-      "code": "I03",
-      "id": "tire_pump",
-      "role": "garage tool",
-      "source": "https://polyhaven.com/a/tire_pump",
-      "license": "CC0",
-      "status": "SOURCE_VERIFIED_DOWNLOAD_PENDING"
-    },
-    {
-      "code": "M01",
-      "id": "wicker_basket_02",
-      "role": "market storage; no carry-handle assumption",
-      "source": "https://polyhaven.com/a/wicker_basket_02",
-      "license": "CC0",
-      "status": "SOURCE_VERIFIED_DOWNLOAD_PENDING"
-    },
-    {
-      "code": "M02",
-      "id": "bananas",
-      "role": "market produce",
-      "source": "https://polyhaven.com/a/bananas",
-      "license": "CC0",
-      "status": "SOURCE_VERIFIED_DOWNLOAD_PENDING"
-    },
-    {
-      "code": "F08",
-      "id": "island_tree_01",
-      "role": "large shade tree; high geometry cost, LOD required",
-      "source": "https://polyhaven.com/a/island_tree_01",
-      "license": "CC0",
-      "status": "SOURCE_VERIFIED_DOWNLOAD_PENDING"
-    },
-    {
-      "code": "F09",
-      "id": "island_tree_02",
-      "role": "large shade tree; compare canopy and cost",
-      "source": "https://polyhaven.com/a/island_tree_02",
-      "license": "CC0",
-      "status": "SOURCE_VERIFIED_DOWNLOAD_PENDING"
+      "code": "W01",
+      "id": "tool_cart",
+      "role": "functional mechanic workshop cart",
+      "source": "https://polyhaven.com/a/tool_cart",
+      "license": "CC0"
     }
   ],
   "native": []
