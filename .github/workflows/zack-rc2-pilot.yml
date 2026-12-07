@@ -1,0 +1,118 @@
+name: Zack RC2 - native render pilot
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-rc2-pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PLAN: /tmp/rc2-pilot-plan.json
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      max_parallel: ${{ steps.plan.outputs.max_parallel }}
+      project: ${{ steps.plan.outputs.project }}
+      plan_hash: ${{ steps.plan.outputs.plan_hash }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify exact RC2 source and prepare diagnostic plan
+        run: |
+          set -euo pipefail
+          echo '8847c54099fe99b3495cf11347a7e09f606910d4d215a06fa3e5fee98f8b0a6c  working/rc2/parallel.py' | sha256sum -c -
+          echo '0045d66d70382546fe41794850f41347b40b0311f2ff5a1019ab2ebf34c04716  working/rc2/install_blender.sh' | sha256sum -c -
+          mkdir -p pilot_audio
+          python - <<'PY'
+          import wave,json,os,hashlib
+          from pathlib import Path
+          with wave.open('pilot_audio/narration.wav','wb') as w:
+              w.setnchannels(1);w.setsampwidth(2);w.setframerate(48000);w.writeframes(bytes(57600))
+          h=hashlib.sha256(Path('pilot_audio/narration.wav').read_bytes()).hexdigest()
+          plan={'version':1,'project':'rc2-pilot','stage':'preview','width':360,'samples':8,'max_parallel':3,'target_job_seconds':210,'setup_seconds':90,'scenes':{'author-kitchen':{'run_id':47667908519,'artifact':'a2-author-clean-scene','file':'author-clean-packed.blend','sha256':'5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6'}},'timeline':[{'scene':'author-kitchen','first':85,'last':102,'count':18,'seconds_per_frame':20}],'audio':{'run_id':int(os.environ['GITHUB_RUN_ID']),'artifact':'rc2-pilot-audio','file':'narration.wav','sha256':h},'reuse':[]}
+          Path(os.environ['PLAN']).write_text(json.dumps(plan))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc2-pilot-audio
+          path: pilot_audio/
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc2-pilot-plan
+          path: /tmp/rc2-pilot-plan.json
+          retention-days: 3
+      - name: Actual RC2 planner
+        id: plan
+        run: python working/rc2/parallel.py plan "$PLAN" --github
+  render:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.prepare.outputs.max_parallel) }}
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: rc2-pilot-plan
+          path: /tmp
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Runner dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          python -c 'import PIL,numpy' || python -m pip install Pillow numpy
+      - name: Actual RC2 worker
+        env:
+          JOB_JSON: ${{ toJSON(matrix) }}
+        run: python working/rc2/parallel.py render "$PLAN" --job-json "$JOB_JSON"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc2-${{ needs.prepare.outputs.project }}-${{ needs.prepare.outputs.plan_hash }}-${{ matrix.id }}
+          overwrite: true
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 3
+          compression-level: 0
+  assemble:
+    needs: [prepare, render]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: rc2-pilot-plan
+          path: /tmp
+      - name: Assembly dependencies
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
+          test -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf || { sudo apt-get update -qq; sudo apt-get install -y fonts-dejavu-core; }
+          python -c 'import PIL' || python -m pip install Pillow
+      - name: Actual RC2 assembler
+        run: python working/rc2/parallel.py assemble "$PLAN"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc2-pilot-result
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 7
