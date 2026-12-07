@@ -1,7 +1,7 @@
-name: Bo production — small prop candidates
+name: Bo headgear — multi-variant fit sweep
 on:
   push:
-    branches: [bo-town-production]
+    branches: [bo-qa-headgear]
     paths: ['bo-scene-props/REQUEST.txt']
   workflow_dispatch:
 permissions:
