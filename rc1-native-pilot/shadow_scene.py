@@ -34,21 +34,52 @@ def floor(x,y):
     hit,p,n,idx,o,m=scene.ray_cast(dg,(x,y,5.5),(0,0,-1),distance=12)
     if not hit or not o.name.lower().startswith(("road_","sidewalk","crosswalk")):raise ValueError("bad support "+str((x,y))+" "+(o.name if hit else "none"))
     return float(p.z)
-x=None;y=-173.8
-for dx in (0,-.8,.8,-1.6,1.6,-2.4,2.4,-3.2,3.2,-4,4):
-    xx=574.4+dx
-    try:
-        heights=[floor(xx+off,-176.9+i*.1) for i in range(105) for off in (0,-.55,.55)]
-    except ValueError:continue
-    if max(heights)-min(heights)<.7:x=xx;break
-require(x is not None,"no native lane")
-z=floor(x,y)
+# Choose a real walkable lane and a clear aperture together, rather than moving
+# the emitter away from its housing or removing its hanging flower baskets.
 bulb=scene.objects["bulbs.024"]
 glass=scene.objects["lantern_glass.024"]
 corners=[bulb.matrix_world@Vector(v) for v in bulb.bound_box]
 p=sum(corners,Vector((0,0,0)))/8
-lamp_pos=Vector((p.x,p.y,min(v.z for v in corners)-1.4))
-lamp_target=Vector((x,y+1.2,z+2.5));lamp_dir=(lamp_target-lamp_pos).normalized()
+lens_corners=[glass.matrix_world@Vector(v) for v in glass.bound_box]
+bottom=min(v.z for v in corners+lens_corners)
+origin=Vector((p.x,p.y,bottom))
+lamp_trials=[]
+def candidates():
+    # Search nearby existing sidewalks first. No new road/floor, no moving objects.
+    lanes=[(576.0,-173.8)]
+    lanes += [(p.x+dx,p.y+dy) for dx in (3,-3,5,-5,7,-7,9,-9,11,-11,0) for dy in (0,-4,4,-7,7,-10,10)]
+    for xx,yy in lanes:
+        try:
+            heights=[floor(xx+off,yy+t) for t in (-2,-1,0,1,2,3) for off in (0,-.65,.65)]
+        except ValueError:continue
+        if max(heights)-min(heights)>.7:continue
+        zz=floor(xx,yy)
+        goal=Vector((xx,yy+1.35,zz+2.5))
+        # Keep the emitter attached at the measured lens underside.
+        for dz in (.15,.4,.8):
+            for rad in (.8,.5,.25,0):
+                for ang in range(0,360,45) if rad else (0,):
+                    theta=math.radians(ang)
+                    q=origin+Vector((rad*math.cos(theta),rad*math.sin(theta),-dz))
+                    direction=(goal-q).normalized()
+                    clear=True
+                    for dt in (0,.675,1.35,2.025,2.7):
+                        for h in (2.0,3.5):
+                            t=Vector((xx,yy+dt, floor(xx,yy+dt)+h))
+                            d=t-q
+                            hit,pt,n,idx,ob,m=scene.ray_cast(dg,q,d.normalized(),distance=max(.001,d.length-.15))
+                            if hit or d.normalized().dot(direction)<math.cos(math.radians(32)):
+                                clear=False
+                                if len(lamp_trials)<150:lamp_trials.append(dict(lane=[xx,yy],origin=list(q),blocker=ob.name if hit else "cone"))
+                                break
+                        if not clear:break
+                    if clear:
+                        yield xx,yy,zz,q,direction,goal
+                        break
+                else:continue
+                break
+            else:continue
+            break
 OFF=13; RESTORE=53; RETURN=65; N=72
 def build(az):
     S=anim.Scene("native_light_integration",duration=N/24,set_name="modern_city_native")
@@ -105,42 +136,20 @@ def inspect(data):
             target=loc+Vector((0,0,2.5));d=target-lamp_pos
             if d.normalized().dot(lamp_dir)<math.cos(math.radians(32)) or not visible(lamp_pos,target):beam.append(i)
     return blocked,back,beam
-# Choose geometry-clear camera independently of lamp aperture. Record actual blockers.
-attempts=[];data=None;lamp_attempts=[]
-lens_corners=[glass.matrix_world@Vector(v) for v in glass.bound_box]
-bottom=min(v.z for v in corners+lens_corners)
-origin=Vector((p.x,p.y,bottom))
-for az in (-30,-55,-70,0,30,55,70):
-    candidate=build(az);blocked,back,beam=inspect(candidate)
-    attempts.append(dict(az=az,blocked=len(blocked),back=len(back),beam_miss_initial=len(beam)))
-    if not blocked and not back:
-        data=candidate;break
-require(data is not None,"no visible front camera path")
-# Mount directly under the real housing; don't move native geometry or invent a distant light.
-targets=[Vector(fr["actors"]["resident"]["loc"])+Vector((0,0,2.5)) for i,fr in enumerate(data["frames"],1) if i<OFF or RESTORE<=i<RETURN]
-toward=lamp_target-origin;toward.z=0
-if toward.length>.01:toward.normalize()
-selected=None
-for dz in (.15,.4,.8,1.4,2.0):
-    for lateral in (0,.25,.5,.8):
-        q=origin+toward*lateral+Vector((0,0,-dz))
-        direction=(lamp_target-q).normalized()
-        misses=[]
-        for k,t in enumerate(targets):
-            d=t-q
-            hit,pt,n,idx,ob,m=scene.ray_cast(dg,q,d.normalized(),distance=max(.001,d.length-.15))
-            if hit or d.normalized().dot(direction)<math.cos(math.radians(32)):
-                misses.append({"target":k,"blocker":ob.name if hit else "cone","point":list(pt) if hit else None})
-        lamp_attempts.append(dict(origin=list(q),misses=len(misses),examples=misses[:2]))
-        if not misses:
-            selected=(q,direction);break
-    if selected:break
-if selected:lamp_pos,lamp_dir=selected
-(out/"CAMERA_LIGHT_PATH.json").write_text(json.dumps(dict(attempts=attempts,selected=az,lamp="bulbs.024",lens="lantern_glass.024",lane=[x,y,z],lamp_bottom=bottom,initial_origin=list(origin),lamp_attempts=lamp_attempts,selected_lamp=list(lamp_pos) if selected else None,beam_scope="geometry only"),indent=2))
-require(selected is not None,"no clear beam beneath actual lamp housing")
-blocked,back,beam=inspect(data)
-require(not blocked and not back and not beam,"joint camera/beam gate failed")
-require(data is not None,"no valid author path or beam; do not render")
+# One joint selection pass; reject candidate lanes rather than forcing a light through flowers.
+attempts=[];data=None;selected_lane=None
+for x,y,z,lamp_pos,lamp_dir,lamp_target in candidates():
+    for az in (-30,30,-55,55,0,-70,70,90,-90):
+        try:
+            candidate=build(az);blocked,back,beam=inspect(candidate)
+        except ValueError as e:
+            attempts.append(dict(lane=[x,y],az=az,error=str(e)));continue
+        attempts.append(dict(lane=[x,y],az=az,blocked=len(blocked),back=len(back),beam_miss=len(beam)))
+        if not blocked and not back and not beam:
+            data=candidate;selected_lane=[x,y,z];break
+    if data is not None:break
+(out/"CAMERA_LIGHT_PATH.json").write_text(json.dumps(dict(attempts=attempts,selected=az if data is not None else None,lamp="bulbs.024",lens="lantern_glass.024",lane=selected_lane,lamp_bottom=bottom,lamp_trials=lamp_trials,selected_lamp=list(lamp_pos) if data is not None else None,beam_scope="geometric cone and line of sight"),indent=2))
+require(data is not None,"no nearby native lane with clear author camera and light; stop")
 require(len(data["frames"])==N,"duration mismatch")
 require(all(a["cam"]!=b["cam"] for a,b in zip(data["frames"],data["frames"][1:])),"static camera")
 bake=out/"pilot_bake.json";bake.write_text(json.dumps(data,sort_keys=True))
