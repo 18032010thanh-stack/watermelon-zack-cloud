@@ -105,13 +105,41 @@ def inspect(data):
             target=loc+Vector((0,0,2.5));d=target-lamp_pos
             if d.normalized().dot(lamp_dir)<math.cos(math.radians(32)) or not visible(lamp_pos,target):beam.append(i)
     return blocked,back,beam
-attempts=[];data=None
-for az in (-30,30,-55,55,0,-70,70):
+# Choose geometry-clear camera independently of lamp aperture. Record actual blockers.
+attempts=[];data=None;lamp_attempts=[]
+lens_corners=[glass.matrix_world@Vector(v) for v in glass.bound_box]
+bottom=min(v.z for v in corners+lens_corners)
+origin=Vector((p.x,p.y,bottom))
+for az in (-30,-55,-70,0,30,55,70):
     candidate=build(az);blocked,back,beam=inspect(candidate)
-    attempts.append(dict(az=az,blocked=len(blocked),back=len(back),beam_miss=len(beam),examples=(blocked[:2]+back[:2]+beam[:2])))
-    if not blocked and not back and not beam:
+    attempts.append(dict(az=az,blocked=len(blocked),back=len(back),beam_miss_initial=len(beam)))
+    if not blocked and not back:
         data=candidate;break
-(out/"CAMERA_LIGHT_PATH.json").write_text(json.dumps(dict(attempts=attempts,selected=az if data is not None else None,lamp="bulbs.024",lens="lantern_glass.024",lane=[x,y,z],beam_scope="geometric cone and native line of sight, not measured irradiance"),indent=2))
+require(data is not None,"no visible front camera path")
+# Mount directly under the real housing; don't move native geometry or invent a distant light.
+targets=[Vector(fr["actors"]["resident"]["loc"])+Vector((0,0,2.5)) for i,fr in enumerate(data["frames"],1) if i<OFF or RESTORE<=i<RETURN]
+toward=lamp_target-origin;toward.z=0
+if toward.length>.01:toward.normalize()
+selected=None
+for dz in (.15,.4,.8,1.4,2.0):
+    for lateral in (0,.25,.5,.8):
+        q=origin+toward*lateral+Vector((0,0,-dz))
+        direction=(lamp_target-q).normalized()
+        misses=[]
+        for k,t in enumerate(targets):
+            d=t-q
+            hit,pt,n,idx,ob,m=scene.ray_cast(dg,q,d.normalized(),distance=max(.001,d.length-.15))
+            if hit or d.normalized().dot(direction)<math.cos(math.radians(32)):
+                misses.append({"target":k,"blocker":ob.name if hit else "cone","point":list(pt) if hit else None})
+        lamp_attempts.append(dict(origin=list(q),misses=len(misses),examples=misses[:2]))
+        if not misses:
+            selected=(q,direction);break
+    if selected:break
+if selected:lamp_pos,lamp_dir=selected
+(out/"CAMERA_LIGHT_PATH.json").write_text(json.dumps(dict(attempts=attempts,selected=az,lamp="bulbs.024",lens="lantern_glass.024",lane=[x,y,z],lamp_bottom=bottom,initial_origin=list(origin),lamp_attempts=lamp_attempts,selected_lamp=list(lamp_pos) if selected else None,beam_scope="geometry only"),indent=2))
+require(selected is not None,"no clear beam beneath actual lamp housing")
+blocked,back,beam=inspect(data)
+require(not blocked and not back and not beam,"joint camera/beam gate failed")
 require(data is not None,"no valid author path or beam; do not render")
 require(len(data["frames"])==N,"duration mismatch")
 require(all(a["cam"]!=b["cam"] for a,b in zip(data["frames"],data["frames"][1:])),"static camera")
