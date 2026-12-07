@@ -33,7 +33,7 @@ label=sys.argv[sys.argv.index("--")+2]
 variant=sys.argv[sys.argv.index("--")+3]
 require(label in ("a","b") and variant in ("charcoal","slate"),"unknown case")
 require(native_hash=="343f04b51ff2d01c46dc9eab9b1773e885ac18041074a64ebf563d5bbeff95f9","native drift")
-roots={"a":"t_intersection.004","b":"straight_90x45.076"}
+roots={"a":"straight_90x45.076","b":"straight_90x45.076"}
 require(bpy.context.scene.objects.get(roots[label]) is not None,"native root absent")
 scale=1.1 if label=="a" else 1.8
 radius=2.5 if label=="a" else 4.0
@@ -66,7 +66,7 @@ def lane(x,y,dx,dy,travel,rad,height):
             if step:
                 for h in (1.,height*.5,height*.9):
                     if not clear((px-dx*.5,py-dy*.5,g+h),(px,py,g+h)):raise ValueError("swept body obstacle")
-def build(x,y,dx,dy,gap,lat,az,el):
+def build(x,y,dx,dy,gap,lat,az,el,sz):
     travel=4.5 if label=="a" else 8.
     sx,sy=x,y
     ox,oy=x+dx*gap-dy*lat,y+dy*gap+dx*lat
@@ -79,7 +79,7 @@ def build(x,y,dx,dy,gap,lat,az,el):
     for actor,px,py in ((a,ox,oy),(b,sx,sy)):
         use.alive_layer(actor,-.2,1.7)
         walk.walk(actor,.15,px+dx*travel,py+dy*travel,scene=S,gait="run")
-    shots.shot(S,0,[a,b],size=.27,height="chest",az=az,el=el,move="pull",amount=.04,follow=True)
+    shots.shot(S,0,[a,b],size=sz,height="chest",az=az,el=el,move="pull",amount=.04,follow=True)
     data=S.bake(24)
     min_gap=999.;max_overlap=0.
     for i,fr in enumerate(data["frames"]):
@@ -110,17 +110,16 @@ def build(x,y,dx,dy,gap,lat,az,el):
         if first-1<=i<last:max_overlap=max(max_overlap,overlap)
     if max_overlap>.20:raise ValueError("projected overlap exceeds .20")
     return data,min_gap,max_overlap
-anchors={"a":[(318.3978576660156,-223.12142944335938,1,0)],
-         "b":[(363.49951171875-off,-193.49993896484375,0,-1) for off in (0,4,2,6)]}
+anchors={k:[(363.49951171875-off,-193.49993896484375,0,-1) for off in (0,4,2,6)] for k in ("a","b")}
 attempts=[];data=None;selected=None
 for x,y,dx,dy in anchors[label]:
     for gap,lat in ((6,0),(7,0),(8,0),(6,3),(6,-3),(8,3),(8,-3)):
-        for az in (70,-70,90,-90,55,-55):
+        for az,el,sz in ((-70,12,.19),(-90,12,.16),(-55,22,.17),(-70,22,.16),(-90,32,.16),(70,32,.16),(55,32,.16)):
             try:
-                data,mg,mo=build(x,y,dx,dy,gap,lat,az,12)
-                selected=dict(anchor=[x,y],direction=[dx,dy],gap=gap,lateral=lat,az=az,el=12,scale=scale,min_root_gap=mg,max_projected_overlap=mo)
+                data,mg,mo=build(x,y,dx,dy,gap,lat,az,el,sz)
+                selected=dict(anchor=[x,y],direction=[dx,dy],gap=gap,lateral=lat,az=az,el=el,size=sz,scale=scale,min_root_gap=mg,max_projected_overlap=mo)
                 attempts.append(selected);break
-            except ValueError as e:attempts.append(dict(anchor=[x,y],gap=gap,lateral=lat,az=az,error=str(e)))
+            except ValueError as e:attempts.append(dict(anchor=[x,y],gap=gap,lateral=lat,az=az,el=el,size=sz,error=str(e)))
         if data is not None:break
     if data is not None:break
 (out/"ROUTE_RECEIPT.json").write_text(json.dumps(dict(scope="anonymous pair sparse support and camera proxies; not exact mesh collision",root=roots[label],selected=selected,attempts=attempts),indent=2))
