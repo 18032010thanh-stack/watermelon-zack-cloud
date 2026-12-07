@@ -1,0 +1,130 @@
+name: Zack B2 V2 — editorial preview with reused footage
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2-v2-editorial-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  edit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47712832616'
+          name: b2-native-540-continuous-60s
+          path: inputs/base
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47793740355'
+          pattern: v2-payoff-*
+          path: inputs/payoff
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47793740355'
+          name: b2-v2-payoff-voice
+          path: inputs/voice
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47789219524'
+          name: v2-organic-motion-tissue
+          path: inputs/tissue
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47789219524'
+          name: v2-organic-motion-eye
+          path: inputs/eye
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47791900767'
+          name: b2-left-knife-camera-fix
+          path: inputs/knife
+      - name: Assemble a voice-timed editorial draft, not final delivery
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install Pillow
+          mkdir -p evidence frames/base frames/tissue frames/eye frames/knife frames/out
+          for K in base tissue eye knife; do
+            F="inputs/$K/motion.mp4"
+            if [ "$K" = base ]; then F="inputs/base/preview_frames.mp4"; fi
+            ffmpeg -nostdin -v error -i "$F" -map 0:v:0 -start_number 1 "frames/$K/%04d.png"
+          done
+          python - <<'PY'
+          import json, math
+          from pathlib import Path
+          from PIL import Image,ImageDraw,ImageFont
+          voice=json.loads(Path('inputs/voice/manifest.json').read_text())
+          cues=voice['cue_timing']
+          assert [x['beat'] for x in cues]==['hook','reveal','cut','release','reflex','payoff']
+          boundaries=[0]+[round(x['start_s']*30) for x in cues[1:]]+[1800]
+          assert all(a<b for a,b in zip(boundaries,boundaries[1:]))
+          pool={}
+          for f in Path('inputs/payoff').glob('*/post/k_*.png'):
+              n=int(f.stem[2:]);assert n not in pool;pool[n]=f
+          assert set(pool)==set(range(840,946)),sorted(set(range(840,946))-set(pool))
+          # Source ranges are exact from the previous native timeline. New 360p material
+          # is resized for the editorial draft only. Retimes are nearest-frame samples;
+          # they are not new native animation, and must be visually reviewed.
+          plans=[
+            [('base',46,172,0.62),('base',173,251,0.38)],
+            [('base',173,251,0.53),('base',1738,1800,0.40),('knife',1,12,0.07)],
+            [('knife',1,12,0.05),('tissue',1,30,0.20),('base',333,450,0.32),('base',451,600,0.43)],
+            [('base',601,900,0.40),('base',1051,1095,0.32),('base',901,1050,0.28)],
+            [('base',1096,1260,0.25),('base',1261,1410,0.20),('eye',1,30,0.14),('base',1546,1631,0.41)],
+            [('base',1738,1800,0.30),('base',1546,1631,0.25),('payoff',840,892,0.22),('payoff',893,945,0.23)],
+          ]
+          font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',17)
+          warn=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',17)
+          timeline=[];n=0;counts={}
+          for beat,(a,b),plan in zip(cues,zip(boundaries,boundaries[1:]),plans):
+              start=a;length=b-a;fraction=0
+              for j,(kind,lo,hi,w) in enumerate(plan):
+                  fraction+=w;end=b if j==len(plan)-1 else a+round(length*fraction)
+                  count=end-start
+                  if count<=0:continue
+                  timeline.append(dict(beat=beat['beat'],start_frame=start+1,end_frame=end,source=kind,source_first=lo,source_last=hi,output_frames=count,source_speed=(hi-lo+1)/count,status='UNAPPROVED_GRIP_PLACEHOLDER' if kind=='knife' else 'EDITORIAL_CANDIDATE'))
+                  for i in range(count):
+                      src=round(lo+(hi-lo)*i/max(1,count-1))
+                      f=pool[src] if kind=='payoff' else Path('frames')/kind/f'{src:04d}.png'
+                      im=Image.open(f).convert('RGB')
+                      if im.size!=(540,960):im=im.resize((540,960),Image.Resampling.LANCZOS)
+                      d=ImageDraw.Draw(im)
+                      if kind=='knife':
+                          d.text((270,40),'DRAFT — grip pending',anchor='mm',font=warn,fill='white',stroke_width=2,stroke_fill='black')
+                      elif kind in ('eye','tissue'):
+                          d.text((270,924),'Illustration',anchor='mm',font=font,fill='white',stroke_width=2,stroke_fill='black')
+                      n+=1;im.save(Path('frames/out')/f'{n:04d}.png',compress_level=2)
+                      counts[kind]=counts.get(kind,0)+1
+                  start=end
+          assert n==1800
+          Path('evidence/timeline.json').write_text(json.dumps({'status':'EDITORIAL_DRAFT_NOT_APPROVED','frames':n,'fps':30,'duration':60,'voice_cues':cues,'counts_by_source':counts,'shots':timeline,'limitations':['Grip placeholder from prior attempt; new palm-fit job pending','Retimed existing footage; duplicate frames possible','360p new previews resized; no native final render','Source payoff ordering and captions require visual review']},indent=2))
+          PY
+          ffmpeg -nostdin -v error -framerate 30 -i frames/out/%04d.png -i inputs/voice/narration.wav -map 0:v:0 -map 1:a:0 -c:v libx264 -crf 19 -pix_fmt yuv420p -c:a aac -b:a 160k -frames:v 1800 -t 60 evidence/v2_editorial_draft.mp4
+          ffprobe -v error -count_frames -show_entries stream=codec_type,width,height,r_frame_rate,nb_read_frames,duration -of json evidence/v2_editorial_draft.mp4 > evidence/ffprobe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          s=json.loads(Path('evidence/ffprobe.json').read_text())['streams']
+          v=next(x for x in s if x['codec_type']=='video');a=next(x for x in s if x['codec_type']=='audio')
+          assert (v['width'],v['height'],int(v['nb_read_frames']),v['r_frame_rate'])==(540,960,1800,'30/1')
+          assert abs(float(a['duration'])-60)<.1
+          PY
+          cp inputs/voice/captions.srt evidence/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b2-v2-editorial-draft
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
