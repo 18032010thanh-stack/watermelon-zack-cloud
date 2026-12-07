@@ -14,6 +14,10 @@ def actual_cast():
     sc=bpy.context.scene
     rig=rbx_import.import_avatar(str(engine/"assets/avatars_classic/red"),"Bo")
     assert rig["type"]=="R6" and tuple(rig["root"].scale)==(1.,1.,1.)
+    hatless = "BO_HATLESS_HEADGEAR_V1" in pathlib.Path(__file__).with_name("REQUEST.txt").read_text()
+    if hatless:
+        kept_hair = small_props.remove_bo_beanie(rig,"Bo")
+        print("BO BEANIE REMOVED; HAIR RETAINED:",kept_hair)
     meshes=[o for o in rig["collection"].objects if o.type=="MESH"]
     arm=rig["parts"]["Right Arm"]
     try:sc.render.engine="BLENDER_EEVEE_NEXT"
@@ -33,7 +37,7 @@ def actual_cast():
         e=o.evaluated_get(bpy.context.evaluated_depsgraph_get());m=e.to_mesh()
         try:return BVHTree.FromPolygons([e.matrix_world@v.co for v in m.vertices],[tuple(p.vertices) for p in m.polygons])
         finally:e.to_mesh_clear()
-    if "CAST_WEAR_SEAT_BIN_V1" in pathlib.Path(__file__).with_name("REQUEST.txt").read_text():
+    if hatless or "CAST_WEAR_SEAT_BIN_V1" in pathlib.Path(__file__).with_name("REQUEST.txt").read_text():
         import large_props
         from interaction_pose import compact_sit
         large_props.register()
@@ -62,22 +66,48 @@ def actual_cast():
         base=anim.Scene("wear_fit",duration=2);base.actor("bo",avatar="red")
         set_pose(base.bake(fps=24)["frames"][24]["actors"]["bo"])
         head=rig["parts"]["Head"]
-        # Keep original hair and beanie; do not silently remove cast accessories.
+        # Hatless mode removes only the explicitly approved red beanie.
         bounds=[head.matrix_world.inverted()@o.matrix_world@Vector(v) for o in meshes if o==head or o.parent==head for v in o.bound_box]
         top=max(v.z for v in bounds)
+        if hatless:
+            render("bo_hair_no_red_beanie",head.matrix_world.translation,(6,12,3),4.7)
         for kind in ("bo_headlamp","bo_four_lamp_hat"):
             root=proplib.build(kind,parent=head)
             candidates=[]
-            for z in (top-.6,top-.4,top-.2,top,top+.2):
+            z_values = [top-d for d in (.9,.75,.6,.45,.3,.15,0)] if hatless else (top-.6,top-.4,top-.2,top,top+.2)
+            for z in z_values:
                 root.location=(0,0,z);root.rotation_euler=(0,0,0);bpy.context.view_layer.update()
                 hits=overlap(root)
-                candidates.append(dict(z=z,overlaps=hits,pairs=sum(q["pairs"] for q in hits)))
-            best=min(candidates,key=lambda q:(len(q["overlaps"]),q["pairs"],abs(q["z"]-(top-.2))))
+                # For the hatless candidate, measure the ring-to-head/hair gap as
+                # well as triangle intersections; zero overlaps alone can float.
+                gap=None
+                if hatless:
+                    head_trees=[tree(o) for o in meshes if o==head or o.name.endswith("_Messy Hair")]
+                    radius=.76 if kind=="bo_headlamp" else 1.10
+                    yscale=1.0 if kind=="bo_headlamp" else 1.16
+                    ring_z=.12 if kind=="bo_headlamp" else .06
+                    gaps=[]
+                    for i in range(16):
+                        a=2*math.pi*i/16
+                        p=root.matrix_world@Vector((radius*math.cos(a),radius*yscale*math.sin(a),ring_z))
+                        distances=[q.find_nearest(p)[3] for q in head_trees]
+                        gaps.append(min(d for d in distances if d is not None))
+                    gap=sum(gaps)/len(gaps)
+                candidates.append(dict(z=z,overlaps=hits,pairs=sum(q["pairs"] for q in hits),mean_ring_gap=gap))
+            if hatless:
+                # Keep potential skin/mesh intersections visible in the report.
+                best=min(candidates,key=lambda q:(q["mean_ring_gap"]+.002*q["pairs"],q["pairs"]))
+            else:
+                best=min(candidates,key=lambda q:(len(q["overlaps"]),q["pairs"],abs(q["z"]-(top-.2))))
             root.location=(0,0,best["z"]);bpy.context.view_layer.update()
             # A collision-free floating helmet is not a fit PASS.
             render(kind+"_actual_red",head.matrix_world.translation,(6,12,3),4.7)
-            rows.append(dict(case=kind,scope="original accessories retained; static wearing candidate only",accessory_top_local=top,best=best,candidates=candidates))
+            rows.append(dict(case=kind,scope="red beanie removed, hair retained; static wearing candidate only" if hatless else "original accessories retained; static wearing candidate only",accessory_top_local=top,best=best,candidates=candidates))
             remove(root)
+        if hatless:
+            (out/"BO_HATLESS_HEADGEAR_QA.json").write_text(json.dumps({"beanie_removed":True,"hair_retained":kept_hair,"cases":rows,"scope":"static headgear candidates only; visual fit pending"},indent=2))
+            print("BO HATLESS HEADGEAR RESULTS:",json.dumps([dict(case=q["case"],best=q["best"]) for q in rows]))
+            return
         for name,x,y,h in (("bo_ice_van",-2.45,3.55,2.8),("bo_open_bin",0,-.5,.24)):
             s=anim.Scene("actual_"+name,duration=2);a=s.actor("bo",avatar="red",x=x,y=y,yaw=0)
             compact_sit(a,.1,dict(h=h,x=x,y=y,yaw=0),scene=s)
