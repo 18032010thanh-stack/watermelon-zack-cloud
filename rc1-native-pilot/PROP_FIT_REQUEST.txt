@@ -1,0 +1,1 @@
+Candidate fit checks on existing Red rig and native location. Four frames per prop, actual parent transforms and lamp state, three attachment offsets, no contact or beam approval. No private episode data.
