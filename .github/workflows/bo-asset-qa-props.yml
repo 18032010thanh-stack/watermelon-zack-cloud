@@ -1,7 +1,7 @@
-name: BO Asset QA — CC0 props and shade trees
+name: BO Asset QA — new interior, street and workshop candidates
 on:
   push:
-    branches: [bo-town-production]
+    branches: [bo-qa-missing-assets]
     paths:
       - 'bo-asset-qa-props/**'
       - '.github/workflows/bo-asset-qa-props.yml'
@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: bo-asset-qa-props
+  group: bo-qa-missing-assets
   cancel-in-progress: false
 jobs:
   catalog:
@@ -19,12 +19,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {group: hero, mode: external, start: 0, end: 2}
-          - {group: street, mode: external, start: 2, end: 5}
-          - {group: garage, mode: external, start: 5, end: 8}
-          - {group: market, mode: external, start: 8, end: 10}
-          - {group: tree-F08, mode: external, start: 10, end: 11}
-          - {group: tree-F09, mode: external, start: 11, end: 12}
+          - {group: interior, mode: external, start: 0, end: 4}
+          - {group: street, mode: external, start: 4, end: 7}
+          - {group: workshop, mode: external, start: 7, end: 8}
     name: Catalog ${{ matrix.group }}
     env:
       MODE: ${{ matrix.mode }}
