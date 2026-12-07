@@ -1,1 +1,1 @@
-2026-12-07: second visual QA pass after eight real opening frames. Reframe EP01, improve night readability and EP02 visible lamp off and shadow transformation. Four targeted frames per episode. No native mesh/layout modifications.
+2026-12-07: EP01-only retry of second visual QA after Blender CDN HTTP 403. Use official mirror and SHA256-verified cached release. No EP02 rerender while its job remains active.
