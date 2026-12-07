@@ -1,7 +1,7 @@
 """Fill previously missing story lines. Native town and existing props only.
 Diagnostic samples; no final timing or script text stored in public CI.
 """
-import sys,pathlib,math
+import sys,pathlib,math,os
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
 from adaptation import *
 from incident import giant,shadow,held,visible,look_at,readable_camera
@@ -40,24 +40,54 @@ def fill(role,base,half,lines):
         # Include the roof loudspeakers as an insert, then handover and entry.
         frames=[10,34,65];focus=(x+4,y+2,z+5.5);offset=(18,19,8)
     elif role=="windows":
-        # Native window candidates, no external architecture or arbitrary wall.
+        # Interior / side-angle shot: camera and observer share the same side
+        # of the actual native pane. Do not render through an opaque facade.
+        # Select the camera by three geometric sightlines, not by object name alone.
+        dg=bpy.context.evaluated_depsgraph_get()
         matches=[]
-        for o in native:
-            if o.type!="MESH" or not any(k in o.name.lower() for k in ("window","glass","pane")):continue
-            if any(k in o.name.lower() for k in ("lantern","car","bus","door")):continue
-            c=o.matrix_world.translation;dist=(Vector((x,y,6))-c).length
-            if 3<c.z<18:matches.append((dist,o))
-        if not matches:raise ValueError("no native window candidate")
-        ob=min(matches,key=lambda q:q[0])[1]
-        corners=[ob.matrix_world@Vector(v) for v in ob.bound_box]
-        lo=Vector(tuple(min(v[i] for v in corners) for i in range(3)));hi=Vector(tuple(max(v[i] for v in corners) for i in range(3)))
-        c=(lo+hi)/2;dim=hi-lo;axis=0 if dim.x<dim.y else 1
-        # Test both sides; choose the actual native window as camera anchor.
-        normal=Vector((1,0,0) if axis==0 else (0,1,0))
-        yaw=math.degrees(math.atan2(-normal.x,normal.y))
-        a,r=cast(S,"observer","kai",c.x-normal.x*1.2,c.y-normal.y*1.2,yaw);rigs["observer"]=r
-        act.shock(a,.3)
-        z=c.z-3.1;focus=tuple(c);offset=tuple(normal*12+Vector((0,0,1.5)))
+        for ob in native:
+            if ob.type!="MESH" or not any(k in ob.name.lower() for k in ("window","glass","pane")):continue
+            if any(k in ob.name.lower() for k in ("lantern","car","bus","door","bulb")):continue
+            corners=[ob.matrix_world@Vector(v) for v in ob.bound_box]
+            lo=Vector(tuple(min(v[i] for v in corners) for i in range(3)));hi=Vector(tuple(max(v[i] for v in corners) for i in range(3)))
+            c=(lo+hi)/2;dim=hi-lo;axis=0 if dim.x<dim.y else 1
+            if not (3<c.z<22 and 2.1<dim.z<12 and 2.1<max(dim.x,dim.y)<18 and min(dim.x,dim.y)<1.8):continue
+            dist=(Vector((x,y,6))-c).length
+            matches.append((dist,ob,c,dim,axis))
+        def clear(a,b,ignore_window=None):
+            delta=b-a
+            if delta.length<.05:return False
+            ok,p,n,idx,o,m=sc.ray_cast(dg,a,delta.normalized(),distance=max(.01,delta.length-.25))
+            return not ok or (ignore_window is not None and o.original==ignore_window and (p-b).length<.55)
+        candidates=[]
+        for _,ob,c,dim,axis in sorted(matches,key=lambda q:q[0])[:180]:
+            normal=Vector((1,0,0) if axis==0 else (0,1,0));side=Vector((-normal.y,normal.x,0))
+            for sign in (-1,1):
+                toward=normal*sign
+                for distance in (1.8,2.5,3.3):
+                    # A plausible foot support is essential; no hovering in midair.
+                    base=c+toward*distance
+                    ok,floor,n,idx,ground_ob,m=sc.ray_cast(dg,base+Vector((0,0,.1)),(0,0,-1),distance=5.0)
+                    if not ok or n.z<.82 or not 2.2<c.z-floor.z<4.9:continue
+                    foot=Vector((base.x,base.y,floor.z))
+                    head=foot+Vector((0,0,4.4));torso=foot+Vector((0,0,2.8))
+                    if not clear(head,c,ob) or not clear(torso,foot+Vector((0,0,.4))):continue
+                    for lateral in (-1,1):
+                        # Side / back three-quarter so face and window both read.
+                        eye=foot+toward*2.7+side*lateral*8+Vector((0,0,4.8))
+                        if not clear(eye,head) or not clear(eye,torso) or not clear(eye,c,ob):continue
+                        look=(head+torso+c)/3
+                        candidates.append((_,ob,foot,toward,look,eye))
+            if len(candidates)>=3:break
+        if not candidates:raise ValueError("No verified native window + supported observer + camera; retain HOLD, do not fake scene")
+        _,ob,foot,toward,look,eye=candidates[0]
+        yaw=math.degrees(math.atan2(toward.x,-toward.y))
+        a,r=cast(S,"observer","kai",foot.x,foot.y,yaw);rigs["observer"]=r
+        act.look(a,.15,turn=12,nod=-8,dur=.35)
+        act.shock(a,1.0)
+        z=foot.z;focus=tuple(look);offset=tuple(eye-look)
+        light("observer fill","AREA",tuple(eye+Vector((0,0,2))),tuple(foot+Vector((0,0,3))),900,size=5)
+        (out/"WINDOW_SELECTION.json").write_text(json.dumps(dict(window=ob.name,foot=list(foot),camera=list(eye),candidate_count=len(candidates),source_geometry_changed=False),indent=2))
         def update(f):pass
         frames=[20,60]
     elif role=="shopping":
@@ -144,6 +174,7 @@ roles=[
  ("street_rescue",(600,-322.5),(12,20),[29]),
  ("power_restore",(835,-253),(8,7),[30])
 ]
+if os.environ.get("BO_WINDOW_ONLY")=="1":roles=[q for q in roles if q[0]=="windows"]
 for role,base,half,lines in roles:
     try:fill(role,base,half,lines)
     except Exception as e:
