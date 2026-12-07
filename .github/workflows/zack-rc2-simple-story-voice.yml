@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   narration:
     runs-on: ubuntu-24.04
@@ -21,6 +22,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install audio tools
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+      - name: Recover previously generated episode B audio
+        if: matrix.episode == 'B'
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47853573323'
+          name: simple-story-voice-B
+          path: recovered
       - name: Generate Vietnamese voice and timed subtitles
         run: |
           set -euo pipefail
@@ -34,7 +49,18 @@ jobs:
           assert len(lines)==2, 'Expected two narration scripts'
           Path('evidence/script.txt').write_text(lines['AB'.index(os.environ['EPISODE'])],encoding='utf-8')
           PY
-          edge-tts --voice vi-VN-NamMinhNeural --rate=+10% --file evidence/script.txt --write-media evidence/narration.mp3 --write-subtitles evidence/narration.srt
+          if [ -s recovered/narration.mp3 ] && [ -s recovered/narration.srt ] && cmp -s recovered/script.txt evidence/script.txt; then
+            cp recovered/narration.mp3 recovered/narration.srt evidence/
+          else
+            for attempt in 1 2 3; do
+              rm -f evidence/narration.mp3 evidence/narration.srt
+              if timeout 100 edge-tts --voice vi-VN-NamMinhNeural --rate=+10% --file evidence/script.txt --write-media evidence/narration.mp3 --write-subtitles evidence/narration.srt && test -s evidence/narration.mp3 && test -s evidence/narration.srt; then
+                break
+              fi
+              if [ "$attempt" = 3 ]; then exit 1; fi
+              sleep "$((attempt * 10))"
+            done
+          fi
           ffmpeg -hide_banner -y -i evidence/narration.mp3 -af 'loudnorm=I=-16:TP=-1.5:LRA=7' -ar 48000 -ac 1 -c:a pcm_s16le evidence/narration.wav
           ffprobe -v error -show_format -show_streams -of json evidence/narration.wav > evidence/ffprobe.json
           ffmpeg -hide_banner -i evidence/narration.wav -af ebur128=peak=true -f null - 2> evidence/loudness.txt
