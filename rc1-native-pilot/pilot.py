@@ -29,17 +29,48 @@ sys.path[:0]=[str(root/"engine/bounce"/p) for p in ("core","moves","camera","ren
 import anim,act,use,shots,sets as bsets
 # Exactly the measured standing anchor, no claim of approved dynamic route.
 x,y,z=377.751708984375,-136.35186767578125,1.7500102519989014
-S=anim.Scene("rc1_native_bridge_pilot",duration=1.5)
-a=S.actor("resident",avatar="red",x=x,y=y,yaw=-90)
-use.alive_layer(a,-.2,1.7)
-act.look(a,.12,turn=25,nod=5)
-act.shock(a,.55)
-act.point(a,.85,at_xy=(x+3,y+3),hold=.5)
-shots.shot(S,0,a,size="medium",height="chest",az=-30,move="orbit",orbit=12)
-data=S.bake(24)
-for fr in data["frames"]:
-    for st in fr["actors"].values():st["loc"]=[*st["loc"][:2],st["loc"][2]+z]
-    for k in ("pos","target"):fr["cam"][k]=[*fr["cam"][k][:2],fr["cam"][k][2]+z]
+def make_bake(az):
+    S=anim.Scene("rc1_native_bridge_pilot",duration=1.5)
+    a=S.actor("resident",avatar="red",x=x,y=y,yaw=-90)
+    use.alive_layer(a,-.2,1.7)
+    act.look(a,.12,turn=25,nod=5)
+    act.shock(a,.55)
+    act.point(a,.85,at_xy=(x+3,y+3),hold=.5)
+    shots.shot(S,0,a,size="medium",height="chest",az=az,move="orbit",orbit=12)
+    data=S.bake(24)
+    for fr in data["frames"]:
+        for st in fr["actors"].values():st["loc"]=[*st["loc"][:2],st["loc"][2]+z]
+        for k in ("pos","target"):fr["cam"][k]=[*fr["cam"][k][:2],fr["cam"][k][2]+z]
+    return data
+
+# Evaluate complete author-generated orbit paths before rendering any pixels.
+# No per-frame correction, no hiding or moving native geometry.
+scene=bpy.context.scene
+bpy.context.view_layer.update()
+deps=bpy.context.evaluated_depsgraph_get()
+def path_clear(data):
+    blocked=[]
+    for i,fr in enumerate(data["frames"]):
+        cam=Vector(fr["cam"]["pos"])
+        loc=Vector(fr["actors"]["resident"]["loc"])
+        for label,dz in (("head",4.5),("torso",3.0)):
+            target=loc+Vector((0,0,dz))
+            delta=target-cam
+            hit,point,normal,index,ob,matrix=scene.ray_cast(deps,cam,delta.normalized(),distance=max(.001,delta.length-.15))
+            if hit:
+                blocked.append((i+1,label,ob.name))
+    return blocked
+attempts=[]
+data=None
+for az in (150,120,180,90,210,60,240,0,270,300,330):
+    candidate=make_bake(az)
+    blocked=path_clear(candidate)
+    attempts.append(dict(az=az,blocked=len(blocked),examples=blocked[:3]))
+    if not blocked:
+        data=candidate
+        break
+(out/"CAMERA_PATH.json").write_text(json.dumps(dict(attempts=attempts,selected=az if data is not None else None),indent=2))
+require(data is not None,"no unobstructed orbit path; do not render")
 data["set"]="modern_city_native";data["look"]="day"
 require(len(data["frames"])==36,"unexpected bake duration")
 require(all(a["cam"]!=b["cam"] for a,b in zip(data["frames"],data["frames"][1:])),"static camera")
