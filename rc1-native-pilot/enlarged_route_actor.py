@@ -6,7 +6,7 @@ from pathlib import Path
 import bpy
 from mathutils import Vector,Euler
 root=Path.cwd(); out=Path(sys.argv[sys.argv.index("--")+1]).resolve();out.mkdir(parents=True,exist_ok=True)
-first,last=1,24
+first,last=8,15
 author=root/"engine/bounce/render/blender_render.py";sets_path=author.with_name("sets.py")
 def sha(p):
     h=hashlib.sha256()
@@ -30,6 +30,12 @@ import anim,act,use,shots,sets as bsets
 # Anonymous production-route probes, using native support and author movement.
 import walk
 label=sys.argv[sys.argv.index("--")+2]
+variant=sys.argv[sys.argv.index("--")+3]
+require(variant in ("charcoal","slate"),"unknown look variant")
+material_color,material_spec,ambient_strength,sun_energy,sun_az={
+    "charcoal":("#252a36",.12,.60,2.6,155.0),
+    "slate":("#353b49",.18,.68,3.0,135.0),
+}[variant]
 roots={"a":"t_intersection.004","b":"straight_90x45.076"}
 root_obj=bpy.context.scene.objects.get(roots[label])
 require(root_obj is not None,"native root absent")
@@ -74,7 +80,11 @@ def build(x,y,dx,dy,az,el):
                     p=Vector((prev[0]-dy*side,prev[1]+dx*side,prev[2]+h))
                     if not clear(p,q):raise ValueError("body trajectory obstruction")
         for h in (.18,.65,1.4*scale,2.4*scale,4.5*scale):
-            if not clear(fr["cam"]["pos"],(px,py,g+h)):raise ValueError("camera line blocked")
+            for side_offset in (-.65*scale,0,.65*scale):
+                view=Vector(fr["cam"]["pos"])-Vector((px,py,g));view.z=0
+                side=view.normalized().cross(Vector((0,0,1)))
+                q=Vector((px,py,g+h))+side*side_offset
+                if not clear(fr["cam"]["pos"],q):raise ValueError("camera silhouette line blocked")
         pts=[shots.project(fr["cam"],(px+(xx-px)*scale,py+(yy-py)*scale,zz*scale+g)) for xx in (b["min"][0],b["max"][0]) for yy in (b["min"][1],b["max"][1]) for zz in (b["min"][2],b["top"])]
         if any(q[2]<=0 or not (.02<=q[0]<=.98 and .02<=q[1]<=.98) for q in pts):raise ValueError("body crop")
     if (Vector(data["frames"][-1]["actors"]["resident"]["loc"])-Vector(data["frames"][0]["actors"]["resident"]["loc"])).xy.length<3:raise ValueError("insufficient motion")
@@ -96,7 +106,7 @@ anchors={"a":[(318.3978576660156,-223.12142944335938,1,0)],
          "b":[(367.49951171875-off,-193.49993896484375,0,-1) for off in (4,8,6,10,12)]}
 best=-1
 for x,y,dx,dy in anchors[label]:
-    for az in (55,-55,35,-35,70,-70):
+    for az in ((-55,-70,-35,55,70,35) if label=="a" else (-70,-55,55,35,-35,70)):
         for el in (12,22):
             try:
                 candidate,score=build(x,y,dx,dy,az,el)
@@ -108,7 +118,7 @@ for x,y,dx,dy in anchors[label]:
     if data is not None:break
 (out/"ROUTE_RECEIPT.json").write_text(json.dumps(dict(scope="native one-actor route and camera only",root=roots[label],selected=selected,attempts=attempts),indent=2))
 require(data is not None,"no verified route candidate")
-data["set"]="modern_city_native";data["look"]=dict(exposure=.3,sat=1.08,contrast=.06,ambient=dict(color="#7d88c6",strength=.54),sun=dict(energy=2.25,az=155.0,angle=6.0))
+data["set"]="modern_city_native";data["look"]=dict(exposure=.3,sat=1.08,contrast=.06,ambient=dict(color="#7d88c6",strength=ambient_strength),sun=dict(energy=sun_energy,az=sun_az,angle=6.0))
 require(len(data["frames"])==36,"unexpected duration")
 bake=out/"pilot_bake.json";bake.write_text(json.dumps(data,sort_keys=True))
 bsets.SET_LOOK["modern_city_native"]="night"
@@ -123,7 +133,7 @@ bsets.build=native_build
 def attest(scene,cam,rigs,data,samples,res):
     assert_native()
     require(scene.camera==cam and scene.render.engine=="BLENDER_EEVEE","engine/camera mismatch")
-    require([scene.render.resolution_x,scene.render.resolution_y]==res==[270,480] and int(scene.eevee.taa_render_samples)==samples==4,"actual profile mismatch")
+    require([scene.render.resolution_x,scene.render.resolution_y]==res==[270,480] and int(scene.eevee.taa_render_samples)==samples==16,"actual profile mismatch")
     require(scene.render.fps==24 and scene.render.fps_base==1 and (scene.frame_start,scene.frame_end)==(first,last),"timing mismatch")
     sampled=[]
     for f in sorted({first,(first+last)//2,last}):
@@ -140,7 +150,7 @@ def attest(scene,cam,rigs,data,samples,res):
                 require(all(abs(math.sin((a-b)/2))<.001 for a,b in zip(rig["joints"][j].rotation_euler,angles)),"joint mismatch "+j)
         sampled.append(f)
     scene.frame_set(first)
-    (out/"RUNTIME_RECEIPT.json").write_text(json.dumps(dict(scope="SCOPED_TECHNICAL_ONLY",location=roots[label],placement_evidence="ROUTE_RECEIPT.json",native_objects=len(native),native_sha256=native_hash,bake_sha256=sha(bake),camera_source="AUTHOR_BAKE",actor_source="AUTHOR_BAKE",fps=24,resolution=res,samples=samples,first=first,last=last,sampled=sampled,status="RENDERING"),indent=2))
+    (out/"RUNTIME_RECEIPT.json").write_text(json.dumps(dict(scope="SCOPED_TECHNICAL_ONLY",location=roots[label],placement_evidence="ROUTE_RECEIPT.json",native_objects=len(native),native_sha256=native_hash,bake_sha256=sha(bake),camera_source="AUTHOR_BAKE",actor_source="AUTHOR_BAKE",variant=variant,material_color=material_color,material_spec=material_spec,look=data["look"],fps=24,resolution=res,samples=samples,first=first,last=last,sampled=sampled,status="RENDERING"),indent=2))
 def finish():
     try:
         assert_native();require(sha(native_path)==native_hash,"source changed")
@@ -152,7 +162,7 @@ def finish():
         (out/"RUNTIME_RECEIPT.json").unlink(missing_ok=True);raise
 def bind_scaled(rigs,data):
     rig=rigs["resident"]
-    mat=bsets.mat("RC1_generic_dark_surface","#08090e",rough=.95,spec=0)
+    mat=bsets.mat("RC1_generic_dark_surface_"+variant,material_color,rough=.85,spec=material_spec)
     for ob in rig["collection"].objects:
         if ob.type=="MESH":
             for slot in ob.material_slots:slot.link="OBJECT";slot.material=mat
@@ -167,5 +177,5 @@ for old,new in {
 }.items():
     require(code.count(old)==1,"anchor drift");code=code.replace(old,new,1)
 sc=bpy.context.scene;sc.render.fps_base=1;sc.frame_step=1;sc.render.use_persistent_data=False
-sys.argv=["blender","--",str(bake),str(out/"frames"),"--res","270x480","--samples","4","--frames",f"{first}-{last}","--quality","preview","--blur","0","--dof","-1"]
+sys.argv=["blender","--",str(bake),str(out/"frames"),"--res","270x480","--samples","16","--frames",f"{first}-{last}","--quality","preview","--blur","0","--dof","-1"]
 exec(compile(code,str(author),"exec"),dict(__file__=str(author),__name__="__main__",RC1_NATIVE=native,RC1_ATTEST=attest,RC1_FINISH=finish,RC1_BIND_SCALED=bind_scaled))
