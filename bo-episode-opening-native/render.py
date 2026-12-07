@@ -13,9 +13,10 @@ sys.path[:0]=[str(B/x) for x in ("core","moves","camera","render")]
 import anim,act,walk,sets as bsets,creatures,proplib
 scene=bpy.context.scene
 native_count=len(scene.objects)
+bpy.context.view_layer.update()
+dg=bpy.context.evaluated_depsgraph_get()
 def floor(x,y):
-    bpy.context.view_layer.update()
-    ok,p,n,i,o,m=scene.ray_cast(bpy.context.evaluated_depsgraph_get(),(x,y,5.5),(0,0,-1),distance=12)
+    ok,p,n,i,o,m=scene.ray_cast(dg,(x,y,5.5),(0,0,-1),distance=12)
     if not ok or not o.name.lower().startswith(("road_","sidewalk","crosswalk")):raise RuntimeError("invalid native support at "+str((x,y))+": "+(o.name if ok else "none"))
     return float(p.z),o.name
 FPS=24
@@ -26,13 +27,29 @@ def check(x,y):
     z,n=floor(x,y);rays.append({"xy":[x,y],"z":z,"object":n});return z
 if ep=="EP01":
     # Road J04, existing native intersection, not the old procedural stand-in.
-    gx,gy=598.,-322.5
+    # Keep the staging in the same junction, avoiding the detected manhole.
+    # Search actual native support; never allow the failed ray by name alone.
+    def choose_line(x0,y0,length,width):
+        attempts=[]
+        for dy in (0,-1,1,-2,2,-3,3,-4,4,-5,5,-6,6):
+            yy=y0+dy
+            try:
+                heights=[floor(x0+j*.25,yy+off)[0] for j in range(round(length/.25)+1) for off in (0,-width,width)]
+                if max(heights)-min(heights)<.7:
+                    attempts.append(dict(y=yy,support=True));return yy,attempts
+            except RuntimeError as e:
+                attempts.append(dict(y=yy,error=str(e)))
+        raise RuntimeError("no continuous native road support: "+repr(attempts))
+    gx=598.
+    gy,giant_attempts=choose_line(gx,-322.5,4,1.0)
     gz=check(gx,gy)
-    x,y=622.,-320.
+    x=622.
+    y,bo_attempts=choose_line(x,-320.,8,.55)
     z=check(x,y)
+    (out/"EP01_LANE_QA.json").write_text(json.dumps(dict(giant=giant_attempts,bo=bo_attempts),indent=2))
     bo=S.actor("bo",avatar="red",x=x,y=y,yaw=90)
     act.shock(bo,2.15)
-    walk.walk(bo,3.05,630.,-320.,scene=S,gait="run")
+    walk.walk(bo,3.05,630.,y,scene=S,gait="run")
     S.props.append(dict(kind="turkey",style="bo_eyeless",pos=(gx,gy,gz-13),yaw=-90,scale=2.6,path=[(0,gx,gy,-90,gz-13,12),(1.5,gx+1,gy,-90,gz-8,12),(3.9,gx+3,gy,-90,gz,5),(4.47,gx+3,gy,-90,gz,0),(7.76,gx+4,gy,-62,gz,0)]))
     c=S.cut(0,tx=611,ty=-322.5,tz=gz+8.6,dist=35,az=-105,el=15,fov=48)
     c.move(0,4.4,tx=612,dist=42,tz=gz+10.5)
@@ -45,7 +62,6 @@ else:
     # Keep the same native lamp and sidewalk area, select a supported nearby lane.
     # This is only a foot-support check, not full body/vehicle clearance.
     y=-173.8
-    dg=scene.evaluated_depsgraph_get()
     lane_attempts=[]
     x=None
     for dx in (0,-.8,.8,-1.6,1.6,-2.4,2.4,-3.2,3.2,-4,4):
@@ -66,6 +82,7 @@ else:
     (out/"EP02_LANE_QA.json").write_text(json.dumps(lane_attempts,indent=2))
     if x is None:raise RuntimeError("No continuous native support in the lamp staging area")
     z=check(x,y);check(x,-166.5)
+    lamp_target=(x,y,z+2.5)
     owner=S.actor("pedestrian",avatar="ben",x=x,y=y,yaw=-90)
     act.shock(owner,3.1)
     walk.walk(owner,5.4,x,-166.5,scene=S,gait="run")
@@ -84,9 +101,9 @@ data=S.bake(FPS)
 cache={}
 for fr in data["frames"]:
     for name,st in fr["actors"].items():
-        x,y,z=st["loc"];k=(round(x,1),round(y,1))
+        ax,ay,az=st["loc"];k=(round(ax,1),round(ay,1))
         if k not in cache:cache[k]=check(*k)
-        st["loc"]=[x,y,z+cache[k]]
+        st["loc"]=[ax,ay,az+cache[k]]
 assert all(1<=f<=len(data["frames"]) for f in sample)
 bake=out/"opening-bake.json";bake.write_text(json.dumps(data))
 # Author's exact set lighting and grade, without generating a replacement town.
@@ -98,7 +115,7 @@ def native_build(name,sc,lk):
         corners=[bulb.matrix_world@Vector(v) for v in bulb.bound_box]
         p=sum(corners,Vector((0,0,0)))/8
         d=bpy.data.lights.new("EP02_native_lamp_light","SPOT");o=bpy.data.objects.new("EP02_native_lamp_light",d);sc.collection.objects.link(o)
-        o.location=(p.x,p.y,p.z-.6);o.rotation_euler=(Vector((x,y,z))-o.location).to_track_quat("-Z","Y").to_euler()
+        o.location=(p.x,p.y,p.z-.6);o.rotation_euler=(Vector(lamp_target)-o.location).to_track_quat("-Z","Y").to_euler()
         d.energy=15000;d.color=(1,.85,.60);d.spot_size=math.radians(46);d.spot_blend=.35
         material=bsets.emit_mat("EP02_private_bulb","#ffe3ad",3.0)
         for slot in bulb.material_slots:slot.material=material
