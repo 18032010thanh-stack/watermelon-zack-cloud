@@ -7,3 +7,5 @@ R3: R2 eight frames complete. Inspect existing offsets at side angle 55 using or
 R4: lower existing helmet by 0.24 times measured scale relative to original base, three offsets, night preset with fill/exposure and key direction adjustment; 16 samples to reduce preview noise. Same eight frames; no lamp power change or final fit approval.
 
 R5: fixed R4 frame-14 helmet fit and existing hand grip; paired off/on/on/off frames, intermediate night ambient and scene key light, unchanged prop beam power. Log central ray first-hit evidence (not photometric proof). Eight frames, 16 samples, two runners.
+
+R5a: dependency graph lookup through bpy.context rather than Scene. No changes to lighting, prop or fit settings.
