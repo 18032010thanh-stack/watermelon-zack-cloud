@@ -158,7 +158,7 @@ def fit_sample(scene,frame):
         require((e>0)==on,"lens emission mismatch")
         emit.append(e)
     rays=[]
-    deps=scene.evaluated_depsgraph_get()
+    deps=bpy.context.evaluated_depsgraph_get()
     for light in FIT["lights"]:
         p=light.matrix_world.translation
         d=(light.matrix_world.to_quaternion()@Vector((0,0,-1))).normalized()
