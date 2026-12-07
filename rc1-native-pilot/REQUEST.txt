@@ -9,3 +9,5 @@ R4: after actual R3 visual review, improve chase gap and distance, side-angle gr
 R5: compare three chase spacings; require posed-body screen boxes separated by at least 1.5% of frame width and within frame during pursuit. Intentional overlap allowed only during detach/return. Geometry bounds are conservative; actual frame review still required.
 
 R6: R5 30 candidates rejected; nearest candidate az30 gap4.8 failed 24 pursuit frames only. Compare three pursuit framing profiles, with group pose at mid-shot, no first-actor tracking, and separation along either screen axis; preserve native light and collision gates. No final render.
+
+R7: R6 all 36 rejected (best 24 failed pursuit frames). Change timing so owner gains a lead before shadow runs; preserve R4 opening/return angle independently of pursuit shot. Try three timing variants and independent side-camera profiles; retain body box and beam/support gates. Last isolated pursuit iteration; if no viable layout, redesign beat with separate reaction/chase cuts in production planning.
