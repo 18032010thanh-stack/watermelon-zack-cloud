@@ -3,7 +3,7 @@ No source blend save, no private narration text in public CI.
 Render four review frames per episode at 540x960, using the author's actual Scene.bake and renderer.
 Draft action timing only; final episode narration has not been generated.
 """
-import bpy, pathlib, sys, json, math
+import bpy, pathlib, sys, json, math, os
 from mathutils import Vector
 out,engine,ep= sys.argv[sys.argv.index("--")+1:]
 out=pathlib.Path(out).resolve();engine=pathlib.Path(engine).resolve();out.mkdir(parents=True,exist_ok=True)
@@ -55,8 +55,8 @@ if ep=="EP01":
     # Frame the whole threat and Bo, then isolate the eyeless face without clipping it.
     c=S.cut(0,tx=611,ty=(gy+y)/2,tz=gz+8.8,dist=58,az=-70,el=10,fov=52)
     c.move(0,4.4,tx=612,dist=65,tz=gz+11.2,az=-62)
-    c=S.cut(4.471519,tx=602,ty=gy,tz=gz+15.5,dist=30,az=-88,el=5,fov=48)
-    c.move(4.471519,3.1,dist=27,az=-75)
+    c=S.cut(4.471519,tx=602,ty=gy,tz=gz+16.8,dist=40,az=-60,el=4,fov=48)
+    c.move(4.471519,3.1,dist=36,az=-45)
     sample=[1,49,99,173]
 else:
     # Real lamp mesh bulbs.024, native sidewalk west of J01–J04 road.
@@ -98,6 +98,10 @@ else:
     c=S.cut(5.27356,tx=x,ty=-171,tz=z+3.7,dist=20,az=-95,el=14,fov=51)
     c.move(5.27356,3.2,ty=-168.8,dist=23)
     sample=[69,80,106,190]
+# A 3s diagnostic strip, 0.25s steps, native 24fps bake unchanged.
+# Include the last prior review frame for EP01 face QA separately.
+if os.environ.get("BO_OPENING_QA_MODE")=="motion":
+    sample=list(range(73,145,6))+[173] if ep=="EP01" else list(range(67,139,6))
 data=S.bake(FPS)
 # Resolve floor against native road/sidewalk before creating actors. Cache at 0.1-unit intervals.
 cache={}
@@ -117,8 +121,8 @@ def native_build(name,sc,lk):
         o=bpy.data.objects.new(name,d);sc.collection.objects.link(o);o.location=pos
         o.rotation_euler=(Vector(target)-o.location).to_track_quat("-Z","Y").to_euler()
     if ep=="EP01":
-        fill("EP01_key", (625,-303,32),(604,gy,gz+12),12500,17,(.78,.86,1))
-        fill("EP01_rim", (591,-345,25),(601,gy,gz+12),6500,12,(.62,.76,1))
+        fill("EP01_key", (625,-303,32),(604,gy,gz+12),5200,17,(.78,.86,1))
+        fill("EP01_rim", (591,-345,25),(601,gy,gz+12),3000,12,(.62,.76,1))
     if ep=="EP02":
         fill("EP02_moon_fill",(590,-185,17),lamp_target,3600,12,(.68,.80,1))
         bulb=sc.objects["bulbs.024"]
@@ -148,7 +152,14 @@ if ep=="EP01":
             if abs(pos[1]-1.78)<.001 and abs(pos[2]-6.95)<.001:return None
             if kw.get("emit",0):kw["emit"]=0;color="#30343e"
             return box(size,pos,color,*args,**kw)
-        k.box=dark_box;creatures.gatekeeper(k,pose="reach")
+        k.box=dark_box;creatures.gatekeeper(k,pose="down")
+        # Reuse existing arm pivots; keep long hands below the eyeless face.
+        for arm in k.root.children:
+            if not arm.name.startswith("gk_arm_"):continue
+            sx=-1 if arm.name.startswith("gk_arm_L") else 1
+            for t,rx,ry,rz in [(0,28,sx*9,sx*3),(1.5,40,sx*11,sx*6),(3.9,18,sx*8,sx*2),(4.5,12,sx*7,0),(5.5,32 if sx==-1 else 16,sx*9,sx*4),(7.76,20,sx*7,sx*2)]:
+                arm.rotation_euler=tuple(math.radians(v) for v in (rx,ry,rz))
+                arm.keyframe_insert("rotation_euler",frame=round(t*FPS)+1)
         k.root.location=loc;k.root.rotation_euler=(0,0,math.radians(yaw));k.root.scale=(scale,)*3
         return k.root
     creatures.STYLES=creatures.STYLES+("bo_eyeless",);creatures.build=eyeless
