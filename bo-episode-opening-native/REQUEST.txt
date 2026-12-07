@@ -1,1 +1,1 @@
-2026-12-07: EP01-only retry of second visual QA after Blender CDN HTTP 403. Use official mirror and SHA256-verified cached release. No EP02 rerender while its job remains active.
+2026-12-07: motion QA both episodes, 3 seconds sampled every .25s; EP01 one extra face review frame. Draft action timing, not 24fps playback or final audio sync.
