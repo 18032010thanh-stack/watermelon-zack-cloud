@@ -143,15 +143,16 @@ def incident(role,base,half):
         name=role+"_"+str(f).zfill(3)
         sec=render(name,focus,offset,f)
         rows.append(dict(role=role,frame=f,file=name+".png",center=[x,y,z],seconds=sec,status="VISUAL_QA_PENDING"))
-roles=[("approach",(285,-433),(12,10)),("bin",(285,-433),(15,15))] if ep=="EP01" else [("blackout",(600,-322.5),(12,10)),("park",(312.7,-198.7),(6,7))]
-for role,base,half in roles:
-    try:incident(role,base,half)
-    except Exception as e:
-        import traceback;traceback.print_exc();rows.append(dict(role=role,status="HOLD",error=str(e)))
-    finally:
-        for ob in list(bpy.data.objects):
-            if ob not in keep:bpy.data.objects.remove(ob,do_unlink=True)
-        bpy.context.view_layer.update()
-        (out/"INCIDENT_QA.json").write_text(json.dumps(dict(episode=ep,source_saved=False,timing="local diagnostic, not final narration",samples=rows),indent=2))
-assert native.issubset(set(bpy.data.objects))
-print("INCIDENT RESULTS:",json.dumps(rows))
+if __name__=="__main__":
+    roles=[("approach",(285,-433),(12,10)),("bin",(285,-433),(15,15))] if ep=="EP01" else [("blackout",(600,-322.5),(12,10)),("park",(312.7,-198.7),(6,7))]
+    for role,base,half in roles:
+        try:incident(role,base,half)
+        except Exception as e:
+            import traceback;traceback.print_exc();rows.append(dict(role=role,status="HOLD",error=str(e)))
+        finally:
+            for ob in list(bpy.data.objects):
+                if ob not in keep:bpy.data.objects.remove(ob,do_unlink=True)
+            bpy.context.view_layer.update()
+            (out/"INCIDENT_QA.json").write_text(json.dumps(dict(episode=ep,source_saved=False,timing="local diagnostic, not final narration",samples=rows),indent=2))
+    assert native.issubset(set(bpy.data.objects))
+    print("INCIDENT RESULTS:",json.dumps(rows))
