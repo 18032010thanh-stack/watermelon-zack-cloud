@@ -56,7 +56,7 @@ use.alive_layer(a,-.2,1.7)
 act.look(a,.25,turn=12,nod=-3,scene=S)
 if label=="flashlight":
     act.point(a,.18,at_xy=(x+2,y-8),side="r",hold=.9,scene=S)
-shots.shot(S,0,a,size=.48,height="chest",az=22,el=8,move="push",amount=.04,follow=False)
+shots.shot(S,0,a,size=.48,height="chest",az=55,el=8,move="push",amount=.04,follow=False)
 data=S.bake(24)
 for fr in data["frames"]:
     st=fr["actors"]["resident"]
@@ -64,7 +64,7 @@ for fr in data["frames"]:
     for k in ("pos","target"):fr["cam"][k]=[*fr["cam"][k][:2],fr["cam"][k][2]+z]
     for h in (1.1,2.6,4.5):
         if not clear(fr["cam"]["pos"],(x,y,z+h)):raise RuntimeError("native foreground blocked")
-data["set"]="modern_city_native";data["look"]=dict(exposure=.35,sat=1.04,contrast=.02,ambient=dict(color="#e4ecff",strength=.75),sun=dict(energy=2.5,elev=48,az=-35,color="#fff1dc",angle=6))
+data["set"]="modern_city_native";data["look"]="night"
 require(len(data["frames"])==36,"unexpected duration")
 bake=out/"pilot_bake.json";bake.write_text(json.dumps(data,sort_keys=True))
 bsets.SET_LOOK["modern_city_native"]="day"
@@ -131,13 +131,13 @@ def bind_prop(rigs,data):
         # Conservative elliptical fit from actual head/hair width and depth; visual review mandatory.
         s=max((hi[0]-lo[0])/1.98,(hi[1]-lo[1])/2.32)*1.13
         base=(cx,cy,hi[2]-.28*s)
-        trials=[(12,base,False),(13,(cx,cy,base[2]-.12*s),True),(14,base,True),(15,(cx,cy,base[2]+.12*s),True)]
+        trials=[(12,(cx,cy,base[2]-.12*s),False),(13,(cx,cy,base[2]-.12*s),True),(14,base,True),(15,(cx,cy,base[2]+.12*s),True)]
         rot=(0,0,0)
     else:
         lo,hi=local_bounds([part],part)
         base,rot=propinfo.grip(kind)
         base=tuple(base);s=1.0
-        trials=[(12,base,False),(13,(base[0],base[1],base[2]-.12),True),(14,base,True),(15,(base[0],base[1],base[2]+.12),True)]
+        trials=[(12,base,False),(13,base,True),(14,(base[0],base[1],base[2]-.12),True),(15,(base[0],base[1],base[2]+.12),True)]
     item=proplib.build(kind,parent=part)
     item.rotation_euler=tuple(math.radians(v) for v in rot);item.scale=(s,)*3
     for f,loc,on in trials:
