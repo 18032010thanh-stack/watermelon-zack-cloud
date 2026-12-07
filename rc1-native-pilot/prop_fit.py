@@ -64,10 +64,10 @@ for fr in data["frames"]:
     for k in ("pos","target"):fr["cam"][k]=[*fr["cam"][k][:2],fr["cam"][k][2]+z]
     for h in (1.1,2.6,4.5):
         if not clear(fr["cam"]["pos"],(x,y,z+h)):raise RuntimeError("native foreground blocked")
-data["set"]="modern_city_native";data["look"]="night"
+data["set"]="modern_city_native";data["look"]=dict(exposure=.65,sat=1.04,contrast=.04,ambient=dict(color="#9aa8d8",strength=.72),sun=dict(az=215.0,angle=6.0))
 require(len(data["frames"])==36,"unexpected duration")
 bake=out/"pilot_bake.json";bake.write_text(json.dumps(data,sort_keys=True))
-bsets.SET_LOOK["modern_city_native"]="day"
+bsets.SET_LOOK["modern_city_native"]="night"
 def native_build(name,scene,look):
     require(name=="modern_city_native","unexpected set")
     night=look["name"]=="night" or bool(look.get("night"))
@@ -79,7 +79,7 @@ bsets.build=native_build
 def attest(scene,cam,rigs,data,samples,res):
     assert_native()
     require(scene.camera==cam and scene.render.engine=="BLENDER_EEVEE","engine/camera mismatch")
-    require([scene.render.resolution_x,scene.render.resolution_y]==res==[270,480] and int(scene.eevee.taa_render_samples)==samples==4,"actual profile mismatch")
+    require([scene.render.resolution_x,scene.render.resolution_y]==res==[270,480] and int(scene.eevee.taa_render_samples)==samples==16,"actual profile mismatch")
     require(scene.render.fps==24 and scene.render.fps_base==1 and (scene.frame_start,scene.frame_end)==(first,last),"timing mismatch")
     sampled=[]
     for f in range(first,last+1):
@@ -130,8 +130,8 @@ def bind_prop(rigs,data):
         cx=(lo[0]+hi[0])/2;cy=(lo[1]+hi[1])/2
         # Conservative elliptical fit from actual head/hair width and depth; visual review mandatory.
         s=max((hi[0]-lo[0])/1.98,(hi[1]-lo[1])/2.32)*1.13
-        base=(cx,cy,hi[2]-.28*s)
-        trials=[(12,(cx,cy,base[2]-.12*s),False),(13,(cx,cy,base[2]-.12*s),True),(14,base,True),(15,(cx,cy,base[2]+.12*s),True)]
+        base=(cx,cy,hi[2]-.52*s)
+        trials=[(12,base,False),(13,base,True),(14,(cx,cy,base[2]-.08*s),True),(15,(cx,cy,base[2]+.08*s),True)]
         rot=(0,0,0)
     else:
         lo,hi=local_bounds([part],part)
@@ -168,5 +168,5 @@ for old,new in {
 }.items():
     require(code.count(old)==1,"anchor drift");code=code.replace(old,new,1)
 sc=bpy.context.scene;sc.render.fps_base=1;sc.frame_step=1;sc.render.use_persistent_data=False
-sys.argv=["blender","--",str(bake),str(out/"frames"),"--res","270x480","--samples","4","--frames",f"{first}-{last}","--quality","preview","--blur","0","--dof","-1"]
+sys.argv=["blender","--",str(bake),str(out/"frames"),"--res","270x480","--samples","16","--frames",f"{first}-{last}","--quality","preview","--blur","0","--dof","-1"]
 exec(compile(code,str(author),"exec"),dict(__file__=str(author),__name__="__main__",RC1_NATIVE=native,RC1_ATTEST=attest,RC1_FINISH=finish,RC1_BIND_PROP=bind_prop,RC1_FIT_SAMPLE=fit_sample))
