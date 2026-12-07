@@ -17,6 +17,9 @@ def install(engine):
     patch(planner,a,a+"\n# BO candidate prop metadata, no Blender dependency\nsys.path.insert(0, "+repr(str(HERE))+")\nfrom prop_metadata import register as _bo_metadata\n_bo_metadata()")
     a="bpy.ops.wm.read_factory_settings(use_empty=True)"
     patch(renderer,a,a+"\n# BO candidate prop library, reuse normal renderer\nsys.path.insert(0, os.path.join(BOUNCE, 'core'))\nsys.path.insert(0, "+repr(str(HERE))+")\nimport small_props as _bo_small\nimport large_props as _bo_large\n_bo_small.register()\n_bo_large.register()")
+    # The user approved removing Bo's original red bear beanie only.
+    a='    rig = rbx_import.import_avatar(adir, name)'
+    patch(renderer,a,a+'\n    if avatar == "red" and name.casefold() == "bo":\n        _bo_small.remove_bo_beanie(rig, name)')
     # Standalone light props get explicit state events; native props untouched.
     a='    bsets.prop(p, data["fps"])'
     patch(renderer,a,'    _bo_root = bsets.prop(p, data["fps"])\n    if p.get("prop") in ("bo_flashlight", "bo_headlamp", "bo_four_lamp_hat") and "light_keys" in p:\n        from runtime_lights import apply_light_keys\n        apply_light_keys(_bo_root, p["light_keys"], data["fps"])')
