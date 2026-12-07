@@ -1,0 +1,4 @@
+V2.2 assembly authorized for candidate review.
+Native delta run 47800534844: 21/21 jobs success, 21 artifacts verified by listing.
+Editorial timeline run 47799575084; base native run 47712378239.
+Require 1433 frames at 1080x1920, 30 FPS; no resizing. Sidecar captions. Not publication approval.
