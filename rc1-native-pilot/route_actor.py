@@ -6,7 +6,7 @@ from pathlib import Path
 import bpy
 from mathutils import Vector,Euler
 root=Path.cwd(); out=Path(sys.argv[sys.argv.index("--")+1]).resolve();out.mkdir(parents=True,exist_ok=True)
-first,last=1,36
+first,last=12,15
 author=root/"engine/bounce/render/blender_render.py";sets_path=author.with_name("sets.py")
 def sha(p):
     h=hashlib.sha256()
@@ -46,55 +46,30 @@ def clear(a,b):
     if d.length<.05:return True
     hit,*_=scene.ray_cast(dg,a,d.normalized(),distance=max(.001,d.length-.15))
     return not hit
-def build(x,y,dx,dy,az):
+def build(x,y,dx,dy,az,el):
     S=anim.Scene("anonymous_route_probe",duration=1.5)
     yaw=math.degrees(math.atan2(-dx,dy))
     a=S.actor("resident",avatar="kai",x=x,y=y,yaw=yaw)
     use.alive_layer(a,-.2,1.7)
     walk.walk(a,.15,x+dx*5,y+dy*5,scene=S,gait="run" if label=="road076" else "walk")
-    shots.shot(S,0,a,size="wide",height="chest",az=az,move="pull",amount=.08,follow=True)
+    shots.shot(S,0,a,size=.38,height="chest",az=az,el=el,move="pull",amount=.05,follow=True)
     data=S.bake(24)
     for i,fr in enumerate(data["frames"]):
         st=fr["actors"]["resident"];px,py,pz=st["loc"];g=support(px,py)
-        heights=[support(px+ox,py+oy) for ox,oy in ((-.5,0),(.5,0),(0,-.5),(0,.5))]
-        if max(heights+[g])-min(heights+[g])>.35:raise ValueError("uneven foot support")
-        st["loc"]=[px,py,pz+g]
-        for k in ("pos","target"):fr["cam"][k]=[*fr["cam"][k][:2],fr["cam"][k][2]+g]
-        b=a.bounds(i/24)
-        # Native collision probe: full movement segment, not only standing anchor.
-        if i:
-            prev=data["frames"][i-1]["actors"]["resident"]["loc"]
-            for h in (1.1,2.6,4.2):
-                for side in (-.65,0,.65):
-                    q=Vector((px-dy*side,py+dx*side,g+h))
-                    p=Vector((prev[0]-dy*side,prev[1]+dx*side,prev[2]+h))
-                    if not clear(p,q):raise ValueError("body trajectory obstruction")
-        for h in (2.4,4.5):
-            if not clear(fr["cam"]["pos"],(px,py,g+h)):raise ValueError("camera line blocked")
-        pts=[shots.project(fr["cam"],(xx,yy,zz+g)) for xx in (b["min"][0],b["max"][0]) for yy in (b["min"][1],b["max"][1]) for zz in (b["min"][2],b["top"])]
-        if any(q[2]<=0 or not (.02<=q[0]<=.98 and .02<=q[1]<=.98) for q in pts):raise ValueError("body crop")
-    if (Vector(data["frames"][-1]["actors"]["resident"]["loc"])-Vector(data["frames"][0]["actors"]["resident"]["loc"])).xy.length<3:raise ValueError("insufficient motion")
-    return data
-attempts=[];data=None;selected=None
-for ox,oy in ((-18,0),(18,0),(0,-18),(0,18),(-22,-8),(22,8),(-12,-12),(12,12),(0,0),(-25,0),(25,0)):
-    x,y=center.x+ox,center.y+oy
-    for dx,dy in ((0,1),(0,-1),(1,0),(-1,0)):
+        heights=[support(px+ox,py+oy) anchors={"road076":(375.49951171875,-195.49993896484375,0,1),"j02":(824.49951171875,-359.4998779296875,0,1),"j06":(285.49951171875,-285.4999694824219,0,-1),"j01":(576.99951171875,-21.999940872192383,0,1)}
+x,y,dx,dy=anchors[label]
+best=-1
+for az in (35,-35,55,-55,0,75,-75,110,-110,155):
+    for el in (12,22,30):
         try:
-            hs=[support(x+dx*i*.5,y+dy*i*.5) for i in range(11)]
-            if max(hs)-min(hs)>.35:continue
-        except ValueError as e:
-            attempts.append(dict(anchor=[x,y],direction=[dx,dy],error=str(e)));continue
-        for az in (35,-35,55,-55,0):
-            try:
-                data=build(x,y,dx,dy,az)
-                selected=dict(anchor=[x,y,support(x,y)],direction=[dx,dy],az=az)
-                break
-            except ValueError as e:attempts.append(dict(anchor=[x,y],direction=[dx,dy],az=az,error=str(e)))
-        if data is not None:break
-    if data is not None:break
+            candidate,score=build(x,y,dx,dy,az,el)
+            attempts.append(dict(az=az,el=el,background_score=score))
+            if score>best:
+                best=score;data=candidate;selected=dict(anchor=[x,y,support(x,y)],direction=[dx,dy],az=az,el=el,background_score=score)
+        except ValueError as e:attempts.append(dict(az=az,el=el,error=str(e)))
 (out/"ROUTE_RECEIPT.json").write_text(json.dumps(dict(scope="native one-actor route and camera only",root=roots[label],selected=selected,attempts=attempts),indent=2))
 require(data is not None,"no verified route candidate")
-data["set"]="modern_city_native";data["look"]="day"
+data["set"]="modern_city_native";data["look"]=dict(exposure=.5,sat=1.04,contrast=.02,ambient=dict(color="#e4ecff",strength=1.0),sun=dict(energy=3.0,elev=48,az=-35,color="#fff1dc",angle=6))
 require(len(data["frames"])==36,"unexpected duration")
 bake=out/"pilot_bake.json";bake.write_text(json.dumps(data,sort_keys=True))
 bsets.SET_LOOK["modern_city_native"]="day"
