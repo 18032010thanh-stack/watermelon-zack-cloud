@@ -46,15 +46,15 @@ origin=Vector((p.x,p.y,bottom))
 lamp_trials=[]
 def candidates():
     # Search nearby existing sidewalks first. No new road/floor, no moving objects.
-    lanes=[(576.0,-173.8)]
+    lanes=[(577.4046020507812,-178.1368408203125),(576.0,-173.8)]
     lanes += [(p.x+dx,p.y+dy) for dx in (3,-3,5,-5,7,-7,9,-9,11,-11,0) for dy in (0,-4,4,-7,7,-10,10)]
     for xx,yy in lanes:
         try:
-            heights=[floor(xx+off,yy+t) for t in (-2,-1,0,.675,1,1.35,2,2.025,2.7,3) for off in (0,-.65,.65)]
+            heights=[floor(xx+off,yy+t) for t in (-4,-3,-2,-1,0,1,2,3,4,4.5,5) for off in (0,-.65,.65)]
         except ValueError:continue
         if max(heights)-min(heights)>.7:continue
         zz=floor(xx,yy)
-        goal=Vector((xx,yy+1.35,zz+2.5))
+        goal=Vector((xx,yy+2.25,zz+2.5))
         # Keep the emitter attached at the measured lens underside.
         for dz in (.15,.4,.8):
             for rad in (.8,.5,.25,0):
@@ -63,7 +63,7 @@ def candidates():
                     q=origin+Vector((rad*math.cos(theta),rad*math.sin(theta),-dz))
                     direction=(goal-q).normalized()
                     clear=True
-                    for dt in (0,.675,1.35,2.025,2.7):
+                    for dt in (0,1,2,3,4,4.5):
                         for h in (2.0,3.5):
                             t=Vector((xx,yy+dt, floor(xx,yy+dt)+h))
                             d=t-q
@@ -85,17 +85,18 @@ def build(az):
     S=anim.Scene("native_light_integration",duration=N/24,set_name="modern_city_native")
     S.look=dict(exposure=.45,sat=1.04,contrast=.02,ambient=dict(color="#9ba7cf",strength=.75),sun=dict(energy=3.6,elev=48,az=-35,color="#d8e5ff",angle=6))
     a=S.actor("resident",avatar="kai",x=x,y=y,yaw=0)
-    sh=S.actor("live_shadow",avatar="kai",x=x,y=y-1.8,yaw=0)
+    sh=S.actor("live_shadow",avatar="kai",x=x,y=y-3.6,yaw=0)
     use.alive_layer(a,-.2,3.2);use.alive_layer(sh,.5,3.2)
     act.look(a,.12,turn=20,nod=8,scene=S)
-    act.shock(a,.62,scene=S)
-    walk.walk(a,.98,x,y+2.7,scene=S,gait="run")
-    walk.walk(sh,1.14,x,y+.1,scene=S,gait="run")
+    act.shock(a,.62,face="worried",scene=S)
+    a.face(2.45,"neutral")
+    walk.walk(a,.83,x,y+4.5,scene=S,gait="run")
+    walk.walk(sh,1.05,x,y+.2,scene=S,gait="run")
     act.look(a,2.32,turn=-25,nod=12,scene=S)
     sh.visible=[(0,False),((OFF-1)/24,True),((RETURN-1)/24,False)]
     shots.shot(S,0,a,size="wide",height="chest",az=az,move="pull",amount=.10,follow=True)
-    shots.shot(S,1.0,[a,sh],size="wide",height="chest",az=az,move="orbit",orbit=8,follow=True)
-    shots.shot(S,2.125,[a,sh],size="wide",height="chest",az=az,move="push",amount=.12,follow=True)
+    shots.shot(S,1.0,[a,sh],size="group",height="chest",az=az,move="orbit",orbit=5,follow=True)
+    shots.shot(S,2.125,[a,sh],size="group",height="chest",az=az,move="push",amount=.06,follow=True)
     data=S.bake(24)
     for i,fr in enumerate(data["frames"],1):
         st=fr["actors"]["live_shadow"];owner=fr["actors"]["resident"]
@@ -132,6 +133,9 @@ def inspect(data):
         if 29<=i<RESTORE:
             sh=Vector(fr["actors"]["live_shadow"]["loc"])
             if not visible(cam,sh+Vector((0,0,3.5))):blocked.append((i,"shadow",3.5))
+            u,v,dep=shots.project(fr["cam"],tuple(loc+Vector((0,0,3.0))))
+            su,sv,sdep=shots.project(fr["cam"],tuple(sh+Vector((0,0,3.0))))
+            if not (.1<u<.9 and .1<su<.9 and dep>0 and sdep>0 and abs(u-su)>=.22):blocked.append((i,"screen_separation",round(abs(u-su),3)))
         if i<OFF or RESTORE<=i<RETURN:
             target=loc+Vector((0,0,2.5));d=target-lamp_pos
             if d.normalized().dot(lamp_dir)<math.cos(math.radians(32)) or not visible(lamp_pos,target):beam.append(i)
@@ -139,7 +143,7 @@ def inspect(data):
 # One joint selection pass; reject candidate lanes rather than forcing a light through flowers.
 attempts=[];data=None;selected_lane=None
 for x,y,z,lamp_pos,lamp_dir,lamp_target in candidates():
-    for az in (-30,30,-55,55,0,-70,70,90,-90):
+    for az in (-65,65,-55,55,-45,45,-75,75,-30,30):
         try:
             candidate=build(az);blocked,back,beam=inspect(candidate)
         except ValueError as e:
