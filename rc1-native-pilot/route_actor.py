@@ -56,7 +56,38 @@ def build(x,y,dx,dy,az,el):
     data=S.bake(24)
     for i,fr in enumerate(data["frames"]):
         st=fr["actors"]["resident"];px,py,pz=st["loc"];g=support(px,py)
-        heights=[support(px+ox,py+oy) anchors={"road076":(375.49951171875,-195.49993896484375,0,1),"j02":(824.49951171875,-359.4998779296875,0,1),"j06":(285.49951171875,-285.4999694824219,0,-1),"j01":(576.99951171875,-21.999940872192383,0,1)}
+        heights=[support(px+ox,py+oy) for ox,oy in ((-.5,0),(.5,0),(0,-.5),(0,.5))]
+        if max(heights+[g])-min(heights+[g])>.35:raise ValueError("uneven foot support")
+        st["loc"]=[px,py,pz+g]
+        for k in ("pos","target"):fr["cam"][k]=[*fr["cam"][k][:2],fr["cam"][k][2]+g]
+        b=a.bounds(i/24)
+        # Native collision probe: full movement segment, not only standing anchor.
+        if i:
+            prev=data["frames"][i-1]["actors"]["resident"]["loc"]
+            for h in (1.1,2.6,4.2):
+                for side in (-.65,0,.65):
+                    q=Vector((px-dy*side,py+dx*side,g+h))
+                    p=Vector((prev[0]-dy*side,prev[1]+dx*side,prev[2]+h))
+                    if not clear(p,q):raise ValueError("body trajectory obstruction")
+        for h in (.18,.65,1.4,2.4,4.5):
+            if not clear(fr["cam"]["pos"],(px,py,g+h)):raise ValueError("camera line blocked")
+        pts=[shots.project(fr["cam"],(xx,yy,zz+g)) for xx in (b["min"][0],b["max"][0]) for yy in (b["min"][1],b["max"][1]) for zz in (b["min"][2],b["top"])]
+        if any(q[2]<=0 or not (.02<=q[0]<=.98 and .02<=q[1]<=.98) for q in pts):raise ValueError("body crop")
+    if (Vector(data["frames"][-1]["actors"]["resident"]["loc"])-Vector(data["frames"][0]["actors"]["resident"]["loc"])).xy.length<3:raise ValueError("insufficient motion")
+    score=0
+    for f in (0,17,35):
+        fr=data["frames"][f];pos=Vector(fr["cam"]["pos"]);target=Vector(fr["cam"]["target"])
+        forward=(target-pos).normalized()
+        side=forward.cross(Vector((0,0,1))).normalized()
+        up=side.cross(forward).normalized()
+        for u in (-.18,0,.18):
+            for v in (.03,.17,.30):
+                direction=(forward+side*u+up*v).normalized()
+                hit,p,n,idx,o,m=scene.ray_cast(dg,pos,direction,distance=120)
+                if hit and not o.name.lower().startswith(("road_","sidewalk","crosswalk")):score+=1
+    return data,score
+attempts=[];data=None;selected=None
+anchors={"road076":(375.49951171875,-195.49993896484375,0,1),"j02":(824.49951171875,-359.4998779296875,0,1),"j06":(285.49951171875,-285.4999694824219,0,-1),"j01":(576.99951171875,-21.999940872192383,0,1)}
 x,y,dx,dy=anchors[label]
 best=-1
 for az in (35,-35,55,-55,0,75,-75,110,-110,155):
@@ -66,7 +97,9 @@ for az in (35,-35,55,-55,0,75,-75,110,-110,155):
             attempts.append(dict(az=az,el=el,background_score=score))
             if score>best:
                 best=score;data=candidate;selected=dict(anchor=[x,y,support(x,y)],direction=[dx,dy],az=az,el=el,background_score=score)
-        except ValueError as e:attempts.append(dict(az=az,el=el,error=str(e)))
+        except ValueError as e:
+            attempts.append(dict(az=az,el=el,error=str(e)))
+
 (out/"ROUTE_RECEIPT.json").write_text(json.dumps(dict(scope="native one-actor route and camera only",root=roots[label],selected=selected,attempts=attempts),indent=2))
 require(data is not None,"no verified route candidate")
 data["set"]="modern_city_native";data["look"]=dict(exposure=.5,sat=1.04,contrast=.02,ambient=dict(color="#e4ecff",strength=1.0),sun=dict(energy=3.0,elev=48,az=-35,color="#fff1dc",angle=6))
