@@ -33,6 +33,78 @@ def actual_cast():
         e=o.evaluated_get(bpy.context.evaluated_depsgraph_get());m=e.to_mesh()
         try:return BVHTree.FromPolygons([e.matrix_world@v.co for v in m.vertices],[tuple(p.vertices) for p in m.polygons])
         finally:e.to_mesh_clear()
+    if "CAST_WEAR_SEAT_BIN_V1" in pathlib.Path(__file__).with_name("REQUEST.txt").read_text():
+        import large_props
+        from interaction_pose import compact_sit
+        large_props.register()
+        def set_pose(st):
+            rig["root"].location=st["loc"];rig["root"].rotation_euler=(0,0,st["yaw"])
+            for name,e in st["joints"].items():
+                j=rig["joints"][name];j.rotation_mode=anim.JOINT_ORDER.get(name,"XYZ");j.rotation_euler=e
+            bpy.context.view_layer.update()
+        def overlap(root):
+            ats=[(o,tree(o)) for o in meshes]
+            result=[]
+            for p in root.children_recursive:
+                if p.type!="MESH":continue
+                pt=tree(p)
+                for o,ot in ats:
+                    pairs=pt.overlap(ot)
+                    if pairs:result.append(dict(prop=p.name,actor=o.name,pairs=len(pairs)))
+            return result
+        def remove(root):
+            for o in list(root.children_recursive):bpy.data.objects.remove(o,do_unlink=True)
+            bpy.data.objects.remove(root,do_unlink=True)
+        def render(name,focus,offset,scale):
+            focus=Vector(focus);cam.location=focus+Vector(offset);cam.rotation_euler=(focus-cam.location).to_track_quat("-Z","Y").to_euler()
+            cam.data.ortho_scale=scale;sc.render.filepath=str(out/(name+".png"));bpy.ops.render.render(write_still=True)
+        rows=[]
+        base=anim.Scene("wear_fit",duration=2);base.actor("bo",avatar="red")
+        set_pose(base.bake(fps=24)["frames"][24]["actors"]["bo"])
+        head=rig["parts"]["Head"]
+        # Keep original hair and beanie; do not silently remove cast accessories.
+        bounds=[head.matrix_world.inverted()@o.matrix_world@Vector(v) for o in meshes if o==head or o.parent==head for v in o.bound_box]
+        top=max(v.z for v in bounds)
+        for kind in ("bo_headlamp","bo_four_lamp_hat"):
+            root=proplib.build(kind,parent=head)
+            candidates=[]
+            for z in (top-.6,top-.4,top-.2,top,top+.2):
+                root.location=(0,0,z);root.rotation_euler=(0,0,0);bpy.context.view_layer.update()
+                hits=overlap(root)
+                candidates.append(dict(z=z,overlaps=hits,pairs=sum(q["pairs"] for q in hits)))
+            best=min(candidates,key=lambda q:(len(q["overlaps"]),q["pairs"],abs(q["z"]-(top-.2))))
+            root.location=(0,0,best["z"]);bpy.context.view_layer.update()
+            # A collision-free floating helmet is not a fit PASS.
+            render(kind+"_actual_red",head.matrix_world.translation,(6,12,3),4.7)
+            rows.append(dict(case=kind,scope="original accessories retained; static wearing candidate only",accessory_top_local=top,best=best,candidates=candidates))
+            remove(root)
+        for name,x,y,h in (("bo_ice_van",-2.45,3.55,2.8),("bo_open_bin",0,-.5,.24)):
+            s=anim.Scene("actual_"+name,duration=2);a=s.actor("bo",avatar="red",x=x,y=y,yaw=0)
+            compact_sit(a,.1,dict(h=h,x=x,y=y,yaw=0),scene=s)
+            set_pose(s.bake(fps=24)["frames"][36]["actors"]["bo"])
+            root=proplib.build(name);bpy.context.view_layer.update()
+            # Actual meshes incl. accessories; report all intersecting surfaces.
+            contacts=overlap(root)
+            record=dict(case=name,pose="compact_sit",scope="single actual red R6 static; no ingress/egress",contacts=contacts)
+            if name=="bo_ice_van":
+                for ob in root.children_recursive:
+                    if ob.type=="EMPTY" and "open_yaw_deg" in ob:ob.rotation_euler.z=math.radians(ob["open_yaw_deg"])
+                bpy.context.view_layer.update()
+                record["open_door_contacts"]=overlap(root)
+                render("cabin_actual_red",(x,y,4.8),(-12,6,3),12.0)
+            else:
+                pts=[o.matrix_world@v.co for o in meshes for v in o.data.vertices]
+                record["radial_clearance"]=2.58-max(math.hypot(v.x,v.y) for v in pts)
+                record["lid_clearance"]=5.55-max(v.z for v in pts)
+                render("bin_open_actual_red",(0,0,2.8),(9,12,15),8.5)
+                lid=proplib.build("bo_bin_lid");lid.location=(0,0,5.55);bpy.context.view_layer.update()
+                record["lid_contacts"]=overlap(lid)
+                remove(lid)
+            rows.append(record);remove(root)
+        (out/"ACTUAL_WEAR_SEAT_BIN_QA.json").write_text(json.dumps({"scope":"four static actual cast cases; candidate only; no native city modifications","cases":rows},indent=2))
+        print("ACTUAL WEAR SEAT BIN RESULTS:",json.dumps(rows))
+        return
+
     # Delta: keep basket level in world space and align the real handle to the
     # distal R6 arm face. Test only this failed asset, not the flashlight.
     from mathutils import Matrix
