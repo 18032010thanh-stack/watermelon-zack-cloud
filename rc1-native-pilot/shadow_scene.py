@@ -50,7 +50,7 @@ def candidates():
     lanes += [(p.x+dx,p.y+dy) for dx in (3,-3,5,-5,7,-7,9,-9,11,-11,0) for dy in (0,-4,4,-7,7,-10,10)]
     for xx,yy in lanes:
         try:
-            heights=[floor(xx+off,yy+t) for t in (-2,-1,0,1,2,3) for off in (0,-.65,.65)]
+            heights=[floor(xx+off,yy+t) for t in (-2,-1,0,.675,1,1.35,2,2.025,2.7,3) for off in (0,-.65,.65)]
         except ValueError:continue
         if max(heights)-min(heights)>.7:continue
         zz=floor(xx,yy)
