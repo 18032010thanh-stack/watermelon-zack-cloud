@@ -21,7 +21,8 @@ def floor(x,y):
     return float(p.z),o.name
 FPS=24
 S=anim.Scene(ep+"_opening_actual",duration=7.76 if ep=="EP01" else 8.663,set_name="modern_city_native")
-S.look="night"
+bsets.SET_LOOK["modern_city_native"]="night"
+S.look=dict(exposure=.45,sat=1.04,contrast=.02,ambient=dict(color="#9ba7cf",strength=.75),sun=dict(energy=3.6,elev=48,az=-35,color="#d8e5ff",angle=6))
 rays=[]
 def check(x,y):
     z,n=floor(x,y);rays.append({"xy":[x,y],"z":z,"object":n});return z
@@ -51,10 +52,11 @@ if ep=="EP01":
     act.shock(bo,2.15)
     walk.walk(bo,3.05,630.,y,scene=S,gait="run")
     S.props.append(dict(kind="turkey",style="bo_eyeless",pos=(gx,gy,gz-13),yaw=-90,scale=2.6,path=[(0,gx,gy,-90,gz-13,12),(1.5,gx+1,gy,-90,gz-8,12),(3.9,gx+3,gy,-90,gz,5),(4.47,gx+3,gy,-90,gz,0),(7.76,gx+4,gy,-62,gz,0)]))
-    c=S.cut(0,tx=611,ty=-322.5,tz=gz+8.6,dist=35,az=-105,el=15,fov=48)
-    c.move(0,4.4,tx=612,dist=42,tz=gz+10.5)
-    c=S.cut(4.471519,tx=601,ty=gy,tz=gz+17,dist=18,az=-100,el=9,fov=42)
-    c.move(4.471519,3.1,dist=15,az=-72)
+    # Frame the whole threat and Bo, then isolate the eyeless face without clipping it.
+    c=S.cut(0,tx=611,ty=(gy+y)/2,tz=gz+8.8,dist=58,az=-70,el=10,fov=52)
+    c.move(0,4.4,tx=612,dist=65,tz=gz+11.2,az=-62)
+    c=S.cut(4.471519,tx=602,ty=gy,tz=gz+15.5,dist=30,az=-88,el=5,fov=48)
+    c.move(4.471519,3.1,dist=27,az=-75)
     sample=[1,49,99,173]
 else:
     # Real lamp mesh bulbs.024, native sidewalk west of J01–J04 road.
@@ -89,13 +91,13 @@ else:
     sh=S.actor("live_shadow",avatar="ben",x=x,y=y-3,yaw=-90)
     sh.visible=[(0,False),(3.1,True)]
     walk.walk(sh,5.65,x,-170.2,scene=S,gait="run")
-    c=S.cut(0,tx=x,ty=-176,tz=z+10,dist=30,az=-90,el=7,fov=52)
-    c.move(0,2.8,dist=27,tz=z+9.6)
-    c=S.cut(3.1,tx=x,ty=y-1,tz=z+2.4,dist=12,az=-95,el=18,fov=50)
-    c.move(3.1,2.05,dist=15,tz=z+3.2,az=-80)
+    c=S.cut(0,tx=x,ty=-176,tz=z+9.8,dist=35,az=-82,el=8,fov=52)
+    c.move(0,3.05,dist=31,tz=z+9.8)
+    c=S.cut(3.6,tx=x,ty=y-1.2,tz=z+2.8,dist=17,az=-90,el=14,fov=50)
+    c.move(3.6,1.65,dist=18,tz=z+3.2,az=-82)
     c=S.cut(5.27356,tx=x,ty=-171,tz=z+3.7,dist=20,az=-95,el=14,fov=51)
     c.move(5.27356,3.2,ty=-168.8,dist=23)
-    sample=[1,69,106,190]
+    sample=[69,80,106,190]
 data=S.bake(FPS)
 # Resolve floor against native road/sidewalk before creating actors. Cache at 0.1-unit intervals.
 cache={}
@@ -110,18 +112,28 @@ bake=out/"opening-bake.json";bake.write_text(json.dumps(data))
 def native_build(name,sc,lk):
     bsets.sky(sc,"night",lk)
     s=lk["sun"];bsets.sun(s["energy"],s["elev"],s["az"],s["color"],s["angle"],s.get("shadow",True))
+    def fill(name,pos,target,energy,size,color):
+        d=bpy.data.lights.new(name,"AREA");d.energy=energy;d.shape="DISK";d.size=size;d.color=color
+        o=bpy.data.objects.new(name,d);sc.collection.objects.link(o);o.location=pos
+        o.rotation_euler=(Vector(target)-o.location).to_track_quat("-Z","Y").to_euler()
+    if ep=="EP01":
+        fill("EP01_key", (625,-303,32),(604,gy,gz+12),12500,17,(.78,.86,1))
+        fill("EP01_rim", (591,-345,25),(601,gy,gz+12),6500,12,(.62,.76,1))
     if ep=="EP02":
+        fill("EP02_moon_fill",(590,-185,17),lamp_target,3600,12,(.68,.80,1))
         bulb=sc.objects["bulbs.024"]
         corners=[bulb.matrix_world@Vector(v) for v in bulb.bound_box]
         p=sum(corners,Vector((0,0,0)))/8
         d=bpy.data.lights.new("EP02_native_lamp_light","SPOT");o=bpy.data.objects.new("EP02_native_lamp_light",d);sc.collection.objects.link(o)
-        o.location=(p.x,p.y,p.z-.6);o.rotation_euler=(Vector(lamp_target)-o.location).to_track_quat("-Z","Y").to_euler()
-        d.energy=15000;d.color=(1,.85,.60);d.spot_size=math.radians(46);d.spot_blend=.35
+        o.location=(p.x,p.y,min(v.z for v in corners)-1.4);o.rotation_euler=(Vector(lamp_target)-o.location).to_track_quat("-Z","Y").to_euler()
+        d.energy=28000;d.color=(1,.82,.52);d.spot_size=math.radians(64);d.spot_blend=.32
         material=bsets.emit_mat("EP02_private_bulb","#ffe3ad",3.0)
-        for slot in bulb.material_slots:slot.material=material
+        # The visible native lantern glass, not only the occluded bulb, must glow.
+        for ob in (bulb,sc.objects["lantern_glass.024"]):
+            for slot in ob.material_slots:slot.material=material
         strength=next(n for n in material.node_tree.nodes if n.type=="EMISSION").inputs["Strength"]
         off=round(3.1*FPS)+1
-        for f,e,a in [(1,15000,3.),(off-1,15000,3.),(off,0,0.)]:
+        for f,e,a in [(1,28000,3.),(off-1,28000,3.),(off,0,.04)]:
             d.energy=e;d.keyframe_insert("energy",frame=f);strength.default_value=a;strength.keyframe_insert("default_value",frame=f)
     return dict(night=True,look=lk)
 bsets.build=native_build
@@ -161,7 +173,7 @@ _shadow_mat=bsets.mat("EP02_shadow_private","#08090e",rough=.95,spec=0)
 for _ob in _shadow["collection"].objects:
     if _ob.type=="MESH":
         for _slot in _ob.material_slots:_slot.material=_shadow_mat
-for _f,_s in [(1,(1,1,.025)),(75,(1,1,.025)),(106,(1,1,.65)),(128,(1.18,1.18,1.18)),(208,(1.28,1.28,1.28))]:
+for _f,_s in [(1,(1,1,.025)),(75,(1,1,.025)),(87,(1,1,.06)),(106,(1,1,.65)),(128,(1.18,1.18,1.18)),(208,(1.28,1.28,1.28))]:
     _shadow["root"].scale=_s;_shadow["root"].keyframe_insert("scale",frame=_f)
 """
     replace(anchor,insert+"\n"+anchor)
