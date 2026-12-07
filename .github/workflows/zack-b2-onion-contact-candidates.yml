@@ -1,0 +1,156 @@
+name: Zack B2 — V2 — real onion replacement and right-hand contact candidates
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2-onion-contact-candidates.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  character:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        kind: [character]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render labeled static variants in one Blender session
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          curl --fail --location --retry 2 --max-time 90 'https://cdn.mint.gg/owned-artifacts/d4ed781f9147da93fd35c820f053f947614e4beef9ba3b8269e2f6228812e00a' -o evidence/onion_candidate.glb
+          sha256sum evidence/onion_candidate.glb > evidence/onion_candidate.sha256
+          cat > /tmp/sweep.py <<'PY'
+          import bpy,sys,math,json,time
+          from pathlib import Path
+          from mathutils import Vector,Quaternion
+          from bpy_extras.object_utils import world_to_camera_view
+          out=Path(sys.argv[sys.argv.index('--')+1]);out.mkdir(exist_ok=True)
+          records=[]
+          def center(o):
+              pts=[o.matrix_world@Vector(p) for p in o.bound_box]
+              return Vector(tuple((min(p[i] for p in pts)+max(p[i] for p in pts))/2 for i in range(3)))
+          def aim(c,t):c.rotation_euler=(Vector(t)-c.location).to_track_quat('-Z','Y').to_euler()
+          def setscene(s):
+              bpy.context.window.scene=s;s.render.resolution_x=360;s.render.resolution_y=640;s.render.resolution_percentage=100
+              s.render.image_settings.file_format='PNG'
+              if s.render.engine=='CYCLES':s.cycles.samples=8;s.cycles.use_denoising=True
+          def render(s,name,params):
+              bpy.context.view_layer.update();s.render.filepath=str(out/'raw'/f'{name}.png');t=time.monotonic()
+              bpy.ops.render.render(write_still=True)
+              records.append({'name':name,'params':params,'render_seconds':round(time.monotonic()-t,2),'samples':s.cycles.samples if s.render.engine=='CYCLES' else None,'engine':s.render.engine,'resolution':[360,640]})
+              (out/'variants.json').write_text(json.dumps(records,indent=2))
+          def bsdf(name):return next(n for n in bpy.data.materials[name].node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+          import ast
+          from mathutils import Matrix
+          from mathutils.bvhtree import BVHTree
+          src=Path('rc/engine/zack-3d-short/scripts/kitchen_shots.py')
+          sys.path.insert(0,str(src.parent))
+          import doc_pose as D
+          def upd():bpy.context.view_layer.update()
+          tree=ast.parse(src.read_text())
+          for node in tree.body:
+              if isinstance(node,ast.FunctionDef) and node.name in ('wp','reach','body_frame'):
+                  exec(compile(ast.Module(body=[node],type_ignores=[]),str(src),'exec'),globals())
+          s=bpy.context.scene;setscene(s);s.frame_set(550);upd()
+          old=bpy.data.objects['yellow_onion'];mom=bpy.data.objects['Mom_rig'];body=bpy.data.objects['Mom_body'];knife=bpy.data.objects['Knife'];board=bpy.data.objects['wooden_cutting_board']
+          original=s.camera;cam=bpy.data.objects.new('ContactReviewCamera',original.data.copy());cam.data.animation_data_clear();s.collection.objects.link(cam);cam.data.dof.use_dof=False;s.camera=cam
+          def bbox(objs):
+              pts=[o.matrix_world@Vector(p) for o in objs for p in o.bound_box]
+              return Vector(tuple(min(v[i] for v in pts) for i in range(3))),Vector(tuple(max(v[i] for v in pts) for i in range(3)))
+          lo,hi=bbox([old]);target=(lo+hi)*.5;base=original.matrix_world.translation-target
+          cam.location=target+Quaternion(Vector((0,0,1)),math.radians(65))@base+Vector((0,0,.10));aim(cam,target);cam.data.lens=original.data.lens
+          vol=next(n for n in bpy.data.materials['GasVolume'].node_tree.nodes if n.type=='PRINCIPLED_VOLUME')
+          dens=vol.inputs['Density'].links[0].from_node
+          assert dens.type=='MATH' and dens.operation=='MULTIPLY'
+          dens.inputs[1].default_value=20;vol.inputs['Emission Strength'].default_value=.30
+          render(s,'A0_original',{'scope':'original hand and asset, reduced gas, C4 camera'})
+          before=set(bpy.data.objects)
+          bpy.ops.import_scene.gltf(filepath=str(out/'onion_candidate.glb'))
+          imported=[o for o in bpy.data.objects if o not in before]
+          meshes=[o for o in imported if o.type=='MESH'];assert meshes
+          upd();a,b=bbox(meshes);scale=.082/max(b-a);mid=(a+b)*.5
+          root=bpy.data.objects.new('V2_OnionRoot',None);s.collection.objects.link(root)
+          for o in imported:
+              if o.parent not in imported:
+                  mw=o.matrix_world.copy();o.parent=root;o.matrix_world=mw
+          root.scale=(scale,)*3;root.location=target-scale*mid;upd()
+          a,b=bbox(meshes);_,boardhi=bbox([board]);root.location.z+=boardhi.z-a.z;upd()
+          a,b=bbox(meshes);oc=(a+b)*.5;old.hide_render=True
+          # World-space intersection screening on actual evaluated geometry, not unrelated furniture.
+          def world_bvh(o):
+              dg=bpy.context.evaluated_depsgraph_get();ev=o.evaluated_get(dg);me=ev.to_mesh()
+              try:return BVHTree.FromPolygons([ev.matrix_world@v.co for v in me.vertices],[tuple(p.vertices) for p in me.polygons],all_triangles=False)
+              finally:ev.to_mesh_clear()
+          def contact():
+              m=world_bvh(body);return sum(len(m.overlap(world_bvh(o))) for o in meshes)
+          # Preserve original pose per candidate, retarget the original author reach solver.
+          bones=[b for b in mom.pose.bones];saved={b.name:b.matrix_basis.copy() for b in bones}
+          fwd,left=body_frame(mom);right=-left
+          knife.animation_data_clear()
+          # Blade is on the approach side; no pretend cutting through an intact scan.
+          for tag,gap in [('B1',.012),('B2',.025),('B3',.040)]:
+              for b in bones:b.matrix_basis=saved[b.name]
+              upd()
+              # Right hand approaches from right side; left hand approaches knife handle.
+              rt=oc+right*(max(bbox(meshes)[1]-bbox(meshes)[0])*.5+gap)+Vector((0,0,.055))
+              lpos=oc+left*.14+Vector((0,0,.095))
+              yaw=math.atan2(right.y,right.x)
+              knife.rotation_quaternion=Quaternion(Vector((0,0,1)),yaw)
+              knife.location=lpos+right*.06-Vector((0,0,.022))
+              reach(mom,'R',rt,-fwd*.2-left+Vector((0,0,-.8)))
+              reach(mom,'L',lpos+Vector((0,0,.035)),-fwd*.2+left+Vector((0,0,-.8)))
+              upd()
+              render(s,tag,{'right_target':list(rt),'left_target':list(lpos),'gap_m':gap,'body_onion_surface_intersections':contact(),'scope':'candidate pre-cut pose, not validated grip or actual slicing'})
+          (out/'provenance.json').write_text(json.dumps({'url':'https://mint.gg/free-3d-models/whole-red-onion','license_claim':'CC0 per publisher','scan_provenance':'unverified','source_untouched':True,'candidate':'whole red onion GLB; actual appearance and contact require review'},indent=2))
+          PY
+          python -m py_compile /tmp/sweep.py
+          /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P /tmp/sweep.py -- "$PWD/evidence" | tee evidence/render.log
+          for F in evidence/raw/*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          p=Path('evidence');r=json.loads((p/'variants.json').read_text())
+          assert len(r)==4
+          im=Image.new('RGB',(960,460),(25,25,25));d=ImageDraw.Draw(im)
+          for i,x in enumerate(r):
+              im.paste(Image.open(p/'post'/(x['name']+'.png')).convert('RGB').resize((240,427)),(i*240,0))
+              d.text((i*240+5,430),x['name'],fill='white')
+          im.save(p/'comparison.jpg',quality=94)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b2-onion-contact-candidates
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
