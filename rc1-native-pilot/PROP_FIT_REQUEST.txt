@@ -1,1 +1,3 @@
 Candidate fit checks on existing Red rig and native location. Four frames per prop, actual parent transforms and lamp state, three attachment offsets, no contact or beam approval. No private episode data.
+
+R2: correct author act.point side token to r and invoke fit_sample in outer Python module scope. Same eight representative frames and original fit checks.
