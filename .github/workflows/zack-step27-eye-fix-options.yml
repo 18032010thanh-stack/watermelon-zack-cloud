@@ -1,0 +1,179 @@
+name: Zack Step 27 — targeted eye clarity hypotheses
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-step27-eye-fix-options.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: step27-eye-fix-options
+  cancel-in-progress: false
+jobs:
+  alternatives:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [optical, overflow]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        if: matrix.kind == 'character'
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/download-artifact@v4
+        if: matrix.kind != 'character'
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47699553171'
+          name: b2-integrated-anatomy-replacement
+          path: inputs/assets
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render a small batch in a single warm Blender process
+        env:
+          KIND: ${{ matrix.kind }}
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          if [ "$KIND" = character ]; then
+            SCENE=inputs/scene/author-clean-packed.blend
+            echo "5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  $SCENE" | sha256sum -c -
+          else
+            SCENE=inputs/assets/story_anatomy_working.blend
+            echo "49ea2006829df48f1cdfc3c0f9e2e58fa296240b09273d83a87c74272018110f  $SCENE" | sha256sum -c -
+          fi
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/fix.py <<'PY'
+          import bpy,sys,os,math,time,json
+          from pathlib import Path
+          from mathutils import Vector
+          p=Path(sys.argv[sys.argv.index('--')+1]);kind=os.environ['KIND']
+          s=bpy.data.scenes['StoryEyeAnatomy'];bpy.context.window.scene=s;s.frame_set(1)
+          s.render.resolution_x=360;s.render.resolution_y=640;s.render.resolution_percentage=100
+          s.render.image_settings.file_format='PNG'
+          if s.render.engine=='CYCLES':s.cycles.samples=8;s.cycles.use_denoising=True
+          col=bpy.data.collections['EDU_BP3D_RightEye'];a={o['source_id']:o for o in col.objects if 'source_id' in o}
+          for o in s.objects:
+              if o.name.startswith(('Illustrative_Irritant_','Illustrative_Tear_')):o.hide_render=True
+          for mid,o in a.items():o.hide_render=mid in ('FJ1352','FJ1360','FJ1353','FJ1349','FJ1356')
+          bpy.context.view_layer.update()
+          def bbox(o):
+              pts=[o.matrix_world@Vector(q) for q in o.bound_box]
+              return Vector([min(v[i] for v in pts) for i in range(3)]),Vector([max(v[i] for v in pts) for i in range(3)])
+          mn,mx=bbox(a['FJ1340']);cor=(mn+mx)*.5;cam=s.camera
+          def aim(loc,target,scale):
+              cam.location=Vector(loc);cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler()
+              cam.data.type='ORTHO';cam.data.ortho_scale=scale
+          rows=[]
+          def save(name,meta):
+              bpy.context.view_layer.update();s.render.filepath=str(p/'raw'/f'{name}.png')
+              t=time.monotonic();bpy.ops.render.render(write_still=True)
+              rows.append(dict(name=name,seconds=time.monotonic()-t,**meta))
+              (p/'manifest.json').write_text(json.dumps(rows,indent=2))
+              print('VARIANT_SAVED',name,rows[-1]['seconds'],flush=True)
+          def mat(name,color,roughness,emit=0):
+              m=bpy.data.materials.new(name);m.diffuse_color=(*color,1);m.use_nodes=True;n=m.node_tree.nodes.get('Principled BSDF')
+              n.inputs['Base Color'].default_value=(*color,1);n.inputs['Roughness'].default_value=roughness
+              n.inputs['Emission Color'].default_value=(*color,1);n.inputs['Emission Strength'].default_value=emit
+              return m
+          if kind=='optical':
+              yellow=mat('Step27_ClearRay',(1,.76,.12),.35,.65);cyan=mat('Step27_FilmEdge',(.20,.82,1),.24,.4)
+              def curve(name,count,depth,material):
+                  c=bpy.data.curves.new(name,'CURVE');c.dimensions='3D';c.bevel_depth=depth;c.bevel_resolution=3
+                  sp=c.splines.new('POLY');sp.points.add(count-1)
+                  o=bpy.data.objects.new(name,c);s.collection.objects.link(o);c.materials.append(material)
+                  return o,sp.points
+              edge,ep=curve('Step27_SurfaceCue',31,.018,cyan)
+              rays=[curve(f'Step27_OpticalCue{i}',3,.018,yellow) for i in range(3)]
+              for k,(angle,spread) in enumerate([(4,.35),(6,.65),(8,.95)]):
+                  aim((angle,-12,4.1),cor+Vector((-.10,-.55,0)),4.4)
+                  for uneven in (False,True):
+                      y=mn.y-.45
+                      for i,pt in enumerate(ep):
+                          z=cor.z-.52+i*1.04/30
+                          x=cor.x+.16+(.055*math.sin(i*.57) if uneven else 0)
+                          pt.co=(x,y,z,1)
+                      for i,(o,pts) in enumerate(rays):
+                          z=cor.z+(i-1)*.24;x=cor.x+.16
+                          for pt,q in zip(pts,((x-1.0,y,z),(x,y,z),(x+.8,y,z+((i-1)*spread if uneven else -(i-1)*.15)))):pt.co=(*q,1)
+                      save(f'optical_{k}_'+('uneven' if uneven else 'smooth'),dict(angle=angle,spread=spread,uneven=uneven,scope='schematic visual comparison, not ray tracing'))
+          else:
+              drops=[bpy.data.objects[f'Illustrative_Tear_{i}'] for i in range(5)]
+              material=mat('Step27_LiquidCue',(.42,.78,.90),.13)
+              for o in drops:
+                  o.data=o.data.copy();o.data.materials.clear();o.data.materials.append(material)
+              aim((1,-12,4.4),cor+Vector((0,0,-.16)),3.3)
+              for k,(count,elong,offset) in enumerate([(2,1.6,.04),(2,2.5,.08),(3,2.0,.02)]):
+                  for i,o in enumerate(drops):
+                      o.hide_render=i>=count
+                      if i>=count:continue
+                      x=cor.x+(-.24 if i==0 else (.21 if i==1 else .02))
+                      o.location=(x,mn.y-offset,cor.z-.48-i*.095)
+                      o.scale=(.75+i*.07,.6,elong-i*.19)
+                  save(f'overflow_{k}',dict(count=count,elongation=elong,front_offset=offset))
+          PY
+          /tmp/blender/blender -b "$SCENE" --python-exit-code 1 -P /tmp/fix.py -- "$PWD/evidence" | tee evidence/render.log
+          for F in evidence/raw/*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step27-eye-fix-${{ matrix.kind }}
+          path: |
+            evidence/post/
+            evidence/manifest.json
+            evidence/render.log
+          if-no-files-found: warn
+          retention-days: 14
+  contact-sheet:
+    needs: alternatives
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: step27-eye-fix-*
+          path: inputs
+      - name: Group paired hypotheses
+        run: |
+          python -m pip install Pillow
+          mkdir -p evidence
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          import json
+          files=[Path('inputs/step27-eye-fix-optical/post')/f'optical_{i}_{t}.png' for i in range(3) for t in ('smooth','uneven')]
+          files += [Path('inputs/step27-eye-fix-overflow/post')/f'overflow_{i}.png' for i in range(3)]
+          w,h=240,426;im=Image.new('RGB',(w*6,(h+24)*2),(25,25,25));d=ImageDraw.Draw(im)
+          for i,f in enumerate(files):
+              x=i%6*w;y=i//6*(h+24)
+              im.paste(Image.open(f).convert('RGB').resize((w,h)),(x,y));d.text((x+4,y+h+4),f.stem,fill='white')
+          im.save('evidence/eye-fix-options.jpg',quality=94)
+          Path('evidence/metrics.json').write_text(json.dumps([json.loads(p.read_text()) for p in Path('inputs').glob('*/manifest.json')],indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: step27-eye-fix-contact-sheet
+          path: evidence/
+          retention-days: 14
