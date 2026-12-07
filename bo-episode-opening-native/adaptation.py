@@ -180,20 +180,21 @@ def stage(role,base,half,times):
         sec=render(role+"_"+str(f).zfill(3),focus,offset,f)
         rows.append({"role":role,"frame":f,"file":role+"_"+str(f).zfill(3)+".png","center":[x,y,z],"draft_line_window":times,"seconds":sec,"status":"VISUAL_QA_PENDING"})
     return
-roles=[
- ("market",(455,27),(6,5),[10.703,15.2] if ep=="EP01" else [12.228,16.1]),
- ("school",(242,25),(6,6),[15.2,17.6] if ep=="EP01" else [16.1,18.0]),
- ("ice_van",(420,-470),(11,12),[17.6,20.176]) if ep=="EP01" else ("resident",(163,-217),(6,4),[18,23.114]),
- ("resident",(163,-217),(6,4),[20.176,26.492]) if ep=="EP01" else ("bus",(352.5,-143),(5,26),[23.114,28.758])
-]
-for role,base,half,times in roles:
-    try:stage(role,base,half,times)
-    except Exception as e:
-        import traceback;traceback.print_exc();rows.append({"role":role,"status":"HOLD","error":str(e)})
-    finally:
-        for ob in list(bpy.data.objects):
-            if ob not in keep:bpy.data.objects.remove(ob,do_unlink=True)
-        bpy.context.view_layer.update()
-        (out/"ADAPTATION_QA.json").write_text(json.dumps({"episode":ep,"native_count":len(native),"source_saved":False,"timing":"draft voice windows only; intra-line cuts provisional","samples":rows},indent=2))
-assert native.issubset(set(bpy.data.objects))
-print("ADAPTATION RESULTS:",json.dumps(rows))
+if __name__=="__main__":
+    roles=[
+     ("market",(455,27),(6,5),[10.703,15.2] if ep=="EP01" else [12.228,16.1]),
+     ("school",(242,25),(6,6),[15.2,17.6] if ep=="EP01" else [16.1,18.0]),
+     ("ice_van",(420,-470),(11,12),[17.6,20.176]) if ep=="EP01" else ("resident",(163,-217),(6,4),[18,23.114]),
+     ("resident",(163,-217),(6,4),[20.176,26.492]) if ep=="EP01" else ("bus",(352.5,-143),(5,26),[23.114,28.758])
+    ]
+    for role,base,half,times in roles:
+        try:stage(role,base,half,times)
+        except Exception as e:
+            import traceback;traceback.print_exc();rows.append({"role":role,"status":"HOLD","error":str(e)})
+        finally:
+            for ob in list(bpy.data.objects):
+                if ob not in keep:bpy.data.objects.remove(ob,do_unlink=True)
+            bpy.context.view_layer.update()
+            (out/"ADAPTATION_QA.json").write_text(json.dumps({"episode":ep,"native_count":len(native),"source_saved":False,"timing":"draft voice windows only; intra-line cuts provisional","samples":rows},indent=2))
+    assert native.issubset(set(bpy.data.objects))
+    print("ADAPTATION RESULTS:",json.dumps(rows))
