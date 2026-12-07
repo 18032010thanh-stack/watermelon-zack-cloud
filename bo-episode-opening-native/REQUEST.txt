@@ -1,1 +1,1 @@
-2026-12-07 CLIMAX_V1 delta — correct alley architecture occlusion, camera tracking in van ride, face-facing party, repair and ending framing, court headlight contrast. Use readable-camera candidate rays, keep all native geometry. Diagnostic frames only, prior evidence retained.
+2026-12-07 MOTION_PILOT_V1 — two real 3-second diagnostic MP4 clips, EP01 bin entry/lift and EP02 park rescue, 24 samples from 24 FPS bake at 8 FPS, 270x480. Stable cameras; no static fixture repeats, no final audio or narration in public CI.
