@@ -1,0 +1,2 @@
+Step 27 native Full HD candidate
+Reviewed preview delta run 47788500976, 11/11 jobs PASS, delivery artifact 16046770064. Downloaded ZIP CRC and three delivery SHA256 checks PASS, ffmpeg decode PASS; 1800 frames, 30fps, 60s, 240x426. Contact sheet demonstrates improved optical comparison. Still review accepted for candidate production; full-motion subjective and audio listening not certified. Native 1080x1920, 16 samples, 90 shards, max parallel 12. No upscaling; use voice-aligned source. Caption visual quality and final technical checks pending.
