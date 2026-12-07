@@ -1,0 +1,197 @@
+name: Zack Step 27 — parallel visual hypotheses
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-step27-visual-options.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: step27-visual-options
+  cancel-in-progress: false
+jobs:
+  alternatives:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [character, eye-camera, tear-film]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        if: matrix.kind == 'character'
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/download-artifact@v4
+        if: matrix.kind != 'character'
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47699553171'
+          name: b2-integrated-anatomy-replacement
+          path: inputs/assets
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render a small batch in a single warm Blender process
+        env:
+          KIND: ${{ matrix.kind }}
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          if [ "$KIND" = character ]; then
+            SCENE=inputs/scene/author-clean-packed.blend
+            echo "5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  $SCENE" | sha256sum -c -
+          else
+            SCENE=inputs/assets/story_anatomy_working.blend
+            echo "49ea2006829df48f1cdfc3c0f9e2e58fa296240b09273d83a87c74272018110f  $SCENE" | sha256sum -c -
+          fi
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/options.py <<'PY'
+          import bpy,sys,os,math,json,time
+          from pathlib import Path
+          from mathutils import Vector
+          from bpy_extras.object_utils import world_to_camera_view
+          p=Path(sys.argv[sys.argv.index('--')+1]);kind=os.environ['KIND']
+          s=bpy.context.scene if kind=='character' else bpy.data.scenes['StoryEyeAnatomy']
+          bpy.context.window.scene=s
+          s.render.resolution_x=360;s.render.resolution_y=640;s.render.resolution_percentage=100
+          s.render.image_settings.file_format='PNG'
+          if s.render.engine=='CYCLES':
+              s.cycles.samples=8;s.cycles.use_denoising=True
+          rows=[]
+          def save(name,meta):
+              bpy.context.view_layer.update()
+              s.render.filepath=str(p/'raw'/f'{name}.png')
+              t=time.monotonic();bpy.ops.render.render(write_still=True)
+              rows.append(dict(name=name,seconds=time.monotonic()-t,**meta))
+              (p/'manifest.json').write_text(json.dumps(rows,indent=2))
+              print('VARIANT_SAVED',name,rows[-1]['seconds'],flush=True)
+          if kind=='character':
+              assert s.render.fps==30
+              for f,name in [(915,'cry_hook'),(25,'couch'),(65,'tv_original'),(800,'relief')]:
+                  s.frame_set(f);save(name,dict(source_frame=f))
+          else:
+              s.frame_set(1);col=bpy.data.collections['EDU_BP3D_RightEye']
+              a={o['source_id']:o for o in col.objects if 'source_id' in o}
+              for o in s.objects:
+                  if o.name.startswith(('Illustrative_Irritant_','Illustrative_Tear_')):o.hide_render=True
+              for mid,o in a.items():o.hide_render=mid in ('FJ1352','FJ1360','FJ1353','FJ1349','FJ1356')
+              bpy.context.view_layer.update()
+              def bbox(o):
+                  pts=[o.matrix_world@Vector(q) for q in o.bound_box]
+                  return Vector([min(v[i] for v in pts) for i in range(3)]),Vector([max(v[i] for v in pts) for i in range(3)])
+              mn,mx=bbox(a['FJ1340']);cor=(mn+mx)*.5
+              cam=s.camera
+              def aim(loc,target,scale):
+                  cam.location=Vector(loc);cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler()
+                  cam.data.type='ORTHO';cam.data.ortho_scale=scale
+              def fit(loc,target):
+                  aim(loc,target,7);bpy.context.view_layer.update()
+                  pts=[o.matrix_world@Vector(q) for o in a.values() if not o.hide_render for q in o.bound_box]
+                  uv=[world_to_camera_view(s,cam,q) for q in pts]
+                  return 7*max(max(abs(v.x-.5),abs(v.y-.5)) for v in uv)/.39
+              if kind=='eye-camera':
+                  for i,loc in enumerate([(0,-12,5),(3,-12,5),(-4,-11,6),(0,-12,3.3)]):
+                      target=(0,0,3.1);scale=fit(loc,target)
+                      aim(loc,target,scale);save(f'eye_angle_{i}',dict(location=loc,scale=scale))
+              else:
+                  # Reuse the actual cornea mesh as a deliberately exaggerated schematic outer film.
+                  # Move only this working copy. Not an anatomical thickness measurement or optical simulation.
+                  base=a['FJ1340'];film=base.copy();film.data=base.data.copy();film.name='Step27_SchematicFilm';s.collection.objects.link(film)
+                  film.matrix_world=base.matrix_world.copy()
+                  mat=bpy.data.materials.new('Step27_SchematicFilmTint');mat.use_nodes=True
+                  nodes=mat.node_tree.nodes;nodes.clear();out=nodes.new('ShaderNodeOutputMaterial')
+                  transparent=nodes.new('ShaderNodeBsdfTransparent');gloss=nodes.new('ShaderNodeBsdfPrincipled')
+                  gloss.inputs['Base Color'].default_value=(.12,.65,.85,1);gloss.inputs['Roughness'].default_value=.24
+                  mix=nodes.new('ShaderNodeMixShader');links=mat.node_tree.links
+                  links.new(transparent.outputs[0],mix.inputs[1]);links.new(gloss.outputs[0],mix.inputs[2]);links.new(mix.outputs[0],out.inputs['Surface'])
+                  film.data.materials.clear();film.data.materials.append(mat)
+                  coords=[v.co.copy() for v in film.data.vertices];inv=film.matrix_world.inverted()
+                  aim((2,-12,4.5),cor,2.7)
+                  for i,(offset,wave,opacity) in enumerate([(0,0,0),(.025,0,.24),(.05,.015,.35),(.08,.04,.48),(.12,.08,.60)]):
+                      film.hide_render=i==0
+                      mix.inputs[0].default_value=opacity
+                      for v,q in zip(film.data.vertices,coords):
+                          w=film.matrix_world@q
+                          w.y-=offset+wave*math.sin(7*w.x+5*w.z)*math.cos(6*w.z)
+                          v.co=inv@w
+                      film.data.update()
+                      save(f'film_{i}',dict(offset_scene_units=offset,wave=wave,opacity=opacity,scope='schematic exaggerated film, not physical thickness'))
+          PY
+          /tmp/blender/blender -b "$SCENE" --python-exit-code 1 -P /tmp/options.py -- "$PWD/evidence" | tee evidence/render.log
+          for F in evidence/raw/*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          if [ "$KIND" = character ]; then
+            python - <<'PY'
+          from PIL import Image,ImageFilter
+          from pathlib import Path
+          p=Path('evidence/post');im=Image.open(p/'tv_original.png').convert('RGB')
+          for r in (2,4,7,12):im.filter(ImageFilter.GaussianBlur(r)).save(p/f'tv_blur_{r}px.png')
+          PY
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step27-options-${{ matrix.kind }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+  contact-sheet:
+    needs: alternatives
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: step27-options-*
+          path: inputs
+      - name: Assemble one labeled review sheet and timing summary
+        run: |
+          python -m pip install Pillow
+          mkdir -p evidence
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          groups=['character','eye-camera','tear-film']
+          files=[];metrics={}
+          for g in groups:
+              p=Path('inputs')/('step27-options-'+g)
+              files+=sorted((p/'post').glob('*.png'))
+              if (p/'manifest.json').exists():metrics[g]=json.loads((p/'manifest.json').read_text())
+          assert files
+          w,h=240,426;cols=6
+          im=Image.new('RGB',(cols*w,((len(files)+cols-1)//cols)*(h+24)),(26,26,26));d=ImageDraw.Draw(im)
+          for i,f in enumerate(files):
+              x=i%cols*w;y=i//cols*(h+24)
+              im.paste(Image.open(f).convert('RGB').resize((w,h)),(x,y));d.text((x+5,y+h+4),f.stem,fill='white')
+          im.save('evidence/variants.jpg',quality=94)
+          Path('evidence/metrics.json').write_text(json.dumps(dict(rendered=sum(len(x) for x in metrics.values()),post_images=len(files),groups=metrics,expected_rendered=13,expected_post_images=17,scope='candidate stills; no motion or artistic approval'),indent=2))
+          assert sum(len(x) for x in metrics.values())==13 and len(files)==17
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step27-visual-contact-sheet
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
