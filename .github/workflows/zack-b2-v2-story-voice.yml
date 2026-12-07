@@ -1,0 +1,126 @@
+name: Zack B2 — V2 character-first story narration candidate
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2-v2-story-voice.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU speech synthesis
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg espeak-ng libsndfile1
+          python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install kokoro==0.9.4 soundfile numpy faster-whisper==1.1.1
+          mkdir -p evidence
+      - name: Synthesize and measure one voice at a common speed
+        env:
+          CUDA_VISIBLE_DEVICES: ''
+          OMP_NUM_THREADS: '2'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,math
+          from pathlib import Path
+          import numpy as np
+          import soundfile as sf
+          import torch
+          from kokoro import KPipeline
+          torch.set_num_threads(2)
+          torch.manual_seed(42)
+          p=Path('evidence');sr=24000;fps=30
+          groups=[["hook","This boy was laughing at the TV, until he heard his mom crying in the kitchen. He thought something terrible had happened."],["reveal","But when he saw what was on the cutting board, he was confused. His mom wasn't upset at all. She was just chopping an onion."],["cut","Each time the knife cuts through an onion, it breaks some of its tiny cells. Substances that were separated inside those cells can now mix."],["release","Their reaction creates an invisible irritant that escapes into the air. It doesn't need to touch your hands, or even your face, to reach your eyes."],["reflex","The moment it irritates the sensitive surface of your eyes, your body starts making extra tears to help wash it away."],["payoff","That's why his mom was crying. The boy was relieved. He thought the mystery was finally over, until his own eyes started to sting. Now both of them were crying, and all because of an onion."]]
+          pipe=KPipeline(lang_code='a',repo_id='hexgrad/Kokoro-82M',device='cpu')
+          def speak(speed):
+              out=[]
+              for key,txt in groups:
+                  arr=[np.asarray(x,dtype=np.float32).reshape(-1) for _,_,x in pipe(txt,voice='af_heart',speed=speed)]
+                  x=np.concatenate(arr);active=np.flatnonzero(np.abs(x)>.002)
+                  assert len(active)
+                  x=x[max(0,active[0]-480):min(len(x),active[-1]+721)]
+                  n=min(120,len(x)//2);x[:n]*=np.linspace(0,1,n);x[-n:]*=np.linspace(1,0,n)
+                  out.append(x)
+              return out
+          speed=1.15;parts=speak(speed);gap=round(.16*sr)
+          spoken=(sum(map(len,parts))+(len(parts)-1)*gap)/sr
+          # One adaptive retry at a common speed, not six independently stretched cues.
+          if not 55<=spoken<=58:
+              speed=max(.82,min(1.35,speed*spoken/56.8));parts=speak(speed)
+          spoken=(sum(map(len,parts))+(len(parts)-1)*gap)/sr
+          assert spoken<=59.5,spoken
+          pcm=np.zeros(60*sr,dtype=np.float32);pos=0;cues=[]
+          for i,((key,txt),x) in enumerate(zip(groups,parts)):
+              pcm[pos:pos+len(x)]=x
+              cues.append(dict(beat=key,text=txt,start_sample=pos,end_sample=pos+len(x),start_s=pos/sr,end_s=(pos+len(x))/sr))
+              pos+=len(x)+(gap if i+1<len(parts) else 0)
+          sf.write(p/'narration_raw.wav',pcm,sr,subtype='PCM_16')
+          (p/'narration.txt').write_text('\n'.join(q['text'] for q in cues)+'\n')
+          (p/'manifest.json').write_text(json.dumps(dict(status='V2_STORY_VOICE_CANDIDATE_UNREVIEWED',common_speed=speed,spoken_with_gaps_s=spoken,ending_gap_s=60-spoken,cue_timing=cues,scope='Six character-first groups with measured timing, no final voice or picture approval. Source angry/kidcry closing candidate requires visual verification.'),indent=2))
+          PY
+          python - <<'PY'
+          import json,re,difflib
+          from pathlib import Path
+          from faster_whisper import WhisperModel
+          p=Path('evidence')
+          model=WhisperModel('tiny.en',device='cpu',compute_type='int8',cpu_threads=2)
+          segments,info=model.transcribe(str(p/'narration_raw.wav'),language='en',word_timestamps=True,beam_size=3,vad_filter=False,condition_on_previous_text=False)
+          words=[]
+          for seg in segments:
+              for w in seg.words or []:
+                  words.append({'word':w.word.strip(),'start_s':w.start,'end_s':w.end,'probability':w.probability})
+          assert words and all(0<=w['start_s']<=w['end_s']<=60.1 for w in words)
+          expected=re.findall(r"[a-z]+(?:'[a-z]+)?",(p/'narration.txt').read_text().lower())
+          recognized=re.findall(r"[a-z]+(?:'[a-z]+)?",' '.join(w['word'] for w in words).lower())
+          similarity=difflib.SequenceMatcher(None,expected,recognized,autojunk=False).ratio()
+          (p/'narration_words.json').write_text(json.dumps({'status':'ASR_ESTIMATED_NOT_FORCED_ALIGNMENT','model':'faster-whisper tiny.en','sequence_similarity':similarity,'expected_word_count':len(expected),'recognized_word_count':len(recognized),'words':words,'scope':'ASR estimated word timings on raw candidate; verify recognition and timings before final captions'},indent=2))
+          PY
+          python - <<'PY'
+          import json,re
+          from pathlib import Path
+          p=Path('evidence');m=json.loads((p/'narration_words.json').read_text())
+          assert m['sequence_similarity']>=.97,'ASR transcript mismatch; inspect before producing captions'
+          words=m['words'];cues=[];group=[]
+          def emit():
+              if not group:return
+              text=' '.join(q['word'] for q in group)
+              cues.append([max(0,group[0]['start_s']),min(60,group[-1]['end_s']),text])
+              group.clear()
+          for w in words:
+              if group and (len(group)>=5 or len(' '.join(q['word'] for q in group))+1+len(w['word'])>32 or w['start_s']-group[-1]['end_s']>.4 or w['end_s']-group[0]['start_s']>2.3):emit()
+              group.append(w)
+              if w['word'].endswith(('.', '!', '?')):emit()
+          emit()
+          def stamp(t):
+              n=round(t*1000);h,n=divmod(n,3600000);m,n=divmod(n,60000);s,ms=divmod(n,1000)
+              return f'{h:02d}:{m:02d}:{s:02d},{ms:03d}'
+          blocks=[]
+          for i,(a,b,t) in enumerate(cues):
+              limit=cues[i+1][0] if i+1<len(cues) else 60
+              b=min(limit,max(b,a+.6))
+              if b<=a:continue
+              blocks.append(f'{len(blocks)+1}\n{stamp(a)} --> {stamp(b)}\n{t}\n')
+          (p/'captions.srt').write_text('\n'.join(blocks),encoding='utf-8')
+          (p/'caption_manifest.json').write_text(json.dumps({'status':'CAPTION_CANDIDATE','cue_count':len(blocks),'asr_similarity':m['sequence_similarity'],'max_words_per_cue':5,'scope':'Estimated ASR timings, short caption groups, sidecar only; visual positioning not yet approved'},indent=2))
+          PY
+          ffmpeg -nostdin -v error -i evidence/narration_raw.wav -af 'loudnorm=I=-16:TP=-1.5:LRA=7' -ar 48000 -c:a pcm_s16le evidence/narration.wav
+          ffprobe -v error -show_entries stream=codec_type,duration,sample_rate -of json evidence/narration.wav > evidence/ffprobe.json
+          ffmpeg -v info -i evidence/narration.wav -af ebur128=peak=true -f null - 2> evidence/loudness.txt
+          printf 'Narration candidate: hexgrad/Kokoro-82M, Apache-2.0 model weights, af_heart voice, https://huggingface.co/hexgrad/Kokoro-82M\n' > evidence/ATTRIBUTION.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b2-v2-story-voice
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
