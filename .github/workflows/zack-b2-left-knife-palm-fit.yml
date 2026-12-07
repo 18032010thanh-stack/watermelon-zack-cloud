@@ -117,11 +117,15 @@ jobs:
           ids=[v.index for v in body.data.vertices if sum(g.weight for g in v.groups if groupnames[g.group].lower() in ('wrist.l','finger2-1.l','finger3-1.l','finger4-1.l','finger5-1.l'))>.6]
           assert ids,'Missing left-hand skin weights; do not guess'
           def palm_mesh():
-              dg=bpy.context.evaluated_depsgraph_get();ev=body.evaluated_get(dg);me=ev.to_mesh()
+              # Subdivision changes vertex counts. Read interpolated skin weights on evaluated mesh.
+              dg=bpy.context.evaluated_depsgraph_get();ev=body.evaluated_get(dg);me=ev.to_mesh(preserve_all_data_layers=True,depsgraph=dg)
               try:
-                  assert len(me.vertices)==len(body.data.vertices)
-                  pts=[ev.matrix_world@me.vertices[i].co for i in ids]
-                  return sum(pts,Vector((0,0,0)))/len(pts)
+                  names={g.index:g.name.lower() for g in ev.vertex_groups}
+                  wanted={'wrist.l','finger2-1.l','finger3-1.l','finger4-1.l','finger5-1.l'}
+                  pairs=[(ev.matrix_world@v.co,sum(g.weight for g in v.groups if names.get(g.group) in wanted)) for v in me.vertices]
+                  pairs=[(v,w) for v,w in pairs if w>.6]
+                  assert pairs,'Evaluated mesh has no usable left palm weights'
+                  return sum((v*w for v,w in pairs),Vector((0,0,0)))/sum(w for _,w in pairs)
               finally:ev.to_mesh_clear()
           def set_pose(height,side):
               for b in bones:b.matrix_basis=saved[b.name]
