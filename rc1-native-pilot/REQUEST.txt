@@ -3,3 +3,5 @@ Scoped B2 native effect integration only. Existing lamp bulbs.024/lantern_glass.
 R2: reuse visible front author camera; resolve clear lamp aperture beneath actual lens bounds, record ray blockers; no new geometry or disabling beam gate.
 
 R3: measured blockers post.024, Dirt.002 and hanging baskets. Jointly select nearby actual supported lane and lens-attached aperture. Do not change native vegetation or housing. Run only on feasible camera and beam.
+
+R4: after actual R3 visual review, improve chase gap and distance, side-angle group coverage, worried/neutral faces. Verify projected separation during pursuit. Preserve native lamp and vegetation. No final render.
