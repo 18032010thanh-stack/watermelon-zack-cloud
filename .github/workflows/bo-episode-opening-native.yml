@@ -18,6 +18,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       LIBGL_ALWAYS_SOFTWARE: '1'
+      BO_OPENING_QA_MODE: motion
     steps:
       - uses: actions/checkout@v4
         with:
@@ -76,7 +77,9 @@ jobs:
           set -o pipefail
           xvfb-run -a blender -b source/MODERN_CITY_OPTIMIZED_WORKING.blend --python-exit-code 1 --python bo-episode-opening-native/render.py -- qa-out engine "${{ matrix.episode }}" 2>&1 | tee qa-out/render.log
           sha256sum -c qa-out/input-sha256.txt
-          test "$(find qa-out -maxdepth 1 -name '*.png' | wc -l)" -eq 4
+          expected=12
+          if [ "${{ matrix.episode }}" = EP01 ]; then expected=13; fi
+          test "$(find qa-out -maxdepth 1 -name '*.png' | wc -l)" -eq "$expected"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
