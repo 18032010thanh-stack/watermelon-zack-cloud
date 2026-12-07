@@ -1,1 +1,1 @@
-2026-12-07 — user confirmed permissions and explicitly requested production continuation. Run sealed voice for both episodes using BO_NARRATION_PAYLOAD; do not publish plaintext.
+2026-12-07: switch to Edge TTS Vietnamese male voice. One neutral provider compatibility check only; no actual script exposure.
