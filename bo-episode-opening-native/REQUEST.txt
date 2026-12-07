@@ -1,1 +1,1 @@
-2026-12-07: motion QA both episodes, 3 seconds sampled every .25s; EP01 one extra face review frame. Draft action timing, not 24fps playback or final audio sync.
+2026-12-07 EP01 and EP02 major opening fixes; six frames per episode. Dark eyeless giant, improved scale and framing; shadow originates at owner and detaches after lamp off. Use native frozen town and existing camera and motion. No generic asset QA.
