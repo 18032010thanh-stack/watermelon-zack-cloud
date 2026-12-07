@@ -1,2 +1,1 @@
-2026-12-07 INCIDENT_V1 — EP01 approach and plaza bin incident; EP02 intersection blackout and park rescue. Actual native cast motion and owner-specific state, sampled diagnostic frames, no repeated openings or adaptation scenes. Final voice binding still pending.
-Retry after fixing Blender sibling-module import. No changes to completed adaptation frames.
+2026-12-07 CLIMAX_V1 — remaining later-beat visual staging: EP01 alley, seated ice van, dawn community fleet placeholder and plaza gift; EP02 repair shop, court rescue, restored-light ending. Reuse existing props/rigs; no repeated earlier renders. Diagnostic frames only; final timing, continuity and vehicle fleet not approved.
