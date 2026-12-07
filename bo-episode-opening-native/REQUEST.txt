@@ -1,1 +1,2 @@
 2026-12-07 INCIDENT_V1 — EP01 approach and plaza bin incident; EP02 intersection blackout and park rescue. Actual native cast motion and owner-specific state, sampled diagnostic frames, no repeated openings or adaptation scenes. Final voice binding still pending.
+Retry after fixing Blender sibling-module import. No changes to completed adaptation frames.
