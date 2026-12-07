@@ -33,6 +33,57 @@ def actual_cast():
         e=o.evaluated_get(bpy.context.evaluated_depsgraph_get());m=e.to_mesh()
         try:return BVHTree.FromPolygons([e.matrix_world@v.co for v in m.vertices],[tuple(p.vertices) for p in m.polygons])
         finally:e.to_mesh_clear()
+    # Delta: keep basket level in world space and align the real handle to the
+    # distal R6 arm face. Test only this failed asset, not the flashlight.
+    from mathutils import Matrix
+    root=proplib.build("bo_bread_basket",parent=arm)
+    prop_mesh=[o for o in root.children_recursive if o.type=="MESH"]
+    candidates=[]
+    for swing in (0,15,30,45):
+        for raise_deg in (-30,-15,0,15,30):
+            s=anim.Scene("basket_contact",duration=2);a=s.actor("bo",avatar="red")
+            pose={"rarm.swing":float(swing),"rarm.raise":float(raise_deg)}
+            a.move(0,.3,pose,ease="smooth")
+            st=s.bake(fps=24)["frames"][24]["actors"]["bo"]
+            rig["root"].location=st["loc"];rig["root"].rotation_euler=(0,0,st["yaw"])
+            for name,e in st["joints"].items():
+                j=rig["joints"][name];j.rotation_mode=anim.JOINT_ORDER.get(name,"XYZ");j.rotation_euler=e
+            bpy.context.view_layer.update()
+            actor_trees=[(o,tree(o)) for o in meshes]
+            # Handle center touches the underside of the arm, slightly inset.
+            target=arm.matrix_world@Vector((0,0,-1.45))
+            for yaw in (0,90):
+                R=Matrix.Rotation(math.radians(yaw),4,"Z")
+                M=Matrix.Translation(target-R.to_3x3()@Vector((0,0,1.11)))@R
+                root.matrix_basis=arm.matrix_world.inverted()@M
+                bpy.context.view_layer.update()
+                other=[];grip=[]
+                for p in prop_mesh:
+                    pt=tree(p)
+                    for o,ot in actor_trees:
+                        hits=pt.overlap(ot)
+                        if hits:
+                            (grip if o==arm else other).append((p.name,o.name,len(hits)))
+                distance=tree(arm).find_nearest(target)[3]
+                # Permit contact with grip arm only, require no torso/leg/etc collisions.
+                candidates.append(dict(pose=pose,yaw=yaw,other=other,grip=grip,distance=float(distance),loc=list(root.location),rot_deg=[math.degrees(v) for v in root.rotation_euler]))
+    candidates.sort(key=lambda q:(len(q["other"]),not bool(q["grip"]),len(q["grip"]),abs(q["pose"]["rarm.raise"]),abs(q["pose"]["rarm.swing"]),q["distance"]))
+    best=candidates[0]
+    s=anim.Scene("basket_contact_selected",duration=2);a=s.actor("bo",avatar="red")
+    a.move(0,.3,best["pose"],ease="smooth")
+    st=s.bake(fps=24)["frames"][24]["actors"]["bo"]
+    rig["root"].location=st["loc"];rig["root"].rotation_euler=(0,0,st["yaw"])
+    for name,e in st["joints"].items():
+        j=rig["joints"][name];j.rotation_mode=anim.JOINT_ORDER.get(name,"XYZ");j.rotation_euler=e
+    root.location=best["loc"];root.rotation_euler=tuple(map(math.radians,best["rot_deg"]))
+    bpy.context.view_layer.update()
+    focus=Vector((0,0,3));cam.location=focus+Vector((8,12,3))
+    cam.rotation_euler=(focus-cam.location).to_track_quat("-Z","Y").to_euler()
+    sc.render.filepath=str(out/"basket_delta_actual_red.png");bpy.ops.render.render(write_still=True)
+    (out/"BASKET_DELTA_QA.json").write_text(json.dumps({"scope":"static candidate; production motion not approved","tested":len(candidates),"best":best,"zero_non_grip_overlaps":not best["other"],"candidates":candidates},indent=2))
+    print("Basket delta evidence generated:",best)
+    return
+
     rows=[]
     for kind,pose,grip_point in [
         ("bo_flashlight",{"rarm.swing":88.0,"rarm.raise":-6.0},(0,-.20,.23)),
