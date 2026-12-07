@@ -64,7 +64,7 @@ for fr in data["frames"]:
     for k in ("pos","target"):fr["cam"][k]=[*fr["cam"][k][:2],fr["cam"][k][2]+z]
     for h in (1.1,2.6,4.5):
         if not clear(fr["cam"]["pos"],(x,y,z+h)):raise RuntimeError("native foreground blocked")
-data["set"]="modern_city_native";data["look"]=dict(exposure=.65,sat=1.04,contrast=.04,ambient=dict(color="#9aa8d8",strength=.72),sun=dict(az=215.0,angle=6.0))
+data["set"]="modern_city_native";data["look"]=dict(exposure=.3,sat=1.08,contrast=.06,ambient=dict(color="#7d88c6",strength=.54),sun=dict(energy=2.25,az=155.0,angle=6.0))
 require(len(data["frames"])==36,"unexpected duration")
 bake=out/"pilot_bake.json";bake.write_text(json.dumps(data,sort_keys=True))
 bsets.SET_LOOK["modern_city_native"]="night"
@@ -130,14 +130,14 @@ def bind_prop(rigs,data):
         cx=(lo[0]+hi[0])/2;cy=(lo[1]+hi[1])/2
         # Conservative elliptical fit from actual head/hair width and depth; visual review mandatory.
         s=max((hi[0]-lo[0])/1.98,(hi[1]-lo[1])/2.32)*1.13
-        base=(cx,cy,hi[2]-.52*s)
-        trials=[(12,base,False),(13,base,True),(14,(cx,cy,base[2]-.08*s),True),(15,(cx,cy,base[2]+.08*s),True)]
+        base=(cx,cy,hi[2]-.60*s)
+        trials=[(12,base,False),(13,base,True),(14,base,True),(15,base,False)]
         rot=(0,0,0)
     else:
         lo,hi=local_bounds([part],part)
         base,rot=propinfo.grip(kind)
         base=tuple(base);s=1.0
-        trials=[(12,base,False),(13,base,True),(14,(base[0],base[1],base[2]-.12),True),(15,(base[0],base[1],base[2]+.12),True)]
+        trials=[(12,base,False),(13,base,True),(14,base,True),(15,base,False)]
     item=proplib.build(kind,parent=part)
     item.rotation_euler=tuple(math.radians(v) for v in rot);item.scale=(s,)*3
     for f,loc,on in trials:
@@ -157,7 +157,14 @@ def fit_sample(scene,frame):
         e=node.inputs["Emission Strength"].default_value
         require((e>0)==on,"lens emission mismatch")
         emit.append(e)
-    FIT["checks"].append(dict(frame=frame,loc=list(loc),on=on,energy=[l.data.energy for l in FIT["lights"]],emission=emit))
+    rays=[]
+    deps=scene.evaluated_depsgraph_get()
+    for light in FIT["lights"]:
+        p=light.matrix_world.translation
+        d=(light.matrix_world.to_quaternion()@Vector((0,0,-1))).normalized()
+        hit,pos,normal,idx,obj,matrix=scene.ray_cast(deps,p+d*.04,d,distance=25)
+        rays.append(dict(origin=list(p),direction=list(d),first_hit=obj.name if hit else None,distance=(pos-p).length if hit else None))
+    FIT["checks"].append(dict(frame=frame,loc=list(loc),on=on,energy=[l.data.energy for l in FIT["lights"]],emission=emit,central_ray_hits=rays))
     (out/"PROP_FIT_RECEIPT.json").write_text(json.dumps(dict(scope="candidate rig attachment and lamp state only; no contact or beam approval",prop=label,part=part.name,scale=FIT["scale"],rotation=FIT["rotation"],measured_bounds=FIT["bounds"],trials=FIT["trials"],checks=FIT["checks"]),indent=2))
 code=author.read_text()
 for old,new in {
