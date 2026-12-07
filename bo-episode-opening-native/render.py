@@ -51,12 +51,12 @@ if ep=="EP01":
     bo=S.actor("bo",avatar="red",x=x,y=y,yaw=90)
     act.shock(bo,2.15)
     walk.walk(bo,3.05,630.,y,scene=S,gait="run")
-    S.props.append(dict(kind="turkey",style="bo_eyeless",pos=(gx,gy,gz-13),yaw=-90,scale=2.6,path=[(0,gx,gy,-90,gz-13,12),(1.5,gx+1,gy,-90,gz-8,12),(3.9,gx+3,gy,-90,gz,5),(4.47,gx+3,gy,-90,gz,0),(7.76,gx+4,gy,-62,gz,0)]))
+    S.props.append(dict(kind="turkey",style="bo_eyeless",pos=(gx,gy,gz-13),yaw=-90,scale=3.7,path=[(0,gx,gy,-90,gz-20,5),(1.5,gx+1,gy,-90,gz-12,5),(3.9,gx+3,gy,-90,gz,2),(4.47,gx+3,gy,-90,gz,0),(7.76,gx+4,gy,-62,gz,0)]))
     # Frame the whole threat and Bo, then isolate the eyeless face without clipping it.
-    c=S.cut(0,tx=611,ty=(gy+y)/2,tz=gz+8.8,dist=58,az=-70,el=10,fov=52)
-    c.move(0,4.4,tx=612,dist=65,tz=gz+11.2,az=-62)
-    c=S.cut(4.471519,tx=602,ty=gy,tz=gz+16.8,dist=40,az=-60,el=4,fov=48)
-    c.move(4.471519,3.1,dist=36,az=-45)
+    c=S.cut(0,tx=611,ty=(gy+y)/2,tz=gz+10,dist=64,az=-70,el=10,fov=54)
+    c.move(0,4.4,tx=612,dist=79,tz=gz+14.6,az=-62)
+    c=S.cut(4.471519,tx=602,ty=gy,tz=gz+23.3,dist=49,az=-60,el=5,fov=50)
+    c.move(4.471519,3.1,dist=46,az=-45)
     sample=[1,49,99,173]
 else:
     # Real lamp mesh bulbs.024, native sidewalk west of J01–J04 road.
@@ -88,8 +88,9 @@ else:
     owner=S.actor("pedestrian",avatar="ben",x=x,y=y,yaw=-90)
     act.shock(owner,3.1)
     walk.walk(owner,5.4,x,-166.5,scene=S,gait="run")
-    sh=S.actor("live_shadow",avatar="ben",x=x,y=y-3,yaw=-90)
+    sh=S.actor("live_shadow",avatar="ben",x=x,y=y-.25,yaw=-90)
     sh.visible=[(0,False),(3.1,True)]
+    walk.walk(sh,3.35,x,y-3,scene=S,gait="walk")
     walk.walk(sh,5.65,x,-170.2,scene=S,gait="run")
     c=S.cut(0,tx=x,ty=-176,tz=z+9.8,dist=35,az=-82,el=8,fov=52)
     c.move(0,3.05,dist=31,tz=z+9.8)
@@ -101,7 +102,7 @@ else:
 # A 3s diagnostic strip, 0.25s steps, native 24fps bake unchanged.
 # Include the last prior review frame for EP01 face QA separately.
 if os.environ.get("BO_OPENING_QA_MODE")=="motion":
-    sample=list(range(73,145,6))+[173] if ep=="EP01" else list(range(67,139,6))
+    sample=[1,37,73,99,121,173] if ep=="EP01" else [69,76,86,99,128,190]
 data=S.bake(FPS)
 # Resolve floor against native road/sidewalk before creating actors. Cache at 0.1-unit intervals.
 cache={}
@@ -121,8 +122,8 @@ def native_build(name,sc,lk):
         o=bpy.data.objects.new(name,d);sc.collection.objects.link(o);o.location=pos
         o.rotation_euler=(Vector(target)-o.location).to_track_quat("-Z","Y").to_euler()
     if ep=="EP01":
-        fill("EP01_key", (625,-303,32),(604,gy,gz+12),5200,17,(.78,.86,1))
-        fill("EP01_rim", (591,-345,25),(601,gy,gz+12),3000,12,(.62,.76,1))
+        fill("EP01_key", (625,-303,39),(604,gy,gz+18),4200,17,(.78,.86,1))
+        fill("EP01_rim", (591,-345,35),(601,gy,gz+18),4200,12,(.62,.76,1))
     if ep=="EP02":
         fill("EP02_moon_fill",(590,-185,17),lamp_target,3600,12,(.68,.80,1))
         bulb=sc.objects["bulbs.024"]
@@ -150,14 +151,15 @@ if ep=="EP01":
         box=k.box
         def dark_box(size,pos,color,*args,**kw):
             if abs(pos[1]-1.78)<.001 and abs(pos[2]-6.95)<.001:return None
-            if kw.get("emit",0):kw["emit"]=0;color="#30343e"
+            if kw.get("emit",0):kw["emit"]=0;color="#1d232a"
+            else:color={"#a2a6aa":"#303841","#b3b6b8":"#414952","#4f9a3f":"#39483c"}.get(color,color)
             return box(size,pos,color,*args,**kw)
         k.box=dark_box;creatures.gatekeeper(k,pose="down")
         # Reuse existing arm pivots; keep long hands below the eyeless face.
         for arm in k.root.children:
             if not arm.name.startswith("gk_arm_"):continue
             sx=-1 if arm.name.startswith("gk_arm_L") else 1
-            for t,rx,ry,rz in [(0,28,sx*9,sx*3),(1.5,40,sx*11,sx*6),(3.9,18,sx*8,sx*2),(4.5,12,sx*7,0),(5.5,32 if sx==-1 else 16,sx*9,sx*4),(7.76,20,sx*7,sx*2)]:
+            for t,rx,ry,rz in [(0,34,sx*12,sx*3),(1.5,38,sx*15,sx*6),(3.9,33,sx*14,sx*2),(4.5,34,sx*12,0),(5.5,39 if sx==-1 else 33,sx*14,sx*4),(7.76,34,sx*12,sx*2)]:
                 arm.rotation_euler=tuple(math.radians(v) for v in (rx,ry,rz))
                 arm.keyframe_insert("rotation_euler",frame=round(t*FPS)+1)
         k.root.location=loc;k.root.rotation_euler=(0,0,math.radians(yaw));k.root.scale=(scale,)*3
@@ -176,6 +178,9 @@ def replace(a,b):
     assert code.count(a)==1,a
     code=code.replace(a,b,1)
 replace("bpy.ops.wm.read_factory_settings(use_empty=True)","# native scene loaded by command; do not reset")
+if ep=="EP01":
+    anchor="    rig = rbx_import.import_avatar(adir, name)"
+    replace(anchor,anchor+'\n    if name.casefold()=="bo" and avatar=="red":\n        for _acc in list(rig["collection"].objects):\n            if _acc.name in (name+"_Red Bear Beanie",name+"_Messy Hair"):\n                bpy.data.objects.remove(_acc,do_unlink=True)')
 if ep=="EP02":
     anchor="# hand props (phone / camera)"
     insert="""# Dark duplicate uses the actual owner's mesh; no new character rig.
