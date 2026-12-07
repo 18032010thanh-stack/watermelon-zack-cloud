@@ -6,7 +6,7 @@ from pathlib import Path
 import bpy
 from mathutils import Vector,Euler
 root=Path.cwd(); out=Path(sys.argv[sys.argv.index("--")+1]).resolve();out.mkdir(parents=True,exist_ok=True)
-first,last=1,36
+first,last=12,27
 author=root/"engine/bounce/render/blender_render.py";sets_path=author.with_name("sets.py")
 def sha(p):
     h=hashlib.sha256()
@@ -51,7 +51,7 @@ from itertools import combinations
 anchors={"j02":(824.49951171875,-359.4998779296875,1),"road076":(375.49951171875,-195.49993896484375,1)}
 require(label in anchors,"unsupported group site")
 x,y,dy=anchors[label]
-def build(az,el,spacing,layout,ox,oy):
+def build(az,el,spacing,layout,ox,oy,travel):
     xx,yy=x+ox,y+oy
     S=anim.Scene("native_group_probe",duration=1.5)
     avatars=["jax","dad"] if label=="j02" else ["red","jax","dad"]
@@ -71,7 +71,7 @@ def build(az,el,spacing,layout,ox,oy):
                 act.look(a,.36,turn=8,nod=6,scene=S)
                 act.nod(a,.65,deg=10,scene=S)
         else:
-            walk.walk(a,.12+i*.05,px,py+2.5,scene=S,gait="run")
+            walk.walk(a,.12+i*.05,px,py+travel,scene=S,gait="run")
     # Fit the complete action envelope using the author's own box-subject camera.
     shots.prepare(S)
     pts=[]
@@ -81,7 +81,7 @@ def build(az,el,spacing,layout,ox,oy):
     lo=[min(p[k] for p in pts) for k in range(3)]
     hi=[max(p[k] for p in pts) for k in range(3)]
     box=dict(pos=((lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]),size=tuple(max(.1,hi[k]-lo[k]) for k in range(3)),yaw=0)
-    shots.shot(S,0,box,size="group",height="chest",az=az,el=el,world_az=True,move="pull",amount=.03,drift=0,width=.70,face_y=.40,follow=False)
+    shots.shot(S,0,box,size="group",height="chest",az=az,el=el,world_az=True,move="pull",amount=.03,drift=0,width=.86,face_y=.49,follow=False)
     data=S.bake(24)
     min_root_gap=1e9
     for i,fr in enumerate(data["frames"]):
@@ -103,8 +103,9 @@ def build(az,el,spacing,layout,ox,oy):
         rects={}
         for name,(lo,hi) in boxes.items():
             px,py,pz=fr["actors"][name]["loc"]
-            for h in (.25,1.4,2.6,4.5):
-                if not clear(fr["cam"]["pos"],(px,py,pz+h)):raise ValueError("native foreground occlusion")
+            for h in (.12,.35,1.4,2.6,4.5):
+                for side in ((-.35,0,.35) if h<.4 else (0,)):
+                    if not clear(fr["cam"]["pos"],(px+side,py,pz+h)):raise ValueError("native foreground occlusion")
             pts=[shots.project(fr["cam"],(u,v,w)) for u in (lo[0],hi[0]) for v in (lo[1],hi[1]) for w in (lo[2],hi[2])]
             if any(q[2]<=0 or not (.02<=q[0]<=.98 and .02<=q[1]<=.98) for q in pts):raise ValueError("group body crop")
             rects[name]=(min(q[0] for q in pts),max(q[0] for q in pts),min(q[1] for q in pts),max(q[1] for q in pts))
@@ -119,18 +120,20 @@ def build(az,el,spacing,layout,ox,oy):
             min_root_gap=min(min_root_gap,dist)
     return data,min_root_gap
 attempts=[];data=None;selected=None
-# First use the validated longitudinal corridor, then nearby offsets only.
-layouts=[[(0,0),(0,-1),(0,-2)],[(0,0),(0,1),(0,2)],[(0,0),(0,-1),(0,1)]]
-for ox,oy in ((0,0),(0,3),(0,-3),(0,6),(0,-6),(2,0),(-2,0)):
-    for layout in layouts:
-        for spacing in (4.0,5.0,6.0):
-            for az in (90,-90,70,-70,110,-110):
-                for el in (12,22):
+# Start at exact R3 anchors; test modest variations, not the whole town again.
+layouts=[[(0,0),(0,-1),(0,-2)]]
+offsets=[(0,0),(0,2),(0,-2),(-1,0),(1,0)] if label=="j02" else [(2,0),(2,2),(2,-2),(3,0),(1,0)]
+for travel in ((0,) if label=="j02" else (8.0,6.0,4.5)):
+    for ox,oy in offsets:
+        for spacing in (4.0,3.6,4.5):
+            for az in (70,110,90,-70,-110,-90):
+                for el in (22,30):
                     try:
-                        data,gap=build(az,el,spacing,layout,ox,oy)
-                        selected=dict(anchor=[x+ox,y+oy,support(x+ox,y+oy)],az=az,el=el,spacing=spacing,layout=layout,min_root_gap=gap)
+                        data,gap=build(az,el,spacing,layouts[0],ox,oy,travel)
+                        selected=dict(anchor=[x+ox,y+oy,support(x+ox,y+oy)],az=az,el=el,spacing=spacing,layout=layouts[0],travel=travel,min_root_gap=gap)
                         break
-                    except ValueError as e:attempts.append(dict(az=az,el=el,spacing=spacing,layout=layout,offset=[ox,oy],error=str(e)))
+                    except ValueError as e:
+                        attempts.append(dict(az=az,el=el,spacing=spacing,offset=[ox,oy],travel=travel,error=str(e)))
                 if data is not None:break
             if data is not None:break
         if data is not None:break
