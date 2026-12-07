@@ -1,0 +1,286 @@
+name: Zack B2 — V2 Step 1 — consolidated source audit
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2-v2-step1-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  character:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Audit existing packed source without rendering
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/audit.py <<'PY'
+          import bpy,json,sys,math
+          from pathlib import Path
+          from mathutils import Vector
+          from bpy_extras.object_utils import world_to_camera_view
+          from mathutils.bvhtree import BVHTree
+          out=Path(sys.argv[sys.argv.index('--')+1])
+          out.mkdir(exist_ok=True)
+          def vec(v):return [round(float(x),6) for x in v]
+          def node(n):
+              return {'name':n.name,'type':n.type,'image':n.image.name if n.type=='TEX_IMAGE' and n.image else None,'inputs':{s.name:vec(s.default_value) if hasattr(s.default_value,'__len__') else s.default_value for s in n.inputs if s.name in ('Base Color','Roughness','Metallic','Transmission Weight','IOR','Alpha') and hasattr(s,'default_value')}}
+          def obj(o):
+              return {'name':o.name,'type':o.type,'parent':o.parent.name if o.parent else None,'dimensions':vec(o.dimensions),'location':vec(o.location),'hidden_render':o.hide_render,'source_id':o.get('source_id'),'vertices':len(o.data.vertices) if o.type=='MESH' else None,'polygons':len(o.data.polygons) if o.type=='MESH' else None,'materials':[m.name for m in getattr(o.data,'materials',[]) if m],'constraints':[{'name':c.name,'type':c.type,'target':getattr(getattr(c,'target',None),'name',None),'subtarget':getattr(c,'subtarget',None)} for c in o.constraints]}
+          def bounds(o,dg):
+              e=o.evaluated_get(dg);pts=[e.matrix_world@Vector(p) for p in e.bound_box]
+              return [vec([min(p[i] for p in pts) for i in range(3)]),vec([max(p[i] for p in pts) for i in range(3)])]
+          data={'blend':bpy.data.filepath,'scenes':[],'objects':[obj(o) for o in bpy.data.objects],'images':[{'name':im.name,'path':im.filepath,'source':im.source,'packed':bool(im.packed_file),'size':list(im.size),'colorspace':im.colorspace_settings.name} for im in bpy.data.images],'materials':[{'name':m.name,'nodes':[node(n) for n in m.node_tree.nodes if n.type in ('TEX_IMAGE','BSDF_PRINCIPLED','PRINCIPLED_VOLUME')]} for m in bpy.data.materials if m.use_nodes and m.node_tree],'actions':[{'name':a.name,'range':vec(a.frame_range)} for a in bpy.data.actions],'rigs':[{'name':o.name,'bones':[b.name for b in o.data.bones]} for o in bpy.data.objects if o.type=='ARMATURE']}
+          for s in bpy.data.scenes:
+              bpy.context.window.scene=s
+              data['scenes'].append({'name':s.name,'camera':s.camera.name if s.camera else None,'range':[s.frame_start,s.frame_end],'lights':[{'name':o.name,'type':o.data.type,'energy':o.data.energy,'color':vec(o.data.color)} for o in s.objects if o.type=='LIGHT'],'markers':[{'frame':m.frame,'name':m.name,'camera':m.camera.name if m.camera else None} for m in s.timeline_markers]})
+          (out/'inventory.json').write_text(json.dumps(data,indent=2,default=str))
+          if 'author-clean' in bpy.data.filepath:
+              s=bpy.context.scene
+              focus=[o for o in s.objects if o.type=='MESH' and any(k in o.name.lower() for k in ('onion','knife','hand','finger','thumb','mom','board'))]
+              # Do not infer semantic handedness from object names or BVH alone.
+              props=[o for o in focus if any(k in o.name.lower() for k in ('onion','knife'))]
+              hands=[o for o in focus if any(k in o.name.lower() for k in ('hand','finger','thumb'))]
+              samples=[]
+              for f in range(520,601):
+                  s.frame_set(f);bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get()
+                  bb={o.name:bounds(o,dg) for o in props+hands};pairs=[]
+                  for a in props:
+                      for b in hands:
+                          x,y=bb[a.name],bb[b.name]
+                          if not all(x[0][i]<=y[1][i] and y[0][i]<=x[1][i] for i in range(3)):continue
+                          try:overlap=len(BVHTree.FromObject(a,dg).overlap(BVHTree.FromObject(b,dg)))
+                          except Exception:overlap=None
+                          pairs.append({'prop':a.name,'hand_candidate':b.name,'surface_triangle_overlap':overlap})
+                  cam=s.camera
+                  samples.append({'frame':f,'bounds':bb,'candidate_pairs':pairs,'camera':cam.name if cam else None,'camera_matrix':[vec(row) for row in cam.matrix_world] if cam else None,'lens':cam.data.lens if cam else None})
+              (out/'cut_contact_screen.json').write_text(json.dumps({'scope':'81 source frames; BVH surface intersections only, not a complete penetration/contact verdict. If no distinct hand meshes exist, inspect skinned rig and evaluated mesh manually.','props':[o.name for o in props],'hand_candidates':[o.name for o in hands],'samples':samples},indent=2))
+          else:
+              anatomical=[]
+              for o in bpy.data.objects:
+                  if o.type!='MESH' or ('source_id' not in o and not any(x in o.name for x in ('Illustrative','Wall_','Cell_'))):continue
+                  adj=[[] for _ in o.data.vertices]
+                  for e in o.data.edges:
+                      a,b=e.vertices;adj[a].append(b);adj[b].append(a)
+                  seen=set();sizes=[]
+                  for i in range(len(adj)):
+                      if i in seen:continue
+                      seen.add(i);stack=[i];count=0
+                      while stack:
+                          v=stack.pop();count+=1
+                          for n in adj[v]:
+                              if n not in seen:seen.add(n);stack.append(n)
+                      sizes.append(count)
+                  anatomical.append({'name':o.name,'source_id':o.get('source_id'),'components':len(sizes),'largest_component_sizes':sorted(sizes,reverse=True)[:12],'small_components_le_5':sum(x<=5 for x in sizes),'dimensions':vec(o.dimensions)})
+              (out/'anatomy_components.json').write_text(json.dumps(anatomical,indent=2))
+          print('AUDIT_EXTRACTED',len(data['objects']),len(data['images']),len(data['actions']))
+          PY
+          python -m py_compile /tmp/audit.py
+          /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P /tmp/audit.py -- "$PWD/evidence" | tee evidence/audit.log
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('evidence/source_excerpts.txt')
+          with p.open('w') as out:
+              for f in Path('rc/engine').rglob('*.py'):
+                  if f.name not in ('kitchen_set.py','kitchen_shots.py','fetch_polyhaven.py','post.py'):continue
+                  out.write(str(f)+'\n')
+                  for i,line in enumerate(f.read_text(errors='replace').splitlines(),1):
+                      if re.search(r'onion|knife|tear|camera|reach|grip|light|shot|polyhaven|gltf',line,re.I):
+                          out.write(f'{i}: {line}\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-step1-character-audit
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
+  anatomy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47699553171'
+          name: b2-integrated-anatomy-replacement
+          path: inputs/assets
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Audit existing packed source without rendering
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '49ea2006829df48f1cdfc3c0f9e2e58fa296240b09273d83a87c74272018110f  inputs/assets/story_anatomy_working.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/audit.py <<'PY'
+          import bpy,json,sys,math
+          from pathlib import Path
+          from mathutils import Vector
+          from bpy_extras.object_utils import world_to_camera_view
+          from mathutils.bvhtree import BVHTree
+          out=Path(sys.argv[sys.argv.index('--')+1])
+          out.mkdir(exist_ok=True)
+          def vec(v):return [round(float(x),6) for x in v]
+          def node(n):
+              return {'name':n.name,'type':n.type,'image':n.image.name if n.type=='TEX_IMAGE' and n.image else None,'inputs':{s.name:vec(s.default_value) if hasattr(s.default_value,'__len__') else s.default_value for s in n.inputs if s.name in ('Base Color','Roughness','Metallic','Transmission Weight','IOR','Alpha') and hasattr(s,'default_value')}}
+          def obj(o):
+              return {'name':o.name,'type':o.type,'parent':o.parent.name if o.parent else None,'dimensions':vec(o.dimensions),'location':vec(o.location),'hidden_render':o.hide_render,'source_id':o.get('source_id'),'vertices':len(o.data.vertices) if o.type=='MESH' else None,'polygons':len(o.data.polygons) if o.type=='MESH' else None,'materials':[m.name for m in getattr(o.data,'materials',[]) if m],'constraints':[{'name':c.name,'type':c.type,'target':getattr(getattr(c,'target',None),'name',None),'subtarget':getattr(c,'subtarget',None)} for c in o.constraints]}
+          def bounds(o,dg):
+              e=o.evaluated_get(dg);pts=[e.matrix_world@Vector(p) for p in e.bound_box]
+              return [vec([min(p[i] for p in pts) for i in range(3)]),vec([max(p[i] for p in pts) for i in range(3)])]
+          data={'blend':bpy.data.filepath,'scenes':[],'objects':[obj(o) for o in bpy.data.objects],'images':[{'name':im.name,'path':im.filepath,'source':im.source,'packed':bool(im.packed_file),'size':list(im.size),'colorspace':im.colorspace_settings.name} for im in bpy.data.images],'materials':[{'name':m.name,'nodes':[node(n) for n in m.node_tree.nodes if n.type in ('TEX_IMAGE','BSDF_PRINCIPLED','PRINCIPLED_VOLUME')]} for m in bpy.data.materials if m.use_nodes and m.node_tree],'actions':[{'name':a.name,'range':vec(a.frame_range)} for a in bpy.data.actions],'rigs':[{'name':o.name,'bones':[b.name for b in o.data.bones]} for o in bpy.data.objects if o.type=='ARMATURE']}
+          for s in bpy.data.scenes:
+              bpy.context.window.scene=s
+              data['scenes'].append({'name':s.name,'camera':s.camera.name if s.camera else None,'range':[s.frame_start,s.frame_end],'lights':[{'name':o.name,'type':o.data.type,'energy':o.data.energy,'color':vec(o.data.color)} for o in s.objects if o.type=='LIGHT'],'markers':[{'frame':m.frame,'name':m.name,'camera':m.camera.name if m.camera else None} for m in s.timeline_markers]})
+          (out/'inventory.json').write_text(json.dumps(data,indent=2,default=str))
+          if 'author-clean' in bpy.data.filepath:
+              s=bpy.context.scene
+              focus=[o for o in s.objects if o.type=='MESH' and any(k in o.name.lower() for k in ('onion','knife','hand','finger','thumb','mom','board'))]
+              # Do not infer semantic handedness from object names or BVH alone.
+              props=[o for o in focus if any(k in o.name.lower() for k in ('onion','knife'))]
+              hands=[o for o in focus if any(k in o.name.lower() for k in ('hand','finger','thumb'))]
+              samples=[]
+              for f in range(520,601):
+                  s.frame_set(f);bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get()
+                  bb={o.name:bounds(o,dg) for o in props+hands};pairs=[]
+                  for a in props:
+                      for b in hands:
+                          x,y=bb[a.name],bb[b.name]
+                          if not all(x[0][i]<=y[1][i] and y[0][i]<=x[1][i] for i in range(3)):continue
+                          try:overlap=len(BVHTree.FromObject(a,dg).overlap(BVHTree.FromObject(b,dg)))
+                          except Exception:overlap=None
+                          pairs.append({'prop':a.name,'hand_candidate':b.name,'surface_triangle_overlap':overlap})
+                  cam=s.camera
+                  samples.append({'frame':f,'bounds':bb,'candidate_pairs':pairs,'camera':cam.name if cam else None,'camera_matrix':[vec(row) for row in cam.matrix_world] if cam else None,'lens':cam.data.lens if cam else None})
+              (out/'cut_contact_screen.json').write_text(json.dumps({'scope':'81 source frames; BVH surface intersections only, not a complete penetration/contact verdict. If no distinct hand meshes exist, inspect skinned rig and evaluated mesh manually.','props':[o.name for o in props],'hand_candidates':[o.name for o in hands],'samples':samples},indent=2))
+          else:
+              anatomical=[]
+              for o in bpy.data.objects:
+                  if o.type!='MESH' or ('source_id' not in o and not any(x in o.name for x in ('Illustrative','Wall_','Cell_'))):continue
+                  adj=[[] for _ in o.data.vertices]
+                  for e in o.data.edges:
+                      a,b=e.vertices;adj[a].append(b);adj[b].append(a)
+                  seen=set();sizes=[]
+                  for i in range(len(adj)):
+                      if i in seen:continue
+                      seen.add(i);stack=[i];count=0
+                      while stack:
+                          v=stack.pop();count+=1
+                          for n in adj[v]:
+                              if n not in seen:seen.add(n);stack.append(n)
+                      sizes.append(count)
+                  anatomical.append({'name':o.name,'source_id':o.get('source_id'),'components':len(sizes),'largest_component_sizes':sorted(sizes,reverse=True)[:12],'small_components_le_5':sum(x<=5 for x in sizes),'dimensions':vec(o.dimensions)})
+              (out/'anatomy_components.json').write_text(json.dumps(anatomical,indent=2))
+          print('AUDIT_EXTRACTED',len(data['objects']),len(data['images']),len(data['actions']))
+          PY
+          python -m py_compile /tmp/audit.py
+          /tmp/blender/blender -b inputs/assets/story_anatomy_working.blend --python-exit-code 1 -P /tmp/audit.py -- "$PWD/evidence" | tee evidence/audit.log
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('evidence/source_excerpts.txt')
+          with p.open('w') as out:
+              for f in Path('rc/engine').rglob('*.py'):
+                  if f.name not in ('kitchen_set.py','kitchen_shots.py','fetch_polyhaven.py','post.py'):continue
+                  out.write(str(f)+'\n')
+                  for i,line in enumerate(f.read_text(errors='replace').splitlines(),1):
+                      if re.search(r'onion|knife|tear|camera|reach|grip|light|shot|polyhaven|gltf',line,re.I):
+                          out.write(f'{i}: {line}\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-step1-anatomy-audit
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47712832616'
+          name: b2-native-540-continuous-60s
+          path: inputs/base
+      - name: Analyze actual joins and extract evidence without Blender
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python -m pip install Pillow numpy
+          mkdir -p evidence
+          ffprobe -v error -show_streams -show_format -of json inputs/base/preview_frames.mp4 > evidence/ffprobe.json
+          ffprobe -v error -select_streams v -show_entries frame=best_effort_timestamp_time,pkt_duration_time -of json inputs/base/preview_frames.mp4 > evidence/timestamps.json
+          ffmpeg -v error -i inputs/base/preview_frames.mp4 -vf scale=135:240 -pix_fmt rgb24 -f rawvideo evidence/low.rgb
+          python - <<'PY'
+          import json,numpy as np
+          from pathlib import Path
+          p=Path('evidence')
+          a=np.fromfile(p/'low.rgb',dtype=np.uint8).reshape(-1,240,135,3);assert len(a)==1800
+          d=np.abs(a[1:].astype(np.int16)-a[:-1]).mean(axis=(1,2,3))
+          t=json.loads((p/'timestamps.json').read_text())['frames']
+          ts=[float(x['best_effort_timestamp_time']) for x in t]
+          info={'frames':len(a),'pts_min_step':min(np.diff(ts)),'pts_max_step':max(np.diff(ts)),'exact_equal_adjacent':int((d==0).sum()),'median_rgb_difference':float(np.median(d)),'join_neighborhoods':{str(n):[{'from_frame':i,'to_frame':i+1,'mean_rgb_change':float(d[i-1])} for i in range(n-15,n+16)] for n in (420,450,750,780)},'note':'Pixel differences and PTS are diagnostic, not subjective stutter proof.'}
+          (p/'join_metrics.json').write_text(json.dumps(info,indent=2))
+          (p/'low.rgb').unlink()
+          PY
+          for T in 9 11 14 25 49; do
+            ffmpeg -v error -ss "$T" -i inputs/base/preview_frames.mp4 -t 2 -an -c:v libx264 -crf 18 "evidence/clip_${T}s.mp4"
+            ffmpeg -v error -ss "$T" -i inputs/base/preview_frames.mp4 -frames:v 1 "evidence/still_${T}s.png"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-step1-baseline-audit
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
