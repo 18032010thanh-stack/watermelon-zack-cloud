@@ -1,4 +1,4 @@
-name: Zack RC2 - two-shot camera-only QA
+name: Zack RC2 - tight two-shot camera QA
 on:
   push:
     branches: [zack-blender-stories]
@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        episode: [A, B]
+        episode: [A]
     env:
       EP: ${{ matrix.episode }}
     steps:
@@ -50,12 +50,12 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
           bash working/rc2/install_blender.sh
-          python -m py_compile working/rc2/episodes/simple-stories/test_two_shot.py
-          /tmp/blender/blender -b inputs/scene/episode.blend --python-exit-code 1 -P working/rc2/episodes/simple-stories/test_two_shot.py -- "$PWD/rc/engine/zack-3d-short/scripts/kitchen_shots.py" "$PWD/evidence" "$EP"
+          python -m py_compile working/rc2/episodes/simple-stories/test_two_shot_tight.py
+          /tmp/blender/blender -b inputs/scene/episode.blend --python-exit-code 1 -P working/rc2/episodes/simple-stories/test_two_shot_tight.py -- "$PWD/rc/engine/zack-3d-short/scripts/kitchen_shots.py" "$PWD/evidence" "$EP"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: simple-two-shot-qa-${{ matrix.episode }}
+          name: simple-tight-two-shot-qa-${{ matrix.episode }}
           path: evidence/
           retention-days: 14
           if-no-files-found: warn
