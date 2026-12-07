@@ -1,0 +1,114 @@
+name: Zack B2 V2 — unused native reaction coverage
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2-v2-reaction-coverage.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  character:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        include:
+          - {part: 1, look: 0, frames: '316,317,318,319,320,321,322,323,324,325,326,327'}
+          - {part: 2, look: 0, frames: '328,329,330,331,332,333,334,335,336,337,338,339'}
+          - {part: 3, look: 0, frames: '340,341,342,343,344,345,346,347,348,349,350,351'}
+          - {part: 4, look: 0, frames: '352,353,354,355,356,357,358,359,360,361,362,363'}
+          - {part: 5, look: 0, frames: '364,365,366,367,368,369,370,371,372,373,374,375'}
+          - {part: 6, look: 0, frames: '376,377,378,379,380,381,382,383,384,385,386,387'}
+          - {part: 7, look: 0, frames: '388,389,390,391,392,393,394,395,396,397,398,399'}
+          - {part: 8, look: 0, frames: '400,401,402,403,404,405,406,407,408,409,410,411'}
+          - {part: 9, look: 0, frames: '412,413'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render missing native frames only
+        timeout-minutes: 45
+        env:
+          FRAMES: ${{ matrix.frames }}
+          LOOK: ${{ matrix.look }}
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/native.py <<'PY'
+          import bpy,sys,os,json
+          from pathlib import Path
+          p=Path(sys.argv[sys.argv.index('--')+1]);sc=bpy.context.scene
+          original=sc.camera;look=os.environ['LOOK']=='1'
+          if look:
+              vol=next(n for n in bpy.data.materials['GasVolume'].node_tree.nodes if n.type=='PRINCIPLED_VOLUME')
+              dens=vol.inputs['Density'].links[0].from_node
+              assert dens.type=='MATH' and dens.operation=='MULTIPLY'
+              assert abs(dens.inputs[1].default_value-170)<0.01
+              assert abs(vol.inputs['Emission Strength'].default_value-2.5)<0.01
+              cam=bpy.data.objects.new('DiagnosticLook',original.data.copy())
+              cam.data.animation_data_clear();sc.collection.objects.link(cam)
+          sc.render.resolution_x=540;sc.render.resolution_y=960;sc.render.resolution_percentage=100
+          if sc.render.engine=='CYCLES':sc.cycles.samples=8
+          # Source closing shots contain no explanatory gas; disable volume locally.
+          vol=next(n for n in bpy.data.materials['GasVolume'].node_tree.nodes if n.type=='PRINCIPLED_VOLUME')
+          dens=vol.inputs['Density'].links[0].from_node
+          assert dens.type=='MATH' and dens.operation=='MULTIPLY'
+          dens.inputs[1].default_value=0;vol.inputs['Emission Strength'].default_value=0
+          frames=list(map(int,os.environ['FRAMES'].split(',')))
+          for f in frames:
+              sc.frame_set(f);bpy.context.view_layer.update()
+              if look:
+                  cam.matrix_world=original.matrix_world.copy();cam.data.lens=original.data.lens
+                  cam.data.dof.use_dof=original.data.dof.use_dof and not 646<=f<=776;cam.data.dof.focus_object=None
+                  cam.data.dof.focus_distance=original.data.dof.focus_distance
+                  cam.data.dof.aperture_fstop=8 if 520<=f<=600 else original.data.dof.aperture_fstop
+                  dens.inputs[1].default_value=42.5 if 646<=f<=776 else 85;vol.inputs['Emission Strength'].default_value=.625 if 646<=f<=776 else 1.25
+                  sc.camera=cam;bpy.context.view_layer.update()
+              sc.render.filepath=str(p/'raw'/f'k_{f:04d}.png')
+              bpy.ops.render.render(write_still=True)
+              print('NATIVE_SAVED',f,flush=True)
+          (p/'manifest.json').write_text(json.dumps({'frames':frames,'look':look,'scope':'native diagnostic only'},indent=2))
+          PY
+          /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P /tmp/native.py -- "$PWD/evidence" | tee evidence/render.log
+      - name: Post-process completed frames even after interrupted render
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d evidence/raw ] && [ -f rc/engine/blender-render-farm/scripts/post.py ]; then
+            shopt -s nullglob
+            for F in evidence/raw/k_*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-reaction-${{ matrix.part }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
