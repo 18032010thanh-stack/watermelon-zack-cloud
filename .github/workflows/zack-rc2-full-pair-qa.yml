@@ -1,0 +1,94 @@
+name: Zack RC2 - full pair bake and shot QA
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-rc2-full-pair-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bake-and-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: [A, B]
+    env:
+      EPISODE: ${{ matrix.episode }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/runtime
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47854346594'
+          name: simple-story-voice-${{ matrix.episode }}
+          path: inputs/voice
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Bake full episode using measured voice
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/runtime/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+          unzip -q inputs/runtime/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc2/install_blender.sh
+          python -m py_compile working/rc2/episodes/simple-stories/bake_full_pair.py
+          /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P working/rc2/episodes/simple-stories/bake_full_pair.py -- "$PWD/rc/engine/zack-3d-short/scripts/kitchen_shots.py" "$PWD/evidence" "$EPISODE" | tee evidence/bake.log
+          python - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          p=Path('evidence')
+          v=json.loads(Path('inputs/voice/voice_manifest.json').read_text())
+          m=json.loads((p/'manifest.json').read_text())
+          assert m['episode']==v['episode'] and m['frames']==v['native_frames_30fps']
+          assert abs(m['voice_seconds']-v['actual_seconds'])<.001
+          assert hashlib.sha256(Path('inputs/voice/narration.wav').read_bytes()).hexdigest()==v['sha256']
+          m['blend_sha256']=hashlib.sha256((p/'episode.blend').read_bytes()).hexdigest()
+          m['voice_sha256']=v['sha256']
+          (p/'manifest.json').write_text(json.dumps(m,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simple-full-scene-${{ matrix.episode }}
+          path: evidence/
+          compression-level: 0
+          retention-days: 14
+      - name: Render two diagnostic frames per voice beat
+        run: |
+          set -euo pipefail
+          mkdir -p qa
+          cp evidence/manifest.json qa/
+          /tmp/blender/blender -b evidence/episode.blend --python-exit-code 1 --python-expr "import bpy,json; from pathlib import Path; s=bpy.context.scene; s.render.resolution_percentage=50; frames=json.loads(Path('qa/manifest.json').read_text())['sample_frames']; exec('for f in frames:\\n s.frame_set(f)\\n s.render.filepath=str(Path.cwd()/\"qa\"/f\"frame_{f:04d}.png\")\\n bpy.ops.render.render(write_still=True)')"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('qa')
+          m=json.loads((p/'manifest.json').read_text())
+          assert all((p/f'frame_{f:04d}.png').stat().st_size>0 for f in m['sample_frames'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simple-full-qa-${{ matrix.episode }}
+          path: qa/
+          if-no-files-found: warn
+          retention-days: 14
