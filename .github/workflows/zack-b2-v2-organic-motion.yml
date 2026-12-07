@@ -1,0 +1,262 @@
+name: Zack B2 — V2 — organic tissue and connected tear motion
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2-v2-organic-motion.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  tissue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        kind: [tissue]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47699553171'
+          name: b2-integrated-anatomy-replacement
+          path: inputs/assets
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render two appearance options and one continuous motion candidate
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '49ea2006829df48f1cdfc3c0f9e2e58fa296240b09273d83a87c74272018110f  inputs/assets/story_anatomy_working.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/sweep.py <<'PY'
+          import bpy,sys,math,json,time
+          from pathlib import Path
+          from mathutils import Vector,Quaternion
+          from bpy_extras.object_utils import world_to_camera_view
+          out=Path(sys.argv[sys.argv.index('--')+1]);out.mkdir(exist_ok=True)
+          records=[]
+          def center(o):
+              pts=[o.matrix_world@Vector(p) for p in o.bound_box]
+              return Vector(tuple((min(p[i] for p in pts)+max(p[i] for p in pts))/2 for i in range(3)))
+          def aim(c,t):c.rotation_euler=(Vector(t)-c.location).to_track_quat('-Z','Y').to_euler()
+          def setscene(s):
+              bpy.context.window.scene=s;s.render.resolution_x=360;s.render.resolution_y=640;s.render.resolution_percentage=100
+              s.render.image_settings.file_format='PNG'
+              if s.render.engine=='CYCLES':s.cycles.samples=8;s.cycles.use_denoising=True
+          def render(s,name,params):
+              bpy.context.view_layer.update();s.render.filepath=str(out/'raw'/f'{name}.png');t=time.monotonic()
+              bpy.ops.render.render(write_still=True)
+              records.append({'name':name,'params':params,'render_seconds':round(time.monotonic()-t,2),'samples':s.cycles.samples if s.render.engine=='CYCLES' else None,'engine':s.render.engine,'resolution':[360,640]})
+              (out/'variants.json').write_text(json.dumps(records,indent=2))
+          def bsdf(name):return next(n for n in bpy.data.materials[name].node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+          s=bpy.data.scenes['StoryOrganicTissue'];setscene(s);s.frame_set(450);cam=s.camera
+          col=bpy.data.collections['EDU_Onion_Organic']
+          lights=[o for o in s.objects if o.type=='LIGHT'];energies={o.name:o.data.energy for o in lights}
+          mats={m.name:m for o in col.objects if o.type=='MESH' for m in o.data.materials if m and m.use_nodes and any(n.type=='BSDF_PRINCIPLED' for n in m.node_tree.nodes)}
+          walls={n for n in mats if 'wall' in n.lower()}
+          assert walls
+          # Rounded cell-wall silhouettes and fine organic relief. No change to source file.
+          wallobjs=[o for o in col.objects if o.type=='MESH' and o.name.startswith('Wall_')]
+          assert wallobjs
+          for o in wallobjs:
+              o.data=o.data.copy()
+              d=Vector(tuple(max(v.co[i] for v in o.data.vertices)-min(v.co[i] for v in o.data.vertices) for i in range(3)))
+              positive=[v for v in d if v>1e-5]
+              if positive:
+                  mod=o.modifiers.new('V2 rounded membrane','BEVEL');mod.width=min(positive)*.22;mod.segments=3
+              for p in o.data.polygons:p.use_smooth=True
+          for n in walls:
+              mat=mats[n];p=bsdf(n)
+              p.inputs['Roughness'].default_value=.28;p.inputs['Transmission Weight'].default_value=.12
+              nodes=mat.node_tree.nodes;links=mat.node_tree.links
+              noise=nodes.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=12;noise.inputs['Detail'].default_value=3
+              bump=nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.23;bump.inputs['Distance'].default_value=.025
+              links.new(noise.outputs['Fac'],bump.inputs['Height']);links.new(bump.outputs['Normal'],p.inputs['Normal'])
+          # Use existing marker geometry and staged local separation, not a molecular simulation.
+          breaks=[o for o in wallobjs if o.name in {f'Wall_2_1_{i}' for i in (2,3,4)}|{f'Wall_2_2_{i}' for i in (6,7,0)}];assert len(breaks)==6
+          orig={o.name:[v.co.copy() for v in o.data.vertices] for o in breaks}
+          cent={o.name:sum(orig[o.name],Vector((0,0,0)))/len(orig[o.name]) for o in breaks}
+          markers=[(bpy.data.objects[f'Illustrative_Group_{j}_{i}'],j,i,Vector(((-.69 if j==0 else .69)+(i%2-.5)*.19,(i//2-.5)*.18,.30)),Vector(((i%2-.5)*.18+(j-.5)*.12,(i//2-.5)*.19,.35+j*.08))) for j in range(2) for i in range(4)]
+          def smooth(x):x=max(0,min(1,x));return x*x*(3-2*x)
+          def stage(u,variant):
+              damage=smooth((u-.12)/.35);mix=smooth((u-.35)/.65)
+              for o in breaks:
+                  o.hide_render=damage>=.999
+                  for v,q in zip(o.data.vertices,orig[o.name]):v.co=cent[o.name]+(q-cent[o.name])*max(.025,1-damage)
+                  o.data.update()
+              for o,j,i,x,z in markers:
+                  o.hide_render=False;o.scale=(1.45,)*3
+                  o.location=x.lerp(z,mix)+Vector((0,0,.04*math.sin(math.pi*mix+i*.45)*mix))
+              angle=math.radians(25+variant*15+10*u)
+              cam.location=Quaternion(Vector((0,0,1)),angle)@Vector((1,-3.2,8));aim(cam,(0,0,.26));cam.data.ortho_scale=3.6-.55*u
+              for o in lights:o.data.energy=energies[o.name]*(1.35 if o.name.endswith('2') else 1)
+          for j in range(2):
+              stage(.75,j);render(s,f'option_{j}',{'variant':j,'scope':'rounded membrane and local damage, schematic'})
+          for i in range(30):
+              stage(i/29,0);render(s,f'motion_{i:04d}',{'frame':i,'scope':'1 second 30fps illustrative cell damage and mixing'})
+          PY
+          python -m py_compile /tmp/sweep.py
+          /tmp/blender/blender -b inputs/assets/story_anatomy_working.blend --python-exit-code 1 -P /tmp/sweep.py -- "$PWD/evidence" | tee evidence/render.log
+          for F in evidence/raw/*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          p=Path('evidence');r=json.loads((p/'variants.json').read_text());assert len(r)==32,len(r)
+          names=['option_0','option_1','motion_0000','motion_0014','motion_0029']
+          im=Image.new('RGB',(1200,460),(25,25,25));d=ImageDraw.Draw(im)
+          for i,n in enumerate(names):
+              im.paste(Image.open(p/'post'/f'{n}.png').convert('RGB').resize((240,427)),(i*240,0));d.text((i*240+5,430),n,fill='white')
+          im.save(p/'comparison.jpg',quality=94)
+          PY
+          ffmpeg -v error -framerate 30 -i evidence/post/motion_%04d.png -frames:v 30 -c:v libx264 -crf 18 -pix_fmt yuv420p evidence/motion.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-organic-motion-${{ matrix.kind }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
+  eye:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        kind: [eye]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47699553171'
+          name: b2-integrated-anatomy-replacement
+          path: inputs/assets
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render two appearance options and one continuous motion candidate
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '49ea2006829df48f1cdfc3c0f9e2e58fa296240b09273d83a87c74272018110f  inputs/assets/story_anatomy_working.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/sweep.py <<'PY'
+          import bpy,sys,math,json,time
+          from pathlib import Path
+          from mathutils import Vector,Quaternion
+          from bpy_extras.object_utils import world_to_camera_view
+          out=Path(sys.argv[sys.argv.index('--')+1]);out.mkdir(exist_ok=True)
+          records=[]
+          def center(o):
+              pts=[o.matrix_world@Vector(p) for p in o.bound_box]
+              return Vector(tuple((min(p[i] for p in pts)+max(p[i] for p in pts))/2 for i in range(3)))
+          def aim(c,t):c.rotation_euler=(Vector(t)-c.location).to_track_quat('-Z','Y').to_euler()
+          def setscene(s):
+              bpy.context.window.scene=s;s.render.resolution_x=360;s.render.resolution_y=640;s.render.resolution_percentage=100
+              s.render.image_settings.file_format='PNG'
+              if s.render.engine=='CYCLES':s.cycles.samples=8;s.cycles.use_denoising=True
+          def render(s,name,params):
+              bpy.context.view_layer.update();s.render.filepath=str(out/'raw'/f'{name}.png');t=time.monotonic()
+              bpy.ops.render.render(write_still=True)
+              records.append({'name':name,'params':params,'render_seconds':round(time.monotonic()-t,2),'samples':s.cycles.samples if s.render.engine=='CYCLES' else None,'engine':s.render.engine,'resolution':[360,640]})
+              (out/'variants.json').write_text(json.dumps(records,indent=2))
+          def bsdf(name):return next(n for n in bpy.data.materials[name].node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+          from mathutils.bvhtree import BVHTree
+          s=bpy.data.scenes['StoryEyeAnatomy'];setscene(s);cam=s.camera
+          col=bpy.data.collections['EDU_BP3D_RightEye'];an={o['source_id']:o for o in col.objects if 'source_id' in o};assert len(an)==11
+          for n,o in an.items():o.hide_render=n in ('FJ1352','FJ1360','FJ1353','FJ1349','FJ1356','FJ1350')
+          for o in bpy.data.objects:
+              if o.name.startswith(('Illustrative_Tear_','Illustrative_Irritant_')):o.hide_render=True
+          bpy.context.view_layer.update()
+          cor=center(an['FJ1340']);globe=center(an['FJ1368'])
+          def worldtree(o):
+              dg=bpy.context.evaluated_depsgraph_get();e=o.evaluated_get(dg);m=e.to_mesh()
+              try:return BVHTree.FromPolygons([e.matrix_world@v.co for v in m.vertices],[tuple(p.vertices) for p in m.polygons],all_triangles=False)
+              finally:e.to_mesh_clear()
+          trees=[worldtree(an[k]) for k in ('FJ1340','FJ1368')]
+          pts=[an['FJ1368'].matrix_world@Vector(v) for v in an['FJ1368'].bound_box]
+          lo=Vector(tuple(min(v[i] for v in pts) for i in range(3)));hi=Vector(tuple(max(v[i] for v in pts) for i in range(3)))
+          radius=(hi.z-lo.z)*.5;assert radius>0
+          def surface(x,z):
+              p=Vector((x,lo.y-radius*3,z));hits=[t.ray_cast(p,Vector((0,1,0))) for t in trees]
+              hits=[h for h in hits if h[0] is not None]
+              return min(hits,key=lambda h:h[3])[0]+Vector((0,-radius*.018,0)) if hits else None
+          # One connected illustrative rivulet on the visible ocular surface. No fabricated cheek geometry.
+          water=bpy.data.materials['Tear_Illustration'].copy();water.name='V2_ConnectedTear';p=next(n for n in water.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+          p.inputs['Base Color'].default_value=(.82,.94,1,1);p.inputs['Transmission Weight'].default_value=.75;p.inputs['Roughness'].default_value=.16;p.inputs['IOR'].default_value=1.333
+          cu=bpy.data.curves.new('V2_TearPath','CURVE');cu.dimensions='3D';cu.resolution_u=16;cu.bevel_resolution=4
+          ob=bpy.data.objects.new('V2_ConnectedTear',cu);s.collection.objects.link(ob);cu.materials.append(water)
+          path=[]
+          for i in range(25):
+              t=i/24;x=globe.x+radius*(.27+.05*math.sin(t*math.pi));z=globe.z+radius*(.12-.95*t)
+              q=surface(x,z)
+              if q is not None:path.append(q)
+          assert len(path)>=12, len(path)
+          def shape(u,width):
+              cu.splines.clear();sp=cu.splines.new('POLY');length=max(2,round(2+(len(path)-2)*u));sp.points.add(length-1)
+              for i,pt in enumerate(sp.points):
+                  q=path[i];pt.co=(*q,1);pt.radius=.50+(.5*i/max(1,length-1))
+              cu.bevel_depth=radius*width
+          def view(u):
+              cam.location=(3-.6*u,-12,5);aim(cam,cor.lerp(globe,.4));cam.data.ortho_scale=7;bpy.context.view_layer.update()
+              uv=[world_to_camera_view(s,cam,v) for v in pts];ext=max(max(abs(v.x-.5),abs(v.y-.5)) for v in uv);cam.data.ortho_scale=7*ext/.42
+          for j,w in enumerate((.025,.045)):
+              view(.8);shape(1,w);render(s,f'option_{j}',{'radius_fraction':w,'scope':'surface-attached illustrative flow'})
+          for i in range(30):
+              u=i/29;view(u);shape(.10+.90*u,.035);render(s,f'motion_{i:04d}',{'frame':i,'scope':'1 second 30fps surface-attached schematic flow'})
+          PY
+          python -m py_compile /tmp/sweep.py
+          /tmp/blender/blender -b inputs/assets/story_anatomy_working.blend --python-exit-code 1 -P /tmp/sweep.py -- "$PWD/evidence" | tee evidence/render.log
+          for F in evidence/raw/*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          p=Path('evidence');r=json.loads((p/'variants.json').read_text());assert len(r)==32,len(r)
+          names=['option_0','option_1','motion_0000','motion_0014','motion_0029']
+          im=Image.new('RGB',(1200,460),(25,25,25));d=ImageDraw.Draw(im)
+          for i,n in enumerate(names):
+              im.paste(Image.open(p/'post'/f'{n}.png').convert('RGB').resize((240,427)),(i*240,0));d.text((i*240+5,430),n,fill='white')
+          im.save(p/'comparison.jpg',quality=94)
+          PY
+          ffmpeg -v error -framerate 30 -i evidence/post/motion_%04d.png -frames:v 30 -c:v libx264 -crf 18 -pix_fmt yuv420p evidence/motion.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-organic-motion-${{ matrix.kind }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
