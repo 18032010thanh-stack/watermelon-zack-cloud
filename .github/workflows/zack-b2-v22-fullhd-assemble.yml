@@ -1,0 +1,72 @@
+name: Zack B2 V2.2 — native Full HD assembly and QA
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['working/rc1/asset-first/V22_ASSEMBLE_READY.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require completed delta render
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/${{ github.repository }}/actions/runs/47800534844 --jq '.status + " " + .conclusion' | grep -x 'completed success'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47712378239'
+          pattern: fullhd-*
+          path: inputs/base
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47800534844'
+          pattern: v22-hd-*
+          path: inputs/delta
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47799575084'
+          name: b2-v22-editorial-preview
+          path: inputs/edit
+      - name: Assemble and verify native frame mapping
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install Pillow
+          mkdir -p evidence
+          python working/rc1/asset-first/assemble_v22_fullhd.py
+          ffprobe -v error -count_frames -show_entries stream=codec_type,width,height,r_frame_rate,nb_read_frames,duration -of json evidence/video_fullhd_v22.mp4 > evidence/ffprobe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('evidence');m=json.loads((p/'manifest.json').read_text())
+          s=json.loads((p/'ffprobe.json').read_text())['streams']
+          v=next(x for x in s if x['codec_type']=='video');a=next(x for x in s if x['codec_type']=='audio')
+          assert (v['width'],v['height'],int(v['nb_read_frames']),v['r_frame_rate'])==(1080,1920,1433,'30/1')
+          assert abs(float(a['duration'])-m['duration_s'])<.1
+          assert m['frames']==1433
+          PY
+          ffmpeg -nostdin -v error -i evidence/video_fullhd_v22.mp4 -f null -
+          ffmpeg -nostdin -v info -i evidence/video_fullhd_v22.mp4 -vn -af ebur128=peak=true -f null - 2> evidence/loudness.txt
+          ffmpeg -nostdin -v error -i evidence/video_fullhd_v22.mp4 -vf "fps=1/2,scale=216:384,tile=6x4" -frames:v 1 evidence/contact_sheet.jpg
+          cp inputs/edit/{captions.srt,timeline.json,ATTRIBUTION.txt} evidence/
+          sha256sum evidence/video_fullhd_v22.mp4 > evidence/video.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b2-v22-fullhd-candidate
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
