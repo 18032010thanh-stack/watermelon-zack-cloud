@@ -44,7 +44,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y ffmpeg
-          python -m pip install 'gTTS==2.5.4' 'faster-whisper==1.2.1' 'cryptography==46.0.4'
+          python -m pip install 'edge-tts==7.3.1' 'cryptography==46.0.4'
       - name: Generate voice and seal evidence
         if: steps.gate.outputs.ready == 'true'
         env:
