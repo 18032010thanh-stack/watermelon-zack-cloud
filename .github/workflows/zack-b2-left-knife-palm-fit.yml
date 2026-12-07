@@ -1,8 +1,10 @@
 name: Zack B2 — V2 — actual skinned palm and handle geometry fit
 on:
   push:
-    branches: [zack-blender-stories]
-    paths: ['.github/workflows/zack-b2-left-knife-palm-fit.yml']
+    branches:
+      - zack-blender-stories
+    paths:
+      - '.github/workflows/zack-b2-left-knife-palm-fit.yml'
   workflow_dispatch:
 permissions:
   contents: read
