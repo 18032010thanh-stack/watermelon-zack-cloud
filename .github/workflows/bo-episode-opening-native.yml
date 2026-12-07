@@ -77,6 +77,21 @@ jobs:
           set -o pipefail
           if grep -q 'SEQUENCE_HD_V1' bo-episode-opening-native/REQUEST.txt; then
             command -v ffmpeg
+            resume_id="$(sed -n 's/^RESUME_${{ matrix.episode }}_ARTIFACT=\([0-9][0-9]*\)$/\1/p' bo-episode-opening-native/REQUEST.txt)"
+            if [ -n "$resume_id" ]; then
+              mkdir -p qa-out/resume
+              gh api "repos/${{ github.repository }}/actions/artifacts/$resume_id/zip" > "$RUNNER_TEMP/resume.zip"
+              python3 - <<'PY'
+          import os, pathlib, re, zipfile
+          target=pathlib.Path("qa-out/resume")
+          with zipfile.ZipFile(pathlib.Path(os.environ["RUNNER_TEMP"])/"resume.zip") as z:
+              for name in z.namelist():
+                  if name=="FRAME_CHECKPOINT.json" or re.fullmatch(r"frames/[0-9]{4}\.png",name):
+                      p=target/name
+                      p.parent.mkdir(parents=True,exist_ok=True)
+                      p.write_bytes(z.read(name))
+          PY
+            fi
             xvfb-run -a blender -b source/MODERN_CITY_OPTIMIZED_WORKING.blend --python-exit-code 1 --python bo-episode-opening-native/sequence_runtime.py -- qa-out engine "${{ matrix.episode }}" 2>&1 | tee qa-out/render.log
             test "$(find qa-out/frames -maxdepth 1 -name '*.png' | wc -l)" -eq 24
             ffmpeg -v error -y -framerate 8 -pattern_type glob -i 'qa-out/frames/*.png' -c:v libx264 -pix_fmt yuv420p -movflags +faststart "qa-out/${{ matrix.episode }}_sequence_hd.mp4"
