@@ -1,1 +1,1 @@
-2026-12-07 ACTUAL_CAST_CONTACT_V1 BO_HATLESS_HEADGEAR_V1 BO_HEADGEAR_SWEEP_V2: render 7 independent height/width variants per headgear and one supporting character without original hair, 15 images, one setup, record timing.
+2026-12-07 JAX_NATIVE_WARDROBE_V1: real pinned JAX avatar, exact Red lower-limb body texture, seven existing shirt options, original hair and face. Render four-lamp option 04 and provisional one-lamp option 06 on JAX; Red original clothes without red beanie for comparison. No generated images.
