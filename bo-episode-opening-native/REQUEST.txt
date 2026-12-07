@@ -1,1 +1,1 @@
-2026-12-07 INCIDENT_V1 delta: repair tree occlusion in blackout, giant hand placement, JAX basket contact and reduce samples to 13 total. Preserve native city; no repeat climax. Actual visual confirmation pending.
+2026-12-07 CLIMAX_V1 delta — correct alley architecture occlusion, camera tracking in van ride, face-facing party, repair and ending framing, court headlight contrast. Use readable-camera candidate rays, keep all native geometry. Diagnostic frames only, prior evidence retained.
