@@ -17,15 +17,15 @@ if hasattr(sc,"eevee"):
     for key in ("taa_samples","taa_render_samples"):
         if hasattr(sc.eevee,key):setattr(sc.eevee,key,8)
 sc.world=bpy.data.worlds.new("adaptation night");sc.world.use_nodes=True
-bg=sc.world.node_tree.nodes.get("Background");bg.inputs[0].default_value=(.20,.26,.40,1);bg.inputs[1].default_value=.9
-sc.view_settings.exposure=.45
+bg=sc.world.node_tree.nodes.get("Background");bg.inputs[0].default_value=(.10,.14,.25,1);bg.inputs[1].default_value=.45
+sc.view_settings.exposure=0.0
 def light(name,kind,pos,target,energy,color=(.83,.91,1),size=8):
     d=bpy.data.lights.new(name,kind);d.energy=energy;d.color=color
     if kind=="AREA":d.shape="DISK";d.size=size
     if kind=="SUN":d.angle=.12
     if kind=="SPOT":d.spot_size=math.radians(48);d.spot_blend=.28
     o=bpy.data.objects.new(name,d);sc.collection.objects.link(o);o.location=pos;o.rotation_euler=(Vector(target)-o.location).to_track_quat("-Z","Y").to_euler();return o
-sun=light("adaptation moon","SUN",(20,20,40),(0,0,0),2.6)
+sun=light("adaptation moon","SUN",(20,20,40),(0,0,0),1.35)
 cam=bpy.data.objects.new("adaptation camera",bpy.data.cameras.new("adaptation camera"));sc.collection.objects.link(cam);sc.camera=cam
 cam.data.type="PERSP";cam.data.clip_end=10000;cam.data.lens=36
 keep=set(bpy.data.objects);rows=[]
@@ -120,8 +120,9 @@ def stage(role,base,half,times):
             l=proplib.build("bo_flashlight",parent=bag.root);l.location=(.62,-.55,-.35);l.rotation_euler=(math.radians(-90),0,0);l.scale=(.75,)*3
             small_props.set_lamps(l,True,energy=100,angle_deg=48)
             walk.walk(a,.35,x-1.7,y+4,scene=S,gait="walk");walk.walk(b,.55,x+1.8,y+4,scene=S,gait="walk")
-            offset=(8,-12,4)
+            offset=(11,-7,5.5)
         focus=(x,y+1,z+3)
+        if ep=="EP01":offset=(11,9,4.5)
     elif role=="ice_van":
         van=prop("bo_ice_van",x,y,z)
         a,r=person("ice_seller","ben",5.9,-4.0,-90)
@@ -153,7 +154,9 @@ def stage(role,base,half,times):
         for ob in sr["collection"].objects:
             if ob.type=="MESH":
                 m=bpy.data.materials.get("adaptation black shadow")
-                if m is None:m=bpy.data.materials.new("adaptation black shadow");m.diffuse_color=(.009,.009,.014,1)
+                if m is None:
+                    m=bpy.data.materials.new("adaptation black shadow");m.diffuse_color=(.009,.009,.014,1);m.use_nodes=True
+                    bsdf=next(n for n in m.node_tree.nodes if n.type=="BSDF_PRINCIPLED");bsdf.inputs["Base Color"].default_value=(.009,.009,.014,1);bsdf.inputs["Roughness"].default_value=.95
                 for slot in ob.material_slots:slot.material=m
         walk.walk(a,.25,x,y+16,scene=S,gait="run");walk.walk(sh,.35,x,y+13,scene=S,gait="run")
         actions["shadow"]=sr["root"]
