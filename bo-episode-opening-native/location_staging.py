@@ -47,17 +47,17 @@ def sign(label,x,y,z):
 def stage(role,x,y,z):
     k=proplib.Kit("role_"+role);k.root.location=(x,y,z)
     if role=="market":
-        for q in (-5,5):
+        for q in (-6,0,6):
             table(k,q,0);box(k,(5.4,3.2,.16),(q,0,6.2),"#bc5b45")
             for i in (-2.35,2.35):
                 for j in (-1.35,1.35):box(k,(.14,.14,6.1),(q+i,j,3.05),"#775c44")
             asset("bo_bread_basket",x+q,y,z+3.15)
-        sign("MARKET",x,y-1.7,z+6.4);actor("market_scale",x,y-5,z)
+        sign("MARKET",x,y-1.7,z+6.4);actor("market_scale",x-3,y-4,z);actor("market_vendor",x+3,y+2,z,"dad")
     elif role=="school":
-        box(k,(10,.35,3.8),(0,0,4.2),"#dfdbca")
+        box(k,(10,.35,1.8),(0,0,5.2),"#dfdbca")
         for q in (-4.8,4.8):box(k,(.6,.6,5.7),(q,0,2.85),"#586879")
         box(k,(.7,.4,.7),(0,-.25,5.5),"#4b9d63")
-        sign("SCHOOL",x,y-.26,z+3.9);actor("school_scale",x+2,y-5,z)
+        sign("SCHOOL",x,y-.26,z+4.9);actor("school_scale",x+2,y-5,z);actor("school_peer",x-3,y-5,z,"kai")
     elif role=="residential":
         asset("bo_open_bin",x+4,y,z,scale=.75);asset("bo_bin_lid",x+4,y,z+4.16,scale=.75)
         actor("resident_scale",x,y,z)
@@ -71,7 +71,7 @@ def stage(role,x,y,z):
             box(k,(.12,24,.025),(q,0,.025),"#f2f1e8")
         asset("bo_ice_van",x,y,z);actor("parking_scale",x+7,y-4,z)
     elif role=="repair":
-        asset("bo_rescue_truck",x,y,z);actor("repair_scale",x+6,y-5,z)
+        asset("bo_rescue_truck",x,y,z);actor("repair_scale",x+6,y-5,z);sign("AUTO REPAIR",x,y-10,z+5.0)
     elif role=="court":
         # Translate the existing V2 court recipe to the measured native parcel.
         box(k,(28,20,.08),(0,0,.04),"#658f91")
@@ -94,21 +94,20 @@ def stage(role,x,y,z):
             for zz in (.35,1.2,2.05,2.9,3.75):box(k,(.065,22,.065),(xx,0,zz),"#414b56")
         actor("court_scale",x,y+13,z)
     elif role=="vacant":
-        asset("bo_ice_van",x,y,z);asset("bo_rescue_truck",x-14,y+6,z,90);actor("vacant_scale",x+8,y,z)
+        asset("bo_ice_van",x,y,z);asset("bo_rescue_truck",x-16,y+8,z,0);actor("vacant_scale",x+8,y,z)
     bpy.context.view_layer.update()
 # Source coordinates from verified LOCATION_MAP and native object inventory.
 # These are explicit candidates, not automatically approved locations.
 roles=[
- ("market",[(455,27),(455,39),(475,39)],(10,8),(0,38,11),18),
- ("school",[(242,25),(242,38),(275,35)],(7,7),(0,34,10),15),
- ("residential",[(167,-162),(171,-175),(176,-189)],(5,5),(19,18,8),14),
- ("square",[(285,-433),(300,-440),(270,-440)],(12,10),(0,-40,13),23),
- ("alley",[(663,-410),(663,-418),(663,-404)],(2.8,7),(0,-20,6),12),
- ("parking",[(420,-470),(460,-470),(500,-470)],(13,13),(30,-27,14),24),
- ("repair",[(827,-230),(829,-242),(828,-212)],(6,12),(17,-30,12),22),
- ("court",[(350,48),(350,65),(350,85)],(18,15),(28,36,22),34),
+ ("market",[(455,-56),(465,-58),(477,-57),(455,-61)],(10,8),(0,-33,9),18),
+ ("school",[(242,-50),(249,-51),(250,-53),(282,-49)],(7,7),(0,-29,8),15),
+ ("residential",[(170,-145),(171,-138),(169,-129),(171,-217),(173,-225),(172,-237),(175,-245)],(5,5),(18,0,7),14),
+ ("square",[(285,-433),(300,-440),(270,-440)],(12,10),(-29,0,10),23),
+ ("parking",[(420,-470),(460,-470),(500,-470)],(13,13),(24,25,13),24),
+ ("repair",[(827,-253),(827,-265),(825,-277),(828,-290),(831,-242),(825,-180),(828,-171),(835,-207)],(6,12),(19,-22,10),22),
  ("vacant", [(-150,-400),(-160,-420),(-180,-380)],(22,16),(-35,-30,15),36)
 ]
+
 # Reuse the same native scene, lighting and rig import; no repeated Blender launch.
 sc.render.engine="BLENDER_EEVEE";sc.render.resolution_x=540;sc.render.resolution_y=960;sc.render.resolution_percentage=100
 sc.render.image_settings.file_format="PNG"
