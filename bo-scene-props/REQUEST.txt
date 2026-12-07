@@ -1,1 +1,1 @@
-2026-12-07: verify lit attachments on native parent transforms and actor visibility state. No avatar assets, no render repetition.
+2026-12-07 ACTUAL_CAST_CONTACT_V1: red R6 original scale 1; flashlight and bread basket measured grip/mesh contact and targeted preview; no neutral fixture rerun or city changes.
