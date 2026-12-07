@@ -2,6 +2,8 @@
 Reuses native scene, JAX wardrobe, authored R6 motion, original prop Kit.
 Staging times are local diagnostic times, not final voice timing.
 """
+import sys, pathlib
+sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
 from adaptation import *
 from mathutils import Matrix
 import creatures
