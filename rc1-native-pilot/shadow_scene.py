@@ -81,7 +81,7 @@ def candidates():
             else:continue
             break
 OFF=13; RESTORE=53; RETURN=65; N=72
-def build(az,gap):
+def build(az,gap,profile):
     S=anim.Scene("native_light_integration",duration=N/24,set_name="modern_city_native")
     S.look=dict(exposure=.45,sat=1.04,contrast=.02,ambient=dict(color="#9ba7cf",strength=.75),sun=dict(energy=3.6,elev=48,az=-35,color="#d8e5ff",angle=6))
     a=S.actor("resident",avatar="kai",x=x,y=y,yaw=0)
@@ -95,7 +95,9 @@ def build(az,gap):
     act.look(a,2.32,turn=-25,nod=12,scene=S)
     sh.visible=[(0,False),((OFF-1)/24,True),((RETURN-1)/24,False)]
     shots.shot(S,0,a,size="wide",height="chest",az=az,move="pull",amount=.10,follow=True)
-    shots.shot(S,1.0,[a,sh],size="group",height="chest",az=az,move="orbit",orbit=5,follow=True)
+    # Preserve the proven opening and return; change only pursuit coverage.
+    width,height,elev=profile
+    shots.shot(S,1.0,[a,sh],size=.45,height=height,el=elev,az=az,move="pull",amount=.07,width=width,follow=False,face_y=.48,pose_t=1.5)
     shots.shot(S,2.125,[a,sh],size="group",height="chest",az=az,move="push",amount=.06,follow=True)
     data=S.bake(24)
     for i,fr in enumerate(data["frames"],1):
@@ -152,7 +154,7 @@ def inspect(data):
             ar,sr=rect("resident"),rect("live_shadow")
             if ar is None or sr is None:blocked.append((i,"bounds_behind_camera",0))
             else:
-                gap=max(sr[0]-ar[1],ar[0]-sr[1])
+                gap=max(sr[0]-ar[1],ar[0]-sr[1],sr[2]-ar[3],ar[2]-sr[3])
                 inside=all(.025<=q<=.975 for q in (*ar,*sr))
                 if gap<.015 or not inside:blocked.append((i,"body_box_gap_or_crop",round(gap,3),inside))
         if i<OFF or RESTORE<=i<RETURN:
@@ -162,18 +164,20 @@ def inspect(data):
 # One joint selection pass; reject candidate lanes rather than forcing a light through flowers.
 attempts=[];data=None;selected_lane=None
 for x,y,z,lamp_pos,lamp_dir,lamp_target in candidates():
-    for gap in (4.8,6.0,3.6):
-        for az in (-65,65,-55,55,-45,45,-75,75,-30,30):
-            try:
-                candidate=build(az,gap);blocked,back,beam=inspect(candidate)
-            except ValueError as e:
-                attempts.append(dict(lane=[x,y],az=az,gap=gap,error=str(e)));continue
-            attempts.append(dict(lane=[x,y],az=az,gap=gap,blocked=len(blocked),back=len(back),beam_miss=len(beam),examples=blocked[:3]))
-            if not blocked and not back and not beam:
-                data=candidate;selected_lane=[x,y,z];break
+    for profile in ((.65,"high",22),(.65,"high",38),(.60,"chest",8)):
+        for gap in (4.8,3.6):
+            for az in (30,25,35,20,40,-30):
+                try:
+                    candidate=build(az,gap,profile);blocked,back,beam=inspect(candidate)
+                except ValueError as e:
+                    attempts.append(dict(lane=[x,y],az=az,gap=gap,profile=profile,error=str(e)));continue
+                attempts.append(dict(lane=[x,y],az=az,gap=gap,profile=profile,blocked=len(blocked),back=len(back),beam_miss=len(beam),examples=blocked[:3]))
+                if not blocked and not back and not beam:
+                    data=candidate;selected_lane=[x,y,z];break
+            if data is not None:break
         if data is not None:break
     if data is not None:break
-(out/"CAMERA_LIGHT_PATH.json").write_text(json.dumps(dict(attempts=attempts,selected=az if data is not None else None,selected_gap=gap if data is not None else None,lamp="bulbs.024",lens="lantern_glass.024",lane=selected_lane,lamp_bottom=bottom,lamp_trials=lamp_trials,selected_lamp=list(lamp_pos) if data is not None else None,beam_scope="geometric cone and line of sight"),indent=2))
+(out/"CAMERA_LIGHT_PATH.json").write_text(json.dumps(dict(attempts=attempts,selected=az if data is not None else None,selected_gap=gap if data is not None else None,selected_profile=profile if data is not None else None,lamp="bulbs.024",lens="lantern_glass.024",lane=selected_lane,lamp_bottom=bottom,lamp_trials=lamp_trials,selected_lamp=list(lamp_pos) if data is not None else None,beam_scope="geometric cone and line of sight"),indent=2))
 require(data is not None,"no nearby native lane with clear author camera and light; stop")
 require(len(data["frames"])==N,"duration mismatch")
 require(all(a["cam"]!=b["cam"] for a,b in zip(data["frames"],data["frames"][1:])),"static camera")
