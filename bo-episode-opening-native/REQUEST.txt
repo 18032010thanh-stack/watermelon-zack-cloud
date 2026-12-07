@@ -1,1 +1,1 @@
-2026-12-07 ADAPTATION_V1 — next production sequence, both episodes. Actual native cast and props, four distinct roles per episode, sampled actions, one setup per episode, draft timing. No opening or generic asset repeat.
+2026-12-07 INCIDENT_V1 — EP01 approach and plaza bin incident; EP02 intersection blackout and park rescue. Actual native cast motion and owner-specific state, sampled diagnostic frames, no repeated openings or adaptation scenes. Final voice binding still pending.
