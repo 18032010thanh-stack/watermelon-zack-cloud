@@ -62,6 +62,41 @@ def actual_cast():
         def render(name,focus,offset,scale):
             focus=Vector(focus);cam.location=focus+Vector(offset);cam.rotation_euler=(focus-cam.location).to_track_quat("-Z","Y").to_euler()
             cam.data.ortho_scale=scale;sc.render.filepath=str(out/(name+".png"));bpy.ops.render.render(write_still=True)
+        if "BO_HEADGEAR_SWEEP_V2" in pathlib.Path(__file__).with_name("REQUEST.txt").read_text():
+            import time
+            start=time.perf_counter()
+            base=anim.Scene("wear_fit",duration=2);base.actor("bo",avatar="red")
+            set_pose(base.bake(fps=24)["frames"][24]["actors"]["bo"])
+            head=rig["parts"]["Head"]
+            sc.render.resolution_x=640;sc.render.resolution_y=640
+            rows=[]
+            # Deliberately sample visibly different heights and ring widths.
+            # Units are native studs, not cm; prior measured z is the center.
+            for kind,center in (("bo_headlamp",.8062100172),("bo_four_lamp_hat",.5062100172)):
+                root=proplib.build(kind,parent=head)
+                variants=[(-.40,1),(-.25,1),(-.10,1),(0,1),(.20,1),(-.25,1.15),(-.25,1.30)]
+                for i,(dz,scale) in enumerate(variants):
+                    root.location=(0,0,center+dz);root.rotation_euler=(0,0,0);root.scale=(scale,scale,1)
+                    bpy.context.view_layer.update()
+                    hits=overlap(root)
+                    filename=f"{kind}_{i+1:02d}"
+                    t=time.perf_counter()
+                    render(filename,head.matrix_world.translation,(6,12,3),3.8)
+                    rows.append(dict(file=filename+".png",prop=kind,index=i+1,z=center+dz,delta_z=dz,xy_scale=scale,contacts=hits,render_seconds=round(time.perf_counter()-t,3)))
+                    print("SWEEP FRAME:",json.dumps(rows[-1]))
+                remove(root)
+            # One additional variant requested for the secondary cast:
+            # remove exactly the author's hair, without changing the face or body.
+            hair=rig["collection"].objects.get(kept_hair)
+            assert hair is not None and hair.name.endswith("_Messy Hair")
+            bpy.data.objects.remove(hair,do_unlink=True)
+            t=time.perf_counter()
+            render("bo_support_no_original_hair",head.matrix_world.translation,(6,12,3),3.8)
+            rows.append(dict(file="bo_support_no_original_hair.png",prop="support_variant",render_seconds=round(time.perf_counter()-t,3)))
+            (out/"SWEEP_RESULTS.json").write_text(json.dumps({"scope":"visual candidate comparisons; no production pose or global asset approval","native_units":"studs","samples":rows,"sweep_seconds":round(time.perf_counter()-start,3)},indent=2))
+            print("SWEEP COMPLETE:",len(rows),"images",round(time.perf_counter()-start,3),"seconds")
+            return
+
         rows=[]
         base=anim.Scene("wear_fit",duration=2);base.actor("bo",avatar="red")
         set_pose(base.bake(fps=24)["frames"][24]["actors"]["bo"])
