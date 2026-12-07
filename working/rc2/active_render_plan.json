@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "project": "salty-tears",
+  "stage": "preview",
+  "width": 360,
+  "samples": 8,
+  "max_parallel": 10,
+  "target_job_seconds": 600,
+  "setup_seconds": 90,
+  "scenes": {
+    "acting": {
+      "run_id": 47667908519,
+      "artifact": "a2-author-clean-scene",
+      "file": "author-clean-packed.blend",
+      "sha256": "5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6"
+    },
+    "gland": {
+      "run_id": 47817992618,
+      "artifact": "rc2-salty-tears-scenes",
+      "file": "salt_gland.blend",
+      "sha256": "3df5347b081a4552f4559a140249ef02d936479dfc021010473d9d0ee499a83d"
+    },
+    "macro": {
+      "run_id": 47817992618,
+      "artifact": "rc2-salty-tears-scenes",
+      "file": "salt_macro.blend",
+      "sha256": "d76b42ec14c9820a7d5d094733b4b597ab995f4c86a532a0c926f247fad9b427"
+    }
+  },
+  "audio": {
+    "run_id": 47819448487,
+    "artifact": "rc2-salty-tears-locked-voice",
+    "file": "narration.wav",
+    "sha256": "1caefbcfd3877c2eb938e83da995bc7d5b1ef62a413e8be4edbefeb0dfe6afa2",
+    "captions": {
+      "file": "captions.srt",
+      "sha256": "71b4db8715aeaf557a30bb4d25216698c75832a5ea36c92446317bb36861fcc1"
+    }
+  },
+  "timeline": [
+    {
+      "scene": "acting",
+      "first": 886,
+      "last": 910,
+      "count": 42,
+      "seconds_per_frame": 13,
+      "label": ""
+    },
+    {
+      "scene": "acting",
+      "first": 316,
+      "last": 413,
+      "count": 100,
+      "seconds_per_frame": 13,
+      "label": ""
+    },
+    {
+      "scene": "macro",
+      "first": 1,
+      "last": 90,
+      "count": 103,
+      "seconds_per_frame": 4.5,
+      "label": "Illustration"
+    },
+    {
+      "scene": "acting",
+      "first": 777,
+      "last": 839,
+      "count": 52,
+      "seconds_per_frame": 13,
+      "label": ""
+    },
+    {
+      "scene": "gland",
+      "first": 1,
+      "last": 110,
+      "count": 100,
+      "seconds_per_frame": 1.7,
+      "label": "Tear gland | Illustration"
+    },
+    {
+      "scene": "gland",
+      "first": 360,
+      "last": 480,
+      "count": 113,
+      "seconds_per_frame": 1.7,
+      "label": "Tear gland | Illustration"
+    },
+    {
+      "scene": "macro",
+      "first": 91,
+      "last": 349,
+      "count": 326,
+      "seconds_per_frame": 4.5,
+      "label": "Na+ orange | Cl- green | Illustration"
+    },
+    {
+      "scene": "gland",
+      "first": 240,
+      "last": 359,
+      "count": 130,
+      "seconds_per_frame": 1.7,
+      "label": "Illustration"
+    },
+    {
+      "scene": "macro",
+      "first": 417,
+      "last": 480,
+      "count": 99,
+      "seconds_per_frame": 4.5,
+      "label": "Na+ orange | Cl- green | Illustration"
+    },
+    {
+      "scene": "acting",
+      "first": 646,
+      "last": 731,
+      "count": 144,
+      "seconds_per_frame": 46,
+      "label": ""
+    },
+    {
+      "scene": "acting",
+      "first": 911,
+      "last": 945,
+      "count": 68,
+      "seconds_per_frame": 13,
+      "label": ""
+    },
+    {
+      "scene": "macro",
+      "first": 350,
+      "last": 416,
+      "count": 80,
+      "seconds_per_frame": 4.5,
+      "label": "Dissolved ions | Illustration"
+    },
+    {
+      "scene": "acting",
+      "first": 1,
+      "last": 116,
+      "count": 150,
+      "seconds_per_frame": 13,
+      "label": ""
+    },
+    {
+      "scene": "acting",
+      "first": 117,
+      "last": 161,
+      "count": 55,
+      "seconds_per_frame": 13,
+      "label": ""
+    },
+    {
+      "scene": "acting",
+      "first": 840,
+      "last": 885,
+      "count": 66,
+      "seconds_per_frame": 13,
+      "label": ""
+    },
+    {
+      "scene": "acting",
+      "first": 210,
+      "last": 240,
+      "count": 55,
+      "seconds_per_frame": 13,
+      "label": ""
+    }
+  ],
+  "reuse": []
+}
