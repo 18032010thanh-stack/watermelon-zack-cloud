@@ -2,12 +2,19 @@
 Reuses native scene, JAX wardrobe, authored R6 motion, original prop Kit.
 Staging times are local diagnostic times, not final voice timing.
 """
-import sys, pathlib
+import sys, pathlib, os
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
 from adaptation import *
 from mathutils import Matrix
 import creatures
 from interaction_pose import compact_sit
+
+MOTION=os.environ.get('BO_MOTION_PILOT')=='1'
+if MOTION:
+    sc.render.resolution_x=270;sc.render.resolution_y=480
+    if hasattr(sc,'eevee'):
+        for key in ('taa_samples','taa_render_samples'):
+            if hasattr(sc.eevee,key):setattr(sc.eevee,key,4)
 
 def giant(x,y,z):
     k=proplib.Kit("incident_eyeless")
@@ -82,7 +89,7 @@ def incident(role,base,half):
         focus=(x-1,y,z+3);offset=(13,20,7);frames=[12,45]
     elif role=="bin":
         a,r=person("jax","jax",-7,-4,0);d,dr=person("dad","dad",-11,-5,0)
-        n,nr=person("neighbor","red",0,-3,0)
+        n,nr=person("neighbor","red",0,-3.8,0)
         n.move(.0,.4,{"rarm.swing":105,"rarm.raise":-8,"head.nod":18},ease="smooth")
         act.shock(n,.7)
         # Separate original seat pose from standing pose; explicit occupancy.
@@ -97,16 +104,29 @@ def incident(role,base,half):
         def update(f):
             t=(f-1)/24
             # The actor is inside the lifted bin; world transforms remain linked.
-            if t<1.4:
+            if t<.95:
                 visible(g,t>=.65);b.location=(x,y,z);lid.location=(x,y,z+5.55)
-                lid.rotation_euler.x=math.radians(-55 if t>=1 else 0)
+                lid.rotation_euler.x=0
                 held(r,basket,(0,0,1.11))
             elif t<3.8:
                 visible(g,True)
-                lift=min(5,max(0,(t-2)*5),max(0,(3.8-t)*10))
-                b.location=(x,y,z+lift);lid.location=(x,y,z+lift+5.55);lid.rotation_euler.x=0
-                pose(nr,seated,z+lift);nr["root"].location.x+=x;nr["root"].location.y+=y
-                basket.location=(x-7,y-5,z);basket.rotation_euler=(0,0,0)
+                u=max(0,min(1,(t-.95)/.8));u=u*u*(3-2*u)
+                lift=min(5,max(0,(t-2.05)*5),max(0,(3.8-t)*10))
+                b.location=(x,y,z+lift)
+                # A short visible hop into the bin followed by the existing seated pose.
+                if u<1:
+                    nr["root"].location=nr["root"].location.lerp(Vector((x+seated["loc"][0],y+seated["loc"][1],z+seated["loc"][2])),u)
+                    nr["root"].location.z+=4.4*math.sin(math.pi*u)
+                    for name,e in seated["joints"].items():
+                        joint=nr["joints"][name]
+                        joint.rotation_euler=tuple(a+(b-a)*u for a,b in zip(joint.rotation_euler,e))
+                else:
+                    pose(nr,seated,z+lift);nr["root"].location.x+=x;nr["root"].location.y+=y
+                open_angle=math.radians(-68)*min(1,max(0,(t-.95)/.18),max(0,(2.05-t)/.28))
+                lid.rotation_euler.x=open_angle
+                lid.location=Vector((x,y+2.45,z+lift+5.55))+Matrix.Rotation(open_angle,3,"X")@Vector((0,-2.45,0))
+                if t<2.2:held(r,basket,(0,0,1.11))
+                else:basket.location=(x-7,y-5,z);basket.rotation_euler=(0,0,0)
                 if t>=3.2:
                     held(r,other,(0,0,.72),Matrix.Rotation(math.pi/2,3,"X"))
                 bpy.context.view_layer.update()
@@ -129,7 +149,8 @@ def incident(role,base,half):
                     if arm.name.startswith("gk_arm_"):
                         arm.rotation_euler=(math.radians(15),0,0);arm.scale=(1,1,1)
                 held(r,other,(0,0,.72),Matrix.Rotation(math.pi/2,3,"X"))
-        frames=[31,65,87,110];focus=(x-1,y+1,z+7);offset=(22,-34,7)
+        frames=[31,65,87,110];focus=(x-1,y+1,z+6.5);offset=(22,-29,10)
+        if MOTION:frames=list(range(20,92,3))
     elif role=="blackout":
         a,r=person("jax","jax",-5,-2,0);d,dr=person("dad","dad",0,0,0)
         sh,sr=person("dad_shadow","dad",0,0,0);shadow(sr)
@@ -166,7 +187,8 @@ def incident(role,base,half):
             if t>=1.7:
                 u=min(1,(t-1.7)/1.1);sr["root"].location=sr["root"].location.lerp(dr["root"].location,u);sr["root"].scale=(1-.95*u,1-.95*u,max(.015,1-u))
                 visible(sr["root"],u<1)
-        frames=[43,82,104];focus=(x-1,y+3,z+3);offset=(12,14,5)
+        frames=[43,82,104];focus=(x-1,y+3,z+3);offset=(14,8,5.5)
+        if MOTION:frames=list(range(20,92,3))
     data=S.bake(24)
     light("incident fill","AREA",(x+10,y+10,z+15),(x,y,z+4),2600,size=12)
     for f in frames:
@@ -176,8 +198,9 @@ def incident(role,base,half):
         if f==frames[0]:
             targets=[]
             for name,r in rigs.items():
-                if "shadow" not in name:targets.extend(r["parts"][p].matrix_world.translation.copy() for p in ("Head","Torso"))
-            if role=="bin":targets.extend([Vector((x,y,z+3)),Vector((x,y,z+7))])
+                if "shadow" not in name or role=="park":
+                    targets.extend(r["parts"][p].matrix_world.translation.copy() for p in ("Head","Torso","Left Leg","Right Leg"))
+            if role=="bin":targets.extend([Vector((x,y,z+3)),Vector((x,y,z+7)),Vector((x,y-2,z+5.55))])
             if role=="blackout":targets.append(Vector((x+9,y-3,z+2)))
             offset=readable_camera(focus,offset,targets)
         name=role+"_"+str(f).zfill(3)
@@ -185,6 +208,7 @@ def incident(role,base,half):
         rows.append(dict(role=role,frame=f,file=name+".png",center=[x,y,z],seconds=sec,status="VISUAL_QA_PENDING"))
 if __name__=="__main__":
     roles=[("approach",(285,-433),(12,10)),("bin",(285,-433),(15,15))] if ep=="EP01" else [("blackout",(600,-322.5),(12,10)),("park",(312.7,-198.7),(6,7))]
+    if MOTION:roles=[q for q in roles if q[0]==("bin" if ep=="EP01" else "park")]
     for role,base,half in roles:
         try:incident(role,base,half)
         except Exception as e:
@@ -193,6 +217,7 @@ if __name__=="__main__":
             for ob in list(bpy.data.objects):
                 if ob not in keep:bpy.data.objects.remove(ob,do_unlink=True)
             bpy.context.view_layer.update()
-            (out/"INCIDENT_QA.json").write_text(json.dumps(dict(episode=ep,source_saved=False,timing="local diagnostic, not final narration",samples=rows),indent=2))
+            (out/"INCIDENT_QA.json").write_text(json.dumps(dict(episode=ep,source_saved=False,timing="3-second motion pilot at 8 FPS from 24 FPS bake" if MOTION else "local diagnostic, not final narration",samples=rows),indent=2))
     assert native.issubset(set(bpy.data.objects))
     print("INCIDENT RESULTS:",json.dumps(rows))
+    if MOTION:assert len(rows)==24 and all(q.get("file") for q in rows),"incomplete motion pilot"
