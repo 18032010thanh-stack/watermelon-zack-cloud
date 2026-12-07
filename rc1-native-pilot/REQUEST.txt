@@ -13,3 +13,5 @@ R6: R5 30 candidates rejected; nearest candidate az30 gap4.8 failed 24 pursuit f
 R7: R6 all 36 rejected (best 24 failed pursuit frames). Change timing so owner gains a lead before shadow runs; preserve R4 opening/return angle independently of pursuit shot. Try three timing variants and independent side-camera profiles; retain body box and beam/support gates. Last isolated pursuit iteration; if no viable layout, redesign beat with separate reaction/chase cuts in production planning.
 
 R8: R7 rejected. Reuse R4 native layout and motion, replace continuous pursuit group shot with owner reaction/run and shadow pursuit shots, preserve world trajectories, test focused body visibility/framing, foreground occlusion and root separation. This is a changed editing method, not a relaxed two-shot acceptance. No episode approval.
+
+R8 trigger retry: the preceding request commit has no recorded push workflow run. Keep the R8 implementation unchanged; validate the same scoped preview once.
