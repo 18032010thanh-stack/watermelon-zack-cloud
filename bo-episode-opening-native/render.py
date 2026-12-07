@@ -1,7 +1,7 @@
 """Actual episode opening staging on the frozen full native city.
 No source blend save, no private narration text in public CI.
 Render four review frames per episode at 540x960, using the author's actual Scene.bake and renderer.
-Draft narration timing is measured from the separately generated offline voice.
+Draft action timing only; final episode narration has not been generated.
 """
 import bpy, pathlib, sys, json, math
 from mathutils import Vector
@@ -41,7 +41,30 @@ if ep=="EP01":
     sample=[1,49,99,173]
 else:
     # Real lamp mesh bulbs.024, native sidewalk west of J01–J04 road.
-    x,y=574.4,-173.8
+    # The previous centerline intersects native frame.002.
+    # Keep the same native lamp and sidewalk area, select a supported nearby lane.
+    # This is only a foot-support check, not full body/vehicle clearance.
+    y=-173.8
+    dg=scene.evaluated_depsgraph_get()
+    lane_attempts=[]
+    x=None
+    for dx in (0,-.8,.8,-1.6,1.6,-2.4,2.4,-3.2,3.2,-4,4):
+        xx=574.4+dx
+        failures=[];heights=[]
+        for j in range(105):
+            yy=-176.9+j*.1
+            for ox in (0,-.55,.55):
+                ok,p,n,i,o,m=scene.ray_cast(dg,(xx+ox,yy,5.5),(0,0,-1),distance=12)
+                if not ok or not o.name.lower().startswith(("road_","sidewalk","crosswalk")):
+                    failures.append((round(xx+ox,2),round(yy,2),o.name if ok else "none"))
+                    break
+                heights.append(float(p.z))
+            if failures:break
+        lane_attempts.append(dict(x=xx,first_obstruction=failures[:1],height_range=(max(heights)-min(heights)) if heights else None))
+        if not failures and heights and max(heights)-min(heights)<.7:
+            x=xx;break
+    (out/"EP02_LANE_QA.json").write_text(json.dumps(lane_attempts,indent=2))
+    if x is None:raise RuntimeError("No continuous native support in the lamp staging area")
     z=check(x,y);check(x,-166.5)
     owner=S.actor("pedestrian",avatar="ben",x=x,y=y,yaw=-90)
     act.shock(owner,3.1)
@@ -75,7 +98,7 @@ def native_build(name,sc,lk):
         corners=[bulb.matrix_world@Vector(v) for v in bulb.bound_box]
         p=sum(corners,Vector((0,0,0)))/8
         d=bpy.data.lights.new("EP02_native_lamp_light","SPOT");o=bpy.data.objects.new("EP02_native_lamp_light",d);sc.collection.objects.link(o)
-        o.location=(p.x,p.y,p.z-.6);o.rotation_euler=(Vector((574.4,-173.8,1.75))-o.location).to_track_quat("-Z","Y").to_euler()
+        o.location=(p.x,p.y,p.z-.6);o.rotation_euler=(Vector((x,y,z))-o.location).to_track_quat("-Z","Y").to_euler()
         d.energy=15000;d.color=(1,.85,.60);d.spot_size=math.radians(46);d.spot_blend=.35
         material=bsets.emit_mat("EP02_private_bulb","#ffe3ad",3.0)
         for slot in bulb.material_slots:slot.material=material
