@@ -1,0 +1,158 @@
+name: Zack — author original 31.5s onion reference
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-author-onion-reference.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PLAN: /tmp/author-original-plan.json
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      has_render: ${{ steps.plan.outputs.has_render }}
+      max_parallel: ${{ steps.plan.outputs.max_parallel }}
+      plan_hash: ${{ steps.plan.outputs.plan_hash }}
+      project: ${{ steps.plan.outputs.project }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/runtime
+      - name: Preserve original voice, word times, and all 945 source frames
+        run: |
+          set -euo pipefail
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/runtime/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          mkdir -p original_voice
+          python - <<'PY'
+          import json,os,zipfile,hashlib,wave
+          from pathlib import Path
+          with zipfile.ZipFile('inputs/runtime/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip') as z:
+              root='engine/zack-3d-short/example/voice/'
+              p=Path('original_voice')
+              for name in ['vo.wav','words.json','vo2.txt','transcript.json']:
+                  (p/name).write_bytes(z.read(root+name))
+          assert hashlib.sha256((p/'vo.wav').read_bytes()).hexdigest()=='b9ee55b57f6d248e8ec5da505817de0cc0b46be1b953d906fa9f8cec6e68edc3'
+          assert hashlib.sha256((p/'words.json').read_bytes()).hexdigest()=='e6d43837781bf647a876724ffc445f461b4e9beb91e55c79b580dcd4e25907e9'
+          # Match original frame duration using silence padding only; retain source audio waveform.
+          with wave.open(str(p/'vo.wav'),'rb') as a:
+              params=a.getparams();data=a.readframes(a.getnframes())
+          target=round(31.5*params.framerate)*params.nchannels*params.sampwidth
+          assert len(data)<=target+round(.15*params.framerate)*params.nchannels*params.sampwidth,'Original audio exceeds documented duration'
+          data=data[:target]+bytes(max(0,target-len(data)))
+          with wave.open(str(p/'narration.wav'),'wb') as w:w.setparams(params);w.writeframes(data)
+          words=json.loads((p/'words.json').read_text())
+          def stamp(t):
+              n=round(t*1000);h,n=divmod(n,3600000);m,n=divmod(n,60000);s,n=divmod(n,1000);return f'{h:02d}:{m:02d}:{s:02d},{n:03d}'
+          blocks=[]
+          for i in range(0,len(words),3):
+              g=words[i:i+3];blocks.append(f"{len(blocks)+1}\n{stamp(g[0][0])} --> {stamp(g[-1][1])}\n"+' '.join(w[2] for w in g).upper())
+          (p/'captions.srt').write_text('\n\n'.join(blocks)+'\n')
+          # Original source shot boundaries. Cost estimates are only for balancing.
+          ranges=[(1,50,10),(51,84,10),(85,116,10),(117,161,10),(162,209,20),(210,240,10),(241,315,8),(316,413,14),(414,519,20),(520,600,55),(601,645,55),(646,776,55),(777,839,18),(840,885,13),(886,945,13)]
+          plan={'version':1,'project':'author-onion-original','stage':'preview','width':360,'samples':8,'max_parallel':20,'target_job_seconds':1400,'setup_seconds':90,'scenes':{'author':{'run_id':47667908519,'artifact':'a2-author-clean-scene','file':'author-clean-packed.blend','sha256':'5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6'}},'timeline':[{'scene':'author','first':a,'last':b,'count':b-a+1,'seconds_per_frame':t} for a,b,t in ranges],'audio':{'run_id':int(os.environ['GITHUB_RUN_ID']),'artifact':'author-original-voice','file':'narration.wav','sha256':hashlib.sha256((p/'narration.wav').read_bytes()).hexdigest(),'captions':{'file':'captions.srt','sha256':hashlib.sha256((p/'captions.srt').read_bytes()).hexdigest()}},'reuse':[]}
+          assert sum(x['count'] for x in plan['timeline'])==945
+          Path(os.environ['PLAN']).write_text(json.dumps(plan,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: author-original-voice
+          path: original_voice/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: author-original-plan
+          path: /tmp/author-original-plan.json
+          retention-days: 14
+      - name: Validate plan and list all upstream artifacts before render
+        id: plan
+        run: python working/rc2/parallel.py plan "$PLAN" --github
+  render:
+    needs: plan
+    if: needs.plan.outputs.has_render == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.plan.outputs.max_parallel) }}
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: author-original-plan
+          path: /tmp
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Install runner dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          python -c 'import PIL,numpy' || python -m pip install Pillow numpy
+      - name: Render only assigned frames in one Blender session
+        env:
+          JOB_JSON: ${{ toJSON(matrix) }}
+        run: python working/rc2/parallel.py render "$PLAN" --job-json "$JOB_JSON"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc2-${{ needs.plan.outputs.project }}-${{ needs.plan.outputs.plan_hash }}-${{ matrix.id }}
+          overwrite: true
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: rc2-failed-${{ needs.plan.outputs.plan_hash }}-${{ matrix.id }}-${{ github.run_attempt }}
+          path: scratch/raw/
+          if-no-files-found: ignore
+          retention-days: 3
+          compression-level: 0
+  assemble:
+    needs: [plan, render]
+    if: ${{ always() && needs.plan.result == 'success' && (needs.render.result == 'success' || needs.render.result == 'skipped') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: author-original-plan
+          path: /tmp
+      - name: Install assembly dependencies
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
+          test -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf || { sudo apt-get update -qq; sudo apt-get install -y fonts-dejavu-core; }
+          python -c 'import PIL' || python -m pip install Pillow
+      - name: Page through all artifacts, verify hashes and native dimensions, encode once
+        run: python working/rc2/parallel.py assemble "$PLAN"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc2-candidate-${{ needs.plan.outputs.project }}-${{ needs.plan.outputs.plan_hash }}
+          overwrite: true
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 0
