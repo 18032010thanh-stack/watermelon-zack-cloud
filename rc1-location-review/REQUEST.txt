@@ -1,0 +1,1 @@
+Grouped native survey: J01/J07 inward views, B19 frontage only, road 073/076. No new geometry, no script, no asset approval. Compare against existing survey; do not count duplicated locations.
