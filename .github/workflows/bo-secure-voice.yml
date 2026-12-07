@@ -11,6 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   episode:
+    if: ${{ !contains(github.event.head_commit.message, '[edge-probe]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     strategy:
@@ -44,7 +45,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y ffmpeg
-          python -m pip install 'edge-tts==7.3.1' 'cryptography==46.0.4'
+          python -m pip install 'edge-tts==7.4.2' 'cryptography==46.0.4'
       - name: Generate voice and seal evidence
         if: steps.gate.outputs.ready == 'true'
         env:
@@ -56,4 +57,28 @@ jobs:
           name: sealed-voice-${{ matrix.episode }}
           path: sealed-out/*.aes
           if-no-files-found: warn
+          retention-days: 7
+  edge-provider-check:
+    if: ${{ contains(github.event.head_commit.message, '[edge-probe]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify Edge TTS using neutral text only
+        run: |
+          python -m pip install 'edge-tts==7.4.2'
+          command -v ffprobe
+          printf 'Hôm nay trời trong xanh. Chúng tôi đi bộ qua công viên.\n' > /tmp/neutral.txt
+          python bo-production-voice/edge_vi.py /tmp/neutral.txt edge-check
+          python -c 'import json; r=json.load(open("edge-check/alignment.json")); assert r["coverage"]==1 and r["monotonic"], r["coverage"]'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: edge-neutral-provider-check
+          path: edge-check/
           retention-days: 7
