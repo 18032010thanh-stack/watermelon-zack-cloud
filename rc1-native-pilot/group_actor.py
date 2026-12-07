@@ -64,7 +64,7 @@ def build(az,el,spacing,layout):
         if label=="j02":
             act.look(a,.08+i*.08,turn=(-1)**i*18,nod=4,scene=S)
         walk.walk(a,.12+i*.05,x+dx*spacing,y+oy*spacing+5,scene=S,gait="run" if label=="road076" else "walk")
-    shots.shot(S,0,list(A.values()),size="group",height="chest",az=az,el=el,move="pull",amount=.05,width=.76,follow=True)
+    shots.shot(S,0,list(A.values()),size=.36,height="chest",az=az,el=el,move="pull",amount=.05,width=.60,follow=False,face_y=.48,pose_t=.75)
     data=S.bake(24)
     min_root_gap=1e9
     for i,fr in enumerate(data["frames"]):
@@ -102,11 +102,11 @@ def build(az,el,spacing,layout):
             min_root_gap=min(min_root_gap,dist)
     return data,min_root_gap
 attempts=[];data=None;selected=None
-layouts=[[(0,0),(1,0),(0,-1)],[(0,0),(-1,0),(0,-1)],[(0,0),(0,-1),(0,-2)],[(0,0),(1,-1),(-1,-1)]]
+layouts=[[(0,0),(0,-1),(0,-2)],[(0,0),(0,1),(0,2)],[(0,0),(-1,-1),(-1,1)],[(0,0),(1,-1),(1,1)],[(0,0),(-1,0),(0,-1)],[(0,0),(1,0),(0,-1)]]
 for layout in layouts:
-    for spacing in (3.2,4.5,5.5):
-        for az in ((-55,-35,35,55) if label=="j02" else (75,-75,55,-55)):
-            for el in (12,22):
+    for spacing in (4.5,5.5,6.5):
+        for az in ((-75,-55,75,55) if label=="j02" else (75,-75,55,-55)):
+            for el in (15,25):
                 try:
                     data,gap=build(az,el,spacing,layout)
                     selected=dict(anchor=[x,y,support(x,y)],az=az,el=el,spacing=spacing,layout=layout,min_root_gap=gap)
