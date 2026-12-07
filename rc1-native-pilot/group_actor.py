@@ -51,20 +51,37 @@ from itertools import combinations
 anchors={"j02":(824.49951171875,-359.4998779296875,1),"road076":(375.49951171875,-195.49993896484375,1)}
 require(label in anchors,"unsupported group site")
 x,y,dy=anchors[label]
-def build(az,el,spacing,layout):
+def build(az,el,spacing,layout,ox,oy):
+    xx,yy=x+ox,y+oy
     S=anim.Scene("native_group_probe",duration=1.5)
     avatars=["jax","dad"] if label=="j02" else ["red","jax","dad"]
     names=["actor_"+str(i) for i in range(len(avatars))]
     A={}
     for i,(name,av) in enumerate(zip(names,avatars)):
         dx,oy=layout[i]
-        a=S.actor(name,avatar=av,x=x+dx*spacing,y=y+oy*spacing,yaw=0)
+        px,py=xx+dx*spacing,yy+oy*spacing
+        yaw=0 if label=="road076" else (180 if layout[1][1]<0 else 0) if i==0 else (0 if layout[1][1]<0 else 180)
+        a=S.actor(name,avatar=av,x=px,y=py,yaw=yaw)
         A[name]=a
         use.alive_layer(a,-.2,1.7)
         if label=="j02":
-            act.look(a,.08+i*.08,turn=(-1)**i*18,nod=4,scene=S)
-        walk.walk(a,.12+i*.05,x+dx*spacing,y+oy*spacing+5,scene=S,gait="run" if label=="road076" else "walk")
-    shots.shot(S,0,list(A.values()),size=.36,height="chest",az=az,el=el,move="pull",amount=.05,width=.60,follow=False,face_y=.48,pose_t=.75)
+            if i==0:
+                act.point(a,.18,at_xy=(xx+layout[1][0]*spacing,yy+layout[1][1]*spacing),side="r",hold=.8,scene=S)
+            else:
+                act.look(a,.36,turn=8,nod=6,scene=S)
+                act.nod(a,.65,deg=10,scene=S)
+        else:
+            walk.walk(a,.12+i*.05,px,py+2.5,scene=S,gait="run")
+    # Fit the complete action envelope using the author's own box-subject camera.
+    shots.prepare(S)
+    pts=[]
+    for i in range(36):
+        for a in A.values():
+            p,_=shots.points(a,i/24);pts.extend(p)
+    lo=[min(p[k] for p in pts) for k in range(3)]
+    hi=[max(p[k] for p in pts) for k in range(3)]
+    box=dict(pos=((lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]),size=tuple(max(.1,hi[k]-lo[k]) for k in range(3)),yaw=0)
+    shots.shot(S,0,box,size="group",height="chest",az=az,el=el,world_az=True,move="pull",amount=.03,drift=0,width=.70,face_y=.40,follow=False)
     data=S.bake(24)
     min_root_gap=1e9
     for i,fr in enumerate(data["frames"]):
@@ -102,19 +119,23 @@ def build(az,el,spacing,layout):
             min_root_gap=min(min_root_gap,dist)
     return data,min_root_gap
 attempts=[];data=None;selected=None
-layouts=[[(0,0),(0,-1),(0,-2)],[(0,0),(0,1),(0,2)],[(0,0),(-1,-1),(-1,1)],[(0,0),(1,-1),(1,1)],[(0,0),(-1,0),(0,-1)],[(0,0),(1,0),(0,-1)]]
-for layout in layouts:
-    for spacing in (4.5,5.5,6.5):
-        for az in ((-75,-55,75,55) if label=="j02" else (75,-75,55,-55)):
-            for el in (15,25):
-                try:
-                    data,gap=build(az,el,spacing,layout)
-                    selected=dict(anchor=[x,y,support(x,y)],az=az,el=el,spacing=spacing,layout=layout,min_root_gap=gap)
-                    break
-                except ValueError as e:attempts.append(dict(az=az,el=el,spacing=spacing,layout=layout,error=str(e)))
+# First use the validated longitudinal corridor, then nearby offsets only.
+layouts=[[(0,0),(0,-1),(0,-2)],[(0,0),(0,1),(0,2)],[(0,0),(0,-1),(0,1)]]
+for ox,oy in ((0,0),(0,3),(0,-3),(0,6),(0,-6),(2,0),(-2,0)):
+    for layout in layouts:
+        for spacing in (4.0,5.0,6.0):
+            for az in (90,-90,70,-70,110,-110):
+                for el in (12,22):
+                    try:
+                        data,gap=build(az,el,spacing,layout,ox,oy)
+                        selected=dict(anchor=[x+ox,y+oy,support(x+ox,y+oy)],az=az,el=el,spacing=spacing,layout=layout,min_root_gap=gap)
+                        break
+                    except ValueError as e:attempts.append(dict(az=az,el=el,spacing=spacing,layout=layout,offset=[ox,oy],error=str(e)))
+                if data is not None:break
             if data is not None:break
         if data is not None:break
     if data is not None:break
+
 (out/"GROUP_RECEIPT.json").write_text(json.dumps(dict(scope="native group route and camera; not episode approval",root=roots[label],selected=selected,attempts=attempts),indent=2))
 require(data is not None,"no valid group layout")
 data["set"]="modern_city_native";data["look"]=dict(exposure=.5,sat=1.04,contrast=.02,ambient=dict(color="#e4ecff",strength=1.0),sun=dict(energy=3.0,elev=48,az=-35,color="#fff1dc",angle=6))
