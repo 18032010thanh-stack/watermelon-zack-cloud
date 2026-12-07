@@ -1,0 +1,229 @@
+name: Zack B2 — V2 — native source payoff and narration delta
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-b2-v2-payoff.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  character:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        include:
+          - {part: 1, look: 0, frames: '840,841,842,843,844,845,846,847,848,849,850,851'}
+          - {part: 2, look: 0, frames: '852,853,854,855,856,857,858,859,860,861,862,863'}
+          - {part: 3, look: 0, frames: '864,865,866,867,868,869,870,871,872,873,874,875'}
+          - {part: 4, look: 0, frames: '876,877,878,879,880,881,882,883,884,885,886,887'}
+          - {part: 5, look: 0, frames: '888,889,890,891,892,893,894,895,896,897,898,899'}
+          - {part: 6, look: 0, frames: '900,901,902,903,904,905,906,907,908,909,910,911'}
+          - {part: 7, look: 0, frames: '912,913,914,915,916,917,918,919,920,921,922,923'}
+          - {part: 8, look: 0, frames: '924,925,926,927,928,929,930,931,932,933,934,935'}
+          - {part: 9, look: 0, frames: '936,937,938,939,940,941,942,943,944,945'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render missing native frames only
+        timeout-minutes: 45
+        env:
+          FRAMES: ${{ matrix.frames }}
+          LOOK: ${{ matrix.look }}
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          python rc/tests/check_package.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/native.py <<'PY'
+          import bpy,sys,os,json
+          from pathlib import Path
+          p=Path(sys.argv[sys.argv.index('--')+1]);sc=bpy.context.scene
+          original=sc.camera;look=os.environ['LOOK']=='1'
+          if look:
+              vol=next(n for n in bpy.data.materials['GasVolume'].node_tree.nodes if n.type=='PRINCIPLED_VOLUME')
+              dens=vol.inputs['Density'].links[0].from_node
+              assert dens.type=='MATH' and dens.operation=='MULTIPLY'
+              assert abs(dens.inputs[1].default_value-170)<0.01
+              assert abs(vol.inputs['Emission Strength'].default_value-2.5)<0.01
+              cam=bpy.data.objects.new('DiagnosticLook',original.data.copy())
+              cam.data.animation_data_clear();sc.collection.objects.link(cam)
+          sc.render.resolution_x=540;sc.render.resolution_y=960;sc.render.resolution_percentage=100
+          if sc.render.engine=='CYCLES':sc.cycles.samples=8
+          # Source closing shots contain no explanatory gas; disable volume locally.
+          vol=next(n for n in bpy.data.materials['GasVolume'].node_tree.nodes if n.type=='PRINCIPLED_VOLUME')
+          dens=vol.inputs['Density'].links[0].from_node
+          assert dens.type=='MATH' and dens.operation=='MULTIPLY'
+          dens.inputs[1].default_value=0;vol.inputs['Emission Strength'].default_value=0
+          frames=list(map(int,os.environ['FRAMES'].split(',')))
+          for f in frames:
+              sc.frame_set(f);bpy.context.view_layer.update()
+              if look:
+                  cam.matrix_world=original.matrix_world.copy();cam.data.lens=original.data.lens
+                  cam.data.dof.use_dof=original.data.dof.use_dof and not 646<=f<=776;cam.data.dof.focus_object=None
+                  cam.data.dof.focus_distance=original.data.dof.focus_distance
+                  cam.data.dof.aperture_fstop=8 if 520<=f<=600 else original.data.dof.aperture_fstop
+                  dens.inputs[1].default_value=42.5 if 646<=f<=776 else 85;vol.inputs['Emission Strength'].default_value=.625 if 646<=f<=776 else 1.25
+                  sc.camera=cam;bpy.context.view_layer.update()
+              sc.render.filepath=str(p/'raw'/f'k_{f:04d}.png')
+              bpy.ops.render.render(write_still=True)
+              print('NATIVE_SAVED',f,flush=True)
+          (p/'manifest.json').write_text(json.dumps({'frames':frames,'look':look,'scope':'native diagnostic only'},indent=2))
+          PY
+          /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P /tmp/native.py -- "$PWD/evidence" | tee evidence/render.log
+      - name: Post-process completed frames even after interrupted render
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d evidence/raw ] && [ -f rc/engine/blender-render-farm/scripts/post.py ]; then
+            shopt -s nullglob
+            for F in evidence/raw/k_*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-payoff-${{ matrix.part }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47791035359'
+          name: b2-v2-story-voice
+          path: inputs/voice
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU speech synthesis
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg espeak-ng libsndfile1
+          python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install kokoro==0.9.4 soundfile numpy faster-whisper==1.1.1
+          mkdir -p evidence
+      - name: Synthesize and measure one voice at a common speed
+        env:
+          CUDA_VISIBLE_DEVICES: ''
+          OMP_NUM_THREADS: '2'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,math
+          from pathlib import Path
+          import numpy as np
+          import soundfile as sf
+          import torch
+          from kokoro import KPipeline
+          torch.set_num_threads(2)
+          torch.manual_seed(42)
+          p=Path('evidence');sr=24000;fps=30
+          base=Path('inputs/voice')
+          old=json.loads((base/'manifest.json').read_text())
+          pcm,rate=sf.read(base/'narration_raw.wav',dtype='float32')
+          assert rate==sr and len(pcm)==60*sr
+          cues=old['cue_timing'];last=cues[-1];assert last['beat']=='payoff'
+          start=last['start_sample'];speed=old['common_speed']
+          txt="That's why his mom was crying. The boy was relieved. But then she turned to look at him, and he felt his own eyes start to sting. He hadn't even touched the onion. Now both of them were crying. It turns out the onion had the last laugh."
+          pipe=KPipeline(lang_code='a',repo_id='hexgrad/Kokoro-82M',device='cpu')
+          x=np.concatenate([np.asarray(a,dtype=np.float32).reshape(-1) for _,_,a in pipe(txt,voice='af_heart',speed=speed)])
+          active=np.flatnonzero(np.abs(x)>.002);assert len(active)
+          x=x[max(0,active[0]-480):min(len(x),active[-1]+721)]
+          accepted=(len(x)>last['end_sample']-start) and start+len(x)<=round(59*sr)
+          if accepted:
+              n=min(120,len(x)//2);x[:n]*=np.linspace(0,1,n);x[-n:]*=np.linspace(1,0,n)
+              pcm[start:]=0;pcm[start:start+len(x)]=x
+              last.update(text=txt,end_sample=start+len(x),end_s=(start+len(x))/sr)
+          sf.write(p/'narration_raw.wav',pcm,sr,subtype='PCM_16')
+          (p/'narration.txt').write_text('\n'.join(q['text'] for q in cues)+'\n')
+          old.update(status='V2_PAYOFF_VOICE_DELTA_UNREVIEWED',delta_accepted=accepted,delta_candidate_seconds=len(x)/sr,spoken_with_gaps_s=last['end_s'],ending_gap_s=60-last['end_s'],cue_timing=cues,scope='Only closing group resynthesized with identical voice and speed; fallback if no fit. Existing first five groups unchanged.')
+          (p/'manifest.json').write_text(json.dumps(old,indent=2))
+          PY
+          python - <<'PY'
+          import json,re,difflib
+          from pathlib import Path
+          from faster_whisper import WhisperModel
+          p=Path('evidence')
+          model=WhisperModel('tiny.en',device='cpu',compute_type='int8',cpu_threads=2)
+          segments,info=model.transcribe(str(p/'narration_raw.wav'),language='en',word_timestamps=True,beam_size=3,vad_filter=False,condition_on_previous_text=False)
+          words=[]
+          for seg in segments:
+              for w in seg.words or []:
+                  words.append({'word':w.word.strip(),'start_s':w.start,'end_s':w.end,'probability':w.probability})
+          assert words and all(0<=w['start_s']<=w['end_s']<=60.1 for w in words)
+          expected=re.findall(r"[a-z]+(?:'[a-z]+)?",(p/'narration.txt').read_text().lower())
+          recognized=re.findall(r"[a-z]+(?:'[a-z]+)?",' '.join(w['word'] for w in words).lower())
+          similarity=difflib.SequenceMatcher(None,expected,recognized,autojunk=False).ratio()
+          (p/'narration_words.json').write_text(json.dumps({'status':'ASR_ESTIMATED_NOT_FORCED_ALIGNMENT','model':'faster-whisper tiny.en','sequence_similarity':similarity,'expected_word_count':len(expected),'recognized_word_count':len(recognized),'words':words,'scope':'ASR estimated word timings on raw candidate; verify recognition and timings before final captions'},indent=2))
+          PY
+          python - <<'PY'
+          import json,re
+          from pathlib import Path
+          p=Path('evidence');m=json.loads((p/'narration_words.json').read_text())
+          assert m['sequence_similarity']>=.97,'ASR transcript mismatch; inspect before producing captions'
+          words=m['words'];cues=[];group=[]
+          def emit():
+              if not group:return
+              text=' '.join(q['word'] for q in group)
+              cues.append([max(0,group[0]['start_s']),min(60,group[-1]['end_s']),text])
+              group.clear()
+          for w in words:
+              if group and (len(group)>=5 or len(' '.join(q['word'] for q in group))+1+len(w['word'])>32 or w['start_s']-group[-1]['end_s']>.4 or w['end_s']-group[0]['start_s']>2.3):emit()
+              group.append(w)
+              if w['word'].endswith(('.', '!', '?')):emit()
+          emit()
+          def stamp(t):
+              n=round(t*1000);h,n=divmod(n,3600000);m,n=divmod(n,60000);s,ms=divmod(n,1000)
+              return f'{h:02d}:{m:02d}:{s:02d},{ms:03d}'
+          blocks=[]
+          for i,(a,b,t) in enumerate(cues):
+              limit=cues[i+1][0] if i+1<len(cues) else 60
+              b=min(limit,max(b,a+.6))
+              if b<=a:continue
+              blocks.append(f'{len(blocks)+1}\n{stamp(a)} --> {stamp(b)}\n{t}\n')
+          (p/'captions.srt').write_text('\n'.join(blocks),encoding='utf-8')
+          (p/'caption_manifest.json').write_text(json.dumps({'status':'CAPTION_CANDIDATE','cue_count':len(blocks),'asr_similarity':m['sequence_similarity'],'max_words_per_cue':5,'scope':'Estimated ASR timings, short caption groups, sidecar only; visual positioning not yet approved'},indent=2))
+          PY
+          ffmpeg -nostdin -v error -i evidence/narration_raw.wav -af 'loudnorm=I=-16:TP=-1.5:LRA=7' -ar 48000 -c:a pcm_s16le evidence/narration.wav
+          ffprobe -v error -show_entries stream=codec_type,duration,sample_rate -of json evidence/narration.wav > evidence/ffprobe.json
+          ffmpeg -v info -i evidence/narration.wav -af ebur128=peak=true -f null - 2> evidence/loudness.txt
+          printf 'Narration candidate: hexgrad/Kokoro-82M, Apache-2.0 model weights, af_heart voice, https://huggingface.co/hexgrad/Kokoro-82M\n' > evidence/ATTRIBUTION.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b2-v2-payoff-voice
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
