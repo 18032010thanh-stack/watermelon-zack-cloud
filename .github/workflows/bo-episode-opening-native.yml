@@ -78,6 +78,13 @@ jobs:
           if grep -q 'CLIMAX_V1' bo-episode-opening-native/REQUEST.txt; then
             xvfb-run -a blender -b source/MODERN_CITY_OPTIMIZED_WORKING.blend --python-exit-code 1 --python bo-episode-opening-native/climax.py -- qa-out engine "${{ matrix.episode }}" 2>&1 | tee qa-out/render.log
             test -s qa-out/CLIMAX_QA.json
+          elif grep -q 'MOTION_PILOT_V1' bo-episode-opening-native/REQUEST.txt; then
+            export BO_MOTION_PILOT=1
+            xvfb-run -a blender -b source/MODERN_CITY_OPTIMIZED_WORKING.blend --python-exit-code 1 --python bo-episode-opening-native/incident.py -- qa-out engine "${{ matrix.episode }}" 2>&1 | tee qa-out/render.log
+            test -s qa-out/INCIDENT_QA.json
+            test "$(find qa-out -maxdepth 1 -name '*.png' | wc -l)" -eq 24
+            ffmpeg -v error -y -framerate 8 -pattern_type glob -i 'qa-out/*.png' -c:v libx264 -pix_fmt yuv420p -movflags +faststart "qa-out/${{ matrix.episode }}_motion_pilot.mp4"
+            ffprobe -v error -show_entries stream=width,height,r_frame_rate,nb_frames,duration -of json "qa-out/${{ matrix.episode }}_motion_pilot.mp4" | tee qa-out/MOTION_VIDEO.json
           elif grep -q 'INCIDENT_V1' bo-episode-opening-native/REQUEST.txt; then
             xvfb-run -a blender -b source/MODERN_CITY_OPTIMIZED_WORKING.blend --python-exit-code 1 --python bo-episode-opening-native/incident.py -- qa-out engine "${{ matrix.episode }}" 2>&1 | tee qa-out/render.log
             test -s qa-out/INCIDENT_QA.json
