@@ -1,1 +1,1 @@
-2026-12-07: retry actual native openings. Correct evaluated depsgraph API; select unobstructed J04 staging tracks after detected manhole. Keep lamp aim on initial owner. Four review frames per episode; draft action timing.
+2026-12-07: second visual QA pass after eight real opening frames. Reframe EP01, improve night readability and EP02 visible lamp off and shadow transformation. Four targeted frames per episode. No native mesh/layout modifications.
