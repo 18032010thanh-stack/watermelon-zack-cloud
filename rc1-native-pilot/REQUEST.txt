@@ -1,3 +1,1 @@
-RC1 technical integration only. P02 existing bus shelter standing anchor from evidence 15998404687. 36 frames at 24 fps, 2 shards, original author camera orbit, look/shock/point/alive. No EP01 or EP02 production, no new exterior or private narration. Actual native invariants and camera/actor state receipts required.
-
-Revision 2: reject the initial visually occluded orbit. Select one author path using native head/torso ray checks across all 36 frames; retain same actor, scene, duration and two frame ranges. Technical pilot only.
+Scoped B2 native effect integration only. Existing lamp bulbs.024/lantern_glass.024. Same-avatar dark shadow, detach and return with restoration of existing lamp, author camera/actions, 72 frames 24 FPS, 3 ranges. Geometry beam check only; no episode narration, no asset approval, no final render. Test actual state in Blender.
