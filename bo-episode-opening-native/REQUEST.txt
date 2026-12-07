@@ -1,1 +1,1 @@
-2026-12-07 PERF_PROBE_V1 — same native city and three identical animated poses, compare EEVEE still loop, EEVEE animation and Cycles CPU persistent at 270x480. One job, nine frames; retain all source geometry. Compare time and visual quality before selection.
+2026-12-07 WINDOW_ONLY_V1 — EP01 missing observer window shot, 2 frames. Select existing native pane with plausible foot support and unobstructed head/torso/pane sightlines; do not remove or alter native geometry. If no candidate passes, report HOLD.
