@@ -17,7 +17,7 @@ def bind(source, alignment, groups, visual):
     for i in range(1,len(lines)+1):
         t=timing[i]; ws=[w for w in alignment['words'] if w['line']==i]
         a,b=t['start'],t['end']
-        ok=bool(ws) and t['status']=='ASR_MATCHED_NEEDS_AUDIO_QA' and all(w['start'] is not None and w['end'] is not None and 0<=w['start']<=w['end']<=duration+.1 for w in ws)
+        ok=bool(ws) and t['status'] in ('ASR_MATCHED_NEEDS_AUDIO_QA','PROVIDER_MATCHED_NEEDS_AUDIO_QA') and all(w['start'] is not None and w['end'] is not None and 0<=w['start']<=w['end']<=duration+.1 for w in ws)
         ok=ok and a is not None and b is not None and 0<=a<=b<=duration+.1 and a>=prev-.03 and abs(a-ws[0]['start'])<1e-6 and abs(b-ws[-1]['end'])<1e-6
         ok=ok and all(x['end']<=y['start']+.03 for x,y in zip(ws,ws[1:]))
         valid[i]=(a,b) if ok else (None,None)
@@ -25,7 +25,7 @@ def bind(source, alignment, groups, visual):
     def row(x):
         y=copy.deepcopy(x);i=index(y['line_id']);a,b=valid[i]
         if 'narration' in y and y['narration']!=lines[i-1]:raise ValueError('visual narration mismatch')
-        y.update(tts_start_s=a,tts_end_s=b,timing_status='ASR_MATCHED_NEEDS_AUDIO_QA' if a is not None else 'HOLD_ALIGNMENT')
+        y.update(tts_start_s=a,tts_end_s=b,timing_status=timing[i]['status'] if a is not None else 'HOLD_ALIGNMENT')
         return y
     vg=[row(x) for x in visual];gg=[]
     for g in groups:
@@ -33,7 +33,7 @@ def bind(source, alignment, groups, visual):
         ids=[index(x['line_id']) for x in g['visual_coverage']]
         if ids!=list(range(g['source_lines'][0],g['source_lines'][1]+1)):raise ValueError('group range mismatch')
         complete=all(valid[i][0] is not None for i in ids)
-        g.update(tts_start_s=valid[ids[0]][0] if complete else None,tts_end_s=valid[ids[-1]][1] if complete else None,timing_status='ASR_MATCHED_NEEDS_AUDIO_QA' if complete else 'HOLD_ALIGNMENT')
+        g.update(tts_start_s=valid[ids[0]][0] if complete else None,tts_end_s=valid[ids[-1]][1] if complete else None,timing_status=alignment['status'] if complete else 'HOLD_ALIGNMENT')
         gg.append(g)
     return {'source_sha256':digest,'duration_s':duration,'matched_lines':sum(a is not None for a,b in valid.values()),'total_lines':len(lines),'status':'HOLD_AUDIO_VISUAL_QA','visual':vg,'groups':gg}
 
