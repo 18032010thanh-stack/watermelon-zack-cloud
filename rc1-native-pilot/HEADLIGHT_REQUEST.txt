@@ -1,0 +1,1 @@
+R3 measured native car anchors, two independent 36-frame lighting/actor checks. On/off light and lens attestation; author renderer and actions; no EP02 script or final approval.
