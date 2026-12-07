@@ -1,1 +1,1 @@
-2026-12-07 ACTUAL_CAST_CONTACT_V1: basket delta only; upright handle alignment, real R6 contact candidates, one selected frame. Reuse flashlight result.
+2026-12-07 ACTUAL_CAST_CONTACT_V1 CAST_WEAR_SEAT_BIN_V1: batch actual red R6 wear, cabin and bin contact; original accessories unchanged; static evidence only. No repeated basket or flashlight render.
