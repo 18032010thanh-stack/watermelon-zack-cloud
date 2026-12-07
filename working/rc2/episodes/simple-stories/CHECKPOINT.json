@@ -1,0 +1,42 @@
+{
+  "status": "MOTION_PREVIEW_RENDERING",
+  "episodes": {
+    "A": {
+      "title": "Tự thú nhầm",
+      "voice_seconds": 18.408,
+      "native_frames": 553,
+      "sparse_qa_frames": 12
+    },
+    "B": {
+      "title": "Càng nhịn càng cười",
+      "voice_seconds": 20.184,
+      "native_frames": 606,
+      "sparse_qa_frames": 14
+    }
+  },
+  "runs": {
+    "voice": 47854346594,
+    "initial_acting_preview": 47852949839,
+    "full_bake_and_sparse_qa": 47856247854,
+    "motion_preview": 47858703755
+  },
+  "verified": {
+    "voice_jobs": "2/2 success",
+    "scene_bake": "2/2 success",
+    "sparse_qa": "26 images reviewed; sparse pass only",
+    "motion_plan": "success; eight render shards, four per episode",
+    "motion_render": "8 in progress at last check"
+  },
+  "constraints": [
+    "Only render Blender on GitHub Actions",
+    "Reuse author rigs, scene, expressions and camera helpers, never previous footage",
+    "Do not rebake without identified visual defect",
+    "Final requires actual motion preview approval and matching manifest hashes"
+  ],
+  "open_issues": [
+    "Some stiff standing poses and no shared two-shot in sparse QA",
+    "Motion continuity, voice sync and final visual quality not yet verified",
+    "Captions currently supplied as separate SRT, not burned in"
+  ],
+  "next": "Fetch motion preview artifacts after assembly, review both clips with narration and inspect reaction timing, camera continuity, gestures and captions. Record actual manifest hashes before releasing final; if a defect is material, fix the relevant shot only."
+}
