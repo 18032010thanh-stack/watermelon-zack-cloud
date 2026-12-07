@@ -71,11 +71,14 @@ jobs:
           fi
           tar -xf "$cache/$archive" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/blender-5.0.1-linux-x64" >> "$GITHUB_PATH"
-          python3 -m py_compile bo-episode-opening-native/render.py bo-episode-opening-native/adaptation.py bo-episode-opening-native/incident.py bo-episode-opening-native/climax.py bo-episode-opening-native/coverage.py
+          python3 -m py_compile bo-episode-opening-native/render.py bo-episode-opening-native/adaptation.py bo-episode-opening-native/incident.py bo-episode-opening-native/climax.py bo-episode-opening-native/coverage.py bo-episode-opening-native/perf_probe.py
       - name: Render actual episode opening review frames
         run: |
           set -o pipefail
-          if grep -q 'COVERAGE_V1' bo-episode-opening-native/REQUEST.txt; then
+          if grep -q 'PERF_PROBE_V1' bo-episode-opening-native/REQUEST.txt; then
+            xvfb-run -a blender -b source/MODERN_CITY_OPTIMIZED_WORKING.blend --python-exit-code 1 --python bo-episode-opening-native/perf_probe.py -- qa-out engine "${{ matrix.episode }}" 2>&1 | tee qa-out/render.log
+            test -s qa-out/PERF_QA.json
+          elif grep -q 'COVERAGE_V1' bo-episode-opening-native/REQUEST.txt; then
             xvfb-run -a blender -b source/MODERN_CITY_OPTIMIZED_WORKING.blend --python-exit-code 1 --python bo-episode-opening-native/coverage.py -- qa-out engine "${{ matrix.episode }}" 2>&1 | tee qa-out/render.log
             test -s qa-out/COVERAGE_QA.json
           elif grep -q 'CLIMAX_V1' bo-episode-opening-native/REQUEST.txt; then
