@@ -79,42 +79,50 @@ def build(x,y,dx,dy,gap,lat,az,el,sz):
     for actor,px,py in ((a,ox,oy),(b,sx,sy)):
         use.alive_layer(actor,-.2,1.7)
         walk.walk(actor,.15,px+dx*travel,py+dy*travel,scene=S,gait="run")
-    shots.shot(S,0,[a,b],size=sz,height="chest",az=az,el=el,move="pull",amount=.04,follow=True)
+    shots.shot(S,0,a,size=sz,height="chest",az=az,el=el,move="push",amount=.06,follow=True)
+    shots.shot(S,13/24,b,size=sz,height="chest",az=az,el=el,move="push",amount=.06,follow=True)
     data=S.bake(24)
     min_gap=999.;max_overlap=0.
     for i,fr in enumerate(data["frames"]):
-        bounds=[]
+        focus="resident" if i<13 else "dark_rig"
+        bounds={}
+        root_base=None;ground=None;focus_scale=None
         for name,actor,sc in (("resident",a,1.),("dark_rig",b,scale)):
-            st=fr["actors"][name];px,py,pz=st["loc"];g=support(px,py);st["loc"]=[px,py,pz+g]
+            st=fr["actors"][name];px,py,pz=st["loc"];g=support(px,py)
+            st["loc"]=[px,py,pz+g]
             ab=actor.bounds(i/24)
-            corners=[(px+(xx-px)*sc,py+(yy-py)*sc,zz*sc+g) for xx in (ab["min"][0],ab["max"][0]) for yy in (ab["min"][1],ab["max"][1]) for zz in (ab["min"][2],ab["top"])]
-            bounds.append(corners)
+            bounds[name]=[(px+(xx-px)*sc,py+(yy-py)*sc,pz+(zz-pz)*sc+g) for xx in (ab["min"][0],ab["max"][0]) for yy in (ab["min"][1],ab["max"][1]) for zz in (ab["min"][2],ab["top"])]
+            if name==focus:root_base=Vector((px,py,pz));ground=g;focus_scale=sc
         p,q=(Vector(fr["actors"][n]["loc"]) for n in ("resident","dark_rig"))
         gap_now=(p-q).xy.length;min_gap=min(min_gap,gap_now)
         if gap_now<radius+1.5:raise ValueError("root envelope gap")
         for k in ("pos","target"):
-            v=Vector(fr["cam"][k]);mid=(p+q)*.5;base=Vector((mid.x,mid.y,0))
-            v=base+(v-base)*(1+.25*(scale-1));v.z+=(p.z+q.z)*.5;fr["cam"][k]=list(v)
-        boxes=[]
-        for corners in bounds:
+            fr["cam"][k]=list(root_base+(Vector(fr["cam"][k])-root_base)*focus_scale+Vector((0,0,ground)))
+        if first-1<=i<last:
+            corners=bounds[focus]
             pts=[shots.project(fr["cam"],co) for co in corners]
-            if any(t[2]<=0 or not (.015<=t[0]<=.985 and .015<=t[1]<=.985) for t in pts):raise ValueError("pair crop")
-            boxes.append((min(t[0] for t in pts),max(t[0] for t in pts),min(t[1] for t in pts),max(t[1] for t in pts)))
-            if first-1<=i<last:
-                for j in (0,3,4,7):
-                    if not clear(fr["cam"]["pos"],corners[j]):raise ValueError("native camera occlusion")
-        u,v=boxes
-        inter=max(0,min(u[1],v[1])-max(u[0],v[0]))*max(0,min(u[3],v[3])-max(u[2],v[2]))
-        ar=min((w[1]-w[0])*(w[3]-w[2]) for w in boxes)
-        overlap=inter/max(ar,1e-9)
-        if first-1<=i<last:max_overlap=max(max_overlap,overlap)
-    if max_overlap>.20:raise ValueError("projected overlap exceeds .20")
+            if any(t[2]<=0 or not (.025<=t[0]<=.975 and .025<=t[1]<=.975) for t in pts):raise ValueError("focus crop")
+            if max(t[1] for t in pts)-min(t[1] for t in pts)<.28:raise ValueError("focus too small")
+            for j in (0,3,4,7):
+                if not clear(fr["cam"]["pos"],corners[j]):raise ValueError("focus camera occlusion")
+            # Only the active shot subject must fit. Check potential foreground overlap,
+            # rather than requiring the other rig to stay visible in the frame.
+            other=bounds["dark_rig" if focus=="resident" else "resident"]
+            op=[shots.project(fr["cam"],co) for co in other]
+            if all(t[2]>0 for t in op):
+                u=(min(t[0] for t in pts),max(t[0] for t in pts),min(t[1] for t in pts),max(t[1] for t in pts))
+                v=(min(t[0] for t in op),max(t[0] for t in op),min(t[1] for t in op),max(t[1] for t in op))
+                inter=max(0,min(u[1],v[1])-max(u[0],v[0]))*max(0,min(u[3],v[3])-max(u[2],v[2]))
+                overlap=inter/max((u[1]-u[0])*(u[3]-u[2]),1e-9)
+                if sum(t[2] for t in op)/len(op)<sum(t[2] for t in pts)/len(pts):
+                    max_overlap=max(max_overlap,overlap)
+    if max_overlap>.20:raise ValueError("foreground focus overlap exceeds .20")
     return data,min_gap,max_overlap
-anchors={k:[(363.49951171875-off,-193.49993896484375,0,-1) for off in (0,4,2,6)] for k in ("a","b")}
+anchors={k:[(363.49951171875,-193.49993896484375,0,-1)] for k in ("a","b")}
 attempts=[];data=None;selected=None
 for x,y,dx,dy in anchors[label]:
-    for gap,lat in ((6,0),(7,0),(8,0),(6,3),(6,-3),(8,3),(8,-3)):
-        for az,el,sz in ((-70,12,.19),(-90,12,.16),(-55,22,.17),(-70,22,.16),(-90,32,.16),(70,32,.16),(55,32,.16)):
+    for gap,lat in ((6,0),):
+        for az,el,sz in ((-55,22,.42),(-70,12,.42),(-90,12,.42),(-55,22,.36),(-70,22,.36),(-90,22,.36)):
             try:
                 data,mg,mo=build(x,y,dx,dy,gap,lat,az,el,sz)
                 selected=dict(anchor=[x,y],direction=[dx,dy],gap=gap,lateral=lat,az=az,el=el,size=sz,scale=scale,min_root_gap=mg,max_projected_overlap=mo)
@@ -122,7 +130,7 @@ for x,y,dx,dy in anchors[label]:
             except ValueError as e:attempts.append(dict(anchor=[x,y],gap=gap,lateral=lat,az=az,el=el,size=sz,error=str(e)))
         if data is not None:break
     if data is not None:break
-(out/"ROUTE_RECEIPT.json").write_text(json.dumps(dict(scope="anonymous pair sparse support and camera proxies; not exact mesh collision",root=roots[label],selected=selected,attempts=attempts),indent=2))
+(out/"ROUTE_RECEIPT.json").write_text(json.dumps(dict(scope="anonymous two-cut focus coverage; sparse support and camera proxies; not exact mesh collision; frames 8-13 owner, 14-19 dark rig",root=roots[label],selected=selected,attempts=attempts),indent=2))
 require(data is not None,"no viable pair candidate")
 data["set"]="modern_city_native";data["look"]=dict(exposure=.3,sat=1.08,contrast=.06,ambient=dict(color="#7d88c6",strength=ambient_strength),sun=dict(energy=sun_energy,az=sun_az,angle=6.0))
 require(len(data["frames"])==36,"unexpected duration")
