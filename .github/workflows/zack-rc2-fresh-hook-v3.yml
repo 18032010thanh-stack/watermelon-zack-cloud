@@ -1,0 +1,134 @@
+name: Zack RC2 - fresh hook V3 causal direction
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-rc2-fresh-hook-v3.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PLAN: /tmp/fresh-hook-v3-plan.json
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  bake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      max_parallel: ${{ steps.plan.outputs.max_parallel }}
+      project: ${{ steps.plan.outputs.project }}
+      plan_hash: ${{ steps.plan.outputs.plan_hash }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/runtime
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Rebuild 180 unique poses with original source helpers
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/runtime/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo '5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  inputs/scene/author-clean-packed.blend' | sha256sum -c -
+          unzip -q inputs/runtime/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc2/install_blender.sh
+          python -m py_compile working/rc2/episodes/salty-tears/bake_fresh_hook_v3.py
+          /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P working/rc2/episodes/salty-tears/bake_fresh_hook_v3.py -- "$PWD/rc/engine/zack-3d-short/scripts/kitchen_shots.py" "$PWD/evidence" | tee evidence/bake.log
+          python - <<'PY'
+          import json,os,hashlib,wave
+          from pathlib import Path
+          p=Path('evidence')
+          with wave.open(str(p/'narration.wav'),'wb') as w:
+              w.setnchannels(1);w.setsampwidth(2);w.setframerate(48000);w.writeframes(bytes(6*48000*2))
+          def sha(f):return hashlib.sha256((p/f).read_bytes()).hexdigest()
+          run=int(os.environ['GITHUB_RUN_ID'])
+          plan={'version':1,'project':'fresh-hook-v3','stage':'preview','width':360,'samples':8,'max_parallel':8,'target_job_seconds':420,'setup_seconds':90,'scenes':{'hook':{'run_id':run,'artifact':'fresh-hook-v3-scene','file':'fresh_hook.blend','sha256':sha('fresh_hook.blend')}},'timeline':[{'scene':'hook','first':1,'last':180,'count':180,'seconds_per_frame':12}],'audio':{'run_id':run,'artifact':'fresh-hook-v3-scene','file':'narration.wav','sha256':sha('narration.wav')},'reuse':[]}
+          Path(os.environ['PLAN']).write_text(json.dumps(plan,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fresh-hook-v3-scene
+          path: evidence/
+          retention-days: 14
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fresh-hook-v3-plan
+          path: /tmp/fresh-hook-v3-plan.json
+          retention-days: 14
+      - id: plan
+        run: python working/rc2/parallel.py plan "$PLAN" --github
+  render:
+    needs: bake
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.bake.outputs.max_parallel) }}
+      matrix: ${{ fromJSON(needs.bake.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-hook-v3-plan
+          path: /tmp
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          python -c 'import PIL,numpy' || python -m pip install Pillow numpy
+      - name: Native fresh animation frames
+        env:
+          JOB_JSON: ${{ toJSON(matrix) }}
+        run: python working/rc2/parallel.py render "$PLAN" --job-json "$JOB_JSON"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc2-${{ needs.bake.outputs.project }}-${{ needs.bake.outputs.plan_hash }}-${{ matrix.id }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 0
+  assemble:
+    needs: [bake, render]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-hook-v3-plan
+          path: /tmp
+      - name: Dependencies
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
+          test -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf || { sudo apt-get update -qq; sudo apt-get install -y fonts-dejavu-core; }
+          python -c 'import PIL' || python -m pip install Pillow
+      - name: Assemble diagnostic clip (silence intentional)
+        run: python working/rc2/parallel.py assemble "$PLAN"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-hook-v3-review
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
