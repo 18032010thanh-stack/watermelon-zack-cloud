@@ -55,7 +55,7 @@ a=S.actor("resident",avatar="red",x=x,y=y,yaw=180)
 use.alive_layer(a,-.2,1.7)
 act.look(a,.25,turn=12,nod=-3,scene=S)
 if label=="flashlight":
-    act.point(a,.18,at_xy=(x+2,y-8),side="right",hold=.9,scene=S)
+    act.point(a,.18,at_xy=(x+2,y-8),side="r",hold=.9,scene=S)
 shots.shot(S,0,a,size=.48,height="chest",az=22,el=8,move="push",amount=.04,follow=False)
 data=S.bake(24)
 for fr in data["frames"]:
@@ -94,7 +94,7 @@ def attest(scene,cam,rigs,data,samples,res):
             require(abs(math.sin((rig["root"].rotation_euler.z-st["yaw"])/2))<.001,"actor yaw mismatch")
             for j,angles in st["joints"].items():
                 require(all(abs(math.sin((a-b)/2))<.001 for a,b in zip(rig["joints"][j].rotation_euler,angles)),"joint mismatch "+j)
-        RC1_FIT_SAMPLE(scene,f)
+        fit_sample(scene,f)
         sampled.append(f)
     scene.frame_set(first)
     (out/"RUNTIME_RECEIPT.json").write_text(json.dumps(dict(scope="SCOPED_TECHNICAL_ONLY",location=roots[label],placement_evidence="PROP_FIT_RECEIPT.json",native_objects=len(native),native_sha256=native_hash,bake_sha256=sha(bake),camera_source="AUTHOR_BAKE",actor_source="AUTHOR_BAKE",fps=24,resolution=res,samples=samples,first=first,last=last,sampled=sampled,status="RENDERING"),indent=2))
