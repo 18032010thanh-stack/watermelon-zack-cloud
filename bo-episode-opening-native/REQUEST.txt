@@ -1,1 +1,1 @@
-2026-12-07 MOTION_PILOT_V1 — two real 3-second diagnostic MP4 clips, EP01 bin entry/lift and EP02 park rescue, 24 samples from 24 FPS bake at 8 FPS, 270x480. Stable cameras; no static fixture repeats, no final audio or narration in public CI.
+2026-12-07 COVERAGE_V1 — diagnostic samples for missing lines EP01 18/22/23/24/26 and EP02 9/18/19/20/24/29/30. Nine grouped scenes, native frozen city, reuse verified cast and props. No private narration text/audio. Visual coverage and continuity still pending.
