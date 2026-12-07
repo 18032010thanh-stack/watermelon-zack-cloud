@@ -1,0 +1,136 @@
+name: Zack RC2 - approved native 1080p pair
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['working/rc2/episodes/simple-stories/FINAL_RELEASE.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      hash_a: ${{ steps.plan.outputs.hash_a }}
+      hash_b: ${{ steps.plan.outputs.hash_b }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          python - <<'PY'
+          import sys,json,hashlib,os,statistics
+          from pathlib import Path
+          sys.path.insert(0,'working/rc2')
+          from parallel import make_plan,resolve_refs,verify_approval,fetch,input_binding,RUNTIME
+          gate=json.loads(Path('working/rc2/episodes/simple-stories/FINAL_RELEASE.json').read_text())
+          run=gate['preview_run_id']
+          assert type(run) is int and run>0
+          ref={'run_id':run,'artifact':'simple-motion-plans'}
+          rows=resolve_refs([ref])
+          fetch(rows[run][ref['artifact']],Path('approved_plans'))
+          jobs=[]
+          out=Path('plans');out.mkdir()
+          for ep in 'AB':
+              g=gate['episodes'][ep]
+              assert g['decision']=='VISUAL_PASS' and g['reviewer'].strip() and g['notes'].strip()
+              path=Path(f'approved_plans/{ep}.json')
+              assert hashlib.sha256(path.read_bytes()).hexdigest()==g['plan_file_sha256']
+              p=json.loads(path.read_text())
+              assert p['stage']=='preview' and p['project']==f'simple-motion-{ep.lower()}'
+              binding=input_binding(p)
+              preview={'run_id':run,'artifact':f'simple-motion-review-{ep}'}
+              rows=resolve_refs([preview])
+              dest=Path(f'approved_review_{ep}')
+              fetch(rows[run][preview['artifact']],dest)
+              mf=dest/'manifest.json'
+              assert hashlib.sha256(mf.read_bytes()).hexdigest()==g['preview_manifest_sha256']
+              m=json.loads(mf.read_text())
+              assert m['input_binding']==binding and m['status']=='TECHNICAL_PASS_VISUAL_AUDIO_QA_PENDING'
+              assert m['plan_sha256']==make_plan(p)['plan_sha256']
+              timings=[x for shard in m['timings'] for x in shard.get('timing',{}).get('frame_seconds',{}).values() if x>0]
+              # Conservative scheduling estimate, not a measured 1080p benchmark.
+              estimate=max(30,statistics.median(timings)*12 if timings else 144)
+              p.update(project=f'simple-final-{ep.lower()}',stage='final',width=1080,samples=16,target_job_seconds=2400,setup_seconds=180,max_parallel=8,reuse=[])
+              for shot in p['timeline']:shot['seconds_per_frame']=estimate
+              p['approval']={'decision':'VISUAL_PASS','preview':preview,'preview_manifest_sha256':g['preview_manifest_sha256'],'input_binding':binding,'reviewer':g['reviewer'],'notes':g['notes']}
+              assert input_binding(p)==binding
+              q=make_plan(p)
+              resolve_refs([RUNTIME,p['audio'],*p['scenes'].values()])
+              verify_approval(p)
+              (out/f'{ep}.json').write_text(json.dumps(p,indent=2))
+              jobs.extend({'episode':ep,'job':j,'hash':q['plan_sha256'][:12],'shard':j['id']} for j in q['matrix']['include'])
+              with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write(f'hash_{ep.lower()}={q["plan_sha256"][:12]}\n')
+          assert len(jobs)<=256,'Combined matrix exceeds GitHub limit'
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('matrix='+json.dumps({'include':jobs},separators=(',',':'))+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simple-final-plans
+          path: plans/
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: simple-final-plans
+          path: plans
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          python -c 'import PIL,numpy' || python -m pip install Pillow numpy
+      - name: Render native frame shard
+        env:
+          JOB_JSON: ${{ toJSON(matrix.job) }}
+          EP: ${{ matrix.episode }}
+        run: python working/rc2/parallel.py render "plans/$EP.json" --job-json "$JOB_JSON"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc2-simple-final-${{ matrix.episode == 'A' && 'a' || 'b' }}-${{ matrix.hash }}-${{ matrix.shard }}
+          path: evidence/
+          compression-level: 0
+          if-no-files-found: warn
+  assemble:
+    needs: [plan, render]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: [A, B]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: simple-final-plans
+          path: plans
+      - name: Dependencies
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
+          test -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf || { sudo apt-get update -qq; sudo apt-get install -y fonts-dejavu-core; }
+          python -c 'import PIL' || python -m pip install Pillow
+      - name: Assemble independent episode
+        env:
+          EP: ${{ matrix.episode }}
+        run: python working/rc2/parallel.py assemble "plans/$EP.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simple-final-review-${{ matrix.episode }}
+          path: evidence/
+          if-no-files-found: warn
