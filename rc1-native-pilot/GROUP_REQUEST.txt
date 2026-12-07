@@ -1,1 +1,3 @@
 Anonymous two- and three-actor native route probes at verified anchors. Existing avatar import and wardrobe adapter; author walk/run and camera, floor and native visibility checks, body envelope overlap gates. No story, prop or final approval.
+
+R2: J02 diagnostics rejected 96 candidates (50 crop, 24 unsupported slope, 18 screen overlap, 4 body intersection). Use fixed group-centered mid-motion framing with explicit width/height margins, staggered routes and larger spacing. Preserve support/occlusion/intersection gates; no final approval.
