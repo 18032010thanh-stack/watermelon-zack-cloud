@@ -81,30 +81,29 @@ def candidates():
             else:continue
             break
 OFF=13; RESTORE=53; RETURN=65; N=72
-def build(az,gap,profile,delay,end_y):
+def build(az,owner_az,shadow_az):
     S=anim.Scene("native_light_integration",duration=N/24,set_name="modern_city_native")
     S.look=dict(exposure=.45,sat=1.04,contrast=.02,ambient=dict(color="#9ba7cf",strength=.75),sun=dict(energy=3.6,elev=48,az=-35,color="#d8e5ff",angle=6))
     a=S.actor("resident",avatar="kai",x=x,y=y,yaw=0)
-    sh=S.actor("live_shadow",avatar="kai",x=x,y=y-gap,yaw=0)
+    sh=S.actor("live_shadow",avatar="kai",x=x,y=y-3.6,yaw=0)
     use.alive_layer(a,-.2,3.2);use.alive_layer(sh,.5,3.2)
     act.look(a,.12,turn=20,nod=8,scene=S)
     act.shock(a,.62,face="worried",scene=S)
     a.face(2.45,"neutral")
     walk.walk(a,.83,x,y+4.5,scene=S,gait="run")
-    walk.walk(sh,delay,x,y+end_y,scene=S,gait="run")
+    walk.walk(sh,1.05,x,y+.2,scene=S,gait="run")
     act.look(a,2.32,turn=-25,nod=12,scene=S)
     sh.visible=[(0,False),((OFF-1)/24,True),((RETURN-1)/24,False)]
     shots.shot(S,0,a,size="wide",height="chest",az=az,move="pull",amount=.10,follow=True)
-    # Preserve the proven opening and return; change only pursuit coverage.
-    width,height,elev,pursuit_az=profile
-    shots.shot(S,1.0,[a,sh],size=.45,height=height,el=elev,az=pursuit_az,move="pull",amount=.07,width=width,follow=False,face_y=.48,pose_t=1.5)
+    shots.shot(S,1.0,[a,sh],size="group",height="chest",az=az,move="pull",amount=.06,follow=True)
+    shots.shot(S,28/24,a,size="wide",height="chest",az=owner_az,move="pull",amount=.06,follow=True)
+    shots.shot(S,40/24,sh,size="wide",height="chest",az=shadow_az,move="push",amount=.06,follow=True)
     shots.shot(S,2.125,[a,sh],size="group",height="chest",az=az,move="push",amount=.06,follow=True)
     data=S.bake(24)
     for i,fr in enumerate(data["frames"],1):
         st=fr["actors"]["live_shadow"];owner=fr["actors"]["resident"]
-        t=(i-1)/24
         original={name:tuple(q["loc"]) for name,q in fr["actors"].items()}
-        posed={"resident":a.bounds(t),"live_shadow":sh.bounds(t)}
+        posed={"resident":a.bounds((i-1)/24),"live_shadow":sh.bounds((i-1)/24)}
         if OFF<=i<29:
             u=(i-OFF)/16
             st["loc"]=[owner["loc"][0]*(1-u)+st["loc"][0]*u,owner["loc"][1]*(1-u)+st["loc"][1]*u,st["loc"][2]]
@@ -121,14 +120,12 @@ def build(az,gap,profile,delay,end_y):
         for q in fr["actors"].values():
             q["loc"]=[*q["loc"][:2],q["loc"][2]+floor(*q["loc"][:2])]
         for k in ("pos","target"):fr["cam"][k]=[*fr["cam"][k][:2],fr["cam"][k][2]+z]
-        if 29<=i<RESTORE:
+        fr["rc1_focus"]="resident" if i<41 or i>=52 else "live_shadow"
+        if 29<=i<52:
             fr["rc1_pose_boxes"]={}
             for name,b in posed.items():
-                origin=original[name];dest=fr["actors"][name]["loc"]
-                s=scale if name=="live_shadow" else (1,1,1)
-                lo=[dest[k]+(b["min"][k]-origin[k])*s[k] for k in range(3)]
-                hi=[dest[k]+((b["top"] if k==2 else b["max"][k])-origin[k])*s[k] for k in range(3)]
-                fr["rc1_pose_boxes"][name]=[lo,hi]
+                src=original[name];dest=fr["actors"][name]["loc"];s=scale if name=="live_shadow" else (1,1,1)
+                fr["rc1_pose_boxes"][name]=[[dest[k]+(b["min"][k]-src[k])*s[k] for k in range(3)],[dest[k]+((b["top"] if k==2 else b["max"][k])-src[k])*s[k] for k in range(3)]]
     return data
 def visible(p,q):
     d=q-p
@@ -138,25 +135,27 @@ def inspect(data):
     blocked=[];back=[];beam=[]
     for i,fr in enumerate(data["frames"],1):
         cam=Vector(fr["cam"]["pos"]);a=fr["actors"]["resident"];loc=Vector(a["loc"])
-        v=cam-loc;v.z=0
-        front=Vector((-math.sin(a["yaw"]),math.cos(a["yaw"]),0))
+        focus=fr["rc1_focus"];f=fr["actors"][focus];p=Vector(f["loc"])
+        v=cam-p;v.z=0
+        front=Vector((-math.sin(f["yaw"]),math.cos(f["yaw"]),0))
         if v.length<.1 or v.normalized().dot(front)<.15:back.append(i)
-        for dz in (3.0,4.5):
-            if not visible(cam,loc+Vector((0,0,dz))):blocked.append((i,"owner",dz))
-        if 29<=i<RESTORE:
-            sh=Vector(fr["actors"]["live_shadow"]["loc"])
-            if not visible(cam,sh+Vector((0,0,3.5))):blocked.append((i,"shadow",3.5))
+        for dz in (2.5,4.5):
+            if not visible(cam,p+Vector((0,0,dz))):blocked.append((i,focus,dz))
+        if 29<=i<52:
+            other="live_shadow" if focus=="resident" else "resident"
             def rect(name):
                 lo,hi=fr["rc1_pose_boxes"][name]
                 pts=[shots.project(fr["cam"],(xx,yy,zz)) for xx in (lo[0],hi[0]) for yy in (lo[1],hi[1]) for zz in (lo[2],hi[2])]
-                if any(p[2]<=0 for p in pts):return None
-                return (min(p[0] for p in pts),max(p[0] for p in pts),min(p[1] for p in pts),max(p[1] for p in pts))
-            ar,sr=rect("resident"),rect("live_shadow")
-            if ar is None or sr is None:blocked.append((i,"bounds_behind_camera",0))
-            else:
-                gap=max(sr[0]-ar[1],ar[0]-sr[1],sr[2]-ar[3],ar[2]-sr[3])
-                inside=all(.025<=q<=.975 for q in (*ar,*sr))
-                if gap<.015 or not inside:blocked.append((i,"body_box_gap_or_crop",round(gap,3),inside))
+                if any(q[2]<=0 for q in pts):return None
+                return (min(q[0] for q in pts),max(q[0] for q in pts),min(q[1] for q in pts),max(q[1] for q in pts),min(q[2] for q in pts))
+            ar,sr=rect(focus),rect(other)
+            if ar is None or not all(.02<=q<=.98 for q in ar[:4]):
+                blocked.append((i,"focused_body_crop",focus,ar))
+            elif sr is not None:
+                overlap=max(0,min(ar[1],sr[1])-max(ar[0],sr[0]))*max(0,min(ar[3],sr[3])-max(ar[2],sr[2]))
+                area=max(.0001,(ar[1]-ar[0])*(ar[3]-ar[2]))
+                if sr[4]<ar[4] and overlap/area>.08:blocked.append((i,"foreground_occlusion",focus,round(overlap/area,3)))
+            if (Vector(fr["actors"][other]["loc"])-p).xy.length<2.0:blocked.append((i,"pursuit_root_gap",focus))
         if i<OFF or RESTORE<=i<RETURN:
             target=loc+Vector((0,0,2.5));d=target-lamp_pos
             if d.normalized().dot(lamp_dir)<math.cos(math.radians(32)) or not visible(lamp_pos,target):beam.append(i)
@@ -164,24 +163,17 @@ def inspect(data):
 # One joint selection pass; reject candidate lanes rather than forcing a light through flowers.
 attempts=[];data=None;selected_lane=None
 for x,y,z,lamp_pos,lamp_dir,lamp_target in candidates():
-    # R4 opening/return angle already verified. Decouple pursuit camera from it.
-    # The shadow starts later so the owner creates a real lead, not just apparent camera separation.
-    az=30;gap=3.6
-    for delay,end_y in ((1.55,-.9),(1.75,-1.4),(1.35,-.4)):
-        for pursuit_az in (70,-70,75,-75,60,-60,80,-80):
-            for elev in (12,28):
-                profile=(.68,"high",elev,pursuit_az)
-                try:
-                    candidate=build(az,gap,profile,delay,end_y);blocked,back,beam=inspect(candidate)
-                except ValueError as e:
-                    attempts.append(dict(lane=[x,y],az=az,gap=gap,profile=profile,delay=delay,end_y=end_y,error=str(e)));continue
-                attempts.append(dict(lane=[x,y],az=az,gap=gap,profile=profile,delay=delay,end_y=end_y,blocked=len(blocked),back=len(back),beam_miss=len(beam),examples=blocked[:3]))
-                if not blocked and not back and not beam:
-                    data=candidate;selected_lane=[x,y,z];break
-            if data is not None:break
-        if data is not None:break
+    az=30
+    for owner_az,shadow_az in ((35,35),(-35,-35),(55,55),(-55,-55),(70,70),(-70,-70),(35,65),(-35,-65)):
+        try:
+            candidate=build(az,owner_az,shadow_az);blocked,back,beam=inspect(candidate)
+        except ValueError as e:
+            attempts.append(dict(lane=[x,y],az=az,owner_az=owner_az,shadow_az=shadow_az,error=str(e)));continue
+        attempts.append(dict(lane=[x,y],az=az,owner_az=owner_az,shadow_az=shadow_az,blocked=len(blocked),back=len(back),beam_miss=len(beam),examples=blocked[:4]))
+        if not blocked and not back and not beam:
+            data=candidate;selected_lane=[x,y,z];break
     if data is not None:break
-(out/"CAMERA_LIGHT_PATH.json").write_text(json.dumps(dict(attempts=attempts,selected=az if data is not None else None,selected_gap=gap if data is not None else None,selected_profile=profile if data is not None else None,selected_delay=delay if data is not None else None,selected_end_y=end_y if data is not None else None,lamp="bulbs.024",lens="lantern_glass.024",lane=selected_lane,lamp_bottom=bottom,lamp_trials=lamp_trials,selected_lamp=list(lamp_pos) if data is not None else None,beam_scope="geometric cone and line of sight"),indent=2))
+(out/"CAMERA_LIGHT_PATH.json").write_text(json.dumps(dict(attempts=attempts,selected=az if data is not None else None,selected_chase_angles=[owner_az,shadow_az] if data is not None else None,lamp="bulbs.024",lens="lantern_glass.024",lane=selected_lane,lamp_bottom=bottom,lamp_trials=lamp_trials,selected_lamp=list(lamp_pos) if data is not None else None,beam_scope="geometric cone and line of sight"),indent=2))
 require(data is not None,"no nearby native lane with clear author camera and light; stop")
 require(len(data["frames"])==N,"duration mismatch")
 require(all(a["cam"]!=b["cam"] for a,b in zip(data["frames"],data["frames"][1:])),"static camera")
