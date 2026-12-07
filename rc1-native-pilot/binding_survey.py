@@ -68,64 +68,55 @@ def pairs(cx,cy,offsets,length):
                 results.append(dict(anchor=a[0][:3],direction=[dx,dy],offset=[lateral,along],track_a=a,track_b=b))
                 if len(results)>=12:return results
     return results
-# Delta survey: anonymous 4-person staging and 3-person longer travel footprints.
-# Local +Y is forward; local +X is the right-hand side of the layout.
-def world(x,y,dx,dy,u,v):
-    return x+dy*u+dx*v,y-dx*u+dy*v
-
-def formation(x,y,dx,dy,spec):
-    paths=[]
-    for u,v,length in spec:
-        px,py=world(x,y,dx,dy,u,v)
-        p=track(px,py,dx,dy,length)
-        if p is None:return None
-        paths.append(p)
-    if max(p[0][2] for p in paths)-min(p[0][2] for p in paths)>.35:return None
-    return paths
-
-directions=((0,1),(0,-1),(1,0),(-1,0))
-lamp_names=("lantern_glass.013","lantern_glass.027","lantern_glass.009","lantern_glass.023","lantern_glass.020")
-lamp_layout=[(-4,0,0),(0,0,6),(5,5,5),(9,5,5)]
-lamp_results=[]
-lamp_attempts=0
-for name in lamp_names:
-    obj=scene.objects.get(name)
-    if obj is None:continue
-    p=obj.matrix_world.translation
-    per_lamp=0
-    for radius in (4,6,8,10):
-        if per_lamp>=4:break
-        for k in range(8):
-            if per_lamp>=4:break
-            a=k*math.pi/4
-            x,y=p.x+radius*math.cos(a),p.y+radius*math.sin(a)
-            for dx,dy in directions:
-                lamp_attempts+=1
-                tracks=formation(x,y,dx,dy,lamp_layout)
-                if tracks is None:continue
-                q=tracks[1][0]
-                qend=tracks[1][-1]
-                # Geometry only: require lens-to-body line of sight at both ends.
-                if not clear(tuple(p),(q[0],q[1],q[2]+2.6)):continue
-                if not clear(tuple(p),(qend[0],qend[1],qend[2]+2.6)):continue
-                lamp_results.append(dict(lens=name,lens_location=list(p),origin=[x,y,q[2]],direction=[dx,dy],radius=radius,tracks=tracks,scope="support and lens line of sight only"))
-                per_lamp+=1
-                if per_lamp>=4:break
-# Reuse R4 route, then nearby translations. Preserve exact 14/6/6-stud path lengths.
-route_layout=[(0,0,14),(4,6,6),(8,6,6)]
-route_results=[]
-route_attempts=0
-offsets=sorted([(x,y) for x in range(-24,25,2) for y in range(-24,25,2)],key=lambda t:t[0]*t[0]+t[1]*t[1])
-for ox,oy in offsets:
-    if len(route_results)>=12:break
-    x=377.49951171875+ox;y=-193.49993896484375+oy
-    for dx,dy in directions:
-        route_attempts+=1
-        tracks=formation(x,y,dx,dy,route_layout)
-        if tracks is None:continue
-        route_results.append(dict(origin=tracks[0][0][:3],direction=[dx,dy],offset=[ox,oy],tracks=tracks))
-        if len(route_results)>=12:break
+# Anonymous geometry-only clearance survey on previously measured native tracks.
+# Probe generic enlarged envelopes and camera viewing sectors. No story/timing/pose data.
+sites=[("A",(316.8978576660156,-223.12142944335938),(1,0),6),("B",(367.49951171875,-193.49993896484375),(0,-1),14)]
+results={}
+def ray(a,b):
+    a,b=Vector(a),Vector(b);v=b-a
+    if v.length<.05:return None
+    hit,p,n,idx,o,m=scene.ray_cast(dg,a,v.normalized(),distance=v.length-.01)
+    return o.name if hit else None
+for label,(x,y),(dx,dy),length in sites:
+    rows=[]
+    for step in range(length*2+1):
+        xx=x+dx*step*.5;yy=y+dy*step*.5
+        g=ground(xx,yy)
+        if g is None:
+            rows.append(dict(step=step*.5,unsupported=True));continue
+        z=g[0]
+        for radius,height in ((2.5,7.5),(4.0,12.0)):
+            # Probe sparse cross-sections, vertical columns and camera lines;
+            # not an exact posed mesh collision test.
+            blockers=set();support_fail=0
+            for u in (-radius,0,radius):
+                for v in (-radius,0,radius):
+                    px=xx+dx*v+dy*u;py=yy+dy*v-dx*u
+                    h=ground(px,py)
+                    if h is None or abs(h[0]-z)>.35:support_fail+=1
+                    name=ray((px,py,z+.35),(px,py,z+height))
+                    if name:blockers.add(name)
+            for h in (.5,height*.25,height*.5,height*.75,height):
+                for angle in (0,45,90,135):
+                    a=math.radians(angle);ox=radius*math.cos(a);oy=radius*math.sin(a)
+                    name=ray((xx-ox,yy-oy,z+h),(xx+ox,yy+oy,z+h))
+                    if name:blockers.add(name)
+            cameras=[]
+            for az in (35,55,70,110,-35,-55,-70,-110):
+                for el in (12,22):
+                    a=math.radians(az);e=math.radians(el);distance=height*3.5
+                    cx=xx+distance*math.cos(e)*(dy*math.sin(a)+dx*math.cos(a))
+                    cy=yy+distance*math.cos(e)*(-dx*math.sin(a)+dy*math.cos(a))
+                    cz=z+height*.5+distance*math.sin(e)
+                    hits=[]
+                    for hz in (.15,height*.25,height*.5,height*.9):
+                        for side in (-radius*.5,0,radius*.5):
+                            name=ray((cx,cy,cz),(xx+dy*side,yy-dx*side,z+hz))
+                            if name:hits.append(name)
+                    cameras.append(dict(az=az,el=el,blocked_rays=len(hits),blockers=sorted(set(hits))))
+            rows.append(dict(step=step*.5,center=[xx,yy,z],radius=radius,height=height,support_fail=support_fail,body_ray_blockers=sorted(blockers),cameras=cameras))
+    results[label]=rows
 assert len(scene.objects)==initial_count and sha(native_path)==native_hash
-report=dict(scope="anonymous native support and corridor survey only; no production camera, light-pool, or visual approval",native_sha256=native_hash,native_objects=initial_count,lamp_formation_spec=lamp_layout,route_formation_spec=route_layout,lamp_formations=lamp_results,route_formations=route_results,lamp_attempts=lamp_attempts,route_attempts=route_attempts,surface_counts=dict(counts))
+report=dict(scope="anonymous sparse native ray probes only; no story, posed body contact, actual production camera or visual approval",native_sha256=native_hash,native_objects=initial_count,results=results)
 (out/"BINDING_SURVEY.json").write_text(json.dumps(report,indent=2))
-print(json.dumps(dict(lamp_formations=len(lamp_results),route_formations=len(route_results),lamp_attempts=lamp_attempts,route_attempts=route_attempts,surface_queries=len(cache))))
+print(json.dumps({k:len(v) for k,v in results.items()}))
