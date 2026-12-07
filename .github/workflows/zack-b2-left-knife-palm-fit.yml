@@ -101,6 +101,16 @@ jobs:
               finally:ev.to_mesh_clear()
           onion_bvh=world_bvh(old)
           bones=list(mom.pose.bones);saved={b.name:b.matrix_basis.copy() for b in bones}
+          # Freeze the baked source action for this isolated shot. Render evaluation must
+          # not restore the original right-hand cutting pose over our live IK edit.
+          source_world=mom.matrix_world.copy()
+          mom.animation_data_clear();mom.matrix_world=source_world
+          for bone in bones:bone.matrix_basis=saved[bone.name]
+          upd()
+          # Match viewport and render subdivision for contact evidence.
+          for mod in body.modifiers:
+              if mod.type=='SUBSURF':mod.levels=mod.render_levels
+          upd()
           fwd,left=body_frame(mom);right=-left
           knife.animation_data_clear();knife.rotation_mode='QUATERNION'
           blade_parts=[o for o in knife.children if o.type=='MESH' and 'blade' in o.name.lower()]
@@ -192,7 +202,14 @@ jobs:
           cam.location=look+Quaternion(Vector((0,0,1)),math.radians(-90))@Vector((0,-.38,.62));aim(cam,look);cam.data.lens=53;upd()
           for i in range(12):
               u=i/11;u=u*u*(3-2*u);framepose(u,selected['drop'])
-              render(s,f'motion_{i:04d}',{'frame':i,'drop_m':selected['drop'],'scope':'actual handle center anchored to skinned left palm; visual grip still requires review'})
+              # Force evaluated pose to survive frame evaluation, record world-space alignment.
+              pose_before={b.name:b.matrix_basis.copy() for b in bones}
+              knife_before=knife.matrix_world.copy()
+              s.frame_set(s.frame_current);upd()
+              pose_delta=max(abs(b.matrix_basis[row][col]-pose_before[b.name][row][col]) for b in bones for row in range(4) for col in range(4))
+              assert pose_delta<1e-4,('pose reset on frame evaluation',pose_delta)
+              assert (knife.matrix_world.translation-knife_before.translation).length<1e-4
+              render(s,f'motion_{i:04d}',{'frame':i,'drop_m':selected['drop'],'pose_delta_after_frame_evaluation':pose_delta,'scope':'frozen source action and matched subdivision; visual grip still requires review'})
           PY
           python -m py_compile /tmp/sweep.py
           /tmp/blender/blender -b inputs/scene/author-clean-packed.blend --python-exit-code 1 -P /tmp/sweep.py -- "$PWD/evidence" | tee evidence/render.log
