@@ -1,0 +1,15 @@
+{
+  "run_id": 47856247854,
+  "episodes": {
+    "A": {
+      "decision": "SPARSE_VISUAL_PASS",
+      "manifest_sha256": "b590a070329d652abedc4be6783566b625ffacda1efcecb1c0ccd42e1ee93db5",
+      "notes": "Reviewed all 12 sampled images. Expressions and three-quarter framing readable; no obvious major clipping at sampled frames. Some stiff stance, empty child background and no shared two-shot. Motion preview only, not final approval."
+    },
+    "B": {
+      "decision": "SPARSE_VISUAL_PASS",
+      "manifest_sha256": "a13ed605771e73d184d46237264a2baf495c1dd0c1b875356a425e2c0e6f0284",
+      "notes": "Reviewed all 14 sampled images. Stern, restrained smile, remorse and laugh visible; no obvious major clipping at sampled frames. Static pose and repetitive framing remain; assess timing and motion before final."
+    }
+  }
+}
