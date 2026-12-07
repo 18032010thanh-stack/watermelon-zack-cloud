@@ -1,0 +1,116 @@
+name: Zack RC2 - Salty tears batched visual gate and voice lock
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-rc2-salty-tears-visual-gate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47817992618'
+          name: rc2-salty-tears-voice
+          path: inputs/voice
+      - name: Lock actual spoken span and 0.86 second tail
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          python - <<'PY'
+          import json,hashlib,wave,shutil,math
+          from pathlib import Path
+          p=Path('inputs/voice');o=Path('evidence')
+          assert hashlib.sha256((p/'narration.wav').read_bytes()).hexdigest()=='e7ed0bba6ab9105a56eeacf467e491dddea52515b8701c6ec75f4fa82144e4c2'
+          m=json.loads((p/'manifest.json').read_text());n=math.ceil((m['spoken_with_gaps_s']+.86)*30)
+          with wave.open(str(p/'narration.wav'),'rb') as a:
+              params=a.getparams();data=a.readframes(round(n/30*a.getframerate()))
+          with wave.open(str(o/'narration.wav'),'wb') as w:w.setparams(params);w.writeframes(data)
+          for name in ['captions.srt','narration.txt','narration_words.json','ATTRIBUTION.txt','caption_manifest.json']:shutil.copy2(p/name,o/name)
+          m.update({'frames':n,'duration_s':n/30,'ending_gap_s':n/30-m['spoken_with_gaps_s'],'voice_sha256':hashlib.sha256((o/'narration.wav').read_bytes()).hexdigest(),'captions_sha256':hashlib.sha256((o/'captions.srt').read_bytes()).hexdigest()})
+          (o/'manifest.json').write_text(json.dumps(m,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc2-salty-tears-locked-voice
+          path: evidence/
+          retention-days: 14
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - {kind: gland, scene: salt_gland.blend, sha: 3df5347b081a4552f4559a140249ef02d936479dfc021010473d9d0ee499a83d, frames: '1,90,180,270,360,480'}
+          - {kind: macro, scene: salt_macro.blend, sha: d76b42ec14c9820a7d5d094733b4b597ab995f4c86a532a0c926f247fad9b427, frames: '1,90,180,270,360,480'}
+          - {kind: acting, scene: author-clean-packed.blend, sha: 5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6, frames: '30,100,650,700,750,800,870,910,940'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/runtime
+      - uses: actions/download-artifact@v4
+        if: matrix.kind != 'acting'
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47817992618'
+          name: rc2-salty-tears-scenes
+          path: inputs/scene
+      - uses: actions/download-artifact@v4
+        if: matrix.kind == 'acting'
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: One session per scene, batch all representative angles
+        env:
+          KIND: ${{ matrix.kind }}
+          SCENE: ${{ matrix.scene }}
+          HASH: ${{ matrix.sha }}
+          FRAMES: ${{ matrix.frames }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/post scratch/raw rc
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/runtime/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          echo "$HASH  inputs/scene/$SCENE" | sha256sum -c -
+          unzip -q inputs/runtime/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc2/install_blender.sh
+          python -c 'import PIL,numpy' || python -m pip install Pillow numpy
+          /tmp/blender/blender -b "inputs/scene/$SCENE" --python-exit-code 1 -P rc/engine/zack-3d-short/scripts/render_frames.py -- "$PWD/scratch/raw" 8 360 "$FRAMES" | tee evidence/render.log
+          for f in scratch/raw/k_*.png; do python rc/engine/blender-render-farm/scripts/post.py "$f" "evidence/post/$(basename "$f")"; done
+          python - <<'PY'
+          import os,json
+          from PIL import Image,ImageDraw
+          from pathlib import Path
+          fs=sorted(Path('evidence/post').glob('k_*.png'));expected=list(map(int,os.environ['FRAMES'].split(',')))
+          assert [int(f.stem[2:]) for f in fs]==expected
+          cols=3;w=240;h=427;sheet=Image.new('RGB',(cols*w,((len(fs)+cols-1)//cols)*(h+24)),(20,20,20));d=ImageDraw.Draw(sheet)
+          for i,f in enumerate(fs):
+              with Image.open(f) as im:
+                  assert im.size==(360,640);x=(i%cols)*w;y=(i//cols)*(h+24);sheet.paste(im.convert('RGB').resize((w,h)),(x,y));d.text((x+6,y+h+4),f.stem,fill='white')
+          sheet.save('evidence/sheet.jpg',quality=93)
+          Path('evidence/manifest.json').write_text(json.dumps({'status':'STILLS_TECHNICAL_PASS_VISUAL_REVIEW_PENDING','kind':os.environ['KIND'],'frames':expected,'scene_sha':os.environ['HASH']},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc2-salty-visual-${{ matrix.kind }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
