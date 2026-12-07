@@ -1,3 +1,5 @@
 Scoped B2 native effect integration only. Existing lamp bulbs.024/lantern_glass.024. Same-avatar dark shadow, detach and return with restoration of existing lamp, author camera/actions, 72 frames 24 FPS, 3 ranges. Geometry beam check only; no episode narration, no asset approval, no final render. Test actual state in Blender.
 
 R2: reuse visible front author camera; resolve clear lamp aperture beneath actual lens bounds, record ray blockers; no new geometry or disabling beam gate.
+
+R3: measured blockers post.024, Dirt.002 and hanging baskets. Jointly select nearby actual supported lane and lens-attached aperture. Do not change native vegetation or housing. Run only on feasible camera and beam.
