@@ -48,7 +48,7 @@ if ep=="EP01":
     y,bo_attempts=choose_line(x,-320.,8,.55)
     z=check(x,y)
     (out/"EP01_LANE_QA.json").write_text(json.dumps(dict(giant=giant_attempts,bo=bo_attempts),indent=2))
-    bo=S.actor("bo",avatar="red",x=x,y=y,yaw=90)
+    bo=S.actor("bo",avatar="jax",x=x,y=y,yaw=90)
     act.shock(bo,2.15)
     walk.walk(bo,3.05,630.,y,scene=S,gait="run")
     S.props.append(dict(kind="turkey",style="bo_eyeless",pos=(gx,gy,gz-13),yaw=-90,scale=3.7,path=[(0,gx,gy,-90,gz-20,5),(1.5,gx+1,gy,-90,gz-12,5),(3.9,gx+3,gy,-90,gz,2),(4.47,gx+3,gy,-90,gz,0),(7.76,gx+4,gy,-62,gz,0)]))
@@ -179,8 +179,13 @@ def replace(a,b):
     code=code.replace(a,b,1)
 replace("bpy.ops.wm.read_factory_settings(use_empty=True)","# native scene loaded by command; do not reset")
 if ep=="EP01":
+    sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent.parent/"bo-scene-props"))
     anchor="    rig = rbx_import.import_avatar(adir, name)"
-    replace(anchor,anchor+'\n    if name.casefold()=="bo" and avatar=="red":\n        for _acc in list(rig["collection"].objects):\n            if _acc.name in (name+"_Red Bear Beanie",name+"_Messy Hair"):\n                bpy.data.objects.remove(_acc,do_unlink=True)')
+    replace(anchor,'''    if name.casefold()=="bo" and avatar=="jax":
+        from jax_outfit import import_jax
+        rig=import_jax(os.path.join(ROOT,"assets","avatars_classic"),name,shirt="jax")
+    else:
+        rig = rbx_import.import_avatar(adir, name)''')
 if ep=="EP02":
     anchor="# hand props (phone / camera)"
     insert="""# Dark duplicate uses the actual owner's mesh; no new character rig.
