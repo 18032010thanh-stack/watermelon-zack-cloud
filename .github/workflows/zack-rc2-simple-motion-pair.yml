@@ -1,0 +1,126 @@
+name: Zack RC2 - complete motion preview pair
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['working/rc2/episodes/simple-stories/QA_RELEASE.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      hash_a: ${{ steps.plan.outputs.hash_a }}
+      hash_b: ${{ steps.plan.outputs.hash_b }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47856247854'
+          pattern: simple-full-qa-*
+          path: qa
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47854346594'
+          pattern: simple-story-voice-*
+          path: voice
+      - id: plan
+        run: |
+          python - <<'PY'
+          import sys,json,hashlib,os
+          from pathlib import Path
+          sys.path.insert(0,'working/rc2')
+          from parallel import make_plan,resolve_refs,RUNTIME
+          gate=json.loads(Path('working/rc2/episodes/simple-stories/QA_RELEASE.json').read_text())
+          assert gate['run_id']==47856247854 and all(gate['episodes'][e]['decision']=='SPARSE_VISUAL_PASS' and gate['episodes'][e]['notes'].strip() for e in 'AB')
+          jobs=[]
+          out=Path('plans');out.mkdir()
+          for ep in 'AB':
+              mf=Path(f'qa/simple-full-qa-{ep}/manifest.json')
+              m=json.loads(mf.read_text());vdir=Path(f'voice/simple-story-voice-{ep}')
+              v=json.loads((vdir/'voice_manifest.json').read_text())
+              assert hashlib.sha256(mf.read_bytes()).hexdigest()==gate['episodes'][ep]['manifest_sha256']
+              assert m['frames']==v['native_frames_30fps'] and m['voice_sha256']==v['sha256']
+              caption_sha=hashlib.sha256((vdir/'narration.srt').read_bytes()).hexdigest()
+              p={'version':1,'project':f'simple-motion-{ep.lower()}','stage':'preview','width':360,'samples':8,'max_parallel':8,'target_job_seconds':1500,'setup_seconds':120,'scenes':{'episode':{'run_id':47856247854,'artifact':f'simple-full-scene-{ep}','file':'episode.blend','sha256':m['blend_sha256']}},'timeline':[{'scene':'episode','first':1,'last':m['frames'],'count':m['frames'],'seconds_per_frame':12}],'audio':{'run_id':47854346594,'artifact':f'simple-story-voice-{ep}','file':'narration.wav','sha256':v['sha256'],'captions':{'file':'narration.srt','sha256':caption_sha}},'reuse':[]}
+              (out/f'{ep}.json').write_text(json.dumps(p,indent=2))
+              q=make_plan(p)
+              resolve_refs([RUNTIME,p['audio'],*p['scenes'].values()])
+              jobs.extend({'episode':ep,'job':j,'hash':q['plan_sha256'][:12],'shard':j['id']} for j in q['matrix']['include'])
+              with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write(f'hash_{ep.lower()}={q["plan_sha256"][:12]}\n')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('matrix='+json.dumps({'include':jobs},separators=(',',':'))+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simple-motion-plans
+          path: plans/
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: simple-motion-plans
+          path: plans
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          python -c 'import PIL,numpy' || python -m pip install Pillow numpy
+      - name: Render native frame shard
+        env:
+          JOB_JSON: ${{ toJSON(matrix.job) }}
+          EP: ${{ matrix.episode }}
+        run: python working/rc2/parallel.py render "plans/$EP.json" --job-json "$JOB_JSON"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc2-simple-motion-${{ matrix.episode == 'A' && 'a' || 'b' }}-${{ matrix.hash }}-${{ matrix.shard }}
+          path: evidence/
+          compression-level: 0
+          if-no-files-found: warn
+  assemble:
+    needs: [plan, render]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: [A, B]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: simple-motion-plans
+          path: plans
+      - name: Dependencies
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
+          test -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf || { sudo apt-get update -qq; sudo apt-get install -y fonts-dejavu-core; }
+          python -c 'import PIL' || python -m pip install Pillow
+      - name: Assemble independent episode
+        env:
+          EP: ${{ matrix.episode }}
+        run: python working/rc2/parallel.py assemble "plans/$EP.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simple-motion-review-${{ matrix.episode }}
+          path: evidence/
+          if-no-files-found: warn
