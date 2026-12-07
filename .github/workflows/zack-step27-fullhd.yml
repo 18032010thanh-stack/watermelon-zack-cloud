@@ -1,0 +1,519 @@
+name: Zack Step 27 — native Full HD delivery
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['working/rc1/asset-first/STEP27_FULLHD_START.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: step27-fullhd
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - {part: 1, kind: character, beat: cry, a: 1, b: 60, first: 1, last: 12}
+          - {part: 2, kind: character, beat: cry, a: 1, b: 60, first: 13, last: 24}
+          - {part: 3, kind: character, beat: cry, a: 1, b: 60, first: 25, last: 36}
+          - {part: 4, kind: character, beat: cry, a: 1, b: 60, first: 37, last: 48}
+          - {part: 5, kind: character, beat: cry, a: 1, b: 60, first: 49, last: 60}
+          - {part: 6, kind: character, beat: couch, a: 61, b: 176, first: 61, last: 72}
+          - {part: 7, kind: character, beat: couch, a: 61, b: 176, first: 73, last: 84}
+          - {part: 8, kind: character, beat: couch, a: 61, b: 176, first: 85, last: 96}
+          - {part: 9, kind: character, beat: couch, a: 61, b: 176, first: 97, last: 108}
+          - {part: 10, kind: character, beat: couch, a: 61, b: 176, first: 109, last: 120}
+          - {part: 11, kind: character, beat: couch, a: 61, b: 176, first: 121, last: 132}
+          - {part: 12, kind: character, beat: couch, a: 61, b: 176, first: 133, last: 144}
+          - {part: 13, kind: character, beat: couch, a: 61, b: 176, first: 145, last: 156}
+          - {part: 14, kind: character, beat: couch, a: 61, b: 176, first: 157, last: 168}
+          - {part: 15, kind: character, beat: couch, a: 61, b: 176, first: 169, last: 176}
+          - {part: 16, kind: character, beat: pov_blur, a: 177, b: 318, first: 177, last: 188}
+          - {part: 17, kind: character, beat: pov_blur, a: 177, b: 318, first: 189, last: 200}
+          - {part: 18, kind: character, beat: pov_blur, a: 177, b: 318, first: 201, last: 212}
+          - {part: 19, kind: character, beat: pov_blur, a: 177, b: 318, first: 213, last: 224}
+          - {part: 20, kind: character, beat: pov_blur, a: 177, b: 318, first: 225, last: 236}
+          - {part: 21, kind: character, beat: pov_blur, a: 177, b: 318, first: 237, last: 248}
+          - {part: 22, kind: character, beat: pov_blur, a: 177, b: 318, first: 249, last: 260}
+          - {part: 23, kind: character, beat: pov_blur, a: 177, b: 318, first: 261, last: 272}
+          - {part: 24, kind: character, beat: pov_blur, a: 177, b: 318, first: 273, last: 284}
+          - {part: 25, kind: character, beat: pov_blur, a: 177, b: 318, first: 285, last: 296}
+          - {part: 26, kind: character, beat: pov_blur, a: 177, b: 318, first: 297, last: 308}
+          - {part: 27, kind: character, beat: pov_blur, a: 177, b: 318, first: 309, last: 318}
+          - {part: 28, kind: eye, beat: overview, a: 319, b: 405, first: 319, last: 358}
+          - {part: 29, kind: eye, beat: overview, a: 319, b: 405, first: 359, last: 398}
+          - {part: 30, kind: eye, beat: overview, a: 319, b: 405, first: 399, last: 405}
+          - {part: 31, kind: eye, beat: film_reveal, a: 406, b: 525, first: 406, last: 445}
+          - {part: 32, kind: eye, beat: film_reveal, a: 406, b: 525, first: 446, last: 485}
+          - {part: 33, kind: eye, beat: film_reveal, a: 406, b: 525, first: 486, last: 525}
+          - {part: 34, kind: eye, beat: smooth, a: 526, b: 708, first: 526, last: 565}
+          - {part: 35, kind: eye, beat: smooth, a: 526, b: 708, first: 566, last: 605}
+          - {part: 36, kind: eye, beat: smooth, a: 526, b: 708, first: 606, last: 645}
+          - {part: 37, kind: eye, beat: smooth, a: 526, b: 708, first: 646, last: 685}
+          - {part: 38, kind: eye, beat: smooth, a: 526, b: 708, first: 686, last: 708}
+          - {part: 39, kind: eye, beat: uneven, a: 709, b: 843, first: 709, last: 748}
+          - {part: 40, kind: eye, beat: uneven, a: 709, b: 843, first: 749, last: 788}
+          - {part: 41, kind: eye, beat: uneven, a: 709, b: 843, first: 789, last: 828}
+          - {part: 42, kind: eye, beat: uneven, a: 709, b: 843, first: 829, last: 843}
+          - {part: 43, kind: eye, beat: bent, a: 844, b: 1002, first: 844, last: 875}
+          - {part: 44, kind: eye, beat: bent, a: 844, b: 1002, first: 876, last: 907}
+          - {part: 45, kind: eye, beat: bent, a: 844, b: 1002, first: 908, last: 939}
+          - {part: 46, kind: eye, beat: bent, a: 844, b: 1002, first: 940, last: 971}
+          - {part: 47, kind: eye, beat: bent, a: 844, b: 1002, first: 972, last: 1002}
+          - {part: 48, kind: character, beat: pov_compare, a: 1003, b: 1179, first: 1003, last: 1014}
+          - {part: 49, kind: character, beat: pov_compare, a: 1003, b: 1179, first: 1015, last: 1026}
+          - {part: 50, kind: character, beat: pov_compare, a: 1003, b: 1179, first: 1027, last: 1038}
+          - {part: 51, kind: character, beat: pov_compare, a: 1003, b: 1179, first: 1039, last: 1050}
+          - {part: 52, kind: character, beat: pov_compare, a: 1003, b: 1179, first: 1051, last: 1062}
+          - {part: 53, kind: character, beat: pov_compare, a: 1003, b: 1179, first: 1063, last: 1074}
+          - {part: 54, kind: character, beat: pov_compare, a: 1003, b: 1179, first: 1075, last: 1086}
+          - {part: 55, kind: character, beat: pov_compare, a: 1003, b: 1179, first: 1087, last: 1098}
+          - {part: 56, kind: character, beat: pov_compare, a: 1003, b: 1179, first: 1099, last: 1110}
+          - {part: 57, kind: character, beat: pov_compare, a: 1003, b: 1179, first: 1111, last: 1122}
+          - {part: 58, kind: character, beat: pov_compare, a: 1003, b: 1179, first: 1123, last: 1134}
+          - {part: 59, kind: character, beat: pov_compare, a: 1003, b: 1179, first: 1135, last: 1146}
+          - {part: 60, kind: character, beat: pov_compare, a: 1003, b: 1179, first: 1147, last: 1158}
+          - {part: 61, kind: character, beat: pov_compare, a: 1003, b: 1179, first: 1159, last: 1170}
+          - {part: 62, kind: character, beat: pov_compare, a: 1003, b: 1179, first: 1171, last: 1179}
+          - {part: 63, kind: eye, beat: overflow, a: 1180, b: 1335, first: 1180, last: 1211}
+          - {part: 64, kind: eye, beat: overflow, a: 1180, b: 1335, first: 1212, last: 1243}
+          - {part: 65, kind: eye, beat: overflow, a: 1180, b: 1335, first: 1244, last: 1275}
+          - {part: 66, kind: eye, beat: overflow, a: 1180, b: 1335, first: 1276, last: 1307}
+          - {part: 67, kind: eye, beat: overflow, a: 1180, b: 1335, first: 1308, last: 1335}
+          - {part: 68, kind: eye, beat: redistribute, a: 1336, b: 1530, first: 1336, last: 1375}
+          - {part: 69, kind: eye, beat: redistribute, a: 1336, b: 1530, first: 1376, last: 1415}
+          - {part: 70, kind: eye, beat: redistribute, a: 1336, b: 1530, first: 1416, last: 1455}
+          - {part: 71, kind: eye, beat: redistribute, a: 1336, b: 1530, first: 1456, last: 1495}
+          - {part: 72, kind: eye, beat: redistribute, a: 1336, b: 1530, first: 1496, last: 1530}
+          - {part: 73, kind: eye, beat: recap, a: 1531, b: 1626, first: 1531, last: 1570}
+          - {part: 74, kind: eye, beat: recap, a: 1531, b: 1626, first: 1571, last: 1610}
+          - {part: 75, kind: eye, beat: recap, a: 1531, b: 1626, first: 1611, last: 1626}
+          - {part: 76, kind: character, beat: pov_recover, a: 1627, b: 1800, first: 1627, last: 1638}
+          - {part: 77, kind: character, beat: pov_recover, a: 1627, b: 1800, first: 1639, last: 1650}
+          - {part: 78, kind: character, beat: pov_recover, a: 1627, b: 1800, first: 1651, last: 1662}
+          - {part: 79, kind: character, beat: pov_recover, a: 1627, b: 1800, first: 1663, last: 1674}
+          - {part: 80, kind: character, beat: pov_recover, a: 1627, b: 1800, first: 1675, last: 1686}
+          - {part: 81, kind: character, beat: pov_recover, a: 1627, b: 1800, first: 1687, last: 1698}
+          - {part: 82, kind: character, beat: pov_recover, a: 1627, b: 1800, first: 1699, last: 1710}
+          - {part: 83, kind: character, beat: pov_recover, a: 1627, b: 1800, first: 1711, last: 1722}
+          - {part: 84, kind: character, beat: pov_recover, a: 1627, b: 1800, first: 1723, last: 1734}
+          - {part: 85, kind: character, beat: pov_recover, a: 1627, b: 1800, first: 1735, last: 1746}
+          - {part: 86, kind: character, beat: pov_recover, a: 1627, b: 1800, first: 1747, last: 1758}
+          - {part: 87, kind: character, beat: pov_recover, a: 1627, b: 1800, first: 1759, last: 1770}
+          - {part: 88, kind: character, beat: pov_recover, a: 1627, b: 1800, first: 1771, last: 1782}
+          - {part: 89, kind: character, beat: pov_recover, a: 1627, b: 1800, first: 1783, last: 1794}
+          - {part: 90, kind: character, beat: pov_recover, a: 1627, b: 1800, first: 1795, last: 1800}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47613298456'
+          name: zack-blender-optimized-rc1
+          path: inputs/package
+      - uses: actions/download-artifact@v4
+        if: matrix.kind == 'character'
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47667908519'
+          name: a2-author-clean-scene
+          path: inputs/scene
+      - uses: actions/download-artifact@v4
+        if: matrix.kind != 'character'
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47699553171'
+          name: b2-integrated-anatomy-replacement
+          path: inputs/assets
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render one balanced native preview shard
+        env:
+          KIND: ${{ matrix.kind }}
+          BEAT: ${{ matrix.beat }}
+          FIRST: ${{ matrix.first }}
+          LAST: ${{ matrix.last }}
+          A: ${{ matrix.a }}
+          B: ${{ matrix.b }}
+        run: |
+          set -euo pipefail
+          mkdir -p rc evidence/raw evidence/post
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          if [ "$KIND" = character ]; then
+            SCENE=inputs/scene/author-clean-packed.blend
+            echo "5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6  $SCENE" | sha256sum -c -
+          else
+            SCENE=inputs/assets/story_anatomy_working.blend
+            echo "49ea2006829df48f1cdfc3c0f9e2e58fa296240b09273d83a87c74272018110f  $SCENE" | sha256sum -c -
+          fi
+          unzip -q inputs/package/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          bash working/rc1/install_blender.sh
+          python -m pip install Pillow numpy
+          cat > /tmp/preview.py <<'PY'
+          import bpy,sys,os,math,json,time
+          from pathlib import Path
+          from mathutils import Vector
+          p=Path(sys.argv[sys.argv.index('--')+1]);kind=os.environ['KIND'];beat=os.environ['BEAT']
+          first,last,a,b=[int(os.environ[k]) for k in ('FIRST','LAST','A','B')]
+          s=bpy.context.scene if kind=='character' else bpy.data.scenes['StoryEyeAnatomy']
+          bpy.context.window.scene=s
+          s.render.resolution_x=1080;s.render.resolution_y=1920;s.render.resolution_percentage=100
+          s.render.fps=30;s.render.image_settings.file_format='PNG'
+          if s.render.engine=='CYCLES':s.cycles.samples=16;s.cycles.use_denoising=True
+          def sm(u):u=max(0,min(1,u));return u*u*(3-2*u)
+          def lerp(x,y,u):return x+(y-x)*u
+          rows=[]
+          if kind=='character':
+              original=s.camera
+              if beat.startswith('pov'):
+                  s.frame_set(65);bpy.context.view_layer.update()
+                  original=s.camera
+                  assert 'TVScreen' in bpy.data.objects
+                  cam=bpy.data.objects.new('Step27_POV',original.data.copy());s.collection.objects.link(cam)
+                  cam.data.animation_data_clear();cam.data.dof.use_dof=False
+                  base=original.matrix_world.copy();rot=base.to_quaternion();lens=original.data.lens
+          else:
+              s.frame_set(1);col=bpy.data.collections['EDU_BP3D_RightEye']
+              anatomy={o['source_id']:o for o in col.objects if 'source_id' in o}
+              for o in s.objects:
+                  if o.name.startswith(('Illustrative_Irritant_','Illustrative_Tear_')):o.hide_render=True
+              for mid,o in anatomy.items():o.hide_render=mid in ('FJ1352','FJ1360','FJ1353','FJ1349','FJ1356')
+              bpy.context.view_layer.update()
+              def bbox(o):
+                  pts=[o.matrix_world@Vector(q) for q in o.bound_box]
+                  return Vector([min(v[i] for v in pts) for i in range(3)]),Vector([max(v[i] for v in pts) for i in range(3)])
+              base=anatomy['FJ1340'];mn,mx=bbox(base);cor=(mn+mx)*.5
+              cam=s.camera;cam.data.type='ORTHO'
+              def aim(loc,target,scale):
+                  cam.location=Vector(loc);cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=scale
+              film=base.copy();film.data=base.data.copy();film.name='Step27_SchematicFilm';s.collection.objects.link(film);film.matrix_world=base.matrix_world.copy()
+              mat=bpy.data.materials.new('Step27_SchematicFilmTint');mat.use_nodes=True
+              nodes=mat.node_tree.nodes;nodes.clear();out=nodes.new('ShaderNodeOutputMaterial')
+              trans=nodes.new('ShaderNodeBsdfTransparent');gloss=nodes.new('ShaderNodeBsdfPrincipled')
+              gloss.inputs['Base Color'].default_value=(.12,.65,.85,1);gloss.inputs['Roughness'].default_value=.24
+              mix=nodes.new('ShaderNodeMixShader');links=mat.node_tree.links
+              links.new(trans.outputs[0],mix.inputs[1]);links.new(gloss.outputs[0],mix.inputs[2]);links.new(mix.outputs[0],out.inputs['Surface'])
+              film.data.materials.clear();film.data.materials.append(mat)
+              coords=[v.co.copy() for v in film.data.vertices];inv=film.matrix_world.inverted()
+              def setfilm(offset,wave,opacity,phase):
+                  film.hide_render=opacity<=.001;mix.inputs[0].default_value=opacity
+                  for v,q in zip(film.data.vertices,coords):
+                      w=film.matrix_world@q
+                      w.y-=offset+wave*math.sin(7*w.x+5*w.z+phase)*math.cos(6*w.z)
+                      v.co=inv@w
+                  film.data.update()
+              tears=[bpy.data.objects[f'Illustrative_Tear_{i}'] for i in range(5)]
+              raymat=bpy.data.materials.new('Step27_ray_schematic');raymat.diffuse_color=(1,.78,.16,1);raymat.use_nodes=True
+              raybs=raymat.node_tree.nodes.get('Principled BSDF');raybs.inputs['Base Color'].default_value=(1,.78,.16,1);raybs.inputs['Emission Color'].default_value=(1,.6,.07,1);raybs.inputs['Emission Strength'].default_value=.7
+              rays=[]
+              for i in range(3):
+                  c=bpy.data.curves.new('Step27_Ray'+str(i),'CURVE');c.dimensions='3D';c.bevel_depth=.018;c.bevel_resolution=2
+                  spl=c.splines.new('POLY');spl.points.add(2)
+                  o=bpy.data.objects.new(c.name,c);s.collection.objects.link(o);c.materials.append(raymat);o.hide_render=True;rays.append(o)
+              def setrays(u,bend):
+                  for i,o in enumerate(rays):
+                      o.hide_render=False
+                      x=cor.x+(i-1)*.29;z=cor.z+(i-1)*.14
+                      start=Vector((x,mn.y-1.65,z));end=Vector((x+bend*(i-1)*.40,mn.y+.10,z+bend*(i-1)*.16))
+                      mid=Vector((x,mn.y-.12,z))
+                      # Conceptual lines terminate at the visible surface, not a traced optical path.
+                      q=start.lerp(mid,min(1,u*1.6));r=mid.lerp(end,max(0,min(1,u*1.6-.6)))
+                      if u<.625:r=q
+                      for pt,v in zip(o.data.splines[0].points,[start,q,r]):pt.co=(*v,1)
+          for f in range(first,last+1):
+              u=sm((f-a)/max(1,b-a))
+              if kind=='character':
+                  if beat=='cry':s.frame_set(886+f-a)
+                  elif beat=='couch':s.frame_set(1+f-a)
+                  else:
+                      s.frame_set(65);s.camera=cam
+                      cam.matrix_world=base.copy()
+                      if beat=='pov_blur':dx=lerp(-.015,.015,u);dz=lerp(0,-.12,u);zoom=lerp(1,1.09,u)
+                      elif beat=='pov_compare':dx=lerp(.045,-.035,u);dz=lerp(-.10,-.17,u);zoom=lerp(1.14,1.2,u)
+                      else:dx=lerp(-.03,0,u);dz=lerp(-.15,.02,u);zoom=lerp(1.12,1,u)
+                      cam.location=base.translation+rot@Vector((dx,0,dz));cam.data.lens=lens*zoom
+              else:
+                  for o in rays+tears:o.hide_render=True
+                  setfilm(0,0,0,0)
+                  if beat=='overview':aim((lerp(0,1.5,u),-12,5),(0,0,3.1),lerp(6.8974,4.3,u))
+                  elif beat=='film_reveal':
+                      aim((lerp(1,2,u),-12,4.5),cor,lerp(3.6,2.7,u));setfilm(.025,0,.12*u,0)
+                  elif beat=='smooth_rays':
+                      aim((lerp(5,6,u),-11,4.8),cor+Vector((0,-.25,0)),3.9);setfilm(.025,0,.10,0);setrays(u,0)
+                  elif beat=='uneven':
+                      aim((2,-12,4.5),cor,lerp(2.7,2.85,u));setfilm(lerp(.025,.065,u),.022*u,lerp(.10,.17,u),u*3)
+                  elif beat=='bent_rays':
+                      aim((lerp(5,6,u),-11,4.8),cor+Vector((0,-.25,0)),3.9);setfilm(.065,.022,.17,u*2);setrays(min(1,u*1.5),u)
+                  elif beat=='overflow':
+                      aim((lerp(2,.5,u),-12,4.4),cor+Vector((0,0,-.20*u)),lerp(2.9,3.5,u));setfilm(.065,.020,.15,u)
+                      for i,o in enumerate(tears):
+                          v=sm((u-i*.08)/.65);o.hide_render=u<i*.08
+                          o.location=(cor.x+(i-2)*.16,mn.y-.05,cor.z-.40-.62*v);o.scale=(1,.8,1+v*.6)
+                  elif beat=='redistribute':
+                      aim((2,-12,4.5),cor,lerp(2.75,3.05,u));setfilm(lerp(.065,.025,u),.022*(1-u),lerp(.17,.10,u),u*2)
+                  else:
+                      aim((lerp(1.8,0,u),-12,4.5),cor,lerp(2.85,4.8,u));setfilm(.025,0,.10*(1-u),0)
+              bpy.context.view_layer.update()
+              s.render.filepath=str(p/'raw'/f'{f:04d}.png')
+              t=time.monotonic();bpy.ops.render.render(write_still=True)
+              rows.append(dict(frame=f,seconds=time.monotonic()-t,beat=beat))
+              print('FRAME_SAVED',f,rows[-1]['seconds'],flush=True)
+          (p/'manifest.json').write_text(json.dumps(rows,indent=2))
+          PY
+          cat > /tmp/delta.py <<'PY'
+          import bpy,sys,os,math,time,json
+          from pathlib import Path
+          from mathutils import Vector
+          p=Path(sys.argv[sys.argv.index('--')+1]);beat=os.environ['BEAT']
+          first,last,a0,b0=[int(os.environ[k]) for k in ('FIRST','LAST','A','B')]
+          s=bpy.data.scenes['StoryEyeAnatomy'];bpy.context.window.scene=s;s.frame_set(1)
+          s.render.resolution_x=1080;s.render.resolution_y=1920;s.render.resolution_percentage=100
+          s.render.image_settings.file_format='PNG'
+          if s.render.engine=='CYCLES':s.cycles.samples=16;s.cycles.use_denoising=True
+          col=bpy.data.collections['EDU_BP3D_RightEye'];a={o['source_id']:o for o in col.objects if 'source_id' in o}
+          for o in s.objects:
+              if o.name.startswith(('Illustrative_Irritant_','Illustrative_Tear_')):o.hide_render=True
+          for mid,o in a.items():o.hide_render=mid in ('FJ1352','FJ1360','FJ1353','FJ1349','FJ1356')
+          bpy.context.view_layer.update()
+          def bbox(o):
+              pts=[o.matrix_world@Vector(q) for q in o.bound_box]
+              return Vector([min(v[i] for v in pts) for i in range(3)]),Vector([max(v[i] for v in pts) for i in range(3)])
+          mn,mx=bbox(a['FJ1340']);cor=(mn+mx)*.5;cam=s.camera
+          def aim(loc,target,scale):
+              cam.location=Vector(loc);cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler()
+              cam.data.type='ORTHO';cam.data.ortho_scale=scale
+          rows=[]
+          def save(name,meta):
+              bpy.context.view_layer.update();s.render.filepath=str(p/'raw'/f'{name}.png')
+              t=time.monotonic();bpy.ops.render.render(write_still=True)
+              rows.append(dict(name=name,seconds=time.monotonic()-t,**meta))
+              (p/'manifest.json').write_text(json.dumps(rows,indent=2))
+              print('VARIANT_SAVED',name,rows[-1]['seconds'],flush=True)
+          def mat(name,color,roughness,emit=0):
+              m=bpy.data.materials.new(name);m.diffuse_color=(*color,1);m.use_nodes=True;n=m.node_tree.nodes.get('Principled BSDF')
+              n.inputs['Base Color'].default_value=(*color,1);n.inputs['Roughness'].default_value=roughness
+              n.inputs['Emission Color'].default_value=(*color,1);n.inputs['Emission Strength'].default_value=emit
+              return m
+          yellow=mat('Step27_ClearRay',(1,.76,.12),.35,.65);cyan=mat('Step27_FilmEdge',(.20,.82,1),.24,.4)
+          def curve(name,count,depth,material):
+              c=bpy.data.curves.new(name,'CURVE');c.dimensions='3D';c.bevel_depth=depth;c.bevel_resolution=3
+              sp=c.splines.new('POLY');sp.points.add(count-1)
+              o=bpy.data.objects.new(name,c);s.collection.objects.link(o);c.materials.append(material)
+              return o,sp.points
+          edge,ep=curve('Step27_SurfaceCue',31,.023,cyan)
+          rays=[curve(f'Step27_OpticalCue{i}',3,.022,yellow) for i in range(3)]
+          drops=[bpy.data.objects[f'Illustrative_Tear_{i}'] for i in range(5)]
+          material=mat('Step27_LiquidCue',(.42,.78,.90),.13)
+          for o in drops:
+              o.data=o.data.copy();o.data.materials.clear();o.data.materials.append(material)
+          def sm(t):
+              t=max(0,min(1,t));return t*t*(3-2*t)
+          for n in range(first,last+1):
+              t=(n-a0)/max(1,b0-a0);u=sm(t)
+              edge.hide_render=True
+              for o,pts in rays:o.hide_render=True
+              for o in drops:o.hide_render=True
+              if beat=='overflow':
+                  aim((1,-12,4.4),cor+Vector((0,0,-.16)),3.3)
+                  for i in range(2):
+                      o=drops[i];v=sm((t-i*.13)/.82);o.hide_render=t<i*.13
+                      o.location=(cor.x+(-.24 if i==0 else .21),mn.y-.08,cor.z-.48-i*.095-.36*v)
+                      o.scale=(.75+i*.07,.6,1.6+v*.9-i*.19)
+              else:
+                  aim((6,-12,4.1),cor+Vector((.15,-.55,0)),5.1)
+                  y=mn.y-.45;edge.hide_render=False
+                  w=0 if beat=='smooth' else (.055*u if beat=='uneven' else (.055*(1-u) if beat=='redistribute' else .055))
+                  for i,pt in enumerate(ep):
+                      z=cor.z-.52+i*1.04/30
+                      pt.co=(cor.x+.16+w*math.sin(i*.57+t*1.7),y,z,1)
+                  if beat in ('smooth','bent','redistribute'):
+                      b=0 if beat=='smooth' else (1 if beat=='bent' else 1-u)
+                      progress=sm(t/.32)
+                      for i,(o,pts) in enumerate(rays):
+                          o.hide_render=False
+                          z=cor.z+(i-1)*.24;x=cor.x+.16
+                          start=Vector((x-1.0,y,z));mid=Vector((x,y,z));end=Vector((x+.8,y,z+(i-1)*(-.15+.8*b)))
+                          m=start.lerp(mid,min(1,progress*2));e=mid.lerp(end,max(0,progress*2-1)) if progress>=.5 else m
+                          for pt,q in zip(pts,(start,m,e)):pt.co=(*q,1)
+              bpy.context.view_layer.update();s.render.filepath=str(p/'raw'/f'{n:04d}.png')
+              tick=time.monotonic();bpy.ops.render.render(write_still=True)
+              rows.append(dict(frame=n,seconds=time.monotonic()-tick,beat=beat))
+              print('FRAME_SAVED',n,rows[-1]['seconds'],flush=True)
+          (p/'manifest.json').write_text(json.dumps(rows,indent=2))
+          PY
+          case "$BEAT" in
+            smooth|uneven|bent|overflow|redistribute) SCRIPT=/tmp/delta.py ;;
+            *) SCRIPT=/tmp/preview.py ;;
+          esac
+          /tmp/blender/blender -b "$SCENE" --python-exit-code 1 -P "$SCRIPT" -- "$PWD/evidence" | tee evidence/render.log
+          for F in evidence/raw/*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "evidence/post/$(basename "$F")"; done
+          python - <<'PY'
+          import os,math
+          from pathlib import Path
+          from PIL import Image,ImageFilter
+          p=Path('evidence/post');beat=os.environ['BEAT'];a,b=int(os.environ['A']),int(os.environ['B'])
+          if beat.startswith('pov'):
+              for f in p.glob('*.png'):
+                  t=(int(f.stem)-a)/max(1,b-a);u=t*t*(3-2*t)
+                  radius=(4.0*u if beat=='pov_blur' else (4.0+0.7*math.sin(t*math.pi) if beat=='pov_compare' else 4.0*(1-u)))
+                  with Image.open(f) as im:out=im.convert('RGB').filter(ImageFilter.GaussianBlur(radius*4.5))
+                  out.save(f)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step27-fullhd-${{ matrix.part }}
+          path: |
+            evidence/post/
+            evidence/manifest.json
+            evidence/render.log
+          if-no-files-found: warn
+          retention-days: 14
+  assemble:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: step27-fullhd-*
+          path: inputs/shards
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47783426804'
+          name: step27-voice-aligned
+          path: inputs/voice
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47699553171'
+          name: b2-integrated-anatomy-replacement
+          path: inputs/credit
+      - name: Validate exact frame coverage and assemble voice-aligned preview
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install Pillow
+          mkdir -p evidence frames
+          python - <<'PY'
+          from pathlib import Path
+          import os,json,hashlib
+          from PIL import Image,ImageDraw
+          frames={};metrics=[]
+          for f in Path('inputs/shards').glob('*/post/*.png'):
+              n=int(f.stem);assert n not in frames
+              with Image.open(f) as im:assert im.size==(1080,1920);im.verify()
+              frames[n]=f
+          assert set(frames)==set(range(1,1801)),len(frames)
+          for n,f in frames.items():os.link(f,Path('frames')/f'{n:04d}.png')
+          for p in Path('inputs/shards').glob('*/manifest.json'):metrics+=json.loads(p.read_text())
+          assert sorted(x['frame'] for x in metrics)==list(range(1,1801))
+          starts=[1,61,177,319,406,526,709,844,1003,1180,1336,1531,1627]
+          mids=[30,118,247,362,465,617,776,923,1091,1257,1433,1578,1713]
+          samples=sorted(starts+mids);w,h=240,426;cols=6
+          sheet=Image.new('RGB',(cols*w,((len(samples)+cols-1)//cols)*(h+22)),(24,24,24));d=ImageDraw.Draw(sheet)
+          for i,n in enumerate(samples):
+              x=i%cols*w;y=i//cols*(h+22);sheet.paste(Image.open(frames[n]).convert('RGB').resize((w,h)),(x,y));d.text((x+4,y+h+3),f'{(n-1)/30:.2f}s f{n}',fill='white')
+          sheet.save('evidence/contact-sheet.jpg',quality=93)
+          (Path('evidence')/'manifest.json').write_text(json.dumps(dict(status='FULLHD_CANDIDATE_UNREVIEWED',frames=1800,fps=30,width=1080,height=1920,rendered=1800,exact_reused_output_frames=0,source_character_frames=176,shards=90,metrics=metrics,scope='Source animation, animated POV cameras plus editorial blur; exaggerated optical schematic, not ray tracing. No artistic or listening approval.'),indent=2))
+          s=Path('inputs/voice/captions.srt').read_text().replace('layer of liquid You can','layer of liquid can')
+          Path('evidence/captions.srt').write_text(s)
+          PY
+          (cd inputs/voice; sed 's@  evidence/@  @' voice.sha256 | sha256sum -c -)
+          cp inputs/voice/narration.wav evidence/
+          ffmpeg -nostdin -v error -i evidence/captions.srt evidence/captions.ass
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('evidence/captions.ass');s=p.read_text()
+          s=re.sub(r'^PlayResX:.*          ffmpeg -nostdin -v error -framerate 30 -start_number 1 -i frames/%04d.png -i evidence/narration.wav -vf "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='Illustration':fontsize=44:fontcolor=white:box=1:boxcolor=black@0.55:boxborderw=12:x=36:y=54:enable='between(n,318,1001)+between(n,1179,1625)',subtitles=evidence/captions.ass" -map 0:v:0 -map 1:a:0 -frames:v 1800 -t 60 -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k evidence/fullhd_60s.mp4
+          ffprobe -v error -count_frames -show_entries stream=codec_type,width,height,r_frame_rate,nb_read_frames,duration -of json evidence/fullhd_60s.mp4 > evidence/ffprobe.json
+          python - <<'PY'
+          import json
+          s=json.load(open('evidence/ffprobe.json'))['streams'];v=next(x for x in s if x['codec_type']=='video');a=next(x for x in s if x['codec_type']=='audio')
+          assert int(v['nb_read_frames'])==1800 and v['r_frame_rate']=='30/1' and (v['width'],v['height'])==(1080,1920) and abs(float(a['duration'])-60)<.1
+          PY
+          ffmpeg -v error -i evidence/fullhd_60s.mp4 -f null -
+          cp inputs/credit/ATTRIBUTION.txt evidence/ATTRIBUTION.txt
+          printf '\nStep27 adaptations: schematic duplicated cornea, camera moves, conceptual ray lines and tear markers, optical blur in post. Not a physical ray trace or clinical model.\n' >> evidence/ATTRIBUTION.txt
+          sha256sum evidence/fullhd_60s.mp4 evidence/narration.wav evidence/captions.srt > evidence/delivery.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step27-fullhd-delivery
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+, 'PlayResX: 1080',s,flags=re.M)
+          s=re.sub(r'^PlayResY:.*          ffmpeg -nostdin -v error -framerate 30 -start_number 1 -i frames/%04d.png -i evidence/narration.wav -vf "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='Illustration':fontsize=44:fontcolor=white:box=1:boxcolor=black@0.55:boxborderw=12:x=36:y=54:enable='between(n,318,1001)+between(n,1179,1625)'" -map 0:v:0 -map 1:a:0 -frames:v 1800 -t 60 -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k evidence/fullhd_60s.mp4
+          ffprobe -v error -count_frames -show_entries stream=codec_type,width,height,r_frame_rate,nb_read_frames,duration -of json evidence/fullhd_60s.mp4 > evidence/ffprobe.json
+          python - <<'PY'
+          import json
+          s=json.load(open('evidence/ffprobe.json'))['streams'];v=next(x for x in s if x['codec_type']=='video');a=next(x for x in s if x['codec_type']=='audio')
+          assert int(v['nb_read_frames'])==1800 and v['r_frame_rate']=='30/1' and (v['width'],v['height'])==(1080,1920) and abs(float(a['duration'])-60)<.1
+          PY
+          ffmpeg -v error -i evidence/fullhd_60s.mp4 -f null -
+          cp inputs/credit/ATTRIBUTION.txt evidence/ATTRIBUTION.txt
+          printf '\nStep27 adaptations: schematic duplicated cornea, camera moves, conceptual ray lines and tear markers, optical blur in post. Not a physical ray trace or clinical model.\n' >> evidence/ATTRIBUTION.txt
+          sha256sum evidence/fullhd_60s.mp4 evidence/narration.wav evidence/captions.srt > evidence/delivery.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step27-fullhd-delivery
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+, 'PlayResY: 1920',s,flags=re.M)
+          s=re.sub(r'^Style: Default,.*          ffmpeg -nostdin -v error -framerate 30 -start_number 1 -i frames/%04d.png -i evidence/narration.wav -vf "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='Illustration':fontsize=44:fontcolor=white:box=1:boxcolor=black@0.55:boxborderw=12:x=36:y=54:enable='between(n,318,1001)+between(n,1179,1625)'" -map 0:v:0 -map 1:a:0 -frames:v 1800 -t 60 -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k evidence/fullhd_60s.mp4
+          ffprobe -v error -count_frames -show_entries stream=codec_type,width,height,r_frame_rate,nb_read_frames,duration -of json evidence/fullhd_60s.mp4 > evidence/ffprobe.json
+          python - <<'PY'
+          import json
+          s=json.load(open('evidence/ffprobe.json'))['streams'];v=next(x for x in s if x['codec_type']=='video');a=next(x for x in s if x['codec_type']=='audio')
+          assert int(v['nb_read_frames'])==1800 and v['r_frame_rate']=='30/1' and (v['width'],v['height'])==(1080,1920) and abs(float(a['duration'])-60)<.1
+          PY
+          ffmpeg -v error -i evidence/fullhd_60s.mp4 -f null -
+          cp inputs/credit/ATTRIBUTION.txt evidence/ATTRIBUTION.txt
+          printf '\nStep27 adaptations: schematic duplicated cornea, camera moves, conceptual ray lines and tear markers, optical blur in post. Not a physical ray trace or clinical model.\n' >> evidence/ATTRIBUTION.txt
+          sha256sum evidence/fullhd_60s.mp4 evidence/narration.wav evidence/captions.srt > evidence/delivery.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step27-fullhd-delivery
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+, 'Style: Default,DejaVu Sans,52,&H00FFFFFF,&H000000FF,&H00111111,&H64000000,-1,0,0,0,100,100,0,0,1,3,1,2,80,80,235,1',s,flags=re.M)
+          p.write_text(s)
+          PY
+          ffmpeg -nostdin -v error -framerate 30 -start_number 1 -i frames/%04d.png -i evidence/narration.wav -vf "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='Illustration':fontsize=44:fontcolor=white:box=1:boxcolor=black@0.55:boxborderw=12:x=36:y=54:enable='between(n,318,1001)+between(n,1179,1625)'" -map 0:v:0 -map 1:a:0 -frames:v 1800 -t 60 -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k evidence/fullhd_60s.mp4
+          ffprobe -v error -count_frames -show_entries stream=codec_type,width,height,r_frame_rate,nb_read_frames,duration -of json evidence/fullhd_60s.mp4 > evidence/ffprobe.json
+          python - <<'PY'
+          import json
+          s=json.load(open('evidence/ffprobe.json'))['streams'];v=next(x for x in s if x['codec_type']=='video');a=next(x for x in s if x['codec_type']=='audio')
+          assert int(v['nb_read_frames'])==1800 and v['r_frame_rate']=='30/1' and (v['width'],v['height'])==(1080,1920) and abs(float(a['duration'])-60)<.1
+          PY
+          ffmpeg -v error -i evidence/fullhd_60s.mp4 -f null -
+          cp inputs/credit/ATTRIBUTION.txt evidence/ATTRIBUTION.txt
+          printf '\nStep27 adaptations: schematic duplicated cornea, camera moves, conceptual ray lines and tear markers, optical blur in post. Not a physical ray trace or clinical model.\n' >> evidence/ATTRIBUTION.txt
+          sha256sum evidence/fullhd_60s.mp4 evidence/narration.wav evidence/captions.srt > evidence/delivery.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step27-fullhd-delivery
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
