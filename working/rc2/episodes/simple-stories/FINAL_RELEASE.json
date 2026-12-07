@@ -1,0 +1,19 @@
+{
+  "preview_run_id": 47858703755,
+  "episodes": {
+    "A": {
+      "decision": "VISUAL_PASS",
+      "reviewer": "ChatGPT",
+      "plan_file_sha256": "dfc1b910e96de7b2c3fee91fdc576d5f760322f5363527e214cffb60778b81ba",
+      "preview_manifest_sha256": "bb8e6653cab8d54dfb4b21862a78fb8ac84e16eeb261190547f352c54820fa9e",
+      "notes": "Pass for simplified production candidate, not author-quality equivalence. Reviewed 18 representative frames of the assembled clip, decoded all 553 frames, detected six large transitions consistent with shot boundaries and no near-identical consecutive frames at reduced resolution. Body acting stiff and no shared shot; four tighter shared-frame candidates rejected due to foreground chair and small actors. Keep original approved camera. Audio technical validation only; listening and caption word timing are not certified."
+    },
+    "B": {
+      "decision": "VISUAL_PASS",
+      "reviewer": "ChatGPT",
+      "plan_file_sha256": "318ee844b157774660293a3b23919e491c9d9200c9efde58be9b235addda539f",
+      "preview_manifest_sha256": "7e1664db0de7daa64420a0f367206bce71e7906044f583c2970c9b4f517ef42b",
+      "notes": "Pass for simplified production candidate, not author-quality equivalence. Reviewed 18 representative frames of assembled clip, decoded all 606 frames, detected six large transitions at planned cuts and no near-identical consecutive frames at reduced resolution. Retain single-actor reaction coverage. Body acting limited; audio technical validation only, listening and caption word timing not certified."
+    }
+  }
+}
