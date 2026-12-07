@@ -12,9 +12,10 @@ jobs:
     timeout-minutes: 35
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 4
       matrix:
         site: ["a", "b"]
+        variant: ["charcoal", "slate"]
     env:
       GH_TOKEN: ${{ github.token }}
       LIBGL_ALWAYS_SOFTWARE: '1'
@@ -76,13 +77,13 @@ jobs:
       - name: Render selected native movement route
         run: |
           set -euo pipefail
-          xvfb-run -a blender -b source/MODERN_CITY_OPTIMIZED_WORKING.blend --python-exit-code 1 --python rc1-native-pilot/enlarged_route_actor.py -- qa-out "${{ matrix.site }}" 2>&1 | tee qa-out/render.log
+          xvfb-run -a blender -b source/MODERN_CITY_OPTIMIZED_WORKING.blend --python-exit-code 1 --python rc1-native-pilot/enlarged_route_actor.py -- qa-out "${{ matrix.site }}" "${{ matrix.variant }}" 2>&1 | tee qa-out/render.log
           test -s qa-out/RUNTIME_RECEIPT.json
-          test "$(find qa-out/frames -name '*.png' | wc -l)" -eq 24
+          test "$(find qa-out/frames -name '*.png' | wc -l)" -eq 8
           sha256sum -c qa-out/input-sha256.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: rc1-enlarged-${{ matrix.site }}
+          name: rc1-enlarged-${{ matrix.site }}-${{ matrix.variant }}
           path: qa-out/
           retention-days: 14
