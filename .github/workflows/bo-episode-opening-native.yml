@@ -78,6 +78,11 @@ jobs:
           if grep -q 'PERF_PROBE_V1' bo-episode-opening-native/REQUEST.txt; then
             xvfb-run -a blender -b source/MODERN_CITY_OPTIMIZED_WORKING.blend --python-exit-code 1 --python bo-episode-opening-native/perf_probe.py -- qa-out engine "${{ matrix.episode }}" 2>&1 | tee qa-out/render.log
             test -s qa-out/PERF_QA.json
+          elif grep -q 'WINDOW_ONLY_V1' bo-episode-opening-native/REQUEST.txt; then
+            export BO_WINDOW_ONLY=1
+            xvfb-run -a blender -b source/MODERN_CITY_OPTIMIZED_WORKING.blend --python-exit-code 1 --python bo-episode-opening-native/coverage.py -- qa-out engine "${{ matrix.episode }}" 2>&1 | tee qa-out/render.log
+            test -s qa-out/WINDOW_SELECTION.json
+            test "$(find qa-out -maxdepth 1 -name 'windows_*.png' | wc -l)" -eq 2
           elif grep -q 'COVERAGE_V1' bo-episode-opening-native/REQUEST.txt; then
             xvfb-run -a blender -b source/MODERN_CITY_OPTIMIZED_WORKING.blend --python-exit-code 1 --python bo-episode-opening-native/coverage.py -- qa-out engine "${{ matrix.episode }}" 2>&1 | tee qa-out/render.log
             test -s qa-out/COVERAGE_QA.json
