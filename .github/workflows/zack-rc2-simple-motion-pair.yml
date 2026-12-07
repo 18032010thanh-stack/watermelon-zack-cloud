@@ -48,7 +48,7 @@ jobs:
               assert hashlib.sha256(mf.read_bytes()).hexdigest()==gate['episodes'][ep]['manifest_sha256']
               assert m['frames']==v['native_frames_30fps'] and m['voice_sha256']==v['sha256']
               caption_sha=hashlib.sha256((vdir/'narration.srt').read_bytes()).hexdigest()
-              p={'version':1,'project':f'simple-motion-{ep.lower()}','stage':'preview','width':360,'samples':8,'max_parallel':8,'target_job_seconds':1500,'setup_seconds':120,'scenes':{'episode':{'run_id':47856247854,'artifact':f'simple-full-scene-{ep}','file':'episode.blend','sha256':m['blend_sha256']}},'timeline':[{'scene':'episode','first':1,'last':m['frames'],'count':m['frames'],'seconds_per_frame':12}],'audio':{'run_id':47854346594,'artifact':f'simple-story-voice-{ep}','file':'narration.wav','sha256':v['sha256'],'captions':{'file':'narration.srt','sha256':caption_sha}},'reuse':[]}
+              p={'version':1,'project':f'simple-motion-{ep.lower()}','stage':'preview','width':360,'samples':8,'max_parallel':8,'target_job_seconds':1500,'setup_seconds':120,'scenes':{'episode':{'run_id':47856247854,'artifact':f'simple-full-scene-{ep}','file':'episode.blend','sha256':m['blend_sha256']}},'timeline':[{'scene':'episode','first':1,'last':m['frames'],'count':m['frames'],'seconds_per_frame':7.5}],'audio':{'run_id':47854346594,'artifact':f'simple-story-voice-{ep}','file':'narration.wav','sha256':v['sha256'],'captions':{'file':'narration.srt','sha256':caption_sha}},'reuse':[]}
               (out/f'{ep}.json').write_text(json.dumps(p,indent=2))
               q=make_plan(p)
               resolve_refs([RUNTIME,p['audio'],*p['scenes'].values()])
