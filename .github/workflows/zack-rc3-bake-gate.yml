@@ -25,14 +25,14 @@ jobs:
           out=Path('plans');out.mkdir()
           for ep in 'CD':
               p=rc3.load_source(48022295535,'pair02-preview-plans',ep+'.json')
-              p.update(project='rc3-bake-gate-'+ep.lower(),reuse=[],setup_seconds=72.77,target_job_seconds=1000,max_parallel=1)
+              p.update(project='rc3-v5-gate-'+ep.lower(),reuse=[],setup_seconds=72.77,target_job_seconds=1000,max_parallel=1)
               # Preserve full voice and timeline: bake and assemble all frames
               # would duplicate production footage. Test bake and plan only.
               rc3.atomic_json(out/(ep+'.json'),p)
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: rc3-bake-gate-plans
+          name: rc3-v5-gate-plans
           path: plans/
   bake:
     needs: prepare
@@ -41,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ep: [C,D]
+        ep: [D]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -57,16 +57,31 @@ jobs:
         env:
           EP: ${{ matrix.ep }}
         run: |
-          KEY="rc3-bake-gate-${EP,,}"
-          CFG=$(python -c 'import json,os;print(json.dumps(dict(episode=os.environ["EP"],script="working/rc2/episodes/simple-stories-pair02/bake_pair02_v4.py")))')
-          python working/rc2/rc3_bake.py --key "$KEY" --source-run "$GITHUB_RUN_ID" --artifact rc3-bake-gate-plans --file "$EP.json" --config "$CFG" --output baked-plan.json
+          KEY="rc3-v5-gate-${EP,,}"
+          CFG=$(python -c 'import json,os;print(json.dumps(dict(episode=os.environ["EP"],script="working/rc2/episodes/simple-stories-pair02/bake_pair02_v5.py")))')
+          python working/rc2/rc3_bake.py --key "$KEY" --source-run "$GITHUB_RUN_ID" --artifact rc3-v5-gate-plans --file "$EP.json" --config "$CFG" --output baked-plan.json
           cp baked-plan.json baked/baked-plan.json
       - uses: actions/upload-artifact@v4
         with:
-          name: rc3-bake-rc3-bake-gate-${{ matrix.ep == 'C' && 'c' || 'd' }}
+          name: rc3-bake-rc3-v5-gate-${{ matrix.ep == 'C' && 'c' || 'd' }}
           path: baked/
           compression-level: 0
           if-no-files-found: error
       - name: Check new source binding and native timeline
         run: |
-          python working/rc2/rc3.py prepare --key "rc3-bake-gate-${{ matrix.ep == 'C' && 'c' || 'd' }}" --file baked-plan.json --slots 1 --output verified.json
+          python working/rc2/rc3.py prepare --key "rc3-v5-gate-${{ matrix.ep == 'C' && 'c' || 'd' }}" --file baked-plan.json --slots 1 --output verified.json
+      - name: Author raw and post risk-frame review
+        run: |
+          ENGINE=$(dirname "$(find bake-work/rc/engine -name kitchen_shots.py -print -quit)")
+          test -f "$ENGINE/render_frames.py"
+          FRAMES=$(python -c 'import json;print(",".join(map(str,json.load(open("baked/manifest.json"))["sample_frames"])))')
+          mkdir -p risk/raw risk/post
+          /tmp/blender/blender -b baked/episode.blend --python-exit-code 1 -P "$ENGINE/render_frames.py" -- risk/raw 4 360 "$FRAMES"
+          for F in risk/raw/*.png; do python "$ENGINE/post.py" "$F" "risk/post/${F##*/}"; done
+          cp baked/manifest.json risk/manifest.json
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: rc3-v5-d-risk-frames
+          path: risk/
+          if-no-files-found: warn
