@@ -21,10 +21,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git hash-object rc1-native-pilot/ep02_b09_selected_motion.py)" = 4b871a7961973d038f92f1b092025b17e8ee705b
+          echo "Checked-out source blob: $(git rev-parse HEAD:rc1-native-pilot/ep02_b09_selected_motion.py)"
+          echo "Base source blob: $(git rev-parse 2caf8da8c6326f8d44781443d65594aecf2738d5:rc1-native-pilot/ep02_b09_selected_motion.py)"
+          git diff --exit-code 2caf8da8c6326f8d44781443d65594aecf2738d5 HEAD -- rc1-native-pilot/ep02_b09_selected_motion.py rc1-native-pilot/checkpoint_data/b08_b09_motion.json bo-scene-props
+          test "$(git rev-parse HEAD:rc1-native-pilot/ep02_b09_selected_motion.py)" = 4b871a7961973d038f92f1b092025b17e8ee705b || { echo 'Pinned source blob mismatch'; exit 1; }
           test "$(git rev-parse HEAD:bo-scene-props)" = "$(git rev-parse 2caf8da8c6326f8d44781443d65594aecf2738d5:bo-scene-props)"
-          command -v ffmpeg
-          command -v ffprobe
+          command -v ffmpeg && command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
           python3 - <<'PY'
           import hashlib, json, pathlib, subprocess, zipfile, tempfile, struct, zlib, time
           t0=time.monotonic()
