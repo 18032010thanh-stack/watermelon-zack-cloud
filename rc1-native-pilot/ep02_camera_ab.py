@@ -138,7 +138,7 @@ else:
     rule="B player camera: 70 degree vertical FOV, 13 studs above measured floor, 16 stud distance, 0.3 s follow lag; Blender adaptation"
 # Native visibility diagnostic at seven selected frames only, no search.
 idx=[0,6,12,18,24,30,37]
-scene=bpy.context.scene;dg=scene.evaluated_depsgraph_get()
+scene=bpy.context.scene;dg=bpy.context.evaluated_depsgraph_get()
 checks=[]
 for i in idx:
     c=cameras[i];p=Vector(c["pos"]);row={}
