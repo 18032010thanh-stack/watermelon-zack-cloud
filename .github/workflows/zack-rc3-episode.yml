@@ -39,6 +39,10 @@ on:
         type: number
         required: false
         default: 0
+      bake:
+        type: string
+        required: false
+        default: '{}'
 permissions:
   contents: read
   actions: read
@@ -60,6 +64,31 @@ jobs:
         with:
           persist-credentials: false
       - run: python -c 'import PIL' || python -m pip install Pillow
+      - uses: actions/cache@v4
+        if: ${{ inputs.bake != '{}' }}
+        with:
+          path: ~/.cache/zack-blender
+          key: ${{ env.BLENDER_CACHE }}
+      - name: Optional author bake
+        if: ${{ inputs.bake != '{}' }}
+        env:
+          BAKE_CONFIG: ${{ inputs.bake }}
+          KEY: ${{ inputs.key }}
+          SOURCE_RUN: ${{ inputs.source_run }}
+          SOURCE_ARTIFACT: ${{ inputs.source_artifact }}
+          PLAN_FILE: ${{ inputs.plan_file }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          python -c 'import PIL,numpy' || python -m pip install Pillow numpy
+          python working/rc2/rc3_bake.py --key "$KEY" --source-run "$SOURCE_RUN" --artifact "$SOURCE_ARTIFACT" --file "$PLAN_FILE" --config "$BAKE_CONFIG" --output baked-plan.json
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.bake != '{}' }}
+        with:
+          name: rc3-bake-${{ inputs.key }}
+          path: baked/
+          compression-level: 0
+          if-no-files-found: error
       - name: Plan this episode
         id: plan
         env:
@@ -73,13 +102,9 @@ jobs:
           FRAME_SECONDS: ${{ inputs.frame_seconds }}
           WATCHDOG_FIRST: ${{ inputs.watchdog_first }}
           WATCHDOG_GAP: ${{ inputs.watchdog_gap }}
-        run: >-
-          python working/rc2/rc3.py prepare
-          --key "$KEY" --source-run "$SOURCE_RUN" --artifact "$SOURCE_ARTIFACT" --file "$PLAN_FILE"
-          --slots "$SLOTS" --resume-runs "$RESUME_RUNS"
-          --overhead "$OVERHEAD" --frame-seconds "$FRAME_SECONDS"
-          --watchdog-first "$WATCHDOG_FIRST" --watchdog-gap "$WATCHDOG_GAP"
-          --output plans/plan.json
+        run: |
+          if test -f baked-plan.json; then SOURCE_RUN=0; SOURCE_ARTIFACT=""; PLAN_FILE=baked-plan.json; fi
+          python working/rc2/rc3.py prepare --key "$KEY" --source-run "$SOURCE_RUN" --artifact "$SOURCE_ARTIFACT" --file "$PLAN_FILE" --slots "$SLOTS" --resume-runs "$RESUME_RUNS" --overhead "$OVERHEAD" --frame-seconds "$FRAME_SECONDS" --watchdog-first "$WATCHDOG_FIRST" --watchdog-gap "$WATCHDOG_GAP" --output plans/plan.json
       - uses: actions/upload-artifact@v4
         with:
           name: rc3-plan-${{ inputs.key }}
