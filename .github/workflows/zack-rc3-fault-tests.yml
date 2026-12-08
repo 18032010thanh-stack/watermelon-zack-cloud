@@ -1,0 +1,19 @@
+name: Zack RC3 fault tests
+on:
+  push:
+    branches: [zack-rc3-benchmark]
+    paths: ['.github/workflows/zack-rc3-fault-tests.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  faults:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -c 'import PIL' || python -m pip install Pillow
+      - name: Test existing RC2 planner and RC3 recovery
+        run: |
+          python -m py_compile working/rc2/rc3.py working/rc2/rc3_bake.py working/rc2/benchmark_rc3.py
+          python working/rc2/test_rc3_faults.py
