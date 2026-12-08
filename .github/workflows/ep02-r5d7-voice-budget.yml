@@ -1,0 +1,31 @@
+name: EP02 R5D7 beat-budget voice
+on:
+  push:
+    branches: [rc1-r5-b09-render-audit]
+    paths: [.github/workflows/ep02-r5d7-voice-budget.yml]
+permissions:
+  contents: read
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: |
+          python -m pip install 'gTTS==2.5.4' 'faster-whisper==1.2.1'
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+      - run: |
+          set -euo pipefail
+          mkdir -p voice-out
+          python render_audit/ep02_r5d5/voice_budget.py 2>&1 | tee voice-out/voice.log
+          (cd voice-out; sha256sum *.mp3 *.json > SHA256SUMS.txt; if [ -f narration.wav ]; then sha256sum narration.wav >> SHA256SUMS.txt; fi; sha256sum -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep02-r5d7-voice-budget
+          path: voice-out/
+          retention-days: 14
+          if-no-files-found: warn
