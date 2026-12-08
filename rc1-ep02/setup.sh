@@ -2,13 +2,23 @@
 set -euo pipefail
 mkdir -p source
 # Same immutable artifacts and hashes as B09 baseline.
-fetch() { gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "$2"; }
+fetch() {
+  local id="$1" destination="$2"
+  for attempt in 1 2; do
+    if timeout 150s gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$destination.part"; then
+      mv "$destination.part" "$destination"
+      return
+    fi
+  done
+  echo "Failed to download pinned city artifact $id after two attempts" >&2
+  return 1
+}
 fetch 15994659468 source/working.zip
 echo '5e2ae8ad59d1ef7560e064e398b361d84495f201235e14299304801e581271eb  source/working.zip' | sha256sum -c -
 unzip -jo source/working.zip MODERN_CITY_OPTIMIZED_WORKING.blend -d source
 echo '343f04b51ff2d01c46dc9eab9b1773e885ac18041074a64ebf563d5bbeff95f9  source/MODERN_CITY_OPTIMIZED_WORKING.blend' | sha256sum -c -
-sudo apt-get update -qq
-sudo apt-get install -y xvfb xauth libgl1 libgl1-mesa-dri libegl1 libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libice6 libxxf86vm1 python3-numpy ffmpeg
+sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 update -qq
+sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 install -y xvfb xauth libgl1 libgl1-mesa-dri libegl1 libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libice6 libxxf86vm1 python3-numpy ffmpeg
 cache="$HOME/.cache/bo-blender-5.0.1"
 mkdir -p "$cache"
 archive=blender-5.0.1-linux-x64.tar.xz

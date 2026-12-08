@@ -18,6 +18,7 @@ jobs:
       resolution: ${{ steps.plan.outputs.resolution }}
       frames: ${{ steps.plan.outputs.frames }}
       preview_base_run: ${{ steps.plan.outputs.preview_base_run }}
+      preview_previous_run: ${{ steps.plan.outputs.preview_previous_run }}
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
@@ -27,18 +28,23 @@ jobs:
           resolution=540x960
           frames=506
           preview_base_run=0
+          preview_previous_run=0
           if [[ -f rc1-ep02/final-approved ]]; then
             mode=final
             resolution=1080x1920
             frames=2536
           elif [[ -f rc1-ep02/preview-base-run ]]; then
             preview_base_run="$(cat rc1-ep02/preview-base-run)"
+            if [[ -f rc1-ep02/preview-recovery.json ]]; then
+              preview_previous_run="$(jq -r .run rc1-ep02/preview-recovery.json)"
+            fi
           fi
           echo "matrix=$(python3 rc1-ep02/shards.py "$mode")" >> "$GITHUB_OUTPUT"
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "resolution=$resolution" >> "$GITHUB_OUTPUT"
           echo "frames=$frames" >> "$GITHUB_OUTPUT"
           echo "preview_base_run=$preview_base_run" >> "$GITHUB_OUTPUT"
+          echo "preview_previous_run=$preview_previous_run" >> "$GITHUB_OUTPUT"
   render:
     needs: prepare
     runs-on: ubuntu-latest
@@ -69,7 +75,9 @@ jobs:
         with:
           path: ~/.cache/bo-blender-5.0.1
           key: bo-blender-5.0.1-linux-x64-official-archive-v1
-      - run: bash rc1-ep02/setup.sh
+      - name: Prepare pinned Blender and city
+        timeout-minutes: 12
+        run: bash rc1-ep02/setup.sh
       - name: Render full-motion shot range
         run: |
           mkdir -p shard
@@ -98,6 +106,15 @@ jobs:
           run-id: ${{ needs.prepare.outputs.preview_base_run }}
           github-token: ${{ github.token }}
           pattern: shot-B02-*
+          path: shots
+          merge-multiple: true
+      - name: Reuse completed corrected B01 shards
+        if: needs.prepare.outputs.preview_previous_run != '0'
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ needs.prepare.outputs.preview_previous_run }}
+          github-token: ${{ github.token }}
+          pattern: shot-B01-*
           path: shots
           merge-multiple: true
       - uses: actions/download-artifact@v4

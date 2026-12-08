@@ -26,4 +26,9 @@ for beat in (segments[:2] if mode == "preview" else segments):
             "last": min(first + size - 1, beat["frames"]),
             "name": f"{beat['id']}-{first:04d}",
         })
+recovery = root / "preview-recovery.json"
+if reuse_preview and recovery.is_file():
+    first = json.loads(recovery.read_text())["first"]
+    shards = [shard for shard in shards if shard["first"] == first]
+    assert len(shards) == 1, "Expected exactly one missing preview range"
 print(json.dumps({"include": shards}, separators=(",", ":")))
