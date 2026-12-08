@@ -1,0 +1,38 @@
+name: Zack RC3 quality and checkpoint integration
+on:
+  push:
+    branches: [zack-rc3-benchmark]
+    paths: ['.github/workflows/zack-rc3-integration.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rc3-bench-*
+          run-id: 48058226776
+          github-token: ${{ github.token }}
+          path: results
+      - run: python -c 'import PIL,numpy' || python -m pip install Pillow numpy
+      - run: python working/rc2/benchmark_rc3_quality.py results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc3-quality-diagnostic
+          path: report/
+  checkpoint:
+    uses: ./.github/workflows/zack-rc3-episode.yml
+    with:
+      key: pair02-preview-d
+      source_run: 48022295535
+      source_artifact: pair02-preview-plans
+      plan_file: D.json
+      slots: 4
+      resume_runs: '[48022295535]'
+      overhead: 72.77
+      frame_seconds: 4.805
