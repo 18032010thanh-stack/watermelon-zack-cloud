@@ -1,0 +1,158 @@
+{
+  "lantern_glass.009": {
+    "artifact": 16106217122,
+    "bulb": "bulbs.009",
+    "position": [
+      326.6544494628906,
+      -223.13682556152344,
+      20.354141235351562
+    ],
+    "aim": [
+      322.8978576660156,
+      -223.12142944335938,
+      4.25001060962677
+    ],
+    "anchor": [
+      322.8978576660156,
+      -223.12142944335938,
+      1.75001060962677
+    ],
+    "energy": 28000,
+    "color": [
+      1,
+      0.82,
+      0.52
+    ],
+    "spot_degrees": 64,
+    "spot_blend": 0.32,
+    "lens_hex": "#ffe3ad",
+    "emission": 3.0,
+    "scope": "static response reference only",
+    "moving_owner_pool_verified": false
+  },
+  "lantern_glass.013": {
+    "artifact": 16106094856,
+    "bulb": "bulbs.013",
+    "position": [
+      326.6544189453125,
+      -275.6368408203125,
+      20.354145050048828
+    ],
+    "aim": [
+      322.8978271484375,
+      -275.6214599609375,
+      4.250013113021851
+    ],
+    "anchor": [
+      322.8978271484375,
+      -275.6214599609375,
+      1.7500131130218506
+    ],
+    "energy": 28000,
+    "color": [
+      1,
+      0.82,
+      0.52
+    ],
+    "spot_degrees": 64,
+    "spot_blend": 0.32,
+    "lens_hex": "#ffe3ad",
+    "emission": 3.0,
+    "scope": "static response reference only",
+    "moving_owner_pool_verified": false
+  },
+  "lantern_glass.023": {
+    "artifact": 16106312683,
+    "bulb": "bulbs.023",
+    "position": [
+      221.7303466796875,
+      -223.1368408203125,
+      20.354143142700195
+    ],
+    "aim": [
+      225.4737548828125,
+      -223.1214599609375,
+      4.250009536743164
+    ],
+    "anchor": [
+      225.4737548828125,
+      -223.1214599609375,
+      1.750009536743164
+    ],
+    "energy": 28000,
+    "color": [
+      1,
+      0.82,
+      0.52
+    ],
+    "spot_degrees": 64,
+    "spot_blend": 0.32,
+    "lens_hex": "#ffe3ad",
+    "emission": 3.0,
+    "scope": "static response reference only",
+    "moving_owner_pool_verified": false
+  },
+  "lantern_glass.020": {
+    "artifact": 16105184633,
+    "bulb": "bulbs.020",
+    "position": [
+      378.5670471191406,
+      -253.13731384277344,
+      20.354141235351562
+    ],
+    "aim": [
+      382.3104553222656,
+      -253.12193298339844,
+      4.250008821487427
+    ],
+    "anchor": [
+      382.3104553222656,
+      -253.12193298339844,
+      1.7500088214874268
+    ],
+    "energy": 28000,
+    "color": [
+      1,
+      0.82,
+      0.52
+    ],
+    "spot_degrees": 64,
+    "spot_blend": 0.32,
+    "lens_hex": "#ffe3ad",
+    "emission": 3.0,
+    "scope": "static response reference only",
+    "moving_owner_pool_verified": false
+  },
+  "lantern_glass.024": {
+    "artifact": 16066715374,
+    "source_commit": "eb4251b99e67ac464970ae9ea63966a9d2681df4",
+    "bulb": "bulbs.024",
+    "position": [
+      573.6046142578125,
+      -178.1368408203125,
+      20.35414695739746
+    ],
+    "aim": [
+      567.4046020507812,
+      -171.8868408203125,
+      4.2500081062316895
+    ],
+    "anchor": [
+      567.4046020507812,
+      -174.1368408203125,
+      1.7500081062316895
+    ],
+    "energy": 28000,
+    "color": [
+      1,
+      0.82,
+      0.52
+    ],
+    "spot_degrees": 64,
+    "spot_blend": 0.32,
+    "lens_hex": "#ffe3ad",
+    "emission": 3.0,
+    "scope": "R4 pilot; geometry clearance, different light look, visual shadow pursuit HOLD",
+    "moving_owner_pool_verified": false
+  }
+}
