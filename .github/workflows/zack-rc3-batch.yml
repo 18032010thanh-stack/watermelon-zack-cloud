@@ -48,4 +48,5 @@ jobs:
       frame_seconds: ${{ matrix.frame_seconds || 0 }}
       watchdog_first: ${{ matrix.watchdog_first || 0 }}
       watchdog_gap: ${{ matrix.watchdog_gap || 0 }}
+      post_batch_size: ${{ matrix.post_batch_size || 0 }}
       bake: ${{ toJSON(matrix.bake || fromJSON('{}')) }}
