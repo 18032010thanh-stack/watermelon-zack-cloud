@@ -1,0 +1,65 @@
+name: Zack RC2 pair 02 voice
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-rc2-pair02-voice.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: [C, D]
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install edge-tts
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Generate narration and measured phrase timeline
+        env:
+          EP: ${{ matrix.episode }}
+        run: |
+          python - <<'PY'
+          import asyncio, json, os, subprocess, wave
+          from pathlib import Path
+          import edge_tts
+          phrases = {
+              'C': ['Mẹ vừa gọi tên cậu bé, cậu đã vội nói: Con không làm!', 'Mẹ ngạc nhiên nhìn cậu. Bà chưa hỏi gì cả.', 'Cậu cố cười như không có chuyện gì,', 'nhưng càng giải thích, vẻ mặt càng đáng ngờ.', 'Mẹ chỉ định khen cậu hôm nay ngoan.', 'Nghe vậy, cậu đứng hình mất một nhịp.'],
+              'D': ['Mẹ nghiêm mặt bảo cậu bé: Mẹ có chuyện quan trọng cần nói.', 'Cậu lập tức đứng thẳng, lo lắng chờ nghe.', 'Mẹ im lặng một lúc, rồi nhìn sang một bên.', 'Cậu càng lúc càng căng thẳng.', 'Cuối cùng mẹ bật cười: Mẹ quên mất định nói gì rồi!', 'Cậu thở phào, rồi cũng cười theo.']
+          }[os.environ['EP']]
+          out=Path('output'); out.mkdir()
+          async def main():
+              rows=[]; pcm=[]; n=0
+              for i,s in enumerate(phrases):
+                  p=out/f'part{i}.mp3'
+                  for attempt in range(3):
+                      try:
+                          await edge_tts.Communicate(s,'vi-VN-NamMinhNeural',rate='+10%').save(str(p))
+                          break
+                      except Exception:
+                          if attempt==2: raise
+                          await asyncio.sleep(3*(attempt+1))
+                  raw=subprocess.check_output(['ffmpeg','-v','error','-i',str(p),'-f','s16le','-ac','1','-ar','48000','-'])
+                  assert len(raw)>9600
+                  rows.append({'text':s,'start':n/48000,'end':(n+len(raw)//2)/48000})
+                  pcm.append(raw); n+=len(raw)//2; p.unlink()
+              with wave.open(str(out/'raw.wav'),'wb') as w:
+                  w.setnchannels(1); w.setsampwidth(2); w.setframerate(48000); w.writeframes(b''.join(pcm))
+              subprocess.run(['ffmpeg','-v','error','-y','-i',str(out/'raw.wav'),'-af','loudnorm=I=-16:TP=-1.5:LRA=11','-ar','48000','-ac','1',str(out/'voice.wav')],check=True)
+              with wave.open(str(out/'voice.wav'),'rb') as w: duration=w.getnframes()/w.getframerate()
+              assert abs(duration-n/48000)<0.05
+              (out/'raw.wav').unlink()
+              (out/'timeline.json').write_text(json.dumps({'episode':os.environ['EP'],'duration':duration,'phrases':rows,'timing':'decoded phrase boundaries, not word alignment'},ensure_ascii=False,indent=2))
+          asyncio.run(main())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pair02-voice-${{ matrix.episode }}
+          path: output/
+          if-no-files-found: error
