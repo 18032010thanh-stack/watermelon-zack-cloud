@@ -48,9 +48,10 @@ def customize(name,rig):
     attach(torso,rig['joints']['Torso'])
     # Stylized fantasy prop follows the native right hand; no impact animation.
     hand=rig['joints']['Right Arm'];staff=Kit('reaper scythe')
-    staff.cyl(.075,4.1,(.12,.12,-.8),'#60424c',rot=(90,0,0),sides=12)
+    staff.cyl(.105,4.55,(.12,.12,-.8),'#513340',rot=(90,0,0),sides=12)
     # Staff oriented along local Y so it becomes upright in the forward-raised hand pose.
-    staff.box((1.72,.18,.24),(-.75,2.05,-.8),'#a7b8c4',rot=(0,18,0),bevel=.06)
-    staff.box((.75,.16,.23),(-1.67,1.82,-.8),'#c0cbd1',rot=(0,0,28),bevel=.045)
-    staff.box((.48,.15,.18),(-2.07,1.59,-.8),'#c0cbd1',rot=(0,0,45),bevel=.035)
+    staff.box((1.65,.38,.20),(-.75,2.24,-.8),'#bbcdd5',rot=(0,0,6),bevel=.06)
+    staff.box((.95,.33,.18),(-1.87,1.98,-.8),'#d3dfe4',rot=(0,0,32),bevel=.045)
+    staff.box((.73,.23,.14),(-2.42,1.52,-.8),'#e1e7eb',rot=(0,0,52),bevel=.035)
+    staff.box((.46,.12,.11),(-2.65,1.10,-.8),'#e1e7eb',rot=(0,0,70),bevel=.022)
     attach(staff,hand)
