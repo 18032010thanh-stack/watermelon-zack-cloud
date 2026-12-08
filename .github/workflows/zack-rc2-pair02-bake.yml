@@ -1,4 +1,4 @@
-name: Zack RC2 pair 02 bake and motion gate
+name: Zack RC2 pair 02 bake and motion gate (revision 2)
 on:
   push:
     branches: [zack-blender-stories]
