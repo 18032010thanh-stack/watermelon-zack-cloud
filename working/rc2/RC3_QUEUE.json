@@ -1,0 +1,17 @@
+{
+  "render_budget": 4,
+  "episodes": [
+    {
+      "key": "rc3-bake-gate-d",
+      "source_run": 48067240922,
+      "source_artifact": "rc3-bake-rc3-bake-gate-d",
+      "plan_file": "baked-plan.json",
+      "weight": 576,
+      "overhead": 72.77,
+      "frame_seconds": 4.805,
+      "watchdog_first": 300,
+      "watchdog_gap": 180,
+      "post_batch_size": 8
+    }
+  ]
+}
