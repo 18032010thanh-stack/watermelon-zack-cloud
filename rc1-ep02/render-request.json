@@ -1,0 +1,31 @@
+{
+  "mode": "patch",
+  "resolution": "540x960",
+  "ranges": [
+    {
+      "beat": "B03",
+      "first": 106,
+      "last": 107
+    },
+    {
+      "beat": "B03",
+      "first": 203,
+      "last": 204
+    },
+    {
+      "beat": "B08",
+      "first": 120,
+      "last": 121
+    },
+    {
+      "beat": "B10",
+      "first": 127,
+      "last": 128
+    },
+    {
+      "beat": "B10",
+      "first": 159,
+      "last": 160
+    }
+  ]
+}
