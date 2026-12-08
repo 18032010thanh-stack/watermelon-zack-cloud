@@ -20,7 +20,7 @@ jobs:
           set -euo pipefail
           echo '0a9c604d6d8bf37d389c5c5f1f8ff19887c0d9d6919cf178c1542de278265221  render_audit/ep02_r5d5/narration.txt' | sha256sum -c -
           test "$(git rev-parse HEAD:bo-production-voice/edge_vi.py)" = f1fd510ead6a6579575d99dd37f6a4db7e721518
-          python -m pip install edge-tts==7.2.7
+          python -m pip install edge-tts==7.4.2
           command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
       - name: Generate candidate voice and real provider word boundaries
         run: |
