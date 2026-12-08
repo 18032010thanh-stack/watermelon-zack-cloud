@@ -17,8 +17,20 @@ fetch 15994659468 source/working.zip
 echo '5e2ae8ad59d1ef7560e064e398b361d84495f201235e14299304801e581271eb  source/working.zip' | sha256sum -c -
 unzip -jo source/working.zip MODERN_CITY_OPTIMIZED_WORKING.blend -d source
 echo '343f04b51ff2d01c46dc9eab9b1773e885ac18041074a64ebf563d5bbeff95f9  source/MODERN_CITY_OPTIMIZED_WORKING.blend' | sha256sum -c -
-sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 update -qq
-sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 install -y xvfb xauth libgl1 libgl1-mesa-dri libegl1 libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libice6 libxxf86vm1 python3-numpy ffmpeg
+packages=(xvfb xauth libgl1 libgl1-mesa-dri libegl1 libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libice6 libxxf86vm1)
+missing=()
+for package in "${packages[@]}"; do
+  if ! dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null | grep -qx installed; then
+    missing+=("$package")
+  fi
+done
+if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+  missing+=(ffmpeg)
+fi
+if (( ${#missing[@]} )); then
+  sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 update -qq
+  sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 install -y --no-install-recommends "${missing[@]}"
+fi
 cache="$HOME/.cache/bo-blender-5.0.1"
 mkdir -p "$cache"
 archive=blender-5.0.1-linux-x64.tar.xz

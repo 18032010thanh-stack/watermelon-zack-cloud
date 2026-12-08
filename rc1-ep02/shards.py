@@ -31,4 +31,9 @@ if reuse_preview and recovery.is_file():
     first = json.loads(recovery.read_text())["first"]
     shards = [shard for shard in shards if shard["first"] == first]
     assert len(shards) == 1, "Expected exactly one missing preview range"
+final_recovery = root / "final-recovery.json"
+if mode == "final" and final_recovery.is_file():
+    missing = set(json.loads(final_recovery.read_text())["shards"])
+    shards = [shard for shard in shards if shard["name"] in missing]
+    assert {shard["name"] for shard in shards} == missing
 print(json.dumps({"include": shards}, separators=(",", ":")))
