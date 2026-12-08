@@ -96,8 +96,8 @@ for f in range(1,n+1):
         turn(KID,0,(-3,-6,4,-8,2,-2)[k]*a)
         lean(MOM,1.2*breath+(-1,-4,1,2,4,1)[k]*a)
         turn(MOM,0,(-1,5,2,-3,1,0)[k]*a)
-        if k==3:
-            g=smooth(u*4)*(1-smooth((u-.65)/.35))
+        if k in (3,5):
+            g=smooth(u*4)*(1-smooth((u-.65)/.35))*(.55 if k==5 else 1)
             kf,kl=body(KID);c=ns['chest'](KID)
             for sd,sx in (('L',1),('R',-1)):
                 rest=ns['wp'](KID,KID.pose.bones['lowerarm02.'+sd].tail)
@@ -107,13 +107,22 @@ for f in range(1,n+1):
         ke=[('neutral','guilty'),('guilty','guilty'),('guilty','guilty'),('guilty','shock'),('shock','happy'),('happy','laugh')][k]
         me=[('neutral','angry'),('angry','angry'),('angry','neutral'),('neutral','neutral'),('neutral','laugh'),('laugh','happy')][k]
         actor=[MOM,KID,MOM,KID,MOM,KID][k]
-        medium=k in (0,2,3)
+        medium=k in (2,3)
         lean(KID,1.3*breath+(0,-3,2,6,-3,2)[k]*a+(2*math.sin(t*9)*a if k==5 else 0))
         turn(KID,0,(-1,5,0,-7,2,0)[k]*a)
         lean(MOM,1.2*breath+(4,1,-2,0,3,1)[k]*a+(2*math.sin(t*9)*a if k==4 else 0))
         turn(MOM,0,(-3,0,14,10,-4,0)[k]*a)
+        if k==0:
+            g=smooth(u*4)*(1-smooth((u-.55)/.45))
+            mf,ml=body(MOM);c=ns['chest'](MOM)
+            rest=ns['wp'](MOM,MOM.pose.bones['lowerarm02.R'].tail)
+            goal=c+mf*.19-ml*.18+Vector((0,0,-.18))
+            reach(MOM,'R',rest.lerp(goal,.65*g),-mf*.2-ml+Vector((0,0,-.7)))
     # Continue the previous expression across cut boundaries using the source blend.
-    face(KIDB,t,ke[0],ke[1],a,0,f);face(MOMB,t,me[0],me[1],a,0,f)
+    ka=a
+    if ep=='C' and k==5 and u>.45:
+        ke=('shock','guilty');ka=smooth((u-.45)/.55)
+    face(KIDB,t,ke[0],ke[1],ka,0,f);face(MOMB,t,me[0],me[1],a,0,f)
     pose(KID,f);pose(MOM,f);tears('mom',0,f);tears('kid',0,f)
     bpy.context.view_layer.update()
     # Alternate reaction in the final beat while retaining screen direction.
@@ -131,7 +140,7 @@ for f in range(1,n+1):
         assert candidates,'No unobstructed actor camera'
         choices[key]=min(candidates)[1:]
     side,d=choices[key]
-    loc=h+fw*(d-(.09 if k in (0,4,5) else .035)*smooth(u))+lt*side+Vector((0,0,-.07 if medium else .01))
+    loc=h+fw*(d-(.14 if k in (0,5) else .035)*smooth(u))+lt*side+Vector((0,0,-.07 if medium else .01))
     set_cam(loc,focus,40 if medium else 55,h,f,4.0)
     if f==1 or f%30==0 or f==n:rows.append(dict(frame=f,shot=k,actor=actor.name,camera=list(cam.location)))
 sc.frame_start=1;sc.frame_end=n;sc.render.fps=30
