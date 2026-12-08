@@ -2,6 +2,7 @@ import os,sys,pathlib,hashlib,json,math,zlib,base64
 from pathlib import Path
 import bpy
 from mathutils import Vector,Euler
+from mathutils import Quaternion
 def require(ok,msg):
     if not ok: raise RuntimeError(msg)
 def sha(p):
@@ -55,6 +56,13 @@ for fi,(frame,source_frame) in enumerate(zip(data["frames"],payload["source_fram
     focus="red" if case=="b07" else "dad"
     require(frame["actors"][focus]["vis"],"focus not visible")
     subjects=[focus]
+    # Preserve the helper and reaction subjects, not just the chased actor.
+    for name in ("jax","dad"):
+        if name!=focus and name in frame["actors"] and frame["actors"][name]["vis"]:
+            subjects.append(name)
+    for name in subjects:
+        if name not in scales:
+            frame["actors"][name]["face"]="shock"
     sh=focus+"_shadow"
     if sh in frame["actors"] and frame["actors"][sh]["vis"]:
         subjects.append(sh)
@@ -67,11 +75,20 @@ for fi,(frame,source_frame) in enumerate(zip(data["frames"],payload["source_fram
         inside=sum(.025<=u<=.975 and .025<=v<=.975 and d>0 for rows in xy.values() for u,v,d in rows)
         clear_count=sum(unobstructed(cam["pos"],p) for p in targets)
         focus_h=max(v for u,v,d in xy[focus])-min(v for u,v,d in xy[focus])
-        return clear_count,inside,focus_h
-    oldclear,oldinside,oldh=assess(old)
+        boxes={n:(min(p[0] for p in rows),max(p[0] for p in rows),min(p[1] for p in rows),max(p[1] for p in rows)) for n,rows in xy.items()}
+        overlap=0.
+        for n in boxes:
+            for m in boxes:
+                if n>=m:continue
+                u,v=boxes[n],boxes[m]
+                inter=max(0,min(u[1],v[1])-max(u[0],v[0]))*max(0,min(u[3],v[3])-max(u[2],v[2]))
+                area=min((u[1]-u[0])*(u[3]-u[2]),(v[1]-v[0])*(v[3]-v[2]))
+                overlap=max(overlap,inter/max(area,1e-9))
+        return clear_count,inside,focus_h,overlap
+    oldclear,oldinside,oldh,oldover=assess(old)
     total=len(targets)
     chosen=old; chosen_meta={"mode":"original"}; best=None; trials=0
-    if oldclear<total or oldinside<total or oldh<.26:
+    if oldclear<total or oldinside<total or oldh<.26 or oldover>.18:
         origin=Vector(old["pos"])-mid
         original_az=math.degrees(math.atan2(origin.x,origin.y))
         for az_delta in (0,25,-25,55,-55,90,-90,135,-135,180):
@@ -79,23 +96,23 @@ for fi,(frame,source_frame) in enumerate(zip(data["frames"],payload["source_fram
             for el_deg in (12,25,38,0):
                 el=math.radians(el_deg)
                 direction=Vector((math.sin(az)*math.cos(el),math.cos(az)*math.cos(el),math.sin(el)))
-                for distance in (12,16,20,25,31):
+                for distance in (12,16,20,25,31,38):
                     for fov in (45,55):
                         c=dict(pos=list(mid+distance*direction),target=list(mid),roll=0.,fov=float(fov),sx=0.,sy=.04)
-                        cc,ic,h=assess(c);trials+=1
+                        cc,ic,h,ov=assess(c);trials+=1
                         if cc==total and ic==total:
-                            score=(1,min(h,.65),-abs(az_delta),-distance)
+                            score=(1,ov<=.18,min(h,.55),-ov,-abs(az_delta),-distance)
                         else:
-                            score=(0,cc/total,ic/total,min(h,.65))
+                            score=(0,cc/total,ic/total,-ov,min(h,.55))
                         if best is None or score>best[0]:
-                            best=(score,c,cc,ic,h,az_delta,el_deg,distance)
+                            best=(score,c,cc,ic,h,az_delta,el_deg,distance,ov)
         if best is not None:
-            _,c,cc,ic,h,az_delta,el_deg,distance=best
+            _,c,cc,ic,h,az_delta,el_deg,distance,ov=best
             if (cc==total and ic==total and h>=.26) or cc>oldclear or (cc==oldclear and ic>oldinside):
                 chosen=c;chosen_meta=dict(mode="native_sweep",az_delta=az_delta,el=el_deg,distance=distance)
-    cc,ic,h=assess(chosen)
+    cc,ic,h,ov=assess(chosen)
     frame["cam"]=chosen
-    camera_report.append(dict(source_frame=source_frame,subjects=subjects,points=total,old_clear=oldclear,new_clear=cc,old_inside=oldinside,new_inside=ic,old_height=oldh,new_height=h,trials=trials,selection=chosen_meta,scope="native ray and axis-aligned proxy; no posed mesh or temporal camera approval"))
+    camera_report.append(dict(source_frame=source_frame,subjects=subjects,points=total,old_clear=oldclear,new_clear=cc,old_inside=oldinside,new_inside=ic,old_height=oldh,new_height=h,old_overlap=oldover,new_overlap=ov,trials=trials,selection=chosen_meta,scope="native ray and axis-aligned proxy; no posed mesh or temporal camera approval"))
 (out/"CAMERA_SWEEP_RECEIPT.json").write_text(json.dumps(camera_report,indent=2))
 
 bake=out/"sample_bake.json";bake.write_text(json.dumps(data,sort_keys=True))
@@ -132,6 +149,7 @@ def bind(rigs,data):
         for i,scale in enumerate(rows,1):
             rig["root"].scale=scale;rig["root"].keyframe_insert("scale",frame=i)
 prop_receipt=[]
+prop_roots={}
 def bind_props(rigs,data,held):
     sys.path.insert(0,str(root/"bo-scene-props"))
     import small_props
@@ -152,10 +170,42 @@ def bind_props(rigs,data,held):
             on=states[i-1][name]["on"] and fr["actors"][owner]["vis"]
             lights=small_props.set_lamps(ob,on,frame=i)
             require(bool(lights),"missing prop lamps")
+        prop_roots[name]=(ob,lights)
         held.setdefault(owner,[]).append(([ob]+list(ob.children_recursive),0,(last-1)/data["fps"]+.0001))
         prop_receipt.append(dict(prop=name,owner=owner,part=part,states=[row[name]["on"] for row in states],scope="attachment fit and beam coverage not yet approved"))
     (out/"PROP_RECEIPT.json").write_text(json.dumps(prop_receipt,indent=2))
+def aim_flashlight(scene,rigs):
+    # Diagnostic only: rotate the existing flashlight at its measured grip.
+    # Never detach the light from its physical lens or silently approve the rescue.
+    if case!="b06":return
+    ob,lights=prop_roots["jax_flashlight"]
+    rows=[]
+    for i,f in enumerate(data["frames"],1):
+        scene.frame_set(i);bpy.context.view_layer.update()
+        on=payload["prop_states"][i-1]["jax_flashlight"]["on"]
+        target=Vector(f["actors"]["dad"]["loc"])+Vector((0,0,3.3))
+        origin=ob.matrix_world.translation.copy()
+        direction=target-origin
+        require(direction.length>.1,"flashlight target coincides with grip")
+        parent_rot=ob.parent.matrix_world.to_quaternion()
+        local=parent_rot.inverted()@direction.normalized()
+        ob.rotation_mode="QUATERNION";ob.rotation_quaternion=Vector((0,1,0)).rotation_difference(local)
+        ob.keyframe_insert("rotation_quaternion",frame=i)
+        bpy.context.view_layer.update()
+        measurements=[]
+        for light in lights:
+            light.data.energy=300. if on else 0.
+            light.data.keyframe_insert("energy",frame=i)
+            src=light.matrix_world.translation.copy()
+            forward=light.matrix_world.to_quaternion()@Vector((0,0,-1))
+            delta=target-src
+            angle=math.degrees(forward.angle(delta))
+            measurements.append(dict(angle_deg=angle,distance=delta.length,inside_cone=angle<=math.degrees(light.data.spot_size)/2,energy=light.data.energy))
+        rows.append(dict(source_frame=payload["source_frames"][i-1],on=on,beam=measurements,scope="lens axis test only; grip fit, mesh occlusion, brightness and rescue unapproved"))
+    (out/"FLASHLIGHT_AIM_RECEIPT.json").write_text(json.dumps(rows,indent=2))
+    scene.frame_set(1)
 def attest(scene,cam,rigs,data,samples,res):
+    aim_flashlight(scene,rigs)
     assert_native();require(scene.camera==cam and scene.render.engine=="BLENDER_EEVEE","camera or engine drift")
     require([scene.render.resolution_x,scene.render.resolution_y]==res==[540,960] and samples==16,"profile mismatch")
     for i,f in enumerate(data["frames"],1):
