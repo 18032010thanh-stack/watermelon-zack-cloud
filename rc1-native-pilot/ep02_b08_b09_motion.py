@@ -47,7 +47,7 @@ for i,row in enumerate(decode_columns()):
     it=iter(row);states={}
     take=lambda n:[next(it) for _ in range(n)]
     for k in owners:
-        states[k]=dict(loc=take(3),yaw=next(it),joints={j:take(3) for j in joint_order},vis=True,face="shock" if k!="jax" else "happy")
+        states[k]=dict(loc=take(3),yaw=next(it),joints={j:take(3) for j in joint_order},vis=True,face="shock")
     for k in shadow_owners:
         st=copy.deepcopy(states[k]);st["loc"]=take(3);st["face"]=None;states[k+"_shadow"]=st
     cam=dict(pos=take(3),target=take(3),roll=next(it),fov=next(it),sx=next(it),sy=next(it))
@@ -87,38 +87,57 @@ def unobstructed(a,b):
 def proxy_points(st,scale):
     x,y,z=st["loc"]; sx,sy,sz=scale
     return [(x+dx*sx,y+dy*sy,z+dz*sz) for dx in (-1.5,1.5) for dy in (-.9,.9) for dz in (.1,5.4)]
-# Select one stable relative camera offset for the entire shot.
-# Keep the source per-frame target motion; add a continuous framing adjustment.
+# Shot-wide camera optimization: actor readability, foreground occlusion and facing.
+# Retain a single axis and smoothly push in along it. Never jump between per-frame optima.
 allpts=[]
 for i,fr in enumerate(frames):
-    pts=[p for k,st in fr["actors"].items() for p in proxy_points(st,scales[k][i] if k in scales else (1,1,1))]
-    mid=Vector(tuple((min(p[j] for p in pts)+max(p[j] for p in pts))/2 for j in range(3)))
+    pts={k:proxy_points(st,scales[k][i] if k in scales else (1,1,1)) for k,st in fr["actors"].items()}
+    flat=[p for rows in pts.values() for p in rows]
+    mid=Vector(tuple((min(p[j] for p in flat)+max(p[j] for p in flat))/2 for j in range(3)))
     allpts.append((pts,mid))
 def candidate(i,az,el,dist,fov):
-    pts,mid=allpts[i];old=frames[i]["cam"]
-    # Smooth target progression follows measured group center, no frame-wise angle switch.
-    theta=math.radians(az);phi=math.radians(el)
-    direction=Vector((math.sin(theta)*math.cos(phi),math.cos(theta)*math.cos(phi),math.sin(phi)))
-    return dict(pos=list(mid+dist*direction),target=list(mid),roll=old["roll"],fov=float(fov),sx=0.,sy=.04)
-def assess(i,cam):
     pts,mid=allpts[i]
-    xyz=[shots.project(cam,p) for p in pts]
-    inside=sum(.025<=u<=.975 and .025<=v<=.975 and d>0 for u,v,d in xyz)
-    visible=sum(unobstructed(cam["pos"],p) for p in pts)
-    return visible,inside,len(pts)
+    theta,phi=math.radians(az),math.radians(el)
+    direction=Vector((math.sin(theta)*math.cos(phi),math.cos(theta)*math.cos(phi),math.sin(phi)))
+    u=i/max(1,last-1);u=u*u*(3-2*u)
+    return dict(pos=list(mid+dist*(1-.12*u)*direction),target=list(mid),roll=0.,fov=float(fov),sx=0.,sy=.025)
+def assess(i,cam):
+    pts,mid=allpts[i];fr=frames[i]
+    boxes={};inframe={};native_clear={};head_visible={};facing={}
+    for k,rows in pts.items():
+        uv=[shots.project(cam,p) for p in rows]
+        boxes[k]=(min(p[0] for p in uv),max(p[0] for p in uv),min(p[1] for p in uv),max(p[1] for p in uv),sum(p[2] for p in uv)/len(uv))
+        inframe[k]=sum(.025<=u<=.975 and .025<=v<=.975 and d>0 for u,v,d in uv)
+        native_clear[k]=sum(unobstructed(cam["pos"],p) for p in rows)
+    overlaps={}
+    for k in owners:
+        st=fr["actors"][k];x,y,z=st["loc"]
+        head=Vector((x,y,z+4.65));u,v,dep=shots.project(cam,head)
+        q=Vector(cam["pos"])-head;q.z=0
+        # Native avatar forward is +Y before root yaw rotation.
+        forward=Vector((-math.sin(st["yaw"]),math.cos(st["yaw"]),0))
+        facing[k]=q.normalized().dot(forward) if q.length>.001 else 0.
+        occluded=any(m!=k and b[4]<dep and b[0]<=u<=b[1] and b[2]<=v<=b[3] for m,b in boxes.items())
+        head_visible[k]=int(.025<=u<=.975 and .025<=v<=.975 and dep>0 and not occluded and unobstructed(cam["pos"],head))
+        a=boxes[k];area=max(1e-9,(a[1]-a[0])*(a[3]-a[2]))
+        overlaps[k]=max([max(0,min(a[1],b[1])-max(a[0],b[0]))*max(0,min(a[3],b[3])-max(a[2],b[2]))/area for m,b in boxes.items() if m!=k and b[4]<a[4]]+[0.])
+    focus_h=boxes["red"][3]-boxes["red"][2]
+    priority=["red","jax"]
+    focus_native=min(native_clear[k]/8 for k in priority)
+    focus_inside=min(inframe[k]/8 for k in priority)
+    score=(focus_native,focus_inside,min(head_visible[k] for k in priority),sum(head_visible[k] for k in owners),min(facing[k] for k in priority),-max(overlaps[k] for k in priority),min(focus_h,.48),sum(native_clear.values())/(8*len(pts)),sum(inframe.values())/(8*len(pts)))
+    return score,dict(native_clear=native_clear,inframe=inframe,head_visible=head_visible,facing=facing,foreground_overlap=overlaps,red_height=focus_h)
 samples_idx=sorted(set([0,last//4,last//2,3*last//4,last-1]))
 best=None
-for az,el,dist,fov in itertools.product(range(-180,180,30),(8,16,24),(20,26,32,40,48),(45,55)):
-    scores=[assess(i,candidate(i,az,el,dist,fov)) for i in samples_idx]
-    score=(min(v/n for v,c,n in scores),min(c/n for v,c,n in scores),sum(v+c for v,c,n in scores),-dist,-el)
+for az,el,dist,fov in itertools.product(range(-180,180,15),(5,12,20),(18,24,30,38,46),(45,55,65)):
+    vals=[assess(i,candidate(i,az,el,dist,fov))[0] for i in samples_idx]
+    score=tuple(min(v[j] for v in vals) for j in range(len(vals[0])))+(-dist,-el)
     if best is None or score>best[0]:best=(score,az,el,dist,fov)
 _,az,el,dist,fov=best
 camera_report=[]
 for i,fr in enumerate(frames):
-    cam=candidate(i,az,el,dist,fov)
-    v,c,n=assess(i,cam)
-    fr["cam"]=cam
-    camera_report.append(dict(source_frame=payload["source_frames"][i],new_clear=v,new_inside=c,points=n,selection=dict(az=az,el=el,distance=dist,fov=fov),scope="fixed shot offset; native proxy only"))
+    cam=candidate(i,az,el,dist,fov);score,details=assess(i,cam);fr["cam"]=cam
+    camera_report.append(dict(source_frame=payload["source_frames"][i],selection=dict(az=az,el=el,distance=dist,fov=fov,push=.12),**details,scope="shot-wide native and actor proxy; not posed-mesh approval"))
 (out/"CAMERA_SWEEP_RECEIPT.json").write_text(json.dumps(camera_report,indent=2))
 
 bake=out/"sample_bake.json";bake.write_text(json.dumps(data,sort_keys=True))
