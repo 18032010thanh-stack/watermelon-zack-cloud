@@ -87,12 +87,101 @@ def unobstructed(a,b):
 def proxy_points(st,scale):
     x,y,z=st["loc"]; sx,sy,sz=scale
     return [(x+dx*sx,y+dy*sy,z+dz*sz) for dx in (-1.5,1.5) for dy in (-.9,.9) for dz in (.1,5.4)]
+# Joint staging search: vary lateral/longitudinal offsets without changing authored joints.
+# Ground/body proxy checks on the entire continuous path; keep the original as a candidate.
+names=list(actors)
+radius={k:(4.0 if k=="red_shadow" else 2.5 if k.endswith("_shadow") else 1.5) for k in names}
+height={k:(9.72 if k=="red_shadow" else 5.94 if k.endswith("_shadow") else 5.4) for k in names}
+orig={k:[tuple(f["actors"][k]["loc"]) for f in frames] for k in names}
+ground_cache={}
+def ground(x,y):
+    key=(round(x,4),round(y,4))
+    if key not in ground_cache:
+        hit,p,norm,idx,ob,m=scene0.ray_cast(dg0,(x,y,18),(0,0,-1),distance=25)
+        ground_cache[key]=float(p.z) if hit and norm.z>=.8 and ob.name.lower().startswith(("road_","sidewalk","crosswalk")) else None
+    return ground_cache[key]
+def shifted_path(k,dx,dy):
+    ps=orig[k];r=radius[k];h=height[k]
+    xx=ps[0][0]+dx
+    lo=min(p[1] for p in ps)+dy;hi=max(p[1] for p in ps)+dy
+    n=max(1,math.ceil((hi-lo)*4))
+    prior=None
+    for yy in sorted(set([p[1]+dy for p in ps]+[lo+(hi-lo)*i/n for i in range(n+1)])):
+        g=ground(xx,yy)
+        hs=[ground(xx+a,yy+b) for a in (-r,0,r) for b in (-r,0,r)]
+        if g is None or any(z is None for z in hs) or max(hs+[g])-min(hs+[g])>.35:return None
+        for a in (-r,0,r):
+            if not unobstructed((xx+a,yy,g+.15),(xx+a,yy,g+h)):return None
+            if prior:
+                py,pg=prior
+                if any(not unobstructed((xx+a,py,pg+z),(xx+a,yy,g+z)) for z in (.6,h*.5,h*.9)):return None
+        prior=(yy,g)
+    result=[]
+    for x,y,z in ps:
+        old=ground(x,y);new=ground(x+dx,y+dy)
+        if old is None or new is None:return None
+        result.append((x+dx,y+dy,z+new-old))
+    return result
+# Positive Y is behind the fleeing group (travel is -Y).
+# Separate the main silhouettes rather than optimize a camera around a single-file formation.
+desired={"jax":(4,0),"red":(0,0),"dad":(-4,0),"red_shadow":(0,2),"dad_shadow":(-2,12)} if case=="b08" else {"red":(0,0),"resident":(-2,0),"helper":(3,1),"jax":(6,-1),"dad":(-3,0),"red_shadow":(0,0),"resident_shadow":(-2,0),"helper_shadow":(3,2),"dad_shadow":(-2,2)}
+def cost(k,dx,dy,ps):
+    tx,ty=desired[k]
+    v=abs(dx-tx)+.8*abs(dy-ty)+.05*(abs(dx)+abs(dy))
+    if case=="b09" and k in ("jax","dad"):
+        # Reduce exposure by relocating supporting characters outside the strong beam center.
+        for x,y,z in ps[::max(1,last//5)]:
+            for lx,ly in ((372.933807,-256.417908),(367.914795,-256.407501)):
+                along=y-ly
+                if along>0 and abs(x-lx)<along*math.tan(math.radians(32)):
+                    v+=1.5/(1+along/10)
+    return v
+options={}
+for k in names:
+    tx,ty=desired[k]
+    shifts=set(itertools.product((0,-2,2,-4,4,-6,6),(0,-2,2,-4,4)))
+    shifts.update((tx+a,ty+b) for a in (-2,0,2) for b in (-2,0,2))
+    shifts.add((0,0))
+    opts=[]
+    for dx,dy in sorted(shifts):
+        ps=shifted_path(k,dx,dy)
+        if ps is not None:opts.append((cost(k,dx,dy,ps),dx,dy,ps))
+    options[k]=sorted(opts,key=lambda v:v[:3])
+def compatible(k,c,m,q):
+    # Owner/shadow and owner/owner separation. Includes every sampled frame.
+    min_gap=radius[k]+radius[m]+.15
+    return all(math.hypot(a[0]-b[0],a[1]-b[1])>=min_gap for a,b in zip(c[3],q[3]))
+order=sorted(names,key=lambda k:(len(options[k]),0 if k=="red" else 1,k))
+beam=[(0.,{})]
+tried=0
+for k in order:
+    next_beam=[]
+    for total,chosen in beam:
+        for c in options[k]:
+            tried+=1
+            if all(compatible(k,c,m,q) for m,q in chosen.items()):
+                next_beam.append((total+c[0],dict(chosen,**{k:c})))
+    next_beam.sort(key=lambda p:p[0])
+    beam=next_beam[:96]
+    if not beam:break
+stage={"case":case,"candidate_counts":{k:len(v) for k,v in options.items()},"combinations_tried":tried,"status":"BLOCKED_NO_FORMATION","selected":{},"scope":"native floor and swept proxy only; authored joints unchanged"}
+if beam:
+    chosen=beam[0][1]
+    require(set(chosen)==set(names),"incomplete formation")
+    for k,c in chosen.items():
+        for f,p in zip(frames,c[3]):f["actors"][k]["loc"]=list(p)
+        stage["selected"][k]={"offset":[c[1],c[2]],"cost":c[0]}
+    stage["status"]="CANDIDATE_ONLY"
+(out/"FORMATION_RECEIPT.json").write_text(json.dumps(stage,indent=2))
+require(stage["status"]=="CANDIDATE_ONLY","no compatible native formation; do not render")
+
 # Shot-wide camera optimization: actor readability, foreground occlusion and facing.
 # Retain a single axis and smoothly push in along it. Never jump between per-frame optima.
 allpts=[]
 for i,fr in enumerate(frames):
     pts={k:proxy_points(st,scales[k][i] if k in scales else (1,1,1)) for k,st in fr["actors"].items()}
-    flat=[p for rows in pts.values() for p in rows]
+    focus_names=("red","red_shadow","jax") if case=="b08" else ("red","red_shadow")
+    flat=[p for k in focus_names for p in pts[k]]
     mid=Vector(tuple((min(p[j] for p in flat)+max(p[j] for p in flat))/2 for j in range(3)))
     allpts.append((pts,mid))
 def candidate(i,az,el,dist,fov):
@@ -125,11 +214,16 @@ def assess(i,cam):
     priority=["red","jax"]
     focus_native=min(native_clear[k]/8 for k in priority)
     focus_inside=min(inframe[k]/8 for k in priority)
-    score=(focus_native,focus_inside,min(head_visible[k] for k in priority),sum(head_visible[k] for k in owners),min(facing[k] for k in priority),-max(overlaps[k] for k in priority),min(focus_h,.48),sum(native_clear.values())/(8*len(pts)),sum(inframe.values())/(8*len(pts)))
+    priority=["red","jax"] if case=="b08" else ["red"]
+    focus_native=min(native_clear[k]/8 for k in priority)
+    focus_inside=min(inframe[k]/8 for k in priority)
+    red_shadow_ok=min(native_clear["red_shadow"],inframe["red_shadow"])/8
+    ov=max(overlaps[k] for k in priority)
+    score=(focus_native,focus_inside,min(head_visible[k] for k in priority),red_shadow_ok,ov<=.20, min(focus_h,.42),-ov,min(facing[k] for k in priority),sum(head_visible[k] for k in owners),sum(inframe.values())/(8*len(pts)))
     return score,dict(native_clear=native_clear,inframe=inframe,head_visible=head_visible,facing=facing,foreground_overlap=overlaps,red_height=focus_h)
 samples_idx=sorted(set([0,last//4,last//2,3*last//4,last-1]))
 best=None
-for az,el,dist,fov in itertools.product(range(-180,180,15),(5,12,20),(18,24,30,38,46),(45,55,65)):
+for az,el,dist,fov in itertools.product(range(-180,180,15),(5,12,20),(12,16,20,25,32),(45,55,65)):
     vals=[assess(i,candidate(i,az,el,dist,fov))[0] for i in samples_idx]
     score=tuple(min(v[j] for v in vals) for j in range(len(vals[0])))+(-dist,-el)
     if best is None or score>best[0]:best=(score,az,el,dist,fov)
