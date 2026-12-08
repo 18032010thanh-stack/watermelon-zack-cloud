@@ -1,5 +1,5 @@
 {
-  "status": "MOTION_PREVIEW_RENDERING",
+  "status": "FINAL_RENDER_COMPLETE_TECHNICAL_PASS_CREATIVE_REVIEW_PENDING",
   "episodes": {
     "A": {
       "title": "Tự thú nhầm",
@@ -18,14 +18,18 @@
     "voice": 47854346594,
     "initial_acting_preview": 47852949839,
     "full_bake_and_sparse_qa": 47856247854,
-    "motion_preview": 47858703755
+    "motion_preview": 47858703755,
+    "final": 47870556378,
+    "two_shot_test": 47867805060,
+    "two_shot_refinement": 47869148229
   },
   "verified": {
     "voice_jobs": "2/2 success",
     "scene_bake": "2/2 success",
     "sparse_qa": "26 images reviewed; sparse pass only",
     "motion_plan": "success; eight render shards, four per episode",
-    "motion_render": "8 in progress at last check"
+    "motion_render": "8 shards complete; simplified candidate visual pass per FINAL_RELEASE.json",
+    "final_render": "56 shards complete; both assembled artifacts present"
   },
   "constraints": [
     "Only render Blender on GitHub Actions",
@@ -34,9 +38,22 @@
     "Final requires actual motion preview approval and matching manifest hashes"
   ],
   "open_issues": [
-    "Some stiff standing poses and no shared two-shot in sparse QA",
-    "Motion continuity, voice sync and final visual quality not yet verified",
-    "Captions currently supplied as separate SRT, not burned in"
+    "Body acting stiff; two-shot camera candidates rejected, retain approved camera",
+    "Audio listening and word-level caption sync not certified",
+    "Captions supplied separately; not burned into original MP4",
+    "User creative acceptance pending; do not label author-quality equivalent"
   ],
-  "next": "Fetch motion preview artifacts after assembly, review both clips with narration and inspect reaction timing, camera continuity, gestures and captions. Record actual manifest hashes before releasing final; if a defect is material, fix the relevant shot only."
+  "next": "Review user feedback on both final videos. For future episodes apply FAST_WORKFLOW.md; no automatic rerender of these episodes.",
+  "final_artifacts": {
+    "A": {
+      "id": 16104833275,
+      "name": "simple-final-review-A",
+      "frames": 553
+    },
+    "B": {
+      "id": 16104741423,
+      "name": "simple-final-review-B",
+      "frames": 606
+    }
+  }
 }
