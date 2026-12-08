@@ -39,6 +39,10 @@ on:
         type: number
         required: false
         default: 0
+      post_batch_size:
+        type: number
+        required: false
+        default: 0
       bake:
         type: string
         required: false
@@ -102,9 +106,10 @@ jobs:
           FRAME_SECONDS: ${{ inputs.frame_seconds }}
           WATCHDOG_FIRST: ${{ inputs.watchdog_first }}
           WATCHDOG_GAP: ${{ inputs.watchdog_gap }}
+          POST_BATCH_SIZE: ${{ inputs.post_batch_size }}
         run: |
           if test -f baked-plan.json; then SOURCE_RUN=0; SOURCE_ARTIFACT=""; PLAN_FILE=baked-plan.json; fi
-          python working/rc2/rc3.py prepare --key "$KEY" --source-run "$SOURCE_RUN" --artifact "$SOURCE_ARTIFACT" --file "$PLAN_FILE" --slots "$SLOTS" --resume-runs "$RESUME_RUNS" --overhead "$OVERHEAD" --frame-seconds "$FRAME_SECONDS" --watchdog-first "$WATCHDOG_FIRST" --watchdog-gap "$WATCHDOG_GAP" --output plans/plan.json
+          python working/rc2/rc3.py prepare --key "$KEY" --source-run "$SOURCE_RUN" --artifact "$SOURCE_ARTIFACT" --file "$PLAN_FILE" --slots "$SLOTS" --resume-runs "$RESUME_RUNS" --overhead "$OVERHEAD" --frame-seconds "$FRAME_SECONDS" --watchdog-first "$WATCHDOG_FIRST" --watchdog-gap "$WATCHDOG_GAP" --post-batch-size "$POST_BATCH_SIZE" --output plans/plan.json
       - uses: actions/upload-artifact@v4
         with:
           name: rc3-plan-${{ inputs.key }}
