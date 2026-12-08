@@ -1,0 +1,117 @@
+name: Zack RC2 pair 02 full motion preview
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-rc2-pair02-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          python - <<'PY'
+          import sys,json,os,math,itertools
+          from pathlib import Path
+          sys.path.insert(0,'working/rc2')
+          from parallel import make_plan,resolve_refs,fetch,sha,RUNTIME
+          out=Path('plans');out.mkdir()
+          groups=[]
+          for ep in 'CD':
+              scene=dict(run_id=48011240758,artifact='pair02-baked-'+ep,file='episode.blend')
+              audio=dict(run_id=48008175789,artifact='pair02-voice-'+ep,file='voice.wav')
+              rows=resolve_refs([RUNTIME,scene,audio])
+              fetch(rows[scene['run_id']][scene['artifact']],Path('scene_'+ep))
+              fetch(rows[audio['run_id']][audio['artifact']],Path('audio_'+ep))
+              m=json.loads(Path('scene_'+ep+'/manifest.json').read_text())
+              t=json.loads(Path('audio_'+ep+'/timeline.json').read_text())
+              scene['sha256']=sha(Path('scene_'+ep)/scene['file'])
+              audio['sha256']=sha(Path('audio_'+ep)/audio['file'])
+              assert scene['sha256']==m['blend_sha256']
+              assert m['episode']==t['episode']==ep and m['fps']==30
+              n=math.ceil(t['duration']*30)
+              assert m['frames']==n
+              p=dict(version=1,project='pair02-preview-'+ep.lower(),stage='preview',width=360,samples=4,target_job_seconds=1000,setup_seconds=180,max_parallel=8,reuse=[],scenes={'episode':scene},audio=audio,timeline=[dict(scene='episode',first=1,last=n,count=n,seconds_per_frame=6,label='')])
+              q=make_plan(p)
+              (out/f'{ep}.json').write_text(json.dumps(p,indent=2))
+              groups.append([dict(episode=ep,job=j,hash=q['plan_sha256'][:12],shard=j['id']) for j in q['matrix']['include']])
+          jobs=[j for pair in itertools.zip_longest(*groups) for j in pair if j is not None]
+          assert len(jobs)<=256
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('matrix='+json.dumps({'include':jobs},separators=(',',':'))+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pair02-preview-plans
+          path: plans/
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: pair02-preview-plans
+          path: plans
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          python -c 'import PIL,numpy' || python -m pip install Pillow numpy
+      - name: Render native frame shard
+        env:
+          JOB_JSON: ${{ toJSON(matrix.job) }}
+          EP: ${{ matrix.episode }}
+        run: python working/rc2/parallel.py render "plans/$EP.json" --job-json "$JOB_JSON"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc2-pair02-preview-${{ matrix.episode == 'C' && 'c' || 'd' }}-${{ matrix.hash }}-${{ matrix.shard }}
+          path: evidence/
+          compression-level: 0
+          if-no-files-found: warn
+  assemble:
+    needs: [plan, render]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: [C, D]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: pair02-preview-plans
+          path: plans
+      - name: Dependencies
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
+          test -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf || { sudo apt-get update -qq; sudo apt-get install -y fonts-dejavu-core; }
+          python -c 'import PIL' || python -m pip install Pillow
+      - name: Assemble independent episode
+        env:
+          EP: ${{ matrix.episode }}
+        run: python working/rc2/parallel.py assemble "plans/$EP.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pair02-preview-review-${{ matrix.episode }}
+          path: evidence/
+          if-no-files-found: warn
