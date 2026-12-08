@@ -1,0 +1,100 @@
+name: Zack RC2 pair 02 bake and motion gate
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-rc2-pair02-bake.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  bake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: [C, D]
+    env:
+      EP: ${{ matrix.episode }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          python -c 'import PIL,numpy' || python -m pip install Pillow numpy
+          command -v ffmpeg || sudo apt-get install -y ffmpeg
+          bash working/rc2/install_blender.sh
+      - name: Fetch immutable sources and measured voice
+        run: |
+          python - <<'PY'
+          import os,sys,json
+          from pathlib import Path
+          sys.path.insert(0,'working/rc2')
+          from parallel import RUNTIME,resolve_refs,fetch,checked_file,safe_extract,sha
+          scene=dict(run_id=47667908519,artifact='a2-author-clean-scene',file='author-clean-packed.blend',sha256='5b51abc5ca532a213d86063a9a6398f0becde765589ea35922a6c702d47a78f6')
+          voice=dict(run_id=48008175789,artifact='pair02-voice-'+os.environ['EP'])
+          refs=[RUNTIME,scene,voice]; rows=resolve_refs(refs)
+          for r,d in zip(refs,['runtime','source','voice']):
+              fetch(rows[r['run_id']][r['artifact']],Path(d))
+          checked_file('source',scene)
+          safe_extract(checked_file('runtime',RUNTIME),Path('rc'))
+          author=list(Path('rc/engine').rglob('kitchen_shots.py'))
+          assert len(author)==1,author
+          Path('author_path.txt').write_text(str(author[0].resolve()))
+          t=json.loads(Path('voice/timeline.json').read_text())
+          assert t['episode']==os.environ['EP']
+          print('VOICE_DURATION',t['duration'],'VOICE_SHA256',sha('voice/voice.wav'))
+          PY
+          python rc/tests/check_package.py
+      - name: Bake new performance
+        run: |
+          /tmp/blender/blender -b "$PWD/source/author-clean-packed.blend" --python-exit-code 1 -P "$PWD/working/rc2/episodes/simple-stories-pair02/bake_pair02.py" -- "$(cat author_path.txt)" "$PWD/baked" "$EP" "$PWD/voice/timeline.json"
+          python - <<'PY'
+          import json,math,hashlib
+          from pathlib import Path
+          p=Path('baked/manifest.json');m=json.loads(p.read_text());t=json.loads(Path('voice/timeline.json').read_text())
+          assert m['frames']==math.ceil(t['duration']*30) and m['fps']==30
+          assert Path('baked/episode.blend').stat().st_size>0
+          h=hashlib.sha256()
+          with open('baked/episode.blend','rb') as f:
+              for b in iter(lambda:f.read(1048576),b''):h.update(b)
+          m['blend_sha256']=h.hexdigest();p.write_text(json.dumps(m,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pair02-baked-${{ matrix.episode }}
+          path: baked/
+          compression-level: 0
+          if-no-files-found: error
+      - name: Render hook and payoff motion probes
+        run: |
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          m=json.loads(Path('baked/manifest.json').read_text());n=m['frames']
+          windows=[list(range(1,min(n+1,61),2)),list(range(max(1,n-59),n+1,2))]
+          frames=sorted(set(sum(windows,[])))
+          root=Path.cwd();raw=root/'raw';raw.mkdir();post=root/'post';post.mkdir();out=root/'review';out.mkdir()
+          subprocess.run(['/tmp/blender/blender','-b',str(root/'baked/episode.blend'),'--python-exit-code','1','-P',str(root/'rc/engine/zack-3d-short/scripts/render_frames.py'),'--',str(raw),'4','360',','.join(map(str,frames))],check=True)
+          for f in frames:
+              name=f'k_{f:04d}.png'
+              subprocess.run(['python','rc/engine/blender-render-farm/scripts/post.py',str(raw/name),str(post/name)],check=True)
+          for i,w in enumerate(windows):
+              folder=root/f'window{i}';folder.mkdir()
+              for j,f in enumerate(w):(folder/f'{j:04d}.png').symlink_to(post/f'k_{f:04d}.png')
+              subprocess.run(['ffmpeg','-v','error','-y','-framerate','15','-i',str(folder/'%04d.png'),'-ss',str((w[0]-1)/30),'-i','voice/voice.wav','-map','0:v','-map','1:a','-t',str(len(w)/15),'-af','apad','-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac',str(out/f'probe_{i}.mp4')],check=True)
+          (out/'probe_manifest.json').write_text(json.dumps({'native_frames':windows,'review_fps':15,'samples':4,'width':360,'status':'MOTION_REVIEW_PENDING'},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pair02-motion-probe-${{ matrix.episode }}
+          path: review/
+          if-no-files-found: error
