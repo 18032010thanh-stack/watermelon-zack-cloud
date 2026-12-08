@@ -1,71 +1,12 @@
 {
   "mode": "patch",
+  "benchmark": true,
   "resolution": "1080x1920",
   "ranges": [
     {
-      "beat": "B03",
-      "first": 80,
-      "last": 93
-    },
-    {
-      "beat": "B03",
-      "first": 94,
-      "last": 108
-    },
-    {
-      "beat": "B03",
-      "first": 109,
-      "last": 123
-    },
-    {
-      "beat": "B03",
-      "first": 124,
-      "last": 138
-    },
-    {
-      "beat": "B03",
-      "first": 187,
-      "last": 202
-    },
-    {
-      "beat": "B03",
-      "first": 203,
-      "last": 219
-    },
-    {
       "beat": "B08",
-      "first": 103,
-      "last": 118
-    },
-    {
-      "beat": "B08",
-      "first": 119,
-      "last": 134
-    },
-    {
-      "beat": "B08",
-      "first": 135,
-      "last": 150
-    },
-    {
-      "beat": "B10",
-      "first": 108,
-      "last": 125
-    },
-    {
-      "beat": "B10",
-      "first": 126,
-      "last": 143
-    },
-    {
-      "beat": "B10",
-      "first": 144,
-      "last": 156
-    },
-    {
-      "beat": "B10",
-      "first": 157,
-      "last": 170
+      "first": 120,
+      "last": 121
     }
   ]
 }

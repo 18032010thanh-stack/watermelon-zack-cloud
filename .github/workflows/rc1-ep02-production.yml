@@ -15,6 +15,7 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       mode: ${{ steps.plan.outputs.mode }}
+      benchmark: ${{ steps.plan.outputs.benchmark }}
       resolution: ${{ steps.plan.outputs.resolution }}
       frames: ${{ steps.plan.outputs.frames }}
       preview_base_run: ${{ steps.plan.outputs.preview_base_run }}
@@ -29,6 +30,11 @@ jobs:
           request=rc1-ep02/render-request.json
           mode="$(jq -er '.mode | select(. == "smoke" or . == "preview" or . == "final" or . == "patch")' "$request")"
           reuse="$(jq -er '(.reuse // false) | tostring | select(. == "false" or . == "true")' "$request")"
+          benchmark="$(jq -er '(.benchmark // false) | tostring | select(. == "false" or . == "true")' "$request")"
+          if [[ "$benchmark" == true ]]; then
+            [[ "$mode" == patch && "$reuse" == false ]]
+            jq -e '.resolution == "1080x1920" and (.ranges | length == 1 and (.[0].last - .[0].first + 1 | . >= 1 and . <= 4))' "$request" >/dev/null
+          fi
           resolution=540x960
           frames=506
           preview_base_run=0
@@ -63,6 +69,7 @@ jobs:
           matrix="$(python3 rc1-ep02/shards.py "$mode" "${planner_options[@]}")"
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "benchmark=$benchmark" >> "$GITHUB_OUTPUT"
           echo "resolution=$resolution" >> "$GITHUB_OUTPUT"
           echo "frames=$frames" >> "$GITHUB_OUTPUT"
           echo "preview_base_run=$preview_base_run" >> "$GITHUB_OUTPUT"
@@ -109,6 +116,19 @@ jobs:
           test "$(find shard/frames -name '*.png' | wc -l)" = "$count"
           ffmpeg -v error -framerate 24 -start_number "$FIRST" -i shard/frames/%04d.png -frames:v "$count" -c:v libx264 -preset fast -crf 16 -threads 4 -pix_fmt yuv420p "shard/$NAME.mp4"
           test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "shard/$NAME.mp4")" = "$count"
+      - name: Reuse verified city and Blender
+        if: needs.prepare.outputs.benchmark == 'true'
+        run: RC1_REUSE_PREPARED=1 bash rc1-ep02/setup.sh
+      - name: Render identical benchmark frames and verify pixels
+        if: needs.prepare.outputs.benchmark == 'true'
+        run: |
+          mkdir -p bench/frames
+          xvfb-run -a blender -b source/MODERN_CITY_OPTIMIZED_WORKING.blend --python-exit-code 1 --python rc1-ep02/render.py -- "$BEAT" "$FIRST" "$LAST" "$RESOLUTION" bench/frames
+          for dir in shard bench; do
+            ffmpeg -v error -framerate 24 -start_number "$FIRST" -i "$dir/frames/%04d.png" -frames:v "$((LAST - FIRST + 1))" -pix_fmt rgb24 -f framemd5 "$dir/pixels.framemd5"
+          done
+          cmp shard/pixels.framemd5 bench/pixels.framemd5
+          echo 'BENCHMARK_RGB_FRAMES_IDENTICAL'
       - uses: actions/upload-artifact@v4
         with:
           name: shot-${{ matrix.name }}
@@ -117,7 +137,7 @@ jobs:
           retention-days: 14
   bundle_patch:
     needs: [prepare, render]
-    if: needs.prepare.outputs.mode == 'patch' && needs.prepare.outputs.resolution == '1080x1920'
+    if: needs.prepare.outputs.mode == 'patch' && needs.prepare.outputs.resolution == '1080x1920' && needs.prepare.outputs.benchmark != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
