@@ -145,21 +145,48 @@ def render_worker(p,j):
     cmd=['/tmp/blender/blender','-b',str(blend.resolve()),'--python-exit-code','1','-P',str((runtime/rc.RENDERER).resolve()),'--',str(raw.resolve()),str(p['samples']),str(p['width']),','.join(map(str,j['frames']))]
     code,times,why=run_blender(cmd,out/'render.log',j['frames'],t0+budget-reserve,first,gap)
     render_wall=time.monotonic()-start;start_post=time.monotonic()
+    # Batch is opt-in, benchmarked at preview settings only; the author post
+    # script is invoked unchanged. A failed batch falls back to isolated calls.
+    batch_size=p.get('post_batch_size',1)
+    rc.require(type(batch_size) is int and 1<=batch_size<=16,'Invalid post batch size')
+    rc.require(batch_size==1 or (p['stage']=='preview' and p['width']==360 and p['samples']==4),'Batch parity only tested at preview 360/4')
+    postscript=str((runtime/rc.POST).resolve())
+    valid=[]
     for f in j['frames']:
-        source=raw/f'k_{f:04d}.png';target=out/'post'/source.name
+        source=raw/f'k_{f:04d}.png'
         if not source.is_file():continue
-        remaining=t0+budget-time.monotonic()
-        if remaining<=0:why=why or 'SALVAGE_BUDGET';break
         try:
             with Image.open(source) as im:rc.require(im.size==size,'Raw size mismatch');im.verify()
-            subprocess.run(['python',str(runtime/rc.POST),str(source),str(target)],check=True,timeout=max(1,remaining))
-            with Image.open(target) as im:rc.require(im.size==size,'Post size mismatch');im.verify()
-            entries[str(f)]=rc.sha(target)
-            if p['stage']=='preview' and f in {j['frames'][0],j['frames'][len(j['frames'])//2],j['frames'][-1]}:
-                (out/'qa_raw').mkdir(exist_ok=True);shutil.copy2(source,out/'qa_raw'/source.name)
-        except (OSError,ValueError,subprocess.SubprocessError) as e:
-            entries.pop(str(f),None);target.unlink(missing_ok=True);print('INVALID_FRAME',f,str(e)[:160])
-        manifest('PARTIAL',render_wall,time.monotonic()-start_post,why)
+            valid.append(f)
+        except (OSError,ValueError) as e:print('INVALID_RAW',f,str(e)[:160])
+    batch_code="import json,runpy,sys;from pathlib import Path\nscript=sys.argv[1];pairs=json.loads(sys.argv[2]);sys.path.insert(0,str(Path(script).parent))\nfor source,target in pairs:\n sys.argv=[script,source,target]\n try:runpy.run_path(script,run_name='__main__')\n except SystemExit as e:\n  if e.code not in (0,None):raise\n"
+    for i in range(0,len(valid),batch_size):
+        group=valid[i:i+batch_size];pairs=[(str(raw/f'k_{f:04d}.png'),str(out/'post'/f'k_{f:04d}.png')) for f in group]
+        remaining=t0+budget-time.monotonic()
+        if remaining<=0:why=why or 'SALVAGE_BUDGET';break
+        done=False
+        if len(group)>1:
+            try:
+                subprocess.run(['python','-c',batch_code,postscript,json.dumps(pairs)],check=True,timeout=max(1,remaining))
+                for _,target in pairs:
+                    with Image.open(target) as im:rc.require(im.size==size,'Batch post size mismatch');im.verify()
+                done=True
+            except (OSError,ValueError,subprocess.SubprocessError) as e:
+                print('BATCH_FALLBACK',str(e)[:160])
+                for _,target in pairs:Path(target).unlink(missing_ok=True)
+        for f,(source,target) in zip(group,pairs):
+            source=Path(source);target=Path(target)
+            remaining=t0+budget-time.monotonic()
+            if remaining<=0 and not done:why=why or 'SALVAGE_BUDGET';break
+            try:
+                if not done:subprocess.run(['python',postscript,str(source),str(target)],check=True,timeout=max(1,remaining))
+                with Image.open(target) as im:rc.require(im.size==size,'Post size mismatch');im.verify()
+                entries[str(f)]=rc.sha(target)
+                if p['stage']=='preview' and f in {j['frames'][0],j['frames'][len(j['frames'])//2],j['frames'][-1]}:
+                    (out/'qa_raw').mkdir(exist_ok=True);shutil.copy2(source,out/'qa_raw'/source.name)
+            except (OSError,ValueError,subprocess.SubprocessError) as e:
+                entries.pop(str(f),None);target.unlink(missing_ok=True);print('INVALID_FRAME',f,str(e)[:160])
+            manifest('PARTIAL',render_wall,time.monotonic()-start_post,why)
     complete=code==0 and set(entries)=={str(x) for x in j['frames']}
     manifest('COMPLETE' if complete else 'PARTIAL',render_wall,time.monotonic()-start_post,why)
     rc.require(complete,'Incomplete shard')
@@ -189,7 +216,7 @@ def status_summary(repo,run):
 def main():
     a=argparse.ArgumentParser();sub=a.add_subparsers(dest='command',required=True)
     x=sub.add_parser('allocate');x.add_argument('--episodes',required=True);x.add_argument('--budget',type=int,required=True)
-    x=sub.add_parser('prepare');x.add_argument('--key',required=True);x.add_argument('--source-run',type=int,default=0);x.add_argument('--artifact',default='');x.add_argument('--file',required=True);x.add_argument('--slots',type=int,required=True);x.add_argument('--resume-runs',default='[]');x.add_argument('--output',required=True);x.add_argument('--overhead',type=float,default=0);x.add_argument('--frame-seconds',type=float,default=0);x.add_argument('--watchdog-first',type=float,default=0);x.add_argument('--watchdog-gap',type=float,default=0)
+    x=sub.add_parser('prepare');x.add_argument('--key',required=True);x.add_argument('--source-run',type=int,default=0);x.add_argument('--artifact',default='');x.add_argument('--file',required=True);x.add_argument('--slots',type=int,required=True);x.add_argument('--resume-runs',default='[]');x.add_argument('--output',required=True);x.add_argument('--overhead',type=float,default=0);x.add_argument('--frame-seconds',type=float,default=0);x.add_argument('--watchdog-first',type=float,default=0);x.add_argument('--watchdog-gap',type=float,default=0);x.add_argument('--post-batch-size',type=int,default=0)
     x=sub.add_parser('render');x.add_argument('plan');x.add_argument('--job-json',required=True)
     x=sub.add_parser('reconcile');x.add_argument('plan');x.add_argument('--result',required=True,choices=['success','failure','skipped','cancelled']);x.add_argument('--output',required=True)
     x=sub.add_parser('assemble');x.add_argument('plan')
@@ -203,6 +230,7 @@ def main():
     if args.command=='prepare':
         p=load_source(args.source_run,args.artifact,args.file);binding=rc.input_binding(p)
         rc.require(args.key==p['project'] and rc.ident(args.key),'Project mismatch')
+        if args.post_batch_size:p['post_batch_size']=args.post_batch_size
         if args.overhead>0:p['setup_seconds']=args.overhead
         if args.frame_seconds>0:
             for shot in p['timeline']:shot['seconds_per_frame']=args.frame_seconds
