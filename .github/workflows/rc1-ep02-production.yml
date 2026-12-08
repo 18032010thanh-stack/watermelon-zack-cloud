@@ -17,6 +17,7 @@ jobs:
       mode: ${{ steps.plan.outputs.mode }}
       resolution: ${{ steps.plan.outputs.resolution }}
       frames: ${{ steps.plan.outputs.frames }}
+      preview_base_run: ${{ steps.plan.outputs.preview_base_run }}
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
@@ -25,15 +26,19 @@ jobs:
           mode=preview
           resolution=540x960
           frames=506
+          preview_base_run=0
           if [[ -f rc1-ep02/final-approved ]]; then
             mode=final
             resolution=1080x1920
             frames=2536
+          elif [[ -f rc1-ep02/preview-base-run ]]; then
+            preview_base_run="$(cat rc1-ep02/preview-base-run)"
           fi
           echo "matrix=$(python3 rc1-ep02/shards.py "$mode")" >> "$GITHUB_OUTPUT"
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "resolution=$resolution" >> "$GITHUB_OUTPUT"
           echo "frames=$frames" >> "$GITHUB_OUTPUT"
+          echo "preview_base_run=$preview_base_run" >> "$GITHUB_OUTPUT"
   render:
     needs: prepare
     runs-on: ubuntu-latest
@@ -86,6 +91,15 @@ jobs:
       FRAMES: ${{ needs.prepare.outputs.frames }}
       MODE: ${{ needs.prepare.outputs.mode }}
     steps:
+      - name: Reuse compatible B02 preview shards
+        if: needs.prepare.outputs.preview_base_run != '0'
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ needs.prepare.outputs.preview_base_run }}
+          github-token: ${{ github.token }}
+          pattern: shot-B02-*
+          path: shots
+          merge-multiple: true
       - uses: actions/download-artifact@v4
         with:
           pattern: shot-*
