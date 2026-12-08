@@ -46,6 +46,37 @@ def envelope(points,r,h):
     return True,"proxy_clear"
 def gap(a,b):return min(math.dist(p,q) for p,q in zip(a,b))
 scales={"red":1.8,"dad":1.1} if case=="b08" else {"red":1.8,"resident":1.1,"helper":1.1,"dad":1.1}
+# Repair failed owner routes first; test intact formations before shadow offsets.
+# B08 uses the already surveyed ROAD076 chase area, not the failed bus-stop lane.
+original_tracks={k:list(v) for k,v in tracks.items()}
+if case=="b08":
+    base=tracks["red"][0]
+    tracks={k:[(x+363.49951-base[0],y-207.49994-base[1]) for x,y in v] for k,v in tracks.items()}
+owner_candidates={}
+for name,ps in tracks.items():
+    candidates=[]
+    for dx,dy in itertools.product((0,-2,2,-4,4,-6,6,-8,8),(0,-2,2,-4,4,-6,6)):
+        qs=[(x+dx,y+dy) for x,y in ps]
+        ok,reason=envelope(qs,1.5,5.4)
+        if ok:
+            candidates.append((abs(dx)+abs(dy),dx,dy,qs))
+    owner_candidates[name]=sorted(candidates,key=lambda c:c[:3])
+owner_solution=None
+def choose_owners(keys,chosen,cost):
+    global owner_solution
+    if owner_solution is not None and cost>=owner_solution[0]:return
+    if not keys:
+        owner_solution=(cost,list(chosen));return
+    k=keys[0]
+    for c in owner_candidates[k]:
+        if all(gap(c[3],other[3])>=3.5 for _,other in chosen):
+            choose_owners(keys[1:],chosen+[(k,c)],cost+c[0])
+choose_owners(sorted(tracks,key=lambda k:len(owner_candidates[k])),[],0)
+owner_restage={}
+if owner_solution is not None:
+    tracks={k:c[3] for k,c in owner_solution[1]}
+    owner_restage={k:{"delta":[tracks[k][0][0]-original_tracks[k][0][0],tracks[k][0][1]-original_tracks[k][0][1]],"points":[[x,y,floor(x,y)] for x,y in tracks[k]]} for k in tracks}
+
 owner_checks={k:dict(zip(("ok","reason"),envelope(v,1.5,5.4))) for k,v in tracks.items()}
 options={};counts={}
 for owner,scale in scales.items():
@@ -81,6 +112,6 @@ if case=="b09":
             g=floor(x,y)
             if g is not None:rows.append([i+1,*[sum(ray(o,(x,y,g+z)) for z in (1.,2.5,4.5)) for o in origins]])
         light[k]=rows
-report=dict(case=case,frames=n,source_sha256=d["source_sha256"],native_sha256=h.hexdigest(),owner_checks=owner_checks,owner_pair_gaps={a+"|"+b:gap(tracks[a],tracks[b]) for a,b in itertools.combinations(tracks,2)},trial_counts=counts,combinations_tried=tried,selected=selected,light_los=light,status="CANDIDATE_ONLY" if best else "NO_COMPATIBLE_OFFSETS",scope="proxy geometry only; no posed mesh, animation, photometry or production approval")
+report=dict(case=case,frames=n,source_sha256=d["source_sha256"],native_sha256=h.hexdigest(),owner_checks=owner_checks,owner_pair_gaps={a+"|"+b:gap(tracks[a],tracks[b]) for a,b in itertools.combinations(tracks,2)},trial_counts=counts,combinations_tried=tried,selected=selected,light_los=light,owner_restage=owner_restage,owner_candidate_counts={k:len(v) for k,v in owner_candidates.items()},status="CANDIDATE_ONLY" if best and all(v["ok"] for v in owner_checks.values()) else "OWNER_OR_SHADOW_BLOCKED",scope="proxy geometry only; no posed mesh, animation, photometry or production approval")
 (out/"GEOMETRY_RECEIPT.json").write_text(json.dumps(report,indent=2))
 print(report["status"],counts)
