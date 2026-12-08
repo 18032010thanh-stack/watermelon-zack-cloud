@@ -1,0 +1,51 @@
+name: Zack RC3 batch
+on:
+  workflow_dispatch:
+    inputs:
+      episodes:
+        description: JSON array of key, plan_file, source_run/artifact, weight, optional bake and resume_runs
+        required: true
+        type: string
+      render_budget:
+        description: Concurrent render slots available after reserving control capacity
+        required: true
+        type: number
+concurrency:
+  group: zack-rc3-batch
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  allocate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.allocate.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: allocate
+        env:
+          EPISODES: ${{ inputs.episodes }}
+          BUDGET: ${{ inputs.render_budget }}
+        run: python working/rc2/rc3.py allocate --episodes "$EPISODES" --budget "$BUDGET"
+  episode:
+    needs: allocate
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.allocate.outputs.matrix) }}
+    uses: ./.github/workflows/zack-rc3-episode.yml
+    with:
+      key: ${{ matrix.key }}
+      source_run: ${{ matrix.source_run || 0 }}
+      source_artifact: ${{ matrix.source_artifact || '' }}
+      plan_file: ${{ matrix.plan_file }}
+      slots: ${{ matrix.slots }}
+      resume_runs: ${{ toJSON(matrix.resume_runs || fromJSON('[]')) }}
+      overhead: ${{ matrix.overhead || 0 }}
+      frame_seconds: ${{ matrix.frame_seconds || 0 }}
+      watchdog_first: ${{ matrix.watchdog_first || 0 }}
+      watchdog_gap: ${{ matrix.watchdog_gap || 0 }}
+      bake: ${{ toJSON(matrix.bake || fromJSON('{}')) }}
