@@ -115,6 +115,22 @@ jobs:
           path: shard/*.mp4
           if-no-files-found: error
           retention-days: 14
+  bundle_patch:
+    needs: [prepare, render]
+    if: needs.prepare.outputs.mode == 'patch' && needs.prepare.outputs.resolution == '1080x1920'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shot-*
+          path: patches
+          merge-multiple: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EP02-camera-patch
+          path: patches/*.mp4
+          if-no-files-found: error
+          retention-days: 14
   assemble:
     needs: [prepare, render]
     if: needs.prepare.outputs.mode == 'preview' || needs.prepare.outputs.mode == 'final'
