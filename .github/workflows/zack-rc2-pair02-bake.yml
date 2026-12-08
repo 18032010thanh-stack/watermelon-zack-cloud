@@ -1,4 +1,4 @@
-name: Zack RC2 pair 02 bake and motion gate (revision 2)
+name: Zack RC2 pair 02 targeted middle-beat gate (revision 3)
 on:
   push:
     branches: [zack-blender-stories]
@@ -74,13 +74,22 @@ jobs:
           path: baked/
           compression-level: 0
           if-no-files-found: error
-      - name: Render hook and payoff motion probes
+      - name: Render only the two weak middle beats per episode
         run: |
           python - <<'PY'
           import json,subprocess
           from pathlib import Path
           m=json.loads(Path('baked/manifest.json').read_text());n=m['frames']
-          windows=[list(range(1,min(n+1,61),2)),list(range(max(1,n-59),n+1,2))]
+          import os,math
+          t=json.loads(Path('voice/timeline.json').read_text())
+          weak=[2,3] if os.environ['EP']=='C' else [1,3]
+          windows=[]
+          for k in weak:
+              p=t['phrases'][k]
+              # Full weak phrase at 15 fps for comparison, native source frames.
+              first=max(1,math.ceil(p['start']*30)+1)
+              last=min(n,math.ceil(p['end']*30))
+              windows.append(list(range(first,last+1,2)))
           frames=sorted(set(sum(windows,[])))
           root=Path.cwd();raw=root/'raw';raw.mkdir();post=root/'post';post.mkdir();out=root/'review';out.mkdir()
           subprocess.run(['/tmp/blender/blender','-b',str(root/'baked/episode.blend'),'--python-exit-code','1','-P',str(root/'rc/engine/zack-3d-short/scripts/render_frames.py'),'--',str(raw),'4','360',','.join(map(str,frames))],check=True)
