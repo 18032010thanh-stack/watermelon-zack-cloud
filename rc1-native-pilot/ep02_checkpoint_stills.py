@@ -39,6 +39,66 @@ profiles={
 "024":([573.604614,-178.136841,20.354147],[567.404602,-171.886841,4.250008])}
 data["set"]="modern_city_native"
 data["look"]=dict(exposure=.3,sat=1.08,contrast=.06,ambient=dict(color="#7d88c6",strength=.54),sun=dict(energy=2.25,az=155.,angle=6.))
+# Native ray-checked camera candidate search, retaining poses and source geometry.
+import shots
+scene0=bpy.context.scene
+bpy.context.view_layer.update()
+dg0=bpy.context.evaluated_depsgraph_get()
+def unobstructed(a,b):
+    a,b=Vector(a),Vector(b);delta=b-a
+    return delta.length<.1 or not scene0.ray_cast(dg0,a,delta.normalized(),distance=max(.001,delta.length-.12))[0]
+def proxy_points(st,scale):
+    x,y,z=st["loc"]; sx,sy,sz=scale
+    return [(x+dx*sx,y+dy*sy,z+dz*sz) for dx in (-1.5,1.5) for dy in (-.9,.9) for dz in (.1,5.4)]
+camera_report=[]
+for fi,(frame,source_frame) in enumerate(zip(data["frames"],payload["source_frames"])):
+    old=frame["cam"]
+    focus="resident" if case=="b01" or source_frame==260 else ("helper" if source_frame==286 else "dad")
+    require(frame["actors"][focus]["vis"],"focus not visible")
+    subjects=[focus]
+    sh=focus+"_shadow"
+    if sh in frame["actors"] and frame["actors"][sh]["vis"]:
+        subjects.append(sh)
+    pts={name:proxy_points(frame["actors"][name],scales[name][fi] if name in scales else (1,1,1)) for name in subjects}
+    targets=[p for rows in pts.values() for p in rows]
+    mid=Vector(tuple((min(p[k] for p in targets)+max(p[k] for p in targets))/2 for k in range(3)))
+    mid.z+=.55
+    def assess(cam):
+        xy={name:[shots.project(cam,p) for p in rows] for name,rows in pts.items()}
+        inside=sum(.025<=u<=.975 and .025<=v<=.975 and d>0 for rows in xy.values() for u,v,d in rows)
+        clear_count=sum(unobstructed(cam["pos"],p) for p in targets)
+        focus_h=max(v for u,v,d in xy[focus])-min(v for u,v,d in xy[focus])
+        return clear_count,inside,focus_h
+    oldclear,oldinside,oldh=assess(old)
+    total=len(targets)
+    chosen=old; chosen_meta={"mode":"original"}; best=None; trials=0
+    if oldclear<total or oldinside<total or oldh<.26:
+        origin=Vector(old["pos"])-mid
+        original_az=math.degrees(math.atan2(origin.x,origin.y))
+        for az_delta in (0,25,-25,55,-55,90,-90,135,-135,180):
+            az=math.radians(original_az+az_delta)
+            for el_deg in (12,25,38,0):
+                el=math.radians(el_deg)
+                direction=Vector((math.sin(az)*math.cos(el),math.cos(az)*math.cos(el),math.sin(el)))
+                for distance in (12,16,20,25,31):
+                    for fov in (45,55):
+                        c=dict(pos=list(mid+distance*direction),target=list(mid),roll=0.,fov=float(fov),sx=0.,sy=.04)
+                        cc,ic,h=assess(c);trials+=1
+                        if cc==total and ic==total:
+                            score=(1,min(h,.65),-abs(az_delta),-distance)
+                        else:
+                            score=(0,cc/total,ic/total,min(h,.65))
+                        if best is None or score>best[0]:
+                            best=(score,c,cc,ic,h,az_delta,el_deg,distance)
+        if best is not None:
+            _,c,cc,ic,h,az_delta,el_deg,distance=best
+            if (cc==total and ic==total and h>=.26) or cc>oldclear or (cc==oldclear and ic>oldinside):
+                chosen=c;chosen_meta=dict(mode="native_sweep",az_delta=az_delta,el=el_deg,distance=distance)
+    cc,ic,h=assess(chosen)
+    frame["cam"]=chosen
+    camera_report.append(dict(source_frame=source_frame,subjects=subjects,points=total,old_clear=oldclear,new_clear=cc,old_inside=oldinside,new_inside=ic,old_height=oldh,new_height=h,trials=trials,selection=chosen_meta,scope="native ray and axis-aligned proxy; no posed mesh or temporal camera approval"))
+(out/"CAMERA_SWEEP_RECEIPT.json").write_text(json.dumps(camera_report,indent=2))
+
 bake=out/"sample_bake.json";bake.write_text(json.dumps(data,sort_keys=True))
 bsets.SET_LOOK["modern_city_native"]="night"; lamps={}
 def native_build(name,scene,look):
