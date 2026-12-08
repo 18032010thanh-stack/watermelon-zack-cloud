@@ -12,7 +12,7 @@ N, FPS, WIDTH, HEIGHT = 38, 24, 540, 960
 SOURCES = {'city_zip':'5e2ae8ad59d1ef7560e064e398b361d84495f201235e14299304801e581271eb','city':'343f04b51ff2d01c46dc9eab9b1773e885ac18041074a64ebf563d5bbeff95f9','bake':'b91e27e74dcd7a9ed8923f4d62aec34a40e06967da7258d3809c9b8a929e8fa5','camera':'351618c991ee59fc2b0bef213cc681a9145ad5b584a4f3160a4ae92479c12ba4'}
 BASE_ARTIFACTS = {16162751814:(1,10),16161463915:(11,20),16163546498:(21,29),16163222650:(30,38)}
 BASE_NAMES = {a:f'ep02-b09-selected-{i}' for i,a in enumerate(BASE_ARTIFACTS,1)}
-WEIGHTS = [24.44]*10+[25.4]*10+[42.1]*9+[41.66]*9
+WEIGHTS = [36.0]*N  # uniform planning prior; old per-range weights confounded by runner CPU
 
 def require(ok,msg):
     if not ok: raise RuntimeError(msg)
@@ -132,7 +132,7 @@ def import_artifact(a,plan,dst,legacy=False,expected_run=None):
             return len(found)
 
 def plan_cmd(a):
-    require(os.getenv('GITHUB_ACTIONS')=='true','GitHub Actions only');require(a.workers in range(1,17),'workers 1..16');require(a.threads in (0,1,2,4,8,16),'threads unsupported');require(not(a.legacy and a.resume),'choose legacy or resume')
+    require(os.getenv('GITHUB_ACTIONS')=='true','GitHub Actions only');require(a.workers in range(1,17),'workers 1..16');require(a.threads == 0,'keep benchmarked default threads; experimental settings belong in separate workflows');require(not(a.legacy and a.resume),'choose legacy or resume')
     identity=make_identity(a.threads);identity.update({'legacy_import':True} if a.legacy else {});p={'identity':identity,'key':key(identity),'fps':FPS,'width':WIDTH,'height':HEIGHT,'count':N,'legacy':a.legacy};root=Path('plan');root.mkdir(exist_ok=True);dst=root/'frames';dst.mkdir(exist_ok=True)
     if a.legacy:
         require(a.threads==0,'legacy uses default threads');require(capture(['git','rev-parse','HEAD:'+SOURCE])==BASE_BLOB,'legacy script drift');require(identity['props_tree']==capture(['git','rev-parse',BASE_SHA+':bo-scene-props']),'legacy props drift');require(identity['motion_sha256']==hashlib.sha256(subprocess.check_output(['git','show',BASE_SHA+':rc1-native-pilot/checkpoint_data/b08_b09_motion.json'])).hexdigest(),'legacy motion drift')
