@@ -1,5 +1,8 @@
 name: Render audit B09 (isolated pilot)
 on:
+  push:
+    branches: [rc1-r5-b09-render-audit]
+    paths: [.github/workflows/render-audit-b09.yml]
   workflow_dispatch:
     inputs:
       workers: {description: 'Maximum number of render workers', type: number, default: 4}
@@ -22,10 +25,10 @@ jobs:
       needed: ${{ steps.plan.outputs.needed }}
     env:
       GH_TOKEN: ${{ github.token }}
-      WORKERS: ${{ inputs.workers }}
-      THREADS: ${{ inputs.threads }}
-      RESUME: ${{ inputs.resume_run }}
-      LEGACY: ${{ inputs.assemble_existing }}
+      WORKERS: ${{ inputs.workers || 4 }}
+      THREADS: ${{ inputs.threads || 0 }}
+      RESUME: ${{ inputs.resume_run || '0' }}
+      LEGACY: ${{ github.event_name == 'push' || inputs.assemble_existing }}
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0, persist-credentials: false}

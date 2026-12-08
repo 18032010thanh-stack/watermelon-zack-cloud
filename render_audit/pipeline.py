@@ -101,18 +101,31 @@ def add_frames(dst,frames):
         if q.exists():require(digest(q)==digest(p),'conflicting duplicate frame')
         else:shutil.copyfile(p,q)
 
-def import_artifact(a,plan,dst,legacy=False):
+def import_artifact(a,plan,dst,legacy=False,expected_run=None):
     """Never execute archive content; extract only named receipts and frames."""
     with tempfile.TemporaryDirectory() as d:
         d=Path(d);fetch_zip(a,d/'a.zip')
+        meta=gh(f'repos/{REPO}/actions/artifacts/{a}')
+        require(not meta['expired'] and meta['digest']=='sha256:'+digest(d/'a.zip'),'archive digest mismatch')
+        if expected_run is not None:require(meta['workflow_run']['id']==expected_run,'artifact run provenance mismatch')
+        if legacy:require(meta['name']==BASE_NAMES[a] and meta['workflow_run']['head_sha']==BASE_SHA,'legacy artifact provenance mismatch')
         with zipfile.ZipFile(d/'a.zip') as z:
-            names=set(z.namelist());recname='RUNTIME_RECEIPT.json' if legacy else 'receipt.json'
+            names=set(z.namelist());require(len(names)==len(z.namelist()),'duplicate archive entries');recname='RUNTIME_RECEIPT.json' if legacy else 'receipt.json'
             require(recname in names,f'artifact {a}: receipt missing');r=json.loads(z.read(recname))
             if legacy:
                 lo,hi=BASE_ARTIFACTS[a];require(r.get('status')=='TECHNICAL_RENDER_COMPLETE' and r.get('shard')==[lo,hi],'legacy range/status')
-                require(r.get('native_sha256')==SOURCES['city'] and r.get('resolution')==[WIDTH,HEIGHT] and r.get('samples')==16,'legacy profile')
+                require(r.get('native_sha256')==SOURCES['city'] and r.get('native_objects')==20401 and r.get('resolution')==[WIDTH,HEIGHT] and r.get('samples')==16,'legacy profile')
+                comparison=json.loads(z.read('COMPARISON_RECEIPT.json'))
+                require(comparison['source_bake_sha256']==SOURCES['bake'],'legacy reference bake mismatch')
+                require(hashlib.sha256(z.read('sample_bake.json')).hexdigest()==r['bake_sha256'],'legacy generated bake mismatch')
+                identity={k:r[k] for k in ('case','variant','source_frames','input_sha256','bake_sha256','native_sha256','resolution','samples')}
+                identity['camera_path_sha256']=hashlib.sha256(z.read('CAMERA_PATH.json')).hexdigest()
+                require('legacy_receipt_identity' not in plan or plan['legacy_receipt_identity']==identity,'cross-shard legacy identity mismatch')
+                plan['legacy_receipt_identity']=identity
+                plan.setdefault('source_artifacts',[]).append({'id':a,'archive_sha256':digest(d/'a.zip'),'range':[lo,hi]})
                 require(set(r['files'])=={f'{i:04d}.png' for i in range(lo,hi+1)},'legacy coverage')
                 r={'render_key':plan['key'],'files':r['files']}
+            require({n for n in names if n.startswith('frames/') and n.endswith('.png')}=={'frames/'+n for n in r.get('files',{})},'archive coverage mismatch')
             for name in r.get('files',{}):
                 require(re.fullmatch(r'\d{4}\.png',name),'unsafe frame name');entry='frames/'+name;require(entry in names,'missing frame');(d/name).write_bytes(z.read(entry))
             found=validate_receipt(d,r,plan['key']);add_frames(dst,found)
@@ -122,9 +135,9 @@ def plan_cmd(a):
     require(os.getenv('GITHUB_ACTIONS')=='true','GitHub Actions only');require(a.workers in range(1,17),'workers 1..16');require(a.threads in (0,1,2,4,8,16),'threads unsupported');require(not(a.legacy and a.resume),'choose legacy or resume')
     identity=make_identity(a.threads);identity.update({'legacy_import':True} if a.legacy else {});p={'identity':identity,'key':key(identity),'fps':FPS,'width':WIDTH,'height':HEIGHT,'count':N,'legacy':a.legacy};root=Path('plan');root.mkdir(exist_ok=True);dst=root/'frames';dst.mkdir(exist_ok=True)
     if a.legacy:
-        require(a.threads==0,'legacy uses default threads');require(capture(['git','hash-object',SOURCE])==BASE_BLOB,'legacy script drift');require(identity['props_tree']==capture(['git','rev-parse',BASE_SHA+':bo-scene-props']),'legacy props drift');require(identity['motion_sha256']==hashlib.sha256(subprocess.check_output(['git','show',BASE_SHA+':rc1-native-pilot/checkpoint_data/b08_b09_motion.json'])).hexdigest(),'legacy motion drift')
+        require(a.threads==0,'legacy uses default threads');require(capture(['git','rev-parse','HEAD:'+SOURCE])==BASE_BLOB,'legacy script drift');require(identity['props_tree']==capture(['git','rev-parse',BASE_SHA+':bo-scene-props']),'legacy props drift');require(identity['motion_sha256']==hashlib.sha256(subprocess.check_output(['git','show',BASE_SHA+':rc1-native-pilot/checkpoint_data/b08_b09_motion.json'])).hexdigest(),'legacy motion drift')
         r=gh(f'repos/{REPO}/actions/runs/{BASE_RUN}');require(r['head_sha']==BASE_SHA and r['conclusion']=='success','legacy provenance');
-        for aid in BASE_ARTIFACTS:import_artifact(aid,p,dst,True)
+        for aid in BASE_ARTIFACTS:import_artifact(aid,p,dst,True,BASE_RUN)
     elif a.resume:
         r=gh(f'repos/{REPO}/actions/runs/{a.resume}');require(r['path'].split('@')[0]=='.github/workflows/render-audit-b09.yml','resume from compatible workflow only');require(r['status']=='completed','resume only completed/cancelled runs')
         # paginated artifact list, only our content-key namespace
@@ -133,7 +146,7 @@ def plan_cmd(a):
             rows=gh(f'repos/{REPO}/actions/runs/{a.resume}/artifacts?per_page=100&page={page}')['artifacts']
             for x in rows:
                 if x['expired']:continue
-                if x['name'].startswith(('b09-worker-'+p['key']+'-','b09-verified-'+p['key']+'-')):import_artifact(x['id'],p,dst)
+                if x['name'].startswith(('b09-worker-'+p['key']+'-','b09-verified-'+p['key']+'-')):import_artifact(x['id'],p,dst,False,a.resume)
             if len(rows)<100:break
             page+=1
     done={int(x.stem) for x in dst.glob('*.png')};missing=set(range(1,N+1))-done
@@ -190,6 +203,9 @@ def merge_cmd(a):
     v=json.loads(capture(['ffprobe','-v','error','-count_frames','-select_streams','v:0','-show_entries','stream=width,height,r_frame_rate,nb_read_frames','-of','json',str(root/'b09-motion.mp4')]))['streams'][0]
     require((v['width'],v['height'],v['r_frame_rate'],int(v['nb_read_frames']))==(WIDTH,HEIGHT,'24/1',N),'MP4 parity failure')
     run(['ffmpeg','-v','error','-y','-framerate',str(FPS),'-start_number','1','-i',str(dst/'%04d.png'),'-vf',"select=not(mod(n\\,4)),scale=180:320,tile=5x2",'-frames:v','1',str(root/'contact.jpg')])
+    write(root/'manifest.json',{'plan':p,'receipt':load(root/'receipt.json'),'video_probe':v,'output_sha256':{n:digest(root/n) for n in ('b09-motion.mp4','contact.jpg')},'visual':'REVIEW_REQUIRED'})
+    (root/'SHA256SUMS.txt').write_text(''.join(digest(x)+'  '+x.name+'\n' for x in sorted(root.iterdir()) if x.is_file() and x.name!='SHA256SUMS.txt'))
+    run(['sha256sum','-c','SHA256SUMS.txt'],cwd=root)
     print('TECHNICAL PASS: 38 frames, silent diagnostic MP4')
 
 if __name__=='__main__':
