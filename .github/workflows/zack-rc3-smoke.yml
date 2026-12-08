@@ -1,0 +1,53 @@
+name: Zack RC3 real preview smoke
+on:
+  push:
+    branches: [zack-rc3-benchmark]
+    paths: ['.github/workflows/zack-rc3-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create 60-native-frame excerpt from immutable baseline
+        run: |
+          command -v ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y ffmpeg; }
+          python - <<'PY'
+          import sys,os,subprocess
+          from pathlib import Path
+          sys.path.insert(0,'working/rc2')
+          import parallel as rc
+          import rc3
+          p=rc3.load_source(48022295535,'pair02-preview-plans','D.json')
+          source=p['audio'];rows=rc.resolve_refs([source])
+          rc.fetch(rows[source['run_id']][source['artifact']],Path('original'))
+          wav=rc.checked_file('original',source)
+          Path('excerpt').mkdir()
+          subprocess.run(['ffmpeg','-v','error','-y','-i',str(wav),'-t','2','-c:a','pcm_s16le','excerpt/voice.wav'],check=True)
+          p['audio']=dict(run_id=int(os.environ['GITHUB_RUN_ID']),artifact='rc3-smoke-input',file='voice.wav',sha256=rc.sha('excerpt/voice.wav'))
+          p.update(project='rc3-smoke-d',timeline=[dict(scene='episode',first=1,last=60,count=60,seconds_per_frame=4.805,label='')],reuse=[],setup_seconds=72.77,max_parallel=2,target_job_seconds=1000,post_batch_size=8)
+          rc3.atomic_json('excerpt/plan.json',p)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc3-smoke-input
+          path: excerpt/
+          if-no-files-found: error
+  episode:
+    needs: prepare
+    uses: ./.github/workflows/zack-rc3-episode.yml
+    with:
+      key: rc3-smoke-d
+      source_run: ${{ fromJSON(github.run_id) }}
+      source_artifact: rc3-smoke-input
+      plan_file: plan.json
+      slots: 2
+      watchdog_first: 300
+      watchdog_gap: 180
+      post_batch_size: 8
