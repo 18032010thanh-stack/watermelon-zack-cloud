@@ -1,4 +1,4 @@
-name: Zack RC2 pair 02 full motion preview
+name: Zack RC2 pair 02 full motion preview V3
 on:
   push:
     branches: [zack-blender-stories]
@@ -26,7 +26,7 @@ jobs:
           out=Path('plans');out.mkdir()
           groups=[]
           for ep in 'CD':
-              scene=dict(run_id=48011240758,artifact='pair02-baked-'+ep,file='episode.blend')
+              scene=dict(run_id=48019683555,artifact='pair02-baked-'+ep,file='episode.blend')
               audio=dict(run_id=48008175789,artifact='pair02-voice-'+ep,file='voice.wav')
               rows=resolve_refs([RUNTIME,scene,audio])
               fetch(rows[scene['run_id']][scene['artifact']],Path('scene_'+ep))
