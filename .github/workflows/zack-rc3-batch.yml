@@ -1,5 +1,8 @@
 name: Zack RC3 batch
 on:
+  push:
+    branches: [zack-rc3-benchmark]
+    paths: ['working/rc2/RC3_QUEUE.json']
   workflow_dispatch:
     inputs:
       episodes:
@@ -30,7 +33,12 @@ jobs:
         env:
           EPISODES: ${{ inputs.episodes }}
           BUDGET: ${{ inputs.render_budget }}
-        run: python working/rc2/rc3.py allocate --episodes "$EPISODES" --budget "$BUDGET"
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            EPISODES=$(python -c 'import json;print(json.dumps(json.load(open("working/rc2/RC3_QUEUE.json"))["episodes"]))')
+            BUDGET=$(python -c 'import json;print(json.load(open("working/rc2/RC3_QUEUE.json"))["render_budget"])')
+          fi
+          python working/rc2/rc3.py allocate --episodes "$EPISODES" --budget "$BUDGET"
   episode:
     needs: allocate
     strategy:
