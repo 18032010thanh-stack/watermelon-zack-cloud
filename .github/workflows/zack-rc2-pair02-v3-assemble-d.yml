@@ -1,0 +1,35 @@
+name: Zack pair 02 V3 independent D assembly
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-rc2-pair02-v3-assemble-d.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  assemble_d:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: pair02-preview-plans
+          run-id: 48022295535
+          github-token: ${{ github.token }}
+          path: plans
+      - name: Dependencies
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y ffmpeg; fi
+          test -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf || { sudo apt-get update -qq; sudo apt-get install -y fonts-dejavu-core; }
+          python -c 'import PIL' || python -m pip install Pillow
+      - name: Assemble verified D shards from original run
+        run: GITHUB_RUN_ID=48022295535 python working/rc2/parallel.py assemble plans/D.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pair02-v3-independent-review-D
+          path: evidence/
+          if-no-files-found: error
