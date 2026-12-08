@@ -118,6 +118,18 @@ for f in range(1,n+1):
             rest=ns['wp'](MOM,MOM.pose.bones['lowerarm02.R'].tail)
             goal=c+mf*.19-ml*.18+Vector((0,0,-.18))
             reach(MOM,'R',rest.lerp(goal,.65*g),-mf*.2-ml+Vector((0,0,-.7)))
+    # V3 targeted mid-story beats only: deliberate weight/torso response and one free-space gesture.
+    if (ep=='C' and k in (2,3)) or (ep=='D' and k in (1,3)):
+        p=smooth(min(1,u/.24))*(1-smooth(max(0,(u-.65)/.35)))
+        # Source lean/head helpers; enter and exit the beat without changing adjoining shots.
+        lean(KID,1.3*breath+(3 if ep=='C' else -3)*p+2*math.sin(u*math.pi)*p)
+        turn(KID,0,(-9 if ep=='D' else 8)*p)
+        # Use only a free-space right-hand target, never prop contact.
+        if ep=='D' or k==2:
+            kf,kl=body(KID);c=ns['chest'](KID)
+            rest=ns['wp'](KID,KID.pose.bones['lowerarm02.R'].tail)
+            goal=c+kf*.16-kl*.20+Vector((0,0,-.21))
+            reach(KID,'R',rest.lerp(goal,.65*p),-kf*.2-kl+Vector((0,0,-.7)))
     # Continue the previous expression across cut boundaries using the source blend.
     ka=a
     if ep=='C' and k==5 and u>.45:
