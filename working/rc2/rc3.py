@@ -134,7 +134,7 @@ def render_worker(p,j):
     subprocess.run(['bash','working/rc2/install_blender.sh'],check=True)
     raw=work/'raw';raw.mkdir();setup=time.monotonic()-t0
     ident=rc.identity(p,j['scene']);size=(p['width'],ident['height']);entries={};times={}
-    policy=p.get('watchdog',{});budget=float(policy.get('worker_budget_seconds',3000));reserve=float(policy.get('salvage_reserve_seconds',180))
+    policy=p.get('watchdog',{});budget=float(policy.get('retry_worker_budget_seconds',policy.get('worker_budget_seconds',3000)) if p.get('recovery_generation',0)>0 else policy.get('worker_budget_seconds',3000));reserve=float(policy.get('salvage_reserve_seconds',180))
     rc.require(120<budget<=3000 and 30<=reserve<budget,'Invalid budget')
     multiplier=float(policy.get('budget_multiplier',0))
     if multiplier:rc.require(multiplier>=1,'Invalid multiplier');budget=min(budget,max(2*reserve+120,multiplier*j['predicted_seconds']))
