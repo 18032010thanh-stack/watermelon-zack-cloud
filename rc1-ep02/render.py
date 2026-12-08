@@ -38,22 +38,29 @@ def main():
         for frame, pose in zip(frames, restored, strict=True):
             frame["actors"][track["actor"]] = pose["actor"]
         track["branches"]["fallback"] = restored
-    if args.beat == "B01":
-        camera_adjustments = json.loads((episode / "b01-camera.json").read_text())
+    camera_file = episode / (args.beat.lower() + "-camera.json")
+    if camera_file.is_file():
+        cameras = json.loads(camera_file.read_text())
+        for number, camera in cameras.items():
+            frames[int(number) - 1]["cam"] = camera
+    lane_shift = 7.5
+    if args.beat in {"B01", "B10"}:
         # The locked building footprint reaches x=572.07. Stage on the road side of it.
-        lane_shift = 7.5
-        for number, frame in enumerate(frames, 1):
-            camera = camera_adjustments.get(str(number), frame["cam"])
-            actor_x = frame["actors"]["resident"]["loc"][0]
-            for pose in frame["actors"].values():
-                pose["loc"][0] += lane_shift
+        # B10 returns to the same resident and street lamp in its first montage half.
+        for frame in frames:
+            resident = frame["actors"]["resident"]
+            if not resident["vis"]:
+                continue
+            actor_x = resident["loc"][0]
+            for actor in ("resident", "resident_shadow"):
+                frame["actors"][actor]["loc"][0] += lane_shift
+            camera = frame["cam"]
             camera["pos"][0] = actor_x + lane_shift + abs(camera["pos"][0] - actor_x) + 2
             camera["pos"][2] += 1.2
             camera["target"][0] += lane_shift
-            frame["cam"] = camera
     require(1 <= args.first <= args.last <= n, "Invalid render range")
     profiles = json.loads((episode / "runtime/LAMP_REFERENCE_PROFILES.json").read_text())
-    if args.beat == "B01":
+    if args.beat in {"B01", "B10"}:
         profiles["lantern_glass.024"]["aim"][0] += lane_shift
     native = set(bpy.context.scene.objects)
     require(bool(native), "Native scene failed to load")
