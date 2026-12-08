@@ -1,1 +1,1 @@
-{"look":"night","surface":"wood","ambience":null,"stage":[-10,-14,10,20],"regions":[[[-10,-14,10,0],"wood"]],"lanes":[],"spots":[]}
+{"use":"custom family house, warm living room and cool night porch","look":"night","surface":"wood","ambience":null,"stage":[-9,-14,9,18],"regions":[[[-10,-15,10,0],"wood"],[[-6,0,6,15],"concrete"]],"lanes":[],"spots":[]}

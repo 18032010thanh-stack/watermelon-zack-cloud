@@ -1,0 +1,149 @@
+name: REMAKE01 Grandpa production
+on:
+  push:
+    branches: [remake01-grandpa-production]
+    paths: ['remake01/**', '.github/workflows/remake01-grandpa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: remake01-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      mode: ${{ steps.plan.outputs.mode }}
+      res: ${{ steps.plan.outputs.res }}
+      samples: ${{ steps.plan.outputs.samples }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: CocajolaOffical/town-story-engine
+          ref: 709befbdfc002d8065014fffa1e86fe174f5b930
+          path: engine
+          persist-credentials: false
+      - id: plan
+        run: |
+          mode=$(cat remake01/mode.txt)
+          if [ "$mode" = final ]; then res=1080x1920; samples=32; else mode=preview; res=540x960; samples=12; fi
+          printf 'mode=%s\nres=%s\nsamples=%s\n' "$mode" "$res" "$samples" >> "$GITHUB_OUTPUT"
+          python -c 'import json; print("matrix="+json.dumps({"include":[{"first":1+i*546//12,"last":(i+1)*546//12,"id":f"{1+i*546//12:04d}"} for i in range(12)]},separators=(",",":")))' >> "$GITHUB_OUTPUT"
+      - name: Bake all 14 shots with author engine
+        run: |
+          python -m compileall -q remake01
+          python remake01/install.py
+          python remake01/scene.py bake.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grandpa-bake
+          path: bake.json
+          if-no-files-found: error
+          retention-days: 14
+  audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng ffmpeg
+          python remake01/audio.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grandpa-audio
+          path: audio/*.wav
+          if-no-files-found: error
+          retention-days: 14
+  render:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      FIRST: ${{ matrix.first }}
+      LAST: ${{ matrix.last }}
+      SHARD: ${{ matrix.id }}
+      MODE: ${{ needs.prepare.outputs.mode }}
+      RES: ${{ needs.prepare.outputs.res }}
+      SAMPLES: ${{ needs.prepare.outputs.samples }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: CocajolaOffical/town-story-engine
+          ref: 709befbdfc002d8065014fffa1e86fe174f5b930
+          path: engine
+          lfs: true
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with: {name: grandpa-bake}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - run: bash remake01/setup.sh
+      - name: Install custom set and render this frame range
+        run: |
+          python remake01/install.py
+          mkdir -p frames clips
+          xvfb-run -a blender -b --python-exit-code 1 --python engine/bounce/render/blender_render.py -- bake.json frames --frames "$FIRST-$LAST" --res "$RES" --samples "$SAMPLES" --quality "$MODE" --blur 0
+          count=$((LAST-FIRST+1))
+          test "$(find frames -name '*.png' | wc -l)" = "$count"
+      - name: Native author captions and flash
+        run: |
+          python -m pip install --quiet pillow numpy opencv-python-headless
+          python remake01/post_shard.py bake.json frames
+      - name: Encode ordered shard
+        run: |
+          count=$((LAST-FIRST+1))
+          ffmpeg -v error -framerate 24 -start_number "$FIRST" -i frames/%04d.png -frames:v "$count" -c:v libx264 -crf 16 -preset fast -threads 4 -pix_fmt yuv420p "clips/$SHARD.mp4"
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "clips/$SHARD.mp4")" = "$count"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grandpa-shard-${{ matrix.id }}
+          path: clips/*.mp4
+          if-no-files-found: error
+          retention-days: 14
+  assemble:
+    needs: [prepare, audio, render]
+    runs-on: ubuntu-latest
+    env:
+      MODE: ${{ needs.prepare.outputs.mode }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: grandpa-shard-*
+          path: clips
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with: {name: grandpa-audio, path: audio}
+      - name: Join and mux full film and separate voice
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          test "$(find clips -name '*.mp4' | wc -l)" = 12
+          find clips -name '*.mp4' | LC_ALL=C sort | sed "s/^/file '/;s/$/'/" > concat.txt
+          if [ "$MODE" = final ]; then stem=FINAL; else stem=PREVIEW; fi
+          ffmpeg -v error -f concat -safe 0 -i concat.txt -i audio/mix.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -t 22.75 -movflags +faststart "REMAKE01_GRANDPA_$stem.mp4"
+          test "$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 "REMAKE01_GRANDPA_$stem.mp4")" = 546
+          cp audio/REMAKE01_GRANDPA_VOICE.wav .
+          printf 'commit=%s\nmode=%s\nframes=546\nfps=24\n' "$GITHUB_SHA" "$MODE" > manifest.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: REMAKE01-grandpa-${{ needs.prepare.outputs.mode }}
+          path: |
+            REMAKE01_GRANDPA_*.mp4
+            REMAKE01_GRANDPA_VOICE.wav
+            manifest.txt
+          if-no-files-found: error
+          retention-days: 14
