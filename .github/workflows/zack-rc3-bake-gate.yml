@@ -1,0 +1,72 @@
+name: Zack RC3 bake integration gate
+on:
+  push:
+    branches: [zack-rc3-benchmark]
+    paths: ['.github/workflows/zack-rc3-bake-gate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bind original full voice and native timeline plans
+        run: |
+          python - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,'working/rc2')
+          import rc3
+          out=Path('plans');out.mkdir()
+          for ep in 'CD':
+              p=rc3.load_source(48022295535,'pair02-preview-plans',ep+'.json')
+              p.update(project='rc3-bake-gate-'+ep.lower(),reuse=[],setup_seconds=72.77,target_job_seconds=1000,max_parallel=1)
+              # Preserve full voice and timeline: bake and assemble all frames
+              # would duplicate production footage. Test bake and plan only.
+              rc3.atomic_json(out/(ep+'.json'),p)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc3-bake-gate-plans
+          path: plans/
+  bake:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        ep: [C,D]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          python -c 'import PIL,numpy' || python -m pip install Pillow numpy
+      - name: Exercise exact RC3 author bake adapter
+        env:
+          EP: ${{ matrix.ep }}
+        run: |
+          KEY="rc3-bake-gate-${EP,,}"
+          CFG=$(python -c 'import json,os;print(json.dumps(dict(episode=os.environ["EP"],script="working/rc2/episodes/simple-stories-pair02/bake_pair02_v4.py")))')
+          python working/rc2/rc3_bake.py --key "$KEY" --source-run "$GITHUB_RUN_ID" --artifact rc3-bake-gate-plans --file "$EP.json" --config "$CFG" --output baked-plan.json
+          cp baked-plan.json baked/baked-plan.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc3-bake-rc3-bake-gate-${{ matrix.ep == 'C' && 'c' || 'd' }}
+          path: baked/
+          compression-level: 0
+          if-no-files-found: error
+      - name: Check new source binding and native timeline
+        run: |
+          python working/rc2/rc3.py prepare --key "rc3-bake-gate-${{ matrix.ep == 'C' && 'c' || 'd' }}" --file baked-plan.json --slots 1 --output verified.json
