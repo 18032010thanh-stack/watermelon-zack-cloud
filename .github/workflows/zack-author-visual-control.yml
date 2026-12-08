@@ -1,0 +1,114 @@
+name: Zack author visual control - temporal noise
+on:
+  push:
+    branches: [zack-rc3-benchmark]
+    paths: ['.github/workflows/zack-author-visual-control.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - {key: author-360-s4, source: author, width: 360, samples: 4, first: 780, last: 839}
+          - {key: author-360-s24, source: author, width: 360, samples: 24, first: 780, last: 839}
+          - {key: author-720-s24, source: author, width: 720, samples: 24, first: 780, last: 839}
+          - {key: own-360-s4, source: own, width: 360, samples: 4, first: 1, last: 60}
+          - {key: own-360-s24, source: own, width: 360, samples: 24, first: 1, last: 60}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47613298456
+          name: zack-blender-optimized-rc1
+          path: inputs/runtime
+      - uses: actions/download-artifact@v4
+        if: matrix.source == 'author'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47639146840
+          name: author-benchmark-scene
+          path: inputs/scene
+      - uses: actions/download-artifact@v4
+        if: matrix.source == 'own'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48067240922
+          name: rc3-bake-rc3-bake-gate-d
+          path: inputs/scene
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Verify exact runtime and input scenes
+        env:
+          SOURCE: ${{ matrix.source }}
+        run: |
+          echo 'a4d19eb3c84326e248d1d2cbbcac8feee635d2f30e4c423b3c4108d855730eb9  inputs/runtime/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip' | sha256sum -c -
+          unzip -q inputs/runtime/ZACK_BLENDER_OPTIMIZED_V1.0-rc1.zip -d rc
+          if [ "$SOURCE" = author ]; then
+            (cd inputs/scene; sed 's@  evidence/@  @' scene.sha256 | sha256sum -c -)
+            echo "BLEND=$PWD/inputs/scene/author-packed.blend" >> "$GITHUB_ENV"
+          else
+            python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          p=Path('inputs/scene/episode.blend')
+          assert hashlib.sha256(p.read_bytes()).hexdigest()==json.loads(Path('inputs/scene/manifest.json').read_text())['blend_sha256']
+          PY
+            echo "BLEND=$PWD/inputs/scene/episode.blend" >> "$GITHUB_ENV"
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libgl1 libegl1 ffmpeg
+          python -c 'import PIL,numpy' || python -m pip install Pillow numpy
+          bash working/rc2/install_blender.sh
+      - name: Render 60 consecutive native frames with unmodified author renderer
+        env:
+          FIRST: ${{ matrix.first }}
+          LAST: ${{ matrix.last }}
+          WIDTH: ${{ matrix.width }}
+          SAMPLES: ${{ matrix.samples }}
+        run: |
+          mkdir -p raw post review
+          /tmp/blender/blender -b "$BLEND" --python-exit-code 1 --python-expr 'import bpy,json; s=bpy.context.scene; print("SCENE_SETTINGS",json.dumps(dict(engine=s.render.engine,denoise=s.cycles.use_denoising,animated_seed=s.cycles.use_animated_seed,seed=s.cycles.seed,motion_blur=s.render.use_motion_blur,fps=s.render.fps,frame_start=s.frame_start,frame_end=s.frame_end)))' | tee review/settings.txt
+          /tmp/blender/blender -b "$BLEND" --python-exit-code 1 -P "$PWD/rc/engine/zack-3d-short/scripts/render_frames.py" -- "$PWD/raw" "$SAMPLES" "$WIDTH" "$FIRST-$LAST" | tee review/render.log
+      - name: Original post processing and matched encoding
+        env:
+          FIRST: ${{ matrix.first }}
+          LAST: ${{ matrix.last }}
+          WIDTH: ${{ matrix.width }}
+          SAMPLES: ${{ matrix.samples }}
+          KEY: ${{ matrix.key }}
+        run: |
+          set -e
+          test "$(find raw -maxdepth 1 -name 'k_*.png' | wc -l)" -eq 60
+          for F in raw/k_*.png; do python rc/engine/blender-render-farm/scripts/post.py "$F" "post/${F##*/}"; done
+          for MODE in raw post; do
+            ffmpeg -nostdin -v error -framerate 30 -start_number "$FIRST" -i "$MODE/k_%04d.png" -frames:v 60 -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p -movflags +faststart "review/$MODE.mp4"
+            ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_read_frames,duration -of json "review/$MODE.mp4" > "review/$MODE.json"
+            mkdir -p "review/$MODE-stills"
+            for N in "$FIRST" "$((FIRST+1))" "$((FIRST+2))" "$((FIRST+29))" "$LAST"; do cp "$(printf '%s/k_%04d.png' "$MODE" "$N")" "review/$MODE-stills/"; done
+          done
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          for mode in ('raw','post'):
+              s=json.loads(Path('review',mode+'.json').read_text())['streams'][0]
+              assert int(s['nb_read_frames'])==60 and s['r_frame_rate']=='30/1'
+          Path('review/manifest.json').write_text(json.dumps({k:os.environ[k] for k in ('KEY','WIDTH','SAMPLES','FIRST','LAST')},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-control-${{ matrix.key }}
+          path: review/
+          if-no-files-found: warn
