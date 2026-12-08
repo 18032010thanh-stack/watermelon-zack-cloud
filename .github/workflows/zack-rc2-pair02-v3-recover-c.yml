@@ -1,0 +1,104 @@
+name: Zack pair02 V3 recover C-002 only
+on:
+  push:
+    branches: [zack-blender-stories]
+    paths: ['.github/workflows/zack-rc2-pair02-v3-recover-c.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: ${{ github.token }}
+  SOURCE_RUN: '48022295535'
+jobs:
+  recover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: pair02-preview-plans
+          run-id: 48022295535
+          github-token: ${{ github.token }}
+          path: plans
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zack-blender
+          key: blender-5.2.2-linux-x64-84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168
+      - name: Render exact missing shard or reuse late original
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          python -c 'import PIL,numpy' || python -m pip install Pillow numpy
+          python - <<'PY'
+          import sys,os
+          from pathlib import Path
+          sys.path.insert(0,'working/rc2')
+          import parallel as p
+          plan=p.read_json('plans/C.json'); q=p.make_plan(plan)
+          assert q['plan_sha256'].startswith('8ca946b79a1d')
+          j=next(j for j in q['matrix']['include'] if j['id']=='episode-002')
+          name='rc2-'+plan['project']+'-'+q['plan_sha256'][:12]+'-'+j['id']
+          rows=p.list_artifacts(int(os.environ['SOURCE_RUN']))
+          if name in rows:
+              p.fetch(rows[name],Path('evidence'))
+              m=p.read_json('evidence/manifest.json')
+              assert m['status']=='COMPLETE' and m['plan_sha256']==q['plan_sha256']
+          else:
+              p.render_job(plan,j)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pair02-v3-recovered-c002
+          path: evidence/
+          compression-level: 0
+          if-no-files-found: error
+  assemble:
+    needs: recover
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: pair02-preview-plans
+          run-id: 48022295535
+          github-token: ${{ github.token }}
+          path: plans
+      - name: Assemble using five verified shard manifests
+        run: |
+          command -v ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y ffmpeg; }
+          test -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf || { sudo apt-get update -qq; sudo apt-get install -y fonts-dejavu-core; }
+          python -c 'import PIL' || python -m pip install Pillow
+          python - <<'PY'
+          import sys,os,json
+          from pathlib import Path
+          sys.path.insert(0,'working/rc2')
+          import parallel as p
+          plan=p.read_json('plans/C.json');q=p.make_plan(plan)
+          assert q['plan_sha256'].startswith('8ca946b79a1d')
+          old=int(os.environ['SOURCE_RUN']);new=int(os.environ['GITHUB_RUN_ID'])
+          reuse=[]
+          for j in q['matrix']['include']:
+              recovery=j['id']=='episode-002'
+              run=new if recovery else old
+              name='pair02-v3-recovered-c002' if recovery else 'rc2-'+plan['project']+'-'+q['plan_sha256'][:12]+'-'+j['id']
+              row=p.resolve_refs([dict(run_id=run,artifact=name)])[run][name]
+              folder=Path('verify')/j['id'];p.fetch(row,folder)
+              mf=folder/'manifest.json';m=p.read_json(mf)
+              assert m['status']=='COMPLETE' and m['plan_sha256']==q['plan_sha256'] and m['job']==j['id']
+              assert m['identity']==p.identity(plan,j['scene'])
+              assert set(m['frames'])=={str(f) for f in j['frames']}
+              reuse.append(dict(run_id=run,artifact=name,scene=j['scene'],frames=j['frames'],identity=m['identity'],manifest_sha256=p.sha(mf)))
+          binding=p.input_binding(plan);plan['reuse']=reuse
+          assert p.input_binding(plan)==binding
+          assert p.make_plan(plan)['render_frames']==0
+          p.assemble(plan)
+          p.write_json('evidence/recovery_plan.json',plan)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pair02-v3-recovery-review-C
+          path: evidence/
+          if-no-files-found: error
