@@ -42,7 +42,7 @@ jobs:
           if os.environ['MODE']=='soft-deadline':
               # Test-only budget. On measured slow runners a 30-frame shard stops
               # early, leaving a partial artifact for the ordinary recovery path.
-              p['watchdog']=dict(worker_budget_seconds=200,salvage_reserve_seconds=45,first_frame_seconds=300,gap_seconds=180)
+              p['watchdog']=dict(worker_budget_seconds=200,retry_worker_budget_seconds=900,salvage_reserve_seconds=45,first_frame_seconds=300,gap_seconds=180)
           rc3.atomic_json('excerpt/plan.json',p)
           PY
       - uses: actions/upload-artifact@v4
