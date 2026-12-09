@@ -2,7 +2,7 @@
 
 Scope: infrastructure only, ChatGPT chat + GitHub. Video EP02 production is stopped by user instruction. Do not render a new video, edit its creative contents, or dispatch an old production run as an optimization test.
 
-Canonical cumulative implementation branch: `render-control-v8`. V1–V8 are inherited. V6 includes the opt-in production matrix adapter on the isolated control branch; no deployment to the active production/recovery branch occurred. V7 staged adaptation is verified on synthetic workload and historical replay only, not live production rendering. The separately tested Blender setup fix is already on `rc1-ep02-recovery-r4` (commit 2a8d35ebf1d96f031eca0a67e69a2b4c2375ed70); do not overwrite or assume it is deployed to every project.
+Canonical cumulative implementation branch: `render-control-v9`. V1–V9 are inherited. V6 includes the opt-in production matrix adapter on the isolated control branch; no deployment to the active production/recovery branch occurred. V7 staged adaptation is verified on synthetic workload and historical replay only, not live production rendering. The separately tested Blender setup fix is already on `rc1-ep02-recovery-r4` (commit 2a8d35ebf1d96f031eca0a67e69a2b4c2375ed70); do not overwrite or assume it is deployed to every project.
 
 ## Start every relevant chat turn here
 
@@ -52,3 +52,7 @@ V6 multiwave audit 48268849004: 7/7 jobs successful, five shard jobs on two conf
 ## V8 continuation checkpoint
 
 Audit 48271763823: terminal success, 11/11 jobs, 13/13 tests, same reusable executor invoked twice, 6 output and 6 telemetry artifacts, 28 exact synthetic units, live metadata verified. Result artifact 16266409388. No video rendered. See V8_README.md. V8 adds automatic phase telemetry and a reusable workflow_call interface, with a gated RC1 profile not exercised in production. Existing production workflow unchanged. Avoid additional speculative versions or repeating the audit. Next useful improvement, if requested: terminal reconciliation for missing receipts/runner cancellation and lower-overhead execution/reporting, then verify runtime cache on distinct runners. Prefer V6 single-stage for stable workloads; adaptation must justify extra job startup and upload cost. No idle-chat wake-up solution has been verified.
+
+## V9 continuation checkpoint
+
+Audit 48273000964 terminal: seven successful jobs, two intentional failures, reconciliation PASS, 20/20 tests. 28 synthetic units: 16 success metadata, 4 preserve for review, 8 unresolved. Report artifact 16267454101. No video rendered or automatic retries. V9 reduces two separate validation jobs and four optional held-receipt uploads for the tested six-shard success-path structure. Missing receipt never alone causes rerender. See V9_README.md. Next useful infrastructure task if requested: verify the existing Blender runtime cache on distinct fresh runners, with checksum, cold/warm evidence and expired-artifact fallback, no media render. Do not repeat the prior same-run cache test or resume stopped production. No idle-chat wake-up solution has been verified.
