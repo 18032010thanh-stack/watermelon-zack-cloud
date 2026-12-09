@@ -1,0 +1,168 @@
+name: Render Control V9 lean execution and terminal reconciliation audit
+on:
+  push:
+    branches: [render-control-v9]
+    paths: [.github/workflows/render-control-v9-audit.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      cap: ${{ steps.plan.outputs.max_parallel }}
+      plan_id: ${{ steps.plan.outputs.plan_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify telemetry guards and adaptive policy
+        run: |
+          python3 tools/render-control/test_telemetry.py
+          python3 tools/render-control/test_adaptive.py
+          python3 tools/render-control/test_reconcile.py
+      - id: plan
+        run: python3 tools/render-control/adaptive.py init --demo --slots 2 --min-jobs 4 --max-jobs 5 --output initial.json --github-output "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v8-initial
+          path: initial.json
+          retention-days: 14
+          if-no-files-found: error
+  pilot:
+    needs: prepare
+    uses: ./.github/workflows/render-control-execute.yml
+    with:
+      matrix: ${{ needs.prepare.outputs.matrix }}
+      max_parallel: ${{ fromJSON(needs.prepare.outputs.cap) }}
+      profile: audit
+      stage: pilot
+      resolution: none
+      plan_id: ${{ needs.prepare.outputs.plan_id }}
+      allow_render: false
+  adapt:
+    needs: [prepare, pilot]
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      cap: ${{ steps.plan.outputs.max_parallel }}
+      plan_id: ${{ steps.plan.outputs.plan_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: v8-initial
+          path: initial
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: v8-telemetry-pilot-*-a${{ github.run_attempt }}
+          path: pilot-receipts
+          merge-multiple: true
+      - name: Verify actual output artifacts and automatic telemetry
+        run: python3 tools/render-control/telemetry_verify.py --initial initial/initial.json --stage pilot --receipts pilot-receipts --output pilot-verified.json
+      - id: plan
+        name: Reuse V7 adaptive scheduler with V8 receipts
+        run: |
+          python3 tools/render-control/adaptive.py adapt --demo --initial initial/initial.json --receipts pilot-receipts --output adapted.json --github-output "$GITHUB_OUTPUT"
+          python3 - <<'PY'
+          import json
+          r=json.load(open("adapted.json"))
+          assert r["factors"]["B01"]["samples"]==2
+          assert 1.5 <= r["factors"]["B01"]["factor"] <= 2.5
+          assert r["held_frames"]==20
+          assert r["held_schedule"]["predicted_extra_runner_seconds"]<=0.000001
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v8-adapted
+          path: |
+            adapted.json
+            pilot-verified.json
+          retention-days: 14
+          if-no-files-found: error
+  held:
+    needs: adapt
+    uses: ./.github/workflows/render-control-execute.yml
+    with:
+      matrix: ${{ needs.adapt.outputs.matrix }}
+      max_parallel: ${{ fromJSON(needs.adapt.outputs.cap) }}
+      profile: audit
+      stage: held
+      telemetry_mode: compact
+      audit_failures: true
+      resolution: none
+      plan_id: ${{ needs.adapt.outputs.plan_id }}
+      allow_render: false
+  reconcile:
+    if: always()
+    needs: [prepare, pilot, adapt, held]
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        continue-on-error: true
+        with:
+          name: v8-initial
+          path: initial
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        continue-on-error: true
+        with:
+          name: v8-adapted
+          path: adapted
+      - name: Reconcile all planned units from live job and artifact metadata
+        run: |
+          python3 tools/render-control/reconcile.py --repo "$GITHUB_REPOSITORY" --run "$GITHUB_RUN_ID" --initial initial/initial.json --adapted adapted/adapted.json --held-policy compact --output v9-result.json
+          cat v9-result.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v9-result
+          path: |
+            v9-result.json
+            v9-result.md
+          retention-days: 14
+          if-no-files-found: error
+      - name: Verify intentional partial failure was correctly reconciled
+        run: |
+          python3 - <<'PY'
+          import json
+          r=json.load(open("v9-result.json"))
+          assert r["status"]=="PARTIAL_OR_UNRESOLVED",r
+          assert r["expected_units"]==28 and r["automatic_retries"]==0
+          assert not r["unexpected_job_ids"] and not r["unexpected_artifact_ids"]
+          rows=r["shards"]
+          before=[x for x in rows if x["stage"]=="held" and x["beat"]=="B02" and x["first"]==1]
+          after=[x for x in rows if x["stage"]=="held" and x["beat"]=="B01" and x["first"]==5]
+          assert len(before)==len(after)==1
+          before,after=before[0],after[0]
+          assert before["decision"]=="REVIEW_FAILED_NO_OUTPUT" and before["job_conclusion"]=="failure",before
+          assert not before["artifact"] and not before["artifact_candidate_ids"]
+          assert "Intentional audit failure before output" in before["failed_steps"],before
+          assert after["decision"]=="PRESERVE_OUTPUT_REVIEW_JOB" and after["job_conclusion"]=="failure",after
+          assert after["artifact"] and "Intentional audit failure after successful upload" in after["failed_steps"],after
+          rest=[x for x in rows if x not in (before,after)]
+          assert all(x["decision"]=="KEEP_OUTPUT_METADATA" for x in rest),rest
+          assert all(x["receipt_state"]=="omitted_by_policy" and not x["receipt_candidate_ids"] for x in rows if x["stage"]=="held")
+          assert all(x["receipt_state"]=="available_metadata_only" for x in rows if x["stage"]=="pilot")
+          assert r["unresolved_units"]==before["units"]
+          assert r["preserved_review_units"]==after["units"]
+          assert r["success_output_units"]+r["preserved_review_units"]+r["unresolved_units"]==28
+          print("V9_INTEGRATION="+json.dumps({"status":"PASS","shards":len(rows),"expected_units":28,
+                "success_output_units":r["success_output_units"],"preserved_review_units":r["preserved_review_units"],
+                "unresolved_units":r["unresolved_units"],"preserved_artifact_id":after["artifact"]["id"],
+                "before_output_failure":before["name"],"after_output_failure":after["name"],
+                "pilot_receipt_artifacts":sum(len(x["receipt_candidate_ids"]) for x in rows if x["stage"]=="pilot"),
+                "held_receipt_artifacts":sum(len(x["receipt_candidate_ids"]) for x in rows if x["stage"]=="held"),
+                "automatic_retries":0,"rendered_video":False}))
+          PY
