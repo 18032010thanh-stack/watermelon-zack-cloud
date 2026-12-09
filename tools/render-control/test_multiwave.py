@@ -21,11 +21,11 @@ class MultiwaveTests(unittest.TestCase):
         cls.r4 = load_model(read_evidence(EVIDENCE / "run-48241882363.json"))
 
     def test_virtual_lanes_no_overlap(self):
-        weights = {("B01", i): cost * 1000000 for i, cost in enumerate([1, 9, 3, 8, 2], 1)}
+        weights = {("B01", i): cost * 1000000 for i, cost in enumerate([2, 2, 2, 2, 8], 1)}
         parts = [("B01", i, i) for i in range(1, 6)]
         fifo = schedule(parts, weights, {"B01": 0}, 2)
         lpt = schedule(parts, weights, {"B01": 0}, 2, True)
-        self.assertEqual(lpt["predicted_parallel_seconds"], 12)
+        self.assertEqual(lpt["predicted_parallel_seconds"], 8)
         self.assertLess(lpt["predicted_parallel_seconds"], fifo["predicted_parallel_seconds"])
         for lane in (1, 2):
             rows = [r for r in lpt["shards"] if r["lane"] == lane]
