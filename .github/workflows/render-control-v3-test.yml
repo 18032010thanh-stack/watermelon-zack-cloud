@@ -1,0 +1,136 @@
+name: Render Control V3 recovery and artifact test (no render)
+on:
+  push:
+    branches: [render-control-v3]
+    paths: [.github/workflows/render-control-v3-test.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Create harmless output
+        run: printf 'V3 cache and retry test; no video rendered.\n' > sample.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        id: output
+        with:
+          name: v3-preserved-output
+          path: sample.txt
+          retention-days: 2
+          if-no-files-found: error
+      - name: Verify download, cache reuse and corruption recovery
+        env:
+          ARTIFACT_ID: ${{ steps.output.outputs.artifact-id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, sys
+          from pathlib import Path
+          sys.path.insert(0, 'tools/render-control')
+          from status import snapshot
+          from artifact_manager import download, inspect, location, store
+          s = snapshot(os.environ['GITHUB_REPOSITORY'], int(os.environ['GITHUB_RUN_ID']))
+          a = next(x for x in s['artifacts'] if x['id'] == int(os.environ['ARTIFACT_ID']))
+          root = Path(os.environ['RUNNER_TEMP']) / 'v3-cache'
+          first = download(root, s, a)
+          assert first['action'] == 'STORED', first
+          assert first['remote_digest_verified'], first
+          print('PASS first actual GitHub ZIP verified', first['artifact_id'], first['sha256'])
+          # A callback that must never be called proves valid receipts avoid transfer.
+          def forbidden(path):
+              raise AssertionError('Repeated transfer was not suppressed')
+          second = store(root, s, a, forbidden, 'github_api')
+          assert second['action'] == 'REUSE', second
+          print('PASS cache hit: acquisition callback not called')
+          archive, receipt = location(root, s['repository'], s['run_id'], a['id'])
+          expired = dict(a, expired=True)
+          assert inspect(root, s, expired)['action'] == 'REUSE'
+          with archive.open('ab') as f:
+              f.write(b'controlled-corruption')
+          assert inspect(root, s, a)['action'] == 'DOWNLOAD'
+          assert inspect(root, s, expired)['action'] == 'UNAVAILABLE'
+          print('PASS corrupted local file rejected, expired invalid file not downloaded')
+          repaired = download(root, s, a)
+          assert repaired['action'] == 'STORED'
+          assert repaired['sha256'] == first['sha256']
+          assert inspect(root, s, a)['action'] == 'REUSE'
+          print('PASS actual redownload repaired corruption')
+          PY
+  retry-target:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Simulate retryable outage on attempt one
+        shell: bash
+        run: |
+          if [[ "$GITHUB_RUN_ATTEMPT" == 1 ]]; then
+            echo 'CONTROLLED_TEST_ONLY: simulated transient network failure'
+            exit 42
+          fi
+          echo "PASS controlled recovery attempt $GITHUB_RUN_ATTEMPT"
+  verify:
+    needs: [preserve, retry-target]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify planner and actual selective retry behavior
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, sys, copy
+          sys.path.insert(0, 'tools/render-control')
+          from status import api, collect, snapshot
+          from recovery_plan import plan
+          repo = os.environ['GITHUB_REPOSITORY']
+          run = int(os.environ['GITHUB_RUN_ID'])
+          attempt = int(os.environ['GITHUB_RUN_ATTEMPT'])
+          s = snapshot(repo, run)
+          jobs = collect(api, f'/repos/{repo}/actions/runs/{run}/jobs', 'jobs', '?filter=all')
+          kept = [j for j in jobs if j['name'] == 'preserve']
+          targets = [j for j in jobs if j['name'] == 'retry-target']
+          assert len(kept) == 1 and kept[0]['conclusion'] == 'success', kept
+          artifacts = [a for a in s['artifacts'] if a['name'] == 'v3-preserved-output' and not a['expired']]
+          assert len(artifacts) == 1, artifacts
+          print('PRESERVED_JOB_ID', kept[0]['id'], 'ARTIFACT_ID', artifacts[0]['id'])
+          if attempt == 1:
+              assert len(targets) == 1 and targets[0]['conclusion'] == 'failure', targets
+              bad = targets[0]['id']
+              evidence = {str(bad): {'job_id': bad, 'run_attempt': 1,
+                  'classification': 'confirmed_network_timeout',
+                  'source': 'Controlled test fixture only; synthetic exit 42'}}
+              terminal = dict(s, run_status='completed')
+              assert not plan(terminal)['retry_candidates']
+              assert not plan(s, evidence)['retry_candidates']
+              assert plan(terminal, evidence)['retry_candidates'] == [bad]
+              deterministic = copy.deepcopy(evidence)
+              deterministic[str(bad)]['classification'] = 'out_of_memory'
+              assert not plan(terminal, deterministic)['retry_candidates']
+              stale = copy.deepcopy(evidence)
+              stale[str(bad)]['run_attempt'] = 0
+              assert not plan(terminal, stale)['retry_candidates']
+              capped = dict(terminal, run_attempt=2)
+              evidence[str(bad)]['run_attempt'] = 2
+              assert not plan(capped, evidence)['retry_candidates']
+              print('PASS recovery policy: evidence required; active run, OOM, stale evidence and exhausted budget blocked')
+              print('READY_FOR_SELECTIVE_RETRY', bad)
+          else:
+              assert attempt == 2, attempt
+              assert len(targets) == 2, targets
+              assert sorted(j['conclusion'] for j in targets) == ['failure','success'], targets
+              print('PASS real selective retry: first successful job was not rerun; original artifact retained')
+          PY
