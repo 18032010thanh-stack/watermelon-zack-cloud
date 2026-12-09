@@ -17,3 +17,9 @@ Reference: https://docs.github.com/en/actions/reference/workflows-and-actions/de
 ## V10 evidence
 
 Seed commit 3ec05467fe2450e25c99a2c47e1090129d331fef. Record actual restore results after both runs. Do not claim a production cache hit, billing reduction, or total setup improvement from a runtime-only audit. City archive, checkout, apt packages, encoding and render remain outside this test.
+
+## Seed evidence and deployment decision
+
+Seed run 48274481057, job 148200541414: success, clean runner, cache miss, original backup artifact source, verified SHA256 and Blender 5.0.1. Runtime 15.838056074s, initial cache lookup 0.226367847s, version/checksum verification 0.414735438s, cache save boundary 1.999809625s. Archive 374154072 bytes. Cache save confirmed at 2026-12-09T09:48:26.0456886Z. Independent restore request commit ee011f219893fc74edb68d43ad496dd91747c1c2, run 48274627630. Do not treat seed success alone as proof of a cache hit.
+
+Production decision: retain the existing pinned archive and bounded fallback. If a future authorized large matrix has a cold dependency cache, consider seeding once on its own branch before releasing many shard jobs, with the exact same cache path/key/version and checksum verification. If a cache is already present, avoid a redundant seed runner. The extra stage barrier may hurt small jobs; cache hits also transfer bytes and extract Blender. Measure the real restore+runtime+checks against the available fallback before adopting prewarming. Cache entries are scoped to branch/default-branch accessibility and subject to eviction. No changes to active production branches, repository cache settings, cache quota or paid features.
