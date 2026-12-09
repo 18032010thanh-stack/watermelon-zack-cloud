@@ -1,71 +1,91 @@
 {
   "mode": "patch",
-  "resolution": "1080x1920",
+  "resolution": "540x960",
   "ranges": [
     {
-      "beat": "B03",
-      "first": 80,
-      "last": 93
+      "beat": "B01",
+      "first": 1,
+      "last": 48
     },
     {
-      "beat": "B03",
-      "first": 94,
-      "last": 108
+      "beat": "B01",
+      "first": 49,
+      "last": 96
     },
     {
-      "beat": "B03",
-      "first": 109,
-      "last": 123
+      "beat": "B01",
+      "first": 97,
+      "last": 144
     },
     {
-      "beat": "B03",
-      "first": 124,
-      "last": 138
+      "beat": "B01",
+      "first": 145,
+      "last": 192
     },
     {
-      "beat": "B03",
-      "first": 187,
-      "last": 202
+      "beat": "B01",
+      "first": 193,
+      "last": 240
     },
     {
-      "beat": "B03",
-      "first": 203,
-      "last": 219
+      "beat": "B01",
+      "first": 241,
+      "last": 288
     },
     {
-      "beat": "B08",
-      "first": 103,
-      "last": 118
+      "beat": "B09",
+      "first": 1,
+      "last": 45
     },
     {
-      "beat": "B08",
-      "first": 119,
-      "last": 134
+      "beat": "B09",
+      "first": 46,
+      "last": 90
     },
     {
-      "beat": "B08",
-      "first": 135,
-      "last": 150
+      "beat": "B09",
+      "first": 91,
+      "last": 135
+    },
+    {
+      "beat": "B09",
+      "first": 136,
+      "last": 180
+    },
+    {
+      "beat": "B09",
+      "first": 181,
+      "last": 225
+    },
+    {
+      "beat": "B09",
+      "first": 226,
+      "last": 270
     },
     {
       "beat": "B10",
-      "first": 108,
-      "last": 125
+      "first": 1,
+      "last": 42
     },
     {
       "beat": "B10",
-      "first": 126,
-      "last": 143
+      "first": 43,
+      "last": 85
     },
     {
       "beat": "B10",
-      "first": 144,
-      "last": 156
+      "first": 86,
+      "last": 128
     },
     {
       "beat": "B10",
-      "first": 157,
-      "last": 170
+      "first": 129,
+      "last": 171
+    },
+    {
+      "beat": "B10",
+      "first": 172,
+      "last": 214
     }
   ]
 }
