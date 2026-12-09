@@ -212,6 +212,28 @@ def profile(repo, run_id, threshold, get=api, log=load_log):
     }
 
 
+def profile_evidence(evidence, threshold):
+    """Profile a trusted, read-only connector export of selected log events."""
+    repo = evidence["repository"]
+    run = evidence["run"]
+    run_id = run["id"]
+    root = f"/repos/{repo}/actions/runs/{run_id}"
+    def get(path):
+        if path == root:
+            return run
+        if path.startswith(root + "/jobs?"):
+            return {"jobs": evidence["jobs"]}
+        if path.startswith(root + "/artifacts?"):
+            return {"artifacts": evidence["artifacts"]}
+        raise ValueError("Unknown evidence path")
+    def log(_repo, job_id):
+        return evidence["selected_log_events"][str(job_id)]
+    p = profile(repo, run_id, threshold, get, log)
+    p["source"] = "connector_selected_log_events"
+    p["limitations"].append("Connector export retains only phase markers, saved-frame events and log boundaries; no raw logs. API queue timestamps may be unavailable.")
+    return p
+
+
 def fmt(n):
     return "-" if n is None else f"{n:.2f}"
 
@@ -219,7 +241,7 @@ def fmt(n):
 def markdown(p):
     s = p["summary"]
     lines = [f"# Render profiler — run {p['run_id']}", f"[GitHub run]({p['run_url']})",
-             f"Observed UTC {p['observed_at']}; attempt {p['run_attempt']}",
+             f"Observed UTC {p['observed_at']}; attempt {p['run_attempt']}; source: {p.get('source', 'unknown')}",
              f"Logs: {s['observed_jobs']}/{p['eligible_completed_jobs']}; render phase coverage: {s['render_jobs_with_phase_measurements']}/{s['render_jobs']}.",
              f"Exact frame sequences: {s['render_jobs_with_exact_frame_sequence']}/{s['render_jobs']}; saved frame records: {s['saved_frame_records']}.",
              "", "| Metric | Observed seconds |", "| --- | ---: |"]
@@ -248,12 +270,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", default="18032010thanh-stack/watermelon-zack-cloud")
     parser.add_argument("--run", type=int, required=True)
+    parser.add_argument("--evidence", type=Path, help="Trusted connector export for this run; avoids network log retrieval")
     parser.add_argument("--slow-setup", type=float, default=120)
     parser.add_argument("--out-dir", type=Path, required=True)
     a = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", a.repo) or a.run < 1 or a.slow_setup <= 0:
         parser.error("Invalid repository, run ID or threshold")
-    p = profile(a.repo, a.run, a.slow_setup)
+    if a.evidence:
+        evidence = json.loads(a.evidence.read_text(encoding="utf-8"))
+        if evidence["repository"] != a.repo or evidence["run"]["id"] != a.run:
+            parser.error("Evidence repository/run mismatch")
+        p = profile_evidence(evidence, a.slow_setup)
+    else:
+        p = profile(a.repo, a.run, a.slow_setup)
+        p["source"] = "live_github_api"
     a.out_dir.mkdir(parents=True, exist_ok=True)
     (a.out_dir / f"run-{a.run}.json").write_text(json.dumps(p, indent=2) + "\n", encoding="utf-8")
     report = markdown(p)
