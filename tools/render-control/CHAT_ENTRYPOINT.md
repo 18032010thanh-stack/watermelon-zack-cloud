@@ -2,7 +2,7 @@
 
 Scope: infrastructure only, ChatGPT chat + GitHub. Video EP02 production is stopped by user instruction. Do not render a new video, edit its creative contents, or dispatch an old production run as an optimization test.
 
-Canonical cumulative implementation branch: `render-control-v7`. V1–V7 are inherited. V6 includes the opt-in production matrix adapter on the isolated control branch; no deployment to the active production/recovery branch occurred. V7 staged adaptation is verified on synthetic workload and historical replay only, not live production rendering. The separately tested Blender setup fix is already on `rc1-ep02-recovery-r4` (commit 2a8d35ebf1d96f031eca0a67e69a2b4c2375ed70); do not overwrite or assume it is deployed to every project.
+Canonical cumulative implementation branch: `render-control-v8`. V1–V8 are inherited. V6 includes the opt-in production matrix adapter on the isolated control branch; no deployment to the active production/recovery branch occurred. V7 staged adaptation is verified on synthetic workload and historical replay only, not live production rendering. The separately tested Blender setup fix is already on `rc1-ep02-recovery-r4` (commit 2a8d35ebf1d96f031eca0a67e69a2b4c2375ed70); do not overwrite or assume it is deployed to every project.
 
 ## Start every relevant chat turn here
 
@@ -48,3 +48,7 @@ Status: 8/9 capabilities tested at their stated scope; direct inactive-chat wake
 ## V6–V7 continuation checkpoint
 
 V6 multiwave audit 48268849004: 7/7 jobs successful, five shard jobs on two configured slots, exact 204-frame identity coverage using harmless receipts. V7 adaptive audit 48270209972: 9/9 jobs, 8/8 tests; two measured pilots, factor 2.0005624208333384, held jobs 5 -> 4, 28 synthetic units covered exactly. No video rendered. See V6_README.md and V7_README.md for limitations and evidence. Latest known audit is terminal success; no active workload was dispatched by this step. Next useful infrastructure task: a reusable workflow contract and reliable real pilot receipt export, while leaving stopped production untouched. Do not repeat completed audits unless a relevant code change requires it. Direct inactive-chat event delivery remains unverified.
+
+## V8 continuation checkpoint
+
+Audit 48271763823: terminal success, 11/11 jobs, 13/13 tests, same reusable executor invoked twice, 6 output and 6 telemetry artifacts, 28 exact synthetic units, live metadata verified. Result artifact 16266409388. No video rendered. See V8_README.md. V8 adds automatic phase telemetry and a reusable workflow_call interface, with a gated RC1 profile not exercised in production. Existing production workflow unchanged. Avoid additional speculative versions or repeating the audit. Next useful improvement, if requested: terminal reconciliation for missing receipts/runner cancellation and lower-overhead execution/reporting, then verify runtime cache on distinct runners. Prefer V6 single-stage for stable workloads; adaptation must justify extra job startup and upload cost. No idle-chat wake-up solution has been verified.
