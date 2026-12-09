@@ -1,0 +1,67 @@
+name: Render Control V10 independent runtime cache audit
+on:
+  push:
+    branches: [render-control-v10]
+    paths: [.github/workflows/render-control-v10-audit.yml, tools/render-control/runtime-cache-request.json]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: render-control-v10-cache-audit
+  cancel-in-progress: false
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    env:
+      GH_TOKEN: ${{ github.token }}
+      AUDIT_CACHE_KEY: rc-v10-audit-linux-x64-blender-5.0.1-8019580ee1b7262e-v1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: request
+        name: Validate explicit audit phase and clean runner
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = render-control-v10
+          test "$RUNNER_OS" = Linux
+          test "$RUNNER_ARCH" = X64
+          test ! -e "$HOME/.cache/bo-blender-5.0.1/blender-5.0.1-linux-x64.tar.xz"
+          python3 - <<'PY'
+          import json,os
+          r=json.load(open("tools/render-control/runtime-cache-request.json"))
+          assert r in [{"phase":"seed","backup_artifact_id":16258450948},{"phase":"restore","backup_artifact_id":1}]
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              f.write("phase="+r["phase"]+"\nbackup="+str(r["backup_artifact_id"])+"\n")
+          print("PASS clean runner and explicit audit phase",r["phase"])
+          PY
+          date +%s%N > "$RUNNER_TEMP/v10-restore-start"
+      - id: restore
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: ${{ env.AUDIT_CACHE_KEY }}
+      - name: Verify pinned runtime and measure acquisition/extraction
+        env:
+          RC_CACHE_PHASE: ${{ steps.request.outputs.phase }}
+          RC_CACHE_HIT: ${{ steps.restore.outputs.cache-hit }}
+          RC1_BLENDER_ARTIFACT_ID: ${{ steps.request.outputs.backup }}
+        run: |
+          date +%s%N > "$RUNNER_TEMP/v10-restore-end"
+          bash tools/render-control/runtime_cache_audit.sh
+          date +%s%N > "$RUNNER_TEMP/v10-save-start"
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: steps.request.outputs.phase == 'seed'
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: ${{ env.AUDIT_CACHE_KEY }}
+      - name: Record cache save boundary
+        if: steps.request.outputs.phase == 'seed'
+        run: |
+          python3 - <<'PY'
+          import os,time
+          from pathlib import Path
+          t=int(Path(os.environ["RUNNER_TEMP"],"v10-save-start").read_text())
+          print("V10_CACHE_SAVE_SECONDS="+str((time.time_ns()-t)/1e9))
+          PY
