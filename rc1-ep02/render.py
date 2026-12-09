@@ -11,6 +11,7 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from runtime import lamp_reference, shadow_candidate_adapter
+import repair_r3
 
 
 def require(condition, message):
@@ -43,6 +44,7 @@ def main():
         cameras = json.loads(camera_file.read_text())
         for number, camera in cameras.items():
             frames[int(number) - 1]["cam"] = camera
+    frames = repair_r3.repair_timing(data, args.beat)
     lane_shift = 7.5
     if args.beat in {"B01", "B10"}:
         # The locked building footprint reaches x=572.07. Stage on the road side of it.
@@ -58,6 +60,7 @@ def main():
             camera["pos"][0] = actor_x + lane_shift + abs(camera["pos"][0] - actor_x) + 2
             camera["pos"][2] += 1.2
             camera["target"][0] += lane_shift
+    repair_r3.repair_staging(data, args.beat)
     require(1 <= args.first <= args.last <= n, "Invalid render range")
     profiles = json.loads((episode / "runtime/LAMP_REFERENCE_PROFILES.json").read_text())
     if args.beat in {"B01", "B10"}:
@@ -79,7 +82,9 @@ def main():
         ),
         "light_white.001": (
             ((372.9338074, -256.4179077, 4.1063046), (367.9147949, -256.4075012, 4.0716419)),
-            None, 64, 3500, (1, .92, .80), .32,
+            repair_r3.B09_HEADLIGHT_TARGET if args.beat == "B09" else None,
+            repair_r3.B09_HEADLIGHT_CONE if args.beat == "B09" else 64,
+            repair_r3.B09_HEADLIGHT_POWER if args.beat == "B09" else 3500, (1, .92, .80), .32,
         ),
     }
 
