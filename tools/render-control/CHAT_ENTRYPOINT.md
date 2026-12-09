@@ -2,7 +2,7 @@
 
 Scope: infrastructure only, ChatGPT chat + GitHub. Video EP02 production is stopped by user instruction. Do not render a new video, edit its creative contents, or dispatch an old production run as an optimization test.
 
-Canonical cumulative implementation branch: `render-control-v5`, baseline `80775a91f6c1c09094fe98d58705ecce36e662ce`. V1–V5 are inherited on this branch. Production integration has not been performed. The separately tested Blender setup fix is already on `rc1-ep02-recovery-r4` (commit 2a8d35ebf1d96f031eca0a67e69a2b4c2375ed70); do not overwrite or assume it is deployed to every project.
+Canonical cumulative implementation branch: `render-control-v7`. V1–V7 are inherited. V6 includes the opt-in production matrix adapter on the isolated control branch; no deployment to the active production/recovery branch occurred. V7 staged adaptation is verified on synthetic workload and historical replay only, not live production rendering. The separately tested Blender setup fix is already on `rc1-ep02-recovery-r4` (commit 2a8d35ebf1d96f031eca0a67e69a2b4c2375ed70); do not overwrite or assume it is deployed to every project.
 
 ## Start every relevant chat turn here
 
@@ -44,3 +44,7 @@ GitHub sends native Actions notifications and V2 issue notices. These are tested
 No recurring task, synthetic pull request, external notification service, new webhook, or extra waiting runner was created. No changes to the default branch or production workflow. Do not retry the same unavailable event-discovery action in every turn. Revisit only when there is new documented support or a materially changed capability.
 
 Status: 8/9 capabilities tested at their stated scope; direct inactive-chat wake-up remains blocked. V5 is not a measured render speedup. V1–V5 need a future integration into a real authorized workflow and end-to-end validation before declaring production-ready. Further infrastructure priority if requested: a small reusable workflow interface and terminal reconciliation for runner death/cancellation, followed by verification of cache reuse on a new runner. Do not resume EP02 or manufacture more tests without a useful purpose.
+
+## V6–V7 continuation checkpoint
+
+V6 multiwave audit 48268849004: 7/7 jobs successful, five shard jobs on two configured slots, exact 204-frame identity coverage using harmless receipts. V7 adaptive audit 48270209972: 9/9 jobs, 8/8 tests; two measured pilots, factor 2.0005624208333384, held jobs 5 -> 4, 28 synthetic units covered exactly. No video rendered. See V6_README.md and V7_README.md for limitations and evidence. Latest known audit is terminal success; no active workload was dispatched by this step. Next useful infrastructure task: a reusable workflow contract and reliable real pilot receipt export, while leaving stopped production untouched. Do not repeat completed audits unless a relevant code change requires it. Direct inactive-chat event delivery remains unverified.
