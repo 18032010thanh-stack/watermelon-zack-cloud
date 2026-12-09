@@ -18,8 +18,8 @@ def validate(profile, stage, resolution, matrix, allow_render=False, branch=None
         raise ValueError("Invalid execution stage")
     branch = branch if branch is not None else os.environ.get("GITHUB_REF_NAME", "")
     if profile == "audit":
-        if resolution != "none" or branch != "render-control-v8":
-            raise ValueError("Audit profile restricted to isolated V8 branch")
+        if resolution != "none" or branch not in ("render-control-v8", "render-control-v9"):
+            raise ValueError("Audit profile restricted to isolated V8/V9 branches")
         if any(b not in ("B01", "B02") or f > (16 if b == "B01" else 12) for b, f in keys):
             raise ValueError("Unexpected synthetic unit")
     elif profile == "rc1":
