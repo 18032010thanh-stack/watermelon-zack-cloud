@@ -4,7 +4,7 @@ from pathlib import Path
 from mathutils import Vector
 
 view, output = sys.argv[sys.argv.index("--")+1:]
-assert view in {"overview-west","overview-east","residential","square"}
+assert view in {"overview-west","overview-east","residential","square","core-northwest","core-northeast","park"}
 out=Path(output).resolve()
 out.mkdir(parents=True,exist_ok=True)
 sc=bpy.context.scene
@@ -58,7 +58,7 @@ bg=sc.world.node_tree.nodes.get("Background")
 bg.inputs[0].default_value=(.55,.65,.8,1)
 bg.inputs[1].default_value=.65
 d=bpy.data.lights.new("website daylight sun","SUN")
-d.energy=2.75
+d.energy=3.6
 d.angle=.12
 sun=bpy.data.objects.new("website daylight sun",d)
 sc.collection.objects.link(sun)
@@ -68,7 +68,7 @@ for o in native:
     if o.type=="LIGHT":
         o.hide_render=True
 sc.view_settings.view_transform="AgX"
-sc.view_settings.exposure=0.0
+sc.view_settings.exposure=0.3
 sc.view_settings.gamma=1.0
 if hasattr(sc,"eevee") and hasattr(sc.eevee,"taa_render_samples"):
     sc.eevee.taa_render_samples=24
@@ -79,7 +79,28 @@ sc.camera=cam
 cd.clip_start=.1
 cd.clip_end=max(10000,8*(hi-lo).length)
 cd.dof.use_dof=False
-if view.startswith("overview"):
+if view.startswith("core") or view=="park":
+    # Exact bounding box of the 62 building roots from the existing RC1
+    # LOCATION_MAP.json. Frame the built town, not undeveloped map terrain.
+    # This is camera composition only; no meshes or source scenery are hidden.
+    if view=="park":
+        l=Vector((150,-302,0)); h=Vector((405,-100,74))
+        direction=Vector((-.62,.55,1.45)).normalized()
+    else:
+        l=Vector((70,-480,-10)); h=Vector((960,28,250))
+        direction=Vector((-.72,1,1.65) if view=="core-northwest" else (.75,1,1.55)).normalized()
+    fit2=[Vector((x,y,z)) for x in (l.x,h.x) for y in (l.y,h.y) for z in (l.z,h.z)]
+    fcenter=(l+h)/2
+    rot=(-direction).to_track_quat("-Z","Y")
+    right=rot @ Vector((1,0,0))
+    up=rot @ Vector((0,1,0))
+    xx=[p.dot(right) for p in fit2]; yy=[p.dot(up) for p in fit2]
+    focus=fcenter+right*((min(xx)+max(xx))/2-fcenter.dot(right))+up*((min(yy)+max(yy))/2-fcenter.dot(up))
+    cam.location=focus+direction*(max((hi-lo).length,100)*1.6)
+    cam.rotation_euler=rot.to_euler()
+    cd.type="ORTHO"
+    cd.ortho_scale=(1.04 if view=="park" else 1.055)*max(max(xx)-min(xx),(max(yy)-min(yy))*sc.render.resolution_x/sc.render.resolution_y)
+elif view.startswith("overview"):
     direction=Vector((-1,-1,1.15) if view=="overview-west" else (1,-1,.98)).normalized()
     # Frame every built mesh bounding corner in the camera's projected plane.
     rot=(-direction).to_track_quat("-Z","Y")
