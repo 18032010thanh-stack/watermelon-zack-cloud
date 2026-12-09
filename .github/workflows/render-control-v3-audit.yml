@@ -1,0 +1,27 @@
+name: Render Control V3 historical recovery audit
+on:
+  push:
+    branches: [render-control-v3]
+    paths: [.github/workflows/render-control-v3-audit.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit-existing-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Audit existing attempts only (no render or rerun)
+        run: |
+          python3 tools/render-control/retry_audit.py \
+            --repo "$GITHUB_REPOSITORY" \
+            --run 48262083666 \
+            --keep-job preserve --retry-job retry-target \
+            --artifact-name v3-preserved-output \
+            --expected-id 16263521139 \
+            --expected-digest sha256:558a7820328afbd159c719030c614a0deaba8f1646191502a693c87488ee2210
