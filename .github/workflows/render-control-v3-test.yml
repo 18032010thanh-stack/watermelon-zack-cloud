@@ -2,7 +2,7 @@ name: Render Control V3 recovery and artifact test (no render)
 on:
   push:
     branches: [render-control-v3]
-    paths: [.github/workflows/render-control-v3-test.yml]
+    paths: [tools/render-control/v3-smoke-request.json]
 permissions:
   contents: read
   actions: read
@@ -96,6 +96,7 @@ jobs:
           sys.path.insert(0, 'tools/render-control')
           from status import api, collect, snapshot
           from recovery_plan import plan
+          from retry_audit import verify_retry
           repo = os.environ['GITHUB_REPOSITORY']
           run = int(os.environ['GITHUB_RUN_ID'])
           attempt = int(os.environ['GITHUB_RUN_ATTEMPT'])
@@ -103,11 +104,12 @@ jobs:
           jobs = collect(api, f'/repos/{repo}/actions/runs/{run}/jobs', 'jobs', '?filter=all')
           kept = [j for j in jobs if j['name'] == 'preserve']
           targets = [j for j in jobs if j['name'] == 'retry-target']
-          assert len(kept) == 1 and kept[0]['conclusion'] == 'success', kept
+          assert kept and all(j['conclusion'] == 'success' for j in kept), kept
           artifacts = [a for a in s['artifacts'] if a['name'] == 'v3-preserved-output' and not a['expired']]
           assert len(artifacts) == 1, artifacts
           print('PRESERVED_JOB_ID', kept[0]['id'], 'ARTIFACT_ID', artifacts[0]['id'])
           if attempt == 1:
+              assert len(kept) == 1, kept
               assert len(targets) == 1 and targets[0]['conclusion'] == 'failure', targets
               bad = targets[0]['id']
               evidence = {str(bad): {'job_id': bad, 'run_attempt': 1,
@@ -130,7 +132,6 @@ jobs:
               print('READY_FOR_SELECTIVE_RETRY', bad)
           else:
               assert attempt == 2, attempt
-              assert len(targets) == 2, targets
-              assert sorted(j['conclusion'] for j in targets) == ['failure','success'], targets
-              print('PASS real selective retry: first successful job was not rerun; original artifact retained')
+              result = verify_retry(jobs, s['artifacts'], 'preserve', 'retry-target', 'v3-preserved-output')
+              print('PASS real selective retry:', result)
           PY
