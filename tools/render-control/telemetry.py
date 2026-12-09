@@ -41,8 +41,8 @@ def context():
     decode_matrix({"include": [shard]})
     branch = os.environ.get("GITHUB_REF_NAME", "")
     if profile == "audit":
-        if branch != "render-control-v8" or resolution != "none":
-            raise ValueError("Audit profile restricted to V8")
+        if branch not in ("render-control-v8", "render-control-v9") or resolution != "none":
+            raise ValueError("Audit profile restricted to V8/V9")
     elif profile == "rc1":
         if (os.environ.get("RC_ALLOW_RENDER") != "true" or resolution not in ("540x960", "1080x1920")
                 or not (branch == "rc1-ep02-production" or branch.startswith("rc1-ep02-recovery-"))):
