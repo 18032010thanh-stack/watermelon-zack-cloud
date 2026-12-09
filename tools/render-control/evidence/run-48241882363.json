@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "repository": "18032010thanh-stack/watermelon-zack-cloud",
+  "source": "GitHub connector selected log markers with exact timestamps and omitted paths",
+  "run": {
+    "id": 48241882363,
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48241882363",
+    "head_sha": "056014fb01738bf34f96dea5ee57075cbfe6e3f6",
+    "run_attempt": null
+  },
+  "jobs": [
+    {
+      "id": 148090678618,
+      "name": "prepare",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null,
+      "html_url": "https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48241882363/job/148090678618",
+      "created_at": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "id": 148090731054,
+      "name": "render (B10, 32, 65, B10-0032)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null,
+      "html_url": "https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48241882363/job/148090731054",
+      "created_at": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "id": 148090731072,
+      "name": "render (B01, 1, 48, B01-0001)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null,
+      "html_url": "https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48241882363/job/148090731072",
+      "created_at": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "id": 148090731157,
+      "name": "render (B09, 208, 254, B09-0208)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null,
+      "html_url": "https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48241882363/job/148090731157",
+      "created_at": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "id": 148090731237,
+      "name": "render (B01, 193, 240, B01-0193)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null,
+      "html_url": "https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48241882363/job/148090731237",
+      "created_at": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "id": 148090731256,
+      "name": "render (B09, 109, 135, B09-0109)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": null,
+      "html_url": "https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48241882363/job/148090731256",
+      "created_at": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "id": 148102299653,
+      "name": "bundle_patch",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": null,
+      "html_url": "https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48241882363/job/148102299653",
+      "created_at": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "id": 148102299684,
+      "name": "assemble",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": null,
+      "html_url": "https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48241882363/job/148102299684",
+      "created_at": null,
+      "started_at": null,
+      "completed_at": null
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16256785535,
+      "name": "shot-B01-0193",
+      "size_in_bytes": 422814,
+      "created_at": "2026-12-09T06:38:23Z",
+      "expired": false,
+      "digest": "sha256:54f5c18b372eb52866fcea0281fcecb5ba9f06223c085751b70ba09ffa5a2e9c"
+    },
+    {
+      "id": 16256256742,
+      "name": "shot-B09-0208",
+      "size_in_bytes": 906310,
+      "created_at": "2026-12-09T06:33:40Z",
+      "expired": false,
+      "digest": "sha256:f6fb98937d4fab9ff944baa9ef588bf5c47119e1c645dc6efaffaf8901fc7958"
+    },
+    {
+      "id": 16256256733,
+      "name": "shot-B01-0001",
+      "size_in_bytes": 518570,
+      "created_at": "2026-12-09T06:33:36Z",
+      "expired": false,
+      "digest": "sha256:06309ad2f07c655736f3b0dfe9f134639011c014afd2dbda00d7cc8ec980ed5d"
+    },
+    {
+      "id": 16255559166,
+      "name": "shot-B10-0032",
+      "size_in_bytes": 295307,
+      "created_at": "2026-12-09T06:30:56Z",
+      "expired": false,
+      "digest": "sha256:15a3bf7807f08adf014a9f2514a43459c703db8f7e7cc743ce21877f1d6b20ad"
+    },
+    {
+      "id": 16254813631,
+      "name": "shot-B09-0109",
+      "size_in_bytes": 536951,
+      "created_at": "2026-12-09T06:28:31Z",
+      "expired": false,
+      "digest": "sha256:6b46e0f8e0a846c9b5519a400a4b617631665e0666b83a30f0faca5356ebc089"
+    }
+  ],
+  "event_files": [
+    "run-48241882363-part1.json"
+  ]
+}
