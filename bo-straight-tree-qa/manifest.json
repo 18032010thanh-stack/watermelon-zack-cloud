@@ -1,0 +1,18 @@
+{
+  "external": [
+    {
+      "code": "F12",
+      "id": "pine_tree_01",
+      "name": "Pine Tree 01",
+      "role": "large tree",
+      "target_height_m": 6
+    },
+    {
+      "code": "F13",
+      "id": "fir_sapling_medium",
+      "name": "Fir Sapling Medium",
+      "role": "large tree",
+      "target_height_m": 4
+    }
+  ]
+}

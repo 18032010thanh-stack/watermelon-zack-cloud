@@ -1,0 +1,61 @@
+{
+  "evidence": {
+    "wide_tree_run": 47649702780,
+    "straight_tree_run": 47648855617,
+    "sketchfab_prior_run": 47648145386
+  },
+  "trees": {
+    "F08": {
+      "status": "USER_EXCLUDED"
+    },
+    "F09": {
+      "status": "USER_EXCLUDED"
+    },
+    "F10": {
+      "status": "CANDIDATE_KEEP",
+      "triangles": 55769,
+      "role": "single narrow tree; not preferred bulk due above new screening threshold"
+    },
+    "F11": {
+      "status": "HOLD_SOURCE_404"
+    },
+    "F12": {
+      "status": "REJECT_COST",
+      "triangles": 17182252
+    },
+    "F13": {
+      "status": "REJECT_COST_FOR_BULK",
+      "reason": "multiple dense variants, >1.5M triangles combined"
+    },
+    "F14": {
+      "status": "CANDIDATE_KEEP",
+      "uid": "d989c0f801d847b9a74992ec4ddcfdfc",
+      "author": "Daniel",
+      "license": "CC BY 4.0",
+      "triangles": 19921,
+      "width_height_ratio": 0.894,
+      "render_times_s": [
+        11.57,
+        5.61,
+        5.31
+      ],
+      "archive_bytes": 58095015,
+      "role": "wide-canopy shade tree; use uniform scale variants, shared geometry; texture memory and full-scene cost pending"
+    },
+    "F15": {
+      "status": "HOLD",
+      "triangles": 11814,
+      "reason": "conifer LODs presented together; not broadleaf shade tree"
+    },
+    "F16": {
+      "status": "REJECT_COST",
+      "triangles": 66382
+    },
+    "F17": {
+      "status": "REJECT_VISUAL",
+      "triangles": 608,
+      "reason": "bent trunk and faceted canopy"
+    }
+  },
+  "notes": "User excludes F08/F09 only; other rejects are AI screening. 30000 triangle cap is an initial proxy for new repeated trees, not a scene performance guarantee. F14 rendered at 720x720, 8 EEVEE samples; standalone render timing includes setup/saving. No engine or town edits. Step 2 remains open: previous Sketchfab 15 verified downloads; 9 HTTP 429; render failed due missing numpy. New run fixes dependency before download and stops downloads after first 429."
+}

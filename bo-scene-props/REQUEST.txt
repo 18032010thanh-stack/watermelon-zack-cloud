@@ -1,0 +1,1 @@
+2026-12-07 CC0_CAST_CATALOG_V1: download creator-published Kenney blocky characters; batch preview all models with original textures in one scene. No production character replacement or animation retargeting. Bo remains supporting candidate, remove original hair only in separate approved redesign.

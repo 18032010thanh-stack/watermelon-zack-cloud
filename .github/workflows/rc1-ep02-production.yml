@@ -1,0 +1,194 @@
+name: RC1 EP02 production
+on:
+  push:
+    branches: [rc1-ep02-production, 'rc1-ep02-recovery-*']
+    paths: [rc1-ep02/render-request.json]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: rc1-ep02-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      mode: ${{ steps.plan.outputs.mode }}
+      resolution: ${{ steps.plan.outputs.resolution }}
+      frames: ${{ steps.plan.outputs.frames }}
+      preview_base_run: ${{ steps.plan.outputs.preview_base_run }}
+      preview_previous_run: ${{ steps.plan.outputs.preview_previous_run }}
+      final_previous_run: ${{ steps.plan.outputs.final_previous_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - id: plan
+        run: |
+          set -euo pipefail
+          request=rc1-ep02/render-request.json
+          mode="$(jq -er '.mode | select(. == "smoke" or . == "preview" or . == "final" or . == "patch")' "$request")"
+          reuse="$(jq -er '(.reuse // false) | tostring | select(. == "false" or . == "true")' "$request")"
+          resolution=540x960
+          frames=506
+          preview_base_run=0
+          preview_previous_run=0
+          final_previous_run=0
+          planner_options=()
+          if [[ "$GITHUB_REF_NAME" == rc1-ep02-recovery-* ]]; then
+            [[ "$mode" == patch || ( "$mode" == final && "$reuse" == true ) ]]
+          fi
+          if [[ "$reuse" == true ]]; then
+            [[ "$mode" == preview || "$mode" == final ]]
+            planner_options+=(--reuse)
+          fi
+          if [[ "$mode" == patch ]]; then
+            resolution="$(jq -er '.resolution | select(. == "540x960" or . == "1080x1920")' "$request")"
+          elif [[ "$mode" == final ]]; then
+            test -s rc1-ep02/final-approved
+            resolution=1080x1920
+            frames=2536
+            if [[ "$reuse" == true ]]; then
+              final_previous_run="$(jq -er '.run | numbers' rc1-ep02/final-recovery.json)"
+              jq -e '.shards | arrays | length > 0' rc1-ep02/final-recovery.json >/dev/null
+              [[ "$final_previous_run" != "$GITHUB_RUN_ID" ]]
+            fi
+          elif [[ "$mode" == preview && "$reuse" == true ]]; then
+            preview_base_run="$(cat rc1-ep02/preview-base-run)"
+            [[ "$preview_base_run" =~ ^[1-9][0-9]*$ ]]
+            if [[ -f rc1-ep02/preview-recovery.json ]]; then
+              preview_previous_run="$(jq -er '.run | numbers' rc1-ep02/preview-recovery.json)"
+            fi
+          fi
+          matrix="$(python3 rc1-ep02/shards.py "$mode" "${planner_options[@]}")"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "resolution=$resolution" >> "$GITHUB_OUTPUT"
+          echo "frames=$frames" >> "$GITHUB_OUTPUT"
+          echo "preview_base_run=$preview_base_run" >> "$GITHUB_OUTPUT"
+          echo "preview_previous_run=$preview_previous_run" >> "$GITHUB_OUTPUT"
+          echo "final_previous_run=$final_previous_run" >> "$GITHUB_OUTPUT"
+  render:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      BEAT: ${{ matrix.beat }}
+      FIRST: ${{ matrix.first }}
+      LAST: ${{ matrix.last }}
+      NAME: ${{ matrix.name }}
+      RESOLUTION: ${{ needs.prepare.outputs.resolution }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: CocajolaOffical/town-story-engine
+          ref: 709befbdfc002d8065014fffa1e86fe174f5b930
+          path: engine
+          lfs: true
+          persist-credentials: false
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Prepare pinned Blender and city
+        timeout-minutes: 35
+        run: bash rc1-ep02/setup.sh
+      - name: Render full-motion shot range
+        run: |
+          mkdir -p shard
+          xvfb-run -a blender -b source/MODERN_CITY_OPTIMIZED_WORKING.blend --python-exit-code 1 --python rc1-ep02/render.py -- "$BEAT" "$FIRST" "$LAST" "$RESOLUTION" shard/frames
+          count=$((LAST - FIRST + 1))
+          test "$(find shard/frames -name '*.png' | wc -l)" = "$count"
+          ffmpeg -v error -framerate 24 -start_number "$FIRST" -i shard/frames/%04d.png -frames:v "$count" -c:v libx264 -preset fast -crf 16 -threads 4 -pix_fmt yuv420p "shard/$NAME.mp4"
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "shard/$NAME.mp4")" = "$count"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shot-${{ matrix.name }}
+          path: shard/*.mp4
+          if-no-files-found: error
+          retention-days: 14
+  bundle_patch:
+    needs: [prepare, render]
+    if: needs.prepare.outputs.mode == 'patch' && needs.prepare.outputs.resolution == '1080x1920'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shot-*
+          path: patches
+          merge-multiple: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EP02-camera-patch
+          path: patches/*.mp4
+          if-no-files-found: error
+          retention-days: 14
+  assemble:
+    needs: [prepare, render]
+    if: needs.prepare.outputs.mode == 'preview' || needs.prepare.outputs.mode == 'final'
+    runs-on: ubuntu-latest
+    env:
+      FRAMES: ${{ needs.prepare.outputs.frames }}
+      MODE: ${{ needs.prepare.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        if: needs.prepare.outputs.final_previous_run != '0'
+        with: {persist-credentials: false}
+      - name: Wait for the source run to finish before joining shards
+        if: needs.prepare.outputs.final_previous_run != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_RUN: ${{ needs.prepare.outputs.final_previous_run }}
+        run: python3 rc1-ep02/watch_actions.py "$BASE_RUN" --repo "$GITHUB_REPOSITORY" --timeout-minutes 100 --allow-failed
+      - name: Reuse compatible B02 preview shards
+        if: needs.prepare.outputs.preview_base_run != '0'
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ needs.prepare.outputs.preview_base_run }}
+          github-token: ${{ github.token }}
+          pattern: shot-B02-*
+          path: shots
+          merge-multiple: true
+      - name: Reuse completed corrected B01 shards
+        if: needs.prepare.outputs.preview_previous_run != '0'
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ needs.prepare.outputs.preview_previous_run }}
+          github-token: ${{ github.token }}
+          pattern: shot-B01-*
+          path: shots
+          merge-multiple: true
+      - name: Reuse completed final shards
+        if: needs.prepare.outputs.final_previous_run != '0'
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ needs.prepare.outputs.final_previous_run }}
+          github-token: ${{ github.token }}
+          pattern: shot-*
+          path: shots
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shot-*
+          path: shots
+          merge-multiple: true
+      - name: Join shots and verify decoded duration
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          find shots -type f -name '*.mp4' | LC_ALL=C sort | sed "s/^/file '/;s/$/'/" > concat.txt
+          ffmpeg -v error -f concat -safe 0 -i concat.txt -c copy -movflags +faststart "EP02-$MODE.mp4"
+          test "$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 "EP02-$MODE.mp4")" = "$FRAMES"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EP02-${{ needs.prepare.outputs.mode }}
+          path: EP02-*.mp4
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,1 @@
+Import verified source release modern-city-source-v1 / Export.zip; SHA256 17dabf516f121d814a062f10b9b6f5b04a76108e9d04d98e57db367af257fdd1. Preserve source objects and materials. Render baseline preview only.

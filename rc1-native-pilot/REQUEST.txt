@@ -1,0 +1,17 @@
+Scoped B2 native effect integration only. Existing lamp bulbs.024/lantern_glass.024. Same-avatar dark shadow, detach and return with restoration of existing lamp, author camera/actions, 72 frames 24 FPS, 3 ranges. Geometry beam check only; no episode narration, no asset approval, no final render. Test actual state in Blender.
+
+R2: reuse visible front author camera; resolve clear lamp aperture beneath actual lens bounds, record ray blockers; no new geometry or disabling beam gate.
+
+R3: measured blockers post.024, Dirt.002 and hanging baskets. Jointly select nearby actual supported lane and lens-attached aperture. Do not change native vegetation or housing. Run only on feasible camera and beam.
+
+R4: after actual R3 visual review, improve chase gap and distance, side-angle group coverage, worried/neutral faces. Verify projected separation during pursuit. Preserve native lamp and vegetation. No final render.
+
+R5: compare three chase spacings; require posed-body screen boxes separated by at least 1.5% of frame width and within frame during pursuit. Intentional overlap allowed only during detach/return. Geometry bounds are conservative; actual frame review still required.
+
+R6: R5 30 candidates rejected; nearest candidate az30 gap4.8 failed 24 pursuit frames only. Compare three pursuit framing profiles, with group pose at mid-shot, no first-actor tracking, and separation along either screen axis; preserve native light and collision gates. No final render.
+
+R7: R6 all 36 rejected (best 24 failed pursuit frames). Change timing so owner gains a lead before shadow runs; preserve R4 opening/return angle independently of pursuit shot. Try three timing variants and independent side-camera profiles; retain body box and beam/support gates. Last isolated pursuit iteration; if no viable layout, redesign beat with separate reaction/chase cuts in production planning.
+
+R8: R7 rejected. Reuse R4 native layout and motion, replace continuous pursuit group shot with owner reaction/run and shadow pursuit shots, preserve world trajectories, test focused body visibility/framing, foreground occlusion and root separation. This is a changed editing method, not a relaxed two-shot acceptance. No episode approval.
+
+R8 trigger retry: the preceding request commit has no recorded push workflow run. Keep the R8 implementation unchanged; validate the same scoped preview once.

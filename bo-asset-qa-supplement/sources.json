@@ -1,0 +1,67 @@
+{
+  "houses-direct": [
+    {
+      "code": "H01",
+      "id": "village-house",
+      "name": "Nordic two-storey timber house",
+      "source": "https://tevy.dev/models/village-house",
+      "url": "https://tevy.dev/models/village-house/v2/lod0.glb",
+      "license": "CC0"
+    },
+    {
+      "code": "H02",
+      "id": "farmhouse",
+      "name": "Farmhouse with wraparound porch",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/two-storey-farmhouse-with-wraparound-porch-and-metal-roof-e7674089",
+      "url": "https://www.innerscene.com/api/library/two-storey-farmhouse-with-wraparound-porch-and-metal-roof-e7674089/download",
+      "license": "CC0"
+    },
+    {
+      "code": "H03",
+      "id": "bungalow",
+      "name": "Single-storey bungalow",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/bungalow-house-85d40048",
+      "url": "https://www.innerscene.com/api/library/bungalow-house-85d40048/download",
+      "license": "CC0"
+    }
+  ],
+  "foliage-F05": [
+    {
+      "code": "F05",
+      "id": "searsia_burchellii",
+      "name": "Searsia Burchellii",
+      "source": "https://polyhaven.com/a/searsia_burchellii",
+      "license": "CC0"
+    }
+  ],
+  "foliage-F06": [
+    {
+      "code": "F06",
+      "id": "searsia_lucida",
+      "name": "Searsia Lucida",
+      "source": "https://polyhaven.com/a/searsia_lucida",
+      "license": "CC0"
+    }
+  ],
+  "foliage-F07": [
+    {
+      "code": "F07",
+      "id": "othonna_cerarioides",
+      "name": "Othonna Cerarioides",
+      "source": "https://polyhaven.com/a/othonna_cerarioides",
+      "license": "CC0"
+    }
+  ],
+  "houses-kenney": [],
+  "houses-quaternius": [],
+  "houses-direct-retry": [
+    {
+      "code": "H01",
+      "id": "village-house",
+      "name": "Nordic two-storey timber house",
+      "source": "https://tevy.dev/models/village-house",
+      "url": "https://tevy.dev/models/village-house/v2/lod0.glb",
+      "license": "CC0"
+    }
+  ]
+}

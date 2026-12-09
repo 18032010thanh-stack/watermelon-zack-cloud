@@ -1,0 +1,1 @@
+2026-12-07: retry Edge neutral check after ffprobe installation. No actual script exposure.

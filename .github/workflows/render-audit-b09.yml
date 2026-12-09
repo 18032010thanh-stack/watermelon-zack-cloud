@@ -1,0 +1,126 @@
+name: Render audit B09 (isolated pilot)
+on:
+  push:
+    branches: [rc1-r5-b09-render-audit]
+    paths: [.github/workflows/render-audit-b09.yml]
+  workflow_dispatch:
+    inputs:
+      workers: {description: 'Maximum number of render workers', type: number, default: 4}
+      threads: {description: 'llvmpipe threads; 0 = unchanged default', type: number, default: 0}
+      resume_run: {description: 'Prior audit run ID, 0 = none', type: string, default: '0'}
+      assemble_existing: {description: 'Assemble verified original B09 artifacts without rendering', type: boolean, default: true}
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: render-audit-b09-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      render_key: ${{ steps.plan.outputs.render_key }}
+      needed: ${{ steps.plan.outputs.needed }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WORKERS: ${{ inputs.workers || 4 }}
+      THREADS: ${{ inputs.threads || 0 }}
+      RESUME: ${{ inputs.resume_run || '0' }}
+      LEGACY: ${{ github.event_name == 'push' || inputs.assemble_existing }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, persist-credentials: false}
+      - id: plan
+        run: |
+          set -euo pipefail
+          args=(--workers "$WORKERS" --threads "$THREADS" --resume "$RESUME")
+          if [[ "$LEGACY" == true ]]; then args+=(--legacy); fi
+          python3 -m py_compile render_audit/*.py
+          python3 render_audit/pipeline.py plan "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: b09-plan-${{ github.run_id }}
+          overwrite: true
+          path: plan/manifest.json
+          retention-days: 14
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: b09-reused-${{ github.run_id }}
+          overwrite: true
+          path: plan/
+          retention-days: 14
+          compression-level: 0
+  render:
+    needs: plan
+    if: needs.plan.outputs.needed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+      max-parallel: 16
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {name: 'b09-plan-${{ github.run_id }}', path: plan}
+      - uses: actions/checkout@v4
+        with:
+          repository: CocajolaOffical/town-story-engine
+          ref: 709befbdfc002d8065014fffa1e86fe174f5b930
+          path: engine
+          lfs: true
+          persist-credentials: false
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - run: bash render_audit/setup.sh
+      - run: python3 render_audit/pipeline.py worker --part "$PART"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b09-worker-${{ needs.plan.outputs.render_key }}-${{ matrix.part }}-${{ github.run_attempt }}
+          path: |
+            worker-out/frames/
+            worker-out/receipt.json
+            worker-out/metrics.json
+            worker-out/hardware.txt
+            worker-out/attempts/*/platform.json
+            worker-out/attempts/*/render.log
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 0
+  assemble:
+    needs: [plan, render]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {name: 'b09-reused-${{ github.run_id }}', path: plan}
+      - uses: actions/download-artifact@v4
+        if: needs.plan.outputs.needed == 'true'
+        with:
+          pattern: b09-worker-${{ needs.plan.outputs.render_key }}-*
+          path: workers
+          merge-multiple: false
+      - run: |
+          command -v ffmpeg && command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+          python3 render_audit/pipeline.py merge
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b09-verified-${{ needs.plan.outputs.render_key }}-${{ github.run_attempt }}
+          path: result/
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 0

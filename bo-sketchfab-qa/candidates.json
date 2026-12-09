@@ -1,0 +1,195 @@
+[
+  {
+    "code": "SF03",
+    "src": "SRC-V01",
+    "uid": "fbb88c3ed270427c92a7412d6d84bed0",
+    "name": "Ice Cream Truck",
+    "author": "RiccardoC.",
+    "role": "hero vehicle"
+  },
+  {
+    "code": "SF04",
+    "src": "SRC-V03",
+    "uid": "cfdd696ab7874b40b2d420cdb6c39062",
+    "name": "Tow Truck",
+    "author": "Dakta.Grower.Nzl",
+    "role": "hero vehicle"
+  },
+  {
+    "code": "SF05",
+    "src": "SRC-V05",
+    "uid": "707b5577944148cf98eae3a70047c6aa",
+    "name": "White Delivery Truck",
+    "author": "vuvanphiem123999",
+    "role": "hero vehicle"
+  },
+  {
+    "code": "SF06",
+    "src": "SRC-P01",
+    "uid": "97789d5d0afd4b56865f11d84ece19a7",
+    "name": "Trash Can With Lid Free",
+    "author": "AMMediaGames",
+    "role": "hero bin"
+  },
+  {
+    "code": "SF07",
+    "src": "SRC-P03",
+    "uid": "9def4a59aee7446088012a177f5ed402",
+    "name": "Flashlight",
+    "author": "Tristian Giles",
+    "role": "hero light"
+  },
+  {
+    "code": "SF08",
+    "src": "SRC-P05",
+    "uid": "25d27ce2a88c43f5bbb5fcfe6b88666e",
+    "name": "Children's Slippers",
+    "author": "Diana Liu",
+    "role": "hero slippers"
+  },
+  {
+    "code": "SF09",
+    "src": "SRC-P06",
+    "uid": "2954555c306a4241b1436d1ee19c8e62",
+    "name": "School Backpack",
+    "author": "Lugu",
+    "role": "hero hybrid"
+  },
+  {
+    "code": "SF10",
+    "src": "SRC-P08",
+    "uid": "faf2483a040b4eb8a95a033a4482079f",
+    "name": "Car keychain",
+    "author": "Ulyssa",
+    "role": "hero key"
+  },
+  {
+    "code": "SF11",
+    "src": "SRC-P09",
+    "uid": "0b9931a0d6d448b8970e194feae09db1",
+    "name": "Basecap-blank",
+    "author": "tungnguyen.meoc",
+    "role": "hero hybrid"
+  },
+  {
+    "code": "SF02",
+    "src": "SRC-M09",
+    "uid": "3a3ffc68e286474a85377f4e9e7292bf",
+    "name": "French baguette",
+    "author": "Albert Gregl",
+    "role": "bread"
+  },
+  {
+    "code": "SF12",
+    "src": "SRC-H06",
+    "uid": "6ab2e922a5194b6081db6c5d8872602f",
+    "name": "Stylized Bakery",
+    "author": "nico_hartl",
+    "role": "architecture"
+  },
+  {
+    "code": "SF13",
+    "src": "SRC-H07",
+    "uid": "d34ac09a3ca544df999485c4b311abcc",
+    "name": "School building",
+    "author": "swjeta",
+    "role": "architecture"
+  },
+  {
+    "code": "SF14",
+    "src": "SRC-H09",
+    "uid": "7f6786f3e8954c3b8841abc3db04dc3f",
+    "name": "Stylized Garage",
+    "author": "zefgm",
+    "role": "architecture"
+  },
+  {
+    "code": "SF01",
+    "src": "SRC-I09",
+    "uid": "1b4ae76820294373bc19ee16b9a4db61",
+    "name": "Car lift",
+    "author": "Sargone",
+    "role": "garage"
+  },
+  {
+    "code": "SF16",
+    "src": "SRC-T03",
+    "uid": "dbb782fcb99b4b4395ffc44b0bca7e92",
+    "name": "Utility Pole",
+    "author": "Mark Peters",
+    "role": "street"
+  },
+  {
+    "code": "SF17",
+    "src": "SRC-T06",
+    "uid": "32cc4c5f6aa147acabdb173e2d2373fa",
+    "name": "Standard Bus Stop",
+    "author": "Pukka Films",
+    "role": "street"
+  },
+  {
+    "code": "SF18",
+    "src": "SRC-T08",
+    "uid": "2dc0a999ab8c4d378dd3256a6a6619a6",
+    "name": "Basketball Hoop",
+    "author": "Alec Huxley",
+    "role": "park"
+  },
+  {
+    "code": "SF19",
+    "src": "SRC-I06",
+    "uid": "9634d6a81a494925a909512c8048f446",
+    "name": "Workbench",
+    "author": "JJ Chalupnik",
+    "role": "garage"
+  },
+  {
+    "code": "SF20",
+    "src": "SRC-M01",
+    "uid": "d8f9c0b14e2d4f43be21125b4fe7780c",
+    "name": "Stylized Market Stall",
+    "author": "Mrigua Mohamed",
+    "role": "market"
+  },
+  {
+    "code": "SF21",
+    "src": "SRC-M07",
+    "uid": "c4328d6c1ae445198abc1a3d4c1e2570",
+    "name": "Fish",
+    "author": "Yimit",
+    "role": "market"
+  },
+  {
+    "code": "SF22",
+    "src": "SRC-M06",
+    "uid": "3039a487919145658019dc3d96fb6c3c",
+    "name": "Kitchen Scale",
+    "author": "Navjot",
+    "role": "market"
+  },
+  {
+    "code": "SF23",
+    "src": "SRC-H01",
+    "uid": "7da00a467f534f76a67a77a40005f57b",
+    "name": "Stylized Suburban House",
+    "author": "ItsKrish7",
+    "role": "architecture"
+  },
+  {
+    "code": "SF24",
+    "src": "SRC-T12",
+    "uid": "9919ebb1e70249f992fc11a13d214dbb",
+    "name": "Storm Drain",
+    "author": "f0li0",
+    "role": "street"
+  },
+  {
+    "code": "SF15",
+    "src": "SRC-F10",
+    "uid": "4b186052228d43d8b3fbb63213677de8",
+    "name": "Mango Tree",
+    "author": "stealth86",
+    "role": "large tree",
+    "defer": true
+  }
+]

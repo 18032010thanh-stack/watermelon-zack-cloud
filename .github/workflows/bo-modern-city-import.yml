@@ -1,0 +1,86 @@
+name: Modern City — intact Blender import and preview
+on:
+  push:
+    branches: [bo-town-production]
+    paths:
+      - '.github/workflows/bo-modern-city-import.yml'
+      - 'bo-modern-city-import/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bo-modern-city-import
+  cancel-in-progress: false
+jobs:
+  import-and-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      SOURCE_URL: https://github.com/18032010thanh-stack/watermelon-zack-cloud/releases/download/modern-city-source-v1/Export.zip
+      SOURCE_SHA256: 17dabf516f121d814a062f10b9b6f5b04a76108e9d04d98e57db367af257fdd1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check source and scripts
+        id: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile bo-modern-city-import/*.py
+          mkdir -p qa-out city-source
+          status="$(curl -sSL --connect-timeout 15 --max-time 30 --range 0-0 -o /dev/null -w '%{http_code}' "$SOURCE_URL" || true)"
+          if [ "$status" = 404 ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Source release asset has not been uploaded. No Blender conversion attempted."
+            printf '{"status":"WAITING_FOR_SOURCE_RELEASE","http":404}\n' > qa-out/source-status.json
+          elif [ "$status" = 206 ] || [ "$status" = 200 ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Source check returned HTTP $status"
+            exit 1
+          fi
+      - name: Download and verify exact source ZIP
+        if: steps.source.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --connect-timeout 20 --max-time 600 --output city-source/Export.zip "$SOURCE_URL"
+          printf '%s  %s\n' "$SOURCE_SHA256" city-source/Export.zip | sha256sum -c -
+          python3 bo-modern-city-import/prepare.py city-source/Export.zip city-source qa-out
+      - name: Setup Blender
+        if: steps.source.outputs.ready == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender libegl1 libgl1 libgl1-mesa-dri xvfb xauth python3-numpy
+          blender -b --factory-startup --python-exit-code 1 --python-expr 'import numpy; print("NumPy OK")'
+      - name: Import intact city, pack textures and save baseline
+        if: steps.source.outputs.ready == 'true'
+        run: |
+          set -o pipefail
+          xvfb-run -a blender -b --factory-startup --python-exit-code 1 --python bo-modern-city-import/import.py -- city-source/Export.gltf qa-out 2>&1 | tee qa-out/import.log
+      - name: Upload preserved baseline (before preview lights)
+        if: steps.source.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: modern-city-intact-blend
+          path: qa-out/Modern_City_Original.blend
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Render actual baseline views
+        if: steps.source.outputs.ready == 'true'
+        run: |
+          set -o pipefail
+          xvfb-run -a blender -b qa-out/Modern_City_Original.blend --python-exit-code 1 --python bo-modern-city-import/preview.py -- qa-out 2>&1 | tee qa-out/preview.log
+      - name: Upload QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: modern-city-baseline-evidence
+          path: |
+            qa-out/*.json
+            qa-out/*.png
+            qa-out/*.log
+          retention-days: 14
+          if-no-files-found: warn

@@ -1,0 +1,47 @@
+name: Bo production — Vietnamese voice connectivity probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  neutral-probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install voice and alignment dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python -m pip install 'gTTS==2.5.4' 'faster-whisper==1.2.1'
+      - name: Align previously generated neutral sample with small model
+        run: |
+          set -euo pipefail
+          mkdir -p probe-out
+          printf '%s\n' 'Hôm nay trời đẹp, chúng ta cùng đi dạo.' 'Chiếc ghế nằm cạnh con đường.' > probe.txt
+          gh api repos/${{ github.repository }}/actions/artifacts/16000375685/zip > sample.zip
+          echo '810d1700f32412614bb0d46a0b1c657283b048f19df55f1538ff5db710d17e77  sample.zip' | sha256sum -c -
+          unzip -q sample.zip -d probe-out
+          python bo-production-voice/google_vi.py probe.txt probe-out --model small --reuse-audio
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path('probe-out/alignment.json').read_text())
+          assert d['duration_s'] > 0
+          print('Alignment status:',d['status'],'coverage:',d['coverage'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: neutral-vi-voice-small-alignment
+          path: probe-out/
+          if-no-files-found: warn
+          retention-days: 7

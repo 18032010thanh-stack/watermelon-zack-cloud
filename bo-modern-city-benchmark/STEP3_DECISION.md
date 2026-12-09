@@ -1,0 +1,6 @@
+# Step 3 benchmark decision (actual evidence)
+Run 47662448150 / artifact 15993597188 / SHA256 1ba8444a3d53b118cefcfc6ae2c3c464cf2dc0fad389f4b82d696febb9ae4091.
+A: 20401 objects, 6132203 instance tris, 5266552 KiB peak RSS, 1.933s load, 50.409s total 4 frames, 7.290s median warm.
+B: 20093 objects, 6123943 tris, 4687588 KiB RSS, 1.881s load, 34.932s total, 7.209s median warm.
+C: 14767 objects, 4452472 tris, 4295840 KiB RSS, 1.480s load, 30.782s total, 6.256s median warm.
+Blender 4.0.2, CPU software EEVEE, same runner sequential, 720x1280 8 sample target, 3 discrete J04 samples plus P01. First frame timing may be affected by cache/order, no repeated trial; total savings not valid estimate of long sequence savings. Warm reduction B 1.11%, C 14.18%. All four sheets inspected: B changes distant road termination slightly at J04, park near identical; C removes visible buildings at J04 and P01 and exposes horizon. Reject C as shared layout, retain A as shared master; B optional only per-shot after visual/route checks. No final deletion; avoid spending time on further spatial crop tests without concrete shot need. Step 3 decision made; full motion and night regression still required at later visual QA. Step 4 native-only policy applies. 

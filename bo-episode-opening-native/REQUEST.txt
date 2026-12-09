@@ -1,0 +1,1 @@
+2026-12-07 SEQUENCE_HD_V1 — EP01 bin, EP02 park rescue. Existing actor bake + actual prop/light/visibility state into native Blender keyframes, Cycles CPU persistent, 1080x1920, 24 sampled frames at 8fps, 3s MP4 each. Record render time, preserve source city and original pilot. Final 24fps timing/quality approval pending.

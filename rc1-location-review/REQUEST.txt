@@ -1,0 +1,1 @@
+B2 R3: test individual lens origins rather than bumper midpoint; evaluate up to 84 camera positions per vehicle, frame and visibility checks; red off/3500/10000, white 3500/10000 when feasible. Reuse R2 bench evidence. No episode approval.

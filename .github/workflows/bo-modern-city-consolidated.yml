@@ -1,0 +1,81 @@
+name: Modern City — V3 consolidated A B C D
+on:
+  push:
+    branches: [bo-town-production]
+    paths: ['.github/workflows/bo-modern-city-consolidated.yml','bo-modern-city-consolidated/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  survey-ledger:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare sources
+        run: bash bo-modern-city-consolidated/setup.sh
+      - name: Audit geometry, connectivity, buildings and asset roles
+        run: |
+          set -o pipefail
+          mkdir -p audit-out
+          blender -b source/Modern_City_Original.blend --python-exit-code 1 --python bo-modern-city-consolidated/audit.py -- audit-out source/inventory source/locations 2>&1 | tee audit-out/audit.log
+      - name: Verify source
+        if: always()
+        run: sha256sum -c source/source.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: modern-city-consolidated-AB-audit
+          path: audit-out/
+          if-no-files-found: error
+          retention-days: 14
+  cleanup-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare sources
+        run: bash bo-modern-city-consolidated/setup.sh
+      - name: Create reversible optimized working copy
+        run: |
+          set -o pipefail
+          mkdir -p cleanup-out regression-out
+          blender -b source/Modern_City_Original.blend --python-exit-code 1 --python bo-modern-city-consolidated/cleanup.py -- cleanup-out 2>&1 | tee cleanup-out/cleanup.log
+          sha256sum -c source/source.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modern-city-working-copy
+          path: cleanup-out/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Same-runner A and optimized continuous motion plus day and night QA
+        run: |
+          set -euo pipefail
+          for mode in A O; do
+            input=source/Modern_City_Original.blend
+            if [ "$mode" = O ]; then input=cleanup-out/MODERN_CITY_OPTIMIZED_WORKING.blend; fi
+            xvfb-run -a /usr/bin/time -v -o "regression-out/${mode}-rss.txt" blender -b --factory-startup --python-exit-code 1 --python bo-modern-city-consolidated/regress.py -- "$mode" "$input" regression-out source/locations > "regression-out/${mode}-render.log" 2>&1
+            ffmpeg -hide_banner -loglevel error -y -framerate 12 -i "regression-out/${mode}_motion_%03d.png" -c:v libx264 -pix_fmt yuv420p "regression-out/${mode}_motion.mp4"
+          done
+          python3 bo-modern-city-consolidated/compare.py regression-out
+      - name: Verify source
+        if: always()
+        run: sha256sum -c source/source.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: modern-city-consolidated-CD-regression
+          path: regression-out/
+          if-no-files-found: error
+          retention-days: 14

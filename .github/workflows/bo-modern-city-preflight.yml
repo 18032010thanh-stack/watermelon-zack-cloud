@@ -1,0 +1,24 @@
+name: Modern City — source asset access preflight
+on:
+  push:
+    branches: [bo-town-production]
+    paths: ['.github/workflows/bo-modern-city-preflight.yml','bo-modern-city-preflight/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check official Roblox asset delivery (no credentials)
+        run: python3 bo-modern-city-preflight/check.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: modern-city-access-report
+          path: modern-city-access-report.json
+          retention-days: 14

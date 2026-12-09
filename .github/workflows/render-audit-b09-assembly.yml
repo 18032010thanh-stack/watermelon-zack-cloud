@@ -1,0 +1,114 @@
+name: RC1 R5 B09 assembly-only
+on:
+  push:
+    branches: [rc1-r5-b09-render-audit]
+    paths: [.github/workflows/render-audit-b09-assembly.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  assembly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify original B09 provenance, receipts and assemble without Blender
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Checked-out source blob: $(git rev-parse HEAD:rc1-native-pilot/ep02_b09_selected_motion.py)"
+          echo "Base source blob: $(git rev-parse 2caf8da8c6326f8d44781443d65594aecf2738d5:rc1-native-pilot/ep02_b09_selected_motion.py)"
+          git diff --exit-code 2caf8da8c6326f8d44781443d65594aecf2738d5 HEAD -- rc1-native-pilot/ep02_b09_selected_motion.py rc1-native-pilot/checkpoint_data/b08_b09_motion.json bo-scene-props
+          test "$(git rev-parse HEAD:rc1-native-pilot/ep02_b09_selected_motion.py)" = 4b871a7961973d038f92f1b092025b17e8ee705b || { echo 'Pinned source blob mismatch'; exit 1; }
+          test "$(git rev-parse HEAD:bo-scene-props)" = "$(git rev-parse 2caf8da8c6326f8d44781443d65594aecf2738d5:bo-scene-props)"
+          command -v ffmpeg && command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+          python3 - <<'PY'
+          import hashlib, json, pathlib, subprocess, zipfile, tempfile, struct, zlib, time
+          t0=time.monotonic()
+          R='18032010thanh-stack/watermelon-zack-cloud'
+          BASE='2caf8da8c6326f8d44781443d65594aecf2738d5'
+          RUN=48049415583
+          CITY='343f04b51ff2d01c46dc9eab9b1773e885ac18041074a64ebf563d5bbeff95f9'
+          BAKE='b91e27e74dcd7a9ed8923f4d62aec34a40e06967da7258d3809c9b8a929e8fa5'
+          sources={16162751814:(1,10),16161463915:(11,20),16163546498:(21,29),16163222650:(30,38)}
+          def req(ok,msg):
+              if not ok: raise RuntimeError(msg)
+          def sha(b): return hashlib.sha256(b).hexdigest()
+          def gh(path): return json.loads(subprocess.check_output(['gh','api',path]))
+          def png(b):
+              if b[:8]!=b'\x89PNG\r\n\x1a\n': return False
+              pos=8; first=True; idat=False
+              while pos+12<=len(b):
+                  n=struct.unpack_from('>I',b,pos)[0]; end=pos+12+n
+                  if end>len(b): return False
+                  typ=b[pos+4:pos+8]; data=b[pos+8:pos+8+n]
+                  if zlib.crc32(typ+data)&0xffffffff!=struct.unpack_from('>I',b,pos+8+n)[0]: return False
+                  if first and (typ!=b'IHDR' or n!=13 or struct.unpack_from('>II',data)!=(540,960)): return False
+                  first=False; idat |= typ==b'IDAT'
+                  if typ==b'IEND': return n==0 and end==len(b) and idat
+                  pos=end
+              return False
+          run=gh(f'repos/{R}/actions/runs/{RUN}')
+          req(run['head_sha']==BASE and run['conclusion']=='success','base run mismatch')
+          artifacts=gh(f'repos/{R}/actions/runs/{RUN}/artifacts?per_page=100')['artifacts']
+          meta={a['id']:a for a in artifacts}
+          out=pathlib.Path('result');out.mkdir();frames=pathlib.Path('frames');frames.mkdir()
+          manifest={'source_run':RUN,'source_commit':BASE,'native_sha256':CITY,'fps':24,'resolution':[540,960],'samples':16,'artifacts':[],'files':{},'rendered_frames':0,'reused_frames':38,'scope':'diagnostic only'}
+          identity=None
+          with tempfile.TemporaryDirectory() as tmp:
+              for idx,(aid,(lo,hi)) in enumerate(sources.items(),1):
+                  a=meta[aid]
+                  req(not a['expired'] and a['name']==f'ep02-b09-selected-{idx}','artifact metadata mismatch')
+                  req(a['workflow_run']['id']==RUN and a['workflow_run']['head_sha']==BASE,'artifact provenance mismatch')
+                  path=pathlib.Path(tmp)/f'{aid}.zip'
+                  with path.open('wb') as f: subprocess.run(['gh','api',f'repos/{R}/actions/artifacts/{aid}/zip'],stdout=f,check=True)
+                  archive_hash=sha(path.read_bytes())
+                  req(a['digest']=='sha256:'+archive_hash,'archive hash mismatch')
+                  with zipfile.ZipFile(path) as z:
+                      req(len(z.namelist())==len(set(z.namelist())),'duplicate ZIP entries')
+                      receipt=json.loads(z.read('RUNTIME_RECEIPT.json'))
+                      comparison=json.loads(z.read('COMPARISON_RECEIPT.json'))
+                      req(receipt['status']=='TECHNICAL_RENDER_COMPLETE' and receipt['shard']==[lo,hi],'receipt range/status mismatch')
+                      req(receipt['native_sha256']==CITY and receipt['native_objects']==20401 and receipt['resolution']==[540,960] and receipt['samples']==16,'profile mismatch')
+                      req(comparison['source_bake_sha256']==BAKE,'reference bake mismatch')
+                      req(sha(z.read('sample_bake.json'))==receipt['bake_sha256'],'bake hash mismatch')
+                      current={k:receipt[k] for k in ('case','variant','source_frames','input_sha256','bake_sha256','native_sha256','resolution','samples')}
+                      current['camera_path_sha256']=sha(z.read('CAMERA_PATH.json'))
+                      req(identity is None or identity==current,'cross-shard input identity mismatch')
+                      identity=current
+                      expected={f'{i:04d}.png' for i in range(lo,hi+1)}
+                      req(set(receipt['files'])==expected,'receipt coverage mismatch')
+                      req({n for n in z.namelist() if n.startswith('frames/') and n.endswith('.png')}=={'frames/'+n for n in expected},'archive coverage mismatch')
+                      for name,h in sorted(receipt['files'].items()):
+                          b=z.read('frames/'+name)
+                          req(png(b) and sha(b)==h,'PNG integrity mismatch '+name)
+                          req(name not in manifest['files'],'duplicate frame '+name)
+                          (frames/name).write_bytes(b);manifest['files'][name]=h
+                      (out/f'receipt-{idx}.json').write_text(json.dumps(receipt,indent=2))
+                      manifest['artifacts'].append({'id':aid,'range':[lo,hi],'archive_sha256':archive_hash,'bytes':a['size_in_bytes']})
+          req(set(manifest['files'])=={f'{i:04d}.png' for i in range(1,39)},'global coverage mismatch')
+          manifest['identity']=identity
+          subprocess.run(['ffmpeg','-v','error','-xerror','-y','-framerate','24','-start_number','1','-i','frames/%04d.png','-frames:v','38','-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart','result/b09-motion.mp4'],check=True)
+          probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-count_frames','-select_streams','v:0','-show_entries','stream=width,height,r_frame_rate,nb_read_frames','-of','json','result/b09-motion.mp4']))['streams'][0]
+          req((probe['width'],probe['height'],probe['r_frame_rate'],int(probe['nb_read_frames']))==(540,960,'24/1',38),'MP4 parity failure')
+          subprocess.run(['ffmpeg','-v','error','-y','-framerate','24','-start_number','1','-i','frames/%04d.png','-vf',r'select=not(mod(n\,4)),scale=180:320,tile=5x2','-frames:v','1','result/contact.jpg'],check=True)
+          req((out/'contact.jpg').stat().st_size>0,'missing contact sheet')
+          manifest['video_probe']=probe
+          manifest['output_sha256']={n:sha((out/n).read_bytes()) for n in ('b09-motion.mp4','contact.jpg')}
+          (out/'manifest.json').write_text(json.dumps(manifest,indent=2,sort_keys=True))
+          (out/'report.json').write_text(json.dumps({'status':'TECHNICAL_PASS','visual':'REVIEW_REQUIRED','reused_frames':38,'new_frames':0,'assembly_seconds':time.monotonic()-t0},indent=2))
+          (out/'SHA256SUMS.txt').write_text(''.join(sha(p.read_bytes())+'  '+p.name+'\n' for p in sorted(out.iterdir()) if p.is_file()))
+          subprocess.run(['sha256sum','-c','SHA256SUMS.txt'],cwd=out,check=True)
+          print('TECHNICAL PASS: 38 reused frames; zero Blender launches; MP4 + contact + manifest verified')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: b09-assembly-verified
+          path: result/
+          retention-days: 14
+          if-no-files-found: error
