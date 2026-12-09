@@ -1,0 +1,52 @@
+name: Cloud Blender runtime transfer
+on:
+  push:
+    branches: [rc1-cloud-render-test]
+    paths: [.github/workflows/cloud-blender-runtime.yml]
+permissions:
+  contents: read
+jobs:
+  export-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Obtain and verify official Blender runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          cache="$HOME/.cache/bo-blender-5.0.1"
+          mkdir -p "$cache" export
+          archive=blender-5.0.1-linux-x64.tar.xz
+          checksum=blender-5.0.1.sha256
+          fetch() {
+            local f="$1" base
+            for base in https://mirror.blender.org/release/Blender5.0 https://download.blender.org/release/Blender5.0; do
+              if curl -fsSL --connect-timeout 20 --max-time 1000 --retry 0 "$base/$f" -o "$cache/$f.part"; then
+                mv "$cache/$f.part" "$cache/$f"
+                return 0
+              fi
+              rm -f "$cache/$f.part"
+            done
+            return 1
+          }
+          [[ -s "$cache/$checksum" ]] || fetch "$checksum"
+          verify() { (cd "$cache" && grep " $archive\$" "$checksum" | sha256sum -c -); }
+          if ! verify; then
+            rm -f "$cache/$archive"
+            fetch "$archive"
+            verify
+          fi
+          cp "$cache/$archive" "$cache/$checksum" export/
+          printf '%s\n' 'Unmodified Blender 5.0.1 official binary archive; license and source information included in the upstream distribution.' 'Binary and corresponding source release files: https://download.blender.org/release/Blender5.0/' > export/SOURCE.txt
+          ls -lh export
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloud-blender-5.0.1-runtime
+          path: export/
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
