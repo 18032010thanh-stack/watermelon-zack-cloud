@@ -45,7 +45,7 @@ def main():
         for number, camera in cameras.items():
             frames[int(number) - 1]["cam"] = camera
     frames = repair_r3.repair_timing(data, args.beat)
-    lane_shift = 7.5
+    lane_shift = 13.5  # R4: move beyond the shelter roof onto the road-side lane
     if args.beat in {"B01", "B10"}:
         # The locked building footprint reaches x=572.07. Stage on the road side of it.
         # B10 returns to the same resident and street lamp in its first montage half.
@@ -61,10 +61,64 @@ def main():
             camera["pos"][2] += 1.2
             camera["target"][0] += lane_shift
     repair_r3.repair_staging(data, args.beat)
+    # R4: correct physical illumination at the two failed sites, not global grade.
+    # One road-side placement from the locked city, no alternate render variants.
+    if args.beat in {"B01", "B10"}:
+        selected = [f for f in frames if f["actors"]["resident"]["vis"]]
+        anchor = selected[0]["actors"]["resident"]["loc"]
+        bpy.context.view_layer.update()
+        hit, ground, _, _, ob, _ = bpy.context.scene.ray_cast(
+            bpy.context.evaluated_depsgraph_get(), Vector((anchor[0], anchor[1], 3.4)),
+            Vector((0, 0, -1)), distance=4.0)
+        # Match root support to the real road, keeping baked vertical motion.
+        # Do not move any native geometry and do not make ray counts a visual gate.
+        dz = ground.z - 1.750008106 if hit and 0.0 <= ground.z <= 2.3 else 0.0
+        print("R4 road-side support:", ob.name if hit and ob else "unresolved", "dz=", dz, flush=True)
+        for i, f in enumerate(frames, 1):
+            if not f["actors"]["resident"]["vis"]:
+                continue
+            for key in ("resident", "resident_shadow"):
+                f["actors"][key]["loc"][2] += dz
+            if args.beat == "B01" and i <= 36:
+                push = repair_r3.ease((i-1)/35)
+                repair_r3.camera(f, ["resident"], [18.-2.*push, 12., 5.5], 64., 7.)
+            elif args.beat == "B01" and i <= 204:
+                repair_r3.camera(f, ["resident", "resident_shadow"], [11., 10., 3.2], 58., 3.2)
+            else:
+                repair_r3.camera(f, ["resident", "resident_shadow"], [12., 11., 4.0], 60., 3.6)
+        # Dust spheres obscured the action in R3; retain action/foley, not the oversized visual dust.
+        data["effects"] = [e for e in data.get("effects", []) if e.get("kind") != "dust"]
+    elif args.beat == "B09":
+        for i, f in enumerate(frames, 1):
+            if i <= 46:
+                repair_r3.camera(f, ["red", "resident", "helper", "jax"], [-21., -12., 7.0], 66., 3.4)
+                # Include the source car at the near end of the rescue lane.
+                f["cam"]["target"][1] -= 4.
+            elif i <= 84:
+                repair_r3.camera(f, ["red", "red_shadow", "jax"], [-15., -10., 4.8], 62., 3.3)
+            elif i <= 154:
+                repair_r3.camera(f, ["red", "red_shadow"], [-10., -12., 3.8], 60., 3.1)
+            elif i <= 218:
+                repair_r3.camera(f, ["resident", "resident_shadow"], [-12., -11., 4.0], 62., 3.3)
+            elif i <= 254:
+                repair_r3.camera(f, ["helper", "helper_shadow"], [-12., -11., 4.0], 62., 3.3)
+            else:
+                repair_r3.camera(f, ["red", "resident", "helper", "jax", "dad"], [-21., -12., 7.0], 66., 3.2)
+                f["cam"]["target"][1] -= 3.
+        data["effects"] = [e for e in data.get("effects", []) if e.get("kind") != "dust"]
+    # Keep the authored adapter's chosen branch consistent with staged actor roots.
+    if args.beat in {"B01", "B09", "B10"}:
+        from copy import deepcopy
+        for track in data.get("rc1_conditional_shadow_tracks", {}).values():
+            rows = track["branches"]["restore_if_verified"]
+            for f, row in zip(frames, rows, strict=True):
+                row["actor"] = deepcopy(f["actors"][track["actor"]])
+            track["branches"]["fallback"] = deepcopy(rows)
     require(1 <= args.first <= args.last <= n, "Invalid render range")
     profiles = json.loads((episode / "runtime/LAMP_REFERENCE_PROFILES.json").read_text())
     if args.beat in {"B01", "B10"}:
         profiles["lantern_glass.024"]["aim"][0] += lane_shift
+        profiles["lantern_glass.024"]["aim"][2] += dz
     native = set(bpy.context.scene.objects)
     require(bool(native), "Native scene failed to load")
     author = root / "engine/bounce/render/blender_render.py"
@@ -82,9 +136,9 @@ def main():
         ),
         "light_white.001": (
             ((372.9338074, -256.4179077, 4.1063046), (367.9147949, -256.4075012, 4.0716419)),
-            repair_r3.B09_HEADLIGHT_TARGET if args.beat == "B09" else None,
-            repair_r3.B09_HEADLIGHT_CONE if args.beat == "B09" else 64,
-            repair_r3.B09_HEADLIGHT_POWER if args.beat == "B09" else 3500, (1, .92, .80), .32,
+            (370.4243164, -245.4127045, 3.7) if args.beat == "B09" else None,
+            34 if args.beat == "B09" else 64,
+            10000 if args.beat == "B09" else 3500, (1, .92, .80), .25,
         ),
     }
 
@@ -98,11 +152,22 @@ def main():
         for lens in sorted(lens_names):
             require(lens in headlights and scene.objects.get(lens) is not None, "Unknown headlight: " + lens)
             origins, target, cone, power, color, blend = headlights[lens]
+            if args.beat == "B09" and lens == "light_white.001":
+                # Visible paired native lens surfaces, not an invented light source.
+                lens_object = scene.objects[lens]
+                if lens_object.material_slots:
+                    mat = bsets.emit_mat("R4_headlight_lens", "#fff0cb", 2.5)
+                    for slot in lens_object.material_slots:
+                        slot.link = "OBJECT"
+                        slot.material = mat
             for side, origin in enumerate(origins):
                 light = bpy.data.lights.new(f"EP02_{lens}_{side}", "SPOT")
                 fixture = bpy.data.objects.new(light.name, light)
                 scene.collection.objects.link(fixture)
                 fixture.location = origin
+                if args.beat == "B09" and lens == "light_white.001":
+                    # Exit the native lens housing; preserve the two real lamp origins.
+                    fixture.location.y += .7
                 direction = Vector(target) - fixture.location if target else Vector((0, 1, 0))
                 fixture.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
                 light.spot_size = math.radians(cone)
