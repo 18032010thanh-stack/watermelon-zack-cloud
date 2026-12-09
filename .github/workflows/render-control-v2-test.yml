@@ -1,0 +1,107 @@
+name: Render Control V2 early event test (no render)
+on:
+  push:
+    branches: [render-control-v2]
+    paths: [.github/workflows/render-control-v2-test.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Produce harmless output
+        run: printf 'V2 notification test; no video rendered.\n' > sample.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        id: output
+        with:
+          name: v2-event-demo
+          path: sample.txt
+          retention-days: 1
+          if-no-files-found: error
+      - name: Notify artifact availability and verify repeat is suppressed
+        env:
+          ARTIFACT_ID: ${{ steps.output.outputs.artifact-id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/render-control/notify.py --shard sample --event artifact --artifact-id "$ARTIFACT_ID" | tee first.txt
+          grep -qx 'RENDER_CONTROL_EVENT=posted' first.txt
+          python3 tools/render-control/notify.py --shard sample --event artifact --artifact-id "$ARTIFACT_ID" | tee repeat.txt
+          grep -qx 'RENDER_CONTROL_EVENT=duplicate' repeat.txt
+  failure:
+    needs: sample
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Intentional test failure
+        id: failing_step
+        run: |
+          echo 'Intentional failure for infrastructure test. No render ran.'
+          exit 42
+      - name: Notify failed step and verify repeat is suppressed
+        if: ${{ always() && steps.failing_step.outcome == 'failure' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/render-control/notify.py --shard failure --event failure --stage 'Intentional test failure (exit 42)' | tee first.txt
+          grep -qx 'RENDER_CONTROL_EVENT=posted' first.txt
+          python3 tools/render-control/notify.py --shard failure --event failure --stage 'Intentional test failure (exit 42)' | tee repeat.txt
+          grep -qx 'RENDER_CONTROL_EVENT=duplicate' repeat.txt
+  verify:
+    needs: [sample, failure]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate live notices and actual job outcomes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          sys.path.insert(0, 'tools/render-control')
+          from status import api, collect, snapshot
+          repo = os.environ['GITHUB_REPOSITORY']
+          run = int(os.environ['GITHUB_RUN_ID'])
+          attempt = int(os.environ['GITHUB_RUN_ATTEMPT'])
+          s = snapshot(repo, run)
+          jobs = {j['name']: j for j in s['jobs']}
+          assert jobs['sample']['conclusion'] == 'success', jobs
+          assert jobs['failure']['conclusion'] == 'failure', jobs
+          assert 'Intentional test failure' in jobs['failure']['failed_steps'], jobs
+          comments = collect(api, f'/repos/{repo}/issues/2/comments', None)
+          for shard, event in [('sample','artifact'), ('failure','failure')]:
+              marker = f'<!-- render-control-v2:{run}:{attempt}:{shard}:{event} -->'
+              found = [c for c in comments if marker in (c.get('body') or '')]
+              assert len(found) == 1, (marker, len(found))
+              print('PASS unique', event, found[0]['created_at'], found[0]['html_url'])
+              if event == 'artifact':
+                  # Later failure job depends on sample: proof the artifact notice
+                  # was posted before the other workload finished.
+                  assert found[0]['created_at'] <= jobs['failure']['started_at']
+          print('PASS: early delivery and duplicate suppression on live GitHub')
+          PY
