@@ -21,16 +21,14 @@ for room, cx, cy in (
         f"from rc2_rooms import demo\n\ndef build(rng, lk):\n    demo(rng, lk, {room!r})\n", encoding="utf-8")
     s = Scene(setname, duration=1/24, set_name=setname)
     s.look = "interior"
-    s.cam.key(0, tx=cx, ty=cy, tz=2.15, dist=8.8, az=-28, el=27, fov=62)
+    s.cam.key(0, tx=cx, ty=cy, tz=2.15, dist=10.45, az=-22, el=28, fov=69)
     (out / f"{room}.json").write_text(json.dumps(s.bake(24)), encoding="utf-8")
 
-for look in ("day", "night"):
-    name = f"door_{look}"
-    s = Scene(name, duration=1.0 if look == "night" else 1/24, set_name="rc2_living")
+
+for creature, look, y, height in (("gatekeeper", "night", -2.5, 3.1), ("cootie", "day", -2.5, 1.35)):
+    name = "creature_" + creature
+    s = Scene(name, duration=1/24, set_name="rc2_living")
     s.look = look
-    s.cam.key(0, tx=3.75, ty=7.25, tz=2.6, dist=7.6, az=8, el=10, fov=56)
-    paths = [[0.0, 1.47, 7.34, 0], [0.2, 1.47, 7.34, 0],
-             [0.8, 1.47, 7.34, -86], [1.0, 1.47, 7.34, -86]]
-    s.props.append(dict(kind="lib", prop="door_leaf", pos=(1.47, 7.34, 0), scale=1.19,
-                        path=paths if look == "night" else []))
+    s.cam.key(0, tx=1.8, ty=y, tz=height, dist=9.8, az=-15, el=17, fov=60)
+    s.props.append(dict(kind="turkey", style=creature, pos=(1.65, y, 0), yaw=90))
     (out / f"{name}.json").write_text(json.dumps(s.bake(24)), encoding="utf-8")

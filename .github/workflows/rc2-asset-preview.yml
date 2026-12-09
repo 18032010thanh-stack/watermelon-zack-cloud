@@ -56,21 +56,18 @@ jobs:
           set -euo pipefail
           python3 rc2-asset-preview/bake_probe.py engine bakes rc2-asset-preview/rc2_rooms.py
           mkdir -p preview
-          for asset in bedroom study kitchen dining living door_day door_night; do
+          for asset in bedroom study kitchen dining living creature_gatekeeper creature_cootie; do
             mkdir -p "frames/$asset"
             xvfb-run -a blender -b --factory-startup --python-exit-code 1 --python engine/bounce/render/blender_render.py \
               -- "bakes/$asset.json" "frames/$asset" --res 384x512 --samples 16 --blur 0 --dof -1
             first=$(find "frames/$asset" -name '*.png' | sort | head -1)
             cp "$first" "preview/$asset.png"
           done
-          ffmpeg -hide_banner -loglevel error -framerate 24 -pattern_type glob -i 'frames/door_night/*.png' \
-            -pix_fmt yuv420p -c:v libx264 -movflags +faststart preview/door_night.mp4
-          ffmpeg -v error -i preview/door_night.mp4 -f null -
           sha256sum preview/* > preview/SHA256.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: rc2-procedural-previews
+          name: rc2-refined-stills
           path: preview/
           if-no-files-found: warn
           retention-days: 14

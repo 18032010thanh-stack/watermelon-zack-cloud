@@ -143,5 +143,5 @@ def demo(rng, look, room):
     envelope()
     furniture(room)
     # Fixtures face the open access lane and furniture. Keep shadowing enabled.
-    K.area_light((3.8, 1.65, 7.3), (4.5, 3.0), 630, "#ffe9d1", shadow=True)
-    K.area_light((-3.5, -3.25, 7.55), (3.0, 4.0), 360, "#c9d8ff", shadow=True)
+    K.area_light((3.8, 1.65, 7.3), (4.5, 3.0), 280, "#ffe9d1", shadow=True)
+    K.area_light((-3.5, -3.25, 7.55), (3.0, 4.0), 150, "#c9d8ff", shadow=True)
