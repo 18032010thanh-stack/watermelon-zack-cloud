@@ -41,7 +41,7 @@ R3: 772 frames, 17 original jobs, healthy setup scenario from V5, max_extra_runn
 
 Four-slot adaptive search over 10–20 jobs, no extra modeled runner seconds: selects 13 jobs, 5425.519 vs 5442.278 seconds; saves 16.758 elapsed seconds and 325.408 cumulative runner seconds. R4: 204 frames in five disconnected regions; same-count comparisons preserve coverage and no false gain is claimed.
 
-The first audit run 48268679095 passed the ten V5+V6 unit tests but failed in the integration step because a literal Actions expression in the static assertion was evaluated before matrix outputs existed. First repair 48268771664 malformed the test YAML (no jobs). The audit was restored and the assertion no longer contains the literal interpolation sequence. Corrected audit: 48268849004; see its final job and artifacts.
+The first audit run 48268679095 passed the ten V5+V6 unit tests but failed in the integration step because a literal Actions expression in the static assertion was evaluated before matrix outputs existed. First repair 48268771664 malformed the test YAML (no jobs). The audit was restored and the assertion no longer contains the literal interpolation sequence. Corrected audit: 48268849004, all seven jobs succeeded. Verified result from job 148181530306 at 2026-12-09T09:16:06.3698611Z: five shard jobs, configured parallelism 2, measured peak receipt work 2, exact 204-frame coverage, PASS, rendered_video=false. Plan artifact 16266571006; result artifact 16266660892. These are receipt-work measurements, not media render timings.
 
 ## Limitations
 
