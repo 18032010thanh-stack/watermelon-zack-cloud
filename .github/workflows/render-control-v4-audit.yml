@@ -16,11 +16,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: Read historical logs (no render)
+      - name: Profile saved connector evidence (no render)
         run: |
           set -euo pipefail
-          python3 tools/render-control/profiler.py --repo "$GITHUB_REPOSITORY" --run 48236929989 --out-dir reports
-          python3 tools/render-control/profiler.py --repo "$GITHUB_REPOSITORY" --run 48241882363 --out-dir reports
+          python3 tools/render-control/profiler.py --repo "$GITHUB_REPOSITORY" --run 48236929989 --evidence tools/render-control/evidence/run-48236929989.json --out-dir reports
+          python3 tools/render-control/profiler.py --repo "$GITHUB_REPOSITORY" --run 48241882363 --evidence tools/render-control/evidence/run-48241882363.json --out-dir reports
       - name: Verify coverage, frame sequences, slow setup and missing data behavior
         shell: bash
         run: |
