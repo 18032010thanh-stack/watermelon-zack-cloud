@@ -1,0 +1,185 @@
+name: Render Control V7 adaptive integration audit
+on:
+  push:
+    branches: [render-control-v7]
+    paths: [.github/workflows/render-control-v7-audit.yml]
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      max_parallel: ${{ steps.plan.outputs.max_parallel }}
+      plan_id: ${{ steps.plan.outputs.plan_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate adaptive policy and historical replay
+        run: python3 tools/render-control/test_adaptive.py
+      - id: plan
+        name: Release only the two pilot shards
+        run: |
+          python3 tools/render-control/adaptive.py init --demo --slots 2 --min-jobs 4 --max-jobs 5 --output initial.json --github-output "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v7-initial
+          path: initial.json
+          retention-days: 14
+          if-no-files-found: error
+  pilot:
+    name: Pilot (${{ matrix.name }})
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.prepare.outputs.max_parallel) }}
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    env:
+      SHARD_JSON: ${{ toJSON(matrix) }}
+      PLAN_ID: ${{ needs.prepare.outputs.plan_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Measure synthetic pilot workload
+        run: python3 tools/render-control/adaptive_demo.py --stage pilot --plan-id "$PLAN_ID"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v7-pilot-${{ matrix.name }}
+          path: receipts/*.json
+          retention-days: 14
+          if-no-files-found: error
+  adapt:
+    needs: [prepare, pilot]
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      matrix: ${{ steps.replan.outputs.matrix }}
+      max_parallel: ${{ steps.replan.outputs.max_parallel }}
+      plan_id: ${{ steps.replan.outputs.plan_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: v7-initial
+          path: initial
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: v7-pilot-*
+          path: pilot-receipts
+          merge-multiple: true
+      - id: replan
+        name: Learn measured pilot speed and release only held ranges
+        run: |
+          python3 tools/render-control/adaptive.py adapt --demo --initial initial/initial.json --receipts pilot-receipts --output adapted.json --github-output "$GITHUB_OUTPUT"
+          python3 - <<'PY'
+          import json
+          r = json.load(open('adapted.json'))
+          assert r['kind'] == 'synthetic_audit'
+          assert r['factors']['B01']['samples'] == 2
+          assert 1.5 <= r['factors']['B01']['factor'] <= 2.5
+          assert len([a for a in r['alerts'] if a['type']=='slow_warm_frames']) == 2
+          assert r['held_frames'] == 20
+          assert 4 <= len(r['matrix']['include']) <= 5
+          assert r['held_schedule']['predicted_extra_runner_seconds'] <= 0.000001
+          print("PASS measured adaptation, anomaly separation and remaining budget")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v7-adapted
+          path: adapted.json
+          retention-days: 14
+          if-no-files-found: error
+  held:
+    name: Held (${{ matrix.name }})
+    needs: adapt
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.adapt.outputs.max_parallel) }}
+      matrix: ${{ fromJSON(needs.adapt.outputs.matrix) }}
+    env:
+      SHARD_JSON: ${{ toJSON(matrix) }}
+      PLAN_ID: ${{ needs.adapt.outputs.plan_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Execute only newly released synthetic ranges
+        run: python3 tools/render-control/adaptive_demo.py --stage held --plan-id "$PLAN_ID"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v7-held-${{ matrix.name }}
+          path: receipts/*.json
+          retention-days: 14
+          if-no-files-found: error
+  verify:
+    needs: [prepare, pilot, adapt, held]
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: v7-initial
+          path: initial
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: v7-adapted
+          path: adapted
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: v7-pilot-*
+          path: pilot
+          merge-multiple: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: v7-held-*
+          path: held
+          merge-multiple: true
+      - name: Verify exact scope, issued stages and total coverage
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          initial = json.load(open('initial/initial.json'))
+          adapted = json.load(open('adapted/adapted.json'))
+          p = [json.loads(f.read_text()) for f in Path('pilot').glob('*.json')]
+          h = [json.loads(f.read_text()) for f in Path('held').glob('*.json')]
+          identity = lambda r: (r['beat'],r['first'],r['last'],r['name'])
+          assert sorted(map(identity,p)) == sorted(map(identity,initial['pilot']['include']))
+          assert sorted(map(identity,h)) == sorted(map(identity,adapted['matrix']['include']))
+          for stage, rows in [('pilot',p),('held',h)]:
+              for r in rows:
+                  assert r['plan_id'] == initial['plan_id'] and r['scope'] == initial['scope']
+                  assert r['stage'] == stage and r['status'] == 'success'
+                  assert r['kind'] == 'synthetic_audit' and r['saved_frames'] == r['last']-r['first']+1
+          def coverage(rows):
+              keys = [(r['beat'],f) for r in rows for f in range(r['first'],r['last']+1)]
+              assert len(keys) == len(set(keys))
+              return set(keys)
+          assert not coverage(p) & coverage(h)
+          assert coverage(h) == coverage(initial['held']['include'])
+          assert coverage(p+h) == {('B01',i) for i in range(1,17)} | {('B02',i) for i in range(1,13)}
+          result = dict(status='PASS',kind='synthetic_audit',pilot_jobs=len(p),held_jobs=len(h),
+                        coverage=len(coverage(p+h)),factor=adapted['factors']['B01']['factor'],
+                        old_held_jobs=adapted['held_schedule']['original']['jobs'],
+                        predicted_old_held_seconds=adapted['held_schedule']['original']['predicted_parallel_seconds'],
+                        predicted_new_held_seconds=adapted['held_schedule']['best']['predicted_parallel_seconds'],
+                        extra_runner_seconds=adapted['held_schedule']['predicted_extra_runner_seconds'],
+                        rendered_video=False)
+          print('V7_INTEGRATION=' + json.dumps(result))
+          Path('v7-result.json').write_text(json.dumps(result,indent=2))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v7-result
+          path: v7-result.json
+          retention-days: 14
+          if-no-files-found: error
