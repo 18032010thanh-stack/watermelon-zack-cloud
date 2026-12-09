@@ -9,83 +9,23 @@
     },
     {
       "beat": "B01",
-      "first": 49,
-      "last": 96
-    },
-    {
-      "beat": "B01",
-      "first": 97,
-      "last": 144
-    },
-    {
-      "beat": "B01",
-      "first": 145,
-      "last": 192
-    },
-    {
-      "beat": "B01",
       "first": 193,
       "last": 240
     },
     {
-      "beat": "B01",
-      "first": 241,
-      "last": 288
-    },
-    {
       "beat": "B09",
-      "first": 1,
-      "last": 45
-    },
-    {
-      "beat": "B09",
-      "first": 46,
-      "last": 90
-    },
-    {
-      "beat": "B09",
-      "first": 91,
+      "first": 109,
       "last": 135
     },
     {
       "beat": "B09",
-      "first": 136,
-      "last": 180
-    },
-    {
-      "beat": "B09",
-      "first": 181,
-      "last": 225
-    },
-    {
-      "beat": "B09",
-      "first": 226,
-      "last": 270
+      "first": 208,
+      "last": 254
     },
     {
       "beat": "B10",
-      "first": 1,
-      "last": 42
-    },
-    {
-      "beat": "B10",
-      "first": 43,
-      "last": 85
-    },
-    {
-      "beat": "B10",
-      "first": 86,
-      "last": 128
-    },
-    {
-      "beat": "B10",
-      "first": 129,
-      "last": 171
-    },
-    {
-      "beat": "B10",
-      "first": 172,
-      "last": 214
+      "first": 32,
+      "last": 65
     }
   ]
 }
