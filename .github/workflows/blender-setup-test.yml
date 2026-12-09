@@ -1,0 +1,54 @@
+name: Validate bounded Blender setup
+on:
+  push:
+    branches: [rc1-blender-setup-fix]
+    paths: [.github/workflows/blender-setup-test.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  setup-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - test: artifact
+            artifact_id: "16258450948"
+          - test: expired-artifact-fallback
+            artifact_id: "1"
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      RC1_BLENDER_ARTIFACT_ID: ${{ matrix.artifact_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Syntax and cold setup
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash -n rc1-ep02/setup.sh
+          rm -rf "$HOME/.cache/bo-blender-5.0.1"
+          date -u +%FT%TZ
+          start=$SECONDS
+          bash rc1-ep02/setup.sh
+          echo "COLD_SETUP_SECONDS=$((SECONDS-start))"
+          date -u +%FT%TZ
+      - name: Confirm Blender version
+        run: |
+          set -euo pipefail
+          blender --version | head -n 3
+          blender --version > "$RUNNER_TEMP/blender-version.txt"
+          grep -qx 'Blender 5.0.1' "$RUNNER_TEMP/blender-version.txt"
+      - name: Repeat with verified local archive cache
+        if: matrix.test == 'artifact'
+        shell: bash
+        run: |
+          set -euo pipefail
+          start=$SECONDS
+          bash rc1-ep02/setup.sh
+          echo "WARM_SETUP_SECONDS=$((SECONDS-start))"
+          date -u +%FT%TZ
