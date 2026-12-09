@@ -1,0 +1,168 @@
+name: Render Control V8 telemetry and reusable workflow audit
+on:
+  push:
+    branches: [render-control-v8]
+    paths: [.github/workflows/render-control-v8-audit.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      cap: ${{ steps.plan.outputs.max_parallel }}
+      plan_id: ${{ steps.plan.outputs.plan_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify telemetry guards and adaptive policy
+        run: |
+          python3 tools/render-control/test_telemetry.py
+          python3 tools/render-control/test_adaptive.py
+      - id: plan
+        run: python3 tools/render-control/adaptive.py init --demo --slots 2 --min-jobs 4 --max-jobs 5 --output initial.json --github-output "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v8-initial
+          path: initial.json
+          retention-days: 14
+          if-no-files-found: error
+  pilot:
+    needs: prepare
+    uses: ./.github/workflows/render-control-execute.yml
+    with:
+      matrix: ${{ needs.prepare.outputs.matrix }}
+      max_parallel: ${{ fromJSON(needs.prepare.outputs.cap) }}
+      profile: audit
+      stage: pilot
+      resolution: none
+      plan_id: ${{ needs.prepare.outputs.plan_id }}
+      allow_render: false
+  adapt:
+    needs: [prepare, pilot]
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      cap: ${{ steps.plan.outputs.max_parallel }}
+      plan_id: ${{ steps.plan.outputs.plan_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: v8-initial
+          path: initial
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: v8-telemetry-pilot-*-a${{ github.run_attempt }}
+          path: pilot-receipts
+          merge-multiple: true
+      - name: Verify actual output artifacts and automatic telemetry
+        run: python3 tools/render-control/telemetry_verify.py --initial initial/initial.json --stage pilot --receipts pilot-receipts --output pilot-verified.json
+      - id: plan
+        name: Reuse V7 adaptive scheduler with V8 receipts
+        run: |
+          python3 tools/render-control/adaptive.py adapt --demo --initial initial/initial.json --receipts pilot-receipts --output adapted.json --github-output "$GITHUB_OUTPUT"
+          python3 - <<'PY'
+          import json
+          r=json.load(open("adapted.json"))
+          assert r["factors"]["B01"]["samples"]==2
+          assert 1.5 <= r["factors"]["B01"]["factor"] <= 2.5
+          assert r["held_frames"]==20
+          assert r["held_schedule"]["predicted_extra_runner_seconds"]<=0.000001
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v8-adapted
+          path: |
+            adapted.json
+            pilot-verified.json
+          retention-days: 14
+          if-no-files-found: error
+  held:
+    needs: adapt
+    uses: ./.github/workflows/render-control-execute.yml
+    with:
+      matrix: ${{ needs.adapt.outputs.matrix }}
+      max_parallel: ${{ fromJSON(needs.adapt.outputs.cap) }}
+      profile: audit
+      stage: held
+      resolution: none
+      plan_id: ${{ needs.adapt.outputs.plan_id }}
+      allow_render: false
+  verify:
+    needs: [prepare, pilot, adapt, held]
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: v8-initial
+          path: initial
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: v8-adapted
+          path: adapted
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: v8-telemetry-pilot-*-a${{ github.run_attempt }}
+          path: pilot
+          merge-multiple: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: v8-telemetry-held-*-a${{ github.run_attempt }}
+          path: held
+          merge-multiple: true
+      - name: Verify both stages using one live run snapshot
+        run: |
+          python3 - <<'PY'
+          import json,os,sys
+          from pathlib import Path
+          sys.path.insert(0,"tools/render-control")
+          from adaptive import synthetic_model,check_initial
+          from matrix_plan import decode_matrix
+          from status import snapshot
+          from telemetry_verify import verify_stage
+          initial=json.load(open("initial/initial.json"))
+          adapted=json.load(open("adapted/adapted.json"))
+          check_initial(synthetic_model(),initial)
+          assert adapted["plan_id"]==initial["plan_id"] and adapted["scope"]==initial["scope"]
+          p=[json.loads(f.read_text()) for f in Path("pilot").glob("*.json")]
+          h=[json.loads(f.read_text()) for f in Path("held").glob("*.json")]
+          state=snapshot(os.environ["GITHUB_REPOSITORY"],int(os.environ["GITHUB_RUN_ID"]))
+          pv=verify_stage(initial,initial["pilot"],p,state,"pilot")
+          hv=verify_stage(initial,adapted["matrix"],h,state,"held")
+          pk=decode_matrix(initial["pilot"])[1]
+          hk=decode_matrix(adapted["matrix"])[1]
+          assert hk==decode_matrix(initial["held"])[1]
+          assert not pk & hk
+          assert pk | hk==set(synthetic_model()["weights"])
+          assert not set(pv["artifact_ids"]) & set(hv["artifact_ids"])
+          assert pv["units"]+hv["units"]==28
+          result={"status":"PASS","profile":"synthetic_audit","rendered_video":False,
+                  "pilot":pv,"held":hv,"factor":adapted["factors"]["B01"]["factor"],
+                  "old_held_jobs":adapted["held_schedule"]["original"]["jobs"],
+                  "new_held_jobs":adapted["held_schedule"]["best"]["jobs"],
+                  "predicted_old_held_seconds":adapted["held_schedule"]["original"]["predicted_parallel_seconds"],
+                  "predicted_new_held_seconds":adapted["held_schedule"]["best"]["predicted_parallel_seconds"]}
+          print("V8_INTEGRATION="+json.dumps(result))
+          Path("v8-result.json").write_text(json.dumps(result,indent=2))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v8-result
+          path: v8-result.json
+          retention-days: 14
+          if-no-files-found: error
