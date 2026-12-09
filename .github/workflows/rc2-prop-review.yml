@@ -1,0 +1,76 @@
+name: RC2 prop review
+on:
+  push:
+    branches: [codex/rc2-asset-preview-v1]
+    paths: ['.github/workflows/rc2-prop-review.yml', 'rc2-prop-review/**']
+permissions:
+  contents: read
+jobs:
+  props:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        group: [equipment, furniture, environment, layouts]
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout: |
+            rc2-prop-review
+            rc2-asset-preview
+            bo-scene-props
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CocajolaOffical/town-story-engine
+          ref: 709befbdfc002d8065014fffa1e86fe174f5b930
+          path: engine
+          sparse-checkout: |
+            bounce/render
+            blender
+          persist-credentials: false
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Set up pinned Blender
+        run: |
+          set -euo pipefail
+          archive=blender-5.0.1-linux-x64.tar.xz
+          cache="$HOME/.cache/bo-blender-5.0.1"
+          expected=8019580ee1b7262e505f4196a00237ccf743c88d205b38d34201510676e60b09
+          mkdir -p "$cache"
+          valid() { echo "$expected  $cache/$archive" | sha256sum -c --status; }
+          if ! valid; then
+            for host in 'https://download.blender.org/release/Blender5.0' 'https://mirrors.ocf.berkeley.edu/blender/release/Blender5.0'; do
+              if curl -fL --retry 1 --connect-timeout 10 --max-time 160 "$host/$archive" -o "$cache/$archive" && valid; then
+                break
+              fi
+            done
+          fi
+          valid
+          tar -xf "$cache/$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-5.0.1-linux-x64" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libegl1 libgl1-mesa-dri libxkbcommon0 python3-pil fonts-dejavu-core
+      - name: Photograph each prop and assemble the contact sheet
+        run: |
+          set -euo pipefail
+          cp bo-scene-props/small_props.py rc2-prop-review/rc1_small_props.py
+          cp rc2-asset-preview/rc2_rooms.py rc2-prop-review/
+          mkdir -p preview
+          xvfb-run -a blender -b --factory-startup --python-exit-code 1 --python rc2-prop-review/inspect_assets.py \
+            -- engine preview ${{ matrix.group }}
+          /usr/bin/python3 rc2-prop-review/contact_sheet.py preview ${{ matrix.group }}
+          (cd preview && sha256sum *.png *.jpg > SHA256.txt)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: rc2-review-${{ matrix.group }}
+          path: preview/
+          if-no-files-found: warn
+          retention-days: 14
