@@ -1,0 +1,42 @@
+name: Export exact EP02 R3 benchmark inputs
+on:
+  push:
+    branches: [rc1-cloud-render-test]
+    paths: [.github/workflows/cloud-ep02-inputs.yml]
+permissions:
+  contents: read
+jobs:
+  export-inputs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 778674a76aaaa4124ee2437c571d03096d4d15d4
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: CocajolaOffical/town-story-engine
+          ref: 709befbdfc002d8065014fffa1e86fe174f5b930
+          path: engine
+          lfs: true
+          persist-credentials: false
+      - name: Package unchanged exact renderer and inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD > /tmp/production-sha
+          git -C engine rev-parse HEAD > /tmp/engine-sha
+          mkdir -p export
+          cp /tmp/production-sha /tmp/engine-sha export/
+          du -sh rc1-ep02 bo-scene-props engine
+          tar --exclude=.git -czf export/ep02-benchmark-inputs.tar.gz rc1-ep02 bo-scene-props engine
+          (cd export && sha256sum ep02-benchmark-inputs.tar.gz > SHA256.txt)
+          ls -lh export
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-ep02-r3-inputs
+          path: export/
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
