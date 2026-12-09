@@ -12,6 +12,7 @@ import json
 import re
 import statistics
 import subprocess
+from urllib.parse import parse_qs, urlsplit
 from pathlib import Path
 from status import api, collect
 
@@ -212,6 +213,20 @@ def profile(repo, run_id, threshold, get=api, log=load_log):
     }
 
 
+def read_evidence(path):
+    evidence = json.loads(path.read_text(encoding="utf-8"))
+    selected = dict(evidence.get("selected_log_events", {}))
+    for name in evidence.get("event_files", []):
+        if not re.fullmatch(r"run-\d+-part\d+\.json", name):
+            raise ValueError("Invalid event filename")
+        part = json.loads((path.parent / name).read_text(encoding="utf-8"))
+        if selected.keys() & part.keys():
+            raise ValueError("Duplicate job evidence")
+        selected.update(part)
+    evidence["selected_log_events"] = selected
+    return evidence
+
+
 def profile_evidence(evidence, threshold):
     """Profile a trusted, read-only connector export of selected log events."""
     repo = evidence["repository"]
@@ -221,10 +236,13 @@ def profile_evidence(evidence, threshold):
     def get(path):
         if path == root:
             return run
-        if path.startswith(root + "/jobs?"):
-            return {"jobs": evidence["jobs"]}
-        if path.startswith(root + "/artifacts?"):
-            return {"artifacts": evidence["artifacts"]}
+        parsed = urlsplit(path)
+        query = parse_qs(parsed.query)
+        page = int(query.get("page", ["1"])[0])
+        size = int(query.get("per_page", ["100"])[0])
+        for key in ("jobs", "artifacts"):
+            if parsed.path == root + "/" + key:
+                return {key: evidence[key][(page - 1) * size:page * size]}
         raise ValueError("Unknown evidence path")
     def log(_repo, job_id):
         return evidence["selected_log_events"][str(job_id)]
@@ -277,7 +295,7 @@ def main():
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", a.repo) or a.run < 1 or a.slow_setup <= 0:
         parser.error("Invalid repository, run ID or threshold")
     if a.evidence:
-        evidence = json.loads(a.evidence.read_text(encoding="utf-8"))
+        evidence = read_evidence(a.evidence)
         if evidence["repository"] != a.repo or evidence["run"]["id"] != a.run:
             parser.error("Evidence repository/run mismatch")
         p = profile_evidence(evidence, a.slow_setup)
