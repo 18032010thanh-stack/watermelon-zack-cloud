@@ -2,7 +2,7 @@
 
 Scope: infrastructure only, ChatGPT chat + GitHub. Video EP02 production is stopped by user instruction. Do not render a new video, edit its creative contents, or dispatch an old production run as an optimization test.
 
-Canonical cumulative implementation branch: `render-control-v9`. V1–V9 are inherited. V6 includes the opt-in production matrix adapter on the isolated control branch; no deployment to the active production/recovery branch occurred. V7 staged adaptation is verified on synthetic workload and historical replay only, not live production rendering. The separately tested Blender setup fix is already on `rc1-ep02-recovery-r4` (commit 2a8d35ebf1d96f031eca0a67e69a2b4c2375ed70); do not overwrite or assume it is deployed to every project.
+Canonical cumulative implementation branch: `render-control-v10`. V1–V10 are inherited. V6 includes the opt-in production matrix adapter on the isolated control branch; no deployment to the active production/recovery branch occurred. V7 staged adaptation is verified on synthetic workload and historical replay only, not live production rendering. The separately tested Blender setup fix is already on `rc1-ep02-recovery-r4` (commit 2a8d35ebf1d96f031eca0a67e69a2b4c2375ed70); do not overwrite or assume it is deployed to every project.
 
 ## Start every relevant chat turn here
 
@@ -56,3 +56,7 @@ Audit 48271763823: terminal success, 11/11 jobs, 13/13 tests, same reusable exec
 ## V9 continuation checkpoint
 
 Audit 48273000964 terminal: seven successful jobs, two intentional failures, reconciliation PASS, 20/20 tests. 28 synthetic units: 16 success metadata, 4 preserve for review, 8 unresolved. Report artifact 16267454101. No video rendered or automatic retries. V9 reduces two separate validation jobs and four optional held-receipt uploads for the tested six-shard success-path structure. Missing receipt never alone causes rerender. See V9_README.md. Next useful infrastructure task if requested: verify the existing Blender runtime cache on distinct fresh runners, with checksum, cold/warm evidence and expired-artifact fallback, no media render. Do not repeat the prior same-run cache test or resume stopped production. No idle-chat wake-up solution has been verified.
+
+## V10 continuation checkpoint
+
+Seed audit 48274481057 and independent restore audit 48274627630 both terminal success. Exact audit-key cache hit on clean second job, original 374154072-byte Blender 5.0.1 archive SHA256 verified, no fallback attempt even with invalid backup ID. Comparable runtime acquisition + final checks: cold 16.48s, warm 16.72s; no demonstrated speedup over fast live backup, cold cache save 2.00s separately. Prior same-blob cold unavailable-artifact fallback already verified in 48254702401; not a real expiration test. See V10_README.md. Isolated branch cache only, no production change, no video. Next priority if requested: check pinned city input availability/expiry and evaluate a verified dependency-cache path; avoid unnecessary repeated downloads/benchmarks. Direct inactive-chat wake-up remains unverified.
