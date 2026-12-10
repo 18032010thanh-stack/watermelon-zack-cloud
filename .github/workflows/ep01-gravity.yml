@@ -10,8 +10,8 @@ permissions:
   actions: read
 concurrency:
   group: ep01-gravity-chat
-  # Replace the invalid first preview after its completed still artifact was retained.
-  cancel-in-progress: true
+  # Preserve valid completed and in-progress scopes while preparing subsequent work.
+  cancel-in-progress: false
 jobs:
   scope:
     runs-on: ubuntu-latest
@@ -91,10 +91,11 @@ jobs:
           path: shard_outputs
       - name: Video and subtitle runtime
         run: |
-          if ! command -v ffmpeg >/dev/null; then
+          if ! command -v ffmpeg >/dev/null || ! test -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf; then
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
           fi
+          test -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
       - name: Assemble video then add TTS, sound and subtitles
         run: python ep01_gravity/production/assemble.py --inputs shard_outputs --out final
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

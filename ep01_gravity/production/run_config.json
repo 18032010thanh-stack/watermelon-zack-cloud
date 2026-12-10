@@ -2,30 +2,27 @@
   "task_id": "ep01_gravity_village_20261211",
   "phase": "preview",
   "fps": 24,
-  "resolution": "1920x1080",
-  "samples": 32,
-  "quality": "final",
+  "resolution": "960x540",
+  "samples": 8,
+  "quality": "preview",
+  "engine": "author",
   "jobs": [
     {
-      "id": "final_frame_author",
+      "id": "kite_and_1080_candidate",
       "mode": "full",
-      "frame_list": [1489],
-      "engine": "author"
-    },
-    {
-      "id": "final_frame_cycles",
-      "mode": "full",
-      "frame_list": [1489],
-      "engine": "cycles"
-    },
-    {
-      "id": "kite_camera_fix",
-      "mode": "full",
-      "frame_list": [337],
-      "engine": "author",
-      "resolution": "960x540",
+      "frame_list": [
+        337,
+        1489
+      ],
+      "resolution": "1920x1080",
       "samples": 16,
       "quality": "preview"
+    },
+    {
+      "id": "motion_join_and_pull",
+      "mode": "full",
+      "start": 1441,
+      "end": 1512
     }
   ]
 }

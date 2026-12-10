@@ -353,9 +353,15 @@ def sample_props(anim,fr,t,tl,meta,assets):
     elif tl.mode=='full' and 81<=t<82.2:
         q=smooth((t-81)/1.2);hatp=tuple(mix(v,w,q) for v,w in zip((CHAIR[0],CHAIR[1]+seat[1],11.3),head));hatrot=(0,0,0)
     else: hatp=head;hatrot=(0,0,0)
+    # The existing kite lies in source XY with its tail along +X. Turn +X down and the colored
+    # +Z face toward the S02 camera, so the complete real kite reads as a kite rather than an edge.
+    kite_pos=(-6.8,4,11.2+0.10*math.sin(t*2))
+    kite_rot=(180,83,-103+1.5*math.sin(t*1.2))
+    kite_M=anim.euler_matrix(tuple(math.radians(v) for v in kite_rot))
+    kite_tie=vadd(kite_pos,anim.mat_vec(kite_M,(-1.092582856,0,.041)))
     props={'chair':prop_state(cp,cr,True),'table':prop_state(TABLE), 'cup':cup, 'post':prop_state((POST[0],POST[1],0)),
            'hat':prop_state(hatp,hatrot,tl.mode=='full' and t>=16),
-           'kite':prop_state((-6.8,4,12.5+0.15*math.sin(t*2)),rot=(-65,0,75+3*math.sin(t)),vis=tl.mode=='full' and 12.2<=t<16)}
+           'kite':prop_state(kite_pos,rot=kite_rot,vis=tl.mode=='full' and 12.2<=t<16)}
     bo=fr['actors']['Bo'];dad=fr['actors']['Dad']
     # Along the tension direction the right hand is encountered before the left. Both actors
     # stand alongside the rope: the continuation to Dad now stays in front of Bo's torso.
@@ -393,7 +399,7 @@ def sample_props(anim,fr,t,tl,meta,assets):
     props['table_rope']={'points':[list(p) for p in table_tie],'vis':True,'taut':True,'radius_scale':1.0}
     if tl.mode=='full' and 12.2<=t<16:
         bi=fr['actors']['Bo_intro'];h=hand_world(anim,bi,'right')
-        props['kite_rope']={'points':[list(h),[-7.0,5,8.3],[-6.8,4,12.2]],'vis':True,'taut':True,'radius_scale':.45}
+        props['kite_rope']={'points':[list(h),list(kite_tie)],'vis':True,'taut':True,'radius_scale':.45}
     else: props['kite_rope']={'points':[[0,0,0],[0,0,1]],'vis':False,'taut':True,'radius_scale':.45}
     if tl.mode=='full' and t>=tl.t('S13'):
         props['hat_rope']={'points':[list(vadd(head,(0,-.6,-.1))),[2.3,-.5,3],[-1,-1,.3]]+[list(p) for p in post_wrap((-1,-1,.3),z=1.55,radius=.04)],'vis':True,'taut':False,'radius_scale':.45}

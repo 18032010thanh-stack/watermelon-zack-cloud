@@ -52,13 +52,13 @@
     {
       "issue": "S02 kite body cropped above top frame",
       "frame": 337,
-      "status": "IN_PROGRESS_CAMERA_ONLY"
+      "status": "CAMERA_FIXED_ORIENTATION_FIX_AWAITING_PROOF"
     }
   ],
   "not_reviewed": [
-    "corrected kite framing",
-    "continuous motion",
-    "1080p final settings",
+    "kite front-face orientation",
+    "continuous grip/pull motion",
+    "1080p efficient preset",
     "final audio listening"
   ],
   "subtitle_policy": "postproduction only; no per-frame face occlusion checks",
@@ -82,5 +82,25 @@
       2113
     ],
     "result": "Opening cup, rope grips and source-model ties acceptable; S02 kite body cropped above frame. Motion and final render still pending."
+  },
+  "render_comparison": {
+    "run_id": 48612461325,
+    "frame": 1489,
+    "resolution": "1920x1080",
+    "samples": 32,
+    "quality": "final",
+    "author": {
+      "artifact_id": 16436592623,
+      "render_seconds": 70.930798,
+      "wall_seconds": 85.631,
+      "visual": "Readable original look"
+    },
+    "cycles": {
+      "artifact_id": 16435059955,
+      "render_seconds": 131.910928,
+      "wall_seconds": 158.223,
+      "visual": "Darker windows and altered shading; no speed benefit"
+    },
+    "decision": "Keep original author EEVEE; verify original preview preset at 1080p/16 samples against accepted final frame and inspect short continuous grip/pull."
   }
 }

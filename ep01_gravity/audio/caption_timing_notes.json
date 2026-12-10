@@ -1,0 +1,260 @@
+{
+  "status": "PHRASE_DRAFT",
+  "source": "measured_voice_timing.json",
+  "word_aligned": false,
+  "method": "Preserved original text. Split into short phrases, then proportionally assign times within each measured clean TTS segment. Caption overlap with faces intentionally not checked per user instruction.",
+  "cue_count": 31,
+  "max_lines_per_cue": 2,
+  "max_line_characters": 34,
+  "text_retained": true,
+  "cues": [
+    {
+      "index": 1,
+      "shot_id": "S01",
+      "start": 0.05,
+      "end": 2.947,
+      "text": "Ở làng tôi, chuông chiều\nkhiến đồ vật không được neo",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 2,
+      "shot_id": "S01",
+      "start": 2.947,
+      "end": 5.765,
+      "text": "xuống đất hoặc giữ chặt\ntừ mặt đất bay lên.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 3,
+      "shot_id": "S01",
+      "start": 5.765,
+      "end": 7.529,
+      "text": "Một phút sau, chuông lại vang.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 4,
+      "shot_id": "S01",
+      "start": 7.529,
+      "end": 8.767,
+      "text": "Mọi thứ rơi xuống.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 5,
+      "shot_id": "S02",
+      "start": 10.05,
+      "end": 12.38,
+      "text": "Vì thế, nhà nào cũng\nbuộc chặt đồ đạc.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 6,
+      "shot_id": "S02",
+      "start": 12.38,
+      "end": 14.95,
+      "text": "Trẻ con chỉ cần giữ\ndây là diều tự bay.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 7,
+      "shot_id": "S03",
+      "start": 16.05,
+      "end": 17.355,
+      "text": "Riêng bác hàng xóm bảo:",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 8,
+      "shot_id": "S03",
+      "start": 17.355,
+      "end": 20.035,
+      "text": "Với cân nặng của bác,\nchiếc ghế này bay kiểu gì?",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 9,
+      "shot_id": "S04",
+      "start": 21.05,
+      "end": 24.969,
+      "text": "Tôi là Bo. Chiều ấy, tôi\ncùng bố đi ngang sân bác.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 10,
+      "shot_id": "S04",
+      "start": 24.969,
+      "end": 28.011,
+      "text": "Chuông vang. Cốc trà\nrồi chiếc mũ bay lên.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 11,
+      "shot_id": "S05",
+      "start": 28.161,
+      "end": 31.133,
+      "text": "Bác còn đang cười thì bốn\nchân ghế nhấc khỏi đất.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 12,
+      "shot_id": "S05",
+      "start": 31.133,
+      "end": 33.088,
+      "text": "Bác ôm chặt tay vịn, kêu cứu.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 13,
+      "shot_id": "S06",
+      "start": 35.05,
+      "end": 36.995,
+      "text": "Một đầu dây đã buộc vào ghế.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 14,
+      "shot_id": "S06",
+      "start": 36.995,
+      "end": 40.203,
+      "text": "Nhưng đầu còn lại vẫn nằm\ntrên cỏ, ngay cạnh chiếc cọc.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 15,
+      "shot_id": "S07",
+      "start": 42.05,
+      "end": 45.403,
+      "text": "Tôi chạy tới, chộp lấy đầu dây\ntrước khi nó bay khỏi tầm với.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 16,
+      "shot_id": "S08",
+      "start": 50.05,
+      "end": 52.778,
+      "text": "Ghế giật mạnh. Tôi\nghì chân xuống đất.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 17,
+      "shot_id": "S08",
+      "start": 52.778,
+      "end": 55.593,
+      "text": "Giữ được rồi, nhưng kéo\nxuống thì không nổi!",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 18,
+      "shot_id": "S09",
+      "start": 58.05,
+      "end": 60.373,
+      "text": "Bố chạy tới nắm dây phía sau tôi.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 19,
+      "shot_id": "S09",
+      "start": 60.373,
+      "end": 63.229,
+      "text": "Hai bố con đứng thật\nvững, cùng kéo một nhịp.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 20,
+      "shot_id": "S09",
+      "start": 63.229,
+      "end": 65.018,
+      "text": "Chiếc ghế bắt đầu hạ xuống.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 21,
+      "shot_id": "S10",
+      "start": 67.05,
+      "end": 69.615,
+      "text": "Bác vừa thò chân\nxuống, ghế đã nghiêng.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 22,
+      "shot_id": "S10",
+      "start": 69.615,
+      "end": 72.18,
+      "text": "Bác vội ngồi yên, ôm chặt tay vịn.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 23,
+      "shot_id": "S11",
+      "start": 72.33,
+      "end": 74.051,
+      "text": "Sắp hết một phút rồi.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 24,
+      "shot_id": "S11",
+      "start": 74.051,
+      "end": 76.073,
+      "text": "Chúng tôi kéo thêm lần nữa.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 25,
+      "shot_id": "S11",
+      "start": 76.073,
+      "end": 79.514,
+      "text": "Ghế chạm đất. Bố vẫn giữ\ndây, chờ tiếng chuông.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 26,
+      "shot_id": "S12",
+      "start": 81.05,
+      "end": 82.964,
+      "text": "Chuông vang. Dây chùng xuống.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 27,
+      "shot_id": "S12",
+      "start": 82.964,
+      "end": 84.968,
+      "text": "Chiếc mũ rơi đúng đầu bác.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 28,
+      "shot_id": "S13",
+      "start": 85.118,
+      "end": 88.218,
+      "text": "Chiều hôm sau, bác buộc\ncả bàn, ghế lẫn mũ.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 29,
+      "shot_id": "S13",
+      "start": 88.218,
+      "end": 89.869,
+      "text": "Lần này thì chắc rồi!",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 30,
+      "shot_id": "S14",
+      "start": 90.05,
+      "end": 92.703,
+      "text": "Nhưng chuông vừa điểm,\nchiếc cốc lại bay lên.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    },
+    {
+      "index": 31,
+      "shot_id": "S14",
+      "start": 92.703,
+      "end": 94.262,
+      "text": "Bác vẫn quên một thứ.",
+      "timing": "proportional phrase estimate inside measured TTS segment"
+    }
+  ]
+}

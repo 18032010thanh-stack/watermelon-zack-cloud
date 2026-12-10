@@ -1,0 +1,473 @@
+{
+  "status": "GENERATED_MEASURED_NOT_LISTENED",
+  "voice": "vi-VN-NamMinhNeural",
+  "provider": "Microsoft/Bing via original author edge()",
+  "source_script_sha256": "4c855dd4c52fb13dd10fb4cc13a99a05c5c7674a7c6da6825bbc21e0fb89d908",
+  "sample_rate": 48000,
+  "channels": 1,
+  "pcm_duration_seconds": 95.0,
+  "bell_times": [
+    21,
+    81
+  ],
+  "speed": 1.0,
+  "speech_time_stretched": false,
+  "silence_processing": {
+    "threshold_db": -45,
+    "max_inner_pause_seconds": 0.6,
+    "head_pad_seconds": 0.08,
+    "tail_pad_seconds": 0.15
+  },
+  "raw_mp3_total_seconds": 98.16,
+  "clean_voice_total_seconds": 77.8015,
+  "peak_dbfs": -2.751950319059268,
+  "clipped_samples": 0,
+  "listened": false,
+  "caption_timing": "measured segment windows; not word alignment",
+  "segments": [
+    {
+      "shot_id": "S01",
+      "target_start": 0,
+      "target_end": 10,
+      "text": "Ở làng tôi, chuông chiều khiến đồ vật không được neo xuống đất hoặc giữ chặt từ mặt đất bay lên. Một phút sau, chuông lại vang. Mọi thứ rơi xuống.",
+      "raw_mp3_seconds": 10.728,
+      "decoded_seconds": 10.728,
+      "clean_seconds": 8.867208333333334,
+      "silence_removed_seconds": 1.8607916666666657,
+      "cut_intervals_raw_seconds": [
+        [
+          0,
+          0.179021
+        ],
+        [
+          5.193187,
+          5.673562
+        ],
+        [
+          8.063771,
+          8.573229
+        ],
+        [
+          10.036062,
+          10.728
+        ]
+      ],
+      "clean_path": "/workspace/scratch/834abbe30a30/EP01_BUILD/audio/clean_segments/S01.wav",
+      "speed": 1.0,
+      "speech_time_stretched": false,
+      "actual_start": 0.0,
+      "audio_end": 8.867208333333334,
+      "shot_end": 10
+    },
+    {
+      "shot_id": "S02",
+      "target_start": 10,
+      "target_end": 16,
+      "text": "Vì thế, nhà nào cũng buộc chặt đồ đạc. Trẻ con chỉ cần giữ dây là diều tự bay.",
+      "raw_mp3_seconds": 6.336,
+      "decoded_seconds": 6.336,
+      "clean_seconds": 5.049708333333333,
+      "silence_removed_seconds": 1.286291666666667,
+      "cut_intervals_raw_seconds": [
+        [
+          0,
+          0.170667
+        ],
+        [
+          2.731333,
+          3.163646
+        ],
+        [
+          5.652687,
+          6.336
+        ]
+      ],
+      "clean_path": "/workspace/scratch/834abbe30a30/EP01_BUILD/audio/clean_segments/S02.wav",
+      "speed": 1.0,
+      "speech_time_stretched": false,
+      "actual_start": 10,
+      "audio_end": 15.049708333333333,
+      "shot_end": 16
+    },
+    {
+      "shot_id": "S03",
+      "target_start": 16,
+      "target_end": 21,
+      "text": "Riêng bác hàng xóm bảo: Với cân nặng của bác, chiếc ghế này bay kiểu gì?",
+      "raw_mp3_seconds": 4.992,
+      "decoded_seconds": 4.992,
+      "clean_seconds": 4.13475,
+      "silence_removed_seconds": 0.8572499999999996,
+      "cut_intervals_raw_seconds": [
+        [
+          0,
+          0.173771
+        ],
+        [
+          4.308521,
+          4.992
+        ]
+      ],
+      "clean_path": "/workspace/scratch/834abbe30a30/EP01_BUILD/audio/clean_segments/S03.wav",
+      "speed": 1.0,
+      "speech_time_stretched": false,
+      "actual_start": 16,
+      "audio_end": 20.13475,
+      "shot_end": 21.0
+    },
+    {
+      "shot_id": "S04",
+      "target_start": 21,
+      "target_end": 28,
+      "text": "Tôi là Bo. Chiều ấy, tôi cùng bố đi ngang sân bác. Chuông vang. Cốc trà rồi chiếc mũ bay lên.",
+      "raw_mp3_seconds": 9.096,
+      "decoded_seconds": 9.096,
+      "clean_seconds": 7.111083333333333,
+      "silence_removed_seconds": 1.9849166666666669,
+      "cut_intervals_raw_seconds": [
+        [
+          0,
+          0.168104
+        ],
+        [
+          1.260375,
+          1.650875
+        ],
+        [
+          4.504,
+          4.875667
+        ],
+        [
+          6.0245,
+          6.383729
+        ],
+        [
+          8.400583,
+          9.096
+        ]
+      ],
+      "clean_path": "/workspace/scratch/834abbe30a30/EP01_BUILD/audio/clean_segments/S04.wav",
+      "speed": 1.0,
+      "speech_time_stretched": false,
+      "actual_start": 21.0,
+      "audio_end": 28.111083333333333,
+      "shot_end": 28.111083333333333
+    },
+    {
+      "shot_id": "S05",
+      "target_start": 28,
+      "target_end": 35,
+      "text": "Bác còn đang cười thì bốn chân ghế nhấc khỏi đất. Bác ôm chặt tay vịn, kêu cứu.",
+      "raw_mp3_seconds": 6.336,
+      "decoded_seconds": 6.336,
+      "clean_seconds": 5.077,
+      "silence_removed_seconds": 1.2590000000000003,
+      "cut_intervals_raw_seconds": [
+        [
+          0,
+          0.169292
+        ],
+        [
+          2.823729,
+          3.222271
+        ],
+        [
+          5.644833,
+          6.336
+        ]
+      ],
+      "clean_path": "/workspace/scratch/834abbe30a30/EP01_BUILD/audio/clean_segments/S05.wav",
+      "speed": 1.0,
+      "speech_time_stretched": false,
+      "actual_start": 28.111083333333333,
+      "audio_end": 33.18808333333333,
+      "shot_end": 35
+    },
+    {
+      "shot_id": "S06",
+      "target_start": 35,
+      "target_end": 42,
+      "text": "Một đầu dây đã buộc vào ghế. Nhưng đầu còn lại vẫn nằm trên cỏ, ngay cạnh chiếc cọc.",
+      "raw_mp3_seconds": 6.696,
+      "decoded_seconds": 6.696,
+      "clean_seconds": 5.3030625,
+      "silence_removed_seconds": 1.3929374999999995,
+      "cut_intervals_raw_seconds": [
+        [
+          0,
+          0.290667
+        ],
+        [
+          2.142021,
+          2.531146
+        ],
+        [
+          5.982854,
+          6.696
+        ]
+      ],
+      "clean_path": "/workspace/scratch/834abbe30a30/EP01_BUILD/audio/clean_segments/S06.wav",
+      "speed": 1.0,
+      "speech_time_stretched": false,
+      "actual_start": 35,
+      "audio_end": 40.3030625,
+      "shot_end": 42
+    },
+    {
+      "shot_id": "S07",
+      "target_start": 42,
+      "target_end": 50,
+      "text": "Tôi chạy tới, chộp lấy đầu dây trước khi nó bay khỏi tầm với.",
+      "raw_mp3_seconds": 4.44,
+      "decoded_seconds": 4.44,
+      "clean_seconds": 3.503416666666667,
+      "silence_removed_seconds": 0.9365833333333335,
+      "cut_intervals_raw_seconds": [
+        [
+          0,
+          0.239292
+        ],
+        [
+          3.742708,
+          4.44
+        ]
+      ],
+      "clean_path": "/workspace/scratch/834abbe30a30/EP01_BUILD/audio/clean_segments/S07.wav",
+      "speed": 1.0,
+      "speech_time_stretched": false,
+      "actual_start": 42,
+      "audio_end": 45.503416666666666,
+      "shot_end": 50
+    },
+    {
+      "shot_id": "S08",
+      "target_start": 50,
+      "target_end": 58,
+      "text": "Ghế giật mạnh. Tôi ghì chân xuống đất. Giữ được rồi, nhưng kéo xuống thì không nổi!",
+      "raw_mp3_seconds": 7.464,
+      "decoded_seconds": 7.464,
+      "clean_seconds": 5.692916666666667,
+      "silence_removed_seconds": 1.7710833333333333,
+      "cut_intervals_raw_seconds": [
+        [
+          0,
+          0.172937
+        ],
+        [
+          1.360979,
+          1.85825
+        ],
+        [
+          3.522812,
+          3.936375
+        ],
+        [
+          6.776688,
+          7.464
+        ]
+      ],
+      "clean_path": "/workspace/scratch/834abbe30a30/EP01_BUILD/audio/clean_segments/S08.wav",
+      "speed": 1.0,
+      "speech_time_stretched": false,
+      "actual_start": 50,
+      "audio_end": 55.69291666666667,
+      "shot_end": 58
+    },
+    {
+      "shot_id": "S09",
+      "target_start": 58,
+      "target_end": 67,
+      "text": "Bố chạy tới nắm dây phía sau tôi. Hai bố con đứng thật vững, cùng kéo một nhịp. Chiếc ghế bắt đầu hạ xuống.",
+      "raw_mp3_seconds": 8.736,
+      "decoded_seconds": 8.736,
+      "clean_seconds": 7.117604166666666,
+      "silence_removed_seconds": 1.6183958333333344,
+      "cut_intervals_raw_seconds": [
+        [
+          0,
+          0.172521
+        ],
+        [
+          2.332417,
+          2.707396
+        ],
+        [
+          5.784229,
+          6.153458
+        ],
+        [
+          8.034333,
+          8.736
+        ]
+      ],
+      "clean_path": "/workspace/scratch/834abbe30a30/EP01_BUILD/audio/clean_segments/S09.wav",
+      "speed": 1.0,
+      "speech_time_stretched": false,
+      "actual_start": 58,
+      "audio_end": 65.11760416666667,
+      "shot_end": 67
+    },
+    {
+      "shot_id": "S10",
+      "target_start": 67,
+      "target_end": 72,
+      "text": "Bác vừa thò chân xuống, ghế đã nghiêng. Bác vội ngồi yên, ôm chặt tay vịn.",
+      "raw_mp3_seconds": 6.504,
+      "decoded_seconds": 6.504,
+      "clean_seconds": 5.280375,
+      "silence_removed_seconds": 1.2236249999999993,
+      "cut_intervals_raw_seconds": [
+        [
+          0,
+          0.168875
+        ],
+        [
+          2.813771,
+          3.182458
+        ],
+        [
+          5.817937,
+          6.504
+        ]
+      ],
+      "clean_path": "/workspace/scratch/834abbe30a30/EP01_BUILD/audio/clean_segments/S10.wav",
+      "speed": 1.0,
+      "speech_time_stretched": false,
+      "actual_start": 67,
+      "audio_end": 72.280375,
+      "shot_end": 72.280375
+    },
+    {
+      "shot_id": "S11",
+      "target_start": 72,
+      "target_end": 81,
+      "text": "Sắp hết một phút rồi. Chúng tôi kéo thêm lần nữa. Ghế chạm đất. Bố vẫn giữ dây, chờ tiếng chuông.",
+      "raw_mp3_seconds": 9.336,
+      "decoded_seconds": 9.336,
+      "clean_seconds": 7.333333333333333,
+      "silence_removed_seconds": 2.0026666666666673,
+      "cut_intervals_raw_seconds": [
+        [
+          0,
+          0.175792
+        ],
+        [
+          1.650021,
+          2.015917
+        ],
+        [
+          3.968937,
+          4.349354
+        ],
+        [
+          5.67075,
+          6.090125
+        ],
+        [
+          8.674812,
+          9.336
+        ]
+      ],
+      "clean_path": "/workspace/scratch/834abbe30a30/EP01_BUILD/audio/clean_segments/S11.wav",
+      "speed": 1.0,
+      "speech_time_stretched": false,
+      "actual_start": 72.280375,
+      "audio_end": 79.61370833333334,
+      "shot_end": 81.0
+    },
+    {
+      "shot_id": "S12",
+      "target_start": 81,
+      "target_end": 85,
+      "text": "Chuông vang. Dây chùng xuống. Chiếc mũ rơi đúng đầu bác.",
+      "raw_mp3_seconds": 5.688,
+      "decoded_seconds": 5.688,
+      "clean_seconds": 4.068458333333333,
+      "silence_removed_seconds": 1.6195416666666667,
+      "cut_intervals_raw_seconds": [
+        [
+          0,
+          0.160937
+        ],
+        [
+          1.099187,
+          1.461312
+        ],
+        [
+          2.907375,
+          3.306542
+        ],
+        [
+          4.990687,
+          5.688
+        ]
+      ],
+      "clean_path": "/workspace/scratch/834abbe30a30/EP01_BUILD/audio/clean_segments/S12.wav",
+      "speed": 1.0,
+      "speech_time_stretched": false,
+      "actual_start": 81.0,
+      "audio_end": 85.06845833333334,
+      "shot_end": 85.06845833333334
+    },
+    {
+      "shot_id": "S13",
+      "target_start": 85,
+      "target_end": 90,
+      "text": "Chiều hôm sau, bác buộc cả bàn, ghế lẫn mũ. Lần này thì chắc rồi!",
+      "raw_mp3_seconds": 6.168,
+      "decoded_seconds": 6.168,
+      "clean_seconds": 4.900270833333333,
+      "silence_removed_seconds": 1.2677291666666672,
+      "cut_intervals_raw_seconds": [
+        [
+          0,
+          0.171125
+        ],
+        [
+          3.493729,
+          3.939021
+        ],
+        [
+          5.516687,
+          6.168
+        ]
+      ],
+      "clean_path": "/workspace/scratch/834abbe30a30/EP01_BUILD/audio/clean_segments/S13.wav",
+      "speed": 1.0,
+      "speech_time_stretched": false,
+      "actual_start": 85.06845833333334,
+      "audio_end": 89.96872916666668,
+      "shot_end": 90
+    },
+    {
+      "shot_id": "S14",
+      "target_start": 90,
+      "target_end": 95,
+      "text": "Nhưng chuông vừa điểm, chiếc cốc lại bay lên. Bác vẫn quên một thứ.",
+      "raw_mp3_seconds": 5.64,
+      "decoded_seconds": 5.64,
+      "clean_seconds": 4.3623125,
+      "silence_removed_seconds": 1.2776874999999999,
+      "cut_intervals_raw_seconds": [
+        [
+          0,
+          0.176896
+        ],
+        [
+          2.913062,
+          3.282229
+        ],
+        [
+          4.908375,
+          5.64
+        ]
+      ],
+      "clean_path": "/workspace/scratch/834abbe30a30/EP01_BUILD/audio/clean_segments/S14.wav",
+      "speed": 1.0,
+      "speech_time_stretched": false,
+      "actual_start": 90,
+      "audio_end": 94.3623125,
+      "shot_end": 95.0
+    }
+  ]
+}

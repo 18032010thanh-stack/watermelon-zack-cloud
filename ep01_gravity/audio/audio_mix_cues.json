@@ -1,0 +1,339 @@
+{
+  "status": "PRODUCTION_INPUT_AUTOMATED_CHECKS",
+  "heard": false,
+  "duration_seconds": 95.0,
+  "sample_rate": 48000,
+  "channels": 1,
+  "source_narration": "EP01_narration_vi_95s.wav",
+  "narration_speed": 1.0,
+  "events_source": "/workspace/scratch/834abbe30a30/EP01_BUILD/scene/audio_events.json",
+  "ambience": {
+    "file": "amb_park.wav",
+    "base_rms_dbfs": -40,
+    "narration_duck_max_db": -3.741732867142888,
+    "crossfade_seconds": 0.75
+  },
+  "bell_source_metadata": "sfx/bell_source_metadata.json",
+  "mix_gain_db": 1.2601864367587474,
+  "sample_peak_dbfs": -1.4999999999999982,
+  "clipped_samples": 0,
+  "measured_loudness": {
+    "input_i": "-18.38",
+    "input_tp": "-1.50",
+    "input_lra": "4.20",
+    "input_thresh": "-29.61"
+  },
+  "no_time_stretch": true,
+  "cue_count": 22,
+  "cues": [
+    {
+      "file": "bell_bigsoundbank_3446.wav",
+      "event_time": 21.0,
+      "playback_start": 20.97,
+      "playback_end": 24.58,
+      "target_peak_dbfs_before_duck": -14.5,
+      "purpose": "rule bell; actual church recording",
+      "actor": null,
+      "source_crop_seconds": [
+        0.04,
+        3.65
+      ],
+      "onset_offset": 0.03
+    },
+    {
+      "file": "bell_bigsoundbank_3446.wav",
+      "event_time": 81.0,
+      "playback_start": 80.97,
+      "playback_end": 84.58,
+      "target_peak_dbfs_before_duck": -14.5,
+      "purpose": "rule bell; actual church recording",
+      "actor": null,
+      "source_crop_seconds": [
+        0.04,
+        3.65
+      ],
+      "onset_offset": 0.03
+    },
+    {
+      "file": "bell_bigsoundbank_3446.wav",
+      "event_time": 90.0,
+      "playback_start": 89.97,
+      "playback_end": 93.58,
+      "target_peak_dbfs_before_duck": -14.5,
+      "purpose": "rule bell; actual church recording",
+      "actor": null,
+      "source_crop_seconds": [
+        0.04,
+        3.65
+      ],
+      "onset_offset": 0.03
+    },
+    {
+      "file": "step_grass_0.wav",
+      "event_time": 16.291666666666664,
+      "playback_start": 16.291666666666668,
+      "playback_end": 16.45991666666667,
+      "target_peak_dbfs_before_duck": -27.5,
+      "purpose": "native foot contact",
+      "actor": "Bo",
+      "source_crop_seconds": [
+        0,
+        null
+      ],
+      "onset_offset": 0
+    },
+    {
+      "file": "step_grass_0.wav",
+      "event_time": 16.333333333333332,
+      "playback_start": 16.333333333333332,
+      "playback_end": 16.501583333333333,
+      "target_peak_dbfs_before_duck": -27.5,
+      "purpose": "native foot contact",
+      "actor": "Dad",
+      "source_crop_seconds": [
+        0,
+        null
+      ],
+      "onset_offset": 0
+    },
+    {
+      "file": "step_grass_1.wav",
+      "event_time": 16.458333333333332,
+      "playback_start": 16.458333333333332,
+      "playback_end": 16.616020833333334,
+      "target_peak_dbfs_before_duck": -27.5,
+      "purpose": "native foot contact",
+      "actor": "Bo",
+      "source_crop_seconds": [
+        0,
+        null
+      ],
+      "onset_offset": 0
+    },
+    {
+      "file": "step_grass_1.wav",
+      "event_time": 16.5,
+      "playback_start": 16.5,
+      "playback_end": 16.6576875,
+      "target_peak_dbfs_before_duck": -27.5,
+      "purpose": "native foot contact",
+      "actor": "Dad",
+      "source_crop_seconds": [
+        0,
+        null
+      ],
+      "onset_offset": 0
+    },
+    {
+      "file": "step_grass_2.wav",
+      "event_time": 16.625,
+      "playback_start": 16.625,
+      "playback_end": 16.785666666666668,
+      "target_peak_dbfs_before_duck": -27.5,
+      "purpose": "native foot contact",
+      "actor": "Bo",
+      "source_crop_seconds": [
+        0,
+        null
+      ],
+      "onset_offset": 0
+    },
+    {
+      "file": "step_grass_2.wav",
+      "event_time": 16.666666666666668,
+      "playback_start": 16.666666666666668,
+      "playback_end": 16.827333333333332,
+      "target_peak_dbfs_before_duck": -27.5,
+      "purpose": "native foot contact",
+      "actor": "Dad",
+      "source_crop_seconds": [
+        0,
+        null
+      ],
+      "onset_offset": 0
+    },
+    {
+      "file": "step_grass_0.wav",
+      "event_time": 16.791666666666664,
+      "playback_start": 16.791666666666668,
+      "playback_end": 16.95991666666667,
+      "target_peak_dbfs_before_duck": -27.5,
+      "purpose": "native foot contact",
+      "actor": "Bo",
+      "source_crop_seconds": [
+        0,
+        null
+      ],
+      "onset_offset": 0
+    },
+    {
+      "file": "step_grass_0.wav",
+      "event_time": 16.833333333333332,
+      "playback_start": 16.833333333333332,
+      "playback_end": 17.001583333333333,
+      "target_peak_dbfs_before_duck": -27.5,
+      "purpose": "native foot contact",
+      "actor": "Dad",
+      "source_crop_seconds": [
+        0,
+        null
+      ],
+      "onset_offset": 0
+    },
+    {
+      "file": "step_grass_1.wav",
+      "event_time": 43.49561052991439,
+      "playback_start": 43.495604166666666,
+      "playback_end": 43.65329166666667,
+      "target_peak_dbfs_before_duck": -27.5,
+      "purpose": "native foot contact",
+      "actor": "Bo",
+      "source_crop_seconds": [
+        0,
+        null
+      ],
+      "onset_offset": 0
+    },
+    {
+      "file": "step_grass_2.wav",
+      "event_time": 43.625,
+      "playback_start": 43.625,
+      "playback_end": 43.785666666666664,
+      "target_peak_dbfs_before_duck": -27.5,
+      "purpose": "native foot contact",
+      "actor": "Bo",
+      "source_crop_seconds": [
+        0,
+        null
+      ],
+      "onset_offset": 0
+    },
+    {
+      "file": "cloth_1.wav",
+      "event_time": 44.8,
+      "playback_start": 44.8,
+      "playback_end": 45.1745,
+      "target_peak_dbfs_before_duck": -28.0,
+      "purpose": "hand/garment motion at grip",
+      "actor": "Bo",
+      "source_crop_seconds": [
+        0,
+        null
+      ],
+      "onset_offset": 0
+    },
+    {
+      "file": "step_grass_1.wav",
+      "event_time": 57.99999664690596,
+      "playback_start": 58.0,
+      "playback_end": 58.1576875,
+      "target_peak_dbfs_before_duck": -27.5,
+      "purpose": "native foot contact",
+      "actor": "Dad",
+      "source_crop_seconds": [
+        0,
+        null
+      ],
+      "onset_offset": 0
+    },
+    {
+      "file": "step_grass_2.wav",
+      "event_time": 58.125,
+      "playback_start": 58.125,
+      "playback_end": 58.285666666666664,
+      "target_peak_dbfs_before_duck": -27.5,
+      "purpose": "native foot contact",
+      "actor": "Dad",
+      "source_crop_seconds": [
+        0,
+        null
+      ],
+      "onset_offset": 0
+    },
+    {
+      "file": "step_grass_0.wav",
+      "event_time": 58.254386116991576,
+      "playback_start": 58.254395833333334,
+      "playback_end": 58.422645833333334,
+      "target_peak_dbfs_before_duck": -27.5,
+      "purpose": "native foot contact",
+      "actor": "Dad",
+      "source_crop_seconds": [
+        0,
+        null
+      ],
+      "onset_offset": 0
+    },
+    {
+      "file": "cloth_1.wav",
+      "event_time": 60.7,
+      "playback_start": 60.7,
+      "playback_end": 61.0745,
+      "target_peak_dbfs_before_duck": -28.0,
+      "purpose": "hand/garment motion at grip",
+      "actor": "Dad",
+      "source_crop_seconds": [
+        0,
+        null
+      ],
+      "onset_offset": 0
+    },
+    {
+      "file": "cloth_1.wav",
+      "event_time": 61.96,
+      "playback_start": 61.96,
+      "playback_end": 62.3345,
+      "target_peak_dbfs_before_duck": -28.0,
+      "purpose": "garment motion at coordinated pull",
+      "actor": null,
+      "source_crop_seconds": [
+        0,
+        null
+      ],
+      "onset_offset": 0
+    },
+    {
+      "file": "wood_knock_0.wav",
+      "event_time": 78.0353275,
+      "playback_start": 78.03533333333333,
+      "playback_end": 78.16879166666666,
+      "target_peak_dbfs_before_duck": -22.0,
+      "purpose": "chair ground contact",
+      "actor": null,
+      "source_crop_seconds": [
+        0,
+        null
+      ],
+      "onset_offset": 0
+    },
+    {
+      "file": "cloth_0.wav",
+      "event_time": 82.2,
+      "playback_start": 82.2,
+      "playback_end": 82.7963125,
+      "target_peak_dbfs_before_duck": -27.0,
+      "purpose": "hat/cloth contact",
+      "actor": null,
+      "source_crop_seconds": [
+        0,
+        null
+      ],
+      "onset_offset": 0
+    },
+    {
+      "file": "whoosh_0.wav",
+      "event_time": 90.4,
+      "playback_start": 90.4,
+      "playback_end": 90.96985416666666,
+      "target_peak_dbfs_before_duck": -26.0,
+      "purpose": "small levitation accent",
+      "actor": null,
+      "source_crop_seconds": [
+        0,
+        null
+      ],
+      "onset_offset": 0
+    }
+  ],
+  "sha256": "7568cbf8585223d055a24da6f98c78c9a77f35e34fe60c1fd915f3940b45c4ea"
+}

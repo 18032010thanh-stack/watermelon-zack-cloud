@@ -78,13 +78,25 @@ if not job.get('frame_list'):
     assert int(stream['nb_frames']) == len(actual)
     (out / 'ffprobe.json').write_text(json.dumps(probe, indent=2))
 
+identity_inputs = {
+    'source_pin': source_pin,
+    'scene_sha256': hashlib.sha256((root / 'scene/build_ep01.py').read_bytes()).hexdigest(),
+    'renderer_sha256': hashlib.sha256((root / 'scene/render_ep01.py').read_bytes()).hexdigest(),
+    'registry_sha256': hashlib.sha256(registry.read_bytes()).hexdigest(),
+    'shots_sha256': hashlib.sha256((root / 'audio/shot_ranges_audio_timed.json').read_bytes()).hexdigest(),
+    'bake_sha256': hashlib.sha256(bake.read_bytes()).hexdigest(),
+    'acquired_assets': {key: value['sha256'] for key, value in acquisition['assets'].items()},
+    'settings': dict(settings, engine=engine, fps=cfg['fps']),
+}
+render_identity = hashlib.sha256(json.dumps(identity_inputs, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 receipt = {'task_id': cfg['task_id'], 'phase': cfg['phase'], 'job': job, 'source_pin': source_pin,
            'repo_head': os.environ.get('GITHUB_SHA'), 'run_id': os.environ.get('GITHUB_RUN_ID'),
            'run_attempt': os.environ.get('GITHUB_RUN_ATTEMPT'), 'resolution': settings['resolution'],
            'fps': cfg['fps'], 'samples': settings['samples'], 'engine_requested': engine, 'frame_count': len(actual),
            'render_wall_seconds': round(render_wall, 3), 'average_render_seconds_per_frame': round(render_wall/len(actual), 3),
            'visual_status': 'NOT_REVIEWED', 'proof_frames': image_checks,
-           'bake_sha256': hashlib.sha256(bake.read_bytes()).hexdigest()}
+           'bake_sha256': identity_inputs['bake_sha256'], 'render_identity': render_identity,
+           'identity_inputs': identity_inputs}
 (out / 'receipt.json').write_text(json.dumps(receipt, indent=2))
 print(json.dumps(receipt), flush=True)
 # Keep the scene adapter's actual source-import receipt alongside the media.
