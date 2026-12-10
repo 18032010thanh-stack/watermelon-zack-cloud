@@ -10,11 +10,12 @@ permissions:
   actions: read
 concurrency:
   group: ep01-gravity-chat
-  # Preserve valid completed and in-progress scopes while preparing subsequent work.
-  cancel-in-progress: false
+  # This scoped seating correction supersedes the visually invalid production run.
+  # Uploaded artifacts remain available for explicit reuse after frame comparison.
+  cancel-in-progress: true
 jobs:
   scope:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.scope.outputs.matrix }}
       phase: ${{ steps.scope.outputs.phase }}
@@ -27,7 +28,7 @@ jobs:
         run: python ep01_gravity/production/plan_run.py
   render:
     needs: scope
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: ${{ needs.scope.outputs.phase == 'production' && 120 || 30 }}
     strategy:
       fail-fast: false
@@ -61,7 +62,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RC1_BLENDER_ARTIFACT_ID: '0'
-        run: bash ep01_gravity/render_v10/runtime/setup-blender.sh
+        run: |
+          # Validate the package catalog before the unchanged, hash-locked V10 adapter.
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 --error-on=any update
+          bash ep01_gravity/render_v10/runtime/setup-blender.sh
       - name: Image verification dependency
         run: python -m pip install --disable-pip-version-check Pillow==11.3.0
       - name: Render current EP01 scope
@@ -78,7 +82,7 @@ jobs:
   assemble:
     if: needs.scope.outputs.phase == 'production'
     needs: [scope, render]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683

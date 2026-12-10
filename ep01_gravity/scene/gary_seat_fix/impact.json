@@ -1,0 +1,897 @@
+{
+  "old_bake": "/workspace/scratch/834abbe30a30/EP01_BUILD/render_outputs/production/part_17/bake.json",
+  "old_sha256": "85269eaa32002ef17dc52fb952e9bc5614f05c39dda03ff367e982b2ed229102",
+  "new_bake": "/workspace/scratch/834abbe30a30/EP01_BUILD/scene/gary_seat_fix/bake_full_gary_fixed.json",
+  "new_sha256": "2c27286f0920931c7ada940b5bb7f4db2a99b2473c6d14f526af6a36615afc58",
+  "frame_count": 2280,
+  "fps": 24,
+  "global_differences": [],
+  "changed_frame_count": 1247,
+  "changed_frame_ranges": [
+    [
+      395,
+      1640
+    ],
+    [
+      1642,
+      1642
+    ]
+  ],
+  "visible_changed_frame_ranges": [
+    [
+      395,
+      1640
+    ],
+    [
+      1642,
+      1642
+    ]
+  ],
+  "hidden_gary_only_changed_ranges": [],
+  "changed_state_paths": [
+    ".actors.Gary.joints.Left Leg[0]",
+    ".actors.Gary.joints.Right Leg[0]"
+  ],
+  "contact_old": {
+    "bo_contact": 44.8,
+    "dad_contact": 60.7,
+    "pull_start": 61.96,
+    "seat": [
+      0,
+      0.6049,
+      1.9991
+    ]
+  },
+  "contact_new": {
+    "bo_contact": 44.8,
+    "dad_contact": 60.7,
+    "pull_start": 61.96,
+    "seat": [
+      0,
+      0.6049,
+      1.9991
+    ]
+  },
+  "parts": [
+    {
+      "part": "part_01",
+      "start": 1,
+      "end": 57,
+      "changed_frame_ranges": [],
+      "visible_changed_frame_ranges": [],
+      "all_frames_byte_identical": true,
+      "render_reusable_by_state": true
+    },
+    {
+      "part": "part_02",
+      "start": 58,
+      "end": 114,
+      "changed_frame_ranges": [],
+      "visible_changed_frame_ranges": [],
+      "all_frames_byte_identical": true,
+      "render_reusable_by_state": true
+    },
+    {
+      "part": "part_03",
+      "start": 115,
+      "end": 171,
+      "changed_frame_ranges": [],
+      "visible_changed_frame_ranges": [],
+      "all_frames_byte_identical": true,
+      "render_reusable_by_state": true
+    },
+    {
+      "part": "part_04",
+      "start": 172,
+      "end": 228,
+      "changed_frame_ranges": [],
+      "visible_changed_frame_ranges": [],
+      "all_frames_byte_identical": true,
+      "render_reusable_by_state": true
+    },
+    {
+      "part": "part_05",
+      "start": 229,
+      "end": 285,
+      "changed_frame_ranges": [],
+      "visible_changed_frame_ranges": [],
+      "all_frames_byte_identical": true,
+      "render_reusable_by_state": true
+    },
+    {
+      "part": "part_06",
+      "start": 286,
+      "end": 342,
+      "changed_frame_ranges": [],
+      "visible_changed_frame_ranges": [],
+      "all_frames_byte_identical": true,
+      "render_reusable_by_state": true
+    },
+    {
+      "part": "part_07",
+      "start": 343,
+      "end": 399,
+      "changed_frame_ranges": [
+        [
+          395,
+          399
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          395,
+          399
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_08",
+      "start": 400,
+      "end": 456,
+      "changed_frame_ranges": [
+        [
+          400,
+          456
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          400,
+          456
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_09",
+      "start": 457,
+      "end": 513,
+      "changed_frame_ranges": [
+        [
+          457,
+          513
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          457,
+          513
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_10",
+      "start": 514,
+      "end": 570,
+      "changed_frame_ranges": [
+        [
+          514,
+          570
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          514,
+          570
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_11",
+      "start": 571,
+      "end": 627,
+      "changed_frame_ranges": [
+        [
+          571,
+          627
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          571,
+          627
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_12",
+      "start": 628,
+      "end": 684,
+      "changed_frame_ranges": [
+        [
+          628,
+          684
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          628,
+          684
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_13",
+      "start": 685,
+      "end": 741,
+      "changed_frame_ranges": [
+        [
+          685,
+          741
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          685,
+          741
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_14",
+      "start": 742,
+      "end": 798,
+      "changed_frame_ranges": [
+        [
+          742,
+          798
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          742,
+          798
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_15",
+      "start": 799,
+      "end": 855,
+      "changed_frame_ranges": [
+        [
+          799,
+          855
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          799,
+          855
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_16",
+      "start": 856,
+      "end": 912,
+      "changed_frame_ranges": [
+        [
+          856,
+          912
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          856,
+          912
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_17",
+      "start": 913,
+      "end": 969,
+      "changed_frame_ranges": [
+        [
+          913,
+          969
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          913,
+          969
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_18",
+      "start": 970,
+      "end": 1026,
+      "changed_frame_ranges": [
+        [
+          970,
+          1026
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          970,
+          1026
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_19",
+      "start": 1027,
+      "end": 1083,
+      "changed_frame_ranges": [
+        [
+          1027,
+          1083
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          1027,
+          1083
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_20",
+      "start": 1084,
+      "end": 1140,
+      "changed_frame_ranges": [
+        [
+          1084,
+          1140
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          1084,
+          1140
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_21",
+      "start": 1141,
+      "end": 1197,
+      "changed_frame_ranges": [
+        [
+          1141,
+          1197
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          1141,
+          1197
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_22",
+      "start": 1198,
+      "end": 1254,
+      "changed_frame_ranges": [
+        [
+          1198,
+          1254
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          1198,
+          1254
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_23",
+      "start": 1255,
+      "end": 1311,
+      "changed_frame_ranges": [
+        [
+          1255,
+          1311
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          1255,
+          1311
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_24",
+      "start": 1312,
+      "end": 1368,
+      "changed_frame_ranges": [
+        [
+          1312,
+          1368
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          1312,
+          1368
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_25",
+      "start": 1369,
+      "end": 1425,
+      "changed_frame_ranges": [
+        [
+          1369,
+          1425
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          1369,
+          1425
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_26",
+      "start": 1426,
+      "end": 1482,
+      "changed_frame_ranges": [
+        [
+          1426,
+          1482
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          1426,
+          1482
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_27",
+      "start": 1483,
+      "end": 1539,
+      "changed_frame_ranges": [
+        [
+          1483,
+          1539
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          1483,
+          1539
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_28",
+      "start": 1540,
+      "end": 1596,
+      "changed_frame_ranges": [
+        [
+          1540,
+          1596
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          1540,
+          1596
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_29",
+      "start": 1597,
+      "end": 1653,
+      "changed_frame_ranges": [
+        [
+          1597,
+          1640
+        ],
+        [
+          1642,
+          1642
+        ]
+      ],
+      "visible_changed_frame_ranges": [
+        [
+          1597,
+          1640
+        ],
+        [
+          1642,
+          1642
+        ]
+      ],
+      "all_frames_byte_identical": false,
+      "render_reusable_by_state": false
+    },
+    {
+      "part": "part_30",
+      "start": 1654,
+      "end": 1710,
+      "changed_frame_ranges": [],
+      "visible_changed_frame_ranges": [],
+      "all_frames_byte_identical": true,
+      "render_reusable_by_state": true
+    },
+    {
+      "part": "part_31",
+      "start": 1711,
+      "end": 1767,
+      "changed_frame_ranges": [],
+      "visible_changed_frame_ranges": [],
+      "all_frames_byte_identical": true,
+      "render_reusable_by_state": true
+    },
+    {
+      "part": "part_32",
+      "start": 1768,
+      "end": 1824,
+      "changed_frame_ranges": [],
+      "visible_changed_frame_ranges": [],
+      "all_frames_byte_identical": true,
+      "render_reusable_by_state": true
+    },
+    {
+      "part": "part_33",
+      "start": 1825,
+      "end": 1881,
+      "changed_frame_ranges": [],
+      "visible_changed_frame_ranges": [],
+      "all_frames_byte_identical": true,
+      "render_reusable_by_state": true
+    },
+    {
+      "part": "part_34",
+      "start": 1882,
+      "end": 1938,
+      "changed_frame_ranges": [],
+      "visible_changed_frame_ranges": [],
+      "all_frames_byte_identical": true,
+      "render_reusable_by_state": true
+    },
+    {
+      "part": "part_35",
+      "start": 1939,
+      "end": 1995,
+      "changed_frame_ranges": [],
+      "visible_changed_frame_ranges": [],
+      "all_frames_byte_identical": true,
+      "render_reusable_by_state": true
+    },
+    {
+      "part": "part_36",
+      "start": 1996,
+      "end": 2052,
+      "changed_frame_ranges": [],
+      "visible_changed_frame_ranges": [],
+      "all_frames_byte_identical": true,
+      "render_reusable_by_state": true
+    },
+    {
+      "part": "part_37",
+      "start": 2053,
+      "end": 2109,
+      "changed_frame_ranges": [],
+      "visible_changed_frame_ranges": [],
+      "all_frames_byte_identical": true,
+      "render_reusable_by_state": true
+    },
+    {
+      "part": "part_38",
+      "start": 2110,
+      "end": 2166,
+      "changed_frame_ranges": [],
+      "visible_changed_frame_ranges": [],
+      "all_frames_byte_identical": true,
+      "render_reusable_by_state": true
+    },
+    {
+      "part": "part_39",
+      "start": 2167,
+      "end": 2223,
+      "changed_frame_ranges": [],
+      "visible_changed_frame_ranges": [],
+      "all_frames_byte_identical": true,
+      "render_reusable_by_state": true
+    },
+    {
+      "part": "part_40",
+      "start": 2224,
+      "end": 2280,
+      "changed_frame_ranges": [],
+      "visible_changed_frame_ranges": [],
+      "all_frames_byte_identical": true,
+      "render_reusable_by_state": true
+    }
+  ],
+  "leg_samples": [
+    {
+      "frame": 385,
+      "t": 16.0,
+      "old_legs_deg": [
+        94.99984,
+        94.99984
+      ],
+      "new_legs_deg": [
+        94.99984,
+        94.99984
+      ]
+    },
+    {
+      "frame": 395,
+      "t": 16.41667,
+      "old_legs_deg": [
+        94.311718,
+        94.311718
+      ],
+      "new_legs_deg": [
+        94.99984,
+        94.99984
+      ]
+    },
+    {
+      "frame": 401,
+      "t": 16.66667,
+      "old_legs_deg": [
+        -4.380835,
+        -4.380835
+      ],
+      "new_legs_deg": [
+        94.99984,
+        94.99984
+      ]
+    },
+    {
+      "frame": 913,
+      "t": 38.0,
+      "old_legs_deg": [
+        25.151128,
+        25.151128
+      ],
+      "new_legs_deg": [
+        94.99984,
+        94.99984
+      ]
+    },
+    {
+      "frame": 941,
+      "t": 39.16667,
+      "old_legs_deg": [
+        27.450981,
+        27.450981
+      ],
+      "new_legs_deg": [
+        94.99984,
+        94.99984
+      ]
+    },
+    {
+      "frame": 969,
+      "t": 40.33333,
+      "old_legs_deg": [
+        29.805837,
+        29.805837
+      ],
+      "new_legs_deg": [
+        94.99984,
+        94.99984
+      ]
+    },
+    {
+      "frame": 1321,
+      "t": 55.0,
+      "old_legs_deg": [
+        58.304758,
+        58.304758
+      ],
+      "new_legs_deg": [
+        94.99984,
+        94.99984
+      ]
+    },
+    {
+      "frame": 1489,
+      "t": 62.0,
+      "old_legs_deg": [
+        66.506649,
+        66.506649
+      ],
+      "new_legs_deg": [
+        94.99984,
+        94.99984
+      ]
+    },
+    {
+      "frame": 1609,
+      "t": 67.0,
+      "old_legs_deg": [
+        68.648938,
+        68.648938
+      ],
+      "new_legs_deg": [
+        94.99984,
+        94.99984
+      ]
+    },
+    {
+      "frame": 1621,
+      "t": 67.5,
+      "old_legs_deg": [
+        68.677013,
+        68.677013
+      ],
+      "new_legs_deg": [
+        94.99984,
+        94.99984
+      ]
+    },
+    {
+      "frame": 1624,
+      "t": 67.625,
+      "old_legs_deg": [
+        68.678732,
+        68.678732
+      ],
+      "new_legs_deg": [
+        94.99984,
+        94.99984
+      ]
+    },
+    {
+      "frame": 1630,
+      "t": 67.875,
+      "old_legs_deg": [
+        68.125828,
+        68.125828
+      ],
+      "new_legs_deg": [
+        73.009147,
+        73.009147
+      ]
+    },
+    {
+      "frame": 1657,
+      "t": 69.0,
+      "old_legs_deg": [
+        68.104628,
+        68.104628
+      ],
+      "new_legs_deg": [
+        68.104628,
+        68.104628
+      ]
+    },
+    {
+      "frame": 1665,
+      "t": 69.33333,
+      "old_legs_deg": [
+        96.400722,
+        96.400722
+      ],
+      "new_legs_deg": [
+        96.400722,
+        96.400722
+      ]
+    },
+    {
+      "frame": 1670,
+      "t": 69.54167,
+      "old_legs_deg": [
+        96.005954,
+        96.005954
+      ],
+      "new_legs_deg": [
+        96.005954,
+        96.005954
+      ]
+    },
+    {
+      "frame": 1681,
+      "t": 70.0,
+      "old_legs_deg": [
+        95.998506,
+        95.998506
+      ],
+      "new_legs_deg": [
+        95.998506,
+        95.998506
+      ]
+    },
+    {
+      "frame": 1711,
+      "t": 71.25,
+      "old_legs_deg": [
+        95.986474,
+        95.986474
+      ],
+      "new_legs_deg": [
+        95.986474,
+        95.986474
+      ]
+    },
+    {
+      "frame": 1939,
+      "t": 80.75,
+      "old_legs_deg": [
+        95.587122,
+        95.587122
+      ],
+      "new_legs_deg": [
+        95.587122,
+        95.587122
+      ]
+    },
+    {
+      "frame": 2185,
+      "t": 91.0,
+      "old_legs_deg": [
+        95.059428,
+        95.059428
+      ],
+      "new_legs_deg": [
+        95.059428,
+        95.059428
+      ]
+    },
+    {
+      "frame": 2257,
+      "t": 94.0,
+      "old_legs_deg": [
+        95.003851,
+        95.003851
+      ],
+      "new_legs_deg": [
+        95.003851,
+        95.003851
+      ]
+    }
+  ]
+}

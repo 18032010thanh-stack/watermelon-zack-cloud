@@ -165,8 +165,10 @@ def make_native_scene(author,assets,shotlist,mode='full'):
         walk.walk(bo,16.05,-7.0,7.7,scene=S,gait='walk')
         walk.walk(dad,16.1,-12.0,6.3,scene=S,gait='walk')
         walk.face(bo,19.2,CHAIR[0],CHAIR[1]);walk.face(dad,19.1,CHAIR[0],CHAIR[1])
-        act.pose(gary,16.4,{'rarm.swing':70,'rarm.twist':58,'head.nod':-9,'torso.pitch':-5})
-        act.pose(gary,19.7,{'arms.swing':30,'arms.twist':-6,'torso.pitch':5})
+        # act.pose otherwise compensates torso.pitch with standing-leg angles. Keep the seated
+        # leg channels explicit while the original helper handles Gary's upper-body gestures.
+        act.pose(gary,16.4,{'rarm.swing':70,'rarm.twist':58,'head.nod':-9,'torso.pitch':-5,'legs.swing':95})
+        act.pose(gary,19.7,{'arms.swing':30,'arms.twist':-6,'torso.pitch':5,'legs.swing':95})
         gary.face(22.7,'grin');act.look(gary,23.4,turn=22,nod=-18)
         act.look(bo,22,turn=0,nod=-12);act.look(dad,23,turn=0,nod=-10)
     # Reaction, then reach. Timings are relative to editable shot boundaries.

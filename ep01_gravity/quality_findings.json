@@ -64,6 +64,32 @@
       ],
       "status": "RESOLVED_IN_CORRECTIVE_MP4_GATE",
       "validation_file": "scene/rope_entry_validation.json"
+    },
+    {
+      "issue": "Gary legs intersect chair cushion after native standing-pose leg compensation at16.4/19.7",
+      "frames": [
+        913,
+        941,
+        969
+      ],
+      "status": "SOURCE_CORRECTED_ACTUAL_GATE_PENDING",
+      "evidence": "render_outputs/production/part_17/decoded_review_frames",
+      "fix": "Pass seated legs.swing95 explicitly into both original author act.pose calls.",
+      "impact_report": "scene/gary_seat_fix/impact.json",
+      "changed_frames": [
+        [
+          395,
+          1640
+        ],
+        [
+          1642,
+          1642
+        ]
+      ],
+      "affected_parts": [
+        7,
+        29
+      ]
     }
   ],
   "not_reviewed": [
@@ -204,7 +230,7 @@
     },
     "estimated_warm_seconds_per_frame": 60.9122113,
     "forecast_note": "About116minutes of rendering at20active slots, plus setup and assembly; this is a projection, not completedwalltime.",
-    "status": "RUNNING",
+    "status": "SUPERSEDED_FOR_CONFIRMED_VISUAL_FIX",
     "run_id": 48620448896,
     "head": "32fca328d5010bcdbb49b3253d013a13177bb7a0",
     "run_url": "https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48620448896",
@@ -226,5 +252,14 @@
     },
     "confirmed_tts_defects": 0,
     "listening_review": false
+  },
+  "runtime_failure": {
+    "run_id": 48620448896,
+    "job_id": 149417062902,
+    "part": "part_21",
+    "step": "Install V10 runtime",
+    "error": "APT unable to locate libegl1 and ffmpeg",
+    "cause_status": "Package catalog lookup failed on this runner; underlying network cause unconfirmed.",
+    "mitigation": "Pin Ubuntu24.04 and use strict logged apt update before original runtime install."
   }
 }
