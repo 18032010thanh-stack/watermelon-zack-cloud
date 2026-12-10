@@ -1,0 +1,100 @@
+name: Bo author animation review - first visual gate
+on:
+  push:
+    branches: [rc2-bo-animation-review]
+    paths: ['.github/workflows/bo-animation-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: bo-animation-review-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      RC1_BLENDER_ARTIFACT_ID: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CocajolaOffical/town-story-engine
+          ref: 709befbdfc002d8065014fffa1e86fe174f5b930
+          path: engine
+          lfs: true
+          persist-credentials: false
+      - name: Verify author source and Bo avatar; bake catalog
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C engine rev-parse HEAD)" = 709befbdfc002d8065014fffa1e86fe174f5b930
+          if [[ -d engine/assets/avatars_classic/red ]]; then
+            test -s engine/assets/avatars_classic/red/avatar.json
+            python3 -m json.tool engine/assets/avatars_classic/red/avatar.json >/dev/null
+            sha256sum engine/assets/avatars_classic/red/avatar.json
+          else
+            test -s engine/assets/avatars/red/avatar.json
+            python3 -m json.tool engine/assets/avatars/red/avatar.json >/dev/null
+            sha256sum engine/assets/avatars/red/avatar.json
+          fi
+          cat >engine/bounce/render/setlib/bo_review_stage.py <<'PY'
+          # Review set only. All rig, keyframes, prop helpers, lights and renderer remain author code.
+          from sets import box, mat
+          def build(rng, lk):
+              box("neutral_review_floor", (0,0,-.1), (1000,1000,.2), mat("neutral_gray","#A0A4A9",rough=.9), bevel=0)
+          PY
+          python3 rc2-bo-animation-review/catalog.py
+          git -C engine diff --exit-code -- bounce/core bounce/moves bounce/render/blender_render.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: bo-author-bake-catalog
+          path: bo-review/
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Use verified existing runtime portion of setup.sh
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin 2a8d35ebf1d96f031eca0a67e69a2b4c2375ed70
+          git show 2a8d35ebf1d96f031eca0a67e69a2b4c2375ed70:rc1-ep02/setup.sh > "$RUNNER_TEMP/rc1-setup-original.sh"
+          test "$(git hash-object "$RUNNER_TEMP/rc1-setup-original.sh")" = 04515da6ef97bf946157c54aa05ee8c114f4c4d3
+          { printf '#!/usr/bin/env bash\nset -euo pipefail\n'; sed -n '/^packages=(/,$p' "$RUNNER_TEMP/rc1-setup-original.sh"; } > "$RUNNER_TEMP/bo-runtime.sh"
+          bash "$RUNNER_TEMP/bo-runtime.sh"
+      - name: Render representative samples with original Blender renderer
+        shell: bash
+        run: |
+          set -euo pipefail
+          blender --version
+          mkdir -p bo-preview
+          for sample in walk_walk:1-24 jump_forward:13-18 sit_high_box:18-23 trip_fall:19-24 ride_bike:30-35; do
+            name="${sample%:*}"
+            range="${sample#*:}"
+            if [[ ! -s "bo-review/$name/bake.json" ]]; then
+              echo "BAKE_FAIL $name"
+              continue
+            fi
+            mkdir -p "bo-preview/$name"
+            xvfb-run -a blender -b --python-exit-code 1 --python engine/bounce/render/blender_render.py -- "bo-review/$name/bake.json" "bo-preview/$name/" --res 768x576 --samples 16 --quality preview --blur 0 --dof -1 --frames "$range" 2>&1 | tee "bo-preview/$name/render.log"
+            first="${range%-*}"; last="${range#*-}"; count=$((last-first+1))
+            test "$(find "bo-preview/$name" -maxdepth 1 -name '*.png' | wc -l)" -eq "$count"
+            ffmpeg -v error -framerate 24 -start_number "$first" -i "bo-preview/$name/%04d.png" -frames:v "$count" -c:v libx264 -preset fast -crf 16 -pix_fmt yuv420p "bo-preview/$name.mp4"
+            test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "bo-preview/$name.mp4")" = "$count"
+          done
+          test -s bo-preview/walk_walk.mp4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: bo-author-first-visual-gate
+          path: bo-preview/
+          retention-days: 14
+          if-no-files-found: warn
