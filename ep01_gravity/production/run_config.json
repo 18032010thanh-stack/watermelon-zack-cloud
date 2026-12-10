@@ -6,7 +6,17 @@
   "samples": 16,
   "quality": "preview",
   "jobs": [
-    {"id": "stills", "mode": "full", "frame_list": [1, 401, 601, 769, 1057, 1321, 1489, 1657, 1873, 1969, 2185, 2257]},
-    {"id": "interaction", "mode": "interaction", "start": 1, "end": 192}
+    {
+      "id": "stills_contact_fix",
+      "mode": "full",
+      "frame_list": [
+        25,
+        337,
+        401,
+        1321,
+        1489,
+        2113
+      ]
+    }
   ]
 }

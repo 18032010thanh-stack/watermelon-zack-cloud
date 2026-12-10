@@ -24,6 +24,8 @@ TABLE = (-4.0, 1.0, 0.0)
 POST = (-4.5, 4.7, 1.0)
 BO_PULL = (-1.4, 6.2)
 DAD_PULL = (-5.0, 9.6)
+# Stand alongside the tension line so it runs in front of both torsos and through both hands.
+PULL_FRONT = (0.6866235329637165, 0.7270131525498175)
 
 
 def clamp(x, lo=0.0, hi=1.0): return max(lo, min(hi, x))
@@ -151,6 +153,8 @@ def make_native_scene(author,assets,shotlist,mode='full'):
         bo.show(16,True);dad.show(16,True);gary.show(16,True)
         bintro=S.actor('Bo_intro',avatar='red',x=-8,y=8,yaw=120)
         dintro=S.actor('Dad_intro',avatar='dad',x=-5,y=4.7,yaw=180)
+        bintro.show(0,False);dintro.show(0,False)
+        bintro.show(10,True);dintro.show(10,True)
         bintro.show(16,False);dintro.show(16,False)
         sit.hold(bintro,0,16,kind='alive');sit.hold(dintro,0,16,kind='alive')
         act.look(bintro,1.2,turn=-18,nod=-30)
@@ -172,9 +176,9 @@ def make_native_scene(author,assets,shotlist,mode='full'):
     act.look(bo,max(0,tl.t('S06',.22)),nod=24)
     start=max(.15,tl.t('S07',.16))
     arrive=walk.walk(bo,start,*BO_PULL,scene=S,gait='run')
-    face_end=walk.face(bo,arrive+.05,CHAIR[0],CHAIR[1])
+    face_end=walk.face(bo,arrive+.05,BO_PULL[0]+PULL_FRONT[0]*3,BO_PULL[1]+PULL_FRONT[1]*3)
     contact=max(tl.t('S07',.70 if mode=='interaction' else .35),face_end+.25)
-    act.pose(bo,contact-.20,{'arms.swing':(80,76),'arms.twist':(40,40),'arms.raise':(0,0),'torso.pitch':10,'head.nod':8})
+    act.pose(bo,contact-.20,{'arms.swing':(80,76),'arms.twist':(40,40),'arms.raise':(0,0),'torso.pitch':10,'head.nod':8,'head.turn':50})
     bo.event(contact,'rope_grip',side='both',prop='chair_rope')
     bo.face(contact+.08,'worried')
     # Weight and original planted-foot compensation stay active through the pulls.
@@ -182,9 +186,9 @@ def make_native_scene(author,assets,shotlist,mode='full'):
     bo.move(contact+.4,.28,{'torso.pitch':-10,'head.nod':-5,'arms.swing':(86,80),'arms.twist':(40,40)})
     dad_start=max(.5,tl.t('S09',.04)-.60)
     dad_arrive=walk.walk(dad,dad_start,*DAD_PULL,scene=S,gait='run')
-    dad_face=walk.face(dad,dad_arrive+.04,CHAIR[0],CHAIR[1])
+    dad_face=walk.face(dad,dad_arrive+.04,DAD_PULL[0]+PULL_FRONT[0]*3,DAD_PULL[1]+PULL_FRONT[1]*3)
     dad_contact=max(tl.t('S09',.30),dad_face+.22)
-    act.pose(dad,dad_contact-.18,{'arms.swing':(82,76),'arms.twist':(40,40),'arms.raise':0,'torso.pitch':8,'head.nod':4})
+    act.pose(dad,dad_contact-.18,{'arms.swing':(82,76),'arms.twist':(40,40),'arms.raise':0,'torso.pitch':8,'head.nod':4,'head.turn':50})
     dad.event(dad_contact,'rope_grip',side='both',prop='chair_rope')
     dad.face(dad_contact,'worried');act.weight(dad,dad_contact+.07)
     pull0=max(dad_contact+.3,tl.t('S09',.44))
@@ -196,7 +200,7 @@ def make_native_scene(author,assets,shotlist,mode='full'):
             a.move(tl.t('S11',.12)+delay,.44,{'torso.pitch':-17,'arms.swing':(92,85),'head.nod':3})
             a.move(tl.t('S11',.52)+delay,.40,{'torso.pitch':-9,'arms.swing':(82,77),'head.nod':-4})
             a.hold(81,['torso.pitch','larm.swing','rarm.swing'])
-            a.move(81.15,.45,{'torso.pitch':0,'arms.swing':(16,16),'arms.twist':(0,0),'head.nod':0})
+            a.move(81.15,.45,{'torso.pitch':0,'arms.swing':(16,16),'arms.twist':(0,0),'head.nod':0,'head.turn':0})
             a.face(81.6,'happy')
     if mode=='full':
         # Small unsafe-to-step gesture, then return to a seated leg shape.
@@ -295,6 +299,26 @@ def arm_contact(anim,st,side,target):
     return math.dist(hand_world(anim,st,side),target)
 
 
+def wrap_box(center,half_xy,toward,radius=.075,turns=1.0625):
+    """Contact path for the existing rope around a measured rectangular asset section."""
+    cx,cy,cz=center;hx,hy=half_xy
+    ring=[]
+    for sx,sy,deg in ((1,1,0),(-1,1,90),(-1,-1,180),(1,-1,270)):
+        for q in range(4):
+            a=math.radians(deg+q*22.5)
+            ring.append((cx+sx*hx+radius*math.cos(a),cy+sy*hy+radius*math.sin(a),cz))
+    start=min(range(len(ring)),key=lambda i:math.dist(ring[i],toward))
+    count=round(len(ring)*turns)
+    return [(ring[(start+i)%len(ring)][0],ring[(start+i)%len(ring)][1],cz-.12*i/count) for i in range(count+1)]
+
+
+def post_wrap(toward,z=1.0,radius=.075):
+    # Existing native picket asset, normalized to height2.2: .4889 by .19556 cross-section.
+    points=wrap_box((POST[0],POST[1],z),(.24445,.09778),toward,radius=radius)
+    points.append(vadd(points[-1],(0,0,-.35)))
+    return points
+
+
 def sample_props(anim,fr,t,tl,meta,assets):
     a=assets.get('slots',{});ca=a.get('chair',{}).get('anchors',{})
     cp,cr=chair_motion(t,tl)
@@ -333,13 +357,15 @@ def sample_props(anim,fr,t,tl,meta,assets):
            'hat':prop_state(hatp,hatrot,tl.mode=='full' and t>=16),
            'kite':prop_state((-6.8,4,12.5+0.15*math.sin(t*2)),rot=(-65,0,75+3*math.sin(t)),vis=tl.mode=='full' and 12.2<=t<16)}
     bo=fr['actors']['Bo'];dad=fr['actors']['Dad']
-    bg=[hand_world(anim,bo,'left'),hand_world(anim,bo,'right')]
-    dg=[hand_world(anim,dad,'left'),hand_world(anim,dad,'right')]
+    # Along the tension direction the right hand is encountered before the left. Both actors
+    # stand alongside the rope: the continuation to Dad now stays in front of Bo's torso.
+    bg=[hand_world(anim,bo,'right'),hand_world(anim,bo,'left')]
+    dg=[hand_world(anim,dad,'right'),hand_world(anim,dad,'left')]
     boheld=t>=meta['bo_contact'] and (tl.mode=='interaction' or t<81.13)
     dadheld=t>=meta['dad_contact'] and (tl.mode=='interaction' or t<81.13)
     # Imported rope has one continuous path. Its endpoints and hand bends share exact FK with native poses.
     if tl.mode=='full' and t>=tl.t('S13'):
-        rope=[chair_anchor,(1.5,1.8,.35),(-3,0.0,.25),POST]
+        rope=[chair_anchor]+post_wrap(chair_anchor,z=1.20)
         taut=True
     elif boheld:
         rope=[chair_anchor,*bg]
@@ -354,15 +380,23 @@ def sample_props(anim,fr,t,tl,meta,assets):
         if tl.mode=='full' and t>=81.13: end=(-6,8,.09)
         rope=[chair_anchor,(1.2,2.7,max(.10,cp[2]*.22)),(-1.3,4,.10),end]
         taut=False
-    # Mark a second instance of the same imported rope as the table's permanent ground tie.
+    # The source rope loops around the existing chair leg before continuing to the free end or hands.
+    local_anchor=tuple(ca.get('rope',(0,1.0,.85)))
+    local_loop=wrap_box(local_anchor,(.11,.11),vadd(local_anchor,(-1,1,0)),radius=.075)
+    chair_loop=[chair_point(anim,p,t,tl) for p in local_loop]
+    rope=chair_loop+rope[1:]
+    # Measured near front leg of the real table; no point in empty space below its tabletop.
+    table_leg=(TABLE[0]-3.286,TABLE[1]+1.594,.70)
+    leg_loop=wrap_box(table_leg,(.146,.135),POST,radius=.075)
+    table_tie=leg_loop+post_wrap(leg_loop[-1],z=.82)
     props['rope']={'points':[list(p) for p in rope],'vis':True,'taut':taut,'radius_scale':1.0}
-    props['table_rope']={'points':[[TABLE[0],TABLE[1]-.55,.5],[-6,-.5,.25],list(POST)],'vis':True,'taut':True,'radius_scale':1.0}
+    props['table_rope']={'points':[list(p) for p in table_tie],'vis':True,'taut':True,'radius_scale':1.0}
     if tl.mode=='full' and 12.2<=t<16:
         bi=fr['actors']['Bo_intro'];h=hand_world(anim,bi,'right')
         props['kite_rope']={'points':[list(h),[-7.0,5,8.3],[-6.8,4,12.2]],'vis':True,'taut':True,'radius_scale':.45}
     else: props['kite_rope']={'points':[[0,0,0],[0,0,1]],'vis':False,'taut':True,'radius_scale':.45}
     if tl.mode=='full' and t>=tl.t('S13'):
-        props['hat_rope']={'points':[list(vadd(head,(0,-.6,-.1))),[2.3,-.5,3],[-1,-1,.3],list(POST)],'vis':True,'taut':False,'radius_scale':.45}
+        props['hat_rope']={'points':[list(vadd(head,(0,-.6,-.1))),[2.3,-.5,3],[-1,-1,.3]]+[list(p) for p in post_wrap((-1,-1,.3),z=1.55,radius=.04)],'vis':True,'taut':False,'radius_scale':.45}
     else:props['hat_rope']={'points':[[0,0,0],[0,0,1]],'vis':False,'taut':False,'radius_scale':.45}
     return props
 

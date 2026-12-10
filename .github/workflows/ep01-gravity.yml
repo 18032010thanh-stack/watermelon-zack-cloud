@@ -10,7 +10,8 @@ permissions:
   actions: read
 concurrency:
   group: ep01-gravity-chat
-  cancel-in-progress: false
+  # Replace the invalid first preview after its completed still artifact was retained.
+  cancel-in-progress: true
 jobs:
   scope:
     runs-on: ubuntu-latest

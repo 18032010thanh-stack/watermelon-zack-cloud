@@ -136,6 +136,9 @@ def import_external(role,s):
                     vi=o.data.loops[li].vertex_index
                     if not seen[vi]:coords[vi]=uv.data[li].uv;seen[vi]=True
             if not np.all(seen):raise RuntimeError('Rope source has unreferenced vertices')
+            # Imported split normals still describe the original coil; the animated uncoil supplies
+            # new radial normals below. Keep every source vertex, face, UV and material intact.
+            for poly in o.data.polygons:poly.use_smooth=True
             ROPE_DATA[role]=[(o,coords,len(o.data.vertices),len(o.data.polygons))]
     if role=='rope' and len(obs)>1:
         raise RuntimeError('Rope UV mapper expects one continuous source mesh; inspect the selected asset')
@@ -254,8 +257,12 @@ def deform_rope(role,st):
         binormal=np.cross(tang,normal)
         rad=float(slots['rope'].get('radius',.07))*st.get('radius_scale',1.0)
         theta=2*math.pi*v
-        xyz=center+rad*(np.cos(theta)[:,None]*normal+np.sin(theta)[:,None]*binormal)
+        radial=np.cos(theta)[:,None]*normal+np.sin(theta)[:,None]*binormal
+        xyz=center+rad*radial
         ob.data.vertices.foreach_set('co',xyz.astype(np.float32).ravel());ob.data.update()
+        # Deformation changes the source normals as well as positions. Explicit radial normals also
+        # smooth the source's split vertices, whose old coil normals made the taut rope read as a strip.
+        ob.data.normals_split_custom_set_from_vertices(radial.tolist())
 
 
 def update_ep01(scn,*_):

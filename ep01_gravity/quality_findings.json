@@ -1,0 +1,59 @@
+{
+  "reviewed_run": 48608423291,
+  "head": "21198e7050718fb3278a506ae50a683d12fd7c8d",
+  "artifact_id": 16434864141,
+  "reviewed_frames": [
+    1,
+    401,
+    1057,
+    1321,
+    1489,
+    1657,
+    2257
+  ],
+  "preserve": [
+    "source house and furniture imports",
+    "cast appearance",
+    "lighting and countryside setting",
+    "Gary seated contact"
+  ],
+  "required_fixes": [
+    {
+      "issue": "Opening cup occluded by intro actors",
+      "frame": 1,
+      "status": "IN_PROGRESS"
+    },
+    {
+      "issue": "Rope appears flat/angular",
+      "frames": [
+        401,
+        1489,
+        2257
+      ],
+      "status": "IN_PROGRESS"
+    },
+    {
+      "issue": "Rope route crosses Bo torso instead of readable grip",
+      "frames": [
+        1321,
+        1489,
+        1657
+      ],
+      "status": "IN_PROGRESS"
+    },
+    {
+      "issue": "Table tie and next-day post anchoring unclear or off the model contact",
+      "frames": [
+        401,
+        2257
+      ],
+      "status": "IN_PROGRESS"
+    }
+  ],
+  "not_reviewed": [
+    "kite at frame337",
+    "continuous motion",
+    "final audio listening"
+  ],
+  "subtitle_policy": "postproduction only; no per-frame face occlusion checks"
+}

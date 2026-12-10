@@ -37,8 +37,11 @@ subtitle=root/'audio/EP01_captions_vi_phrases.srt';assert subtitle.exists()
 final=out/'EP01_Gravity_Village_VI.mp4'
 style='FontName=DejaVu Sans,FontSize=22,Outline=2,Shadow=0,MarginV=26,Alignment=2'
 filter_text="subtitles='"+str(subtitle)+"':force_style='"+style+"'"
+credits='Rope by J-Toastie (https://poly.pizza/m/dkNzi6oDQj); Kite by Poly by Google (https://poly.pizza/m/8Qq-NaPoBt6). CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Models transformed and animated for EP01. Full sources in accompanying attribution files.'
 run(['ffmpeg','-hide_banner','-loglevel','warning','-y','-i',clean,'-vf',filter_text,
-     '-c:v','libx264','-preset','medium','-crf','16','-pix_fmt','yuv420p','-c:a','copy','-movflags','+faststart',final])
+     '-c:v','libx264','-preset','medium','-crf','16','-pix_fmt','yuv420p','-c:a','copy',
+     '-metadata','title=EP01 — Ngôi làng có trọng lực đảo ngược','-metadata','comment='+credits,
+     '-movflags','+faststart',final])
 run(['ffmpeg','-hide_banner','-loglevel','error','-i',final,'-f','null','-'])
 probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(final)]))
 v=next(s for s in probe['streams'] if s['codec_type']=='video');a=next(s for s in probe['streams'] if s['codec_type']=='audio')
