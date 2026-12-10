@@ -23,5 +23,17 @@
   },
   "expected_bake_sha256": "7ce30512c4fcf0e902b2ac494649bc885ae180a0d154fa1a45e39f6e91e6e9d3",
   "superseded_run": 48620448896,
-  "final_video_status": "PENDING_RENDER_ASSEMBLY_REVIEW"
+  "final_video_status": "PENDING_TWO_RECOVERED_PARTS_ASSEMBLY_AND_FINAL_REVIEW",
+  "run_attempt": 2,
+  "status": "IN_PROGRESS_NATIVE_FAILED_JOB_RECOVERY",
+  "successful_parts": 38,
+  "recovery_parts": [
+    "part_02",
+    "part_24"
+  ],
+  "recovery_jobs": [
+    149606685271,
+    149606685592
+  ],
+  "recovery_record": "production_recovery.json"
 }

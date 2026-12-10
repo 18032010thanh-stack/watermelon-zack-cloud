@@ -1,0 +1,54 @@
+{
+  "run_id": 48631770348,
+  "generation": 2,
+  "run_attempt": 2,
+  "render_head": "8dfdfe8e545475cb00c528cf160d9d9ea5b83c19",
+  "expected_bake_sha256": "7ce30512c4fcf0e902b2ac494649bc885ae180a0d154fa1a45e39f6e91e6e9d3",
+  "first_attempt_terminal_at_utc": "2026-12-10T21:42:12Z",
+  "first_attempt_successful_parts": 38,
+  "preserve_successful_parts": true,
+  "failed_before_render": [
+    {
+      "part": "part_02",
+      "job_id": 149457476492
+    },
+    {
+      "part": "part_24",
+      "job_id": 149457477107
+    }
+  ],
+  "observed_failure": "Install V10 runtime exceeded its 8-minute step timeout during APT package downloads/install. No Blender frames were produced by either failed job; underlying network cause unconfirmed.",
+  "recovery_action": "GitHub native rerun failed workflow jobs; accepted. No scene/config changes or successful-part rerender.",
+  "recovery_jobs": [
+    {
+      "part": "part_02",
+      "job_id": 149606685271,
+      "started_at_utc": "2026-12-10T23:35:45Z"
+    },
+    {
+      "part": "part_24",
+      "job_id": 149606685592,
+      "started_at_utc": "2026-12-10T23:35:46Z"
+    }
+  ],
+  "observed_at_utc": "2026-12-10T23:40:37Z",
+  "observed_state": "Both recovered jobs passed installation and are rendering.",
+  "missing_frames": 114,
+  "missing_picture_seconds": 4.75,
+  "monitoring_gap": "The foreground monitor was lost on environment reconnect. Attempt1 had ended before the session was resumed around23:34UTC; recovery was not dispatched immediately after failure. This delay was disclosed to the user.",
+  "ready_parts_qa": {
+    "technical_pass": 38,
+    "story_report": "render_outputs/production_g2/production_review_story.json",
+    "asset_report": "render_outputs/production_g2/production_review_assets.json",
+    "new_material_visual_findings": []
+  },
+  "pending": [
+    "part02 and part24 receipts/decode/visual review",
+    "assembly and final artifact",
+    "final combined media QA",
+    "release then proven-workflow packaging"
+  ],
+  "audio_listening_review": false,
+  "subtitle_face_occlusion_checks": false,
+  "checkpoint_written_at_utc": "2026-12-10T23:41:58.014148+00:00"
+}
