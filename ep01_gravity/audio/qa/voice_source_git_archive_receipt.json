@@ -1,0 +1,22 @@
+{
+  "path": "/workspace/scratch/834abbe30a30/EP01_BUILD/audio/EP01_VOICE_SOURCE_GIT.zip",
+  "bytes": 11170065,
+  "sha256": "64de1b311a9dc0fbee3cdcf4efa924a09280e77a0186bb3e4ecf86a8fd368134",
+  "git_blob_sha1": "fd10ebd9aee227c2e8f240c7c993f6857ff0b503",
+  "base64_bytes": 14893420,
+  "file_count": 37,
+  "raw_mp3_count": 14,
+  "clean_wav_count": 14,
+  "isolated_narration_count": 1,
+  "omitted_only_media": "narration/EP01_narration_vi_95s.mp3",
+  "changed_metadata": [
+    "README_VOICE_SOURCE.md",
+    "SHA256SUMS",
+    "manifest.json"
+  ],
+  "archive_integrity": "CRC_AND_ALL_ENTRY_SHA256_PASS",
+  "retained_media_identical": true,
+  "original_archive_unchanged": true,
+  "original_archive_sha256": "b45ed533437ddd5f65006b6551adce73394cdde1852ba0d5f2e043c323609260",
+  "uploaded": false
+}

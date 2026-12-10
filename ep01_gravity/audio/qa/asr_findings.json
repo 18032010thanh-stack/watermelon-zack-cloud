@@ -1,0 +1,30 @@
+{
+  "status": "COMPLETE_OPTIONAL_ASR_CHECK_NO_CONFIRMED_SPEECH_DEFECT",
+  "scope": "One local small-model pass over the unchanged isolated 95-second narration",
+  "script_sha256": "4c855dd4c52fb13dd10fb4cc13a99a05c5c7674a7c6da6825bbc21e0fb89d908",
+  "audio_sha256": "2b7807bea297ff172d36f1ea8aa5344c176fdc2dd27cf9864a5bfdf95c899c03",
+  "transcript_sha256": "d45db8c2f9863bfb43b624aec4773644e5e5112386f2b158275f26b77f016612",
+  "expected_segments": 14,
+  "segments_with_corresponding_content": 14,
+  "asr_output_segments": 12,
+  "missing_sentences_or_sections_detected": [],
+  "confirmed_speech_defects": [],
+  "uncertain_content_discrepancies": [
+    {
+      "shot_id": "S10",
+      "asr_estimated_start": 68.66,
+      "asr_estimated_end": 69.28,
+      "expected": "ghế đã nghiêng",
+      "recognized": "ghế đẳng yên",
+      "status": "UNCONFIRMED_POSSIBLE_ASR_PHONETIC_ERROR",
+      "blocks_video": false,
+      "action": "Preserve as a review note; do not change audio on ASR evidence alone."
+    }
+  ],
+  "cosmetic_spelling_punctuation_and_name_variations_excluded_from_findings": true,
+  "listened": false,
+  "audio_changed": false,
+  "remote_audio_upload": false,
+  "github_mutation": false,
+  "limits": "A single ASR transcript cannot independently confirm pronunciation or prove every spoken syllable."
+}

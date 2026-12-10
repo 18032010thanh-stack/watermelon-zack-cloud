@@ -1,0 +1,22 @@
+{
+  "repository": "18032010thanh-stack/watermelon-zack-cloud",
+  "branch": "ep01-gravity-chat",
+  "head": "32fca328d5010bcdbb49b3253d013a13177bb7a0",
+  "tree": "07c637c0f47d885604164a32ebe82f1fb71f36b3",
+  "phase": "production",
+  "run_id": 48620448896,
+  "full_production_dispatched": true,
+  "selected_final_settings": {
+    "resolution": "1920x1080",
+    "fps": 24,
+    "samples": 16,
+    "quality": "final",
+    "engine": "author"
+  },
+  "frames": 2280,
+  "jobs": 40,
+  "frames_per_job": 57,
+  "max_parallel": 20,
+  "expected_bake_sha256": "85269eaa32002ef17dc52fb952e9bc5614f05c39dda03ff367e982b2ed229102",
+  "run_url": "https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48620448896"
+}

@@ -1,0 +1,2292 @@
+{
+  "status": "LOCAL_ASR_COMPLETE_NOT_HUMAN_LISTENED",
+  "audio_path": "/workspace/scratch/834abbe30a30/EP01_BUILD/audio/EP01_narration_vi_95s.wav",
+  "audio_sha256": "2b7807bea297ff172d36f1ea8aa5344c176fdc2dd27cf9864a5bfdf95c899c03",
+  "model_id": "Systran/faster-whisper-small",
+  "model_revision": "536b0662742c02347bc0e980a01041f333bce120",
+  "model_files": [
+    {
+      "file": "config.json",
+      "bytes": 2370,
+      "sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828"
+    },
+    {
+      "file": "tokenizer.json",
+      "bytes": 2203239,
+      "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+    },
+    {
+      "file": "vocabulary.txt",
+      "bytes": 459861,
+      "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+    },
+    {
+      "file": "model.bin",
+      "bytes": 483546902,
+      "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671"
+    }
+  ],
+  "packages": {
+    "faster-whisper": "1.2.1",
+    "av": "16.0.1",
+    "ctranslate2": "4.9.2",
+    "tokenizers": "0.23.3",
+    "huggingface-hub": "2.7.0",
+    "numpy": "2.5.5"
+  },
+  "parameters": {
+    "device": "cpu",
+    "compute_type": "int8",
+    "cpu_threads": 4,
+    "language": "vi",
+    "beam_size": 5,
+    "temperature": 0.0,
+    "condition_on_previous_text": false,
+    "initial_prompt": null,
+    "vad_filter": false,
+    "word_timestamps": true
+  },
+  "seconds_transcribing": 14.633,
+  "reported_audio_duration": 95.0,
+  "segments": [
+    {
+      "id": 1,
+      "seek": 0,
+      "start": 0.0,
+      "end": 8.68,
+      "text": " Ở làng tôi, chung chiều khiến đồ vật không được neo xuống đất hoặc giữ chặt từ mặt đất bay lên, một phút sau, chung lại vang, mọi thứ rơi xuống.",
+      "tokens": [
+        50364,
+        40132,
+        252,
+        3684,
+        872,
+        22336,
+        11,
+        417,
+        1063,
+        13228,
+        17310,
+        23526,
+        16240,
+        2934,
+        11057,
+        371,
+        25296,
+        11415,
+        15832,
+        408,
+        78,
+        41104,
+        21092,
+        2934,
+        12436,
+        1106,
+        38464,
+        1735,
+        12225,
+        417,
+        38248,
+        26834,
+        275,
+        38248,
+        2934,
+        12436,
+        13642,
+        33368,
+        11,
+        15486,
+        903,
+        32852,
+        17828,
+        11,
+        417,
+        1063,
+        23017,
+        371,
+        656,
+        11,
+        275,
+        34282,
+        47269,
+        367,
+        21537,
+        41104,
+        21092,
+        13,
+        50864
+      ],
+      "avg_logprob": -0.20634205582050177,
+      "compression_ratio": 1.375,
+      "no_speech_prob": 0.03460045903921127,
+      "words": [
+        {
+          "start": 0.0,
+          "end": 0.22,
+          "word": " Ở",
+          "probability": 0.5767625048756599
+        },
+        {
+          "start": 0.22,
+          "end": 0.4,
+          "word": " làng",
+          "probability": 0.5773109495639801
+        },
+        {
+          "start": 0.4,
+          "end": 0.56,
+          "word": " tôi,",
+          "probability": 0.9786281585693359
+        },
+        {
+          "start": 0.98,
+          "end": 1.08,
+          "word": " chung",
+          "probability": 0.5390463769435883
+        },
+        {
+          "start": 1.08,
+          "end": 1.34,
+          "word": " chiều",
+          "probability": 0.8574125170707703
+        },
+        {
+          "start": 1.34,
+          "end": 1.58,
+          "word": " khiến",
+          "probability": 0.9925956130027771
+        },
+        {
+          "start": 1.58,
+          "end": 1.7,
+          "word": " đồ",
+          "probability": 0.9210955202579498
+        },
+        {
+          "start": 1.7,
+          "end": 1.88,
+          "word": " vật",
+          "probability": 0.9582297503948212
+        },
+        {
+          "start": 1.88,
+          "end": 2.1,
+          "word": " không",
+          "probability": 0.9920273423194885
+        },
+        {
+          "start": 2.1,
+          "end": 2.24,
+          "word": " được",
+          "probability": 0.9921185970306396
+        },
+        {
+          "start": 2.24,
+          "end": 2.48,
+          "word": " neo",
+          "probability": 0.631063312292099
+        },
+        {
+          "start": 2.48,
+          "end": 2.7,
+          "word": " xuống",
+          "probability": 0.9897547662258148
+        },
+        {
+          "start": 2.7,
+          "end": 2.88,
+          "word": " đất",
+          "probability": 0.9635542631149292
+        },
+        {
+          "start": 2.88,
+          "end": 3.18,
+          "word": " hoặc",
+          "probability": 0.994688093662262
+        },
+        {
+          "start": 3.18,
+          "end": 3.4,
+          "word": " giữ",
+          "probability": 0.9199344217777252
+        },
+        {
+          "start": 3.4,
+          "end": 3.62,
+          "word": " chặt",
+          "probability": 0.9690314829349518
+        },
+        {
+          "start": 3.62,
+          "end": 3.82,
+          "word": " từ",
+          "probability": 0.9865003228187561
+        },
+        {
+          "start": 3.82,
+          "end": 4.02,
+          "word": " mặt",
+          "probability": 0.9604365229606628
+        },
+        {
+          "start": 4.02,
+          "end": 4.22,
+          "word": " đất",
+          "probability": 0.9929558336734772
+        },
+        {
+          "start": 4.22,
+          "end": 4.38,
+          "word": " bay",
+          "probability": 0.9262219667434692
+        },
+        {
+          "start": 4.38,
+          "end": 4.62,
+          "word": " lên,",
+          "probability": 0.981848955154419
+        },
+        {
+          "start": 5.28,
+          "end": 5.44,
+          "word": " một",
+          "probability": 0.6797164678573608
+        },
+        {
+          "start": 5.44,
+          "end": 5.66,
+          "word": " phút",
+          "probability": 0.9945233166217804
+        },
+        {
+          "start": 5.66,
+          "end": 5.92,
+          "word": " sau,",
+          "probability": 0.9600100517272949
+        },
+        {
+          "start": 6.26,
+          "end": 6.46,
+          "word": " chung",
+          "probability": 0.9410678446292877
+        },
+        {
+          "start": 6.46,
+          "end": 6.74,
+          "word": " lại",
+          "probability": 0.9931961297988892
+        },
+        {
+          "start": 6.74,
+          "end": 6.98,
+          "word": " vang,",
+          "probability": 0.8919451236724854
+        },
+        {
+          "start": 7.72,
+          "end": 7.88,
+          "word": " mọi",
+          "probability": 0.9781028926372528
+        },
+        {
+          "start": 7.88,
+          "end": 8.1,
+          "word": " thứ",
+          "probability": 0.998572587966919
+        },
+        {
+          "start": 8.1,
+          "end": 8.34,
+          "word": " rơi",
+          "probability": 0.9704677164554596
+        },
+        {
+          "start": 8.34,
+          "end": 8.68,
+          "word": " xuống.",
+          "probability": 0.9981266260147095
+        }
+      ],
+      "temperature": 0.0
+    },
+    {
+      "id": 2,
+      "seek": 0,
+      "start": 9.820000000000002,
+      "end": 14.82,
+      "text": " Vì thế, nhà nào cũng buộc chặt đồ đạt, trẻ con chỉ cần giữ dây là dưu tự bay.",
+      "tokens": [
+        50864,
+        691,
+        4749,
+        27100,
+        11,
+        35398,
+        29069,
+        22747,
+        758,
+        34259,
+        417,
+        38248,
+        2934,
+        11057,
+        2934,
+        44664,
+        11,
+        504,
+        40956,
+        416,
+        33566,
+        47580,
+        1735,
+        12225,
+        274,
+        12108,
+        3684,
+        274,
+        4228,
+        84,
+        256,
+        14522,
+        13642,
+        13,
+        51164
+      ],
+      "avg_logprob": -0.20634205582050177,
+      "compression_ratio": 1.375,
+      "no_speech_prob": 0.03460045903921127,
+      "words": [
+        {
+          "start": 9.820000000000002,
+          "end": 10.26,
+          "word": " Vì",
+          "probability": 0.8620451986789703
+        },
+        {
+          "start": 10.26,
+          "end": 10.44,
+          "word": " thế,",
+          "probability": 0.9967617988586426
+        },
+        {
+          "start": 10.88,
+          "end": 11.0,
+          "word": " nhà",
+          "probability": 0.9928656816482544
+        },
+        {
+          "start": 11.0,
+          "end": 11.24,
+          "word": " nào",
+          "probability": 0.9921971559524536
+        },
+        {
+          "start": 11.24,
+          "end": 11.4,
+          "word": " cũng",
+          "probability": 0.9965128302574158
+        },
+        {
+          "start": 11.4,
+          "end": 11.62,
+          "word": " buộc",
+          "probability": 0.7715345919132233
+        },
+        {
+          "start": 11.62,
+          "end": 11.8,
+          "word": " chặt",
+          "probability": 0.9948102235794067
+        },
+        {
+          "start": 11.8,
+          "end": 12.02,
+          "word": " đồ",
+          "probability": 0.9776667952537537
+        },
+        {
+          "start": 12.02,
+          "end": 12.24,
+          "word": " đạt,",
+          "probability": 0.8843269050121307
+        },
+        {
+          "start": 12.88,
+          "end": 12.98,
+          "word": " trẻ",
+          "probability": 0.9626768231391907
+        },
+        {
+          "start": 12.98,
+          "end": 13.14,
+          "word": " con",
+          "probability": 0.9990620017051697
+        },
+        {
+          "start": 13.14,
+          "end": 13.32,
+          "word": " chỉ",
+          "probability": 0.9953421354293823
+        },
+        {
+          "start": 13.32,
+          "end": 13.52,
+          "word": " cần",
+          "probability": 0.9985957741737366
+        },
+        {
+          "start": 13.52,
+          "end": 13.8,
+          "word": " giữ",
+          "probability": 0.9870467782020569
+        },
+        {
+          "start": 13.8,
+          "end": 14.02,
+          "word": " dây",
+          "probability": 0.7996180653572083
+        },
+        {
+          "start": 14.02,
+          "end": 14.22,
+          "word": " là",
+          "probability": 0.8330250382423401
+        },
+        {
+          "start": 14.22,
+          "end": 14.48,
+          "word": " dưu",
+          "probability": 0.6301369965076447
+        },
+        {
+          "start": 14.48,
+          "end": 14.62,
+          "word": " tự",
+          "probability": 0.6142373085021973
+        },
+        {
+          "start": 14.62,
+          "end": 14.82,
+          "word": " bay.",
+          "probability": 0.9814841747283936
+        }
+      ],
+      "temperature": 0.0
+    },
+    {
+      "id": 3,
+      "seek": 0,
+      "start": 15.98,
+      "end": 19.9,
+      "text": " Ruyền bác hàng xóm bảo, với cân nặng của bác, chiếc ghế này bay kiểu gì?",
+      "tokens": [
+        51164,
+        497,
+        7493,
+        26871,
+        272,
+        21563,
+        48373,
+        2031,
+        23818,
+        272,
+        40657,
+        11,
+        18916,
+        269,
+        9667,
+        297,
+        19118,
+        872,
+        11990,
+        272,
+        21563,
+        11,
+        13228,
+        6115,
+        66,
+        33937,
+        6115,
+        12542,
+        13642,
+        6315,
+        40328,
+        22804,
+        30,
+        51414
+      ],
+      "avg_logprob": -0.20634205582050177,
+      "compression_ratio": 1.375,
+      "no_speech_prob": 0.03460045903921127,
+      "words": [
+        {
+          "start": 15.98,
+          "end": 16.3,
+          "word": " Ruyền",
+          "probability": 0.5812109311421713
+        },
+        {
+          "start": 16.3,
+          "end": 16.44,
+          "word": " bác",
+          "probability": 0.8459127247333527
+        },
+        {
+          "start": 16.44,
+          "end": 16.66,
+          "word": " hàng",
+          "probability": 0.894006609916687
+        },
+        {
+          "start": 16.66,
+          "end": 16.88,
+          "word": " xóm",
+          "probability": 0.8151789605617523
+        },
+        {
+          "start": 16.88,
+          "end": 17.18,
+          "word": " bảo,",
+          "probability": 0.777839720249176
+        },
+        {
+          "start": 17.5,
+          "end": 17.66,
+          "word": " với",
+          "probability": 0.9136534929275513
+        },
+        {
+          "start": 17.66,
+          "end": 17.84,
+          "word": " cân",
+          "probability": 0.8291332125663757
+        },
+        {
+          "start": 17.84,
+          "end": 18.06,
+          "word": " nặng",
+          "probability": 0.9830172260602316
+        },
+        {
+          "start": 18.06,
+          "end": 18.22,
+          "word": " của",
+          "probability": 0.9950695037841797
+        },
+        {
+          "start": 18.22,
+          "end": 18.44,
+          "word": " bác,",
+          "probability": 0.9628408551216125
+        },
+        {
+          "start": 18.74,
+          "end": 18.94,
+          "word": " chiếc",
+          "probability": 0.9035210808118185
+        },
+        {
+          "start": 18.94,
+          "end": 19.08,
+          "word": " ghế",
+          "probability": 0.8825435638427734
+        },
+        {
+          "start": 19.08,
+          "end": 19.26,
+          "word": " này",
+          "probability": 0.9868729710578918
+        },
+        {
+          "start": 19.26,
+          "end": 19.46,
+          "word": " bay",
+          "probability": 0.9796960353851318
+        },
+        {
+          "start": 19.46,
+          "end": 19.72,
+          "word": " kiểu",
+          "probability": 0.9838067591190338
+        },
+        {
+          "start": 19.72,
+          "end": 19.9,
+          "word": " gì?",
+          "probability": 0.9474866390228271
+        }
+      ],
+      "temperature": 0.0
+    },
+    {
+      "id": 4,
+      "seek": 1990,
+      "start": 20.74,
+      "end": 33.0,
+      "text": " Tôi là Bo, chịu ấy, tôi cùng bố đi ngang sân bác, chung vang, cốc trà rồi chiếc mũ bay lên, bác còn đang cười thì bốn chân ghế nhất khỏi đất. Bác ông chặt tay viện, kêu cứu.",
+      "tokens": [
+        50364,
+        43345,
+        3684,
+        3286,
+        11,
+        45167,
+        84,
+        43966,
+        11,
+        22336,
+        45701,
+        272,
+        7863,
+        13264,
+        6415,
+        656,
+        262,
+        9667,
+        272,
+        21563,
+        11,
+        417,
+        1063,
+        371,
+        656,
+        11,
+        269,
+        24426,
+        504,
+        1467,
+        19908,
+        13228,
+        6115,
+        66,
+        275,
+        129,
+        102,
+        13642,
+        33368,
+        11,
+        272,
+        21563,
+        31394,
+        30723,
+        269,
+        14531,
+        17510,
+        272,
+        31754,
+        417,
+        9667,
+        33937,
+        6115,
+        41081,
+        7168,
+        46251,
+        2934,
+        12436,
+        13,
+        363,
+        21563,
+        34835,
+        417,
+        38248,
+        39224,
+        1932,
+        19679,
+        11,
+        350,
+        28310,
+        46619,
+        84,
+        13,
+        51014
+      ],
+      "avg_logprob": -0.1761943003272309,
+      "compression_ratio": 1.4372881355932203,
+      "no_speech_prob": 0.07279787957668304,
+      "words": [
+        {
+          "start": 20.74,
+          "end": 21.18,
+          "word": " Tôi",
+          "probability": 0.28533312678337097
+        },
+        {
+          "start": 21.18,
+          "end": 21.44,
+          "word": " là",
+          "probability": 0.9573626518249512
+        },
+        {
+          "start": 21.44,
+          "end": 21.66,
+          "word": " Bo,",
+          "probability": 0.4230005741119385
+        },
+        {
+          "start": 22.34,
+          "end": 22.62,
+          "word": " chịu",
+          "probability": 0.8267691731452942
+        },
+        {
+          "start": 22.62,
+          "end": 22.76,
+          "word": " ấy,",
+          "probability": 0.9801943302154541
+        },
+        {
+          "start": 23.14,
+          "end": 23.28,
+          "word": " tôi",
+          "probability": 0.9768054485321045
+        },
+        {
+          "start": 23.28,
+          "end": 23.5,
+          "word": " cùng",
+          "probability": 0.9696642160415649
+        },
+        {
+          "start": 23.5,
+          "end": 23.76,
+          "word": " bố",
+          "probability": 0.936538815498352
+        },
+        {
+          "start": 23.76,
+          "end": 23.92,
+          "word": " đi",
+          "probability": 0.8686805963516235
+        },
+        {
+          "start": 23.92,
+          "end": 24.18,
+          "word": " ngang",
+          "probability": 0.9661214649677277
+        },
+        {
+          "start": 24.18,
+          "end": 24.42,
+          "word": " sân",
+          "probability": 0.7663547098636627
+        },
+        {
+          "start": 24.42,
+          "end": 24.62,
+          "word": " bác,",
+          "probability": 0.7188461124897003
+        },
+        {
+          "start": 25.22,
+          "end": 25.38,
+          "word": " chung",
+          "probability": 0.6537328064441681
+        },
+        {
+          "start": 25.38,
+          "end": 25.66,
+          "word": " vang,",
+          "probability": 0.8001567125320435
+        },
+        {
+          "start": 26.4,
+          "end": 26.48,
+          "word": " cốc",
+          "probability": 0.7676841020584106
+        },
+        {
+          "start": 26.48,
+          "end": 26.74,
+          "word": " trà",
+          "probability": 0.8536374866962433
+        },
+        {
+          "start": 26.74,
+          "end": 26.98,
+          "word": " rồi",
+          "probability": 0.9513618350028992
+        },
+        {
+          "start": 26.98,
+          "end": 27.24,
+          "word": " chiếc",
+          "probability": 0.9257223606109619
+        },
+        {
+          "start": 27.24,
+          "end": 27.42,
+          "word": " mũ",
+          "probability": 0.9512518246968588
+        },
+        {
+          "start": 27.42,
+          "end": 27.62,
+          "word": " bay",
+          "probability": 0.8594673275947571
+        },
+        {
+          "start": 27.62,
+          "end": 27.86,
+          "word": " lên,",
+          "probability": 0.9826490879058838
+        },
+        {
+          "start": 28.22,
+          "end": 28.3,
+          "word": " bác",
+          "probability": 0.9554201066493988
+        },
+        {
+          "start": 28.3,
+          "end": 28.52,
+          "word": " còn",
+          "probability": 0.9050756096839905
+        },
+        {
+          "start": 28.52,
+          "end": 28.68,
+          "word": " đang",
+          "probability": 0.9644548892974854
+        },
+        {
+          "start": 28.68,
+          "end": 28.94,
+          "word": " cười",
+          "probability": 0.9899442195892334
+        },
+        {
+          "start": 28.94,
+          "end": 29.18,
+          "word": " thì",
+          "probability": 0.9532017111778259
+        },
+        {
+          "start": 29.18,
+          "end": 29.4,
+          "word": " bốn",
+          "probability": 0.8966444134712219
+        },
+        {
+          "start": 29.4,
+          "end": 29.64,
+          "word": " chân",
+          "probability": 0.9506312012672424
+        },
+        {
+          "start": 29.64,
+          "end": 29.86,
+          "word": " ghế",
+          "probability": 0.9413872063159943
+        },
+        {
+          "start": 29.86,
+          "end": 30.06,
+          "word": " nhất",
+          "probability": 0.6092041730880737
+        },
+        {
+          "start": 30.06,
+          "end": 30.28,
+          "word": " khỏi",
+          "probability": 0.9949131011962891
+        },
+        {
+          "start": 30.28,
+          "end": 30.46,
+          "word": " đất.",
+          "probability": 0.971867710351944
+        },
+        {
+          "start": 31.08,
+          "end": 31.24,
+          "word": " Bác",
+          "probability": 0.9936406314373016
+        },
+        {
+          "start": 31.24,
+          "end": 31.4,
+          "word": " ông",
+          "probability": 0.551960289478302
+        },
+        {
+          "start": 31.4,
+          "end": 31.66,
+          "word": " chặt",
+          "probability": 0.9670270681381226
+        },
+        {
+          "start": 31.66,
+          "end": 31.86,
+          "word": " tay",
+          "probability": 0.9871835708618164
+        },
+        {
+          "start": 31.86,
+          "end": 32.14,
+          "word": " viện,",
+          "probability": 0.7256545424461365
+        },
+        {
+          "start": 32.48,
+          "end": 32.66,
+          "word": " kêu",
+          "probability": 0.9702723622322083
+        },
+        {
+          "start": 32.66,
+          "end": 33.0,
+          "word": " cứu.",
+          "probability": 0.9444593787193298
+        }
+      ],
+      "temperature": 0.0
+    },
+    {
+      "id": 5,
+      "seek": 1990,
+      "start": 34.98,
+      "end": 40.14,
+      "text": " Một đầu giây đã buộc vào ghế, nhưng đầu còn lại vẫn nằm trên cỏ, ngay cạnh chi cộc.",
+      "tokens": [
+        51014,
+        376,
+        13737,
+        32573,
+        1735,
+        12108,
+        17283,
+        758,
+        34259,
+        24995,
+        33937,
+        6115,
+        11,
+        37504,
+        32573,
+        31394,
+        23017,
+        49004,
+        297,
+        24125,
+        76,
+        33187,
+        9613,
+        237,
+        11,
+        6415,
+        320,
+        269,
+        45782,
+        13228,
+        269,
+        34259,
+        13,
+        51364
+      ],
+      "avg_logprob": -0.1761943003272309,
+      "compression_ratio": 1.4372881355932203,
+      "no_speech_prob": 0.07279787957668304,
+      "words": [
+        {
+          "start": 34.98,
+          "end": 35.24,
+          "word": " Một",
+          "probability": 0.9601936638355255
+        },
+        {
+          "start": 35.24,
+          "end": 35.42,
+          "word": " đầu",
+          "probability": 0.884249210357666
+        },
+        {
+          "start": 35.42,
+          "end": 35.68,
+          "word": " giây",
+          "probability": 0.781551718711853
+        },
+        {
+          "start": 35.68,
+          "end": 35.84,
+          "word": " đã",
+          "probability": 0.9969711303710938
+        },
+        {
+          "start": 35.84,
+          "end": 36.02,
+          "word": " buộc",
+          "probability": 0.9230663180351257
+        },
+        {
+          "start": 36.02,
+          "end": 36.18,
+          "word": " vào",
+          "probability": 0.9970505237579346
+        },
+        {
+          "start": 36.18,
+          "end": 36.48,
+          "word": " ghế,",
+          "probability": 0.9901100695133209
+        },
+        {
+          "start": 37.1,
+          "end": 37.28,
+          "word": " nhưng",
+          "probability": 0.9898115992546082
+        },
+        {
+          "start": 37.28,
+          "end": 37.5,
+          "word": " đầu",
+          "probability": 0.9576030969619751
+        },
+        {
+          "start": 37.5,
+          "end": 37.68,
+          "word": " còn",
+          "probability": 0.9923460483551025
+        },
+        {
+          "start": 37.68,
+          "end": 37.94,
+          "word": " lại",
+          "probability": 0.9958487749099731
+        },
+        {
+          "start": 37.94,
+          "end": 38.14,
+          "word": " vẫn",
+          "probability": 0.9565644264221191
+        },
+        {
+          "start": 38.14,
+          "end": 38.36,
+          "word": " nằm",
+          "probability": 0.9918302496274313
+        },
+        {
+          "start": 38.36,
+          "end": 38.54,
+          "word": " trên",
+          "probability": 0.9992650151252747
+        },
+        {
+          "start": 38.54,
+          "end": 38.84,
+          "word": " cỏ,",
+          "probability": 0.8578072488307953
+        },
+        {
+          "start": 39.3,
+          "end": 39.48,
+          "word": " ngay",
+          "probability": 0.9755449593067169
+        },
+        {
+          "start": 39.48,
+          "end": 39.7,
+          "word": " cạnh",
+          "probability": 0.9359847009181976
+        },
+        {
+          "start": 39.7,
+          "end": 39.92,
+          "word": " chi",
+          "probability": 0.9531145691871643
+        },
+        {
+          "start": 39.92,
+          "end": 40.14,
+          "word": " cộc.",
+          "probability": 0.7811365723609924
+        }
+      ],
+      "temperature": 0.0
+    },
+    {
+      "id": 6,
+      "seek": 1990,
+      "start": 41.92,
+      "end": 45.24,
+      "text": " Tôi chạy tới, chột lấy đầu giây trước khi nó bay khỏi tầm với.",
+      "tokens": [
+        51364,
+        43345,
+        417,
+        5890,
+        88,
+        47679,
+        11,
+        417,
+        13737,
+        287,
+        13417,
+        32573,
+        1735,
+        12108,
+        44860,
+        23526,
+        6604,
+        13642,
+        7168,
+        46251,
+        256,
+        11161,
+        76,
+        18916,
+        13,
+        51614
+      ],
+      "avg_logprob": -0.1761943003272309,
+      "compression_ratio": 1.4372881355932203,
+      "no_speech_prob": 0.07279787957668304,
+      "words": [
+        {
+          "start": 41.92,
+          "end": 42.18,
+          "word": " Tôi",
+          "probability": 0.9848987460136414
+        },
+        {
+          "start": 42.18,
+          "end": 42.44,
+          "word": " chạy",
+          "probability": 0.9908024072647095
+        },
+        {
+          "start": 42.44,
+          "end": 42.64,
+          "word": " tới,",
+          "probability": 0.9968846440315247
+        },
+        {
+          "start": 43.06,
+          "end": 43.16,
+          "word": " chột",
+          "probability": 0.5708099752664566
+        },
+        {
+          "start": 43.16,
+          "end": 43.36,
+          "word": " lấy",
+          "probability": 0.9952158033847809
+        },
+        {
+          "start": 43.36,
+          "end": 43.56,
+          "word": " đầu",
+          "probability": 0.9972042441368103
+        },
+        {
+          "start": 43.56,
+          "end": 43.78,
+          "word": " giây",
+          "probability": 0.9870356023311615
+        },
+        {
+          "start": 43.78,
+          "end": 43.96,
+          "word": " trước",
+          "probability": 0.9974837303161621
+        },
+        {
+          "start": 43.96,
+          "end": 44.16,
+          "word": " khi",
+          "probability": 0.999754011631012
+        },
+        {
+          "start": 44.16,
+          "end": 44.34,
+          "word": " nó",
+          "probability": 0.9921813011169434
+        },
+        {
+          "start": 44.34,
+          "end": 44.56,
+          "word": " bay",
+          "probability": 0.9975976347923279
+        },
+        {
+          "start": 44.56,
+          "end": 44.8,
+          "word": " khỏi",
+          "probability": 0.9975308477878571
+        },
+        {
+          "start": 44.8,
+          "end": 45.06,
+          "word": " tầm",
+          "probability": 0.9492227633794149
+        },
+        {
+          "start": 45.06,
+          "end": 45.24,
+          "word": " với.",
+          "probability": 0.6432041525840759
+        }
+      ],
+      "temperature": 0.0
+    },
+    {
+      "id": 7,
+      "seek": 4524,
+      "start": 49.82,
+      "end": 55.42,
+      "text": " Gế giật mạnh, tôi gì chân xuống đất, giữ được rồi, nhưng kéo xuống thì không nổi.",
+      "tokens": [
+        50364,
+        460,
+        6115,
+        1735,
+        25296,
+        275,
+        45782,
+        11,
+        22336,
+        290,
+        4749,
+        417,
+        9667,
+        41104,
+        21092,
+        2934,
+        12436,
+        11,
+        1735,
+        12225,
+        15832,
+        19908,
+        11,
+        37504,
+        350,
+        45805,
+        41104,
+        21092,
+        17510,
+        11415,
+        297,
+        38704,
+        13,
+        50864
+      ],
+      "avg_logprob": -0.18797989776640228,
+      "compression_ratio": 1.449438202247191,
+      "no_speech_prob": 0.524954617023468,
+      "words": [
+        {
+          "start": 49.82,
+          "end": 50.3,
+          "word": " Gế",
+          "probability": 0.09935281425714493
+        },
+        {
+          "start": 50.3,
+          "end": 50.52,
+          "word": " giật",
+          "probability": 0.6869801878929138
+        },
+        {
+          "start": 50.52,
+          "end": 50.78,
+          "word": " mạnh,",
+          "probability": 0.9574246108531952
+        },
+        {
+          "start": 51.42,
+          "end": 51.6,
+          "word": " tôi",
+          "probability": 0.9022372961044312
+        },
+        {
+          "start": 51.6,
+          "end": 51.86,
+          "word": " gì",
+          "probability": 0.6532425731420517
+        },
+        {
+          "start": 51.86,
+          "end": 52.14,
+          "word": " chân",
+          "probability": 0.9763523638248444
+        },
+        {
+          "start": 52.14,
+          "end": 52.42,
+          "word": " xuống",
+          "probability": 0.9858435392379761
+        },
+        {
+          "start": 52.42,
+          "end": 52.58,
+          "word": " đất,",
+          "probability": 0.9820920825004578
+        },
+        {
+          "start": 53.18,
+          "end": 53.36,
+          "word": " giữ",
+          "probability": 0.9072474539279938
+        },
+        {
+          "start": 53.36,
+          "end": 53.54,
+          "word": " được",
+          "probability": 0.9987704157829285
+        },
+        {
+          "start": 53.54,
+          "end": 53.76,
+          "word": " rồi,",
+          "probability": 0.9558362364768982
+        },
+        {
+          "start": 54.12,
+          "end": 54.26,
+          "word": " nhưng",
+          "probability": 0.9466913938522339
+        },
+        {
+          "start": 54.26,
+          "end": 54.54,
+          "word": " kéo",
+          "probability": 0.9820453822612762
+        },
+        {
+          "start": 54.54,
+          "end": 54.86,
+          "word": " xuống",
+          "probability": 0.9934914112091064
+        },
+        {
+          "start": 54.86,
+          "end": 55.0,
+          "word": " thì",
+          "probability": 0.9928291440010071
+        },
+        {
+          "start": 55.0,
+          "end": 55.16,
+          "word": " không",
+          "probability": 0.9899126887321472
+        },
+        {
+          "start": 55.16,
+          "end": 55.42,
+          "word": " nổi.",
+          "probability": 0.955286979675293
+        }
+      ],
+      "temperature": 0.0
+    },
+    {
+      "id": 8,
+      "seek": 4524,
+      "start": 57.78,
+      "end": 64.92,
+      "text": " Bố chạy tới nắm giây phía sau tôi, hai bố con đứng thật vận, cùng kéo một nhịp, chiếc ghế bắt đầu hà xuống.",
+      "tokens": [
+        50864,
+        363,
+        7863,
+        417,
+        5890,
+        88,
+        47679,
+        297,
+        41227,
+        1735,
+        12108,
+        903,
+        2686,
+        17828,
+        22336,
+        11,
+        21822,
+        272,
+        7863,
+        416,
+        2934,
+        44555,
+        258,
+        25296,
+        371,
+        27410,
+        11,
+        45701,
+        350,
+        45805,
+        15486,
+        6245,
+        11708,
+        79,
+        11,
+        13228,
+        6115,
+        66,
+        33937,
+        6115,
+        272,
+        31454,
+        32573,
+        276,
+        1467,
+        41104,
+        21092,
+        13,
+        51344
+      ],
+      "avg_logprob": -0.18797989776640228,
+      "compression_ratio": 1.449438202247191,
+      "no_speech_prob": 0.524954617023468,
+      "words": [
+        {
+          "start": 57.78,
+          "end": 58.26,
+          "word": " Bố",
+          "probability": 0.8038757145404816
+        },
+        {
+          "start": 58.26,
+          "end": 58.52,
+          "word": " chạy",
+          "probability": 0.9930522640546163
+        },
+        {
+          "start": 58.52,
+          "end": 58.68,
+          "word": " tới",
+          "probability": 0.9934688806533813
+        },
+        {
+          "start": 58.68,
+          "end": 58.92,
+          "word": " nắm",
+          "probability": 0.84862020611763
+        },
+        {
+          "start": 58.92,
+          "end": 59.12,
+          "word": " giây",
+          "probability": 0.7741672992706299
+        },
+        {
+          "start": 59.12,
+          "end": 59.34,
+          "word": " phía",
+          "probability": 0.9952279925346375
+        },
+        {
+          "start": 59.34,
+          "end": 59.52,
+          "word": " sau",
+          "probability": 0.9977304339408875
+        },
+        {
+          "start": 59.52,
+          "end": 59.76,
+          "word": " tôi,",
+          "probability": 0.9935791492462158
+        },
+        {
+          "start": 60.44,
+          "end": 60.62,
+          "word": " hai",
+          "probability": 0.7939566969871521
+        },
+        {
+          "start": 60.62,
+          "end": 60.84,
+          "word": " bố",
+          "probability": 0.9959884881973267
+        },
+        {
+          "start": 60.84,
+          "end": 61.06,
+          "word": " con",
+          "probability": 0.9247856736183167
+        },
+        {
+          "start": 61.06,
+          "end": 61.28,
+          "word": " đứng",
+          "probability": 0.9935435652732849
+        },
+        {
+          "start": 61.28,
+          "end": 61.46,
+          "word": " thật",
+          "probability": 0.9608692526817322
+        },
+        {
+          "start": 61.46,
+          "end": 61.72,
+          "word": " vận,",
+          "probability": 0.5919003933668137
+        },
+        {
+          "start": 62.1,
+          "end": 62.24,
+          "word": " cùng",
+          "probability": 0.9629961252212524
+        },
+        {
+          "start": 62.24,
+          "end": 62.48,
+          "word": " kéo",
+          "probability": 0.9985948204994202
+        },
+        {
+          "start": 62.48,
+          "end": 62.68,
+          "word": " một",
+          "probability": 0.8538793325424194
+        },
+        {
+          "start": 62.68,
+          "end": 62.98,
+          "word": " nhịp,",
+          "probability": 0.9358507394790649
+        },
+        {
+          "start": 63.52,
+          "end": 63.72,
+          "word": " chiếc",
+          "probability": 0.8945804238319397
+        },
+        {
+          "start": 63.72,
+          "end": 63.92,
+          "word": " ghế",
+          "probability": 0.8517200648784637
+        },
+        {
+          "start": 63.92,
+          "end": 64.14,
+          "word": " bắt",
+          "probability": 0.9956533014774323
+        },
+        {
+          "start": 64.14,
+          "end": 64.38,
+          "word": " đầu",
+          "probability": 0.9991682767868042
+        },
+        {
+          "start": 64.38,
+          "end": 64.6,
+          "word": " hà",
+          "probability": 0.7400413453578949
+        },
+        {
+          "start": 64.6,
+          "end": 64.92,
+          "word": " xuống.",
+          "probability": 0.9988020956516266
+        }
+      ],
+      "temperature": 0.0
+    },
+    {
+      "id": 9,
+      "seek": 4524,
+      "start": 66.78,
+      "end": 73.4,
+      "text": " Bác vừa thò chân xuống, ghế đẳng yên, bác vội ngồi yên, ông chặt tay viện, sắp hết một phút rồi.",
+      "tokens": [
+        51344,
+        363,
+        21563,
+        371,
+        47279,
+        258,
+        4293,
+        417,
+        9667,
+        41104,
+        21092,
+        11,
+        33937,
+        6115,
+        2934,
+        1775,
+        111,
+        872,
+        288,
+        5050,
+        11,
+        272,
+        21563,
+        371,
+        38555,
+        6415,
+        15695,
+        288,
+        5050,
+        11,
+        34835,
+        417,
+        38248,
+        39224,
+        1932,
+        19679,
+        11,
+        262,
+        12195,
+        79,
+        44414,
+        15486,
+        903,
+        32852,
+        19908,
+        13,
+        51770
+      ],
+      "avg_logprob": -0.18797989776640228,
+      "compression_ratio": 1.449438202247191,
+      "no_speech_prob": 0.524954617023468,
+      "words": [
+        {
+          "start": 66.78,
+          "end": 67.26,
+          "word": " Bác",
+          "probability": 0.891275942325592
+        },
+        {
+          "start": 67.26,
+          "end": 67.48,
+          "word": " vừa",
+          "probability": 0.9787297248840332
+        },
+        {
+          "start": 67.48,
+          "end": 67.68,
+          "word": " thò",
+          "probability": 0.8466779589653015
+        },
+        {
+          "start": 67.68,
+          "end": 67.92,
+          "word": " chân",
+          "probability": 0.9934816956520081
+        },
+        {
+          "start": 67.92,
+          "end": 68.26,
+          "word": " xuống,",
+          "probability": 0.9996062517166138
+        },
+        {
+          "start": 68.66,
+          "end": 68.82,
+          "word": " ghế",
+          "probability": 0.9880952537059784
+        },
+        {
+          "start": 68.82,
+          "end": 69.08,
+          "word": " đẳng",
+          "probability": 0.7918134480714798
+        },
+        {
+          "start": 69.08,
+          "end": 69.28,
+          "word": " yên,",
+          "probability": 0.7096569836139679
+        },
+        {
+          "start": 69.9,
+          "end": 70.12,
+          "word": " bác",
+          "probability": 0.9824094474315643
+        },
+        {
+          "start": 70.12,
+          "end": 70.28,
+          "word": " vội",
+          "probability": 0.9909771680831909
+        },
+        {
+          "start": 70.28,
+          "end": 70.54,
+          "word": " ngồi",
+          "probability": 0.9787258505821228
+        },
+        {
+          "start": 70.54,
+          "end": 70.8,
+          "word": " yên,",
+          "probability": 0.9748683273792267
+        },
+        {
+          "start": 71.18,
+          "end": 71.3,
+          "word": " ông",
+          "probability": 0.7417256832122803
+        },
+        {
+          "start": 71.3,
+          "end": 71.6,
+          "word": " chặt",
+          "probability": 0.9710230529308319
+        },
+        {
+          "start": 71.6,
+          "end": 71.76,
+          "word": " tay",
+          "probability": 0.9572416543960571
+        },
+        {
+          "start": 71.76,
+          "end": 72.04,
+          "word": " viện,",
+          "probability": 0.8305023312568665
+        },
+        {
+          "start": 72.36,
+          "end": 72.6,
+          "word": " sắp",
+          "probability": 0.9456661144892374
+        },
+        {
+          "start": 72.6,
+          "end": 72.74,
+          "word": " hết",
+          "probability": 0.9976699948310852
+        },
+        {
+          "start": 72.74,
+          "end": 72.96,
+          "word": " một",
+          "probability": 0.8133176565170288
+        },
+        {
+          "start": 72.96,
+          "end": 73.18,
+          "word": " phút",
+          "probability": 0.9915660917758942
+        },
+        {
+          "start": 73.18,
+          "end": 73.4,
+          "word": " rồi.",
+          "probability": 0.9704998731613159
+        }
+      ],
+      "temperature": 0.0
+    },
+    {
+      "id": 10,
+      "seek": 7340,
+      "start": 73.4,
+      "end": 79.3,
+      "text": " Chúng tôi kéo thêm lần nữa, ghế chạm đất, bố vẫn giữ dây, chờ tiếng Trung.",
+      "tokens": [
+        50364,
+        761,
+        16926,
+        22336,
+        350,
+        45805,
+        258,
+        13213,
+        287,
+        18241,
+        35047,
+        11,
+        33937,
+        6115,
+        417,
+        5890,
+        76,
+        2934,
+        12436,
+        11,
+        272,
+        7863,
+        49004,
+        1735,
+        12225,
+        274,
+        12108,
+        11,
+        417,
+        21270,
+        34923,
+        872,
+        40555,
+        13,
+        50714
+      ],
+      "avg_logprob": -0.16739247276001618,
+      "compression_ratio": 1.369047619047619,
+      "no_speech_prob": 0.26229819655418396,
+      "words": [
+        {
+          "start": 73.4,
+          "end": 74.16,
+          "word": " Chúng",
+          "probability": 0.5844180509448051
+        },
+        {
+          "start": 74.16,
+          "end": 74.38,
+          "word": " tôi",
+          "probability": 0.9896599650382996
+        },
+        {
+          "start": 74.38,
+          "end": 74.58,
+          "word": " kéo",
+          "probability": 0.9836491942405701
+        },
+        {
+          "start": 74.58,
+          "end": 74.84,
+          "word": " thêm",
+          "probability": 0.9976435601711273
+        },
+        {
+          "start": 74.84,
+          "end": 75.06,
+          "word": " lần",
+          "probability": 0.9768576323986053
+        },
+        {
+          "start": 75.06,
+          "end": 75.28,
+          "word": " nữa,",
+          "probability": 0.9955489635467529
+        },
+        {
+          "start": 76.02,
+          "end": 76.24,
+          "word": " ghế",
+          "probability": 0.8548816442489624
+        },
+        {
+          "start": 76.24,
+          "end": 76.58,
+          "word": " chạm",
+          "probability": 0.9596338868141174
+        },
+        {
+          "start": 76.58,
+          "end": 76.76,
+          "word": " đất,",
+          "probability": 0.9904857575893402
+        },
+        {
+          "start": 77.32,
+          "end": 77.52,
+          "word": " bố",
+          "probability": 0.8666392862796783
+        },
+        {
+          "start": 77.52,
+          "end": 77.74,
+          "word": " vẫn",
+          "probability": 0.9882802963256836
+        },
+        {
+          "start": 77.74,
+          "end": 78.02,
+          "word": " giữ",
+          "probability": 0.9300220608711243
+        },
+        {
+          "start": 78.02,
+          "end": 78.26,
+          "word": " dây,",
+          "probability": 0.7799461483955383
+        },
+        {
+          "start": 78.66,
+          "end": 78.84,
+          "word": " chờ",
+          "probability": 0.9304035604000092
+        },
+        {
+          "start": 78.84,
+          "end": 79.12,
+          "word": " tiếng",
+          "probability": 0.8858170509338379
+        },
+        {
+          "start": 79.12,
+          "end": 79.3,
+          "word": " Trung.",
+          "probability": 0.23101359605789185
+        }
+      ],
+      "temperature": 0.0
+    },
+    {
+      "id": 11,
+      "seek": 7340,
+      "start": 80.74000000000001,
+      "end": 87.96,
+      "text": " Trung vang, dây trùng xuống, chiếc mũ rơi đúng đầu bác, chiều hôm sau, bác bục cả bàn, ghế lẫn mũ.",
+      "tokens": [
+        50714,
+        40555,
+        371,
+        656,
+        11,
+        274,
+        12108,
+        504,
+        27065,
+        41104,
+        21092,
+        11,
+        13228,
+        6115,
+        66,
+        275,
+        129,
+        102,
+        367,
+        21537,
+        2934,
+        16926,
+        32573,
+        272,
+        21563,
+        11,
+        13228,
+        17310,
+        276,
+        25670,
+        17828,
+        11,
+        272,
+        21563,
+        272,
+        37664,
+        22227,
+        272,
+        22476,
+        11,
+        33937,
+        6115,
+        287,
+        35400,
+        275,
+        129,
+        102,
+        13,
+        51114
+      ],
+      "avg_logprob": -0.16739247276001618,
+      "compression_ratio": 1.369047619047619,
+      "no_speech_prob": 0.26229819655418396,
+      "words": [
+        {
+          "start": 80.74000000000001,
+          "end": 81.22,
+          "word": " Trung",
+          "probability": 0.8368411660194397
+        },
+        {
+          "start": 81.22,
+          "end": 81.52,
+          "word": " vang,",
+          "probability": 0.8072202503681183
+        },
+        {
+          "start": 82.26,
+          "end": 82.46,
+          "word": " dây",
+          "probability": 0.980805903673172
+        },
+        {
+          "start": 82.46,
+          "end": 82.72,
+          "word": " trùng",
+          "probability": 0.6765946745872498
+        },
+        {
+          "start": 82.72,
+          "end": 83.06,
+          "word": " xuống,",
+          "probability": 0.9913187026977539
+        },
+        {
+          "start": 83.68,
+          "end": 83.9,
+          "word": " chiếc",
+          "probability": 0.9356813828150431
+        },
+        {
+          "start": 83.9,
+          "end": 84.08,
+          "word": " mũ",
+          "probability": 0.9666200081507365
+        },
+        {
+          "start": 84.08,
+          "end": 84.32,
+          "word": " rơi",
+          "probability": 0.9647319316864014
+        },
+        {
+          "start": 84.32,
+          "end": 84.5,
+          "word": " đúng",
+          "probability": 0.9825750291347504
+        },
+        {
+          "start": 84.5,
+          "end": 84.68,
+          "word": " đầu",
+          "probability": 0.9436089396476746
+        },
+        {
+          "start": 84.68,
+          "end": 84.92,
+          "word": " bác,",
+          "probability": 0.8152785897254944
+        },
+        {
+          "start": 85.18,
+          "end": 85.34,
+          "word": " chiều",
+          "probability": 0.9575677514076233
+        },
+        {
+          "start": 85.34,
+          "end": 85.52,
+          "word": " hôm",
+          "probability": 0.9911730289459229
+        },
+        {
+          "start": 85.52,
+          "end": 85.8,
+          "word": " sau,",
+          "probability": 0.97339928150177
+        },
+        {
+          "start": 86.22,
+          "end": 86.34,
+          "word": " bác",
+          "probability": 0.9837578237056732
+        },
+        {
+          "start": 86.34,
+          "end": 86.5,
+          "word": " bục",
+          "probability": 0.688408374786377
+        },
+        {
+          "start": 86.5,
+          "end": 86.7,
+          "word": " cả",
+          "probability": 0.9612582921981812
+        },
+        {
+          "start": 86.7,
+          "end": 86.92,
+          "word": " bàn,",
+          "probability": 0.9239951968193054
+        },
+        {
+          "start": 87.34,
+          "end": 87.52,
+          "word": " ghế",
+          "probability": 0.988892674446106
+        },
+        {
+          "start": 87.52,
+          "end": 87.7,
+          "word": " lẫn",
+          "probability": 0.9207112789154053
+        },
+        {
+          "start": 87.7,
+          "end": 87.96,
+          "word": " mũ.",
+          "probability": 0.9696231087048849
+        }
+      ],
+      "temperature": 0.0
+    },
+    {
+      "id": 12,
+      "seek": 7340,
+      "start": 88.62,
+      "end": 94.1,
+      "text": " Lần này thì chắc rồi, nhưng Trung vừa điểm, chiếc cốc lại bay lên. Bác vẫn quên một thứ.",
+      "tokens": [
+        51114,
+        441,
+        18241,
+        12542,
+        17510,
+        417,
+        30838,
+        19908,
+        11,
+        37504,
+        40555,
+        371,
+        47279,
+        13264,
+        47119,
+        11,
+        13228,
+        6115,
+        66,
+        269,
+        24426,
+        23017,
+        13642,
+        33368,
+        13,
+        363,
+        21563,
+        49004,
+        421,
+        5050,
+        15486,
+        47269,
+        13,
+        51414
+      ],
+      "avg_logprob": -0.16739247276001618,
+      "compression_ratio": 1.369047619047619,
+      "no_speech_prob": 0.26229819655418396,
+      "words": [
+        {
+          "start": 88.62,
+          "end": 88.88,
+          "word": " Lần",
+          "probability": 0.9952601492404938
+        },
+        {
+          "start": 88.88,
+          "end": 89.1,
+          "word": " này",
+          "probability": 0.9901130199432373
+        },
+        {
+          "start": 89.1,
+          "end": 89.28,
+          "word": " thì",
+          "probability": 0.9289999008178711
+        },
+        {
+          "start": 89.28,
+          "end": 89.5,
+          "word": " chắc",
+          "probability": 0.9951479732990265
+        },
+        {
+          "start": 89.5,
+          "end": 89.7,
+          "word": " rồi,",
+          "probability": 0.843593180179596
+        },
+        {
+          "start": 90.08,
+          "end": 90.24,
+          "word": " nhưng",
+          "probability": 0.9628831148147583
+        },
+        {
+          "start": 90.24,
+          "end": 90.5,
+          "word": " Trung",
+          "probability": 0.9815708994865417
+        },
+        {
+          "start": 90.5,
+          "end": 90.72,
+          "word": " vừa",
+          "probability": 0.9932857155799866
+        },
+        {
+          "start": 90.72,
+          "end": 91.0,
+          "word": " điểm,",
+          "probability": 0.9768638610839844
+        },
+        {
+          "start": 91.32,
+          "end": 91.54,
+          "word": " chiếc",
+          "probability": 0.9755896727244059
+        },
+        {
+          "start": 91.54,
+          "end": 91.62,
+          "word": " cốc",
+          "probability": 0.8167027831077576
+        },
+        {
+          "start": 91.62,
+          "end": 91.88,
+          "word": " lại",
+          "probability": 0.9875171780586243
+        },
+        {
+          "start": 91.88,
+          "end": 92.12,
+          "word": " bay",
+          "probability": 0.9394051432609558
+        },
+        {
+          "start": 92.12,
+          "end": 92.34,
+          "word": " lên.",
+          "probability": 0.9741352796554565
+        },
+        {
+          "start": 92.94,
+          "end": 93.24,
+          "word": " Bác",
+          "probability": 0.9919840097427368
+        },
+        {
+          "start": 93.24,
+          "end": 93.42,
+          "word": " vẫn",
+          "probability": 0.9965018033981323
+        },
+        {
+          "start": 93.42,
+          "end": 93.68,
+          "word": " quên",
+          "probability": 0.95884770154953
+        },
+        {
+          "start": 93.68,
+          "end": 93.86,
+          "word": " một",
+          "probability": 0.901077389717102
+        },
+        {
+          "start": 93.86,
+          "end": 94.1,
+          "word": " thứ.",
+          "probability": 0.9926601052284241
+        }
+      ],
+      "temperature": 0.0
+    }
+  ],
+  "sources": [
+    "https://github.com/SYSTRAN/faster-whisper",
+    "https://pypi.org/project/faster-whisper/1.2.1/",
+    "https://huggingface.co/Systran/faster-whisper-small",
+    "https://github.com/SYSTRAN/faster-whisper/issues/1492"
+  ],
+  "limits": [
+    "One small multilingual ASR model; recognition mistakes are possible.",
+    "ASR output is not proof that pronunciation is correct.",
+    "No original script or expected narration was supplied as a prompt.",
+    "No audio was sent to an external service.",
+    "No production audio, subtitle, scene, or GitHub file was changed."
+  ]
+}

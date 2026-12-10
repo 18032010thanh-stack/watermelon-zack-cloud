@@ -204,6 +204,27 @@
     },
     "estimated_warm_seconds_per_frame": 60.9122113,
     "forecast_note": "About116minutes of rendering at20active slots, plus setup and assembly; this is a projection, not completedwalltime.",
-    "status": "READY_TO_DISPATCH"
+    "status": "RUNNING",
+    "run_id": 48620448896,
+    "head": "32fca328d5010bcdbb49b3253d013a13177bb7a0",
+    "run_url": "https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48620448896",
+    "created_at_utc": "2026-12-10T18:47:51Z"
+  },
+  "audio_content_check": {
+    "method": "one bounded local ASR pass",
+    "report": "audio/qa/ASR_REPORT.md",
+    "narration_sections_present": 14,
+    "missing_sentences_or_sections_detected": 0,
+    "unconfirmed_difference": {
+      "shot": "S10",
+      "script": "ghế đã nghiêng",
+      "asr": "ghế đẳng yên",
+      "time_seconds": [
+        68.66,
+        69.28
+      ]
+    },
+    "confirmed_tts_defects": 0,
+    "listening_review": false
   }
 }
