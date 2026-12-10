@@ -52,13 +52,12 @@
     {
       "issue": "S02 kite body cropped above top frame",
       "frame": 337,
-      "status": "CAMERA_FIXED_ORIENTATION_FIX_AWAITING_PROOF"
+      "status": "RESOLVED_IN_1080_PROOF_0337"
     }
   ],
   "not_reviewed": [
-    "kite front-face orientation",
     "continuous grip/pull motion",
-    "1080p efficient preset",
+    "1080p final lighting16 samples",
     "final audio listening"
   ],
   "subtitle_policy": "postproduction only; no per-frame face occlusion checks",
@@ -101,6 +100,22 @@
       "wall_seconds": 158.223,
       "visual": "Darker windows and altered shading; no speed benefit"
     },
-    "decision": "Keep original author EEVEE; verify original preview preset at 1080p/16 samples against accepted final frame and inspect short continuous grip/pull."
+    "decision": "Retain author final lighting. Check16 samples with final lighting in four consecutive full-resolution frames; do not expand to other engines.",
+    "efficient_preview_result": {
+      "artifact_id": 16436959660,
+      "frames": [
+        337,
+        1489
+      ],
+      "render_seconds_total": 41.376776,
+      "wall_seconds_total": 60.954,
+      "result": "Rejected for final delivery: weaker ground shadows undermine distinction between floating props and grounded rescuers."
+    }
+  },
+  "kite_final_proof": {
+    "run_id": 48613555942,
+    "artifact_id": 16436959660,
+    "frame": 337,
+    "result": "Whole colored kite face and tail visible; line attachment readable."
   }
 }
