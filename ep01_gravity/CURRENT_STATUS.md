@@ -1,8 +1,14 @@
-# EP01 — confirmed seating correction in progress
+# EP01 — seated-pose gate passed; kite-entry check pending
 
 User scope: complete this95-second EP01 with TTS, verify its actual picture/audio, then package the proven workflow. Do not start another story first. Existing house/prop assets, original author source, ten production principles, GitHub Render Control V10 and Chat execution remain in force. Subtitles are ordinary postproduction; no per-frame face-occlusion checks. “tiếp”, “.” and equivalents authorize beneficial continuation within this scope.
 
-## Latest concrete finding
+## Current target after both corrections
+
+The actual seated-pose stills401/941/1489/1632/1674 and all16 kick frames1624–1639 passed scoped review in run48628933232. Root independently reviewed1632. A second real continuity defect was confirmed from original PNG293/294: kite and tether appeared abruptly within S02. The task adapter now shows both from the S02 cut at10seconds. This changes only frames241–293 relative to the Gary fix. New full bake:7ce30512c4fcf0e902b2ac494649bc885ae180a0d154fa1a45e39f6e91e6e9d3. All accepted Gary-gate frame states remain identical. Three S02 stills241/293/294 are selected for the remaining check.
+
+Part05 from the original production is no longer wholly unchanged after this second correction. Original parts01–04/06 stopped with partial PNGs and no final video/receipt; they are retained as diagnostics, not claimed as complete reusable shards. No original completed full shard is approved for direct reuse. The audio and approved source assets remain reusable unchanged. The final corrected production will use the established single-source40-part assembly.
+
+## Earlier seating finding
 
 Full production run48620448896 at32fca328d5010bcdbb49b3253d013a13177bb7a0 produced real1080p24 final-quality clips. Part05 passed its scoped review. Part17 revealed Gary’s legs crossing the chair cushion; root independently confirmed frame941. Original author act.pose() applies standing leg compensation when torso.pitch is supplied without explicit leg channels. The two Gary gestures at16.4/19.7 seconds omitted seated legs.swing95.
 

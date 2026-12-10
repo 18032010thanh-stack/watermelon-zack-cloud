@@ -363,7 +363,7 @@ def sample_props(anim,fr,t,tl,meta,assets):
     kite_tie=vadd(kite_pos,anim.mat_vec(kite_M,(-1.092582856,0,.041)))
     props={'chair':prop_state(cp,cr,True),'table':prop_state(TABLE), 'cup':cup, 'post':prop_state((POST[0],POST[1],0)),
            'hat':prop_state(hatp,hatrot,tl.mode=='full' and t>=16),
-           'kite':prop_state(kite_pos,rot=kite_rot,vis=tl.mode=='full' and 12.2<=t<16)}
+           'kite':prop_state(kite_pos,rot=kite_rot,vis=tl.mode=='full' and 10<=t<16)}
     bo=fr['actors']['Bo'];dad=fr['actors']['Dad']
     # Along the tension direction the right hand is encountered before the left. Both actors
     # stand alongside the rope: the continuation to Dad now stays in front of Bo's torso.
@@ -414,7 +414,7 @@ def sample_props(anim,fr,t,tl,meta,assets):
     table_tie=leg_loop+post_wrap(leg_loop[-1],z=.82)
     props['rope']={'points':[list(p) for p in rope],'vis':True,'taut':taut,'radius_scale':1.0}
     props['table_rope']={'points':[list(p) for p in table_tie],'vis':True,'taut':True,'radius_scale':1.0}
-    if tl.mode=='full' and 12.2<=t<16:
+    if tl.mode=='full' and 10<=t<16:
         bi=fr['actors']['Bo_intro'];h=hand_world(anim,bi,'right')
         props['kite_rope']={'points':[list(h),list(kite_tie)],'vis':True,'taut':True,'radius_scale':.45}
     else: props['kite_rope']={'points':[[0,0,0],[0,0,1]],'vis':False,'taut':True,'radius_scale':.45}

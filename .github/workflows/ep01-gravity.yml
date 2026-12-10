@@ -10,9 +10,8 @@ permissions:
   actions: read
 concurrency:
   group: ep01-gravity-chat
-  # This scoped seating correction supersedes the visually invalid production run.
-  # Uploaded artifacts remain available for explicit reuse after frame comparison.
-  cancel-in-progress: true
+  # Preserve completed and active verified scopes; only explicit visual failure may supersede a run.
+  cancel-in-progress: false
 jobs:
   scope:
     runs-on: ubuntu-24.04

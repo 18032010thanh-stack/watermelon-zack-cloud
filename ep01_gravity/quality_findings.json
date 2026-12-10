@@ -72,7 +72,7 @@
         941,
         969
       ],
-      "status": "SOURCE_CORRECTED_ACTUAL_GATE_PENDING",
+      "status": "SCOPED_STILLS_AND_KICK_SEQUENCE_PASS",
       "evidence": "render_outputs/production/part_17/decoded_review_frames",
       "fix": "Pass seated legs.swing95 explicitly into both original author act.pose calls.",
       "impact_report": "scene/gary_seat_fix/impact.json",
@@ -90,6 +90,24 @@
         7,
         29
       ]
+    },
+    {
+      "issue": "Kite and tether suddenly appear between frames293 and294 within S02",
+      "frames": [
+        293,
+        294
+      ],
+      "status": "SOURCE_CORRECTED_ACTUAL_ENTRY_GATE_PENDING",
+      "evidence": "render_outputs/production/part_06/kite_transition_review",
+      "fix": "Begin kite and tether visibility at the S02 cut10.0seconds.",
+      "impact_report": "scene/kite_visibility_fix/impact.json",
+      "changed_frames": [
+        [
+          241,
+          293
+        ]
+      ],
+      "source_assets_unchanged": true
     }
   ],
   "not_reviewed": [
@@ -261,5 +279,25 @@
     "error": "APT unable to locate libegl1 and ffmpeg",
     "cause_status": "Package catalog lookup failed on this runner; underlying network cause unconfirmed.",
     "mitigation": "Pin Ubuntu24.04 and use strict logged apt update before original runtime install."
+  },
+  "latest_corrected_bake_sha256": "7ce30512c4fcf0e902b2ac494649bc885ae180a0d154fa1a45e39f6e91e6e9d3",
+  "old_full_artifacts_reuse_note": "Part05 no longer has wholly unchanged frame data after the kite-visibility correction. No original completed full shard is approved for direct reuse.",
+  "gary_seat_gate": {
+    "run_id": 48628933232,
+    "head": "7d25ee5b9d4a7f2059d319f79924c5746065ca22",
+    "bake_sha256": "2c27286f0920931c7ada940b5bb7f4db2a99b2473c6d14f526af6a36615afc58",
+    "passed_stills": [
+      401,
+      941,
+      1489,
+      1632,
+      1674
+    ],
+    "passed_motion_frames": [
+      1624,
+      1639
+    ],
+    "root_reviewed_still": 1632,
+    "note": "These exact frame states are unchanged in the kite-visibility correction."
   }
 }

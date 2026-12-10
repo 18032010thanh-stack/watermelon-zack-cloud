@@ -1,0 +1,176 @@
+{
+  "new_bake": "/workspace/scratch/834abbe30a30/EP01_BUILD/scene/kite_visibility_fix/bake_full_gary_kite_fixed.json",
+  "new_bake_sha256": "7ce30512c4fcf0e902b2ac494649bc885ae180a0d154fa1a45e39f6e91e6e9d3",
+  "current_source_sha256": "4dfa1bdb353b165d3dca5180c8e44ee9132394db464d1b8ca6b1e3e52f72b5f3",
+  "change": "Start existing kite and kite_rope visibility at S02 cut t=10 instead of12.2; existing attachment sampling unchanged.",
+  "versus_gary_fix": {
+    "base_sha256": "2c27286f0920931c7ada940b5bb7f4db2a99b2473c6d14f526af6a36615afc58",
+    "changed_frame_count": 53,
+    "changed_frame_ranges": [
+      [
+        241,
+        293
+      ]
+    ],
+    "changed_state_paths": [
+      ".ep01_props.kite.vis",
+      ".ep01_props.kite_rope.points[0][0]",
+      ".ep01_props.kite_rope.points[0][1]",
+      ".ep01_props.kite_rope.points[0][2]",
+      ".ep01_props.kite_rope.points[1][0]",
+      ".ep01_props.kite_rope.points[1][1]",
+      ".ep01_props.kite_rope.points[1][2]",
+      ".ep01_props.kite_rope.vis"
+    ],
+    "changed_global_paths": [],
+    "affected_whole_parts": [
+      5,
+      6
+    ],
+    "identical_whole_parts": [
+      1,
+      2,
+      3,
+      4,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40
+    ]
+  },
+  "versus_original_production": {
+    "base_sha256": "85269eaa32002ef17dc52fb952e9bc5614f05c39dda03ff367e982b2ed229102",
+    "changed_frame_count": 1300,
+    "changed_frame_ranges": [
+      [
+        241,
+        293
+      ],
+      [
+        395,
+        1640
+      ],
+      [
+        1642,
+        1642
+      ]
+    ],
+    "changed_state_paths": [
+      ".actors.Gary.joints.Left Leg[0]",
+      ".actors.Gary.joints.Right Leg[0]",
+      ".ep01_props.kite.vis",
+      ".ep01_props.kite_rope.points[0][0]",
+      ".ep01_props.kite_rope.points[0][1]",
+      ".ep01_props.kite_rope.points[0][2]",
+      ".ep01_props.kite_rope.points[1][0]",
+      ".ep01_props.kite_rope.points[1][1]",
+      ".ep01_props.kite_rope.points[1][2]",
+      ".ep01_props.kite_rope.vis"
+    ],
+    "changed_global_paths": [],
+    "affected_whole_parts": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ],
+    "identical_whole_parts": [
+      1,
+      2,
+      3,
+      4,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40
+    ]
+  },
+  "old_part05_retention": "NOT_REUSABLE_AS_WHOLE_PART:frames241–285 differ",
+  "audio_timing_unchanged": true,
+  "gary_gate_frames_still_exact": [
+    401,
+    941,
+    1489,
+    1632,
+    1674,
+    1624,
+    1625,
+    1626,
+    1627,
+    1628,
+    1629,
+    1630,
+    1631,
+    1632,
+    1633,
+    1634,
+    1635,
+    1636,
+    1637,
+    1638,
+    1639
+  ],
+  "proposed_kite_proof_frames": [
+    241,
+    293,
+    294
+  ]
+}

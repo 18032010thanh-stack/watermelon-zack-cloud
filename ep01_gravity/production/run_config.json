@@ -8,56 +8,19 @@
   "phase": "preview",
   "jobs": [
     {
-      "id": "gary_seat_early",
+      "id": "kite_entry_corrected",
       "mode": "full",
       "frame_list": [
+        241,
         293,
-        294,
-        401,
-        941
+        294
       ]
-    },
-    {
-      "id": "gary_seat_late",
-      "mode": "full",
-      "frame_list": [
-        1489,
-        1632,
-        1674
-      ]
-    },
-    {
-      "id": "gary_seat_kick_motion",
-      "mode": "full",
-      "start": 1624,
-      "end": 1639,
-      "resolution": "960x540",
-      "samples": 8,
-      "quality": "preview"
     }
   ],
-  "expected_bake_sha256": "2c27286f0920931c7ada940b5bb7f4db2a99b2473c6d14f526af6a36615afc58",
-  "supersedes": {
-    "run_id": 48620448896,
-    "reason": "Confirmed Gary seated-leg penetration in production frames; native standing pose leg compensation overwritten seated legs.",
-    "reusable_whole_parts": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      30,
-      31,
-      32,
-      33,
-      34,
-      35,
-      36,
-      37,
-      38,
-      39,
-      40
-    ]
+  "expected_bake_sha256": "7ce30512c4fcf0e902b2ac494649bc885ae180a0d154fa1a45e39f6e91e6e9d3",
+  "visual_gate": {
+    "gary_fix_run": 48628933232,
+    "gary_gate_status": "LATE_STILLS_AND_KICK_PASS_EARLY_PENDING",
+    "scope": "Kite and tether visible from S02 cut; verify first shot frame and former pop boundary."
   }
 }
