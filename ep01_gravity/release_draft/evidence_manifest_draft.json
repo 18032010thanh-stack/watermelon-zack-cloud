@@ -1,0 +1,212 @@
+{
+  "document_status": "DRAFT_NOT_RELEASED_NOT_FINAL_ACCEPTANCE",
+  "created_at_utc": "2026-12-10T23:43:36.890753+00:00",
+  "task": "EP01 — Ngôi làng có trọng lực đảo ngược",
+  "repository": "18032010thanh-stack/watermelon-zack-cloud",
+  "branch": "ep01-gravity-chat",
+  "run_id": 48631770348,
+  "generation": 2,
+  "render_head": "8dfdfe8e545475cb00c528cf160d9d9ea5b83c19",
+  "author_repository": "CocajolaOffical/town-story-engine",
+  "author_commit": "709befbdfc002d8065014fffa1e86fe174f5b930",
+  "v10_source_commit": "b5d3ff6b1523d6359217b9a5a182f50ab5b4d3aa",
+  "expected_bake_sha256": "7ce30512c4fcf0e902b2ac494649bc885ae180a0d154fa1a45e39f6e91e6e9d3",
+  "observed_render_identity": "d0b5398a944b2ff6f16e0f3dcd4d5a01c45ef8b4ab0f0109f4f5938a1bcd0363",
+  "production_settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "seconds": 95,
+    "frames": 2280,
+    "parts": 40,
+    "frames_per_part": 57,
+    "max_parallel": 20,
+    "engine": "author EEVEE",
+    "quality": "final",
+    "samples": 16,
+    "runner": "ubuntu-24.04"
+  },
+  "evidence_snapshot": {
+    "story_report_updated_at": "2026-12-10T23:38:56.717009+00:00",
+    "story_verified_parts": 19,
+    "story_pending_parts": [
+      "part_02"
+    ],
+    "assets_report_updated_at": "2026-12-10T23:39:36.156812+00:00",
+    "assets_ready_parts": 19,
+    "assets_pending_parts": [
+      24
+    ],
+    "ready_parts_total": 38,
+    "scope": "All retrieved MP4s fully decoded; visual conclusions only for explicit frames/sequences in review reports. No continuous full-video playback or audio audition claimed."
+  },
+  "recovery_snapshot": {
+    "source": "parent verified GitHub status at 2026-12-10T23:40Z",
+    "attempt": 2,
+    "part_02_job_id": 149606685271,
+    "part_24_job_id": 149606685592,
+    "status": "both passed runtime installation and entered rendering; artifacts pending"
+  },
+  "voice_cache": {
+    "repository_path": "ep01_gravity/audio/EP01_VOICE_SOURCE.zip",
+    "commit": "4aee9985e730e4f10727fb5805420afc7b4d4c9d",
+    "blob_sha1": "fd10ebd9aee227c2e8f240c7c993f6857ff0b503",
+    "sha256": "64de1b311a9dc0fbee3cdcf4efa924a09280e77a0186bb3e4ecf86a8fd368134",
+    "bytes": 11170065
+  },
+  "final_artifact": null,
+  "assembly_receipt": null,
+  "final_qa": null,
+  "final_files": [],
+  "pending": [
+    "part_02 and part_24 artifacts and scoped QA",
+    "40-part assembly and actual final artifact",
+    "Final MP4 decode/probe and practical visual/subtitle review",
+    "Final audio stream checks with no auditory-review claim",
+    "Complete workflow document only after final-video review"
+  ],
+  "next_story_started": false,
+  "files": [
+    {
+      "local_relative_path": "production/plan_run.py",
+      "bytes": 1385,
+      "sha256": "aea7f55ee9dc61b73b3130e4b476e1c39af6845f91ec1b249cdd7e22ae63a55f"
+    },
+    {
+      "local_relative_path": "production/render_job.py",
+      "bytes": 6145,
+      "sha256": "8e5808136469304f55250a04753a47320ae7a5c4385daa04e69850780781939e"
+    },
+    {
+      "local_relative_path": "production/assemble.py",
+      "bytes": 4318,
+      "sha256": "2fa50c4d72dca073a47c83d6a369f4b63f5a54d28a51bcd3c459b333d4cfaa1c"
+    },
+    {
+      "local_relative_path": "production/run_config.json",
+      "bytes": 4547,
+      "sha256": "d57c3447a0fc6bb638da11ec5c0ea8712ac7064991810fce71052488d33ab79d"
+    },
+    {
+      "local_relative_path": "production/ep01-gravity.yml",
+      "bytes": 4442,
+      "sha256": "8655ee190360fd37a5a5618c632d71985724899f82449f692e69e1119d2c890b"
+    },
+    {
+      "local_relative_path": "scene/build_ep01.py",
+      "bytes": 25070,
+      "sha256": "4dfa1bdb353b165d3dca5180c8e44ee9132394db464d1b8ca6b1e3e52f72b5f3"
+    },
+    {
+      "local_relative_path": "scene/render_ep01.py",
+      "bytes": 18120,
+      "sha256": "1573d0815923bd4b47843ae2127f4083d41736740e15009e9aa8d7e312055c99"
+    },
+    {
+      "local_relative_path": "scene/scene_assets.json",
+      "bytes": 2207,
+      "sha256": "ab0acf296329b1296c078e6e4fa49b63aab6f03a9398a2429cfab4238eb4581f"
+    },
+    {
+      "local_relative_path": "scene/kite_visibility_fix/bake_full_gary_kite_fixed.json",
+      "bytes": 13401788,
+      "sha256": "7ce30512c4fcf0e902b2ac494649bc885ae180a0d154fa1a45e39f6e91e6e9d3"
+    },
+    {
+      "local_relative_path": "render_v10/SOURCE_LOCK.json",
+      "bytes": 4455,
+      "sha256": "13726dfe832957e013d27396868632f662820722cd8996c361f478047ed66be5"
+    },
+    {
+      "local_relative_path": "render_v10/VERIFY_SOURCE.py",
+      "bytes": 4138,
+      "sha256": "1ae592b9ad554438d5158db57897618edfd43f5c3b15012646ee9cb22b167f7b"
+    },
+    {
+      "local_relative_path": "render_v10/runtime/setup-blender.sh",
+      "bytes": 3640,
+      "sha256": "1e3d9a05fe39cfeb585274c56c53ac8f82883be9e91495da4d55e5514fe64878"
+    },
+    {
+      "local_relative_path": "assets/acquisition_registry.json",
+      "bytes": 13615,
+      "sha256": "9a1a363fb9c0b4c930e4a461231291d56931805ffbba2257949190a34fc20ba9"
+    },
+    {
+      "local_relative_path": "assets/ATTRIBUTION.md",
+      "bytes": 3358,
+      "sha256": "2cb587598c12c277efb331f7a5bd605b8d37088cc749ebecfe7b5049b4c63d05"
+    },
+    {
+      "local_relative_path": "audio/measured_voice_timing.json",
+      "bytes": 12749,
+      "sha256": "4cf68afbe925adbe72561d340ced78a1104e3821603206bea5216562e0e60aa7"
+    },
+    {
+      "local_relative_path": "audio/shot_ranges_audio_timed.json",
+      "bytes": 1314,
+      "sha256": "568566d6028d63fcd3754cf841d9ca1a19f3e45ca497ee921230a75805abc418"
+    },
+    {
+      "local_relative_path": "audio/audio_mix_cues.json",
+      "bytes": 8638,
+      "sha256": "f8870b3893acf54ecf34b90e1410ebd56599ba3f29dcb5d091381756a190071a"
+    },
+    {
+      "local_relative_path": "audio/EP01_audio_mix.wav",
+      "bytes": 9120044,
+      "sha256": "7568cbf8585223d055a24da6f98c78c9a77f35e34fe60c1fd915f3940b45c4ea"
+    },
+    {
+      "local_relative_path": "audio/EP01_captions_vi_phrases.srt",
+      "bytes": 2617,
+      "sha256": "b1d6058bb22b7c04182ded3ec982ed8be978882048f1e900f0b6bb2325138094"
+    },
+    {
+      "local_relative_path": "audio/AUDIO_ATTRIBUTION.md",
+      "bytes": 2594,
+      "sha256": "f7f06b241e0e3d637b2d046646af616bedc194ded7fb7fa11d51861041f3c9b0"
+    },
+    {
+      "local_relative_path": "audio/qa/ASR_REPORT.md",
+      "bytes": 4431,
+      "sha256": "e3b9cf776810f90bc54a2a365abca4938af4c92728e61d2e3b2bf084359bc4d4"
+    },
+    {
+      "local_relative_path": "audio/qa/asr_findings.json",
+      "bytes": 1323,
+      "sha256": "4eee35c19e2b88c7fe4eed0139fdf216245c7ebd848f67b6e048ff68392d8e5a"
+    },
+    {
+      "local_relative_path": "audio/EP01_VOICE_SOURCE_GIT.zip",
+      "bytes": 11170065,
+      "sha256": "64de1b311a9dc0fbee3cdcf4efa924a09280e77a0186bb3e4ecf86a8fd368134"
+    },
+    {
+      "local_relative_path": "source_cache_commit.json",
+      "bytes": 565,
+      "sha256": "b4d7844b17f43ccf9a2ab3980c07faf1a569e5bda91c457c3b1817e8565b8b11"
+    },
+    {
+      "local_relative_path": "quality_findings.json",
+      "bytes": 10330,
+      "sha256": "7be0e15b206cdf9ef2338a1dca5f3a1da30798bd482f3e5190b3aefa0e347562"
+    },
+    {
+      "local_relative_path": "render_outputs/production_g2/production_review_story.json",
+      "bytes": 34415,
+      "sha256": "215a85efad6b702cfc46bd0868b282023a3e07f246aab8e5fd015676ac9addc3"
+    },
+    {
+      "local_relative_path": "render_outputs/production_g2/production_review_assets.json",
+      "bytes": 128991,
+      "sha256": "cce4654ee4135022ccc19b747c6abbfceb01ee82c4b513167e87cf0ede010849"
+    }
+  ],
+  "notes": [
+    "Checksum snapshot is local evidence, not a replacement for per-render receipts.",
+    "Some historical status files predate the latest recovery; use their recorded scope and date.",
+    "This draft creates no new production rules or gates.",
+    "Source/code remains in Git; this draft has not been published or saved to Library."
+  ]
+}
