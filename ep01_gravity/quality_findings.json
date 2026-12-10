@@ -97,7 +97,7 @@
         293,
         294
       ],
-      "status": "SOURCE_CORRECTED_ACTUAL_ENTRY_GATE_PENDING",
+      "status": "RESOLVED_IN_ACTUAL_S02_ENTRY_GATE",
       "evidence": "render_outputs/production/part_06/kite_transition_review",
       "fix": "Begin kite and tether visibility at the S02 cut10.0seconds.",
       "impact_report": "scene/kite_visibility_fix/impact.json",
@@ -299,5 +299,34 @@
     ],
     "root_reviewed_still": 1632,
     "note": "These exact frame states are unchanged in the kite-visibility correction."
+  },
+  "kite_entry_gate": {
+    "run_id": 48630512397,
+    "head": "a0f0d5726a9e258649c46f5df116572abfb0dd44",
+    "artifact_id": 16448731616,
+    "sha256": "ab6c0d8ef3391295801080c22c877bb43dcaabe78da901e4c92994f3f87ff616",
+    "frames": [
+      241,
+      293,
+      294
+    ],
+    "result": "Whole kite and tether present at S02 cut; former pop boundary293/294 is continuous in actual adjacent stills.",
+    "bake_sha256": "7ce30512c4fcf0e902b2ac494649bc885ae180a0d154fa1a45e39f6e91e6e9d3"
+  },
+  "corrected_production": {
+    "generation": 2,
+    "frames": 2280,
+    "jobs": 40,
+    "max_parallel": 20,
+    "runner": "ubuntu-24.04 standard public",
+    "settings": {
+      "resolution": "1920x1080",
+      "fps": 24,
+      "samples": 16,
+      "quality": "final",
+      "engine": "author"
+    },
+    "bake_sha256": "7ce30512c4fcf0e902b2ac494649bc885ae180a0d154fa1a45e39f6e91e6e9d3",
+    "status": "READY_TO_DISPATCH"
   }
 }
