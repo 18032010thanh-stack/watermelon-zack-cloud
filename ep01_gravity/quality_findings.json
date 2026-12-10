@@ -21,7 +21,7 @@
     {
       "issue": "Opening cup occluded by intro actors",
       "frame": 1,
-      "status": "IN_PROGRESS"
+      "status": "RESOLVED_IN_CORRECTED_STILLS"
     },
     {
       "issue": "Rope appears flat/angular",
@@ -30,7 +30,7 @@
         1489,
         2257
       ],
-      "status": "IN_PROGRESS"
+      "status": "RESOLVED_IN_CORRECTED_STILLS"
     },
     {
       "issue": "Rope route crosses Bo torso instead of readable grip",
@@ -39,7 +39,7 @@
         1489,
         1657
       ],
-      "status": "IN_PROGRESS"
+      "status": "RESOLVED_IN_CORRECTED_STILLS"
     },
     {
       "issue": "Table tie and next-day post anchoring unclear or off the model contact",
@@ -47,13 +47,40 @@
         401,
         2257
       ],
-      "status": "IN_PROGRESS"
+      "status": "RESOLVED_IN_CORRECTED_STILLS"
+    },
+    {
+      "issue": "S02 kite body cropped above top frame",
+      "frame": 337,
+      "status": "IN_PROGRESS_CAMERA_ONLY"
     }
   ],
   "not_reviewed": [
-    "kite at frame337",
+    "corrected kite framing",
     "continuous motion",
+    "1080p final settings",
     "final audio listening"
   ],
-  "subtitle_policy": "postproduction only; no per-frame face occlusion checks"
+  "subtitle_policy": "postproduction only; no per-frame face occlusion checks",
+  "followup_review": {
+    "run_id": 48610925294,
+    "head": "2e9dc15433b1b0b978877c8c947c01cbe26ecf2e",
+    "artifact_id": 16434294162,
+    "reviewed_frames": [
+      25,
+      337,
+      1321,
+      1489,
+      2113
+    ],
+    "independent_asset_review_frames": [
+      25,
+      337,
+      401,
+      1321,
+      1489,
+      2113
+    ],
+    "result": "Opening cup, rope grips and source-model ties acceptable; S02 kite body cropped above frame. Motion and final render still pending."
+  }
 }

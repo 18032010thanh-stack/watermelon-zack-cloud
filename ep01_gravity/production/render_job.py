@@ -18,6 +18,8 @@ author = Path(args.author_root).resolve()
 out = Path(args.out).resolve(); out.mkdir(parents=True, exist_ok=True)
 cfg = json.loads((root / 'production/run_config.json').read_text())
 job = next(x for x in cfg['jobs'] if x['id'] == args.job)
+settings = {key: job.get(key, cfg.get(key)) for key in ('resolution', 'samples', 'quality')}
+engine = job.get('engine', cfg.get('engine', 'author'))
 expected = job.get('frame_list') or list(range(job['start'], job['end'] + 1))
 frames_dir = out / 'frames'; frames_dir.mkdir(exist_ok=True)
 proof = out / 'proof'; proof.mkdir(exist_ok=True)
@@ -41,7 +43,8 @@ run(['python', root / 'scene/build_ep01.py', '--author-root', author,
      '--assets', registry, '--shots', root / 'audio/shot_ranges_audio_timed.json', '--out', bake, '--mode', job['mode']])
 command = ['xvfb-run', '-a', 'blender', '-b', '--python', root / 'scene/render_ep01.py', '--',
            '--author-root', author, '--assets', registry, '--bake', bake,
-           '--outdir', frames_dir, '--res', cfg['resolution'], '--samples', cfg['samples'], '--quality', cfg['quality']]
+           '--outdir', frames_dir, '--res', settings['resolution'], '--samples', settings['samples'],
+           '--quality', settings['quality'], '--engine', engine]
 if job.get('frame_list'):
     command += ['--frame-list', ','.join(map(str, expected))]
 else:
@@ -77,8 +80,8 @@ if not job.get('frame_list'):
 
 receipt = {'task_id': cfg['task_id'], 'phase': cfg['phase'], 'job': job, 'source_pin': source_pin,
            'repo_head': os.environ.get('GITHUB_SHA'), 'run_id': os.environ.get('GITHUB_RUN_ID'),
-           'run_attempt': os.environ.get('GITHUB_RUN_ATTEMPT'), 'resolution': cfg['resolution'],
-           'fps': cfg['fps'], 'samples': cfg['samples'], 'frame_count': len(actual),
+           'run_attempt': os.environ.get('GITHUB_RUN_ATTEMPT'), 'resolution': settings['resolution'],
+           'fps': cfg['fps'], 'samples': settings['samples'], 'engine_requested': engine, 'frame_count': len(actual),
            'render_wall_seconds': round(render_wall, 3), 'average_render_seconds_per_frame': round(render_wall/len(actual), 3),
            'visual_status': 'NOT_REVIEWED', 'proof_frames': image_checks,
            'bake_sha256': hashlib.sha256(bake.read_bytes()).hexdigest()}

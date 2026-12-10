@@ -13,6 +13,7 @@ import json
 import math
 from pathlib import Path
 import sys
+import time
 
 import bpy
 import numpy as np
@@ -26,6 +27,8 @@ ap.add_argument('--bake',type=Path,required=True)
 ap.add_argument('--outdir',type=Path,required=True)
 ap.add_argument('--res',default='960x540')
 ap.add_argument('--samples',type=int,default=16)
+ap.add_argument('--engine',choices=('author','cycles'),default='author',
+                help='Keep original author EEVEE by default; optional current-scene Cycles CPU comparison.')
 ap.add_argument('--frames')
 ap.add_argument('--frame-list')
 ap.add_argument('--quality',default='preview')
@@ -283,6 +286,27 @@ def update_effects_adapter(frame,original_data,fr):
 
 def ep01_render():
     out=args.outdir.resolve();out.mkdir(parents=True,exist_ok=True)
+    scene=bpy.context.scene
+    if args.engine=='cycles':
+        # This optional comparison changes the engine only after the original author renderer has
+        # built its complete scene. Assets, rig, lights, material graphs, camera and compositor stay intact.
+        unsupported=[]
+        for mat in bpy.data.materials:
+            if mat.use_nodes and any(n.bl_idname=='ShaderNodeShaderToRGB' for n in mat.node_tree.nodes):
+                unsupported.append(mat.name)
+        if unsupported:
+            raise RuntimeError('Cycles comparison cannot preserve Shader-to-RGB materials: '+', '.join(unsupported))
+        scene.render.engine='CYCLES'
+        scene.cycles.device='CPU'
+        scene.cycles.samples=args.samples
+        scene.cycles.use_adaptive_sampling=True
+        scene.cycles.adaptive_threshold=.03
+        scene.cycles.adaptive_min_samples=min(8,args.samples)
+        scene.cycles.use_denoising=True
+        scene.cycles.denoiser='OPENIMAGEDENOISE'
+        scene.cycles.denoising_input_passes='RGB_ALBEDO_NORMAL'
+        if hasattr(scene.cycles,'denoising_use_gpu'):scene.cycles.denoising_use_gpu=False
+    render_started=time.perf_counter()
     update_ep01(bpy.context.scene)
     if args.save_blend:
         args.save_blend.parent.mkdir(parents=True,exist_ok=True)
@@ -299,7 +323,9 @@ def ep01_render():
         selected=list(range(bpy.context.scene.frame_start,bpy.context.scene.frame_end+1))
         bpy.ops.render.render(animation=True)
     receipt={'bake':str(args.bake),'mode':mode,'frames_rendered':selected,'asset_imports':IMPORT_RECEIPTS,
-             'source_rope_topology_preserved':True,'procedural_furniture':False,'captions_rendered':False}
+             'source_rope_topology_preserved':True,'procedural_furniture':False,'captions_rendered':False,
+             'engine_requested':args.engine,'render_engine':scene.render.engine,'samples':args.samples,
+             'render_seconds':round(time.perf_counter()-render_started,6)}
     (out/'ep01_render_receipt.json').write_text(json.dumps(receipt,indent=2))
     print('EP01_RENDER_COMPLETE',len(selected),'frames')
 
