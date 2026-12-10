@@ -1,0 +1,474 @@
+{
+  "status": "actual_files_acquired",
+  "production_visual_approval": false,
+  "assets": {
+    "chair": {
+      "file": "chair_creativetrio.glb",
+      "title": "Armchair",
+      "author": "CreativeTrio",
+      "source": "https://poly.pizza/m/myd1WSucAz",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "fit_height": 4.6,
+      "visual_status": "Source thumbnail partially occluded by site ground plane; mesh vertices structurally inspected; requires GitHub review render.",
+      "bytes": 19404,
+      "sha256": "07f945112f71ca1a2b3aff817e5009c081adf9c2bd093ac723935674245ecc4b",
+      "format": "GLB 2.0, self-contained",
+      "source_up_axis": "Y",
+      "blender_import_up_axis": "Z",
+      "bbox_gltf_min": [
+        -0.22226849105209112,
+        -2.649646359607797e-08,
+        -0.3161193722739031
+      ],
+      "bbox_gltf_max": [
+        0.3658550791442394,
+        0.7161620676861918,
+        0.22226854240419053
+      ],
+      "bbox_blender_min": [
+        -0.22226849105209112,
+        -0.22226854240419053,
+        -2.649646359607797e-08
+      ],
+      "bbox_blender_max": [
+        0.3658550791442394,
+        0.3161193722739031,
+        0.7161620676861918
+      ],
+      "dimensions_blender": [
+        0.5881235701963305,
+        0.5383879146780937,
+        0.7161620941826554
+      ],
+      "meshes": [
+        {
+          "node": "Armchair",
+          "vertices_in_primitives": 300,
+          "triangles": 162,
+          "bbox_gltf_min": [
+            -0.22226849105209112,
+            -2.649646359607797e-08,
+            -0.3161193722739031
+          ],
+          "bbox_gltf_max": [
+            0.3658550791442394,
+            0.7161620676861918,
+            0.22226854240419053
+          ]
+        }
+      ],
+      "acquired_via": "Normal public Poly Pizza Download -> Download GLB UI; no login",
+      "license_evidence": "Model page and post-download licensing dialog observed; linked Creative Commons license.",
+      "fit_dimensions_blender": [
+        3.7776,
+        3.4581,
+        4.6
+      ],
+      "anchors": {
+        "seat": [
+          0.0,
+          -0.6049,
+          1.9991
+        ],
+        "rope": [
+          -1.5778,
+          -1.3558,
+          0.7065
+        ],
+        "left_armrest": [
+          -1.58,
+          -0.3001,
+          2.8867
+        ],
+        "right_armrest": [
+          1.5801,
+          -0.3001,
+          2.8867
+        ]
+      },
+      "anchor_notes": "Measured from source mesh component extents, after Blender Y-up-to-Z-up conversion, XY bbox-centering, baseZ=0 and total height=4.6. Chair front points -Y. Seat is seat contact plane, not avatar root. Rope on upper left front leg; left/right keys denote model -X/+X, not guaranteed anatomical actor sides. Armrests at top surface. Recheck avatar pelvis contact in GitHub proof."
+    },
+    "table": {
+      "file": "table_creativetrio.glb",
+      "title": "Table",
+      "author": "CreativeTrio",
+      "source": "https://poly.pizza/m/KndwzSWSHR",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "fit_height": 3.0,
+      "visual_status": "Original public thumbnail viewed: dark brown plain rectangular four-leg table.",
+      "bytes": 14844,
+      "sha256": "d3b254887884b9487897d34c3ede50a668a676c553082c818537593780a20d3c",
+      "format": "GLB 2.0, self-contained",
+      "source_up_axis": "Y",
+      "blender_import_up_axis": "Z",
+      "bbox_gltf_min": [
+        -0.594390369951725,
+        -7.57400929632757e-09,
+        -0.3111990437109251
+      ],
+      "bbox_gltf_max": [
+        0.5943901371210814,
+        0.474578714435054,
+        0.311199153008657
+      ],
+      "bbox_blender_min": [
+        -0.594390369951725,
+        -0.311199153008657,
+        -7.57400929632757e-09
+      ],
+      "bbox_blender_max": [
+        0.5943901371210814,
+        0.3111990437109251,
+        0.474578714435054
+      ],
+      "dimensions_blender": [
+        1.1887805070728064,
+        0.6223981967195822,
+        0.4745787220090633
+      ],
+      "meshes": [
+        {
+          "node": "Table",
+          "vertices_in_primitives": 172,
+          "triangles": 86,
+          "bbox_gltf_min": [
+            -0.594390369951725,
+            -7.57400929632757e-09,
+            -0.3111990437109251
+          ],
+          "bbox_gltf_max": [
+            0.5943901371210814,
+            0.474578714435054,
+            0.311199153008657
+          ]
+        }
+      ],
+      "acquired_via": "Normal public Poly Pizza Download -> Download GLB UI; no login",
+      "license_evidence": "Model page and post-download licensing dialog observed; linked Creative Commons license.",
+      "fit_dimensions_blender": [
+        7.5148,
+        3.9344,
+        3.0
+      ]
+    },
+    "cup": {
+      "file": "cup_milkandbanana.glb",
+      "title": "Mug",
+      "author": "MilkAndBanana",
+      "source": "https://poly.pizza/m/0uSqGCZqE8",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "fit_height": 0.85,
+      "visual_status": "Original public thumbnail viewed: cyan low-poly mug with handle.",
+      "bytes": 12840,
+      "sha256": "5671f8f954842b7ef2e1f1d60adbc50d25fc0f9533726308a8706deeec0afc04",
+      "format": "GLB 2.0, self-contained",
+      "source_up_axis": "Y",
+      "blender_import_up_axis": "Z",
+      "bbox_gltf_min": [
+        -1.1621849536895752,
+        -0.7913410067558289,
+        -1.2080119848251343
+      ],
+      "bbox_gltf_max": [
+        1.7297149896621704,
+        0.8835809826850891,
+        1.2080119848251343
+      ],
+      "bbox_blender_min": [
+        -1.1621849536895752,
+        -1.2080119848251343,
+        -0.7913410067558289
+      ],
+      "bbox_blender_max": [
+        1.7297149896621704,
+        1.2080119848251343,
+        0.8835809826850891
+      ],
+      "dimensions_blender": [
+        2.8918999433517456,
+        2.4160239696502686,
+        1.674921989440918
+      ],
+      "meshes": [
+        {
+          "node": "sercups_demitasse_Cylinder.106",
+          "vertices_in_primitives": 232,
+          "triangles": 412,
+          "bbox_gltf_min": [
+            -1.1621849536895752,
+            -0.7913410067558289,
+            -1.2080119848251343
+          ],
+          "bbox_gltf_max": [
+            1.7297149896621704,
+            0.8835809826850891,
+            1.2080119848251343
+          ]
+        }
+      ],
+      "acquired_via": "Normal public Poly Pizza Download -> Download GLB UI; no login",
+      "license_evidence": "Model page and post-download licensing dialog observed; linked Creative Commons license.",
+      "fit_dimensions_blender": [
+        1.4676,
+        1.2261,
+        0.85
+      ]
+    },
+    "rope": {
+      "file": "rope_jtoastie.glb",
+      "title": "Rope",
+      "author": "J-Toastie",
+      "source": "https://poly.pizza/m/dkNzi6oDQj",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "fit_width": 2.2,
+      "visual_status": "Original public thumbnail viewed: tan/brown coiled rope, actual closed mesh; deform existing vertices along action path, retain topology/UV/material.",
+      "bytes": 56776,
+      "sha256": "8c751143e4a65026184c20c61cad80fad75e73b3063fa50d5f07ef433147b845",
+      "format": "GLB 2.0, self-contained",
+      "source_up_axis": "Y",
+      "blender_import_up_axis": "Z",
+      "bbox_gltf_min": [
+        -0.4043770134449005,
+        -0.03448500111699104,
+        -0.3412570059299469
+      ],
+      "bbox_gltf_max": [
+        0.5016070008277893,
+        0.15119999647140503,
+        0.40750300884246826
+      ],
+      "bbox_blender_min": [
+        -0.4043770134449005,
+        -0.40750300884246826,
+        -0.03448500111699104
+      ],
+      "bbox_blender_max": [
+        0.5016070008277893,
+        0.3412570059299469,
+        0.15119999647140503
+      ],
+      "dimensions_blender": [
+        0.9059840142726898,
+        0.7487600147724152,
+        0.18568499758839607
+      ],
+      "meshes": [
+        {
+          "node": "Rope_NurbsPath",
+          "vertices_in_primitives": 1600,
+          "triangles": 630,
+          "bbox_gltf_min": [
+            -0.4043770134449005,
+            -0.03448500111699104,
+            -0.3412570059299469
+          ],
+          "bbox_gltf_max": [
+            0.5016070008277893,
+            0.15119999647140503,
+            0.40750300884246826
+          ]
+        }
+      ],
+      "acquired_via": "Normal public Poly Pizza Download -> Download GLB UI; no login",
+      "license_evidence": "Model page and post-download licensing dialog observed; linked Creative Commons license.",
+      "fit_dimensions_blender": [
+        2.2,
+        1.8182,
+        0.4509
+      ]
+    },
+    "kite": {
+      "file": "kite_google.glb",
+      "title": "Kite",
+      "author": "Poly by Google",
+      "source": "https://poly.pizza/m/8Qq-NaPoBt6",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "fit_width": 5.0,
+      "visual_status": "GLB structurally parsed. Public thumbnail browser request denied by URL/security policy; no retries. Requires GitHub review render.",
+      "bytes": 27392,
+      "sha256": "6845283e6d25c0d5467782424975350c4690291f46731a807c973b9a147e28a8",
+      "format": "GLB 2.0, self-contained",
+      "source_up_axis": "Y",
+      "blender_import_up_axis": "Z",
+      "bbox_gltf_min": [
+        -1157263.5,
+        -159.95120239257812,
+        -287589.6875
+      ],
+      "bbox_gltf_max": [
+        -105695.046875,
+        6327.96240234375,
+        263762.625
+      ],
+      "bbox_blender_min": [
+        -1157263.5,
+        -263762.625,
+        -159.95120239257812
+      ],
+      "bbox_blender_max": [
+        -105695.046875,
+        287589.6875,
+        6327.96240234375
+      ],
+      "dimensions_blender": [
+        1051568.453125,
+        551352.3125,
+        6487.913604736328
+      ],
+      "meshes": [
+        {
+          "node": "Line003",
+          "vertices_in_primitives": 372,
+          "triangles": 692,
+          "bbox_gltf_min": [
+            -576644.625,
+            -159.95120239257812,
+            7915.984375
+          ],
+          "bbox_gltf_max": [
+            -105695.046875,
+            5489.44140625,
+            101623.71875
+          ]
+        },
+        {
+          "node": "Box002",
+          "vertices_in_primitives": 176,
+          "triangles": 82,
+          "bbox_gltf_min": [
+            -1157263.5,
+            514.912109375,
+            -287589.6875
+          ],
+          "bbox_gltf_max": [
+            -565265.3125,
+            6327.96240234375,
+            263762.625
+          ]
+        }
+      ],
+      "acquired_via": "Normal public Poly Pizza Download -> Download GLB UI; no login",
+      "license_evidence": "Model page and post-download licensing dialog observed; linked Creative Commons license.",
+      "fit_dimensions_blender": [
+        5.0,
+        2.6216,
+        0.0308
+      ]
+    },
+    "post": {
+      "slot": "post",
+      "kind": "file",
+      "file": "post_fence115166383514065.obj",
+      "fit_height": 2.2,
+      "source_asset_id": "115166383514065",
+      "source_archive_member": "town-story-engine-main/assets/models/115166383514065/model.npz",
+      "source_npz_sha256": "1c7b0852bfb68760884b513b9d3c2a4d79fbe62c8d65cf9007e9774881309a24",
+      "source_parts_zero_based": [
+        12,
+        23,
+        24
+      ],
+      "source_vertex_indices": [
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199
+      ],
+      "source_face_indices": [
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        276,
+        277,
+        278,
+        279,
+        280,
+        281,
+        282,
+        283,
+        284,
+        285,
+        286,
+        287,
+        288,
+        289,
+        290,
+        291,
+        292,
+        293,
+        294,
+        295,
+        296,
+        297,
+        298,
+        299
+      ],
+      "vertex_count": 24,
+      "triangle_count": 36,
+      "up_axis": "Z",
+      "bbox_min": [
+        -0.5,
+        -0.049990080296993256,
+        8.742278012618954e-09
+      ],
+      "bbox_max": [
+        0.5,
+        0.3500100076198578,
+        4.5
+      ],
+      "size": [
+        1.0,
+        0.40000009536743164,
+        4.5
+      ],
+      "original_material_rgb": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "changes": "Selected three existing source parts only; retained exact vertex values, triangle winding and per-face color. Reindexed OBJ face references. No new geometry. No repositioning or scaling in this file.",
+      "license_status": "Inherited user-provided author archive asset; this extraction adds no new rights assertion. Do not interpret repository MIT code license as clearing model redistribution.",
+      "title": "Central picket from Picket fence",
+      "author": "Original provided author archive / Roblox model115166383514065",
+      "source": "https://create.roblox.com/store/asset/115166383514065",
+      "license": "Source asset rights not separately established",
+      "bytes": 1314,
+      "sha256": "d0bb05a5f5b6345dc902fc8b0eb5b0f5c05861a669ae9ebb0711bacf442c4ed3",
+      "visual_status": "Source-preserving extraction, requires GitHub proof."
+    }
+  }
+}

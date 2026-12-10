@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "notes": "File paths relative to EP01_BUILD. Apply GLB node transforms, Blender axis conversion, XY bbox center and baseZ before final fit. Imported source meshes only. Chair anchors measured at height4.6; kite lies in source XZ-plane, rotation may be needed for flight. No production appearance approval yet.",
+  "slots": {
+    "chair": {
+      "kind": "file",
+      "file": "assets/chair_creativetrio.glb",
+      "fit_height": 4.6,
+      "anchors": {
+        "seat": [
+          0.0,
+          -0.6049,
+          1.9991
+        ],
+        "rope": [
+          -1.5778,
+          -1.3558,
+          0.7065
+        ],
+        "left_armrest": [
+          -1.58,
+          -0.3001,
+          2.8867
+        ],
+        "right_armrest": [
+          1.5801,
+          -0.3001,
+          2.8867
+        ]
+      }
+    },
+    "table": {
+      "kind": "file",
+      "file": "assets/table_creativetrio.glb",
+      "fit_height": 3.0
+    },
+    "cup": {
+      "kind": "file",
+      "file": "assets/cup_milkandbanana.glb",
+      "fit_height": 0.85
+    },
+    "rope": {
+      "kind": "file",
+      "file": "assets/rope_jtoastie.glb",
+      "fit_width": 2.2
+    },
+    "kite": {
+      "kind": "file",
+      "file": "assets/kite_google.glb",
+      "fit_width": 5.0
+    },
+    "house": {
+      "kind": "author_model",
+      "model_id": "8881398029"
+    },
+    "fence": {
+      "kind": "author_model",
+      "model_id": "115166383514065"
+    },
+    "bush": {
+      "kind": "author_model",
+      "model_id": "5003870763"
+    },
+    "hat": {
+      "kind": "avatar_accessory",
+      "avatar": "dad_rain",
+      "accessory_id": "10934249985"
+    },
+    "post": {
+      "kind": "file",
+      "file": "assets/post_fence115166383514065.obj",
+      "fit_height": 2.2,
+      "source_up_axis": "Z"
+    }
+  }
+}

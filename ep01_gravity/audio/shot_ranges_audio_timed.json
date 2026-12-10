@@ -1,0 +1,86 @@
+[
+  {
+    "shot_id": "S01",
+    "start": 0.0,
+    "end": 10,
+    "audio_end": 8.867208
+  },
+  {
+    "shot_id": "S02",
+    "start": 10,
+    "end": 16,
+    "audio_end": 15.049708
+  },
+  {
+    "shot_id": "S03",
+    "start": 16,
+    "end": 21.0,
+    "audio_end": 20.13475
+  },
+  {
+    "shot_id": "S04",
+    "start": 21.0,
+    "end": 28.111083,
+    "audio_end": 28.111083
+  },
+  {
+    "shot_id": "S05",
+    "start": 28.111083,
+    "end": 35,
+    "audio_end": 33.188083
+  },
+  {
+    "shot_id": "S06",
+    "start": 35,
+    "end": 42,
+    "audio_end": 40.303063
+  },
+  {
+    "shot_id": "S07",
+    "start": 42,
+    "end": 50,
+    "audio_end": 45.503417
+  },
+  {
+    "shot_id": "S08",
+    "start": 50,
+    "end": 58,
+    "audio_end": 55.692917
+  },
+  {
+    "shot_id": "S09",
+    "start": 58,
+    "end": 67,
+    "audio_end": 65.117604
+  },
+  {
+    "shot_id": "S10",
+    "start": 67,
+    "end": 72.280375,
+    "audio_end": 72.280375
+  },
+  {
+    "shot_id": "S11",
+    "start": 72.280375,
+    "end": 81.0,
+    "audio_end": 79.613708
+  },
+  {
+    "shot_id": "S12",
+    "start": 81.0,
+    "end": 85.068458,
+    "audio_end": 85.068458
+  },
+  {
+    "shot_id": "S13",
+    "start": 85.068458,
+    "end": 90,
+    "audio_end": 89.968729
+  },
+  {
+    "shot_id": "S14",
+    "start": 90,
+    "end": 95.0,
+    "audio_end": 94.362313
+  }
+]

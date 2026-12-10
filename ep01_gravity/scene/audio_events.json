@@ -1,0 +1,134 @@
+{
+  "fps": 24,
+  "duration": 95,
+  "events": [
+    {
+      "gait": "walk",
+      "t": 16.291666666666664,
+      "name": "step",
+      "actor": "Bo"
+    },
+    {
+      "gait": "walk",
+      "t": 16.333333333333332,
+      "name": "step",
+      "actor": "Dad"
+    },
+    {
+      "gait": "walk",
+      "t": 16.458333333333332,
+      "name": "step",
+      "actor": "Bo"
+    },
+    {
+      "gait": "walk",
+      "t": 16.5,
+      "name": "step",
+      "actor": "Dad"
+    },
+    {
+      "gait": "walk",
+      "t": 16.625,
+      "name": "step",
+      "actor": "Bo"
+    },
+    {
+      "gait": "walk",
+      "t": 16.666666666666668,
+      "name": "step",
+      "actor": "Dad"
+    },
+    {
+      "gait": "walk",
+      "t": 16.791666666666664,
+      "name": "step",
+      "actor": "Bo"
+    },
+    {
+      "gait": "walk",
+      "t": 16.833333333333332,
+      "name": "step",
+      "actor": "Dad"
+    },
+    {
+      "t": 21,
+      "name": "bell_start"
+    },
+    {
+      "gait": "run",
+      "t": 43.49561052991439,
+      "name": "step",
+      "actor": "Bo"
+    },
+    {
+      "gait": "run",
+      "t": 43.625,
+      "name": "step",
+      "actor": "Bo"
+    },
+    {
+      "side": "both",
+      "prop": "chair_rope",
+      "t": 44.8,
+      "name": "rope_grip",
+      "actor": "Bo"
+    },
+    {
+      "t": 44.8,
+      "name": "rope_grip_Bo"
+    },
+    {
+      "gait": "run",
+      "t": 57.99999664690596,
+      "name": "step",
+      "actor": "Dad"
+    },
+    {
+      "gait": "run",
+      "t": 58.125,
+      "name": "step",
+      "actor": "Dad"
+    },
+    {
+      "gait": "run",
+      "t": 58.254386116991576,
+      "name": "step",
+      "actor": "Dad"
+    },
+    {
+      "side": "both",
+      "prop": "chair_rope",
+      "t": 60.7,
+      "name": "rope_grip",
+      "actor": "Dad"
+    },
+    {
+      "t": 60.7,
+      "name": "rope_grip_Dad"
+    },
+    {
+      "t": 61.96,
+      "name": "pull_start"
+    },
+    {
+      "t": 78.0353275,
+      "name": "chair_ground_contact"
+    },
+    {
+      "t": 81,
+      "name": "bell_end"
+    },
+    {
+      "t": 82.2,
+      "name": "hat_head_contact"
+    },
+    {
+      "t": 90,
+      "name": "bell_next_day"
+    },
+    {
+      "t": 90.4,
+      "name": "cup_float_callback"
+    }
+  ]
+}

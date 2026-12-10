@@ -1,0 +1,12 @@
+{
+  "task_id": "ep01_gravity_village_20261211",
+  "phase": "preview",
+  "fps": 24,
+  "resolution": "960x540",
+  "samples": 16,
+  "quality": "preview",
+  "jobs": [
+    {"id": "stills", "mode": "full", "frame_list": [1, 401, 601, 769, 1057, 1321, 1489, 1657, 1873, 1969, 2185, 2257]},
+    {"id": "interaction", "mode": "interaction", "start": 1, "end": 192}
+  ]
+}
