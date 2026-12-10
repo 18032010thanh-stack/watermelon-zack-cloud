@@ -41,6 +41,8 @@ def run(command):
 bake = out / 'bake.json'
 run(['python', root / 'scene/build_ep01.py', '--author-root', author,
      '--assets', registry, '--shots', root / 'audio/shot_ranges_audio_timed.json', '--out', bake, '--mode', job['mode']])
+if cfg.get('expected_bake_sha256'):
+    assert hashlib.sha256(bake.read_bytes()).hexdigest() == cfg['expected_bake_sha256'], 'Bake differs from the verified visual gate.'
 command = ['xvfb-run', '-a', 'blender', '-b', '--python', root / 'scene/render_ep01.py', '--',
            '--author-root', author, '--assets', registry, '--bake', bake,
            '--outdir', frames_dir, '--res', settings['resolution'], '--samples', settings['samples'],

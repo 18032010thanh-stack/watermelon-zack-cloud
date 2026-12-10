@@ -1,23 +1,262 @@
 {
   "task_id": "ep01_gravity_village_20261211",
-  "phase": "preview",
+  "phase": "production",
   "fps": 24,
-  "resolution": "960x540",
-  "samples": 8,
-  "quality": "preview",
+  "resolution": "1920x1080",
+  "samples": 16,
+  "quality": "final",
   "engine": "author",
   "jobs": [
     {
-      "id": "bo_grip_continuity",
+      "id": "part_01",
       "mode": "full",
-      "start": 1066,
-      "end": 1081
+      "start": 1,
+      "end": 57
     },
     {
-      "id": "dad_grip_continuity",
+      "id": "part_02",
       "mode": "full",
-      "start": 1448,
-      "end": 1463
+      "start": 58,
+      "end": 114
+    },
+    {
+      "id": "part_03",
+      "mode": "full",
+      "start": 115,
+      "end": 171
+    },
+    {
+      "id": "part_04",
+      "mode": "full",
+      "start": 172,
+      "end": 228
+    },
+    {
+      "id": "part_05",
+      "mode": "full",
+      "start": 229,
+      "end": 285
+    },
+    {
+      "id": "part_06",
+      "mode": "full",
+      "start": 286,
+      "end": 342
+    },
+    {
+      "id": "part_07",
+      "mode": "full",
+      "start": 343,
+      "end": 399
+    },
+    {
+      "id": "part_08",
+      "mode": "full",
+      "start": 400,
+      "end": 456
+    },
+    {
+      "id": "part_09",
+      "mode": "full",
+      "start": 457,
+      "end": 513
+    },
+    {
+      "id": "part_10",
+      "mode": "full",
+      "start": 514,
+      "end": 570
+    },
+    {
+      "id": "part_11",
+      "mode": "full",
+      "start": 571,
+      "end": 627
+    },
+    {
+      "id": "part_12",
+      "mode": "full",
+      "start": 628,
+      "end": 684
+    },
+    {
+      "id": "part_13",
+      "mode": "full",
+      "start": 685,
+      "end": 741
+    },
+    {
+      "id": "part_14",
+      "mode": "full",
+      "start": 742,
+      "end": 798
+    },
+    {
+      "id": "part_15",
+      "mode": "full",
+      "start": 799,
+      "end": 855
+    },
+    {
+      "id": "part_16",
+      "mode": "full",
+      "start": 856,
+      "end": 912
+    },
+    {
+      "id": "part_17",
+      "mode": "full",
+      "start": 913,
+      "end": 969
+    },
+    {
+      "id": "part_18",
+      "mode": "full",
+      "start": 970,
+      "end": 1026
+    },
+    {
+      "id": "part_19",
+      "mode": "full",
+      "start": 1027,
+      "end": 1083
+    },
+    {
+      "id": "part_20",
+      "mode": "full",
+      "start": 1084,
+      "end": 1140
+    },
+    {
+      "id": "part_21",
+      "mode": "full",
+      "start": 1141,
+      "end": 1197
+    },
+    {
+      "id": "part_22",
+      "mode": "full",
+      "start": 1198,
+      "end": 1254
+    },
+    {
+      "id": "part_23",
+      "mode": "full",
+      "start": 1255,
+      "end": 1311
+    },
+    {
+      "id": "part_24",
+      "mode": "full",
+      "start": 1312,
+      "end": 1368
+    },
+    {
+      "id": "part_25",
+      "mode": "full",
+      "start": 1369,
+      "end": 1425
+    },
+    {
+      "id": "part_26",
+      "mode": "full",
+      "start": 1426,
+      "end": 1482
+    },
+    {
+      "id": "part_27",
+      "mode": "full",
+      "start": 1483,
+      "end": 1539
+    },
+    {
+      "id": "part_28",
+      "mode": "full",
+      "start": 1540,
+      "end": 1596
+    },
+    {
+      "id": "part_29",
+      "mode": "full",
+      "start": 1597,
+      "end": 1653
+    },
+    {
+      "id": "part_30",
+      "mode": "full",
+      "start": 1654,
+      "end": 1710
+    },
+    {
+      "id": "part_31",
+      "mode": "full",
+      "start": 1711,
+      "end": 1767
+    },
+    {
+      "id": "part_32",
+      "mode": "full",
+      "start": 1768,
+      "end": 1824
+    },
+    {
+      "id": "part_33",
+      "mode": "full",
+      "start": 1825,
+      "end": 1881
+    },
+    {
+      "id": "part_34",
+      "mode": "full",
+      "start": 1882,
+      "end": 1938
+    },
+    {
+      "id": "part_35",
+      "mode": "full",
+      "start": 1939,
+      "end": 1995
+    },
+    {
+      "id": "part_36",
+      "mode": "full",
+      "start": 1996,
+      "end": 2052
+    },
+    {
+      "id": "part_37",
+      "mode": "full",
+      "start": 2053,
+      "end": 2109
+    },
+    {
+      "id": "part_38",
+      "mode": "full",
+      "start": 2110,
+      "end": 2166
+    },
+    {
+      "id": "part_39",
+      "mode": "full",
+      "start": 2167,
+      "end": 2223
+    },
+    {
+      "id": "part_40",
+      "mode": "full",
+      "start": 2224,
+      "end": 2280
     }
-  ]
+  ],
+  "expected_bake_sha256": "85269eaa32002ef17dc52fb952e9bc5614f05c39dda03ff367e982b2ed229102",
+  "visual_gate": {
+    "entry_run": 48618876984,
+    "entry_artifacts": [
+      16438463719,
+      16438893815
+    ],
+    "final_lighting_run": 48614894944,
+    "final_lighting_artifact": 16439875794,
+    "stage": "PASSED_SCOPED_VISUAL_GATES_FULL_VIDEO_PENDING"
+  }
 }

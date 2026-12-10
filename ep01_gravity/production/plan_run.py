@@ -8,7 +8,7 @@ cfg = json.loads((root / 'production/run_config.json').read_text())
 assert cfg['task_id'] == 'ep01_gravity_village_20261211'
 assert cfg['phase'] in ('preview', 'production')
 assert cfg['fps'] == 24
-assert cfg['jobs'] and len(cfg['jobs']) <= 20
+assert cfg['jobs'] and len(cfg['jobs']) <= 40
 ids = [job['id'] for job in cfg['jobs']]
 assert len(ids) == len(set(ids))
 for job in cfg['jobs']:

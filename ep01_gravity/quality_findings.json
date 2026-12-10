@@ -62,12 +62,11 @@
         1076,
         1077
       ],
-      "status": "CODE_FIXED_AWAITING_SHORT_CONTINUOUS_CLIPS",
+      "status": "RESOLVED_IN_CORRECTIVE_MP4_GATE",
       "validation_file": "scene/rope_entry_validation.json"
     }
   ],
   "not_reviewed": [
-    "corrected continuous grip entries",
     "complete final video",
     "final audio listening"
   ],
@@ -164,5 +163,47 @@
       1512
     ],
     "result": "One-frame rope extension at Dad contact60.7; after contact grip/body/feet and Gary seating/lowering acceptable in sampled video frames. Clip does not cover Dad running at58s."
+  },
+  "corrected_motion_gate": {
+    "run_id": 48618876984,
+    "head": "4013f588eeb9a675b5794287a60d916959ffcd42",
+    "artifacts": [
+      {
+        "id": 16438463719,
+        "range": [
+          1066,
+          1081
+        ],
+        "digest": "a350f2999135249790e388372a7b0ff0aad521b4e9cb9b3fcc0595e6f848ebe7"
+      },
+      {
+        "id": 16438893815,
+        "range": [
+          1448,
+          1463
+        ],
+        "digest": "c787cf8c5461745e85456f7c2b491bef297be431174f116788898d6267b5f33e"
+      }
+    ],
+    "decode": "16/16 frames per clip,24fps,0.666667s",
+    "review": "Scene agent inspected all32 decoded frames; root independently inspected1076/1077,1452/1453,1457/1458. No visible one-frame pop, hands maintain contact aftergrip. No new material blocker in this scope.",
+    "bake_sha256": "85269eaa32002ef17dc52fb952e9bc5614f05c39dda03ff367e982b2ed229102"
+  },
+  "production_scope": {
+    "frames": 2280,
+    "jobs": 40,
+    "frames_per_job": 57,
+    "max_parallel": 20,
+    "runner": "ubuntu-latest standard public",
+    "settings": {
+      "resolution": "1920x1080",
+      "fps": 24,
+      "samples": 16,
+      "quality": "final",
+      "engine": "author"
+    },
+    "estimated_warm_seconds_per_frame": 60.9122113,
+    "forecast_note": "About116minutes of rendering at20active slots, plus setup and assembly; this is a projection, not completedwalltime.",
+    "status": "READY_TO_DISPATCH"
   }
 }

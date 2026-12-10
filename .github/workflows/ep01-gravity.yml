@@ -3,8 +3,8 @@ on:
   push:
     branches: [ep01-gravity-chat]
     paths:
-      - 'ep01_gravity/**'
-      - '.github/workflows/ep01-gravity.yml'
+      # Only an updated explicit scope starts a run; later status/doc edits do not rerender the film.
+      - 'ep01_gravity/production/run_config.json'
 permissions:
   contents: read
   actions: read
@@ -28,10 +28,10 @@ jobs:
   render:
     needs: scope
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: ${{ needs.scope.outputs.phase == 'production' && 120 || 30 }}
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: ${{ needs.scope.outputs.phase == 'production' && 20 || 3 }}
       matrix: ${{ fromJSON(needs.scope.outputs.matrix) }}
     env:
       LIBGL_ALWAYS_SOFTWARE: '1'
