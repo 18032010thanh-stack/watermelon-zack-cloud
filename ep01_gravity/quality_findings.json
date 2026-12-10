@@ -248,11 +248,12 @@
     },
     "estimated_warm_seconds_per_frame": 60.9122113,
     "forecast_note": "About116minutes of rendering at20active slots, plus setup and assembly; this is a projection, not completedwalltime.",
-    "status": "SUPERSEDED_FOR_CONFIRMED_VISUAL_FIX",
+    "status": "CANCELLED_SUPERSEDED_FOR_CONFIRMED_VISUAL_FIX",
     "run_id": 48620448896,
     "head": "32fca328d5010bcdbb49b3253d013a13177bb7a0",
     "run_url": "https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48620448896",
-    "created_at_utc": "2026-12-10T18:47:51Z"
+    "created_at_utc": "2026-12-10T18:47:51Z",
+    "terminal_updated_at_utc": "2026-12-10T19:30:57Z"
   },
   "audio_content_check": {
     "method": "one bounded local ASR pass",
@@ -327,6 +328,10 @@
       "engine": "author"
     },
     "bake_sha256": "7ce30512c4fcf0e902b2ac494649bc885ae180a0d154fa1a45e39f6e91e6e9d3",
-    "status": "READY_TO_DISPATCH"
+    "status": "RUNNING",
+    "run_id": 48631770348,
+    "head": "8dfdfe8e545475cb00c528cf160d9d9ea5b83c19",
+    "created_at_utc": "2026-12-10T19:44:49Z",
+    "run_url": "https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48631770348"
   }
 }

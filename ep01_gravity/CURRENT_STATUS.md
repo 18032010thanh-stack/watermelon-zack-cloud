@@ -1,4 +1,4 @@
-# EP01 — corrected full production ready
+# EP01 — corrected full production running
 
 Latest user scope: complete the95-second EP01 using TTS, fix actual quality defects, then package the proven workflow. Only afterward may another story begin. Use existing house/prop assets, the original author source and GitHub Render Control V10. No Modern City. Add subtitles after picture/audio assembly; no per-frame subtitle face-occlusion checks. “tiếp”, “.” and equivalents authorize beneficial continuation within this project.
 
@@ -10,7 +10,7 @@ Gary gate: run48628933232, actual1080p FINAL16 stills401/941/1489/1632/1674 and 
 
 ## Full production
 
-Generation2 is selected:1920x1080,24fps,95seconds,2280frames in40 contiguous57-frame jobs, max20 parallel standard public runners. Original author EEVEE FINAL lighting with16samples. The expected full bake is checked before each expensive render. Ubuntu24.04 is pinned; a strict logged APT index update runs before the unchanged V10 runtime adapter. V10 VERIFY_SOURCE passes. Workflow concurrency is back to cancel-in-progress:false.
+Generation2 was dispatched at2026-12-10 19:44:49UTC (11 December2026 02:44:49 Asia/Bangkok), run48631770348, render commit8dfdfe8e545475cb00c528cf160d9d9ea5b83c19. Twenty render jobs are observed running with twenty queued. Exact live status may change; check the current run. Settings:1920x1080,24fps,95seconds,2280frames in40 contiguous57-frame jobs, max20 parallel standard public runners. Original author EEVEE FINAL lighting with16samples. The expected full bake is checked before each expensive render. Ubuntu24.04 is pinned; a strict logged APT index update runs before the unchanged V10 runtime adapter. V10 VERIFY_SOURCE passes. Workflow concurrency is back to cancel-in-progress:false.
 
 Previous run48620448896 is superseded and cancelled after confirmed picture defects. Do not rerun its invalid source. Its original full MP4 parts05/10/17 fail the corrected target comparison; other available outputs are partial diagnostics. No original complete shard is approved for direct reuse. Generation2 uses the established single-source40-part assembly. Source assets and audio are reused unchanged.
 
@@ -22,4 +22,4 @@ Voice source cache is at ep01_gravity/audio/EP01_VOICE_SOURCE.zip, SHA25664de1b3
 
 ## Continue
 
-Record the actual generation2 run ID after dispatch, monitor raw jobs/artifacts APIs with per_page=100, retrieve completed outputs immediately, and inspect actual representative motion. Assemble only matching verified output with exact coverage1–2280. Add audio, then subtitles. Review the full resulting video before declaring it complete or packaging the reusable workflow. No EP02 has been initiated; final video and workflow remain pending.
+Monitor raw jobs/artifacts APIs with per_page=100, retrieve completed outputs immediately, and inspect actual representative motion. Assemble only matching verified output with exact coverage1–2280. Add audio, then subtitles. Review the full resulting video before declaring it complete or packaging the reusable workflow. No EP02 has been initiated; final video and workflow remain pending.
