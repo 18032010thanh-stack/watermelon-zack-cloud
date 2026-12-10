@@ -53,11 +53,22 @@
       "issue": "S02 kite body cropped above top frame",
       "frame": 337,
       "status": "RESOLVED_IN_1080_PROOF_0337"
+    },
+    {
+      "issue": "Visible rope span pop at Dad contact; analogous Bo entry also made continuous",
+      "frames": [
+        1457,
+        1458,
+        1076,
+        1077
+      ],
+      "status": "CODE_FIXED_AWAITING_SHORT_CONTINUOUS_CLIPS",
+      "validation_file": "scene/rope_entry_validation.json"
     }
   ],
   "not_reviewed": [
-    "continuous grip/pull motion",
-    "1080p final lighting16 samples",
+    "corrected continuous grip entries",
+    "complete final video",
     "final audio listening"
   ],
   "subtitle_policy": "postproduction only; no per-frame face occlusion checks",
@@ -100,7 +111,7 @@
       "wall_seconds": 158.223,
       "visual": "Darker windows and altered shading; no speed benefit"
     },
-    "decision": "Retain author final lighting. Check16 samples with final lighting in four consecutive full-resolution frames; do not expand to other engines.",
+    "decision": "1920x1080,24fps,original author EEVEE,16 samples with final lighting. No more engine/preset experiments; verify local rope continuity correction then full production.",
     "efficient_preview_result": {
       "artifact_id": 16436959660,
       "frames": [
@@ -110,6 +121,24 @@
       "render_seconds_total": 41.376776,
       "wall_seconds_total": 60.954,
       "result": "Rejected for final delivery: weaker ground shadows undermine distinction between floating props and grounded rescuers."
+    },
+    "final_light_16": {
+      "run_id": 48614894944,
+      "artifact_id": 16439875794,
+      "frames": [
+        1489,
+        1490,
+        1491,
+        1492
+      ],
+      "render_seconds": 261.669757,
+      "wall_seconds": 286.385,
+      "warm_intervals_seconds": [
+        60.895429,
+        60.982321,
+        60.858884
+      ],
+      "visual": "Final lighting restores ground shadows; root image review acceptable. Original final author preset retained."
     }
   },
   "kite_final_proof": {
@@ -117,5 +146,23 @@
     "artifact_id": 16436959660,
     "frame": 337,
     "result": "Whole colored kite face and tail visible; line attachment readable."
+  },
+  "motion_review": {
+    "run_id": 48613555942,
+    "artifact_id": 16439711028,
+    "frames": [
+      1441,
+      1450,
+      1457,
+      1458,
+      1459,
+      1468,
+      1477,
+      1486,
+      1495,
+      1504,
+      1512
+    ],
+    "result": "One-frame rope extension at Dad contact60.7; after contact grip/body/feet and Gary seating/lowering acceptable in sampled video frames. Clip does not cover Dad running at58s."
   }
 }

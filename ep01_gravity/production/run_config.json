@@ -2,16 +2,22 @@
   "task_id": "ep01_gravity_village_20261211",
   "phase": "preview",
   "fps": 24,
-  "resolution": "1920x1080",
-  "samples": 16,
-  "quality": "final",
+  "resolution": "960x540",
+  "samples": 8,
+  "quality": "preview",
   "engine": "author",
   "jobs": [
     {
-      "id": "final_light_16",
+      "id": "bo_grip_continuity",
       "mode": "full",
-      "start": 1489,
-      "end": 1492
+      "start": 1066,
+      "end": 1081
+    },
+    {
+      "id": "dad_grip_continuity",
+      "mode": "full",
+      "start": 1448,
+      "end": 1463
     }
   ]
 }

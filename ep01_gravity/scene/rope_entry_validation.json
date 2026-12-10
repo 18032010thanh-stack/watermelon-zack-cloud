@@ -1,0 +1,81 @@
+{
+  "scope": "Only two rope entry transitions plus preservation of active lighting-probe states; numerical source-mesh deformation, no Blender render.",
+  "source_vertices": 1600,
+  "contact_unchanged": true,
+  "entries": [
+    {
+      "entry": "Bo",
+      "boundary_source_frames": [
+        1076,
+        1077
+      ],
+      "boundary_seconds": [
+        44.791666666666664,
+        44.833333333333336
+      ],
+      "old_boundary_max_vertex_jump_studs": 4.206402289985423,
+      "new_boundary_max_vertex_jump_studs": 0.17671964769943777,
+      "new_window_source_frames": [
+        1070,
+        1081
+      ],
+      "new_window_peak": [
+        1076,
+        1077,
+        0.17671964769943777
+      ],
+      "point_counts_before_after": [
+        23,
+        23
+      ]
+    },
+    {
+      "entry": "Dad",
+      "boundary_source_frames": [
+        1457,
+        1458
+      ],
+      "boundary_seconds": [
+        60.666666666666664,
+        60.708333333333336
+      ],
+      "old_boundary_max_vertex_jump_studs": 4.58990176703915,
+      "new_boundary_max_vertex_jump_studs": 0.039360017513310544,
+      "new_window_source_frames": [
+        1448,
+        1463
+      ],
+      "new_window_peak": [
+        1452,
+        1453,
+        0.6749347219037252
+      ],
+      "point_counts_before_after": [
+        23,
+        23
+      ]
+    }
+  ],
+  "preserved_frames": [
+    {
+      "frame": 1489,
+      "entire_frame_json_byte_identical": true,
+      "sha256": "59e957f51b357a879a20515738307466856ea4ec5fb62469b0a28ecdd3fbe470"
+    },
+    {
+      "frame": 1490,
+      "entire_frame_json_byte_identical": true,
+      "sha256": "a69e9b4a55220b820e88a7ec051ce84278e1dcae1074b0cd4cbc5d3fad8daa22"
+    },
+    {
+      "frame": 1491,
+      "entire_frame_json_byte_identical": true,
+      "sha256": "4f4b660371c5fe5259195243f0408a93631b2420ece5b0bac5d847a8c305a653"
+    },
+    {
+      "frame": 1492,
+      "entire_frame_json_byte_identical": true,
+      "sha256": "9c2d7252ca906092b168269a527ff9b66d7a1f05c2f6875011583e56f8b23e6f"
+    }
+  ]
+}

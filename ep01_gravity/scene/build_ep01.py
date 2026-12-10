@@ -369,6 +369,17 @@ def sample_props(anim,fr,t,tl,meta,assets):
     dg=[hand_world(anim,dad,'right'),hand_world(anim,dad,'left')]
     boheld=t>=meta['bo_contact'] and (tl.mode=='interaction' or t<81.13)
     dadheld=t>=meta['dad_contact'] and (tl.mode=='interaction' or t<81.13)
+    # Keep the entire existing tail present before either grip. A loose loop initially ends beside
+    # the post, then straightens along the lawn as Bo takes the load. Dad lifts that visible tail.
+    resting_tail=[(-3.8,6.4,.10),(-5.8,6.2,.10),(-3.8,4.55,.10)]
+    ready_tail=[(-2.7,8.0,.10),(-3.7,10.1,.10),(-5.05,11.0,.10)]
+    uncoil=smooth((t-meta['bo_contact'])/1.5)
+    ground_tail=[tuple(mix(x,y,uncoil) for x,y in zip(p,q)) for p,q in zip(resting_tail,ready_tail)]
+    dad_lift=smooth((t-(meta['dad_contact']-.40))/.40)
+    # Before contact the rope approaches the pickup point; it is not yet attached to a moving hand.
+    # The endpoint is the exact native FK at contact, then the original live FK takes over.
+    dad_pickup=tl.grip_targets['Dad']
+    held_tail=[*dad_pickup,vadd(dad_pickup[-1],(-.7,.7,-.4))]
     # Imported rope has one continuous path. Its endpoints and hand bends share exact FK with native poses.
     if tl.mode=='full' and t>=tl.t('S13'):
         rope=[chair_anchor]+post_wrap(chair_anchor,z=1.20)
@@ -376,13 +387,17 @@ def sample_props(anim,fr,t,tl,meta,assets):
     elif boheld:
         rope=[chair_anchor,*bg]
         if dadheld: rope+=dg+[vadd(dg[-1],(-.7,.7,-.4))]
-        else: rope+=[vadd(bg[-1],(-1.1,.7,-.6))]
+        else: rope += [tuple(mix(x,y,dad_lift) for x,y in zip(p,q)) for p,q in zip(ground_tail,held_tail)]
+        taut=True
+    elif t<meta['bo_contact']:
+        reach=smooth((t-tl.t('S07'))/(meta['bo_contact']-tl.t('S07')))
+        rest=[(1.2,2.7,max(.10,cp[2]*.22)),(-1.3,4,.10),*resting_tail]
+        target=[*tl.grip_targets['Bo'],*ground_tail]
+        rope=[chair_anchor]+[tuple(mix(x,y,reach) for x,y in zip(p,q)) for p,q in zip(rest,target)]
+        # Slack is in the ground path itself, so no sag-mode switch moves vertices at the grip frame.
         taut=True
     else:
         end=(-3.8,4.55,.10)
-        if t>=tl.t('S07') and t<meta['bo_contact']:
-            q=smooth((t-tl.t('S07'))/(meta['bo_contact']-tl.t('S07')))
-            end=tuple(mix(a,b,q) for a,b in zip(end,bg[0]))
         if tl.mode=='full' and t>=81.13: end=(-6,8,.09)
         rope=[chair_anchor,(1.2,2.7,max(.10,cp[2]*.22)),(-1.3,4,.10),end]
         taut=False
@@ -411,6 +426,12 @@ def bake(author,assets,shotlist,mode):
     S,tl,meta=make_native_scene(author,assets,shotlist,mode)
     anim,_,_,_,_=source_modules(author)
     data=S.bake(FPS)
+    tl.grip_targets={}
+    for name,when in (('Bo',meta['bo_contact']),('Dad',meta['dad_contact'])):
+        actor=next(a for a in S.actors if a.name==name)
+        world=actor.world(when)
+        st={'loc':world['loc'],'yaw':world['yaw'],'joints':world['eul']}
+        tl.grip_targets[name]=[hand_world(anim,st,side) for side in ('right','left')]
     for fr in data['frames']:
         fr['ep01_props']=sample_props(anim,fr,float(fr['t']),tl,meta,assets)
     data.update(ep01=dict(version=1,mode=mode,duration=tl.duration,contact=meta,
