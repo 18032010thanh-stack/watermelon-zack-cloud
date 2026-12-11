@@ -134,12 +134,12 @@ def paving(name='paving',wet=False):
     nt=ma.node_tree;b=nt.nodes['Principled BSDF'];tc=nt.nodes.new('ShaderNodeTexCoord')
     br=nt.nodes.new('ShaderNodeTexBrick');br.inputs['Scale'].default_value=.48
     br.inputs['Brick Width'].default_value=1;br.inputs['Row Height'].default_value=1
-    br.inputs['Mortar Size'].default_value=.025
-    br.inputs['Color1'].default_value=S.hexcol('#aeb6bf' if not wet else '#6a8d9f')
-    br.inputs['Color2'].default_value=S.hexcol('#d6d7d5' if not wet else '#a0bac8')
-    br.inputs['Mortar'].default_value=S.hexcol('#757d86')
+    br.inputs['Mortar Size'].default_value=.011
+    br.inputs['Color1'].default_value=S.hexcol('#c9d3e2' if not wet else '#6a8d9f')
+    br.inputs['Color2'].default_value=S.hexcol('#e7eaf0' if not wet else '#a0bac8')
+    br.inputs['Mortar'].default_value=S.hexcol('#9ca6b5')
     nt.links.new(tc.outputs['Object'],br.inputs['Vector']);nt.links.new(br.outputs['Color'],b.inputs['Base Color'])
-    bu=nt.nodes.new('ShaderNodeBump');bu.inputs['Strength'].default_value=.4;bu.inputs['Distance'].default_value=.06
+    bu=nt.nodes.new('ShaderNodeBump');bu.inputs['Strength'].default_value=.20;bu.inputs['Distance'].default_value=.028
     nt.links.new(br.outputs['Fac'],bu.inputs['Height']);nt.links.new(bu.outputs['Normal'],b.inputs['Normal'])
     return ma
 
@@ -356,11 +356,8 @@ def build(name,scene,look,data):
     task_root=Path(rt['project_root'])
     STATE['project_root']=task_root.parent if task_root.name=='r01_newspaper' else task_root
     STATE.update(actor_additions={},paper_objects={},cake={},proof=data.get('r01',{}).get('proof',rt.get('proof')))
-    look['haze']=None;look['dof']=None
-    look['bloom']=.08;look['sat']=1.02;look['contrast']=.01
-    look['ambient']=dict(color='#c4d6e8',strength=.72)
-    S.sky(scene,'day',look)
-    S.sun(2.15,52,-35,'#fff2dc',3.5)
+    import lighting_v8
+    light_profile=lighting_v8.apply(scene,look,'climax' if name=='r01_climax' else 'day')
     if name=='r01_opening':opening_set()
     elif name=='r01_baker':baker_set()
     elif name=='r01_climax':climax_set()
@@ -373,6 +370,7 @@ def build(name,scene,look,data):
     else:
         fill_light((12,-8,40),(0,3,20),4500,25)
         fill_light((0,-45,24),(0,-30,3),3500,30)
+    lighting_v8.balance_fills(scene,light_profile)
     return dict(night=False,look=look)
 
 

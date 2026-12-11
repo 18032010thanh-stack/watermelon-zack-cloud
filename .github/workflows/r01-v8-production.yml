@@ -1,0 +1,125 @@
+name: R01 V8 Explicit Render Stage
+run-name: R01 V8 ${{ github.event.head_commit.message }}
+on:
+  push:
+    branches: [r01-newspaper-final-v8]
+    paths:
+      - 'r01_newspaper/production/v8_request.json'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: r01-newspaper-final-v8
+  cancel-in-progress: false
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  scope:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.scope.outputs.matrix }}
+      stage: ${{ steps.scope.outputs.stage }}
+      assemble: ${{ steps.scope.outputs.assemble }}
+      max_parallel: ${{ steps.scope.outputs.max_parallel }}
+      timeout_minutes: ${{ steps.scope.outputs.timeout_minutes }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows
+            r01_newspaper
+            ep01_gravity/assets
+      - id: scope
+        name: Validate frozen request and exact source inputs
+        run: python r01_newspaper/production/v8_controller.py plan --request r01_newspaper/production/v8_request.json
+  render:
+    needs: scope
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ fromJSON(needs.scope.outputs.timeout_minutes) }}
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.scope.outputs.max_parallel) }}
+      matrix: ${{ fromJSON(needs.scope.outputs.matrix) }}
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      OMP_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows
+            r01_newspaper
+            ep01_gravity/render_v10
+            ep01_gravity/assets
+      - name: Pinned original author engine and resources
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CocajolaOffical/town-story-engine
+          ref: 709befbdfc002d8065014fffa1e86fe174f5b930
+          path: author
+          persist-credentials: false
+      - name: Verify unchanged V10 core and packaged runtime
+        run: python ep01_gravity/render_v10/VERIFY_SOURCE.py
+      - name: Restore pinned Blender archive
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Install V10 Blender 5.0.1 runtime
+        timeout-minutes: 8
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RC1_BLENDER_ARTIFACT_ID: '0'
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 --error-on=any update
+          bash ep01_gravity/render_v10/runtime/setup-blender.sh
+      - name: Image verification dependency
+        run: python -m pip install --disable-pip-version-check Pillow==11.3.0
+      - name: Render only this frozen batch
+        run: python r01_newspaper/production/v8_controller.py run-batch --request r01_newspaper/production/v8_request.json --batch '${{ matrix.id }}' --author-root author --out 'output/${{ matrix.id }}'
+      - name: Preserve completed media and failure diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: r01-v8-${{ github.run_id }}-${{ matrix.id }}-${{ github.run_attempt }}
+          path: output/${{ matrix.id }}
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+  assemble:
+    if: needs.scope.outputs.assemble == 'true'
+    needs: [scope, render]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows
+            r01_newspaper
+            ep01_gravity/assets
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: r01-v8-${{ github.run_id }}-*
+          path: shard_outputs
+      - name: Media runtime
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Collect exact native shards and assemble silent full cut
+        run: python r01_newspaper/production/v8_controller.py assemble --request r01_newspaper/production/v8_request.json --inputs shard_outputs --out final_delivery --expected-head '${{ github.sha }}' --expected-run '${{ github.run_id }}'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: r01-v8-silent-full-${{ github.run_id }}-${{ github.run_attempt }}
+          path: final_delivery
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0

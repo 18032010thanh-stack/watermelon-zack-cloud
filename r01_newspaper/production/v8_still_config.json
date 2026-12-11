@@ -1,0 +1,82 @@
+{
+  "task_id": "r01_v8_lighting_gate1",
+  "fps": 30,
+  "resolution": "1080x1920",
+  "samples": 24,
+  "quality": "final",
+  "dof": 0,
+  "blur": 0,
+  "assemble": false,
+  "final_video_authorized": false,
+  "keep_frames": true,
+  "shots_per_batch": 1,
+  "batch_strategy": "balanced_stills",
+  "parallel_batches": 5,
+  "jobs": [
+    {
+      "id": "light_opening",
+      "proof": "opening",
+      "bake": "bakes/opening.json",
+      "bake_sha256": "c81d38800da6f745bfe0ee3554a1ac858ca17c02cb294c3ca9ecd6ba9437f939",
+      "frame_list": [
+        31,
+        103
+      ],
+      "proof_frames": [
+        31,
+        103
+      ]
+    },
+    {
+      "id": "light_F1855",
+      "proof": "story",
+      "bake": "bakes/story/F1855.json",
+      "bake_sha256": "31462e9cac013a08b57a11c0e1e9bb80a624a2830530a38625040721ed5e65b3",
+      "frame_list": [
+        16
+      ],
+      "proof_frames": [
+        16
+      ],
+      "shot_id": "F1855"
+    },
+    {
+      "id": "light_F2125",
+      "proof": "story",
+      "bake": "bakes/story/F2125.json",
+      "bake_sha256": "f5083e616aac166f1c9bec155c21f96437eabfc8ded902a644cf9c572b00015f",
+      "frame_list": [
+        42
+      ],
+      "proof_frames": [
+        42
+      ],
+      "shot_id": "F2125"
+    },
+    {
+      "id": "light_F3832",
+      "proof": "story",
+      "bake": "bakes/story/F3832.json",
+      "bake_sha256": "bc037769afed5c557ab4c910dbc3dcdcdd5a3c149a3bf4799b3b079c5e34e11e",
+      "frame_list": [
+        48
+      ],
+      "proof_frames": [
+        48
+      ],
+      "shot_id": "F3832"
+    },
+    {
+      "id": "light_climax",
+      "proof": "climax",
+      "bake": "bakes/climax.json",
+      "bake_sha256": "e98581b67bd2056352cc28d854f794fb3d8a26bbd195b2645965476efb203f8a",
+      "frame_list": [
+        160
+      ],
+      "proof_frames": [
+        160
+      ]
+    }
+  ]
+}

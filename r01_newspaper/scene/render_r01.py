@@ -290,6 +290,8 @@ def render_callback():
         "frames_rendered": completed, "frame_count": len(completed),
         "render_engine": scene.render.engine, "blender_version": bpy.app.version_string,
         "samples": ARGS.samples, "quality": ARGS.quality,
+        "lighting_profile": scene.get("r01_v8_light_profile"),
+        "lighting_adapter_sha256": sha256(SCENE_DIR / "lighting_v8.py") if (SCENE_DIR / "lighting_v8.py").exists() else None,
         "source_files_unchanged": True, "compatibility_adapters": COMPATIBILITY,
         "render_seconds": round(time.perf_counter() - started, 6),
         "visual_status": "NOT_REVIEWED", "captions_rendered": False,

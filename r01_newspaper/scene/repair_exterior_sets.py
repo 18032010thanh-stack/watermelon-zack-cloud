@@ -680,7 +680,7 @@ def style_editor_head(rig,actor_name):
     hair.location=(0,-.10,.12)
     moustache=attach_native_accessory(rig,'principal','GrayOfficerStache','#deded7','editor_reused_officer_moustache')
     moustache.location.z=-.20
-    set_head_skin(rig,'#f4cb54')
+    set_head_skin(rig,'#d8b77a')
     R.STATE['actor_additions'].setdefault(actor_name,[]).extend(o for o in bpy.data.objects if o not in before)
 
 

@@ -232,14 +232,8 @@ def build(name, scene, look, data):
     variant=data['r01']['set_variant'];R.STATE['variant']=variant
     rainy=any(f.get('channels',{}).get('rain',0)>0 for f in data['r01'].get('action_frames',[]))
     indoor=variant in ('home_room','newsroom_interior','classroom','corridor','grocery')
-    look['haze']=None;look['dof']=None;look['bloom']=.025;look['sat']=1.02;look['contrast']=.015
-    look['exposure']=0
-    look['ambient']=dict(color='#cbdce7',strength=.40 if indoor else .52 if rainy else .62)
-    if rainy:
-        look['sky']=[(0,'#c3cbd0'),(.12,'#919da7'),(.6,'#687783')]
-        look['clouds']=[(.5,'#85909b'),(.75,'#b0b8be')]
-    S.sky(scene,'day',look)
-    if not indoor:S.sun(.65 if rainy else 1.65,52,-35,'#d6e0e7' if rainy else '#fff2dc',12 if rainy else 4.5)
+    import lighting_v8
+    light_profile=lighting_v8.apply(scene,look,variant,rainy)
     if variant in ('home_room','newsroom_exterior','newsroom_interior','classroom','corridor'):
         import full_interior_sets
         handles=getattr(full_interior_sets,variant)(scene,data)
@@ -270,6 +264,7 @@ def build(name, scene, look, data):
         R.fill_light((0,-45,24),(0,-30,3),3500,30)
     elif variant not in ('home_room','newsroom_interior','classroom','corridor','grocery'):
         R.fill_light((6,10,23),(0,-1,3),900 if rainy else 1200,20)
+    lighting_v8.balance_fills(scene,light_profile)
     return dict(night=False,look=look)
 
 
@@ -354,7 +349,7 @@ def style_actor(rig, actor_name, data):
         before=set(bpy.data.objects);parts=rig['parts'];head=parts['Head'];torso=parts['Torso']
         for pname,ob in parts.items():
             if pname=='Head':continue
-            if role=='editor':color='#e0d7bc' if 'Arm' in pname else '#60442d' if pname=='Torso' else '#514b40'
+            if role=='editor':color='#f2ebd4' if 'Arm' in pname else '#4e2e20' if pname=='Torso' else '#211e19'
             elif role=='teacher':color='#24384e' if 'Leg' not in pname else '#202b3b'
             else:color='#d92b3d' if pname=='Torso' else '#f0c638' if 'Arm' in pname else '#3554a3'
             ob.data.materials.clear();ob.data.materials.append(E.sleeve_material('costume_'+role+'_'+pname,color) if role in ('teacher','editor') and 'Arm' in pname else R.material('costume_'+role+'_'+pname,color,.75))
