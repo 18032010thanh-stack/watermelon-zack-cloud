@@ -83,8 +83,8 @@ class _BakerScene(anim.Scene):
         split=2.05;contact=2.60
         release_base=_held_cake_base(baker,split)
         landing={
-            'bottom':((1.7,3.5,1.55),(-90.0,0.0,14.0)),
-            'middle':((-3.8,3.5,1.15),(-90.0,8.0,-22.0)),
+            'bottom':((1.7,5.0,1.55),(-90.0,0.0,14.0)),
+            'middle':((-3.8,5.0,1.15),(-90.0,8.0,-22.0)),
         }
         cake_frames=[]
         for i in range(len(data['frames'])):
@@ -138,7 +138,7 @@ class _BakerScene(anim.Scene):
             'disable_default_props':True,'subtitles':False,
             'set_notes':{
                 'house_front_y':-6,'landing':[0,-5,3.2],'stairs_to':[0,3,0],
-                'hero_mark':[3,5,0],'baker_ground_mark':[-.5,4.2,0],
+                'hero_mark':[3,6.5,0],'baker_ground_mark':[-.5,5.7,0],
                 'first_shot_view':'camera looks outward from house/porch; hide obstructing facade/backwall in frames0:30 if needed',
             },
             'estimated_action_events':[
@@ -158,7 +158,7 @@ def build():
     S.look='day';S.skybox=True
     courier=S.actor('courier',avatar='principal',x=2.8,y=-4.0,yaw=90)
     baker=S.actor('baker',avatar='lunchlady',x=0,y=-5,yaw=0)
-    hero=S.actor('hero',avatar='principal',x=3,y=5,yaw=0)
+    hero=S.actor('hero',avatar='principal',x=3,y=6.5,yaw=0)
     for a in S.actors:
         a.held=[]
     courier.key(0,{'root.z':2.8,'arms.swing':80,'arms.raise':-3,'arms.twist':8,'head.nod':6})
@@ -183,11 +183,11 @@ def build():
     baker.key(2.40,{'root.pivot':0.0})
     FALL.rigid(baker,1.80,DURATION+.1)
     for t,x,y,z in [(1.0,0,-5,3.2),(1.80,0,-4.75,3.2),(1.96,0,-3.9,3.10),
-                     (2.20,-.12,-1.6,2.45),(2.40,-.35,1.25,.86),(77/30,-.5,4.2,0.0)]:
+                     (2.20,-.12,-1.6,2.45),(2.40,-.35,1.25,.86),(77/30,-.5,5.7,0.0)]:
         baker.key(t,{'root.x':x,'root.y':y,'root.z':z,'root.ground':1.0},ease='linear')
     baker.key(2.80,{'torso.roll':0,'torso.twist':0})
     baker.face(2.72,'pain')
-    baker.move(3.12,.38,{'torso.pitch':69,'head.nod':-34,'head.tilt':-7,
+    baker.move(3.12,.38,{'torso.pitch':69,'head.nod':-50,'head.tilt':-7,
                          'lleg.swing':-21,'rleg.swing':-21,'larm.raise':101,'rarm.raise':98,
                          'larm.swing':10,'rarm.swing':8},ease='out')
     baker.face(3.45,'worried')
@@ -217,8 +217,8 @@ def build():
     fallcam=C.shot(S,54/30,[baker,stair_box],size='group',height='ground',az=0,world_az=True,
                    el=-14,fov=50,width=.94,move='hold',drift=0)
     fallcam.key(1.80,dist=fallcam.ch['dist'].sample(1.80)*1.25,sy=-.18)
-    fallcam.move(2.00,.47,tx=-.2,ty=3.0,tz=1.6,dist=12.0,el=9,roll=-7,sy=.10)
-    fallcam.move(2.47,.16,tx=-.4,ty=4.15,tz=1.1,dist=10.8,el=10,roll=0,sy=.12)
+    fallcam.move(2.00,.47,tx=-.2,ty=4.2,tz=1.6,dist=12.0,el=9,roll=-7,sy=.10)
+    fallcam.move(2.47,.16,tx=-.4,ty=5.65,tz=1.1,dist=10.8,el=10,roll=0,sy=.12)
     C.shake(fallcam,2.12,2.57,amp=.014,vamp=.011,seed=17)
     C.shot(S,88/30,baker,size=.61,height='ground',az=12,world_az=True,el=13,fov=50,
            top_y=.43,move='push',amount=.035,drift=.035,pose_t=3.30,follow=True)

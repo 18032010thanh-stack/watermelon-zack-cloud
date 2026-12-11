@@ -14,7 +14,7 @@ def read_pose(a, phase=0):
     a.layer(lambda _,t: {'head.nod':2*math.sin(2.4*t+phase),
                          'torso.roll':.7*math.sin(1.6*t+phase),
                          'arms.swing':.8*math.sin(2.4*t+phase)})
-    a.face(0,'neutral')
+    a.face(0,None)
 
 
 def opening(anim):
@@ -43,10 +43,10 @@ def opening(anim):
     S.cam.move(.24,1.72,dist=13,ty=2.6,tz=3.9,el=46)
     c=S.cut(60/FPS,tx=.2,ty=1.1,tz=4.2,dist=10.6,az=148,el=20,fov=49)
     c.move(60/FPS,29/FPS,dist=9.6,az=153,tz=4.4)
-    c=S.cut(90/FPS,tx=100,ty=1,tz=3.7,dist=12.5,az=15,el=24,fov=48)
-    c.move(90/FPS,24/FPS,dist=11.8,az=11)
-    c=S.cut(115/FPS,tx=201,ty=0,tz=3.1,dist=16.5,az=175,el=12,fov=49)
-    c.move(115/FPS,40/FPS,dist=15.3,az=178)
+    c=S.cut(90/FPS,tx=100,ty=1,tz=3.7,dist=17.5,az=15,el=20,fov=48)
+    c.move(90/FPS,24/FPS,dist=16.7,az=11)
+    c=S.cut(115/FPS,tx=201,ty=0,tz=3.1,dist=21,az=175,el=12,fov=49)
+    c.move(115/FPS,40/FPS,dist=20,az=178)
     c=S.cut(156/FPS,tx=28.4,ty=1.2,tz=4.5,dist=9.2,az=143,el=20,fov=47)
     c.move(156/FPS,35/FPS,dist=8.6,az=149)
     d=S.bake(fps=FPS)

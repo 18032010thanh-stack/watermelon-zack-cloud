@@ -124,7 +124,8 @@
         "png": "news_baker.png",
         "ink": "news_baker_ink.png",
         "outlined_svg": "news_baker.svg",
-        "editable_svg": "news_baker_editable.svg"
+        "editable_svg": "news_baker_editable.svg",
+        "composed_png": "news_baker.png"
       },
       "text": [
         {
@@ -194,15 +195,19 @@
           0.5517578125
         ],
         "mask": "news_baker_photo_mask.png",
-        "image_supplied": false,
+        "image_supplied": true,
         "expected_source": "New render of R01 character or environment; no source video crop embedded",
-        "compose_command": "python graphics/compose_paper_photo.py news_baker path/to/new_render.png path/to/completed_page.png"
+        "compose_command": "python graphics/compose_paper_photo.py news_baker path/to/new_render.png path/to/completed_page.png",
+        "source_photo": "photos/baker.png",
+        "source_photo_sha256": "15aaf1d505c3c6e59b1a609150b2476528f410476dd3c5a44e579c34139fc324",
+        "source_type": "NEW_R01_PRODUCTION_RENDER",
+        "reference_video_pixels_used": false
       },
       "source_frame_seconds": [
         14.0
       ],
-      "description": "Newspaper print layout with blank photo slot: portrait of the recreated baker Rô",
-      "status": "TYPOGRAPHY_READY_PHOTO_PENDING_IN_SCENE_COMPARISON",
+      "description": "Newspaper print layout with new production baker portrait; face and cake readable.",
+      "status": "PHOTO_COMPOSED_PENDING_IN_SCENE_COMPARISON",
       "origin": "Generated shapes and typography from this script; no cropped reference image inside graphic."
     },
     {

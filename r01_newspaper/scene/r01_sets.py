@@ -151,6 +151,43 @@ def water_material():
     return ma
 
 
+def particle_material(kind):
+    key='particle_'+kind
+    if key in M:return M[key]
+    ma=bpy.data.materials.new('r01_'+key);ma.use_nodes=True;M[key]=ma
+    nt=ma.node_tree;nt.nodes.clear();N=nt.nodes;L=nt.links.new
+    out=N.new('ShaderNodeOutputMaterial');tr=N.new('ShaderNodeBsdfTransparent');em=N.new('ShaderNodeEmission')
+    uv=N.new('ShaderNodeTexCoord');v=N.new('ShaderNodeVectorMath');v.operation='SUBTRACT'
+    L(uv.outputs['UV'],v.inputs[0]);v.inputs[1].default_value=(.5,.5,0)
+    le=N.new('ShaderNodeVectorMath');le.operation='LENGTH';L(v.outputs['Vector'],le.inputs[0])
+    edge=N.new('ShaderNodeMapRange');L(le.outputs['Value'],edge.inputs['Value'])
+    edge.inputs['From Min'].default_value=.12;edge.inputs['From Max'].default_value=.5
+    edge.inputs['To Min'].default_value=1;edge.inputs['To Max'].default_value=0;edge.clamp=True
+    nz=N.new('ShaderNodeTexNoise');nz.inputs['Scale'].default_value=5;nz.inputs['Detail'].default_value=4
+    L(uv.outputs['UV'],nz.inputs['Vector'])
+    alpha=N.new('ShaderNodeMath');alpha.operation='MULTIPLY';L(edge.outputs['Result'],alpha.inputs[0]);L(nz.outputs['Fac'],alpha.inputs[1])
+    gain=N.new('ShaderNodeMath');gain.operation='MULTIPLY';L(alpha.outputs[0],gain.inputs[0]);gain.inputs[1].default_value=2.4 if kind=='fire' else 1.65;gain.use_clamp=True
+    ramp=N.new('ShaderNodeValToRGB')
+    if kind=='fire':
+        sep=N.new('ShaderNodeSeparateXYZ');L(uv.outputs['UV'],sep.inputs[0]);L(sep.outputs['Y'],ramp.inputs[0])
+        ramp.color_ramp.elements[0].color=S.hexcol('#ffe97c');ramp.color_ramp.elements[1].color=S.hexcol('#c62a09')
+        ramp.color_ramp.elements.new(.45).color=S.hexcol('#ff8715');em.inputs['Strength'].default_value=2
+    else:
+        L(nz.outputs['Fac'],ramp.inputs[0]);ramp.color_ramp.elements[0].color=S.hexcol('#293237');ramp.color_ramp.elements[1].color=S.hexcol('#8b9290');em.inputs['Strength'].default_value=.8
+    L(ramp.outputs['Color'],em.inputs['Color'])
+    mix=N.new('ShaderNodeMixShader');L(gain.outputs[0],mix.inputs[0]);L(tr.outputs[0],mix.inputs[1]);L(em.outputs[0],mix.inputs[2]);L(mix.outputs[0],out.inputs['Surface'])
+    try:ma.surface_render_method='BLENDED'
+    except Exception:pass
+    ma['no_haze']=True
+    return ma
+
+
+def particle(kind,loc,scale):
+    o=mesh(kind,[(-1,-1,0),(1,-1,0),(1,1,0),(-1,1,0)],[(0,1,2,3)],
+           particle_material(kind),[(0,0),(1,0),(1,1),(0,1)])
+    o.location=loc;o.scale=scale;return o
+
+
 def place(mid,loc,scale=1,yaw=0):
     return S._models().place(mid,loc,yaw=yaw,scale=scale)
 
@@ -346,12 +383,12 @@ def climax_set():
     for x in [-10,10]:
         box('speaker',(x,-33,2.8),(1.6,1.6,3),material('speaker','#141b22'))
         for z in [2,3.2]:cyl('speaker_cone',(x,-33.85,z),.5,.08,material('speaker_cone','#353d46'),rot=(90,0,0))
-    STATE['flow_root']=empty('water_flow')
+    STATE['flow_root']=empty('water_flow',(0,-1,0))
     foamma=material('foam','#e6f8f7',.28,.15)
     # Deliberately authored flow geometry: no unvalidated fluid cache dependency.
     pts=[];faces=[]
     for j in range(25):
-        u=j/24;y=-1-36*u;z=5.4*(1-u)**1.1+.32
+        u=j/24;y=-36*u;z=5.4*(1-u)**1.1+.32
         half=3+5*u
         for k in range(9):
             v=k/8;pts.append(((2*v-1)*half,y,z+.22*math.sin(u*31+v*8)))
@@ -361,7 +398,7 @@ def climax_set():
     foam=[];rng=random.Random(27)
     for i in range(85):
         u=rng.random();v=rng.uniform(-.92,.92)
-        o=sphere('whitewater',(v*(3+5*u),-1-36*u,5.4*(1-u)**1.1+.55),
+        o=sphere('whitewater',(v*(3+5*u),-36*u,5.4*(1-u)**1.1+.55),
                  (rng.uniform(.12,.5),rng.uniform(.2,.85),rng.uniform(.08,.2)),
                  foamma,STATE['flow_root'],sub=1)
         foam.append((o,u,v))
@@ -371,9 +408,9 @@ def climax_set():
     for j,(x,y) in enumerate([(-20,-30),(20,-30),(-21,-43),(21,-43),(0,-26)]):
         for i in range(7):
             xx=x+rng.uniform(-2.8,2.8);yy=y+rng.uniform(-2.5,2.5)
-            o=sphere('flame',(xx,yy,3.5+rng.random()*2),(1,1,3),material('flame%d'%(i%3),['#ff9c12','#f04a0d','#ffd54a'][i%3],.5,1.2))
+            o=particle('fire',(xx,yy,4+rng.random()*2),(1.9,3.8,1))
             fires.append((o,tuple(o.location),tuple(o.scale),i+j*7))
-            o=sphere('smoke',(xx,yy,9+rng.random()*5),(2.4,2.2,3),noise('smoke','#262c2e','#606466',3,.9,.05))
+            o=particle('smoke',(xx,yy,9+rng.random()*5),(3.8,4.3,1))
             smokes.append((o,tuple(o.location),tuple(o.scale),i+j*7))
         for i in range(4):
             o=sphere('steam',(x+rng.uniform(-2,2),y+rng.uniform(-2,2),3+i),(1.4,1.4,1.2),material('steam','#e4e9dd',.95))
@@ -500,9 +537,9 @@ def paper(actor_name,rig,filename):
     torso=rig['parts']['Torso']
     low=actor_name.startswith(('breakfast_','residential_'))
     crowd=actor_name.startswith('reader_')
-    r=empty('paper_'+actor_name,(0,1.8,.15 if low else .85 if crowd else 1.65),torso)
+    r=empty('paper_'+actor_name,(0,1.8,-.35 if low else .85 if crowd else 1.65),torso)
     # Two gently folded panels, UV aligned across a single square layout.
-    w,h=(3.5,2.9) if low else (3.6,3.4) if crowd else (4.4,4.2)
+    w,h=(3.3,2.4) if low else (3.6,3.4) if crowd else (4.4,4.2)
     verts=[(-w/2,0,-h/2),(0,-.13,-h/2),(w/2,0,-h/2),
            (-w/2,0,h/2),(0,-.13,h/2),(w/2,0,h/2)]
     ob=mesh('newspaper_'+actor_name,verts,[(0,1,4,3),(1,2,5,4)],image_material(filename),
@@ -567,18 +604,20 @@ def update(scene,rigs,data):
         u=max(0,min(1,(t-4.05)/.88));STATE['flow_root'].scale=(1,max(.02,u),1)
         for o,phase,v in STATE['foam']:
             uflow=(phase+t*.85)%1
-            o.location=(v*(3+5*uflow),-1-36*uflow,5.4*(1-uflow)**1.1+.55)
+            o.location=(v*(3+5*uflow),-36*uflow,5.4*(1-uflow)**1.1+.55)
         flood_u=max(0,min(1,(t-5.12)/1.12))
         STATE['flood'].hide_render=flood_u<=0
         STATE['flood'].scale.y=max(.01,flood_u)
         STATE['flood'].location.y=-16-23*flood_u
         for o,loc,sc,i in STATE['fires']:
             k=max(0,1-flood_u*1.25);o.hide_render=k<.015
-            o.scale=(sc[0]*(.8+.18*math.sin(t*13+i))*k,sc[1]*k,sc[2]*(.85+.3*math.sin(t*16+i*.7))*k)
+            o.scale=(sc[0]*(.8+.18*math.sin(t*13+i))*k,sc[1]*(.85+.3*math.sin(t*16+i*.7))*k,1)
+            o.rotation_euler=(scene.camera.location-o.location).to_track_quat('Z','Y').to_euler()
         for o,loc,sc,i in STATE['smokes']:
             k=max(0,1-flood_u*1.25);o.hide_render=k<.04
             o.location=(loc[0]+math.sin(t+i)*.4,loc[1],loc[2]+(t*.6+i*.2)%2)
             o.scale=tuple(v*k*(1+.13*math.sin(t*2+i)) for v in sc)
+            o.rotation_euler=(scene.camera.location-o.location).to_track_quat('Z','Y').to_euler()
         for o,loc,i in STATE['steam']:
             k=max(0,min(1,(t-5.7)*2))*max(0,1-(t-6.5)*.75)
             o.hide_render=k<.03;o.scale=(k,k,k)
