@@ -404,6 +404,8 @@ def body_material(name,role,part):
         if 'Leg' in part:
             ck=nt.nodes.new('ShaderNodeTexChecker');ck.inputs['Color1'].default_value=S.hexcol('#544839');ck.inputs['Color2'].default_value=S.hexcol('#b2a384');ck.inputs['Scale'].default_value=12
             nt.links.new(tc.outputs['Generated'],ck.inputs['Vector']);color=ck.outputs['Color']
+            color=mix(mathnode('LESS_THAN',sp.outputs['Z'],.24),color,'#548557')
+            color=mix(mathnode('LESS_THAN',sp.outputs['Z'],.065),color,'#ebe8d7')
         if 'Arm' in part:color=mix(mathnode('LESS_THAN',sp.outputs['Z'],.25),'#eee8cf',skin)
     else:
         color='#e3b02a' if role=='courier' else '#a22e33'
@@ -469,14 +471,19 @@ def style_actor(rig,actor_name,data):
             box('backpack_pocket',(0,-1.22,-.4),(1.25,.17,.7),yellow,parent=torso,bevel=.16)
             for x in [-.68,.68]:box('strap',(x,.54,.2),(.17,.13,1.6),yellow,parent=torso,bevel=.04)
     if role=='baker':
-        hat=material('beret','#612537');sphere('beret',(0,0,.77),(1.12,.72,.28),hat,head,sub=3)
-        cyl('beret_pin',(0,0,1.05),.1,.15,hat,head)
+        hat=material('beret','#612537');sphere('beret',(0,0,.73),(.78,.66,.22),hat,head,sub=3)
+        cyl('beret_pin',(0,0,.99),.075,.12,hat,head)
         black=material('mustache','#382922')
         for x in [-.21,.21]:sphere('mustache',(x,.52,-.18),(.28,.11,.09),black,head,sub=2)
         brown=material('apron','#85643e')
         box('apron',(0,.54,-.05),(1.55,.06,1.8),brown,parent=torso,bevel=.02)
         for x in [-.55,.55]:box('apron_strap',(x,.56,.75),(.18,.07,.55),brown,parent=torso)
         box('apron_pocket',(0,.59,-.32),(.9,.05,.52),material('apron_dark','#705036'),parent=torso)
+    if role=='leader' and STATE.get('proof')=='climax':
+        # The independent climax proof must retain the same mayor costume
+        # and acquired hair as the full-story adapter.
+        import repair_exterior_sets as E
+        E.style_leader_details(rig,actor_name)
     additions=[o for o in bpy.data.objects if o not in before]
     STATE['actor_additions'][actor_name]=additions
 
@@ -519,6 +526,10 @@ def cake_tier(name,r,h):
 def setup_props(rigs,data):
     for n in data.get('r01',{}).get('readers',[]):
         paper(n,rigs[n],data['r01'].get('newspapers',{}).get(n,'news_opening.png'))
+    if STATE['proof']=='opening':
+        # OP03: mother drinks while father reads. Reuse the acquired tea cup.
+        import full_interior_sets as I
+        STATE['breakfast_drinking_cup']=I.teacup_asset('opening_mom_drinking_cup',height=.43,saucer=False)
     if STATE['proof']=='baker':
         for n,r,h in [('bottom',1.55,.95),('middle',1.15,.8),('top',.72,.65)]:cake_tier(n,r,h)
     STATE['rigs']=rigs
@@ -536,6 +547,11 @@ def update(scene,rigs,data):
     for n,obs in STATE['paper_objects'].items():
         for o in obs:o.hide_render=not fr['actors'][n].get('vis',True)
     proof=STATE['proof']
+    if proof=='opening' and 'breakfast_drinking_cup' in STATE:
+        cup=STATE['breakfast_drinking_cup']
+        hand=rigs['breakfast_0']['parts']['Right Arm']
+        cup.location=hand.matrix_world @ Vector((0,.23,-.85))
+        cup.rotation_euler=(0,0,0)
     if proof=='baker':
         for ob in STATE['baker_front']:hide_tree(ob,f<30)
         cf=data.get('r01',{}).get('cake_frames',[])
@@ -543,6 +559,15 @@ def update(scene,rigs,data):
             for tier in cf[f]['tiers']:
                 root=STATE['cake'][tier['id']];root.location=tier['loc']
                 root.rotation_euler=tuple(math.radians(v) for v in tier['rot_deg'])
+                # Impact leaves visible compression in the reused cake geometry.
+                # Correct side-tier height by its compressed radius so it remains
+                # supported by the pavement instead of floating after squashing.
+                damage=max(0,min(1,(t-2.60)/.12))
+                if tier['id']=='top':
+                    root.scale=(1+.08*damage,1+.04*damage,1-.28*damage)
+                else:
+                    root.scale=(1+.05*damage,1-.12*damage,1-.10*damage)
+                    root.location.z-={'bottom':1.55,'middle':1.15}[tier['id']]*.12*damage
                 hide_tree(root,not tier.get('visible',True))
     if proof=='climax':
         STATE['wheel'].rotation_euler[1]=math.radians(20*math.sin(t*5)+max(0,t-2.6)*160)

@@ -50,7 +50,7 @@
       "bytes": 19036,
       "downloaded": "2026-12-11",
       "visual_checked": true,
-      "modifications": "Uniform scale; retained actual pie and plate; no procedural replacement."
+      "modifications": "Normalize and scale, including adjusted thickness; original acquired pie, plate and mesh retained; no procedural replacement."
     },
     {
       "file": "assets/balloon_google.glb",
@@ -112,6 +112,11 @@
       "source": "assets/avatars_classic/pizza_guy/avatar.json",
       "part": "Red Cap",
       "adapter_change": "Reused cap for driver and pupil variants; recolor only, not rebuilt."
+    },
+    {
+      "source": "assets/models/9870718323/model.npz",
+      "part": "door leaf (12 faces) and knobs (160 faces)",
+      "adapter_change": "Reuse original leaf/knob topology for the closed SmallHouse accusation door; fit dimensions and teal material only. For baker retreat, omit duplicate inner leaf/knobs and its 24 decorative panel faces from the instance while retaining outer animated door, jambs and the acquired house. Original NPZ unchanged."
     }
   ]
 }

@@ -14,7 +14,7 @@ def read_pose(a, phase=0):
     a.layer(lambda _,t: {'head.nod':2*math.sin(2.4*t+phase),
                          'torso.roll':.7*math.sin(1.6*t+phase),
                          'arms.swing':.8*math.sin(2.4*t+phase)})
-    a.face(0,None)
+    a.face(0,'neutral')
 
 
 def opening(anim):
@@ -32,7 +32,10 @@ def opening(anim):
         a=S.actor('breakfast_%d'%i,avatar=av,x=x,y=y,yaw=0)
         read_pose(a,i)
         a.key(0,{'root.ground':0,'root.z':.2,'legs.swing':87,'head.nod':22})
-        readers.append(a.name)
+        if i==0:
+            a.key(0,{'rarm.swing':112,'rarm.twist':42,'larm.swing':35,'head.nod':6})
+        else:
+            readers.append(a.name)
     for i,(x,y,av) in enumerate([(1998.3,0,'teacher'),(2001,.5,'principal'),(2003.7,1,'mom')]):
         a=S.actor('residential_%d'%i,avatar=av,x=x,y=y,yaw=180)
         read_pose(a,i);readers.append(a.name)
@@ -43,8 +46,8 @@ def opening(anim):
     S.cam.move(.24,1.72,dist=13,ty=2.6,tz=3.9,el=46)
     c=S.cut(60/FPS,tx=.3,ty=1.0,tz=4.7,dist=10.2,az=245,el=15,fov=49)
     c.move(60/FPS,29/FPS,dist=9.8,az=240,tz=4.7)
-    c=S.cut(90/FPS,tx=1000.1,ty=.6,tz=3.6,dist=11.8,az=-25,el=19,fov=46)
-    c.move(90/FPS,24/FPS,dist=11.5,az=-23)
+    c=S.cut(90/FPS,tx=1000.65,ty=.6,tz=3.9,dist=12.4,az=-25,el=17,fov=46)
+    c.move(90/FPS,24/FPS,dist=12.1,az=-23)
     c=S.cut(115/FPS,tx=2001,ty=.5,tz=4.0,dist=14.5,az=164,el=12,fov=46)
     c.move(115/FPS,40/FPS,dist=14.1,az=162)
     c=S.cut(156/FPS,tx=28.4,ty=.8,tz=4.5,dist=9.8,az=240,el=25,fov=47)
@@ -91,7 +94,7 @@ def climax(anim):
     a.layer(wheel_contact)
     a.move(3.28,.18,{'arms.swing':15,'arms.raise':5,'torso.pitch':0,'head.nod':0})
     # Citizens are staged below the dam, and visibly react after the flood.
-    for i,(x,y,av) in enumerate([(-2,-42,'teacher'),(-6,-44,'dad'),(2.5,-45,'mom'),
+    for i,(x,y,av) in enumerate([(-2,-42,'teacher'),(-5.4,-40.9,'dad'),(1.4,-41.2,'mom'),
                                 (7,-46,'ben'),(-11,-47,'fogg'),(12,-43,'lunchlady'),
                                 (-16,-38,'skye'),(17,-38,'gary')]):
         n='leader' if i==0 else 'wet_citizen_%d'%i
@@ -99,7 +102,7 @@ def climax(anim):
         p.face(0,'terror');p.key(0,{'arms.raise':30,'head.nod':-10})
         p.move(5.2,.7,{'arms.raise':5,'head.nod':25,'torso.pitch':5})
         p.face(6.0,'shock')
-        p.key(7.5,{'head.nod':25,'arms.raise':3})
+        p.key(7.5,{'head.nod':8,'arms.raise':3,'torso.pitch':0})
         p.move(8.45,.55,{'head.nod':-6,'arms.raise':42,'arms.swing':25})
         p.layer(lambda _,t,ph=i: {'head.tilt':2*math.sin(t*3+ph)})
     # Seven observed cuts. Camera travel and lens are reconstruction estimates.

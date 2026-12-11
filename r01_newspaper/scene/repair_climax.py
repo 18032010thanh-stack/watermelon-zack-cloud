@@ -7,6 +7,7 @@ the imported asset catalogue. Dam, sluice, spillway and stage are story props.
 import math
 import random
 import bpy
+from mathutils import Vector
 
 STAGE_CENTER = (-19.0, -27.0)
 STAGE_TOP = 2.0
@@ -49,6 +50,7 @@ def build(R):
     R.box('outlet_tunnel_floor',(0,4,4.45),(8.9,12,.2),rock,bevel=.04)
     R.box('tunnel_rear_shadow',(0,9.05,8),(8.8,.08,7.2),R.material('tunnel_dark','#111d20'),bevel=0)
     R.box('dam_walkway',(0,4,17.85),(46,8,.5),R.noise('damtop','#697c53','#adb37c',4,.84,.15))
+    R.box('crest_observation_ledge',(-5.5,-1.3,17.75),(5,2.8,.5),stone,bevel=.10)
     R.box('reservoir',(0,29,16.4),(98,49,.38),water,bevel=0)
     # Layered cliffs give the close wheel view a lake and mountain horizon.
     for i in range(13):
@@ -134,6 +136,10 @@ def build(R):
         for face in curtain.data.polygons:face.use_smooth=True
         solid=curtain.modifiers.new('cloth_thickness','SOLIDIFY');solid.thickness=.045
         R.cyl('curtain_rod',(x,sy-.3,10.16),.065,3.35,steel,rot=(0,90,0),vertices=12)
+        # Physical hangers meet the roof underside; the rod must not float
+        # in the open span between the four corner posts.
+        for dx in (-1.48,1.48):
+            R.cyl('curtain_roof_hanger',(x+dx,sy-.3,10.61),.055,.95,steel,vertices=12)
     R.STATE['wet_stage_controls']=[]
     for ma in (timber,R.material('curtain','#efd9ae')):
         nt=ma.node_tree;bs=nt.nodes['Principled BSDF'];mix=nt.nodes.new('ShaderNodeMixRGB');mix.blend_type='MULTIPLY'
@@ -172,6 +178,39 @@ def build(R):
         for dx in (-3.5,3.5):
             for dy in (-2.6,2.6):R.cyl('canopy_pole',(x+dx,y+dy,4.25 if i==1 else 3),.09,8.5 if i==1 else 6,steel,vertices=12)
         R.place('14281230139',(x-.7,y,2.82),scale=.65)
+
+    # The wide fire beat needs visible fuel. Reuse the acquired wooden chair
+    # and approved newspaper graphics, keeping the elephant aisle unobstructed.
+    R.STATE['festival_fuel_controls']=[]
+    def fuel_materials(root,charred=True):
+        for ob in [root]+list(root.children_recursive):
+            if ob.type!='MESH':continue
+            ob.data=ob.data.copy();sources=list(ob.data.materials);ob.data.materials.clear()
+            for source in sources:
+                ma=source.copy();ma.name=source.name+'_festival_fuel';ob.data.materials.append(ma)
+                if not ma.use_nodes:continue
+                for bs in [n for n in ma.node_tree.nodes if n.type=='BSDF_PRINCIPLED']:
+                    nt=ma.node_tree;mix=nt.nodes.new('ShaderNodeMixRGB');mix.blend_type='MULTIPLY'
+                    mix.inputs[0].default_value=0;mix.inputs[2].default_value=(.10,.085,.065,1)
+                    if bs.inputs['Base Color'].is_linked:nt.links.new(bs.inputs['Base Color'].links[0].from_socket,mix.inputs[1])
+                    else:mix.inputs[1].default_value=bs.inputs['Base Color'].default_value
+                    nt.links.new(mix.outputs[0],bs.inputs['Base Color'])
+                    R.STATE['festival_fuel_controls'].append((mix,bs,float(bs.inputs['Roughness'].default_value),charred))
+    for i,x in enumerate((-3.2,3.2)):
+        chair=story_asset('wooden_chair_voxeldev.glb',3.3)
+        chair.location=(x,-52.5,0);chair.rotation_euler=(math.radians(18 if i else -12),0,math.radians(25 if i else -20))
+        bpy.context.view_layer.update()
+        floor=min((ob.matrix_world@Vector(c)).z for ob in chair.children_recursive if ob.type=='MESH' for c in ob.bound_box)
+        chair.location.z+=.02-floor;fuel_materials(chair)
+    for x in (-26,-23,-20,-17):
+        chair=story_asset('wooden_chair_voxeldev.glb',3.6)
+        chair.location=(x,-36,0);chair.rotation_euler.z=math.pi
+        fuel_materials(chair,False)
+    for x in (-4.8,4.8):
+        for i in range(3):
+            page=R.sign('news_hero_headline.png',(x+(i-1)*.32,-43+(i-1)*.27,.025+i*.014),2.5,1.85)
+            page.rotation_euler=(math.radians(-90),0,math.radians(-16+i*18))
+            fuel_materials(page)
     for i,(x,y) in enumerate([(-34,-15),(34,-16),(-36,-41),(36,-44),(-24,-66),(25,-66)]):
         R.tree(x,y,scale=1.5,seed=75+i);R.place('15077974482',(x*.9,y,0),scale=.47)
     for x in (-17,17):R.place('14874085291',(x,-59,0),scale=.8,yaw=180)
@@ -210,6 +249,22 @@ def build(R):
     R.STATE['flow_material']=flowma
     flow=R.mesh('connected_water_volume',pts,faces,flowma,parent=flowroot);R.STATE['flow']=flow;R.STATE['flow_grid']=(n,m)
     for p in flow.data.polygons:p.use_smooth=True
+    # Extend the same water volume through the visible tunnel. Starting only
+    # at the outside lip left a dry strip between the dark mouth and the flow.
+    inletverts=[];inletfaces=[]
+    for layer in range(2):
+        for y in (0.0,10.3):
+            for k in range(m):
+                x,_,z=flow_point(0,2*k/(m-1)-1)
+                inletverts.append((x,y,z if layer==0 else 4.44))
+    for k in range(m-1):
+        inletfaces.append((k,k+1,m+k+1,m+k))
+        inletfaces.append((2*m+k,3*m+k,3*m+k+1,2*m+k+1))
+        inletfaces.append((k,2*m+k,2*m+k+1,k+1))
+        inletfaces.append((m+k,m+k+1,3*m+k+1,3*m+k))
+    inletfaces.extend([(0,m,3*m,2*m),(m-1,3*m-1,4*m-1,2*m-1)])
+    inlet=R.mesh('connected_tunnel_water',inletverts,inletfaces,flowma,parent=flowroot)
+    R.STATE['inlet_water']=inlet
     foam=[];rng=random.Random(27);foamma=R.material('foam','#d9f5f0',.34,.08)
     for i in range(100):
         u=rng.random();v=rng.uniform(-.96,.96);p=flow_point(u,v)
@@ -276,9 +331,9 @@ def build(R):
         for i in range(6):
             spread=.6 if j>=4 else 2.0
             xx=x+rng.uniform(-spread,spread);yy=y+rng.uniform(-1.3,1.3)
-            base=2.0 if j==3 else 0.0
-            h=2.5+rng.random()*.85
-            o=R.particle('fire',(xx,yy,base+h*.88),(1.45 if j>=4 else 1.75,h,1))
+            base=2.0 if j==3 else 2.8 if j<3 else 0.0
+            h=(4.4 if j==3 else 3.8 if j<3 else 2.5)+rng.random()*.85
+            o=R.particle('fire',(xx,yy,base+h*.88),(1.45 if j>=4 else 2.1,h,1))
             fires.append((o,tuple(o.location),tuple(o.scale),i+j*6))
             o=R.particle('smoke',(xx,yy,8+rng.random()*4.4),(2.8,3.8,1))
             smokes.append((o,tuple(o.location),tuple(o.scale),i+j*6))
@@ -331,6 +386,12 @@ def update(R,scene,t,gate_open,flow_u,flood_u,fire,smoke,stage_fire=0):
             vertices[j*m+k].co=(x,y,z)
             vertices[n*m+j*m+k].co=(x,y,max(.08,z-.62))
     R.STATE['flow'].data.update()
+    inlet=R.STATE['inlet_water']
+    for j in range(2):
+        for k in range(m):
+            x,_,z=flow_point(0,2*k/(m-1)-1,t)
+            inlet.data.vertices[j*m+k].co=(x,10.3*j,z)
+    inlet.data.update()
     front=flow_point(max(.01,flow_u),0,t);crest=R.STATE['wave_front']
     crest.location=(0,front[1],front[2]-.1)
     half=flow_point(max(.01,flow_u),1,t)[0]
@@ -363,11 +424,15 @@ def update(R,scene,t,gate_open,flow_u,flood_u,fire,smoke,stage_fire=0):
     if 'Coat Weight' in bsdf.inputs:bsdf.inputs['Coat Weight'].default_value=.32*flood_u
     for mix,bs,rough in R.STATE.get('wet_stage_controls',[]):
         mix.inputs[0].default_value=flood_u;bs.inputs['Roughness'].default_value=rough*(1-flood_u)+.38*flood_u
+    for mix,bs,rough,charred in R.STATE.get('festival_fuel_controls',[]):
+        mix.inputs[0].default_value=.84*max(clamp(fire),flood_u) if charred else .28*flood_u
+        bs.inputs['Roughness'].default_value=rough*(1-flood_u)+.40*flood_u
     for o,loc,sc,i in R.STATE['fires']:
         is_stage=loc[0]<-8 and loc[1]>-35
         k=clamp(max(fire,stage_fire if is_stage else 0))
         o.hide_render=k<.02
-        o.location.z=(2.0 if is_stage else 0.0)+sc[1]*k*.88
+        base=loc[2]-sc[1]*.88
+        o.location.z=base+sc[1]*k*.88
         o.scale=(sc[0]*(.88+.15*math.sin(t*13+i))*k,sc[1]*(.90+.19*math.sin(t*16+i*.7))*k,1)
         o.rotation_euler=(scene.camera.location-o.location).to_track_quat('Z','Y').to_euler()
     for o,loc,sc,i in R.STATE['smokes']:

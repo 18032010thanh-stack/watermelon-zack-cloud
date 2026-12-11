@@ -119,3 +119,22 @@ Canary F3567 v3 bị loại vì cộng cao độ hai lần. Bản v9 khởi tạ
 Đã freeze phần sở hữu để root rebake/rerender 23 job festival và toàn bộ `review_climax`. Registry, SHA256, ảnh canary được chọn và khác biệt bố cục ở `audit_20261211/native_review_v2/qa/festival_native_repair_status.json`. Local Blender4.3.2/360×640/8 samples chỉ là bằng chứng sửa lỗi, không thay kiểm native Blender5.0.1/1080×1920. Các production bake/config/manifest chưa bị agent này ghi lại; hash mục 8 vẫn là phiên bản trước vòng native, không phải hash bake sắp phát hành.
 
 Khác biệt phải kê khai: F4462 dùng reverse eyeline để thấy mặt ngẩng; VAL06 dùng góc chéo và rèm che một phần biển hậu cảnh; F3567 dùng crest có lan can phía trước thay khoảng chân đá mở của nguồn. Không tuyên bố pixel-identical. Chưa chứng nhận motion/final và chưa được phép xuất video final.
+
+
+## 10. Native V3: kiểm đủ 35 ảnh và freeze sửa lần 4
+
+Đã mở đủ 35 ảnh festival/climax của commit `01ca45efb388a6d559f8a0edce2c05eb4cc56a6e`; kết quả ghi ở `native_review_v3/qa/proof_final.json` và `.md`. Có 20 ảnh không có blocker mới, 15 ảnh BLOCKER. Tất cả trạng thái BLOCKER vẫn mô tả PNG native cũ, không được đổi thành đạt từ canary local. Root hỗ trợ 9 ảnh, interior hỗ trợ 7 ảnh; khi hợp nhất đã đối chiếu hash ảnh và đường dẫn nguồn.
+
+Sửa bối cảnh/lễ hội: camera F3331/F3973 đưa footprint sân khấu và khu cháy vào khung; F3600 hạ vai trò foreground của bé để thấy lễ hội phía dưới. Các wide có người đi cà kheo, clown/đuốc, voi và quầy pie ở đúng vị trí chung. Dùng asset ghế gỗ đã có cho khán giả/nhiên liệu cùng đồ họa báo đã duyệt ở hai cụm cháy; chân ghế đặt sát nền sau khi xoay. Flame bắt đầu ở mặt bàn/quầy, không lơ lửng trên nền. Các vật liệu nhiên liệu chuyển cháy sẫm và ướt theo state chung. Canary F3801 không thấy ghế/paper giao cắt chân voi.
+
+F3676 và F4084 dùng cùng ledge hỗ trợ pelvis z18, root z16 và chân thả ở phía trước đập; chấm dứt trạng thái đứng thay ngồi ở hai beat này. Ledge mới có footprint5×2.8 studs, topz18. Tờ báo F4492 được đặt hoàn toàn dưới nước: các panel trải từz.08 đến.18, thấp hơn mặt nước.29, nên không còn dải xanh cắt ngang panel tại mặt nước. Vị trí backpack ở các shot quan sát được giữ cùng tọa độ.
+
+F3720 dùng asset Kenney pie giữ nguyên hình học; scale(2,2,2.2) thay việc ép mỏng. Camera nhìn thấy cả mép đĩa và mặt lattice. Baker đứngx16.35,y−31.3, piecenterx21.2,y−33; đã tính toàn49frame để mép tay trái không vượtx18.826, trong khi mép pie bắt đầux18.978, hở khoảng.15stud. Canary cuối `fix_v6/F3720/0025.png` thấy mặt baker, bàn, pie và khoảng hở tay; crop rìa pie/khách là khác biệt bố cục đã khai báo.
+
+F3832/F3927 dùng chung quỹ đạo torch: đầu cháy đi qua vùng giữa phía trên mũ, không xuyên mũ/đầu trước tai nạn. Điểm bắt đầu cảnh chạm rèm dùng cùng helper để không đổi chỗ đuốc qua cut. Cloth rod có hai hanger nối trực tiếp mặt dưới mái; không còn thanh/rèm treo rời.
+
+Nước có thêm mesh inlet kín dùng cùng cross section và material với dòng ngoài cửa, kéo từworldy−1 đến9.3. Vì thế miệng cống không còn khoảng sàn đá khô giữa lòng cửa và đầu dòng. Mesh dùng chung flow_root nên cửa đóng vẫn không có outflow. Canary106/119/124 đã mở thực tế để kiểm trạng thái đóng→mở.
+
+VAL07 kéo hai người cạnh leader vào cùng cỡ khung và giảm cúi đầu; cả ba mặt đọc được. Proof climax gọi cùng `E.style_leader_details` như story để thống nhất tóc/tuxedo, chỉ trong nhánh proofclimax; các sửa baker/opening do root giữ nguyên. Canary209/250 thấy hanger và nhóm phản ứng mới.
+
+Freeze để root rebake và render lại toàn23festival jobs cùng12ảnh của review_climax. Danh sách job, codehash, functionhash và canary ở `native_review_v3/qa/proof_revision4_freeze.json`. Các canary là kiểm lỗi cục bộ Blender4.3.2/360×640/8samples, có canary trước các thay đổi không liên quan về vị trí baker/giá rèm; không phải một bộ preview native đồng nhất. Chưa sửa productionbake/config/manifest và chưa xuất final video. Native replacement phải được mở lại trước khi có thể kết luận chất lượng.

@@ -91,7 +91,10 @@ def main():
         name=f"{row['id']}_s{row['source_frame']:04d}.png"
         dest=raw/name;shutil.copy2(files[k],dest)
         check=visual.get(row['id'],{})
-        info=dict(row,file='PNG_GOC/'+name,sha256=sha(dest),commit=heads[row['job']],
+        image_sha=sha(dest)
+        if check:
+            assert check.get('render_sha256')==image_sha, 'Visual review refers to different image bytes: '+row['id']
+        info=dict(row,file='PNG_GOC/'+name,sha256=image_sha,commit=heads[row['job']],
                   render_identity=receipts[row['job']]['render_identity'],
                   image_size=cfg['resolution'],quality_preset=cfg['quality'],samples=cfg['samples'],
                   visual_review_status=check.get('status','REQUIRES_IMAGE_REVIEW'),

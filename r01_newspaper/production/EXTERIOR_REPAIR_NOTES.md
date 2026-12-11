@@ -113,3 +113,21 @@ Các thay đổi này ảnh hưởng toàn bộ variant tương ứng, kể cả
 - F1227 được mở lại sau cross-review của root: canary v1 không đủ bằng chứng chai cầm/biểu cảm đúng. `angry.png` của nguồn tác giả thực tế có nét buồn; root xử lý mapping semantic trong bake, không sửa texture tác giả. Root đồng thời nới camera để chai cầm tay nằm trong khung. Không đổi báo cáo v1 thành PASS để che lỗi đã tìm thấy.
 
 Các báo cáo canary chỉ là bằng chứng sửa bố cục. Nghiệm thu ảnh cuối phải mở lại đủ47 job ngoại cảnh và3 mốc bể trong native revision3 của đúng commit; việc có mã hoặc file render không tự tạo PASS.
+
+
+## Native v3 — kiểm đủ 50 ảnh và sửa các lỗi còn lại
+
+Đã mở 50 ảnh ngoại cảnh native của commit `01ca45efb388a6d559f8a0edce2c05eb4cc56a6e`: 37 ảnh không có blocker, 13 ảnh cần thay. `native_review_v3/qa/exterior_final.json` giữ nguyên trạng thái lỗi của các ảnh đã xuất; canary sửa sau không được dùng để đánh dấu bản native cũ đạt.
+
+- F0498: mở lá cửa native nằm sâu sau cửa ngoài, giữ khung nhà gốc, thêm mặt sàn kiến trúc giữa hai ngưỡng để nhân vật có lối đi thật.
+- F1077: dời người hàng xóm khỏi đường đi của hero, giữ hành động đi qua nhóm.
+- F1371/F1423: dòng chữ chuyển lên lá cửa kín tái dùng từ model nhà9870718323; không còn bị cánh chớp cắt chữ. Bỏ các arm stop keys ghi đè phản ứng ôm đầu.
+- F1534: biểu cảm có nước mắt và cửa chớp vẫn đóng, giữ liên tục với shot trước.
+- F1855: giữ nguyên basin/sân/nhà/đồi và hero đứng ngoài bể; chỉ thêm phản ứng giật mình cùng giọt nước ở cuối cảnh. Đầu và giữa cảnh không có splash.
+- F2560: bàn tay đưa lên cằm để đọc ý nghĩ kế hoạch, không giữ hai tay đưa trước ngực.
+- F2904/F2946: có hero/backpack tham gia đẩy, nhóm đứng quanh đuôi và hông, tránh che cả xe; gốc xe bám theo vị trí bàn tay đẩy để sửa khe hở.
+- F2970: nhóm trách móc đứng hoàn toàn ngoài footprint xe, tránh người nằm trong thân bus.
+- F3180/F3273: biểu cảm và cử chỉ phản đối được giữ, không bị key talk sau đó ghi đè.
+- F3382: kết luận canary cũ về bóng bị bác bởi ảnh native v3. Chùm bóng được giãn góc/cao độ, tay giữ dây nâng và khóa đúng kênh để walk không kéo về hông; vẫn dùng GLB bóng+dây nguyên bản.
+
+Ảnh canary mới và scope thay nằm tại `audit_20261211/repair_work/exterior/native_v3_canary_v3`. Chỉ sau khi mở lại native replacement mới chốt trạng thái đưa người dùng xem; không sản xuất final video.

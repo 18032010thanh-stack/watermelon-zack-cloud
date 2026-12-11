@@ -1,8 +1,8 @@
 {
-  "revision": "v3_visual_fixes",
+  "revision": "v4_targeted_except_pool",
   "final_video_authorized": false,
-  "primary_edit_units": 118,
-  "total_still_frames": 133,
+  "primary_edit_units": 69,
+  "total_still_frames": 79,
   "frame_convention": "source is zero based CFR30; local_png_frame is one based",
   "visual_status": "PENDING_ACTUAL_IMAGE_REVIEW",
   "images": [
@@ -67,18 +67,6 @@
       "kind": "primary_edit_unit"
     },
     {
-      "id": "F0192",
-      "job": "review_F0192",
-      "bake_id": "F0192",
-      "local_png_frame": 15,
-      "source_frame": 206,
-      "source_time_s": 6.866666666666666,
-      "baseline_preview_number": 4,
-      "set": "street",
-      "action": "rain_readers",
-      "kind": "primary_edit_unit"
-    },
-    {
       "id": "F0219",
       "job": "review_F0219",
       "bake_id": "F0219",
@@ -88,54 +76,6 @@
       "baseline_preview_number": 3,
       "set": "home_room",
       "action": "traffic_reader",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F0246",
-      "job": "review_F0246",
-      "bake_id": "F0246",
-      "local_png_frame": 18,
-      "source_frame": 263,
-      "source_time_s": 8.766666666666667,
-      "baseline_preview_number": null,
-      "set": "street",
-      "action": "traffic_walk",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F0282",
-      "job": "review_F0282",
-      "bake_id": "F0282",
-      "local_png_frame": 20,
-      "source_frame": 301,
-      "source_time_s": 10.033333333333333,
-      "baseline_preview_number": null,
-      "set": "street",
-      "action": "lottery_closed",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F0322",
-      "job": "review_F0322",
-      "bake_id": "F0322",
-      "local_png_frame": 24,
-      "source_frame": 345,
-      "source_time_s": 11.5,
-      "baseline_preview_number": null,
-      "set": "street",
-      "action": "lottery_hero",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F0370",
-      "job": "review_F0370",
-      "bake_id": "F0370",
-      "local_png_frame": 21,
-      "source_frame": 390,
-      "source_time_s": 13.0,
-      "baseline_preview_number": null,
-      "set": "newsroom_exterior",
-      "action": "track_record",
       "kind": "primary_edit_unit"
     },
     {
@@ -184,18 +124,6 @@
       "baseline_preview_number": null,
       "set": "home_room",
       "action": "baker_wait",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F0594",
-      "job": "review_F0594",
-      "bake_id": "F0594",
-      "local_png_frame": 23,
-      "source_frame": 616,
-      "source_time_s": 20.533333333333335,
-      "baseline_preview_number": null,
-      "set": "street",
-      "action": "five_oclock",
       "kind": "primary_edit_unit"
     },
     {
@@ -391,18 +319,6 @@
       "kind": "primary_edit_unit"
     },
     {
-      "id": "F1039",
-      "job": "review_F1039",
-      "bake_id": "F1039",
-      "local_png_frame": 19,
-      "source_frame": 1057,
-      "source_time_s": 35.233333333333334,
-      "baseline_preview_number": null,
-      "set": "street",
-      "action": "community_read",
-      "kind": "primary_edit_unit"
-    },
-    {
       "id": "F1077",
       "job": "review_F1077",
       "bake_id": "F1077",
@@ -412,78 +328,6 @@
       "baseline_preview_number": null,
       "set": "street",
       "action": "hero_neighbors",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F1108",
-      "job": "review_F1108",
-      "bake_id": "F1108",
-      "local_png_frame": 26,
-      "source_frame": 1133,
-      "source_time_s": 37.766666666666666,
-      "baseline_preview_number": 8,
-      "set": "home_front",
-      "action": "sandbags",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F1158",
-      "job": "review_F1158",
-      "bake_id": "F1158",
-      "local_png_frame": 14,
-      "source_frame": 1171,
-      "source_time_s": 39.03333333333333,
-      "baseline_preview_number": null,
-      "set": "home_front",
-      "action": "watergun_intro",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F1186",
-      "job": "review_F1186",
-      "bake_id": "F1186",
-      "local_png_frame": 21,
-      "source_frame": 1206,
-      "source_time_s": 40.2,
-      "baseline_preview_number": null,
-      "set": "home_front",
-      "action": "watergun_take",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F1227",
-      "job": "review_F1227",
-      "bake_id": "F1227",
-      "local_png_frame": 30,
-      "source_frame": 1256,
-      "source_time_s": 41.86666666666667,
-      "baseline_preview_number": 9,
-      "set": "grocery",
-      "action": "grocery_refusal",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F1291",
-      "job": "review_F1291",
-      "bake_id": "F1291",
-      "local_png_frame": 21,
-      "source_frame": 1311,
-      "source_time_s": 43.7,
-      "baseline_preview_number": null,
-      "set": "home_front",
-      "action": "firetruck_arrive",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F1333",
-      "job": "review_F1333",
-      "bake_id": "F1333",
-      "local_png_frame": 19,
-      "source_frame": 1351,
-      "source_time_s": 45.03333333333333,
-      "baseline_preview_number": null,
-      "set": "home_front",
-      "action": "firefighters",
       "kind": "primary_edit_unit"
     },
     {
@@ -511,42 +355,6 @@
       "kind": "primary_edit_unit"
     },
     {
-      "id": "F1459",
-      "job": "review_F1459",
-      "bake_id": "F1459",
-      "local_png_frame": 31,
-      "source_frame": 1489,
-      "source_time_s": 49.63333333333333,
-      "baseline_preview_number": null,
-      "set": "home_front",
-      "action": "neighbours_reject",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F1521",
-      "job": "review_F1521",
-      "bake_id": "F1521",
-      "local_png_frame": 7,
-      "source_frame": 1527,
-      "source_time_s": 50.9,
-      "baseline_preview_number": null,
-      "set": "home_front",
-      "action": "shutters_close",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F1521_contact_0013",
-      "job": "review_F1521",
-      "bake_id": "F1521",
-      "local_png_frame": 13,
-      "source_frame": 1533,
-      "source_time_s": 51.1,
-      "baseline_preview_number": null,
-      "set": "home_front",
-      "action": "shutters_close",
-      "kind": "contact_or_state_check"
-    },
-    {
       "id": "F1534",
       "job": "review_F1534",
       "bake_id": "F1534",
@@ -559,186 +367,6 @@
       "kind": "primary_edit_unit"
     },
     {
-      "id": "F1546",
-      "job": "review_F1546",
-      "bake_id": "F1546",
-      "local_png_frame": 37,
-      "source_frame": 1582,
-      "source_time_s": 52.733333333333334,
-      "baseline_preview_number": 10,
-      "set": "classroom",
-      "action": "classroom_high",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F1620",
-      "job": "review_F1620",
-      "bake_id": "F1620",
-      "local_png_frame": 27,
-      "source_frame": 1646,
-      "source_time_s": 54.86666666666667,
-      "baseline_preview_number": null,
-      "set": "classroom",
-      "action": "bullies_laugh",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F1674",
-      "job": "review_F1674",
-      "bake_id": "F1674",
-      "local_png_frame": 23,
-      "source_frame": 1696,
-      "source_time_s": 56.53333333333333,
-      "baseline_preview_number": null,
-      "set": "classroom",
-      "action": "friend_turns",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F1720",
-      "job": "review_F1720",
-      "bake_id": "F1720",
-      "local_png_frame": 19,
-      "source_frame": 1738,
-      "source_time_s": 57.93333333333333,
-      "baseline_preview_number": null,
-      "set": "corridor",
-      "action": "desk_exile",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F1758",
-      "job": "review_F1758",
-      "bake_id": "F1758",
-      "local_png_frame": 15,
-      "source_frame": 1772,
-      "source_time_s": 59.06666666666667,
-      "baseline_preview_number": 11,
-      "set": "corridor",
-      "action": "teacher_orders",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F1788",
-      "job": "review_F1788",
-      "bake_id": "F1788",
-      "local_png_frame": 15,
-      "source_frame": 1802,
-      "source_time_s": 60.06666666666667,
-      "baseline_preview_number": null,
-      "set": "corridor",
-      "action": "friends_doubt",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F1818",
-      "job": "review_F1818",
-      "bake_id": "F1818",
-      "local_png_frame": 19,
-      "source_frame": 1836,
-      "source_time_s": 61.2,
-      "baseline_preview_number": null,
-      "set": "corridor",
-      "action": "hero_defends",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F1855",
-      "job": "review_F1855",
-      "bake_id": "F1855",
-      "local_png_frame": 16,
-      "source_frame": 1870,
-      "source_time_s": 62.333333333333336,
-      "baseline_preview_number": 12,
-      "set": "pool",
-      "action": "pool_gag",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F1855_contact_0001",
-      "job": "review_F1855",
-      "bake_id": "F1855",
-      "local_png_frame": 1,
-      "source_frame": 1855,
-      "source_time_s": 61.833333333333336,
-      "baseline_preview_number": null,
-      "set": "pool",
-      "action": "pool_gag",
-      "kind": "contact_or_state_check"
-    },
-    {
-      "id": "F1855_contact_0033",
-      "job": "review_F1855",
-      "bake_id": "F1855",
-      "local_png_frame": 33,
-      "source_frame": 1887,
-      "source_time_s": 62.9,
-      "baseline_preview_number": null,
-      "set": "pool",
-      "action": "pool_gag",
-      "kind": "contact_or_state_check"
-    },
-    {
-      "id": "F1888",
-      "job": "review_F1888",
-      "bake_id": "F1888",
-      "local_png_frame": 15,
-      "source_frame": 1902,
-      "source_time_s": 63.4,
-      "baseline_preview_number": null,
-      "set": "corridor",
-      "action": "friends_disbelieve",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F1917",
-      "job": "review_F1917",
-      "bake_id": "F1917",
-      "local_png_frame": 21,
-      "source_frame": 1937,
-      "source_time_s": 64.56666666666666,
-      "baseline_preview_number": null,
-      "set": "street",
-      "action": "hero_headline",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F1959",
-      "job": "review_F1959",
-      "bake_id": "F1959",
-      "local_png_frame": 26,
-      "source_frame": 1984,
-      "source_time_s": 66.13333333333334,
-      "baseline_preview_number": null,
-      "set": "street",
-      "action": "hero_walk_news",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F2011",
-      "job": "review_F2011",
-      "bake_id": "F2011",
-      "local_png_frame": 25,
-      "source_frame": 2035,
-      "source_time_s": 67.83333333333333,
-      "baseline_preview_number": null,
-      "set": "newsroom_exterior",
-      "action": "newsroom_arrive",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F2061",
-      "job": "review_F2061",
-      "bake_id": "F2061",
-      "local_png_frame": 18,
-      "source_frame": 2078,
-      "source_time_s": 69.26666666666667,
-      "baseline_preview_number": null,
-      "set": "newsroom_interior",
-      "action": "newsroom_wide",
-      "kind": "primary_edit_unit"
-    },
-    {
       "id": "F2097",
       "job": "review_F2097",
       "bake_id": "F2097",
@@ -748,18 +376,6 @@
       "baseline_preview_number": null,
       "set": "newsroom_interior",
       "action": "hero_at_press",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F2125",
-      "job": "review_F2125",
-      "bake_id": "F2125",
-      "local_png_frame": 12,
-      "source_frame": 2136,
-      "source_time_s": 71.2,
-      "baseline_preview_number": 13,
-      "set": "newsroom_interior",
-      "action": "editor_sips",
       "kind": "primary_edit_unit"
     },
     {
@@ -799,18 +415,6 @@
       "kind": "primary_edit_unit"
     },
     {
-      "id": "F2290",
-      "job": "review_F2290",
-      "bake_id": "F2290",
-      "local_png_frame": 10,
-      "source_frame": 2299,
-      "source_time_s": 76.63333333333334,
-      "baseline_preview_number": null,
-      "set": "newsroom_interior",
-      "action": "editor_side",
-      "kind": "primary_edit_unit"
-    },
-    {
       "id": "F2310",
       "job": "review_F2310",
       "bake_id": "F2310",
@@ -820,66 +424,6 @@
       "baseline_preview_number": null,
       "set": "newsroom_interior",
       "action": "editor_front",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F2358",
-      "job": "review_F2358",
-      "bake_id": "F2358",
-      "local_png_frame": 31,
-      "source_frame": 2388,
-      "source_time_s": 79.6,
-      "baseline_preview_number": null,
-      "set": "newsroom_interior",
-      "action": "press_gears",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F2419",
-      "job": "review_F2419",
-      "bake_id": "F2419",
-      "local_png_frame": 15,
-      "source_frame": 2433,
-      "source_time_s": 81.1,
-      "baseline_preview_number": 14,
-      "set": "newsroom_interior",
-      "action": "press_output",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F2419_contact_0001",
-      "job": "review_F2419",
-      "bake_id": "F2419",
-      "local_png_frame": 1,
-      "source_frame": 2419,
-      "source_time_s": 80.63333333333334,
-      "baseline_preview_number": null,
-      "set": "newsroom_interior",
-      "action": "press_output",
-      "kind": "contact_or_state_check"
-    },
-    {
-      "id": "F2419_contact_0029",
-      "job": "review_F2419",
-      "bake_id": "F2419",
-      "local_png_frame": 29,
-      "source_frame": 2447,
-      "source_time_s": 81.56666666666666,
-      "baseline_preview_number": null,
-      "set": "newsroom_interior",
-      "action": "press_output",
-      "kind": "contact_or_state_check"
-    },
-    {
-      "id": "F2448",
-      "job": "review_F2448",
-      "bake_id": "F2448",
-      "local_png_frame": 16,
-      "source_frame": 2463,
-      "source_time_s": 82.1,
-      "baseline_preview_number": null,
-      "set": "newsroom_interior",
-      "action": "editor_record",
       "kind": "primary_edit_unit"
     },
     {
@@ -895,30 +439,6 @@
       "kind": "primary_edit_unit"
     },
     {
-      "id": "F2512",
-      "job": "review_F2512",
-      "bake_id": "F2512",
-      "local_png_frame": 12,
-      "source_frame": 2523,
-      "source_time_s": 84.1,
-      "baseline_preview_number": null,
-      "set": "newsroom_interior",
-      "action": "editor_points",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F2535",
-      "job": "review_F2535",
-      "bake_id": "F2535",
-      "local_png_frame": 13,
-      "source_frame": 2547,
-      "source_time_s": 84.9,
-      "baseline_preview_number": null,
-      "set": "newsroom_interior",
-      "action": "editor_final",
-      "kind": "primary_edit_unit"
-    },
-    {
       "id": "F2560",
       "job": "review_F2560",
       "bake_id": "F2560",
@@ -931,18 +451,6 @@
       "kind": "primary_edit_unit"
     },
     {
-      "id": "F2607",
-      "job": "review_F2607",
-      "bake_id": "F2607",
-      "local_png_frame": 31,
-      "source_frame": 2637,
-      "source_time_s": 87.9,
-      "baseline_preview_number": null,
-      "set": "newsroom_exterior",
-      "action": "hero_resolves",
-      "kind": "primary_edit_unit"
-    },
-    {
       "id": "F2668",
       "job": "review_F2668",
       "bake_id": "F2668",
@@ -952,78 +460,6 @@
       "baseline_preview_number": null,
       "set": "home_room",
       "action": "hero_pack",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F2695",
-      "job": "review_F2695",
-      "bake_id": "F2695",
-      "local_png_frame": 22,
-      "source_frame": 2716,
-      "source_time_s": 90.53333333333333,
-      "baseline_preview_number": null,
-      "set": "busroad",
-      "action": "ticket_buy",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F2739",
-      "job": "review_F2739",
-      "bake_id": "F2739",
-      "local_png_frame": 20,
-      "source_frame": 2758,
-      "source_time_s": 91.93333333333334,
-      "baseline_preview_number": 15,
-      "set": "busroad",
-      "action": "ticket_show",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F2779",
-      "job": "review_F2779",
-      "bake_id": "F2779",
-      "local_png_frame": 24,
-      "source_frame": 2802,
-      "source_time_s": 93.4,
-      "baseline_preview_number": null,
-      "set": "busroad",
-      "action": "bus_depart",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F2827",
-      "job": "review_F2827",
-      "bake_id": "F2827",
-      "local_png_frame": 9,
-      "source_frame": 2835,
-      "source_time_s": 94.5,
-      "baseline_preview_number": null,
-      "set": "busroad",
-      "action": "bus_break",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F2845",
-      "job": "review_F2845",
-      "bake_id": "F2845",
-      "local_png_frame": 20,
-      "source_frame": 2864,
-      "source_time_s": 95.46666666666667,
-      "baseline_preview_number": null,
-      "set": "busroad",
-      "action": "driver_engine",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F2884",
-      "job": "review_F2884",
-      "bake_id": "F2884",
-      "local_png_frame": 10,
-      "source_frame": 2893,
-      "source_time_s": 96.43333333333334,
-      "baseline_preview_number": null,
-      "set": "busroad",
-      "action": "driver_defeat",
       "kind": "primary_edit_unit"
     },
     {
@@ -1063,42 +499,6 @@
       "kind": "primary_edit_unit"
     },
     {
-      "id": "F3025",
-      "job": "review_F3025",
-      "bake_id": "F3025",
-      "local_png_frame": 33,
-      "source_frame": 3057,
-      "source_time_s": 101.9,
-      "baseline_preview_number": null,
-      "set": "townhall",
-      "action": "mayor_wide",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F3090",
-      "job": "review_F3090",
-      "bake_id": "F3090",
-      "local_png_frame": 23,
-      "source_frame": 3112,
-      "source_time_s": 103.73333333333333,
-      "baseline_preview_number": null,
-      "set": "townhall",
-      "action": "mayor_declare",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F3135",
-      "job": "review_F3135",
-      "bake_id": "F3135",
-      "local_png_frame": 23,
-      "source_frame": 3157,
-      "source_time_s": 105.23333333333333,
-      "baseline_preview_number": null,
-      "set": "townhall",
-      "action": "festival_banner",
-      "kind": "primary_edit_unit"
-    },
-    {
       "id": "F3180",
       "job": "review_F3180",
       "bake_id": "F3180",
@@ -1111,30 +511,6 @@
       "kind": "primary_edit_unit"
     },
     {
-      "id": "F3199",
-      "job": "review_F3199",
-      "bake_id": "F3199",
-      "local_png_frame": 15,
-      "source_frame": 3213,
-      "source_time_s": 107.1,
-      "baseline_preview_number": null,
-      "set": "townhall",
-      "action": "hero_excluded",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F3228",
-      "job": "review_F3228",
-      "bake_id": "F3228",
-      "local_png_frame": 23,
-      "source_frame": 3250,
-      "source_time_s": 108.33333333333333,
-      "baseline_preview_number": null,
-      "set": "townhall",
-      "action": "crowd_applaud",
-      "kind": "primary_edit_unit"
-    },
-    {
       "id": "F3273",
       "job": "review_F3273",
       "bake_id": "F3273",
@@ -1144,18 +520,6 @@
       "baseline_preview_number": null,
       "set": "townhall",
       "action": "crowd_shout",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F3316",
-      "job": "review_F3316",
-      "bake_id": "F3316",
-      "local_png_frame": 8,
-      "source_frame": 3323,
-      "source_time_s": 110.76666666666667,
-      "baseline_preview_number": null,
-      "set": "townhall",
-      "action": "hero_isolated",
       "kind": "primary_edit_unit"
     },
     {
@@ -1180,18 +544,6 @@
       "baseline_preview_number": null,
       "set": "street",
       "action": "festival_procession",
-      "kind": "primary_edit_unit"
-    },
-    {
-      "id": "F3436",
-      "job": "review_F3436",
-      "bake_id": "F3436",
-      "local_png_frame": 10,
-      "source_frame": 3445,
-      "source_time_s": 114.83333333333333,
-      "baseline_preview_number": null,
-      "set": "street",
-      "action": "hero_left_out",
       "kind": "primary_edit_unit"
     },
     {

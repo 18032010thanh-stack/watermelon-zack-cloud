@@ -95,6 +95,54 @@ def fence_line(y,xs=(-18,-6,6,18),scale=.63,yaw=0):
     return [R.place('115166383514065',(x,y,0),scale=scale,yaw=yaw) for x in xs]
 
 
+def _native_door_parts():
+    """Select an existing leaf and its knobs from the acquired bakery house."""
+    import numpy as np
+    d=np.load(R.STATE['author_root']/'assets/models/9870718323/model.npz')
+    v,f,c=d['solid_v'],d['solid_f'],d['solid_c']
+    q=v[f]
+    leaf=np.all((q>np.array([-2.851,10.153,3.998]))&(q<np.array([3.483,10.937,13.672])),axis=(1,2))
+    leaf &= np.all(np.isclose(c,[90/255,76/255,66/255],atol=.001),axis=1)
+    knob=np.all((q>np.array([-1.991,9.013,8.638]))&(q<np.array([-.917,12.137,9.746])),axis=(1,2))
+    knob &= np.all(np.isclose(c,[185/255,196/255,177/255],atol=.001),axis=1)
+    if leaf.sum()!=12 or knob.sum()!=160:
+        raise RuntimeError('Acquired door component boundaries changed')
+    return v,f,c,leaf,knob
+
+
+def reused_closed_door(loc,dimensions=(4.45,.18,6.3)):
+    """Fit an acquired door leaf into the existing SmallHouse doorway."""
+    import numpy as np
+    v,f,c,leaf,knob=_native_door_parts()
+    q=v[f[leaf].reshape(-1)];lo=q.min(0);hi=q.max(0)
+    verts=(v-(lo+hi)/2)*(np.array(dimensions)/(hi-lo))+np.array(loc)
+    root=R.empty('home_reused_door_9870718323')
+    for name,mask,ma in [('leaf',leaf,R.wood('home_closed_door','#34777c','#598c91')),
+                         ('knob',knob,R.material('home_reused_door_knob','#b9c4b1',.25))]:
+        ids,indices=np.unique(f[mask].reshape(-1),return_inverse=True)
+        R.mesh('acquired_door_'+name,verts[ids].tolist(),indices.reshape(-1,3).tolist(),ma,parent=root)
+    return root
+
+
+def open_bakery_inner_door():
+    """Open only the duplicate acquired inner leaf, preserving its house frame."""
+    import props as P
+    import numpy as np
+    v,f,c,leaf,knob=_native_door_parts()
+    house=R.STATE['baker_front'][0]
+    target=next(o for o in house.children_recursive if o.type=='MESH' and o.data.name.startswith('9870718323_solid'))
+    q=v[f]
+    panels=np.all((q>np.array([-2.28,9.76,4.66]))&(q<np.array([2.90,11.35,13.13])),axis=(1,2))
+    panels &= np.all(np.isclose(c,[108/255,88/255,75/255],atol=.001),axis=1)
+    if panels.sum()!=24:raise RuntimeError('Acquired door panel boundaries changed')
+    keep=~(leaf|knob|panels);me=P._mesh('bakery_native_inner_door_open',v,f[keep],colors=c[keep])
+    for ma in target.data.materials:me.materials.append(ma)
+    target.data=me
+    # The shallow porch and the native doorway are separate depths. This floor
+    # is architectural support for the character's full route between them.
+    R.box('bakery_entry_walk',(0,-10.6,3.10),(5.2,7.0,.20),R.paving('bakery_entry_walk'),bevel=0)
+
+
 def pool(scene,data):
     from full_sets import asset
     ground('pool_garden',(260,260),(0,-50))
@@ -194,7 +242,14 @@ def pool(scene,data):
     for x,y in [(-10,-5),(11,-5),(-18,-16),(18,-16),(-25,-27),(26,-28)]:
         R.place('1353190583',(x,y,0),scale=.55)
     R.STATE['pool_waterline']=waterline
-    R.STATE['pool_drops']=[]
+    R.STATE['pool_drop_origin']=(0,-6.2,waterline-.1)
+    drops=[]
+    for i in range(12):
+        ma=R.material('pool_splash_drop_'+str(i%2),'#c4faff' if i%2 else '#3edce5',.16)
+        ob=R.sphere('pool_late_splash_drop',(0,0,-3),(.055,.055,.14),ma,sub=1)
+        ob.hide_render=True
+        drops.append((ob,-1.0+2.0*(i%5)/4,(i*.137)%1,1.7+.11*(i%3)))
+    R.STATE['pool_drops']=drops
     return {'pool_water':water,'swim_ring':duck,'pool_basin':tub}
 
 
@@ -229,16 +284,14 @@ def home_front(scene,data):
         fence_line(39,(-24,-12,0,12,24),.63)
     for x in (-37,-15,20,43):R.place('15077974482',(x,7.2,0),scale=.54)
     landscape('home_hills',(0,175),1.15)
-    # Story graffiti is laid on the real siding at the existing house-front plane.
+    # The story's painted accusation belongs on a continuous closed door, not
+    # behind moving shutter slats. Reuse an actual acquired leaf for this beat.
+    door_front=home_y+8.92*.9
+    if data['r01'].get('source_action') in ('accusation_high','accusation_near'):
+        reused_closed_door((-6.75,door_front,4.05))
+    accusation=label('KẺ HỦY DIỆT\nTHỊ TRẤN',(-6.75,door_front+.105,6.0),1.02,'#801d22')
     bpy.context.view_layer.update()
-    hits=[]
-    ray=Vector((-1.5,home_y+30,5.2));direction=Vector((0,-1,0))
-    for ob in home.children_recursive:
-        if ob.type!='MESH':continue
-        inv=ob.matrix_world.inverted();hit,point,normal,idx=ob.ray_cast(inv@ray,(inv.to_3x3()@direction).normalized())
-        if hit:hits.append((ob.matrix_world@point).y)
-    surf_y=max(hits) if hits else home_y+8.5*.9
-    accusation=label('KẺ HỦY DIỆT\nTHỊ TRẤN',(-1.5,surf_y+.025,5.4),1.02,'#8f1f20')
+    accusation.scale.x*=min(1,4.05/max(.01,accusation.dimensions.x))
     # Preserve the story's shutter animation using the already approved shutter
     # components, anchored to the actual native window (no facade overlay).
     shutters=[]

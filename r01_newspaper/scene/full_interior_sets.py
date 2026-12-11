@@ -319,11 +319,12 @@ def home_room(scene,data,origin=(0,0,0)):
             if dressing=='traffic_reader' and name=='mom':setting.location=(3.3,.15,0)
         handles['breakfast_paper_table']=_flat_page('breakfast_paper_table','news_hero_headline.png',(0,2.25,3.19),3.8,3.05)
         if dressing=='breakfast_parents':
-            chairs[0].location=(-2.8,6.5,.123);chairs[0].rotation_euler.z=0
+            chairs[0].location=(-2.2,5.7,.123);chairs[0].rotation_euler.z=0
+            handles['hero_seat_mark'].location=(-2.2,5.2,2.2)
             chairs[1].location.x=-.8;chairs[2].location.x=2.6
             handles['breakfast_setting_mom'].location.x+=2.7
             handles['breakfast_setting_dad'].location.x-=.9
-            handles['breakfast_setting_hero'].location.x-=3.1
+            handles['breakfast_setting_hero'].location.x-=2.5
     handles['newspaper_stack']=_paper_stack('home_newspaper_stack',(8.6,-3.4,2.95),2.2,1.7,4)
     side_table=_glb('home_side_table','table_creativetrio.glb',(8.6,-3.4,.123),2.827,width=4.2,depth=3.1)
     shelf=_asset('home_bookshelf',BOOKSHELF,(-9.5,-4.9,.123),scale=.7,yaw=180)

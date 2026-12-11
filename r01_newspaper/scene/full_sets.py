@@ -201,7 +201,8 @@ def build(name, scene, look, data):
             baseground=E.ground('newsroom_neighbourhood_ground',(240,240),(0,0));baseground.location.z=-.5
             R.box('news_road_extension',(0,16,-.18),(200,20,.20),S.asphalt_mat('full_news_road'))
     elif variant=='baker_front':
-        R.baker_set();hinge=R.empty('baker_retreat_door_hinge',(-3.4,-6.4,3.2))
+        R.baker_set();E.open_bakery_inner_door()
+        hinge=R.empty('baker_retreat_door_hinge',(-3.4,-6.4,3.2))
         bpy.context.view_layer.update()
         for ob in list(bpy.data.objects):
             if ob.name.startswith(('bakery_door','door_panel','knob')) and ob.type=='MESH':
@@ -481,10 +482,11 @@ def update(scene,rigs,data):
         ob.hide_render=ch.get('rain',0)<=0
         ob.location=(loc[0]+(t*3)%3,loc[1],(loc[2]-t*18)%17)
     if 'swim_ring' in H:H['swim_ring'].location.z=H['swim_ring'].get('waterline_base',.8)+.035*math.sin(t*3)
-    for ob,a,phase,speed in R.STATE.get('pool_drops',[]):
+    for ob,xspread,phase,speed in R.STATE.get('pool_drops',[]):
         intensity=ch.get('pool_splash',0);u=(phase+t*speed)%1
         ob.hide_render=intensity<=.02
-        r=1.2+1.8*u;ob.location=(math.cos(a)*r,math.sin(a)*r,.8+3.0*math.sin(u*math.pi)*intensity)
+        ox,oy,oz=R.STATE['pool_drop_origin']
+        ob.location=(ox+xspread*(.5+.5*u),oy-1.45*u,oz+1.35*math.sin(u*math.pi)*intensity)
     for ob in R.STATE.get('torch_flames',[]):
         if scene.camera:
             q=(scene.camera.location-ob.matrix_world.translation).to_track_quat('Z','Y')

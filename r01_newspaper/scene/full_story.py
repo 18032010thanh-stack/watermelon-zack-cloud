@@ -212,19 +212,27 @@ def walk_for(a,t,x,y,duration,gait='walk',stop=False):
 def make_home_special(S):
     key=S.spec['action'];d=S.duration
     if key=='baker_wait':
-        a=S.person('baker',loc=(0,0,.2));seated(a)
-        pose(a,0,{'arms.swing':76,'arms.twist':12,'head.nod':12})
-        pose(a,d*.5,{'head.turn':16,'head.nod':3},face='smug',dur=.12)
-        S.prop('book','book',lambda t:held('book','baker',offset=(0,.25,-.40),rot=(80,0,0),scale=(1.5,1.5,1.5)))
-        close_camera(S,a,az=-18,el=9,size=.59,top=.18,amount=.06)
+        # Exact source frames 559/576/593 show empty hands while waiting.
+        # The green shapes are shoes, not a book. Keep the waiting action.
+        a=S.person('baker',loc=(0,0,.2),face='sad');seated(a)
+        pose(a,0,{'arms.swing':42,'arms.twist':4,'head.nod':3},face='sad')
+        pose(a,d*.5,{'head.turn':16,'head.nod':0},face='sad',dur=.12)
+        camera(S,(0,.2,2.9),(4.5,11.4,6.4),50,(0,.2,2.9),(4.35,11.15,6.3))
     else:
-        a=S.person('hero',loc=(0,0,0),yaw=18)
-        pose(a,0,{'torso.pitch':50,'head.nod':25,'arms.swing':16},dur=.01)
-        pose(a,d*.24,{'torso.pitch':35,'arms.swing':38,'head.nod':12},dur=.12)
-        pose(a,d*.56,{'torso.pitch':0,'arms.swing':70,'head.nod':0},dur=.15)
-        S.prop('pack','backpack',lambda t:world('pack',(0,1.3,.1)) if t<d*.24 else
-               held('pack','hero',offset=(0,.30,-.7),rot=(0,0,180)))
-        camera(S,(0,.5,3.0),(5.5,10.2,6.8),50,(0,.5,3.3),(5.0,9.5,6.6))
+        # The reference bag rests on the bed before it is picked up.
+        a=S.person('hero',loc=(-4.5,-1.2,0),yaw=90,face='worried')
+        pose(a,0,{'torso.pitch':15,'head.nod':6,'rarm.swing':115,'larm.swing':10},dur=.01)
+        pose(a,d*.65,{'torso.pitch':0,'rarm.swing':120,'larm.swing':12,'head.nod':2},dur=d*.30)
+        start=(-6.10,.30,2.76)
+        def pick_pack(t):
+            if t<d*.65:return world('pack',start,(0,0,90),scale=(.65,.65,.65))
+            grip=part_anchor(a,t,'Right Arm',local=(0,0,-1),offset_world=(0,0,-1.1))
+            if t<d*.88:
+                u=smooth((t-d*.65)/(d*.23))
+                return world('pack',mix(start,grip,u),(0,0,90),scale=(.65,.65,.65))
+            return world('pack',grip,(0,0,90),scale=(.65,.65,.65))
+        S.prop('pack','backpack',pick_pack)
+        camera(S,(-5.4,-1.2,3.2),(-10.5,7.2,6.9),50,(-5.4,-1.2,3.3),(-10.35,7.0,6.8))
 
 def make_street(S):
     key=S.spec['action'];d=S.duration
@@ -246,11 +254,16 @@ def make_street(S):
             camera(S,(0,5,3.5),(0,-22.5,8.8),50,(0,8,3.8),(0,-20,8.5))
             for j,a in enumerate((crowd[5],crowd[6])):
                 joint='Left Arm' if j==0 else 'Right Arm'
-                pose(a,0,{'larm.swing' if j==0 else 'rarm.swing':115})
+                channel='larm.swing' if j==0 else 'rarm.swing'
+                # Native walk authored later arm keys too; keep the real grip
+                # raised throughout so balloon bodies remain above the heads.
+                a.ch[channel].keys=[];a.key(0,{channel:158})
+                a.nospring([channel],0,d)
                 for k,col in enumerate(('#ec262d','#2cd83c','#2665df','#e9e32a','#c8a4e9')):
                     ident=f'procession_balloon_{j}_{k}'
                     S.prop(ident,'balloon',lambda t,ident=ident,a=a,k=k,joint=joint:
-                           world(ident,part_anchor(a,t,joint),(0,9*(k-2),0),scale=(.7,)*3),color=col)
+                           world(ident,part_anchor(a,t,joint),(0,(-55,-20,0,20,55)[k],0),
+                                 scale=((.65,.45,.80,.45,.65)[k],)*3),color=col)
     elif key in ('lottery_closed','lottery_hero'):
         a=S.person('hero',loc=(0,-2,0))
         S.prop('lock','padlock',lambda t:world('lock',(0,-8.0,3.7)))
@@ -288,7 +301,7 @@ def make_street(S):
         camera(S,(0,-2.5,5.1),(0,20.5,6.7),50,(0,-2.5,5.1),(0,20,6.6))
     elif key=='hero_neighbors':
         a=S.person('hero',loc=(-4,-2.2,0),face='sad')
-        others=villagers(S,[(-4,2,0),(5,3,0),(-2,-3,0)],face='worried')
+        others=villagers(S,[(-4,2,0),(5,3,0),(-2,-6.2,0)],face='worried')
         walk_for(a,0,3,-2.2,d,gait='walk',stop=False)
         for i,p in enumerate(others):pose(p,.2+i*.1,'arms_crossed',face='worried')
         camera(S,(0,-1.5,3.2),(-1,18,6.2),50,(1,-1.5,3.2),(0,17.5,6.1))
@@ -315,11 +328,12 @@ def make_street(S):
 
 def make_baker_retreat(S):
     a=S.person('baker',loc=(0,1.8,0),yaw=180,face='worried')
-    walk_for(a,0,0,-8.5,S.duration*.85,gait='scurry',stop=True)
-    a.key(0,{'root.ground':0})
-    a.layer(lambda actor,t:{'root.z':clamp((-actor._raw('root.y',t)+3)/8)*3.2})
+    walk_for(a,0,0,-15.5,S.duration*.85,gait='scurry',stop=True)
+    a.key(0,{'root.ground':1})
+    a.layer(lambda actor,t:{'root.z':clamp((-actor._raw('root.y',t)+3)/8)*3.2+
+                           .08*clamp((-actor._raw('root.y',t)-13.8)/.8)})
     S.action(lambda t:{'door_open_deg':-105*smooth(t/max(.1,S.duration*.28))})
-    camera(S,(0,-5,6.2),(7,17,7.8),50,(0,-5.8,6.2),(6.5,17.3,7.8))
+    camera(S,(0,-8,6.2),(5,12,8.0),48,(0,-9,6.2),(4.5,11.5,8.0))
 
 def make_news_exterior(S):
     key=S.spec['action'];d=S.duration
@@ -332,7 +346,7 @@ def make_news_exterior(S):
             a.key(0,{'root.yaw':180});pose(a,.22,{'rarm.swing':110,'head.nod':-25},face='talk')
             camera(S,(0,-4,7.1),(0,22,9.2),48,(0,-4,7.3),(0,21,9.2))
     elif key=='hero_plan':
-        pose(a,0,{'rarm.swing':74,'rarm.twist':-35,'larm.swing':35,'head.tilt':7},face='sad');pose(a,d*.55,{'head.turn':-22,'head.tilt':-5},face='smug')
+        pose(a,0,{'rarm.swing':100,'rarm.twist':60,'rarm.raise':0,'larm.swing':5,'head.tilt':7,'head.nod':9},face='sad');pose(a,d*.55,{'head.turn':-22,'head.tilt':-5},face='smug')
         close_camera(S,a,az=0,el=5,size=.73,top=.18,amount=.09)
     else:
         pose(a,0,'point',face='talk');pose(a,d*.45,'both_arms_up',face='smug')
@@ -384,15 +398,18 @@ def make_home_front(S):
         for i,x in enumerate([-2,0,2]):S.prop(f'bag_{i}','sandbag',lambda t,i=i,x=x:world(f'bag_{i}',(x,-4,.1)))
         camera(S,(-4.5,-3,3.5),(-3.5,14.8,6.5),50,(-4.5,-3,3.6),(-3.5,14.3,6.3))
     elif key in ('accusation_high','accusation_near'):
-        hero.key(0,{'root.x':-1.5,'root.y':.5,'root.z':0,'root.yaw':180})
-        walk_for(hero,0,-1.5,-4.3,d*.42,gait='walk',stop=True)
+        hero.key(0,{'root.x':-3.8,'root.y':.5,'root.z':0,'root.yaw':180})
+        walk_for(hero,0,-3.8,-6.0,d*.34,gait='walk',stop=True)
+        hero.layer(lambda actor,t:{'root.z':.9*clamp((-actor._raw('root.y',t)-4.4)/1.4)})
         S.action(lambda t:{'accusation_visible':1})
         if key=='accusation_high':
-            camera(S,(-1.5,-5.8,4.0),(3.5,13.5,19),50,(-1.5,-5.8,4.0),(2.8,12.8,17.7))
+            camera(S,(-5.8,-6.4,4.7),(-.8,13.5,19),50,(-5.8,-6.4,4.7),(-1.5,12.8,17.7))
         else:
             hero.move(d*.30,d*.16,{'root.yaw':0},ease='smooth')
-            pose(hero,d*.38,'hands_on_head',face='sad')
-            camera(S,(-1.5,-5.3,4.3),(-1.5,10.4,6.8),50,(-1.5,-5.3,4.3),(-1.5,9.8,6.6))
+            for channel in ('larm.swing','rarm.swing','larm.twist','rarm.twist','larm.raise','rarm.raise'):
+                hero.ch[channel].keys=[k for k in hero.ch[channel].keys if k[0]<d*.32]
+            pose(hero,d*.34,{'arms.swing':150,'arms.twist':15,'arms.raise':10,'head.nod':3,'head.turn':0},face='sad',dur=.10)
+            camera(S,(-5.7,-5.8,4.7),(-5.7,10.4,6.8),50,(-5.7,-5.8,4.7),(-5.7,9.8,6.6))
     elif key in ('neighbours_reject','shutters_close'):
         hero.key(0,{'root.x':3.69,'root.y':1.5,'root.z':0,'root.yaw':180})
         walk_for(hero,0,3.69,-2.5,d*.55,gait='walk',stop=True)
@@ -410,7 +427,8 @@ def make_home_front(S):
             camera(S,(3.69,-6.2,8.3),(-.5,17.0,8.5),50,(3.69,-6.2,8.3),(-.4,16.6,8.4))
     elif key=='hero_tears':
         hero.key(0,{'root.x':3.69,'root.y':-1.8,'root.z':0})
-        hero.face(0,'sad');pose(hero,0,{'head.nod':8,'arms.raise':2})
+        hero.face(0,'cry');pose(hero,0,{'head.nod':8,'arms.raise':2})
+        S.action(lambda t:{'shutter_open':0})
         close_camera(S,hero,az=0,el=4,size=.68,top=.18,amount=.045)
     else:raise ValueError(key)
 
@@ -511,19 +529,21 @@ def make_school(S):
 
 def make_pool(S):
     # Source gag: a guarded boy stands on grass beyond a small raised pool.
-    # His feet stay planted; the previous invented jump/splash is removed.
+    # Feet stay outside the basin; the final source beat is a flinch at water.
     d=S.duration
     hero=S.person('hero',loc=(0,-7.2,0),face='smug')
     hero.key(0,{'root.ground':0,'arms.swing':82,'arms.twist':16,'arms.raise':8,
                 'legs.swing':0,'torso.pitch':-3,'head.nod':8})
     hero.move(d*.20,d*.25,{'arms.swing':88,'head.turn':-8,'head.nod':11},ease='smooth')
-    hero.move(d*.58,d*.28,{'arms.swing':82,'head.turn':0,'torso.pitch':-5},ease='smooth')
-    S.action(lambda t:{'pool_splash':0})
+    hero.move(d*.54,d*.12,{'arms.swing':82,'head.turn':0,'torso.pitch':-5},ease='smooth')
+    hero.move(d*.72,.12,{'arms.swing':108,'arms.raise':17,'head.turn':0,'head.nod':-3},ease='out')
+    hero.face(d*.72,'worried')
+    S.action(lambda t:{'pool_splash':smooth((t-d*.68)/max(.10,d*.22))})
     camera(S,(0,-4,3.5),(0,10.8,6.3),50,(0,-4,3.5),(0,10.6,6.25))
 
 def make_home(S):
     key=S.spec['action'];d=S.duration
-    hero=S.person('hero',loc=(0,0,.2));seated(hero)
+    hero=S.person('hero',loc=(0,0,.2),face='neutral');seated(hero)
     mom=S.person('mom',loc=(-3.5,.2,.2));seated(mom)
     dad=S.person('dad',loc=(3.5,.2,.2));seated(dad)
     for a in [hero,mom,dad]:alive(a,d)
@@ -537,18 +557,18 @@ def make_home(S):
             if t<.80:return world('paper',(0,1.8,3.18),(90,0,0))
             if t<1.10:
                 u=smooth((t-.80)/.30)
-                return world('paper',mix((0,1.8,3.18),hand_anchor(hero,t,(0,.25,.85)),u),(90-35*u,0,0))
-            return held('paper','hero',offset=(0,.25,.85),rot=(55,0,0))
+                return world('paper',mix((0,1.8,3.18),hand_anchor(hero,t,(0,.25,.05)),u),(90-35*u,0,0))
+            return held('paper','hero',offset=(0,.25,.05),rot=(55,0,0))
         S.prop('paper','newspaper',lift_paper,
                texture='news_hero_headline.png',size=[3.4,2.5])
         camera(S,(0,.6,3.9),(0,8.4,5.2),50,(0,.6,3.9),(0,8.1,5.15))
     elif key=='breakfast_parents':
         mom.key(0,{'root.x':-.8});dad.key(0,{'root.x':2.6})
-        hero.key(0,{'root.x':-2.8,'root.y':6.0,'root.yaw':180})
-        pose(mom,.12,{'arms.swing':22,'head.turn':-20},face='neutral')
-        pose(dad,.22,{'arms.swing':12,'head.nod':4},face='neutral')
+        hero.key(0,{'root.x':-2.2,'root.y':5.2,'root.yaw':180})
+        pose(mom,0,{'arms.swing':48,'arms.raise':0,'head.turn':-20},face='neutral')
+        pose(dad,0,{'arms.swing':48,'arms.raise':0,'head.nod':4},face='neutral')
         hero.face(0,'worried');paper(S,hero,offset=(0,.25,.85),rot=(55,0,0))
-        camera(S,(1.4,.5,3.5),(1.6,10.7,5.4),46,(1.4,.5,3.5),(1.6,10.3,5.35))
+        camera(S,(.9,.5,4.4),(.9,12.0,5.5),50,(.9,.5,4.4),(.9,11.8,5.45))
     else:
         reader=mom if key=='traffic_reader' else hero
         if reader is mom:hero.show(0,False);dad.show(0,False)
@@ -570,7 +590,7 @@ def make_home(S):
             S.cam=anim.Camera(tx=0,ty=1.8,tz=3.4,dist=10.4,az=180,el=85,fov=46)
             S.cam.move(0,d,dist=10.0,ty=1.8)
         elif key=='breakfast_ots':
-            camera(S,(0,1.8,3.7),(-4.8,-4.8,12.2),42,(0,1.8,3.7),(-4.6,-4.6,11.9))
+            camera(S,(-.35,1.7,3.8),(-3.9,-3.6,10.8),45,(-.35,1.7,3.8),(-3.8,-3.5,10.6))
         elif key=='breakfast_alarm':
             reader.face(.12,'shock');pose(reader,.18,{'head.nod':-6,'head.turn':-16,'torso.pitch':-5},dur=.12)
             camera(S,(0,.6,4.2),(5.5,6.5,6.4),48,(0,.6,4.2),(5.2,6.2,6.3))
@@ -587,10 +607,11 @@ def make_newsroom(S):
     hero=S.person('hero',loc=(.2,3.8,.123),yaw=140,face='worried')
     pose(editor,0,{'rarm.swing':10,'larm.swing':10,'head.turn':-34},face='neutral')
     alive(editor,d,.45)
-    # Cup exists in the hand only while drinking. Later editor cuts use the
-    # actual static cup resting on the tea table; no invisible hand anchor.
-    if key in ('newsroom_wide','editor_sips'):
-        pose(editor,0,{'rarm.swing':68,'rarm.twist':6,'rarm.raise':2,'larm.swing':10,'head.turn':-58},face='neutral')
+    # The frontal reply also holds the cup: source2310-2357 lowers it from
+    # chest to lap. Other reply/record cuts leave the actual cup on the table.
+    if key in ('newsroom_wide','editor_sips','editor_front'):
+        if key!='editor_front':
+            pose(editor,0,{'rarm.swing':68,'rarm.twist':6,'rarm.raise':2,'larm.swing':10,'head.turn':-58},face='neutral')
         def cup_track(t):
             p=part_anchor(editor,t,local=(0,.28,-.72),offset_world=(0,0,.17))
             tilt=-10*math.sin(math.pi*clamp((t-d*.48)/(d*.32))) if key=='editor_sips' else 0
@@ -605,8 +626,10 @@ def make_newsroom(S):
         kneeling=key in ('hero_kneel','hero_kneel_side')
         turn=(50 if key=='hero_kneel_side' else -25) if kneeling else -10
         plea={'arms.swing':79,'arms.twist':47,'arms.raise':2,'head.nod':-17 if kneeling else -10,'head.turn':turn}
-        pose(hero,0,plea,face='worried')
-        pose(hero,d*.55,dict(plea,**{'arms.swing':86,'head.nod':-17 if kneeling else -14}),face='worried',dur=.12)
+        # Semantic sad selects the author's raised-inner-brow texture via the
+        # shared filename mapping; worried's lowered brows read as anger here.
+        pose(hero,0,plea,face='sad')
+        pose(hero,d*.55,dict(plea,**{'arms.swing':86,'head.nod':-17 if kneeling else -14}),face='sad',dur=.12)
         if kneeling:
             hero._r01_leg_pose=-92
             # A three-degree leg spread removes coplanar torso/leg side faces;
@@ -632,9 +655,11 @@ def make_newsroom(S):
         W.walk(hero,0,.1,3.8,gait='walk')
         camera(S,(.25,-.3,6.5),(.25,23.8,13.8),50,(.25,-.3,6.5),(.25,23.3,13.65))
     elif key=='hero_at_press':
-        hero.key(0,{'root.x':3.5,'root.y':4.8,'root.yaw':180})
+        # The output stack begins at y4.8. Leave the actor's complete footprint
+        # on the floor behind that edge, rather than standing inside the paper.
+        hero.key(0,{'root.x':3.5,'root.y':3.6,'root.yaw':180})
         pose(hero,0,{'head.nod':-15,'arms.raise':4,'arms.swing':5},face='neutral')
-        camera(S,(3.5,-.3,5.2),(3.5,15.0,6.0),50,(3.5,-.3,5.2),(3.5,14.7,5.98))
+        camera(S,(3.5,-.3,5.2),(3.5,14.1,6.0),50,(3.5,-.3,5.2),(3.5,13.8,5.98))
     elif key=='press_gears':
         hero.show(0,False);editor.show(0,False)
         camera(S,(6.3,.0,5.2),(9.5,9.8,6.8),44,(6.3,.0,5.2),(9.3,9.4,6.7))
@@ -666,8 +691,15 @@ def make_newsroom(S):
     elif key in ('editor_side','editor_front','editor_final'):
         hero.show(0,False)
         if key=='editor_front':
-            pose(editor,0,{'arms.swing':12,'head.turn':0,'head.nod':-2},face='neutral')
-            pose(editor,d*.6,{'arms.swing':16,'head.turn':-3,'head.nod':0},face='neutral',dur=.1)
+            raised={'rarm.swing':68,'rarm.twist':6,'rarm.raise':2,'larm.swing':12,'head.turn':0,'head.nod':-2}
+            pose(editor,0,raised,face='neutral')
+            editor.key(0,raised)
+            # Tuck inward above the armrest first, then lower beside the lap;
+            # a straight downward arc put the cup through the rocker post.
+            tucked=dict(raised,**{'rarm.twist':35,'rarm.raise':-10,'head.turn':-3,'head.nod':0})
+            pose(editor,.20,tucked,face='neutral',dur=.12)
+            pose(editor,.32,dict(tucked,**{'rarm.swing':30}),face='neutral',dur=.25)
+            editor.nospring(['rarm.swing','rarm.twist','rarm.raise'],0,d)
             camera(S,(-3,0,3.5),(-3,8.7,4.9),48,(-3,0,3.5),(-3,8.5,4.86))
         else:
             pose(editor,0,{'arms.swing':10,'head.turn':-48,'head.nod':0},face='neutral')
@@ -723,23 +755,33 @@ def make_busroad(S):
         S.action(lambda t:{'bus_hood_open_deg':-58})
         close_camera(S,driver,az=0,el=4,size=.60,top=.23,amount=.05)
     elif key in ('passengers_push','push_return'):
-        hero.show(0,False);driver.show(0,False)
-        crowd=villagers(S,[(-2.2,-10.2,0),(0,-10.3,0),(2.2,-10.2,0),(-4.5,-9,0),(4.5,-9,0)])
+        # Keep the boy/backpack in this story beat. Three people push the rear
+        # and two guide the rear flanks; a solid five-wide row hid the vehicle.
+        hero.key(0,{'root.x':0,'root.y':-10.3,'root.yaw':0})
+        driver.key(0,{'root.x':-4.05,'root.y':-10.21,'root.yaw':0})
+        near=S.person('pusher_right',role='citizen',avatar='mom',loc=(4.05,-10.21,0))
+        left=S.person('pusher_far_flank',role='citizen',avatar='teacher',loc=(4.7,-1.4,0))
+        right=S.person('pusher_right_flank',role='citizen',avatar='dad',loc=(4.7,-5.7,0))
+        crowd=[hero,driver,near,left,right]
         for i,a in enumerate(crowd):
             walk_for(a,0,a.value('root.x',0),a.value('root.y',0)+3.4,d,gait='carry')
-            a.key(0,{'torso.pitch':22,'head.nod':-8})
-            a.layer(lambda actor,t:{'torso.pitch':12,'head.nod':-8})
-        leader=crowd[1]
-        bus_track=lambda t:world('bus',(0,leader.value('root.y',t)+10.3,0))
-        if key=='passengers_push':camera(S,(0,-7.2,3.3),(10,-27,6.5),50,(0,-4.5,3.2),(9.5,-24,6.3))
-        else:camera(S,(0,-4,3.5),(10,-40,7.5),50,(0,-1,3.5),(9.5,-37,7.2))
+            extra={'torso.pitch':12,'head.nod':-8}
+            if i==0:extra.update({'arms.twist':25})
+            elif i==1:extra.update({'larm.swing':-72})
+            else:extra.update({'rarm.swing':-72})
+            a.layer(lambda actor,t,extra=extra:extra)
+        # The acquired bus rear is y=-8. Evaluate actual native hand endpoints
+        # so the moving body meets the palms instead of travelling0.8 ahead.
+        bus_track=lambda t:world('bus',(0,hand_anchor(hero,t)[1]+7.98,0))
+        if key=='passengers_push':camera(S,(0,-6.5,3.2),(-15,-32,7.4),50,(0,-3.1,3.2),(-15,-28.6,7.4))
+        else:camera(S,(0,-6,3.2),(-16,-37,8.0),50,(0,-2.6,3.2),(-16,-33.6,8.0))
         S.action(lambda t:{'bus_wheel_deg':t*42})
     elif key=='bus_blame':
         driver.show(0,False);hero.key(0,{'root.x':6,'root.y':2,'root.yaw':0})
-        crowd=villagers(S,[(2,0,0),(9,-1,0),(5,-3,0)],face='angry')
+        crowd=villagers(S,[(5.2,-3.0,0),(10.0,1.1,0),(10.0,-3.6,0)],face='angry')
         for i,a in enumerate(crowd):pose(a,.15+i*.08,'point',face='angry')
         pose(hero,.1,'shrug',face='worried');pose(hero,d*.42,{'head.nod':10,'head.turn':-35,'arms.swing':10},face='sad')
-        close_camera(S,hero,az=-15,el=5,size=.71,top=.19,amount=.08)
+        camera(S,(7.1,-.5,3.2),(15.0,16.5,6.8),50,(7.1,-.5,3.2),(14.7,16.0,6.7))
     else:raise ValueError(key)
     S.prop('bus','bus',bus_track)
 
@@ -754,7 +796,7 @@ def make_townhall(S):
     key=S.spec['action'];d=S.duration
     mayor=S.person('mayor',role='leader',loc=(0,-3,2),face=None)
     pose(mayor,0,{'rarm.swing':75,'larm.swing':25})
-    pose(mayor,.18,{'rarm.swing':130,'rarm.twist':-22,'head.nod':-5},face='talk')
+    pose(mayor,.18,{'rarm.swing':130,'rarm.twist':-22,'head.nod':-5},face='angry' if key=='mayor_bans' else 'talk')
     pose(mayor,d*.53,{'rarm.swing':100,'larm.swing':97,'arms.raise':10},dur=.12)
     if key in ('mayor_wide','mayor_declare','festival_banner','mayor_bans'):
         crowd=villagers(S,[(-5,8,0),(-1.5,10,0),(3,8,0),(6.5,11,0)],yaw=180)
@@ -781,7 +823,11 @@ def make_townhall(S):
         elif key=='crowd_shout':
             hero.show(0,False)
             for i,a in enumerate(crowd):
-                pose(a,.04*i,'point',face='angry');pose(a,d*.45,'both_arms_up',face='talk')
+                pose(a,.04*i,'point',face='angry')
+                arm='rarm' if i%2==0 else 'larm';other='larm' if i%2==0 else 'rarm'
+                pose(a,d*.42,{arm+'.swing':98+10*(i%3),arm+'.twist':5,
+                              other+'.swing':18,'torso.pitch':7,'head.nod':-4},
+                     face='furious' if i%2==0 else 'angry')
             camera(S,(0,0,5.3),(0,21,8.6),50,(0,0,5.3),(0,19.7,8.3))
         elif key=='hero_isolated':
             hero.face(0,'sad');pose(hero,0,{'head.nod':8,'arms.raise':2})
@@ -824,6 +870,39 @@ def festival_people(S,panic=False,thank=False):
 
 def make_festival(S):
     key=S.spec['action'];d=S.duration
+    def juggle_pose(t,j,phase=0):
+        u=((t+phase)*1.25+j/3)%1;angle=math.tau*u+math.radians(j*50)
+        p=[-21.6+5.2*u-1.05*math.sin(angle),-30.8,
+           6+3.75*math.sin(math.pi*u)-1.05*math.cos(angle)]
+        # Keep the burning end above the hat while it crosses the centre.
+        # At the two side catches this correction fades out to zero.
+        fx=p[0]+2.12*math.sin(angle);fz=p[2]+2.12*math.cos(angle)
+        p[2]+=max(0,10.1-fz)*smooth((2.2-abs(fx+19))/.45)
+        return p,(0,math.degrees(angle),0)
+    def wide_performers(crowd):
+        # The establishing/crest view contains the same attractions as the
+        # later close cuts, rather than a line of idle people on empty paving.
+        for i,a in enumerate(crowd):
+            if i==1:
+                a.key(0,{'root.x':16.35,'root.y':-31.3,'root.yaw':180})
+                pose(a,.03,{'arms.swing':70,'arms.raise':25},face='happy')
+                continue
+            px,py=a.value('root.x',0),a.value('root.y',0)
+            tx,ty=(-19,-30) if i in (4,6) else (20,-33) if i in (5,7) else (-4,-40)
+            a.key(0,{'root.yaw':math.degrees(math.atan2(-(tx-px),ty-py))})
+            if i in (0,3,7):A.wave(a,.1,n=2,face='happy')
+        stilt=S.person('wide_stilt',role='stilt_performer',loc=(-4,-40,5),yaw=180)
+        pose(stilt,0,{'arms.raise':58,'arms.swing':23,'head.tilt':7},face='happy')
+        stilt.layer(lambda a,t:{'torso.roll':4*math.sin(t*2.5),'head.tilt':2*math.sin(t*2.5)})
+        juggler=S.person('wide_juggler',role='clown',loc=(-19,-30,2),yaw=180)
+        pose(juggler,0,{'arms.swing':98,'arms.twist':-18,'head.nod':-9},face='happy')
+        for j in range(3):
+            def torch(t,j=j):
+                p,r=juggle_pose(t,j)
+                return world(f'wide_torch_{j}',p,r)
+            S.prop(f'wide_torch_{j}','torch',torch)
+        S.prop('wide_elephant','elephant',lambda t:world('wide_elephant',(2,-33,0),(0,0,90)))
+        S.prop('wide_pie','pie',lambda t:world('wide_pie',(21.2,-33,3.25),scale=(2,2,2.2)))
     source_t=S.spec['in']/FPS
     fire_keys={'fire_aerial','crowd_trapped','hero_alarm','hero_looks_down','dam_reveal','wall_gate'}
     end_keys={'wet_look_up','wet_newspaper','hero_relief','crowd_thanks','hero_end'}
@@ -840,12 +919,14 @@ def make_festival(S):
             crowd=festival_people(S,panic=key=='fire_aerial')
             if key=='festival_establish':
                 for i,a in enumerate(crowd):
+                    if i==1:continue
                     p=FESTIVAL_CROWD[i]
                     walk_for(a,0,p[0]+(1 if i%2 else -1)*2.2,p[1]+2.5,d,gait='walk')
+                wide_performers(crowd)
             if key=='fire_aerial':
-                camera(S,(0,-42,3),(0,-86,45),57,(0,-42,3),(.5,-84,44))
+                camera(S,(-8,-40,3),(27,-74,61),60,(-8,-40,3),(26,-73,60))
             else:
-                camera(S,(0,-32,4),(27,-78,53),49,(0,-32,4),(23,-73,48))
+                camera(S,(-8,-40,3),(28,-75,62),61,(-8,-40,3),(27,-74,61))
         else:
             # Native walking can reset root.z while turning. Author the gait
             # at zero, then add the crest elevation exactly once as a layer.
@@ -876,26 +957,32 @@ def make_festival(S):
         hero=S.person('hero',loc=(-5.5,2.2,18),yaw=180)
         S.prop('ground_pack','backpack',lambda t:world('ground_pack',(-2.8,2.5,18),(0,0,140)))
         if key=='valley_view':
-            festival_people(S)
+            wide_performers(festival_people(S))
             pose(hero,.15,{'head.nod':8,'arms.raise':5})
             hero.move(d*.35,.22,{'head.turn':-18,'torso.twist':-6})
-            camera(S,(-5.5,-32,3),(-5.5,9.5,29.4),56,(-5.5,-32,3),(-5.5,9,29.0))
+            camera(S,(-5.5,-27,4),(-5.5,14.5,31),56,(-5.5,-27,4),(-5.5,14.1,30.8))
         else:
+            # Source action is seated at the crest with feet over the edge.
+            # The architectural ledge supports the pelvis at z18; leg shafts
+            # stay in front of the dam rather than intersecting its wall.
+            hero._r01_leg_pose=25
+            hero.key(0,{'root.y':-2.45,'root.z':16.0,'root.ground':0,'legs.swing':25,'legs.raise':0})
+            hero.nospring(['root.z','lleg.swing','rleg.swing'],0,d+.2)
             pose(hero,0,{'arms.swing':65,'arms.twist':16,'head.nod':4})
             pose(hero,.18,{'arms.swing':140,'arms.twist':30,'head.nod':-2},dur=.16)
             S.prop('binoculars','binoculars',lambda t:held('binoculars','hero',offset=(0,.15,-.25),rot=(0,0,0),scale=(.68,.68,.68)))
-            close_camera(S,hero,az=180,el=10,size=.65,top=.20,amount=.09)
+            close_camera(S,hero,az=180,el=10,size=.42,top=.38,amount=.06)
     elif key=='pie_stall':
-        baker=S.person('baker',loc=(18.1,-31.3,0),yaw=180)
+        baker=S.person('baker',loc=(16.35,-31.3,0),yaw=180)
         pose(baker,.12,{'arms.swing':70,'arms.raise':25,'head.nod':-4},face='happy')
         pose(baker,d*.55,{'rarm.swing':105,'larm.swing':50,'head.turn':14},dur=.10)
         visitor=S.person('visitor',role='citizen',avatar='mom',loc=(24,-36.7,0),yaw=15)
         pose(visitor,.28,'wave',face='happy')
-        S.prop('giant_pie','pie',lambda t:world('giant_pie',(21.2,-33.0,3.25),scale=(2.0,2.0,.85)))
+        S.prop('giant_pie','pie',lambda t:world('giant_pie',(21.2,-33.0,3.25),scale=(2.0,2.0,2.2)))
         # Stand beyond the neighbouring yellow canopy; the previous lens was
         # above that roof and its lower half was a solid occluding yellow slab.
-        camera(S,(20.0,-32.4,3.8),(16.5,-44.3,8.9),58,
-                 (20.0,-32.4,3.8),(16.5,-44.0,8.8))
+        camera(S,(19.4,-32.4,4.0),(18.5,-44.3,8.0),60,
+                 (19.4,-32.4,4.0),(18.5,-44.0,7.9))
     elif key=='stilt_clown':
         clown=S.person('stilt_performer',loc=(-4,-40,5),yaw=180)
         pose(clown,0,{'arms.raise':58,'arms.swing':23,'head.tilt':7},face='happy')
@@ -931,14 +1018,11 @@ def make_festival(S):
                 # Trajectory follows the centre of the rotating torch, keeping
                 # three silhouettes separated above the face rather than piling
                 # all of the flames across the clown's hat.
-                p=(-21.6+5.2*u-1.05*math.sin(angle),-30.8,
-                   6.0+3.75*math.sin(math.pi*u)-1.05*math.cos(angle))
-                r=(0,math.degrees(angle),0)
+                p,r=juggle_pose(t,j,phase_offset)
                 if is_curtain and j==0:
                     start_u=(phase_offset*1.25)%1
                     angle0=math.tau*start_u
-                    start=(-21.6+5.2*start_u-1.05*math.sin(angle0),-30.8,
-                           6.0+3.75*math.sin(math.pi*start_u)-1.05*math.cos(angle0))
+                    start,_=juggle_pose(0,j,phase_offset)
                     contact=(-14.8,-27.55,6.4)
                     v=clamp(t/1.10);p=mix(start,contact,v);p[2]+=3.6*math.sin(math.pi*v)
                     r=(0,360*start_u+(70-360*start_u)*v,0)
@@ -962,10 +1046,16 @@ def make_festival(S):
         camera(S,(0,-45.4,3.2),(0,-63,6.6),39,(0,-45.4,3.3),(0,-61.6,6.3))
     elif key in ('hero_alarm','hero_looks_down','dam_reveal'):
         hero=S.person('hero',loc=(1.4,2.2,18),yaw=180,face='shock')
-        S.prop('ground_pack','backpack',lambda t:world('ground_pack',(4.1,2.5,18),(0,0,140)))
+        S.prop('ground_pack','backpack',lambda t:world('ground_pack',(-2.8,2.5,18),(0,0,140)))
         if key=='hero_alarm':
+            # The reaction continues the seated binocular beat before the boy
+            # gets up to inspect the gate; the ledge supports the same pelvis.
+            hero._r01_leg_pose=25
+            hero.key(0,{'root.x':-5.5,'root.y':-2.45,'root.z':16.0,'root.ground':0,
+                        'legs.swing':25,'legs.raise':0})
+            hero.nospring(['root.z','lleg.swing','rleg.swing'],0,d+.2)
             pose(hero,0,'hands_on_head',face='shock');pose(hero,d*.5,{'head.nod':15,'arms.swing':130},face='worried')
-            close_camera(S,hero,az=180,el=8,size=.75,top=.18,amount=.10)
+            close_camera(S,hero,az=180,el=8,size=.60,top=.23,amount=.06)
         elif key=='hero_looks_down':
             pose(hero,0,{'torso.pitch':28,'head.nod':38,'arms.swing':35})
             pose(hero,d*.5,{'torso.pitch':44,'head.nod':34},dur=.14)
@@ -988,9 +1078,9 @@ def make_festival(S):
         # so lifted faces are visible instead of the backs of their hair.
         camera(S,(-2,-43,3.8),(-2,-31.5,8.7),50,(-2,-43,3.8),(-2,-32.2,8.4))
     elif key=='wet_newspaper':
-        # The main surge still occupies y=-40. The washed page rests beyond
-        # that connected volume, on the shallow wet paving downstream.
-        S.prop('paper','newspaper',lambda t:world('paper',(0,-55,.32),(90,0,-12)),
+        # The folded page spans z=.08..18, entirely below the shallow surface
+        # at z=.29. No panel crosses the water plane and produces blue strips.
+        S.prop('paper','newspaper',lambda t:world('paper',(0,-55,.18),(90,0,-12)),
                texture='news_hero_headline.png',size=[5.3,4.0])
         cam=camera(S,(0,-55,.32),(.12,-54.45,14.7),45,
                    (0,-55,.32),(.10,-54.5,14.0))

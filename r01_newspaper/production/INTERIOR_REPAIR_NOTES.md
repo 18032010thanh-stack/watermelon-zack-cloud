@@ -24,7 +24,7 @@ Ghế là asset rocking-chair thật đã tải; bàn trà là asset có sẵn. 
 
 ### Cốc và hành động editor
 
-Cốc chỉ theo tay trong `newsroom_wide` và `editor_sips`. Những cut nói chuyện sau đó dùng cốc tĩnh đặt trên bàn, base **(-6.1,1.45,2.46)**, chiều cao.49. Khi có cốc động, cốc tĩnh được ẩn để không nhân đôi.
+Cốc theo tay trong `newsroom_wide`, `editor_sips` và `editor_front`. F2310 cầm cốc cao ở đầu cut rồi hạ sát đùi; năm frame nguồn 2310/2316/2333/2343/2357 xác nhận cốc còn theo tay. Những cut nói chuyện khác dùng cốc tĩnh đặt trên bàn, base **(-6.1,1.45,2.46)**, chiều cao .49. Khi có cốc động, cốc tĩnh được ẩn để không nhân đôi.
 
 Cốc động bám transform thật của Right Arm qua `part_anchor`: local **(0,.28,-.72)**, world offset **(0,0,.17)**, scale **(.62,.62,.75)**. Pha hạ cốc dùng right swing68/twist6/raise2; pha uống swing91. Mặt trung tính, head turn−58 ở cut uống. Ria trắng và cổ áo nhỏ đã được exterior sửa riêng role editor; không sửa avatar dùng chung. Khung uống đã thấy cốc/đĩa được tay đỡ, thấp dưới mặt.
 
@@ -37,7 +37,7 @@ Khi quỳ, legs swing−92, raise3 và rootZ **−1.3518214235664938**. Góc spr
 | Cut | Target | Camera start | FOV |
 |---|---|---|---:|
 | F2061 establishing | (.25,-.3,6.5) | (.25,23.8,13.8) | 50 |
-| F2097 nhìn máy | (3.5,-.3,5.2) | (3.5,15,6) | 50 |
+| F2097 nhìn máy | (3.5,-.3,5.2) | (3.5,14.1,6) | 50 |
 | F2125 uống trà | (-2.8,0,3.2) | (-3.4,10.4,5.2) | 50 |
 | F2193 nài nỉ đứng | (-1,6.5,4.1) | (-7.5,.5,6.7) | 48 |
 | F2239 qua vai editor | (-1,6.5,2.7) | (-3,-3.5,8.5) | 50 |
@@ -84,3 +84,10 @@ Bộ canary sau QA native nằm tại `interior_repair_native_v2/scene_c`, `scen
 Phạm vi cần render/QA native lại: **F1546, F1620, F1674, F1720, F1758, F1788, F1818, F1888** và **F2061, F2097, F2125, F2193, F2239, F2271, F2290, F2310, F2358, F2419, F2448, F2479, F2512, F2535**. F2419 phải có cả mẫu đầu/giữa/cuối. Sửa bảng ngoài mặt tiền cũng ảnh hưởng F0370/F2011; exterior agent phụ trách hai góc đó.
 
 Các khác biệt còn lại cần nói rõ: tóc editor vẫn gai hơn tóc chải ngược nguồn dù đã dùng asset tóc liền; kiểu ghế, tỷ lệ phòng, vân bề mặt và một số góc camera là dựng lại, không trùng từng pixel. Góc sip hiện gần chính diện thân hơn nguồn góc thấp bên cạnh. Chữ nhỏ trên tờ báo in có thể cần đánh giá ở native1080 vì preview540 làm mất nét. Không có tuyên bố toàn132ảnh đã đạt khi chưa xem revision native mới; chưa kiểm đầy đủ motion, dựng nhịp, TTS hay âm thanh. Chỉ được làm phim final sau khi người dùng duyệt bộ ảnh preview.
+
+
+## Đợt targeted sau native v3
+
+Đã mở đủ 24 ảnh interior của commit `01ca45efb388a6d559f8a0edce2c05eb4cc56a6e`. Cần thay sáu job: **F2097, F2193, F2239, F2271, F2310, F2479**. F2097 đưa hero khỏi thể tích chồng báo, mark y3.6 thay y4.8. F2310 giữ cốc theo tay đúng chuỗi nguồn, tuck vào trong trước khi hạ để tránh trụ rocker. Bốn cảnh plea dùng semantic `sad` qua mapping của root để mày nâng giữa, thay `worried` có mày thấp giữa. Chỉ hàm `make_newsroom` đổi; 8/14 bake newsroom khác giữ nguyên theo hash.
+
+Bảy canary cuối đã mở trực tiếp: F2310 ở 1/12/24/48, F2097 ở 14, F2271 ở 10 và F2193 ở 23. Chứng cứ, hash và phạm vi nằm tại `audit_20261211/native_review_v3/qa/interior_targeted_repair.json`. `interior_final.json` giữ 18 READY và 6 BLOCKER cho ảnh native cũ cho đến khi xem ảnh thay thế; không lấy canary local làm native-pass.
