@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "request_id": "weights-blender-r02-walk-motion",
+  "request_id": "weights-blender-r03-multiscene-stills",
   "engine": "CYCLES",
   "fps": 30,
   "resolution": [
@@ -8,32 +8,54 @@
     1080
   ],
   "samples": 16,
-  "max_parallel": 3,
+  "max_parallel": 4,
   "ai_images_allowed": false,
   "source_video_as_render_input": false,
   "tasks": [
     {
-      "id": "walk-motion-r02-a",
+      "id": "walk-still-r03",
       "shot": "walk",
-      "range": [
-        903,
-        942
+      "frames": [
+        975
       ]
     },
     {
-      "id": "walk-motion-r02-b",
-      "shot": "walk",
-      "range": [
-        942,
-        981
+      "id": "cuff-stills-r03",
+      "shot": "cuff",
+      "frames": [
+        324,
+        362,
+        378,
+        386
       ]
     },
     {
-      "id": "walk-motion-r02-c",
-      "shot": "walk",
-      "range": [
-        981,
-        1020
+      "id": "fire-stills-r03",
+      "shot": "fire",
+      "frames": [
+        8100,
+        8132,
+        8175
+      ]
+    },
+    {
+      "id": "train-stills-r03",
+      "shot": "train",
+      "frames": [
+        18060,
+        18105,
+        18135,
+        18157,
+        18180
+      ]
+    },
+    {
+      "id": "opening-stills-r03",
+      "shot": "opening",
+      "frames": [
+        195,
+        225,
+        261
       ]
     }
   ]

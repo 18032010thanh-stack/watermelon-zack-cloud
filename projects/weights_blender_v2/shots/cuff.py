@@ -80,7 +80,7 @@ def glyph_paths(char):
 
 def label(front,metal_text):
     # Text is extruded geometry, wrapped across the actual cuff curvature.
-    chars='1000 LB';positions=[-.66,-.44,-.20,.04,.25,.40,.62]
+    chars='1000 LB';positions=[-.70,-.45,-.18,.09,.32,.48,.72]
     for i,(char,x) in enumerate(zip(chars,positions)):
         if char==' ':continue
         c=bpy.data.curves.new('Cuff stamped label '+str(i),'CURVE');c.dimensions='2D';c.fill_mode='BOTH'
@@ -131,7 +131,26 @@ def hand(name,parent,skin):
     distal=H.empty(name+' palm articulation',root)
     forearm=H.tube(name+' forearm',root,skin,(.63,.74,.83),.012)
     H.update_tube(forearm,(0,0,.10),(.01,.04,1.7),(-.12,.12,3.9))
-    palm=H.sphere(name+' palm',(0,-.01,-.61),(.59,.29,.61),skin,distal,.012,40,24)
+    if name=='Wearing hand':
+        # Flattened metacarpal volume, widening from wrist to knuckles; a palm
+        # should not become a spherical fist when the fingers curl around a rim.
+        sections=[(.03,.34,.18),(-.12,.40,.21),(-.35,.49,.245),(-.62,.55,.24),(-.84,.52,.22),(-1.02,.43,.18)]
+        verts=[];around=32
+        for zz,width,depth in sections:
+            for j in range(around):
+                a=math.tau*j/around;co,si=math.cos(a),math.sin(a)
+                verts.append((width*math.copysign(abs(co)**.76,co),depth*math.copysign(abs(si)**.90,si),zz+.61))
+        faces=[]
+        for k in range(len(sections)-1):
+            for j in range(around):faces.append((k*around+j,k*around+(j+1)%around,(k+1)*around+(j+1)%around,(k+1)*around+j))
+        faces.extend([tuple(reversed(range(around))),tuple((len(sections)-1)*around+j for j in range(around))])
+        palm=H.mesh_object(name+' palm',verts,faces,skin,distal);palm.location=(0,-.01,-.61)
+        for face in palm.data.polygons:face.use_smooth=True
+        subdiv=palm.modifiers.new('Rounded metacarpal surface','SUBSURF');subdiv.levels=1;subdiv.render_levels=1
+        bpy.context.view_layer.objects.active=palm;bpy.ops.object.modifier_apply(modifier=subdiv.name)
+        H.shell(palm,.010)
+    else:
+        palm=H.sphere(name+' palm',(0,-.01,-.61),(.59,.29,.61),skin,distal,.012,40,24)
     wrist=H.tube(name+' wrist',root,skin,(.62,.51,.49),.005)
     H.update_tube(wrist,(0,0,.22),(0,0,-.12),(0,0,-.51))
     fingers=[];nails=[]
@@ -146,9 +165,28 @@ def hand(name,parent,skin):
     return {'root':root,'distal':distal,'palm':palm,'forearm':forearm,'wrist':wrist,'fingers':fingers,'nails':nails,'thumb':thumb,'thumb_nail':t_nail}
 
 
-def rounded_finger(tube,a,b,c):
+def rounded_finger(tube,a,b,c,pip=None):
     """Continuous rounded finger end; no separate spherical cap or visible seam."""
-    H.update_tube(tube,a,b,c)
+    if pip is None:H.update_tube(tube,a,b,c)
+    else:
+        points=list(map(Vector,(a,b,pip,c)));centers=[]
+        for j in range(tube['count']):
+            u=j/(tube['count']-1)*3;segment=min(2,int(u));t=u-segment
+            left,right=points[segment:segment+2]
+            m0=(points[min(segment+1,3)]-points[max(segment-1,0)])*.50
+            m1=(points[min(segment+2,3)]-points[segment])*.50
+            centers.append(H.hermite(left,right,m0,m1,t))
+        for j,center in enumerate(centers):
+            tangent=(centers[min(j+1,len(centers)-1)]-centers[max(0,j-1)]).normalized()
+            ref=Vector((0,-1,0))
+            if abs(tangent.dot(ref))>.92:ref=Vector((1,0,0))
+            axis1=tangent.cross(ref).normalized();axis2=tangent.cross(axis1).normalized()
+            u=j/(len(centers)-1);rr=tube['radii']
+            radius=interp(rr[0],rr[1],u*2) if u<=.5 else interp(rr[1],rr[2],u*2-1)
+            for i in range(tube['around']):
+                angle=math.tau*i/tube['around'];direction=math.cos(angle)*axis1+math.sin(angle)*axis2;k=j*tube['around']+i
+                tube['object'].data.vertices[k].co=center+direction*radius
+                if tube['ink']:tube['ink'].data.vertices[k].co=center+direction*(radius+tube['thickness'])
     a,b,c=map(Vector,(a,b,c))
     count,around=tube['count'],tube['around']
     for j in range(count-3,count):
@@ -161,7 +199,7 @@ def rounded_finger(tube,a,b,c):
                 obj.data.update()
 
 
-def pose_hand(rig,closed,spread=0.,targets=None,curl_sign=-1,middles=None,thumb_target=None,target_weight=1.):
+def pose_hand(rig,closed,spread=0.,targets=None,curl_sign=-1,middles=None,pips=None,thumb_target=None,target_weight=1.):
     closed=clamp(closed)
     for i,f in enumerate(rig['fingers']):
         base=f['base'];length=f['length']
@@ -172,8 +210,9 @@ def pose_hand(rig,closed,spread=0.,targets=None,curl_sign=-1,middles=None,thumb_
             contact_tip=Vector(targets[i]);contact_middle=base.lerp(contact_tip,.48)+Vector((0,-.24,-.06))
             if middles is not None:contact_middle=Vector(middles[i])
             tip=tip.lerp(contact_tip,target_weight);middle=middle.lerp(contact_middle,target_weight)
-        rounded_finger(f['tube'],base,middle,tip)
-        direction=(tip-middle).normalized()
+        pip=middle.lerp(tip,.55).lerp(Vector(pips[i]),target_weight) if pips is not None else None
+        rounded_finger(f['tube'],base,middle,tip,pip)
+        direction=(tip-(pip if pip is not None else middle)).normalized()
         normal=Vector((0,-1,0))-direction*direction.dot(Vector((0,-1,0)))
         normal.normalize()
         rig['nails'][i].location=tip-direction*.14+normal*f['radius']*.79
@@ -194,14 +233,15 @@ def background():
     out=n.new('ShaderNodeOutputMaterial');em=n.new('ShaderNodeEmission');noise=n.new('ShaderNodeTexNoise')
     noise.inputs['Scale'].default_value=2.4;noise.inputs['Detail'].default_value=3.
     geom=n.new('ShaderNodeNewGeometry');l.new(geom.outputs['Position'],noise.inputs['Vector'])
-    ramp=n.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].color=H.rgba('#5f8732');ramp.color_ramp.elements[1].color=H.rgba('#9fb85a')
+    ramp=n.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].color=H.rgba('#4f8d2f');ramp.color_ramp.elements[1].color=H.rgba('#9bbe51')
     l.new(noise.outputs['Fac'],ramp.inputs[0]);l.new(ramp.outputs[0],em.inputs['Color']);l.new(em.outputs[0],out.inputs['Surface'])
     H.box('Grass field',(0,7,-1.9),(45,50,.12),groundmat,None,0,0)
     red=H.material('Track in cuff closeup','#8f3830')
     white=H.material('Track pale boundary','#f1e5b8')
     H.mesh_object('Red running track',[(10,-18,-1.83),(40,-18,-1.83),(40,30,-1.83),(-7.6,30,-1.83)],[(0,1,2,3)],red)
     H.mesh_object('Pale track border',[(9.80,-18,-1.82),(10.02,-18,-1.82),(-7.58,30,-1.82),(-7.80,30,-1.82)],[(0,1,2,3)],white)
-    cream=H.material('Stadium cream concrete','#d8c9a4')
+    cream=H.material('Stadium cream concrete','#c4c2b5')
+    equipment_face=H.material('Stadium cream equipment','#eadbb9')
     blue=H.material('Stadium equipment blue','#214a84')
     H.box('Far stadium wall',(0,14,-1.1),(35,.45,1.4),cream,None,.05,0)
     for j in range(5):H.box('Bleacher tier '+str(j),(0,15+j*.65,-.2+j*.43),(36,.75,.40),cream,None,.02,0)
@@ -210,9 +250,10 @@ def background():
     for i in range(190):
         row=i%5;x=-16+(i//5)*.85+rng.uniform(-.12,.12);y=15+row*.65;z=.12+row*.43
         H.sphere('Distant crowd head '+str(i),(x,y,z),(.13,.11,.16),people_mats[i%len(people_mats)],None,0,8,6)
-    for i,(x,y) in enumerate([(-4,8),(3,10),(7,11)]):
+        H.sphere('Distant crowd torso '+str(i),(x,y+.025,z-.27),(.21,.13,.22),people_mats[(i+2)%len(people_mats)],None,0,8,6)
+    for i,(x,y) in enumerate([(4.2,8),(7,10),(10,11)]):
         H.box('Blue podium '+str(i),(x,y,-1.45),(2.3,1.4,.75),blue,None,.03,0)
-        H.box('Cream podium face '+str(i),(x,y-.71,-1.45),(1.9,.025,.49),cream,None,0,0)
+        H.box('Cream podium face '+str(i),(x,y-.71,-1.45),(1.9,.025,.49),equipment_face,None,0,0)
 
 
 def build_scene():
@@ -223,6 +264,21 @@ def build_scene():
     wristroot=H.empty('Wrist and hand root',viewroot)
     skin=H.material('C01 skin','#b9b4d5','#8e84ad')
     metal=H.material('C01 dark worn steel','#525b70','#343649')
+    # A higher normal-lighting threshold preserves the cylinder curvature in
+    # this nearly frontal view. Local procedural wear is attached to the mesh.
+    metal_nodes=metal.node_tree.nodes;metal_links=metal.node_tree.links
+    metal_ramp=next(n for n in metal_nodes if n.bl_idname=='ShaderNodeValToRGB')
+    metal_ramp.color_ramp.elements[1].position=.78
+    metal_em=next(n for n in metal_nodes if n.bl_idname=='ShaderNodeEmission')
+    coords=metal_nodes.new('ShaderNodeTexCoord');wear=metal_nodes.new('ShaderNodeTexNoise')
+    wear.inputs['Scale'].default_value=7.;wear.inputs['Detail'].default_value=2.;wear.inputs['Roughness'].default_value=.70
+    metal_links.new(coords.outputs['Generated'],wear.inputs['Vector'])
+    wear_range=metal_nodes.new('ShaderNodeMapRange');wear_range.inputs['From Min'].default_value=0.;wear_range.inputs['From Max'].default_value=1.
+    wear_range.inputs['To Min'].default_value=.86;wear_range.inputs['To Max'].default_value=1.08
+    metal_links.new(wear.outputs['Fac'],wear_range.inputs['Value'])
+    multiply=metal_nodes.new('ShaderNodeMixRGB');multiply.blend_type='MULTIPLY';multiply.inputs[0].default_value=1.
+    metal_links.new(metal_ramp.outputs['Color'],multiply.inputs[1]);metal_links.new(wear_range.outputs['Result'],multiply.inputs[2])
+    metal_links.new(multiply.outputs['Color'],metal_em.inputs['Color'])
     inside=H.material('C01 polished inner steel','#b1c2cf','#67879f')
     letters=H.material('C01 raised 1000 LB','#969eb1','#5c607a')
     ink=H.material('C01 dark ink','#211d2c')
@@ -242,8 +298,10 @@ def build_scene():
     mainhand['root'].location=(0,0,-.89)
     helper=hand('Unlocking hand',viewroot,skin)
     helper['root'].scale=(.74,.74,.74)
+    helper['palm'].location=(.025,-.01,-.65)
+    helper['palm'].scale=(1.20,1.08,1.20)
     for finger in helper['fingers']:
-        finger['tube']['radii']=tuple(r*1.25 for r in finger['tube']['radii'])
+        finger['tube']['radii']=tuple(r*1.30 for r in finger['tube']['radii'])
     # Rust/steel fragments released by the latch; deterministic geometry.
     dust=[];rng=random.Random(1000360)
     dustm=[H.material('Cuff dust ochre','#ab7966'),H.material('Cuff dust steel','#5c6574')]
@@ -259,8 +317,8 @@ def build_scene():
     camera_data=bpy.data.cameras.new('C01 matched closeup camera');camera=bpy.data.objects.new('C01 matched closeup camera',camera_data);scene.collection.objects.link(camera)
     camera_data.type='PERSP';camera_data.lens=64;camera_data.sensor_width=36;camera_data.sensor_fit='HORIZONTAL'
     camera_data.clip_start=.05;camera_data.clip_end=200
-    focus=H.empty('C01 wrist focus',viewroot)
-    camera_data.dof.use_dof=True;camera_data.dof.focus_object=focus;camera_data.dof.aperture_fstop=.8;camera_data.dof.aperture_blades=8
+    focus=H.empty('C01 wrist focus',viewroot,(0,-.55,0))
+    camera_data.dof.use_dof=True;camera_data.dof.focus_object=focus;camera_data.dof.aperture_fstop=.45;camera_data.dof.aperture_blades=8
     scene.camera=camera
     ctx={'camera':camera,'viewroot':viewroot,'cuffroot':cuffroot,'wristroot':wristroot,'mainhand':mainhand,'helper':helper,
          'front':front,'rear':rear,'latchroot':latchroot,'skin':skin,'metal':metal,'letters':letters,'dust':dust,'glint':glintroot,
@@ -295,7 +353,7 @@ def evaluate(ctx,source_frame):
     if not FIRST <= source_frame < END:
         raise ValueError('C01 cuff close-up implements source [308,387); other cuts require separate scenes')
     f=source_frame
-    distance,pitch=sample([(308,9.25,35),(324,9.7,35),(350,10.3,32),(368,10.6,28),(378,12.0,13),(386,12.8,10)],f)
+    distance,pitch=sample([(308,9.25,35),(324,9.7,35),(350,10.3,32),(368,10.6,28),(378,12.0,20),(386,12.8,10)],f)
     pitch=math.radians(pitch)
     ctx['camera'].location=(0,-distance*math.cos(pitch),distance*math.sin(pitch))
     ctx['camera'].rotation_euler=(-ctx['camera'].location).to_track_quat('-Z','Y').to_euler()
@@ -303,21 +361,28 @@ def evaluate(ctx,source_frame):
     detach=ease((f-378)/8)
     opening=ease((f-369)/9)
     angle=math.radians(sample([(308,-44),(350,-42),(370,-43),(378,-61),(386,-25)],f)[0])
-    ctx['cuffroot'].location=(interp(.30,-.10,detach),0,interp(.25,-.40,detach))
-    ctx['cuffroot'].scale=(1.03,1.03,1.10)
-    ctx['cuffroot'].rotation_euler=(interp(-math.radians(21)*opening,math.radians(-72),detach),interp(angle,math.radians(120),detach),0)
-    ctx['wristroot'].location=(interp(.34,-.95,detach),interp(0,-.04,detach),interp(.17,1.06,detach))
-    ctx['wristroot'].rotation_euler=(-math.radians(21)*opening,interp(angle,-math.pi/2,detach),0)
+    ctx['cuffroot'].location=(interp(.30,.42,detach),0,interp(.25,-.06,detach))
+    ctx['cuffroot'].scale=tuple(interp(a,.82,detach) for a in (1.03,1.03,1.10))
+    ctx['cuffroot'].rotation_euler=(interp(-math.radians(21)*opening,math.radians(-45),detach),interp(angle,math.radians(45),detach),0)
+    ctx['wristroot'].location=(interp(.34,-1.30,detach),interp(0,-.04,detach),interp(.17,1.40,detach))
+    ctx['wristroot'].rotation_euler=(-math.radians(21)*opening,interp(angle,math.radians(-70),detach),0)
     ctx['front'].rotation_euler=(0,0,0)
-    ctx['rear'].rotation_euler=(0,0,math.radians(120)*ease((f-373)/10))
+    ctx['rear'].rotation_euler=(0,0,math.radians(sample([(308,0),(373,0),(378,-28),(382,-56),(386,-70)],f)[0]))
+    # Explicit local art-direction sweep hook; no production change unless the
+    # caller supplies a variant. Contact targets below use the resulting mesh.
+    variant=ctx.get('pose_variant')
+    if variant:
+        ctx['cuffroot'].rotation_euler=tuple(math.radians(v) for v in variant['rotation_degrees'])
+        ctx['rear'].rotation_euler.z=math.radians(variant.get('rear_degrees',-150))
+        if 'scale' in variant:ctx['cuffroot'].scale=(variant['scale'],)*3
     latch_angle=math.radians(78)*ease((f-357)/6)
     ctx['latchroot'].rotation_euler=(0,latch_angle,0)
     # Main wrist opens at exactly the observed removal interval, then grips the rim.
     finger_closed=interp(.92,.12,ease((f-370)/8))
     finger_closed=interp(finger_closed,.68,detach)
     ctx['mainhand']['root'].location.z=interp(-.89,-.42,opening)
-    ctx['mainhand']['distal'].rotation_euler=(0,math.radians(34)*opening,0)
-    ctx['mainhand']['palm'].scale=(interp(1,.86,opening),1,interp(1,.78,opening))
+    ctx['mainhand']['distal'].rotation_euler=(0,math.radians(interp(34,25,detach))*opening,0)
+    ctx['mainhand']['palm'].scale=(interp(1,.95,opening),1,1)
     ctx['mainhand']['forearm']['radii']=tuple(interp(a,b,opening) for a,b in zip((.63,.74,.83),(.44,.66,.83)))
     H.update_tube(ctx['mainhand']['forearm'],(0,0,.10),(.01,.04,1.7),(-.12,.12,3.9))
     ctx['mainhand']['wrist']['radii']=tuple(interp(a,b,opening) for a,b in zip((.62,.51,.49),(.42,.40,.38)))
@@ -327,41 +392,47 @@ def evaluate(ctx,source_frame):
     for nail in ctx['mainhand']['nails']:H.set_visible(nail,f>=375)
     # Helper hand is independently attached to the latch while touching it.
     release=ease((f-363)/8)
-    helper=ctx['helper'];helper['root'].location=(-1.46-1.65*release,-.16,-1.29-.20*release)
+    helper=ctx['helper'];helper['root'].location=(-1.46-1.65*release,-.70,-1.29-.20*release)
     helper['root'].rotation_euler=(0,math.radians(-114)-math.radians(12)*release,math.radians(-8))
     H.set_visible(helper['root'],f<=374)
     bpy.context.view_layer.update()
-    targets=None;middles=None;thumb_target=None
+    targets=None;middles=None;pips=None;thumb_target=None
     if f<371:
-        targets=[];middles=[]
+        targets=[];middles=[];pips=[]
         inv=helper['distal'].matrix_world.inverted()
         view_inv=ctx['viewroot'].matrix_world.inverted()
         for i in range(4):
             # Four pads clasp around the tab; thumb opposes from below.
-            world=ctx['latchroot'].matrix_world@Vector((-.20,-.23,(i-1.5)*.145))
+            world=ctx['latchroot'].matrix_world@Vector((-.20,-.23,(i-1.5)*.27))
             targets.append(tuple(inv@world))
             in_view=view_inv@world
-            knuckle=ctx['viewroot'].matrix_world@(in_view+Vector((-.20-.06*i,-.06-.09*i,.08+.033*i)))
+            knuckle=ctx['viewroot'].matrix_world@(in_view+Vector((-.40-.02*i,-.08-.08*i,.12+.04*i)))
             middles.append(tuple(inv@knuckle))
+            joint=ctx['viewroot'].matrix_world@(in_view+Vector((-.21,-.22-.04*i,.02)))
+            pips.append(tuple(inv@joint))
         thumb_world=ctx['latchroot'].matrix_world@Vector((-.20,-.29,-.42))
         thumb_view=view_inv@thumb_world
         thumb_target=(tuple(inv@(ctx['viewroot'].matrix_world@(thumb_view+Vector((-.27,-.14,-.22))))),tuple(inv@thumb_world))
         ctx['contact_metrics']={'helper_fingertips_mode':'latch_parented_targets','contact_frames':[308,364]}
     else:ctx['contact_metrics']={'helper_fingertips_mode':'released','release_start_frame':364}
-    pose_hand(helper,.85*(1-release),spread=release,targets=targets,middles=middles,thumb_target=thumb_target,target_weight=1-release)
+    pose_hand(helper,.85*(1-release),spread=release,targets=targets,middles=middles,pips=pips,thumb_target=thumb_target,target_weight=1-release)
     # During the final transfer, contact targets lie on the real outer free rim.
     # The grip is blended in while the wrist clears; tips never teleport to it.
     grip=ease((f-380)/6)
     if grip:
         bpy.context.view_layer.update()
         inv=ctx['mainhand']['distal'].matrix_world.inverted()
-        grip_targets=[]
+        grip_targets=[];grip_middles=[];grip_pips=[]
+        view_inv=ctx['viewroot'].matrix_world.inverted()
         for i in range(4):
-            world=ctx['front'].matrix_world@Vector((-1.97,-.42,-.48+i*.28))
+            world=ctx['front'].matrix_world@Vector((-1.83,-.65,-.48+i*.28))
             grip_targets.append(tuple(inv@world))
-        thumb_world=ctx['front'].matrix_world@Vector((-2.02,-.15,-.77))
+            local=view_inv@world
+            grip_middles.append(tuple(inv@(ctx['viewroot'].matrix_world@(local+Vector((-.02,-.20,.24))))))
+            grip_pips.append(tuple(inv@(ctx['viewroot'].matrix_world@(local+Vector((.005,-.22,.075))))))
+        thumb_world=ctx['front'].matrix_world@Vector((-1.73,-.224,-.725))
         thumb_end=inv@thumb_world
-        pose_hand(ctx['mainhand'],finger_closed,targets=grip_targets,curl_sign=1,target_weight=grip,
+        pose_hand(ctx['mainhand'],finger_closed,targets=grip_targets,middles=grip_middles,pips=grip_pips,curl_sign=1,target_weight=grip,
                   thumb_target=(tuple(thumb_end+Vector((-.15,-.10,.18))),tuple(thumb_end)))
         ctx['contact_metrics']['wearing_hand_grip']='blended real cuff rim targets'
         ctx['contact_metrics']['wearing_hand_grip_weight']=grip

@@ -10,7 +10,7 @@ import random
 from pathlib import Path
 import sys
 import bpy
-from mathutils import Vector
+from mathutils import Vector,Quaternion
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from rig_helpers import material,empty,mesh_object,sphere,box,stroke,patch,ellipse,profile,tube,update_tube,two_bone,orient_z,set_visible,shell
@@ -41,7 +41,7 @@ def _hand(parent,name,skin,scale=1):
         for j,part in enumerate((.41,.34,.25)):
             bone=empty(name+f' finger{i} joint{j}',previous)
             if j:bone.location.z=-length*(.41 if j==1 else .34)
-            box(name+f' finger{i} phalanx{j}',(0,0,-length*part*.50),(.027,.025,length*part+.016),skin,bone,.010,0)
+            box(name+f' finger{i} phalanx{j}',(0,0,-length*part*.50),(.027,.025,length*part+.016),skin,bone,.010,.0008)
             controls.append(bone);previous=bone
         fingers.append(controls)
     thumb=empty(name+' thumb base',root,(-.061,-.012,-.043));thumb.rotation_euler.y=.85
@@ -98,27 +98,41 @@ def build_giant(name='Giant'):
     cream=material('Giant cream trim','#e8d9ba');redhair=material('Giant deep red hair','#973a2b','#642522')
     gold=material('Giant gold wristband','#c99b35','#997221');glove=material('Giant white gloves','#f4eddf','#c6bac2')
     rig=_rig('giant',root,body,2.82);rig['shorts']={};rig['shoulders']={};rig['wraps']={};rig['gold_bands']={};rig['muscle_detail']={}
-    sphere('Giant torso mass',(0,.015,1.73),(.43,.24,.49),skin,body,.007,36,24)
+    _loft_torso('Giant tapered torso',body,skin,[(1.24,.295,.205),(1.55,.320,.220),(1.95,.390,.240),(2.14,.310,.190),(2.23,.150,.125)])
     for side in (-1,1):
         sphere('Giant pectoral',(side*.172,-.145,1.974),(.236,.126,.175),skin,body,.001,28,20)
         stroke('Pectoral lower edge',[(side*.06,-.249,1.865),(side*.19,-.264,1.827),(side*.31,-.221,1.868)],material('Giant muscle line','#a36b55'),body,.003)
-    sphere('Giant thick neck',(0,.018,2.193),(.163,.14,.225),skin,body,.004,28,20)
-    singlet=[(-.40,2.162),(-.285,2.162),(-.265,1.91),(-.173,1.765),(0,1.726),(.173,1.765),(.265,1.91),(.285,2.162),(.40,2.162),(.43,1.99),(.32,1.56),(.295,1.27),(-.295,1.27),(-.32,1.56),(-.43,1.99)]
-    profile('Deep U cobalt singlet',singlet,.487,blue,body,.018,.007)
+    sphere('Giant thick neck',(0,.018,2.245),(.163,.14,.225),skin,body,.004,28,20)
+    singlet=[(-.40,2.162),(-.285,2.162),(-.265,2.050),(-.173,1.945),(0,1.910),(.173,1.945),(.265,2.050),(.285,2.162),(.40,2.162),(.43,1.99),(.32,1.56),(.295,1.27),(-.295,1.27),(-.32,1.56),(-.43,1.99)]
+    profile('Deep U cobalt singlet',singlet,.560,blue,body,.018,.007)
     for side in (-1,1):
-        stroke('Singlet side trim',[(side*.397,-.248,2.133),(side*.390,-.250,1.95),(side*.285,-.250,1.48),(side*.275,-.25,1.31)],cream,body,.010)
+        stroke('Singlet side trim',[(side*.397,-.286,2.133),(side*.390,-.286,1.95),(side*.285,-.286,1.48),(side*.275,-.286,1.31)],cream,body,.010)
     sphere('Giant pelvis',(0,.015,1.27),(.302,.225,.175),blue,body,.005,30,22)
-    belt=box('Heavy brown lifting belt',(0,-.006,1.326),(.635,.495,.125),material('Lifting belt leather','#513629','#2e2526'),body,.035,.005)
-    stroke('Steel belt buckle',[(.045,-.263,1.350),(.122,-.264,1.355),(.145,-.264,1.330),(.116,-.265,1.300),(.041,-.264,1.304),(.026,-.264,1.325)],material('Buckle steel','#b7b6ba'),body,.008,True)
-    head=empty(name+' head control',body,(0,-.005,2.365));rig['head_control']=head
+    belt=box('Heavy brown lifting belt',(0,-.006,1.326),(.635,.590,.125),material('Lifting belt leather','#513629','#2e2526'),body,.035,.005)
+    stroke('Steel belt buckle',[(.045,-.307,1.350),(.122,-.308,1.355),(.145,-.308,1.330),(.116,-.309,1.300),(.041,-.308,1.304),(.026,-.308,1.325)],material('Buckle steel','#b7b6ba'),body,.008,True)
+    head=empty(name+' head control',body,(0,-.005,2.465));rig['head_control']=head
     face=_human_face(head,'Giant',skin,.173,.145,.217,'#655c55');rig['features']=face
     hair=profile('Red squared flattop hair',[(-.165,.096),(-.183,.215),(-.173,.405),(-.135,.423),(-.10,.414),(-.06,.426),(-.02,.416),(.02,.427),(.06,.416),(.10,.425),(.145,.414),(.177,.395),(.173,.123),(.137,.101),(.093,.145),(.026,.140),(-.043,.164),(-.102,.147)],.273,redhair,head,.010,.004)
-    stroke('Warm flattop edge',[(-.169,-.147,.401),(-.10,-.147,.410),(0,-.147,.413),(.10,-.147,.409),(.168,-.140,.390)],cream,head,.006)
+    for v in hair.data.vertices:
+        if v.co.z>.16:v.co.z=.16+(v.co.z-.16)*.62
+    hair.data.update()
+    for child in hair.children:
+        for v in child.data.vertices:
+            if v.co.z>.16:v.co.z=.16+(v.co.z-.16)*.62
+        child.data.update()
+    stroke('Warm flattop edge',[(x,y,.16+(z-.16)*.62) for x,y,z in [(-.169,-.147,.401),(-.10,-.147,.410),(0,-.147,.413),(.10,-.147,.409),(.168,-.140,.390)]],cream,head,.005)
+    for i in range(13):
+        x=-.15+i*.025
+        stroke('Red hair vertical grain',[(x,-.144,.270),(x+.003,-.145,.307)],material('Red hair narrow light','#aa5340'),head,.0013)
+    for side in (-1,1):
+        stroke('Blue chest fold',[(side*.03,-.287,1.88),(side*.12,-.287,1.85),(side*.24,-.287,1.88)],material('Singlet chest contour','#223f74'),body,.003)
+
     beard_mat=material('Giant angular red beard','#7f3026','#542427')
     beardpts=[(-.163,-.129,.006),(-.139,-.151,-.034),(-.105,-.155,-.076),(-.049,-.155,-.064),(0,-.159,-.080),(.049,-.155,-.064),(.105,-.155,-.076),(.139,-.151,-.034),(.163,-.129,.006),(.153,-.131,-.147),(.107,-.147,-.209),(0,-.154,-.232),(-.107,-.147,-.209),(-.153,-.131,-.147)]
-    patch('Squared red beard',beardpts,beard_mat,head,.003)
+    _rounded_beard(head,beard_mat)
     # Mouth moves in front of the beard rather than disappearing behind it.
     face['mouth'].location.y=-.163
+    face['clenched']=_clenched_human_mouth(head,(0,-.172,-.112))
     for side in (-1,1):
         stroke('Giant thick red brow',[(side*.028,-.146,.094),(side*.075,-.148,.106),(side*.125,-.13,.079)],redhair,head,.010)
         stroke('Giant cheek crease',[(side*.100,-.146,-.055),(side*.115,-.143,-.081),(side*.10,-.146,-.104)],material('Giant cheek line','#9e6655'),head,.0025)
@@ -129,8 +143,9 @@ def build_giant(name='Giant'):
         _register_tube(rig,'arms',label,tube(name+' '+label+' muscular arm',root,skin,(.172,.126,.101),.006))
         _register_tube(rig,'legs',label,tube(name+' '+label+' muscular leg',root,skin,(.178,.146,.098),.005))
         shorts=tube(name+' '+label+' short leg',root,blue,(.201,.194,.184),.005);rig['shorts'][label]=shorts;rig['deform_meshes'] += [shorts['object'],shorts['ink']]
-        rig['shoulders'][label]=sphere(name+' '+label+' deltoid',(side*.43,0,2.09),(.205,.186,.227),skin,root,.006,30,22)
+        rig['shoulders'][label]=sphere(name+' '+label+' deltoid',(side*.43,0,2.09),(.205,.186,.176),skin,root,.006,30,22)
         rig['hands'][label]=_hand(root,name+' '+label+' glove',glove,1.28)
+        if side<0:rig['hands'][label]['root'].scale.x*=-1
         rig['feet'][label]=_shoe(root,name+' '+label+' white trainer',shoe_m,.255,.39)
         rig['wraps'][label]=_cloth_band(root,name+' '+label+' white wrist wraps',.115,.18,glove)
         rig['gold_bands'][label]=_cloth_band(root,name+' '+label+' gold wristband',.115,.06,gold)
@@ -148,19 +163,20 @@ def pose_giant(rig,pose):
         foot=Vector(pose.get(label+'_foot',(side*.205,0,0)));ankle=foot+Vector((0,.025,.155))
         hip=Vector((side*.198,.020,1.247+bob));knee=two_bone(hip,ankle,.60,.58,(side*.225,-.60,.69))
         update_tube(rig['legs'][label],hip,knee,ankle)
-        hem=hip.lerp(knee,.68);update_tube(rig['shorts'][label],hip,hip.lerp(hem,.50),hem)
+        _follow_tube_segment(rig['shorts'][label],rig['legs'][label],.34)
         rig['feet'][label].location=foot;rig['feet'][label].rotation_euler.x=pose.get(label+'_foot_roll',0)
         rig['socks'][label].location=foot+Vector((0,.020,.201))
         shoulder=Vector((side*.442,0,2.078+bob));wrist=Vector(pose.get(label+'_hand',(side*.58,-.06,1.25+bob)))
-        elbow=two_bone(shoulder,wrist,.455,.445,(side*.67,-.18,1.67+bob))
+        elbow=two_bone(shoulder,wrist,.455,.445,pose.get(label+'_elbow_pole',(side*.67,-.18,1.67+bob)))
         update_tube(rig['arms'][label],shoulder,elbow,wrist);rig['shoulders'][label].location=shoulder
         hand=rig['hands'][label];hand['root'].location=wrist;orient_z(hand['root'],elbow-wrist);hand_pose(hand,pose.get(label+'_hand_mode',pose.get('hand_mode','relaxed')))
+        if pose.get(label+'_wrist_roll'):hand['root'].rotation_quaternion=hand['root'].rotation_quaternion @ Quaternion((0,0,1),pose[label+'_wrist_roll'])
         for collection in ('wraps','gold_bands'):
             ob=rig[collection][label];ob.location=wrist+(elbow-wrist).normalized()*(.065 if collection=='wraps' else .021);orient_z(ob,elbow-wrist)
         set_visible(rig['wraps'][label],pose.get('wrapped_wrists',False))
         detail=rig['muscle_detail'][label];detail.location=(shoulder+elbow)*.5;orient_z(detail,shoulder-elbow)
         rig['joint_positions'][label]={'hip':tuple(hip),'knee':tuple(knee),'ankle':tuple(ankle),'shoulder':tuple(shoulder),'elbow':tuple(elbow),'wrist':tuple(wrist),'sole':tuple(foot)}
-    rig['features']['mouth'].scale.z=pose.get('mouth_open',.5)
+    _pose_human_expression(rig,pose,.5)
     _pose_giant_night(rig,pose)
     return rig
 
@@ -234,13 +250,14 @@ def pose_mentor(rig,pose):
         hip=Vector((side*.112,.025,.527+bob));knee=two_bone(hip,ankle,.25,.24,(side*.12,-.20,.29))
         update_tube(rig['legs'][label],hip,knee,ankle);rig['feet'][label].location=foot
         shoulder=Vector((side*.184,.005,.965+bob));wrist=Vector(pose.get(label+'_hand',(side*.13,-.187,.550+bob)))
-        elbow=two_bone(shoulder,wrist,.268,.253,(side*.322,-.075,.751+bob))
+        elbow=two_bone(shoulder,wrist,.268,.253,pose.get(label+'_elbow_pole',(side*.322,-.075,.751+bob)))
         sleeve_end=wrist+(elbow-wrist).normalized()*.025;update_tube(rig['arms'][label],shoulder,elbow,sleeve_end)
         hand=rig['hands'][label];hand['root'].location=wrist;orient_z(hand['root'],elbow-wrist);hand_pose(hand,pose.get(label+'_hand_mode',pose.get('hand_mode','open')))
         repair=rig['sleeve_patches'][label]
         repair.location=(shoulder+elbow)*.5+Vector((0,-.125,0)) if side==-1 else (elbow+wrist)*.5+Vector((0,-.118,0))
         repair.rotation_euler.y=side*.15
         rig['joint_positions'][label]={'hip':tuple(hip),'knee':tuple(knee),'ankle':tuple(ankle),'shoulder':tuple(shoulder),'elbow':tuple(elbow),'wrist':tuple(wrist),'sole':tuple(foot)}
+    _pose_human_expression(rig,pose,.35)
     return rig
 
 def _coat_spot(parent,name,center,radii,u,v,du,dv,color,seed=1):
@@ -320,19 +337,21 @@ def _add_giant_night(rig,skin,gold):
     root=rig['root'];body=rig['body'];name=root.name
     jacket=material('Giant night charcoal jacket','#39343e','#292333')
     piping=material('Night jacket warm piping','#b39474')
-    n={'body':empty(name+' night costume torso',body),'arms':{},'legs':{},'hands':{},'feet':{},'cuffs':{}}
+    n={'body':empty(name+' night costume torso',body),'arms':{},'legs':{},'hands':{},'feet':{},'cuffs':{},'shoulders':{}}
     rig['night']=n
     # Real depth and open front leave the blue undershirt and lifting belt exposed.
     back=profile('Night jacket rear volume',[(-.38,2.13),(.38,2.13),(.44,1.95),(.35,1.55),(.35,1.19),(-.35,1.19),(-.35,1.55),(-.44,1.95)],.30,jacket,n['body'],.035,.005)
     back.location.y=.11
     for side in (-1,1):
-        pp=[(side*.13,2.19),(side*.40,2.13),(side*.44,1.98),(side*.35,1.56),(side*.35,1.18),(side*.17,1.18),(side*.15,1.39),(side*.15,1.76),(side*.13,2.02)]
-        panel=profile('Open night jacket front '+str(side),pp,.066,jacket,n['body'],.018,.004);panel.location.y=-.25
-        stroke('Giant jacket zipper piping',[(side*.13,-.294,2.16),(side*.145,-.294,1.85),(side*.15,-.294,1.52),(side*.17,-.294,1.195)],piping,n['body'],.006)
+        pp=[(side*.13,2.19),(side*.40,2.13),(side*.44,1.98),(side*.43,1.56),(side*.37,1.18),(side*.17,1.18),(side*.15,1.39),(side*.15,1.76),(side*.13,2.02)]
+        panel=profile('Open night jacket front '+str(side),pp,.066,jacket,n['body'],.018,.004);panel.location.y=-.300
+        stroke('Giant jacket zipper piping',[(side*.13,-.340,2.16),(side*.145,-.340,1.85),(side*.15,-.340,1.52),(side*.17,-.340,1.195)],piping,n['body'],.006)
         collar=profile('Night jacket standing collar '+str(side),[(side*.13,2.17),(side*.165,2.30),(side*.31,2.20),(side*.40,2.13),(side*.21,2.125)],.092,jacket,n['body'],.010,.003);collar.location.y=-.13
-        stroke('Night jacket pocket edge',[(side*.28,-.291,1.45),(side*.32,-.291,1.51)],piping,n['body'],.0028)
+        stroke('Night jacket pocket edge',[(side*.28,-.340,1.45),(side*.32,-.340,1.51)],piping,n['body'],.0028)
+    sphere('Giant dark night trouser pelvis',(0,-.005,1.215),(.310,.287,.135),jacket,n['body'],.004,28,20)
     shoe_m=mats();shoe_m['shoe']=material('Giant night cream shoes','#c3b59d','#8c8392');shoe_m['sole']=material('Night shoe sole','#29242b');shoe_m['metal_edge']=material('Night shoe toe cap','#706b83')
     for side,label in ((1,'left'),(-1,'right')):
+        n['shoulders'][label]=sphere(name+' '+label+' round night shoulder',(0,0,0),(.212,.192,.187),jacket,root,.004,28,20)
         n['arms'][label]=tube(name+' '+label+' night jacket sleeve',root,jacket,(.191,.158,.117),.006)
         n['legs'][label]=tube(name+' '+label+' dark trouser leg',root,jacket,(.193,.166,.134),.006)
         for entry in (n['arms'][label],n['legs'][label]):rig['deform_meshes'] += [entry['object'],entry['ink']]
@@ -352,8 +371,10 @@ def _pose_giant_night(rig,pose):
         update_tube(n['legs'][label],hip,knee,ankle-Vector((0,0,.055)))
         n['feet'][label].location=rig['feet'][label].location;n['feet'][label].rotation_euler=rig['feet'][label].rotation_euler
         h=n['hands'][label];h['root'].location=wrist;orient_z(h['root'],elbow-wrist);hand_pose(h,pose.get(label+'_hand_mode',pose.get('hand_mode','relaxed')))
+        if pose.get(label+'_wrist_roll'):h['root'].rotation_quaternion=h['root'].rotation_quaternion @ Quaternion((0,0,1),pose[label+'_wrist_roll'])
         n['cuffs'][label].location=wrist+(elbow-wrist).normalized()*.065;orient_z(n['cuffs'][label],elbow-wrist)
-        for k in ('arms','legs','feet','cuffs'):_visibility(n[k][label],night)
+        n['shoulders'][label].location=shoulder
+        for k in ('arms','legs','feet','cuffs','shoulders'):_visibility(n[k][label],night)
         set_visible(h['root'],night)
         for k in ('arms','legs','shorts','feet','shoulders','muscle_detail','socks'):_visibility(rig[k][label],not night)
         set_visible(rig['hands'][label]['root'],not night)
@@ -399,7 +420,7 @@ def _build_athlete(kind,name):
     cfg=_ATHLETES[kind];root=empty(name);body=empty(name+' body control',root)
     skin=material(name+' skin',cfg['skin'],cfg['skin_shadow']);ink=material('Human fine ink',INK)
     rig=_rig(kind,root,body,cfg['height']);rig['config']=cfg;rig['day']=empty(name+' day garment',body);rig['night_body']=empty(name+' night garment',body)
-    rig['shorts']={};rig['shoulders']={};rig['night_arms']={};rig['wrist_cuffs']={};rig['night_cuffs']={};rig['socks']={};rig['arm_yoke']={}
+    rig['shorts']={};rig['shoulders']={};rig['night_arms']={};rig['wrist_cuffs']={};rig['night_cuffs']={};rig['night_shoulders']={};rig['socks']={};rig['arm_yoke']={}
     sw=cfg['sw'];hip=cfg['hip'];sh=cfg['shoulder'];hz=cfg['head'];rx,ry,rz=cfg['head_r']
     torso_r=.17 if kind=='tall' else .245 if kind=='thrower' else .19
     torso_depth=.115 if kind=='tall' else .158 if kind=='thrower' else .126
@@ -453,13 +474,12 @@ def _build_athlete(kind,name):
     else:
         hair=material('Sprinter blond hair','#d0b78b','#8b7562');hairlight=material('Blond hair highlight','#eee0ba')
         sphere('Sprinter hair back',(0,.027,.076),(.151,.123,.150),hair,head,.003,32,22)
-        # Separate curved locks give the swept, jagged source silhouette.
-        rng=random.Random(82)
-        for i in range(9):
-            x=-.143+i*.034;top=.265+rng.uniform(-.012,.030);lean=(x/.15)*.035
-            points=[(x-.025,.124),(x-.027,.194),(x+lean-.015,top),(x+lean+.003,top+.010),(x+.026,.205),(x+.023,.122)]
-            lock=profile('Sprinter swept blond lock '+str(i),points,.086,hair,head,.006,.002);lock.location.y=-.071+(abs(x)*.20)
-            stroke('Blond lock gleam',[(x-.014,-.124+abs(x)*.20,.158),(x+lean-.010,-.125+abs(x)*.20,top-.010)],hairlight,head,.0035)
+        crown=[(-.154,.095),(-.157,.165),(-.144,.216),(-.116,.240),(-.097,.229),(-.076,.265),(-.038,.284),(-.01,.270),(.018,.294),(.050,.280),(.074,.279),(.108,.257),(.135,.225),(.148,.173),(.141,.093),(.09,.098),(.05,.122),(.015,.096),(-.03,.120),(-.06,.100),(-.10,.130)]
+        profile('Sprinter sculpted swept hair mass',crown,.213,hair,head,.009,.003)
+        for i,(x,top) in enumerate([(-.123,.231),(-.087,.266),(-.044,.280),(0,.289),(.046,.282),(.088,.262),(.125,.226)]):
+            points=[(x-.022,.111),(x-.027,.171),(x-.015,.213),(x+.001,top),(x+.022,top-.020),(x+.026,.199),(x+.016,.157),(x+.010,.111)]
+            lock=profile('Sprinter curved blond lock '+str(i),points,.030,hairlight if i%3==1 else hair,head,.006,0);lock.location.y=-.108
+            stroke('Blond curved lock gleam',[(x-.006,-.129,.132),(x-.014,-.130,.189),(x+.001,-.125,top-.013)],hairlight,head,.003)
         daymat=material('Sprinter ivory track jacket','#d6d6ce','#a4aab8');red=material('Sprinter red track yoke','#b71f3c','#811d38');pant=material('Sprinter navy running trousers','#252432','#171b2b');night=daymat
         jacket=[(-.195,sh+.030),(-.101,sh+.075),(.101,sh+.075),(.195,sh+.030),(.202,sh-.115),(.158,hip-.055),(-.158,hip-.055),(-.202,sh-.115)]
         profile('Sprinter zipped ivory jacket',jacket,.269,daymat,body,.017,.004)
@@ -468,6 +488,7 @@ def _build_athlete(kind,name):
         for side in (-1,1):
             profile('Sprinter folded red collar '+str(side),[(side*.030,sh+.005),(side*.068,sh+.118),(side*.129,sh+.064),(side*.102,sh-.006)],.080,red,body,.006,.002).location.y=-.100
             stroke('Sprinter jacket pocket slash',[(side*.104,-.144,hip+.14),(side*.147,-.144,hip+.265)],material('Sprinter jacket seam','#7e8b9f'),body,.0022)
+        patch('Sprinter exposed V neck',[(-.078,-.151,sh+.066),(.078,-.151,sh+.066),(.057,-.151,sh-.017),(0,-.151,sh-.074),(-.057,-.151,sh-.017)],skin,body)
         stroke('Sprinter fine center zipper',[(0,-.149,sh-.088),(0,-.149,hip-.04)],material('Sprinter zipper','#8b8a8c'),body,.0022)
         box('Sprinter ribbed jacket hem',(0,-.005,hip-.052),(.319,.276,.052),daymat,body,.012,.002)
         for x in range(-7,8):stroke('Jacket hem rib',[(x*.019,-.148,hip-.075),(x*.019,-.148,hip-.030)],material('Sprinter rib seam','#b0b4bc'),body,.0012)
@@ -479,11 +500,12 @@ def _build_athlete(kind,name):
         arm_mat=daymat if kind=='sprinter' else skin
         _register_tube(rig,'arms',label,tube(name+' '+label+' arm',root,arm_mat,cfg['arm_r'],.0035))
         _register_tube(rig,'legs',label,tube(name+' '+label+' leg',root,skin if kind=='tall' else pant,cfg['leg_r'],.0035))
-        rig['shoulders'][label]=sphere(name+' '+label+' shoulder',(side*sw,0,sh),(cfg['arm_r'][0]*1.08,cfg['arm_r'][0]*.96,cfg['arm_r'][0]*1.16),arm_mat,root,.003,24,18)
+        rig['shoulders'][label]=sphere(name+' '+label+' shoulder',(side*sw,0,sh),(cfg['arm_r'][0]*1.08,cfg['arm_r'][0]*.96,cfg['arm_r'][0]*1.16),red if kind=='sprinter' else arm_mat,root,.003,24,18)
         if kind=='tall':
             shorts=tube(name+' '+label+' long black shorts',root,pant,(.095,.101,.105),.004);rig['shorts'][label]=shorts;rig['deform_meshes'] += [shorts['object'],shorts['ink']]
         if kind in ('tall','thrower'):
             radii=tuple(r+(.023 if kind=='tall' else .020) for r in cfg['arm_r'])
+            rig['night_shoulders'][label]=sphere(name+' '+label+' round night shoulder',(0,0,0),(radii[0],radii[0]*.92,radii[0]*1.07),night,root,.003,24,18)
             sleeve=tube(name+' '+label+' night sleeve',root,night,radii,.004);rig['night_arms'][label]=sleeve;rig['deform_meshes'] += [sleeve['object'],sleeve['ink']]
             rig['night_cuffs'][label]=_cloth_band(root,name+' '+label+' night sleeve cuff',radii[-1]+.002,.043,night)
         if kind=='sprinter':
@@ -499,31 +521,31 @@ def _build_athlete(kind,name):
 def pose_athlete(rig,pose):
     cfg=rig['config'];kind=rig['kind'];_pose_root(rig,pose);bob=pose.get('hip_bob',0);rig['body'].location.z=bob
     rig['head_control'].rotation_euler=(pose.get('head_pitch',0),pose.get('head_tilt',0),pose.get('head_yaw',0))
-    rig['features']['mouth'].scale.z=pose.get('mouth_open',.25)
+    _pose_human_expression(rig,pose,.25)
     night=bool(pose.get('night_costume',False));set_visible(rig['night_body'],night);set_visible(rig['day'],not night)
     for side,label in ((1,'left'),(-1,'right')):
         foot=Vector(pose.get(label+'_foot',(side*(cfg['hw']+.018),0,0)));ankle=foot+Vector((0,.014,.112))
         hip=Vector((side*cfg['hw'],.012,cfg['hip']+bob));knee=two_bone(hip,ankle,*cfg['leg'],(side*(cfg['hw']+.020),-.31,cfg['hip']*.53))
         update_tube(rig['legs'][label],hip,knee,ankle);rig['feet'][label].location=foot;rig['feet'][label].rotation_euler.x=pose.get(label+'_foot_roll',0)
         if kind=='tall':
-            hem=knee.lerp(ankle,.12);update_tube(rig['shorts'][label],hip,hip.lerp(hem,.5),hem)
+            _follow_tube_segment(rig['shorts'][label],rig['legs'][label],.56)
         if label in rig['socks']:rig['socks'][label].location=foot+Vector((0,.012,.157))
         shoulder=Vector((side*cfg['sw'],0,cfg['shoulder']+bob))
         wrist=Vector(pose.get(label+'_hand',(side*(cfg['sw']+.055),-.030,cfg['hip']-(.14 if kind=='tall' else .02)+bob)))
-        elbow=two_bone(shoulder,wrist,*cfg['arm'],(side*(cfg['sw']+.14),-.09,(cfg['hip']+cfg['shoulder'])*.5+bob))
+        elbow=two_bone(shoulder,wrist,*cfg['arm'],pose.get(label+'_elbow_pole',(side*(cfg['sw']+.14),-.09,(cfg['hip']+cfg['shoulder'])*.5+bob)))
         update_tube(rig['arms'][label],shoulder,elbow,wrist);rig['shoulders'][label].location=shoulder
         h=rig['hands'][label];h['root'].location=wrist;orient_z(h['root'],elbow-wrist);hand_pose(h,pose.get(label+'_hand_mode',pose.get('hand_mode','relaxed')))
         # Independent hand-axis roll is necessary for the match and human grips.
         if pose.get(label+'_wrist_roll'):
-            from mathutils import Quaternion
             h['root'].rotation_quaternion=h['root'].rotation_quaternion @ Quaternion((0,0,1),pose[label+'_wrist_roll'])
         if label in rig['night_arms']:
             sleeve=rig['night_arms'][label];end=wrist+(elbow-wrist).normalized()*.025;update_tube(sleeve,shoulder,elbow,end)
             on=night and (kind!='thrower' or label=='left')
             _visibility(sleeve,on);_visibility(rig['arms'][label],not on);set_visible(rig['shoulders'][label],not on)
+            rig['night_shoulders'][label].location=shoulder;set_visible(rig['night_shoulders'][label],on)
             cuff=rig['night_cuffs'][label];cuff.location=end;orient_z(cuff,elbow-wrist);set_visible(cuff,on)
         if label in rig['arm_yoke']:
-            end=shoulder.lerp(elbow,.38);update_tube(rig['arm_yoke'][label],shoulder,shoulder.lerp(end,.5),end)
+            _follow_tube_segment(rig['arm_yoke'][label],rig['arms'][label],.19)
             cuff=rig['wrist_cuffs'][label];cuff.location=wrist+(elbow-wrist).normalized()*.015;orient_z(cuff,elbow-wrist)
         rig['joint_positions'][label]={'hip':tuple(hip),'knee':tuple(knee),'ankle':tuple(ankle),'shoulder':tuple(shoulder),'elbow':tuple(elbow),'wrist':tuple(wrist),'sole':tuple(foot)}
     rig['active_hands']=rig['hands'];return rig
@@ -535,3 +557,65 @@ def build_sprinter(name='Sprinter'):return _build_athlete('sprinter',name)
 def pose_tall(rig,pose):return pose_athlete(rig,pose)
 def pose_thrower(rig,pose):return pose_athlete(rig,pose)
 def pose_sprinter(rig,pose):return pose_athlete(rig,pose)
+
+
+def _follow_tube_segment(garment,anatomy,end_fraction):
+    """Cloth follows the exact anatomy centerline, preventing hem/leg intersections."""
+    count=garment['count'];around=garment['around'];source=anatomy['object'].data.vertices
+    for j in range(count):
+        q=j/(count-1);f=q*end_fraction*(anatomy['count']-1);a=min(anatomy['count']-2,int(f));t=f-a
+        ring=[source[a*around+i].co.lerp(source[(a+1)*around+i].co,t) for i in range(around)]
+        center=sum(ring,Vector((0,0,0)))/around;rr=garment['radii']
+        radius=rr[0]*(1-q*2)+rr[1]*(q*2) if q<=.5 else rr[1]*(2-q*2)+rr[2]*(q*2-1)
+        for i,point in enumerate(ring):
+            direction=(point-center).normalized();k=j*around+i
+            garment['object'].data.vertices[k].co=center+direction*radius
+            if garment['ink']:garment['ink'].data.vertices[k].co=center+direction*(radius+garment['thickness'])
+    garment['object'].data.update()
+    if garment['ink']:garment['ink'].data.update()
+
+
+def _pose_human_expression(rig,pose,default_open=.4):
+    f=rig['features'];mode=pose.get('mouth','talk')
+    width=pose.get('mouth_width',.5 if mode=='O' else .85)
+    height=pose.get('mouth_open',1.5 if mode=='O' else .12 if mode=='closed' else default_open)
+    f['mouth'].scale.x=width;f['mouth'].scale.z=height
+    if 'clenched' in f:
+        set_visible(f['mouth'],mode!='clenched');set_visible(f['clenched'],mode=='clenched')
+    set_visible(f['teeth'],pose.get('show_teeth',mode not in ('O','closed')))
+
+
+def _loft_torso(name,parent,mat,sections):
+    count=40;verts=[(rx*math.cos(i*math.tau/count),.015+ry*math.sin(i*math.tau/count),z) for z,rx,ry in sections for i in range(count)];faces=[]
+    for j in range(len(sections)-1):
+        for i in range(count):faces.append((j*count+i,j*count+(i+1)%count,(j+1)*count+(i+1)%count,(j+1)*count+i))
+    faces += [tuple(reversed(range(count))),tuple((len(sections)-1)*count+i for i in range(count))]
+    obj=mesh_object(name,verts,faces,mat,parent)
+    for p in obj.data.polygons:p.use_smooth=True
+    shell(obj,.006);return obj
+
+
+def _rounded_beard(parent,mat):
+    around=64;rings=10;verts=[];faces=[];top=[]
+    for j in range(rings):
+        u=j/(rings-1);rx=.077+(.175-.077)*math.sin(u*math.pi/2);ry=.071+(.155-.071)*math.sin(u*math.pi/2)
+        for i in range(around):
+            a=i*math.tau/around;front=max(0,-math.sin(a));ztop=.034-(.114*front)*(1-abs(math.cos(a))**3);z=-.232+(ztop+.232)*u
+            v=(rx*math.cos(a),ry*math.sin(a),z);verts.append(v)
+            if j==rings-1:top.append(v)
+    for j in range(rings-1):
+        for i in range(around):faces.append((j*around+i,j*around+(i+1)%around,(j+1)*around+(i+1)%around,(j+1)*around+i))
+    faces.append(tuple(reversed(range(around))))
+    ob=mesh_object('Giant rounded angular beard volume',verts,faces,mat,parent)
+    for p in ob.data.polygons:p.use_smooth=True
+    shell(ob,.003);stroke('Giant beard edge',top,material('Beard contour','#432328'),parent,.0018,True);return ob
+
+
+def _clenched_human_mouth(parent,location):
+    root=empty('Giant clenched teeth expression',parent,location);ink=material('Human mouth ink','#35232c');white=material('Human clenched tooth ivory','#e8ded0')
+    ellipse('Clenched mouth outline',0,-.002,0,.077,.030,ink,root)
+    ellipse('Clenched tooth field',0,-.004,0,.068,.022,white,root)
+    stroke('Clenched teeth center division',[(-.064,-.006,0),(0,-.006,-.004),(.064,-.006,0)],ink,root,.0014)
+    for x in (-.054,-.0405,-.027,-.0135,0,.0135,.027,.0405,.054):
+        h=.021*math.sqrt(max(.05,1-(x/.069)**2));stroke('Human tooth separation',[(x,-.006,-h),(x,-.006,h)],material('Tooth subtle edge','#8b7b78'),root,.001)
+    set_visible(root,False);return root

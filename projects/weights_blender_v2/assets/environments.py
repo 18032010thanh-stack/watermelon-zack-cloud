@@ -92,9 +92,9 @@ def _school(batch,lines,p,coll,parent):
         yy=yf-.4+(49.5-yf+.4)*t;zz=z+(12.2-z)*t
         lines.add([(xl-.3+1.7*t,yy,zz+.01),(xr+.3-1.7*t,yy,zz+.01)],p['roof_line'],.008)
     g=20.75;gy=yf-.44
-    batch.poly([(g-6.4,gy,9.23),(g,gy,13.35),(g+6.4,gy,9.23)],p['cream'])
-    batch.poly([(g-5.75,gy-.035,9.43),(g,gy-.035,12.96),(g+5.75,gy-.035,9.43)],p['brick_light'])
-    lines.add([(g-6.4,gy-.07,9.23),(g,gy-.07,13.35),(g+6.4,gy-.07,9.23)],p['cream'],.047)
+    batch.poly([(g-6.4,gy,9.23),(g,gy,12.15),(g+6.4,gy,9.23)],p['cream'])
+    batch.poly([(g-5.75,gy-.035,9.43),(g,gy-.035,11.86),(g+5.75,gy-.035,9.43)],p['brick_light'])
+    lines.add([(g-6.4,gy-.07,9.23),(g,gy-.07,12.15),(g+6.4,gy-.07,9.23)],p['cream'],.047)
     batch.cylinder((g,gy-.07,10.22),(g,gy-.14,10.22),.57,p['cream_shade'],32)
     batch.cylinder((g,gy-.15,10.22),(g,gy-.18,10.22),.43,p['cream'],32)
     # Traditional dormers on the left roof wing.
@@ -239,10 +239,13 @@ def _scoreboard(batch,lines,p,coll,parent):
 def _track(batch,lines,p,coll,parent):
     trackmat=bpy.data.materials.new('ENV.ManualRubberTrack');trackmat.use_nodes=True
     n=trackmat.node_tree.nodes;n.clear();l=trackmat.node_tree.links
-    out=n.new('ShaderNodeOutputMaterial');em=n.new('ShaderNodeEmission');noise=n.new('ShaderNodeTexNoise')
-    noise.inputs['Scale'].default_value=1300;noise.inputs['Detail'].default_value=1;noise.inputs['Roughness'].default_value=.5
-    mix=n.new('ShaderNodeMixRGB');mix.inputs[1].default_value=(*rgb('#903b35'),1);mix.inputs[2].default_value=(*rgb('#9c453d'),1)
-    l.new(noise.outputs['Fac'],mix.inputs[0]);l.new(mix.outputs[0],em.inputs[0]);l.new(em.outputs[0],out.inputs[0])
+    out=n.new('ShaderNodeOutputMaterial');em=n.new('ShaderNodeEmission');noise=n.new('ShaderNodeTexNoise');geo=n.new('ShaderNodeNewGeometry')
+    noise.inputs['Scale'].default_value=310;noise.inputs['Detail'].default_value=2;noise.inputs['Roughness'].default_value=.70
+    l.new(geo.outputs['Position'],noise.inputs['Vector'])
+    ramp=n.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].position=.28;ramp.color_ramp.elements[0].color=(*rgb('#6c2a30'),1)
+    ramp.color_ramp.elements[1].position=.72;ramp.color_ramp.elements[1].color=(*rgb('#9e4540'),1)
+    middle=ramp.color_ramp.elements.new(.50);middle.color=(*rgb('#8e3737'),1)
+    l.new(noise.outputs['Fac'],ramp.inputs[0]);l.new(ramp.outputs[0],em.inputs[0]);l.new(em.outputs[0],out.inputs[0])
     batch.box((2,17,-.06),(57,135,.12),trackmat)
     batch.box((23,29,.015),(25,58,.03),p['grass'])
     batch.box((23,1,.04),(25,.11,.08),p['cream_shade'])
@@ -251,7 +254,7 @@ def _track(batch,lines,p,coll,parent):
     # Curved outer track bends and cross-track start lines.
     for y in (7.5,9.1,10.7):batch.box((-1.5,y,.012),(24,.055,.018),p['track_mark'])
     water=material('StillRainwater','#b7c4d0','water',.035)
-    edge=p['water_edge']
+    edge=material('ThinWaterMeniscus','#9daab1')
     # Measured source contours are back-projected onto the actual ground plane.
     # These are hand-authored vertices, never a source-image projection/texture.
     def ground_from_reference(px,py):
@@ -260,22 +263,69 @@ def _track(batch,lines,p,coll,parent):
         distance=(.027-.5)/dz
         return (distance*(px-960)/f,-9.2+distance*dy)
     contours=[
-        [(-150,785),(10,722),(171,671),(336,634),(472,610),(604,618),(657,651),(586,695),(550,748),(477,800),(414,867),(346,946),(273,1080),(-150,1190)],
-        [(1036,568),(1097,548),(1237,543),(1410,569),(1616,581),(1808,607),(2000,620),(2010,750),(1880,793),(1860,844),(1740,850),(1617,808),(1462,781),(1320,723),(1230,680),(1157,645),(1092,624),(1068,604)],
-        [(471,577),(568,564),(704,567),(804,583),(941,587),(1006,612),(949,631),(800,631),(704,619),(594,611),(515,599)],
-        [(-150,607),(230,560),(482,543),(691,538),(704,552),(479,560),(214,584),(-100,628)],
-        [(1073,532),(1208,529),(1402,534),(1478,544),(1317,550),(1188,544)],
+        # Left foreground: small inlet at (650,655), bulging water finger, deep S bend.
+        [(-180,709),(0,696),(79,688),(206,674),(335,654),(433,640),(528,632),(602,631),(638,632),(657,636),
+         (660,642),(652,650),(648,661),(655,672),(673,681),(696,691),(705,701),(701,709),(684,718),
+         (665,729),(650,744),(643,762),(641,784),(637,805),(625,833),(606,858),(576,888),(538,919),
+         (491,950),(436,983),(379,1018),(320,1058),(270,1100),(-190,1200)],
+        # Main right pool: detailed upper fingers and a large dry tongue entering from the right.
+        [(1037,592),(1053,590),(1076,595),(1093,603),(1104,617),(1120,628),(1150,640),(1182,648),
+         (1210,655),(1236,665),(1271,678),(1312,703),(1356,732),(1391,760),(1418,786),(1442,803),
+         (1476,818),(1520,826),(1571,831),(1624,834),(1682,835),(1731,831),(1785,826),(1815,820),
+         (1834,811),(1838,801),(1827,782),(1809,764),(1784,743),(1764,727),(1751,713),(1750,703),
+         (1757,694),(1774,686),(1801,682),(1843,680),(1880,683),(1942,688),(2020,690),(2010,615),
+         (1920,616),(1888,615),(1855,608),(1816,600),(1774,598),(1730,600),(1704,605),(1698,616),
+         (1684,626),(1660,630),(1626,635),(1590,632),(1555,625),(1524,621),(1495,614),(1484,607),
+         (1469,605),(1456,615),(1443,619),(1415,618),(1401,610),(1391,602),(1377,600),(1366,608),
+         (1350,612),(1327,609),(1316,603),(1292,600),(1260,601),(1230,601),(1206,603),(1179,599),
+         (1146,595),(1119,590),(1092,587),(1074,581),(1059,579),(1041,581),(1026,586)],
+        # Interrupted shallow pools directly behind and under the weighted walk.
+        [(410,610),(436,604),(470,599),(482,592),(515,590),(545,588),(587,581),(624,579),(659,580),
+         (699,583),(734,584),(760,589),(788,584),(815,587),(838,593),(865,594),(882,598),(912,599),
+         (940,601),(959,606),(962,611),(950,616),(934,616),(908,611),(883,612),(865,615),(840,613),
+         (813,616),(787,616),(766,621),(737,619),(710,618),(681,614),(657,611),(636,612),(614,614),
+         (587,610),(557,611),(530,614),(502,611),(470,613),(440,614)],
+        [(-160,607),(-15,591),(111,576),(229,562),(345,553),(480,545),(575,540),(691,539),(703,543),
+         (689,551),(605,554),(481,561),(362,571),(238,584),(125,595),(-24,614),(-160,630)],
+        # Thin receding strips reflect the building without joining the big foreground pool.
+        [(1048,540),(1123,538),(1210,542),(1302,548),(1380,548),(1465,553),(1532,555),(1600,558),
+         (1713,565),(1820,575),(1930,585),(1930,593),(1810,583),(1705,574),(1600,570),(1493,564),
+         (1372,559),(1287,556),(1190,551),(1116,546)],
+        [(1091,565),(1138,566),(1180,571),(1211,576),(1230,578),(1205,580),(1172,577),(1138,574),(1102,570)],
     ]
-    puddles=[[ground_from_reference(x,y) for x,y in contour] for contour in contours]
-    for i,pts in enumerate(puddles):
-        smooth=[]
-        # Two Chaikin passes smooth a drawn polygon without generating imagery.
-        for _ in range(2):
-            smooth=[]
-            for a,b in zip(pts,pts[1:]+pts[:1]):smooth.extend(((.75*a[0]+.25*b[0],.75*a[1]+.25*b[1]),(.25*a[0]+.75*b[0],.25*a[1]+.75*b[1])))
-            pts=smooth
-        batch.poly([(x,y,.027) for x,y in pts],water)
-        lines.add([(x,y,.031) for x,y in pts],edge,.017,True)
+    def sample_contour(points):
+        # Smooth only the tiny corner neighbourhood IN REFERENCE PIXELS. World-space
+        # Chaikin smoothing noticeably erased the shallow-water inlets in perspective.
+        sampled=[]
+        for i,q in enumerate(points):
+            a=points[i-1];c=points[(i+1)%len(points)];r=.18
+            start=(q[0]+r*(a[0]-q[0]),q[1]+r*(a[1]-q[1]));end=(q[0]+r*(c[0]-q[0]),q[1]+r*(c[1]-q[1]))
+            for j in range(4):
+                t=j/3
+                sampled.append(((1-t)**2*start[0]+2*t*(1-t)*q[0]+t*t*end[0],(1-t)**2*start[1]+2*t*(1-t)*q[1]+t*t*end[1]))
+        return sampled
+    def meniscus(contour,z=.029):
+        # Explicit narrow mesh strips keep projected thickness near 1–2 pixels.
+        # A constant bevel in metres had become a broad white band in the foreground.
+        count=len(contour)
+        for i,(a,c) in enumerate(zip(contour,contour[1:]+contour[:1])):
+            dx,dy=c[0]-a[0],c[1]-a[1];length=math.hypot(dx,dy)
+            if length<.001:continue
+            half=.48+.00055*max(0,(a[1]+c[1])/2-560);nx=-dy/length*half;ny=dx/length*half
+            pts=[ground_from_reference(x,y) for x,y in ((a[0]+nx,a[1]+ny),(c[0]+nx,c[1]+ny),(c[0]-nx,c[1]-ny),(a[0]-nx,a[1]-ny))]
+            batch.poly([(x,y,z) for x,y in pts],edge)
+    for i,contour in enumerate(contours):
+        contour=sample_contour(contour);pts=[ground_from_reference(x,y) for x,y in contour]
+        batch.poly([(x,y,.027) for x,y in pts],water);meniscus(contour)
+    # These dry islands are actual rubber-track faces within the water boundary.
+    islands=[[(1355,670),(1371,665),(1405,667),(1450,671),(1501,675),(1546,683),(1587,694),
+              (1625,706),(1657,716),(1673,722),(1653,726),(1618,726),(1577,722),(1531,713),
+              (1480,702),(1436,690),(1395,679),(1369,676)],
+             [(1103,609),(1118,604),(1138,607),(1148,613),(1140,618),(1124,616)],
+             [(1018,597),(1030,593),(1048,595),(1057,600),(1045,604),(1029,603)]]
+    for contour in islands:
+        contour=sample_contour(contour);pts=[ground_from_reference(x,y) for x,y in contour]
+        batch.poly([(x,y,.032) for x,y in pts],trackmat);meniscus(contour,.033)
     footprint_ink=material('WetFootprintInk','#43364f')
     footprint_fill=material('WetFootprintHighlight','#d1d7df')
     shoe=[(-.45,-.50),(.10,-.53),(.46,-.35),(.63,-.02),(.47,.20),(.09,.23),(-.08,.43),(-.45,.35),(-.56,.07)]
@@ -387,28 +437,69 @@ def build_cottage_courtyard(collection_name='Cottage',state='intact'):
     cx,fy,back=-2.5,8.,14.
     b.box((cx,11,.3),(10.1,7.4,.60),timberdark)
     if state!='ruins':
-        b.box((cx,11,2.35),(9.5,6.0,3.5),plaster,plaster)
+        # Real open passage through the cottage. Separate wall volumes leave a
+        # doorway, rather than covering the opening with a flat dark rectangle.
+        for yy in (fy,back):
+            b.box((-5.12,yy,2.35),(4.26,.14,3.5),plaster)
+            b.box((.48,yy,2.35),(3.54,.14,3.5),plaster)
+            b.box((-2.10,yy,3.91),(1.78,.16,.39),plaster)
+        b.box((-7.25,11,2.35),(.16,6,3.5),plaster)
+        b.box((2.25,11,2.35),(.16,6,3.5),plaster)
+        inside=material('CottageInteriorWood','#594347')
+        for j in range(19):
+            b.box((-2.1,8.05+j*.31,.65),(1.80,.29,.06),inside,timberdark)
+            if j%3==0:lines.add([(-2.9,8.04+j*.31,.686),(-1.30,8.04+j*.31,.686)],timberdark,.008)
+        for x in (-2.98,-1.23):
+            b.box((x,fy-.17,2.22),(.11,.27,3.23),timber,timberdark)
+            lines.add([(x-.05,fy-.32,.65),(x-.03,fy-.32,2.1),(x-.06,fy-.32,3.83)],timberdark,.012)
+        b.box((-2.10,fy-.17,3.80),(1.87,.27,.13),timberdark)
         b.box((cx,fy-.28,.58),(10.4,1.25,.15),timber)
         for i in range(26):b.box((cx-5+i*.4,fy-.28,.67),(.37,1.3,.035),timber)
         for x in (-7.25,-5.15,-2.9,.1,2.25):
             for y in (fy-.18,back):
                 b.cylinder((x,y,.1),(x-.07,y,4.2),.12,timber,7,timberdark)
                 lines.add([(x-.09,y-.13,.7),(x-.08,y-.13,2.1),(x-.17,y-.13,3.5)],timberdark,.018)
-        for z in (.8,1.55,3.85,4.15):b.box((cx,fy-.1,z),(9.8,.21,.14),timberdark)
+        for z in (.8,1.55,3.85,4.15):
+            if z<3.8:
+                b.box((-5.2,fy-.1,z),(4.3,.21,.14),timberdark)
+                b.box((.56,fy-.1,z),(3.6,.21,.14),timberdark)
+            else:b.box((cx,fy-.1,z),(9.8,.21,.14),timberdark)
         for x in (-7.25,2.25):
             b.box((x,11,2.3),(.16,6.2,3.8),plaster)
             b.box((x,11,1.1),(.19,6.2,.8),timber)
             for yy in (8,11,14):b.box((x,yy,2.3),(.22,.16,3.8),timberdark)
             for zz in (.8,3.85):b.box((x,11,zz),(.22,6.2,.16),timberdark)
         # Wooden lower wainscot and warm gridded shoji panes.
-        for x in [-7.1+i*.23 for i in range(41)]:b.box((x,fy-.13,1.12),(.20,.055,.72),timber)
+        for x in [-7.1+i*.23 for i in range(41)]:
+            if -3.08<x<-1.12:continue
+            b.box((x,fy-.13,1.12),(.20,.055,.72),timber)
         for x in (-4.6,.55):
-            w=1.8;h=2.15;z=2.61
+            w=1.8;h=2.70;z=2.35
             b.box((x,fy-.21,z),(w+.18,.12,h+.17),timberdark)
             b.box((x,fy-.29,z),(w,.035,h),pane)
             for j in range(5):b.box((x-w/2+j*w/4,fy-.32,z),(.042,.045,h),timberdark)
-            for j in range(7):b.box((x,fy-.32,z-h/2+j*h/6),(w,.045,.042),timberdark)
-        b.box((-2.1,fy-.20,2.12),(1.5,.09,2.8),timberdark)
+            for j in range(9):b.box((x,fy-.32,z-h/2+j*h/8),(w,.045,.042),timberdark)
+        # Small left window with draped cloth, plus the rolled/shoved panel and
+        # piled books visible inside the open passage in the fire views.
+        wx=-6.33;b.box((wx,fy-.21,2.90),(1.46,.12,1.72),timberdark)
+        b.box((wx,fy-.29,2.90),(1.27,.035,1.53),pane)
+        for j in range(5):b.box((wx-.635+j*.3175,fy-.32,2.90),(.035,.045,1.53),timberdark)
+        for j in range(5):b.box((wx,fy-.32,2.135+j*.3825),(1.27,.045,.035),timberdark)
+        cloth=material('CottageDrapedCloth','#7e808a');clothshade=material('CottageDrapedClothShade','#5e6573')
+        for side in (-1,1):
+            for j in range(12):
+                u0=j/12;u1=(j+1)/12
+                x0=wx+side*(.11+u0*.66);x1=wx+side*(.11+u1*.66)
+                y0=fy-.41+.025*math.sin(u0*math.pi*6);y1=fy-.41+.025*math.sin(u1*math.pi*6)
+                low0=2.10+.22*(1-u0)**2;low1=2.10+.22*(1-u1)**2
+                b.poly([(x0,y0,3.76),(x1,y1,3.76),(x1,y1,low1),(x0,y0,low0)],cloth if j%4<2 else clothshade)
+        b.box((-2.72,8.37,1.57),(.45,.10,1.75),clothshade,timberdark)
+        for k in range(6):lines.add([(-2.94+k*.075,8.306,.71),(-2.92+k*.075,8.306,2.43)],cloth,.012)
+        bookpaper=material('CottageBookPaper','#d7bea1');bookcover=material('CottageBookCover','#8a6858')
+        for j in range(5):
+            x=-1.38+.04*math.sin(j);z=.73+j*.105
+            b.box((x,8.39,z),(.49,.36,.075),bookpaper)
+            b.box((x,8.39,z+.04),(.54,.39,.025),bookcover)
         # Thick moss-and-straw hipped roof with an authored curved eave profile.
         roof_x0,roof_x1=-8.2,3.2;ridge_y=11.;ridge_z=6.2
         for sy in (-1,1):
@@ -422,6 +513,11 @@ def build_cottage_courtyard(collection_name='Cottage',state='intact'):
         for sy in (-1,1):
             ey=ridge_y+sy*4.1
             b.box((cx,ey,4.20),(11.5,.28,.32),moss)
+            underside=material('CottageThatchUnderside','#584747')
+            for i in range(150):
+                x0=roof_x0+i*11.4/150;x1=x0+11.4/150+.009
+                bottom=3.84+rng.uniform(-.09,.13)
+                b.poly([(x0,ey+sy*.15,4.24),(x1,ey+sy*.15,4.24),(x1,ey+sy*.17,bottom),(x0,ey+sy*.17,bottom-.05)],underside)
             for i in range(135):
                 x=roof_x0+.08+i*(11.35/135);drop=rng.uniform(.16,.45)
                 lines.add([(x,ey-.04*sy,4.22),(x+rng.uniform(-.05,.05),ey+.13*sy,4.02-drop)],straw,.010)
@@ -438,6 +534,13 @@ def build_cottage_courtyard(collection_name='Cottage',state='intact'):
         for j in range(8):
             a=j*math.tau/8
             lines.add([(lx+.32*math.cos(t)*math.cos(a),ly+.32*math.cos(t)*math.sin(a),lz+.47*math.sin(t)) for t in [-math.pi/2+k*math.pi/16 for k in range(17)]],timberdark,.012)
+        # Bound reeds hanging beneath the lantern; their fan silhouette is
+        # visible alongside the shoji in both the warm and burning reference.
+        reeds=material('CottageBoundReeds','#8c7466')
+        for j in range(21):
+            u=(j-10)/10
+            lines.add([(1.45,fy-.61,2.9),(1.45+u*.05,fy-.62,2.5),(1.45+u*.26,fy-.62,1.74+.04*math.cos(j))],reeds,.010)
+        for zz in (2.56,2.66):lines.add([(1.38,fy-.64,zz),(1.52,fy-.64,zz)],timberdark,.018)
         # Stacked firewood at the right-side wall, cut rings facing the courtyard.
         for row in range(8):
             for j in range(6):

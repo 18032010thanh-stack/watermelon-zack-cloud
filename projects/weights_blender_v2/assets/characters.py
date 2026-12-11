@@ -213,7 +213,7 @@ def pose_hero(rig,pose):
     rig['head_control'].rotation_euler=(0,pose.get('head_tilt',0),pose.get('head_yaw',0))
     for side,label in ((1,'left'),(-1,'right')):
         foot=Vector(pose.get(label+'_foot',(side*.13,0,0)));ankle=foot+Vector((0,.025,.195))
-        hip=Vector((side*.13,.015,.670+bob));knee=two_bone(hip,ankle,.315,.315,(side*.16,-.45,.4+bob))
+        hip=Vector((side*.13,.015,.670+bob));knee=two_bone(hip,ankle,*pose.get('leg_lengths',(.315,.315)),pose.get(label+'_knee_pole',(side*.16,-.45,.4+bob)))
         pant_end=ankle+Vector((0,0,.057));update_tube(rig['legs'][label],hip,knee,pant_end)
         rig['knee_details'][label].location=knee
         rig['feet'][label].location=foot;rig['feet'][label].rotation_euler.x=pose.get(label+'_foot_roll',0)
@@ -308,7 +308,7 @@ def bake_pose(rig,frame):
     """
     rig['pose_cache'][int(frame)]={o.name:[tuple(v.co) for v in o.data.vertices] for o in rig['deform_meshes']}
     for o in rig['objects']:
-        for channel in ('location','rotation_euler','scale','hide_render'):
+        for channel in ('location','rotation_euler','scale','hide_render','hide_viewport'):
             o.keyframe_insert(channel,frame=frame)
         if o.rotation_mode=='QUATERNION':o.keyframe_insert('rotation_quaternion',frame=frame)
 
