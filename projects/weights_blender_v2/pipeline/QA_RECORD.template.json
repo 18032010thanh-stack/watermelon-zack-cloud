@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "request_id": null,
+  "head_sha": null,
+  "run_id": null,
+  "run_attempt": null,
+  "job_id": null,
+  "artifact_id": null,
+  "artifact_digest": null,
+  "artifact_zip_sha256_local": null,
+  "artifact_crc_verified": false,
+  "input_hashes": {},
+  "rounds": [
+    {
+      "round": 1,
+      "name": "Reference image and scene fidelity",
+      "status": "PENDING",
+      "reviewed_frames": [],
+      "checks": ["silhouette and proportions", "camera perspective and framing", "face and costume", "cuff labels and hinge", "set placement and palette", "outline and shadow stability"],
+      "findings": [],
+      "evidence_files": []
+    },
+    {
+      "round": 2,
+      "name": "Motion, weight and contact",
+      "status": "PENDING",
+      "reviewed_ranges": [],
+      "checks": ["source cut and event frames", "planted-foot drift in ground coordinates", "hand-to-prop anchors", "root depth and perspective", "gait phase and contact timing", "impact and follow-through", "occlusion and penetrations"],
+      "findings": [],
+      "evidence_files": []
+    },
+    {
+      "round": 3,
+      "name": "Assembly, continuity and English audio",
+      "status": "PENDING",
+      "reviewed_ranges": [],
+      "checks": ["exact ordered frame coverage", "cuts and damaged-state continuity", "English source audio alignment", "no accidental silence or clipping", "full decode and stream properties", "source black tail and audio tail"],
+      "findings": [],
+      "evidence_files": []
+    }
+  ],
+  "visual_approved": false,
+  "full_film_complete": false,
+  "note": "Template only. Fill with inspected evidence; technical render success cannot set a visual PASS. Input changes invalidate only the affected evidence."
+}

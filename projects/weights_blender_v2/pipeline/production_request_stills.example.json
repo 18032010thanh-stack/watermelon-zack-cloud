@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "request_id": "weights-blender-r01-walk-stills",
+  "engine": "CYCLES",
+  "fps": 30,
+  "resolution": [1920, 1080],
+  "samples": 16,
+  "max_parallel": 1,
+  "ai_images_allowed": false,
+  "source_video_as_render_input": false,
+  "tasks": [
+    {"id": "walk-stills-r01", "shot": "walk", "frames": [903, 975, 1019]}
+  ]
+}
