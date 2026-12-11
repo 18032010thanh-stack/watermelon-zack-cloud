@@ -1,0 +1,182 @@
+{
+  "task_id": "ep02_stillness_village_20261211",
+  "fps": 24,
+  "duration_s": 97.41666666666667,
+  "frame_count": 2338,
+  "shots": [
+    {
+      "shot_id": "S01",
+      "start": 0.0,
+      "end": 6.0
+    },
+    {
+      "shot_id": "S02",
+      "start": 6.0,
+      "end": 14.0
+    },
+    {
+      "shot_id": "S03",
+      "start": 14.0,
+      "end": 22.625
+    },
+    {
+      "shot_id": "S04",
+      "start": 22.625,
+      "end": 28.958333333333332
+    },
+    {
+      "shot_id": "S05",
+      "start": 28.958333333333332,
+      "end": 35.958333333333336
+    },
+    {
+      "shot_id": "S06",
+      "start": 35.958333333333336,
+      "end": 44.5
+    },
+    {
+      "shot_id": "S07",
+      "start": 44.5,
+      "end": 50.333333333333336
+    },
+    {
+      "shot_id": "S08",
+      "start": 50.333333333333336,
+      "end": 57.333333333333336
+    },
+    {
+      "shot_id": "S09",
+      "start": 57.333333333333336,
+      "end": 63.333333333333336
+    },
+    {
+      "shot_id": "S10",
+      "start": 63.333333333333336,
+      "end": 69.41666666666667
+    },
+    {
+      "shot_id": "S11",
+      "start": 69.41666666666667,
+      "end": 78.0
+    },
+    {
+      "shot_id": "S12",
+      "start": 78.0,
+      "end": 83.58333333333333
+    },
+    {
+      "shot_id": "S13",
+      "start": 83.58333333333333,
+      "end": 89.66666666666667
+    },
+    {
+      "shot_id": "S14",
+      "start": 89.66666666666667,
+      "end": 97.41666666666667
+    }
+  ],
+  "events": {
+    "bo_still_start": 8.166666666666666,
+    "bo_freeze": 11.166666666666666,
+    "demo_stomp_beats": [
+      19.791666666666668,
+      20.791666666666668,
+      21.791666666666668
+    ],
+    "bo_thaw": 21.791666666666668,
+    "gary_sit_start": 29.958333333333332,
+    "gary_seat_contact": 30.183333333333334,
+    "gary_still_start": 39.583333333333336,
+    "gary_freeze": 42.583333333333336,
+    "hat_slip_start": 44.666666666666664,
+    "hat_slip_end": 48.0,
+    "failed_bo_beats": [
+      53.583333333333336,
+      54.583333333333336,
+      55.583333333333336
+    ],
+    "failed_dad_beats": [
+      54.083333333333336,
+      55.083333333333336,
+      56.083333333333336
+    ],
+    "s09_fast_bo_beats": [
+      58.083333333333336,
+      58.583333333333336,
+      59.083333333333336,
+      59.583333333333336,
+      60.083333333333336,
+      60.583333333333336
+    ],
+    "rescue_sync_beats": [
+      69.75,
+      70.75,
+      71.75
+    ],
+    "gary_thaw": 71.75,
+    "gary_stand_start": 72.0,
+    "hat_drop_start": 72.16666666666667,
+    "hat_ground": 73.0,
+    "next_day": 83.58333333333333,
+    "callback_count_beats": [
+      91.41666666666667,
+      92.41666666666667
+    ],
+    "callback_still_start": 90.41666666666667,
+    "gary_run_away": 93.16666666666667
+  },
+  "timing_source": "../audio/measured_voice_timing.json",
+  "audio_review": "measured and decoded; not listened",
+  "count_onset_detection": "reused clean count clips; detected audible onsets exactly one second apart",
+  "sfx_events": [
+    {
+      "file": "wood_knock_0.wav",
+      "time": 30.183333333333334,
+      "peak_db": -26,
+      "purpose": "native sit butt contact at action frame 6.75/30",
+      "actor": "gary"
+    },
+    {
+      "file": "step_grass_0.wav",
+      "time": 58.083333333333336,
+      "peak_db": -25.5,
+      "purpose": "Bo impatient fast stamps; exact builder beat",
+      "actor": "bo"
+    },
+    {
+      "file": "step_grass_1.wav",
+      "time": 58.583333333333336,
+      "peak_db": -25.5,
+      "purpose": "Bo impatient fast stamps; exact builder beat",
+      "actor": "bo"
+    },
+    {
+      "file": "step_grass_2.wav",
+      "time": 59.083333333333336,
+      "peak_db": -25.5,
+      "purpose": "Bo impatient fast stamps; exact builder beat",
+      "actor": "bo"
+    },
+    {
+      "file": "step_grass_0.wav",
+      "time": 59.583333333333336,
+      "peak_db": -25.5,
+      "purpose": "Bo impatient fast stamps; exact builder beat",
+      "actor": "bo"
+    },
+    {
+      "file": "step_grass_1.wav",
+      "time": 60.083333333333336,
+      "peak_db": -25.5,
+      "purpose": "Bo impatient fast stamps; exact builder beat",
+      "actor": "bo"
+    },
+    {
+      "file": "step_grass_2.wav",
+      "time": 60.583333333333336,
+      "peak_db": -25.5,
+      "purpose": "Bo impatient fast stamps; exact builder beat",
+      "actor": "bo"
+    }
+  ]
+}

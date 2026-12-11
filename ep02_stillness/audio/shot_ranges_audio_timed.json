@@ -1,0 +1,100 @@
+[
+  {
+    "shot_id": "S01",
+    "start": 0.0,
+    "end": 6.0,
+    "audio_end": 4.535666666666667,
+    "min_seconds_from_story": 6
+  },
+  {
+    "shot_id": "S02",
+    "start": 6.0,
+    "end": 14.0,
+    "audio_end": 13.324208333333333,
+    "min_seconds_from_story": 8
+  },
+  {
+    "shot_id": "S03",
+    "start": 14.0,
+    "end": 22.625,
+    "audio_end": 19.360666666666667,
+    "min_seconds_from_story": 8.5
+  },
+  {
+    "shot_id": "S04",
+    "start": 22.625,
+    "end": 28.958333333333332,
+    "audio_end": 28.578770833333333,
+    "min_seconds_from_story": 6
+  },
+  {
+    "shot_id": "S05",
+    "start": 28.958333333333332,
+    "end": 35.958333333333336,
+    "audio_end": 33.394125,
+    "min_seconds_from_story": 7
+  },
+  {
+    "shot_id": "S06",
+    "start": 35.958333333333336,
+    "end": 44.5,
+    "audio_end": 44.123666666666665,
+    "min_seconds_from_story": 8.5
+  },
+  {
+    "shot_id": "S07",
+    "start": 44.5,
+    "end": 50.333333333333336,
+    "audio_end": 49.952333333333335,
+    "min_seconds_from_story": 5.5
+  },
+  {
+    "shot_id": "S08",
+    "start": 50.333333333333336,
+    "end": 57.333333333333336,
+    "audio_end": 56.44133333333333,
+    "min_seconds_from_story": 7
+  },
+  {
+    "shot_id": "S09",
+    "start": 57.333333333333336,
+    "end": 63.333333333333336,
+    "audio_end": 62.92885416666667,
+    "min_seconds_from_story": 6
+  },
+  {
+    "shot_id": "S10",
+    "start": 63.333333333333336,
+    "end": 69.41666666666667,
+    "audio_end": 69.02975,
+    "min_seconds_from_story": 5.5
+  },
+  {
+    "shot_id": "S11",
+    "start": 69.41666666666667,
+    "end": 78.0,
+    "audio_end": 77.619375,
+    "min_seconds_from_story": 8
+  },
+  {
+    "shot_id": "S12",
+    "start": 78.0,
+    "end": 83.58333333333333,
+    "audio_end": 83.221625,
+    "min_seconds_from_story": 5.5
+  },
+  {
+    "shot_id": "S13",
+    "start": 83.58333333333333,
+    "end": 89.66666666666667,
+    "audio_end": 89.27614583333333,
+    "min_seconds_from_story": 6
+  },
+  {
+    "shot_id": "S14",
+    "start": 89.66666666666667,
+    "end": 97.41666666666667,
+    "audio_end": 97.046625,
+    "min_seconds_from_story": 7
+  }
+]
