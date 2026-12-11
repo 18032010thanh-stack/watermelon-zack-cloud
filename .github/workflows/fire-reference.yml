@@ -285,7 +285,18 @@ jobs:
           FIRE_END: ${{ matrix.segment.end }}
         run: |
           xvfb-run -a python3 fire-reference/fire/run_red_review.py --start "$FIRE_START" --end "$FIRE_END" --output fire-reference/output/red-review --base fire-reference/output/base-r6 --bake fire-reference/output/bake --samples 16
-      - name: Publish Red review images and clip immediately
+      - name: Publish a small Red visual review for immediate download
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fire-r${{ needs.plan.outputs.revision }}-red-preview-${{ matrix.segment.start }}-${{ matrix.segment.end }}-${{ github.run_attempt }}
+          path: |
+            fire-reference/output/red-review/deliver/*.mp4
+            fire-reference/output/red-review/deliver/*.png
+            fire-reference/output/red-review/deliver/receipt.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Retain Red review and raw strips for later assembly
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: fire-r${{ needs.plan.outputs.revision }}-red-${{ matrix.segment.start }}-${{ matrix.segment.end }}-${{ github.run_attempt }}

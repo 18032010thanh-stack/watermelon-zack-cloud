@@ -428,6 +428,26 @@ def _red_first_pixels(frame):
         return pixels,619
     return _red_sample('first',510),619
 
+def _red_afterimages(motion, frame, age, pose, facing):
+    """Show the recoil trail where Red has moved away from the held pose."""
+    if not 0 <= age < .22:
+        return []
+    fade = 1 - ramp(age, .10, .22)
+    ghosts = []
+    for index, (lag, peak) in enumerate(((2, .22), (5, .12))):
+        previous = motion((frame - lag) / FPS, False)[0]
+        dx = pose['head'][0] - previous['head'][0]
+        dz = pose['head'][1] - previous['head'][1]
+        opacity = peak * fade * ramp(math.hypot(dx, dz), .065, .26)
+        if opacity >= .015:
+            ghosts.append(actor(
+                f'red_afterimage_{index}', previous, COLORS['obsession'], facing,
+                depth=-.54 - index * .025, opacity=opacity, radius=.027,
+                afterimage=True, neck_bridge=True,
+            ))
+    return ghosts
+
+
 def _red_first_motion(t,with_ghosts=True):
     frame=t*60
     pixels,burst=_red_first_pixels(frame)
@@ -454,12 +474,8 @@ def _red_first_motion(t,with_ghosts=True):
            'burst_frame':burst,'age_s':age,'active':0<=age<.34,
            'surface':'diagonal_beam_end','strength':1.0}
     ghosts=[]
-    if with_ghosts and 0<=age<.27 and t<10.83:
-        for i,lag in enumerate((2,4,6)):
-            gp=_red_first_motion((frame-lag)/60,False)[0]
-            ghosts.append(actor('red_afterimage_'+str(i),gp,COLORS['obsession'],1,outline=True,
-                         depth=-.54-i*.025,opacity=(.20,.13,.075)[i],radius=.035,
-                         outline_inner_ratio=.73,head_inner_ratio=.90,outline_fill='070507',neck_bridge=True))
+    if with_ghosts and t < 10.83:
+        ghosts = _red_afterimages(_red_first_motion, frame, age, p, 1)
     return p,cam,event,outline,ghosts
 
 def _red_second_pixels(frame):
@@ -501,12 +517,8 @@ def _red_second_motion(t,with_ghosts=True):
            'burst_frame':burst,'age_s':age,'active':0<=age<.34,
            'surface':'second_rubble_edge','strength':1.0 if t<40.8666667 else .72}
     ghosts=[]
-    if with_ghosts and 0<=age<.27:
-        for i,lag in enumerate((2,4,6)):
-            gp=_red_second_motion((frame-lag)/60,False)[0]
-            ghosts.append(actor('red_afterimage_'+str(i),gp,COLORS['obsession'],-1,outline=True,
-                         depth=-.54-i*.025,opacity=(.18,.11,.065)[i],radius=.033,
-                         outline_inner_ratio=.73,head_inner_ratio=.90,outline_fill='070507',neck_bridge=True))
+    if with_ghosts:
+        ghosts = _red_afterimages(_red_second_motion, frame, age, p, -1)
     return p,cam,event,ghosts
 
 def _obsession(t):
@@ -544,7 +556,10 @@ def _obsession(t):
     }
     hit=events.get('ram',{})
     if hit.get('active'):
-        age=hit['age_s'];rebound=math.sin(age*math.pi*12)*math.exp(-age*14)*.035
+        age = hit['age_s']
+        # Start the barrier response on the same frame as the outward chips.
+        peak = .038 if facing == 1 else .058
+        rebound = peak * hit['strength'] * math.exp(-age * 16) * math.cos(age * math.pi * 12)
         key='pile_first' if facing==1 else 'pile_second'
         props[key]['impact_dx']=facing*rebound
         props[key]['impact_turn']=rebound*.13

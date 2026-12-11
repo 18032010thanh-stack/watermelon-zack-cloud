@@ -6,6 +6,8 @@ give rounded strokes without sphere-joint bulges or cylindrical highlights.
 """
 import math
 import bpy
+from mathutils import Vector
+from mathutils.geometry import delaunay_2d_cdt
 
 
 def _linear(v):
@@ -101,6 +103,26 @@ class StickFigure:
                     [p['shoulder'],p['elbow_r'],p['hand_r']]]
         far_paths=[[p['hip'],p['knee_l'],p['foot_l']],
                    [p['shoulder'],p['elbow_l'],p['hand_l']]]
+        if pose.get('afterimage'):
+            vertices, faces = [], []
+            for path in far_paths + near_paths:
+                _stroke(vertices, faces, path, radius, y)
+            head_loops = []
+            _disc(vertices, head_loops, p['head'], head_radius, y, 32)
+            _disc(vertices, head_loops, p['head'], head_radius * .89, y, 32)
+            outer, inner = head_loops
+            for index in range(len(outer)):
+                end = (index + 1) % len(outer)
+                faces.append((outer[index], outer[end], inner[end], inner[index]))
+            # Draw the union once so the same ghost cannot self-blend at a joint.
+            planar = [Vector((x, z)) for x, _, z in vertices]
+            points_2d, _, triangles, _, _, face_sources = delaunay_2d_cdt(
+                planar, [], faces, 0, 1e-5
+            )
+            silhouette = [face for face, sources in zip(triangles, face_sources) if sources]
+            self.hide()
+            self._set('near', [(point.x, y, point.y) for point in points_2d], silhouette, color)
+            return
         outline=pose.get('outline',False);glow=pose.get('glow',False)
         vertices=[];faces=[]
         if glow:
