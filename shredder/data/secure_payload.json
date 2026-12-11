@@ -1,0 +1,147 @@
+{
+  "request_id": "shredder-full-r03-20261211",
+  "run_id": "48823917685",
+  "source_sha256": "16907368da9dccb46c3e5b19eff2dc9a2f7bbef305633d6c663521ba88ab2415",
+  "source_bytes": 22316918,
+  "aad": "shredder:shredder-full-r03-20261211:48823917685",
+  "nonce": "2r3NcY4QUOt7Y8qv",
+  "ciphertext_sha256": "681e0cd91aad10421a1fd8d30cb1c36cc19167dbd29378ed705b241a410e85a2",
+  "keys": {
+    "7fe62197972841bbf3c30f88bd77c0570f01c185fed874bfb19f2f45529b324d": {
+      "shard": "frames-000000-000627",
+      "run_attempt": "1",
+      "wrapped_key": "SIv4UrgBIgt1yNftSBQ7qLihDHV6t/AL2aLS38OiIUCDaVrCtBv+uWcoHJWiPhMmpd44gmk2O4zwDSLgKjXcQUj/+2AdDuUZrowmCXLnI9xQmX+H5kIUpcGR3nnTESF1rigHtWYBHJkoTwpOaOdTvbTbMM2vTFcOpuyWPr/iw64cjblp6pPi+1HiL4IP5f5RKM9F0QyLE0buACVS9J+FATSmxHNUzbUN3PUccoIrJ37PTmh3HJsz1AVeFQiMlxo62mspSLZgSq3h4BqZKnU4kMNd72Kcrwfq55dqCvr0KX34qQtxLRrc54nxeeCUFFi47HLYv+rSEExbrc7UIpeojw=="
+    },
+    "108c1ed7ad187cbd17107fdb5bf4ddc1280114136082be7abf1f47a09ba59d89": {
+      "shard": "frames-000628-001255",
+      "run_attempt": "1",
+      "wrapped_key": "YPnQC06Ka2OW9/R4bozN15PCwGqLfG8I9sTFmNXGrunPx0gU+QBgvBJO37fzM82/+E0kkxXJ2dVT+x3c5Xxx2wAEAqgE/aD2c2dpPJDFvmmTZO/7hER4HNU9LgjTEPIympdau54PPbs3iD93yLQm/RC8v6P9hzgzKKLtbOLHbyo0YkJ3tN/PWU5s+en/jQppyn0MvCy6JavZBEU1f3ntW2yFllxGe20XISNxjxO+xi+rA/D37dVxyf0WsbWp1VBPLA22pwmwwdPqd8ZPGEwbC1fkWaYhJv/1kTYHLitTaOYOoYX0p6BajGtaeiEbrLalWnf3/x2MMFdBL0m4QJvxhw=="
+    },
+    "d16aebcb3019d55cdf6d441d9a80cbd9a559f6e5c88d04535d7de7caab2fa9d6": {
+      "shard": "frames-001256-001883",
+      "run_attempt": "1",
+      "wrapped_key": "UBjEu9glsrZmpqz3n+ScXxTs0kgS8RtZd02lEFL3EmfqXPc0u26ZMipC8izyID0yTYe/dakfeTHU7h/P0qhf7WtrkOraa67Yoz6v4URo82sluUNRoTw9K48OyMQuOxgIskCJ5CJb+Gg6Obb9HC1AnqDHzb2/o2K4kucP5bDitlccm3NB4AsruKRYVxwAtElBl4tzodjUCfnVb3GJIbDR/xA193MkPJ5UEuUlvuDGrTaDG8a9fmjiDvc0ENOtPhb5WlKtkldILR1Gy6xylHNi34VNTiRoPURQ3stvNbfnUBY2thzuKkg2BQnCGBYLXKMRJO6Dy0ar5Pegz729JXH67A=="
+    },
+    "3802d8e4925a1ed99effe6539bbb4a2e8fdc66ce1eaf5cdfc429d7f557a6b9fa": {
+      "shard": "frames-001884-002507",
+      "run_attempt": "1",
+      "wrapped_key": "q5gqr/sCowRnOJY0VMBrqs0DIoGuDcZACOsjPMpXmnR8L2UG8vJbMGuXCtC1iROaZ74ExzSXD5YnN8b543vcBiPNfq0hTYegX49yJeh6vbiH1xZKJ2wAPlZcH1B05zMzP2tgzeOGdnb63QGEBNmtqwXsuQ0UmOr+kpkZsPqFeR/g0ZfeupSMbdQi+yNyOgbbyiD0nt9bNcFbLzGq/RqWLcZ3VvRJ9sShpWF09WHuELtCECfj3W6KZdJ5ctavW4FzaoMq5gW6ZBVFMUPOHTNUQwYIhRlXzcqJ/YgZjYFrgUI5i8swRrDFL+8XX85IwgHwTYsTxRs0dT3zXoH4fXlmMg=="
+    }
+  },
+  "parts": [
+    {
+      "path": "shredder/data/input.part000.enc",
+      "bytes": 1200000,
+      "sha256": "575996c6afcc1908beb0dbb7214a2166dcc16453023790d1e9fcc65d8027ded5",
+      "blob_sha": "d1f8e5ba36ff5415aa14267bbc20d19cab6de368"
+    },
+    {
+      "path": "shredder/data/input.part001.enc",
+      "bytes": 1200000,
+      "sha256": "100b5eb4bef8f909e6ba2290371e7e6c826137ce1289b02a30046b1ef6822c6a",
+      "blob_sha": "66cf51b04ba6343949af5e70f5ed72c30df27b43"
+    },
+    {
+      "path": "shredder/data/input.part002.enc",
+      "bytes": 1200000,
+      "sha256": "905c173723f629f49ca45f0768949f302f498abe8b222442b39537e7991d9535",
+      "blob_sha": "2658d45c80c57fba2a9efd9e413c39a9433e5a89"
+    },
+    {
+      "path": "shredder/data/input.part003.enc",
+      "bytes": 1200000,
+      "sha256": "17733dc5cf4ecf7829d8238621ad0799ab66bf159ab122b9b39d118abf80c01c",
+      "blob_sha": "82a55d4f2c7f552b1b96fac5d0ddea694773bcae"
+    },
+    {
+      "path": "shredder/data/input.part004.enc",
+      "bytes": 1200000,
+      "sha256": "aab9042fd5c5fbe32ec3e04ce673e138588ef5c1ab299f4b7b8227fd600d932f",
+      "blob_sha": "4e4418b48837ce73977fc13d229c6a5c2d34644d"
+    },
+    {
+      "path": "shredder/data/input.part005.enc",
+      "bytes": 1200000,
+      "sha256": "f26e8a92e7787f0106175ef23f0e88ae4d7eec7f89030d9c8a78a1e47012ad8b",
+      "blob_sha": "390bf6ab15d229e8cda6d2b6878ca8f021e9218d"
+    },
+    {
+      "path": "shredder/data/input.part006.enc",
+      "bytes": 1200000,
+      "sha256": "7700ea822b027c7593576733c6393288739b985d5608844c4df9e9a7cb2edd24",
+      "blob_sha": "10fd42fd5ac9c00e39a29c7c8a4f5fec1f5c039b"
+    },
+    {
+      "path": "shredder/data/input.part007.enc",
+      "bytes": 1200000,
+      "sha256": "82974bf205f7d7bc99dd9d81971509afc67975e5cd748e18ed405585491be85c",
+      "blob_sha": "3311551e5ccd5621cd5c01c234bebdf3d6513366"
+    },
+    {
+      "path": "shredder/data/input.part008.enc",
+      "bytes": 1200000,
+      "sha256": "e8d5e7007d0eedfe93a8039536a27085f35d53f8f41659d885ca358f8f57e3cc",
+      "blob_sha": "a69cfba9332057d55f796214cec8557c51a36dae"
+    },
+    {
+      "path": "shredder/data/input.part009.enc",
+      "bytes": 1200000,
+      "sha256": "09304d28799abf6656bd382ce2b2bc839bcf83ae0fe15491ba9e665f2a794d9c",
+      "blob_sha": "4b32e8d31e1d936865d96bc50630adbe3bf2d946"
+    },
+    {
+      "path": "shredder/data/input.part010.enc",
+      "bytes": 1200000,
+      "sha256": "7c8c33528ba83dc35755a8299406313ce9a570e041408d29c4e01b1a1919e165",
+      "blob_sha": "f1e29666c966a4b7d939c6604de1f519c41938c5"
+    },
+    {
+      "path": "shredder/data/input.part011.enc",
+      "bytes": 1200000,
+      "sha256": "1fb9f4d9ac8e0be15963730374f89ed0d6269b1ccba75206e7ef3cb401d37766",
+      "blob_sha": "667d29ac4ec4cdb5b6b9181942c85e0a3bc17124"
+    },
+    {
+      "path": "shredder/data/input.part012.enc",
+      "bytes": 1200000,
+      "sha256": "2b9523905c6ee24509c62aff916c8ed0cb954954d14f5f97ce8dc615295ef28d",
+      "blob_sha": "3bcc07d1d55b2e0bbb375ebd1fd6a50de326fb12"
+    },
+    {
+      "path": "shredder/data/input.part013.enc",
+      "bytes": 1200000,
+      "sha256": "4881e8068828b5bf5bf88bc6e9ac6647902f088c3833a06f2584a51965256327",
+      "blob_sha": "c2b8c9d563f21aa9d675b6c855799f7e28f959b5"
+    },
+    {
+      "path": "shredder/data/input.part014.enc",
+      "bytes": 1200000,
+      "sha256": "ebcd92ad4f97bee074e5fcba64cb5871dfb2f8adaff1b75f96f40df013ba335c",
+      "blob_sha": "a603eb4bfcd5b3f776912c8a430c5818dee8fd1e"
+    },
+    {
+      "path": "shredder/data/input.part015.enc",
+      "bytes": 1200000,
+      "sha256": "304838ee0958d03df53870e8c04d4ccc4f0428b9622df80c26f6fb8aee03469a",
+      "blob_sha": "fff2ff04898d04756948b22372fdf6b01c49aeab"
+    },
+    {
+      "path": "shredder/data/input.part016.enc",
+      "bytes": 1200000,
+      "sha256": "e88884d5f14e7321bc7f9213baebd2af1d8361e95ef52ba62500ace0c74fbf68",
+      "blob_sha": "7850948ac93e553617500c96f297e79ec1a38253"
+    },
+    {
+      "path": "shredder/data/input.part017.enc",
+      "bytes": 1200000,
+      "sha256": "1a61df6e41694bd928ee619a96a49ffeedf75f21227b888e13538d9a22943aae",
+      "blob_sha": "717e145ae270bbef1dd8fd7779926e10f590ecaa"
+    },
+    {
+      "path": "shredder/data/input.part018.enc",
+      "bytes": 716934,
+      "sha256": "e07335db61ba46a19fd10f6f2c5c40987e2cbe87b146e13fffb8c216124a2721",
+      "blob_sha": "0b43c8be4e52e45bd7906d3a3e58dced30496495"
+    }
+  ]
+}
