@@ -1,0 +1,35 @@
+{
+  "task_id": "stair-forward-ep01-20261211",
+  "episode_id": "EP01_DISCIPLINE_MOTIVATION",
+  "episode_revision": "r05",
+  "request_id": "g1-r05-repair-native",
+  "stage": "stills",
+  "task_scope": "full_production",
+  "authorization_source": "Current user request to plan and make EP01 with all Master V3 rules.",
+  "allow_full": false,
+  "runner_profile": "local_authoring_cpu",
+  "frame_count": 1107,
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "samples": 32,
+  "threads": 4,
+  "seed": 411201,
+  "no_fx": false,
+  "paired_no_fx": true,
+  "max_parallel": 4,
+  "matrix": [
+    {
+      "id": "repair-stills",
+      "frames": [
+        845,
+        860,
+        869,
+        951,
+        956,
+        960
+      ]
+    }
+  ],
+  "execution_context": "Actual native still review; GitHub artifacts remain separately unvalidated"
+}

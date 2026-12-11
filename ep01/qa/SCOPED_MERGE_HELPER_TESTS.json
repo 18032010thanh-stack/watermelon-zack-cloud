@@ -1,0 +1,109 @@
+{
+  "status": "PASS_BOUNDED_CHECKS",
+  "helper_sha256": "f6b34c83b4e2158d30587d915fd1ed6d4c1d6ed7b34c03bed0fe27648232e39e",
+  "old_source_hashes": {
+    "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+    "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+    "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+    "ep01_contract.py": "493e8037cbfe354727bcb90104be246789c6178f37c78a5b2e64a462c3b81461",
+    "ep01_motion.py": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
+    "ep01_props.py": "63488d0e655b772c35b8af1d07939a56eaf5dca3ee3482e8fcc6d13b1ec759bd",
+    "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+    "render.py": "74089e66bc723a81863717451e51be1b3b46922d39725778e207cbbc8a307b6b",
+    "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+    "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365"
+  },
+  "current_source_hashes_at_test": {
+    "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+    "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+    "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+    "ep01_contract.py": "8875560d62a83200d25ff68f508e2b9c2a88728540ae9882412f153ddb2a287e",
+    "ep01_motion.py": "93a2f60883ed6380a57ce7a97c0f637bb7de03226c0ccf24cc47b53c6ab41a69",
+    "ep01_props.py": "7d49f54008cae7c05201622883dac7c06130827232a293a91de61e23f9933ead",
+    "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+    "render.py": "74089e66bc723a81863717451e51be1b3b46922d39725778e207cbbc8a307b6b",
+    "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+    "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365"
+  },
+  "checks": [
+    {
+      "test": "actual_649_png_16_archive_acceptance",
+      "status": "PASS",
+      "count": 649,
+      "archive_count": 16
+    },
+    {
+      "test": "wrong_profile",
+      "status": "PASS_EXPECTED_REJECTION",
+      "reason": "Collection visual profile mismatch"
+    },
+    {
+      "test": "untrusted_top_level_source_claim",
+      "status": "PASS_EXPECTED_REJECTION",
+      "reason": "Render dependency mismatch against current project: ep01_props.py"
+    },
+    {
+      "test": "tampered_original_head_in_frame",
+      "status": "PASS_EXPECTED_REJECTION",
+      "reason": "Collected frame differs from authenticated original receipt"
+    },
+    {
+      "test": "altered_collection_png",
+      "status": "PASS_EXPECTED_REJECTION",
+      "reason": "PNG SHA-256 differs from manifest: /workspace/scratch/0d8a68b1972a/ep01/qa/merge-tests-el3hahdh/collection/frame_000000.png"
+    },
+    {
+      "test": "matching_hash_invalid_png_decode",
+      "status": "PASS_EXPECTED_REJECTION",
+      "reason": "Full PNG decode failed for /workspace/scratch/0d8a68b1972a/ep01/qa/merge-tests-el3hahdh/collection/frame_000000.png: cannot identify image file <_io.BytesIO object at 0x7fb30f6cf600>"
+    },
+    {
+      "test": "actual_nofx_collection",
+      "status": "PASS_EXPECTED_REJECTION",
+      "reason": "Not a strict verified beauty collection: /workspace/scratch/0d8a68b1972a/ep01/verified_g2_r04_nofx"
+    },
+    {
+      "test": "actual_unchanged_frame_scope_acceptance",
+      "status": "PASS",
+      "frames": [
+        32,
+        128,
+        230,
+        516,
+        600,
+        720,
+        756,
+        878,
+        946
+      ]
+    },
+    {
+      "test": "actual_changed_shadow_frame",
+      "status": "PASS_EXPECTED_REJECTION",
+      "reason": "Old-selected frames changed actual canvas inputs: [850]"
+    },
+    {
+      "test": "coverage_partition_only",
+      "status": "PASS",
+      "artifact_approval": false
+    },
+    {
+      "test": "missing_current_frame",
+      "status": "PASS_EXPECTED_REJECTION",
+      "reason": "Exact 0..1106 coverage failed; missing=[85]"
+    },
+    {
+      "test": "current_overrides_old_whitelist",
+      "status": "PASS_EXPECTED_REJECTION",
+      "reason": "Duplicate/overlapping selected frame 0; old whitelist cannot be overridden"
+    },
+    {
+      "test": "duplicate_current_frame",
+      "status": "PASS_EXPECTED_REJECTION",
+      "reason": "Duplicate/overlapping selected frame 85; old whitelist cannot be overridden"
+    }
+  ],
+  "full_current_r05_merge": "NOT_TESTED_PENDING_CURRENT_NATIVE_FRAMES",
+  "quality_or_playback_approval": "NOT_ASSERTED",
+  "authentic_inputs_modified": false
+}

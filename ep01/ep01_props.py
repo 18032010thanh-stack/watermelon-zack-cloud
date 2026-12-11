@@ -354,21 +354,33 @@ def draw_shadow_hand(c,frame,prop,no_fx=False):
     x0,y0=p[0]+recoil,p[1]
     body=TransformCanvas(c,x0,y0,opacity=alpha,layer=58)
     wrist=(x0+146,y0+half*.22)
-    c.line([origin,lerp(origin,wrist,.6),wrist],'#3F3158',60,56,alpha)
-    c.line([origin,lerp(origin,wrist,.6),wrist],'#7A5B9B',63,55,alpha*.25)
+    # Retire the complete arm after the motion-owned repel event. The palm
+    # breaks apart while its stem retracts to the caster and thins away; no
+    # fully solid stem survives until the later state visibility cutoff.
+    retire=ease(age/24) if age>0 else 0
+    if retire<1:
+        end=lerp(wrist,origin,retire) if retire else wrist
+        stem_width=1-.65*retire
+        stem_alpha=alpha*(1-retire)
+        c.line([origin,lerp(origin,end,.6),end],'#3F3158',60*stem_width,56,stem_alpha)
+        c.line([origin,lerp(origin,end,.6),end],'#7A5B9B',63*stem_width,55,stem_alpha*.25)
     outline=[(0,0),(7,-23),(30,-30),(43,-half*.85),(61,-half),
              (76,-half*.93),(84,-half*.45),(97,-half*.57),(110,-half*.49),
              (117,-half*.12),(145,-half*.1),(165,half*.13),(157,half*.56),
              (118,half*.77),(86,half*.93),(58,height*.68),
              (35,height*.72),(sx+16,sy+23),(sx,sy),(0,0)]
     if age<0 or age<14:
-        body.polygon(outline,'#201A30','#8A69B5',3.0,1)
-        body.polygon([(13,1),(40,-15),(61,-half*.84),(65,-half*.47),(47,12),
+        # The intact shell fades/shrinks continuously into the already-authored
+        # fragments. Keep pre-contact and exact-contact primitives unchanged.
+        collapse=ease(age/14) if age>0 else 0
+        shell=TransformCanvas(body,scale=1-.35*collapse,opacity=1-collapse) if collapse else body
+        shell.polygon(outline,'#201A30','#8A69B5',3.0,1)
+        shell.polygon([(13,1),(40,-15),(61,-half*.84),(65,-half*.47),(47,12),
                       (42,height*.31),(22,height*.40),(17,height*.23),(6,height*.16)],
                      '#4C3867',layer=1.1,opacity=.72)
         for a,b in [((47,12),(86,18)),((47,32),(102,37)),((44,53),(100,57))]:
-            body.line([a,b],'#7A5C9E',2.0,1.2,.67)
-        body.line([(0,0),(sx,sy)],'#C7ADE3',1.8,1.2,.7)
+            shell.line([a,b],'#7A5C9E',2.0,1.2,.67)
+        shell.line([(0,0),(sx,sy)],'#C7ADE3',1.8,1.2,.7)
     if age>=0:
         for j in range(12):
             xx=30+noise(j+42)*120+(1.7+noise(j+12)*5)*age

@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "episode_id": "EP01_DISCIPLINE_MOTIVATION",
-  "revision": "r04",
-  "stage": "G2_MOTION_PROOFS_PREPARED",
+  "revision": "r05",
+  "stage": "G2_R05_REPAIR_RETEST_DISPATCH",
   "status_values": [
     "PASS",
     "FAIL",
@@ -14,8 +14,8 @@
   "audio_rights_status": "AUDIO_RELEASE_BLOCKED",
   "full_render_authorization": true,
   "gates": {
-    "G1_stills": "PASS",
-    "G2_motion_proofs": "NOT_TESTED",
+    "G1_stills": "NOT_TESTED",
+    "G2_motion_proofs": "FAIL",
     "G3_full_preview": "NOT_TESTED",
     "G4_native_render": "NOT_TESTED",
     "G5_final_review": "NOT_TESTED"
@@ -260,6 +260,30 @@
         "mirror_label_retest_r04/frame_000230.png",
         "mirror_label_retest_r04/no_fx/frame_000230.png"
       ]
+    },
+    {
+      "id": "V04",
+      "severity_BLOCKER_MAJOR_MINOR": "MAJOR",
+      "frame_range": [
+        837,
+        870
+      ],
+      "observed": "Actual G2 beauty/no-FX: solid shadow forearm persists through869 then disappears870; palm shell also retired abruptly.",
+      "module": "ep01_props.py",
+      "fix": "Continuous forearm retract/thin/fade and palm shrink/fade; rerender changed scope.",
+      "status": "FIX_IMPLEMENTED_PENDING_NATIVE_RETEST"
+    },
+    {
+      "id": "V05",
+      "severity_BLOCKER_MAJOR_MINOR": "MAJOR",
+      "frame_range": [
+        947,
+        974
+      ],
+      "observed": "Actual post-BONG sequence only bends/steps down; lacks scripted comic hold and fall onto stair before final attack.",
+      "module": "ep01_motion.py",
+      "fix": "Keep hit946/clock flight fixed; author bounded antagonist recoil/hold/fall/recovery.",
+      "status": "FIX_IMPLEMENTED_PENDING_NATIVE_RETEST"
     }
   ],
   "issue_fields": [
@@ -275,7 +299,7 @@
   ],
   "approved_by": null,
   "approval_scope": null,
-  "next_action": "Render649 paired motion-proof frames on GitHub, assemble real SFX clips, inspect visual sequences; then complete full540p preview with scoped frame reuse. Actual listening and full audiovisual approval remainNOT_TESTED; native final remains locked.",
+  "next_action": "Render117paired repair/complete-shadow frames; inspect6native stillpairs; reconcile all1107render input scopes; then render388missingpreview frames. Native final guard remains closed.",
   "review_authority": "AI_SELF_REVIEW_IF_FULL_TASK",
   "task_scope": "full_production",
   "reviewed_revision": "r04",
@@ -337,6 +361,23 @@
       ],
       "reviewer": "AI root + independent props reviewer",
       "scope": "Still-image visual review only; not an audio or motion playback claim."
+    },
+    {
+      "round_number": 3,
+      "gate": "G2_R04_FRAME_SEQUENCE_REVIEW",
+      "revision": "r04",
+      "status": "FAIL",
+      "reviewer": "AI root + independent props/motion reviewers",
+      "evidence": [
+        "qa/G2_R04_CLOCK_VISUAL.json",
+        "qa/G2_clock_boards/G_shadow_transition.jpg",
+        "qa/G2_clock_boards/H_posthit_fall.jpg"
+      ],
+      "findings": [
+        "V04 shadow forearm abrupt disappearance869→870.",
+        "V05 clock response lacks scripted fall and hold."
+      ],
+      "scope": "Actual rendered frame inspection; not full-speed playback or listening."
     }
   ],
   "round_fields": [
@@ -352,6 +393,6 @@
   ],
   "user_approval_status": "NOT_REQUESTED",
   "publication_authorization": false,
-  "motion_source_sha256": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
-  "source_change_summary": "Global pose interpolation and elbow continuity repair after r02 dispatch; G1 unchanged-input reuse assessed per frame in qa/REUSE_SCOPE.json."
+  "motion_source_sha256": "437cf366fc94d4ea31faf32a10632bc25b4e454ab0f9580545b62e45508f9c6f",
+  "source_change_summary": "r05: continuous shadow retreat/dissolve after836; antagonist comic hold/fall947..972 with landing960. Contract changes only revision. Exact whole-episode scoped reuse proof is being computed."
 }

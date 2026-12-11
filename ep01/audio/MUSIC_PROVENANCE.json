@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "episode_id": "EP01_DISCIPLINE_MOTIVATION",
+  "status": "ATTRIBUTION_IDENTIFIED_CLEAN_FILE_AND_REUSE_RIGHTS_PENDING",
+  "source_video_attribution": {
+    "source_url": "https://www.youtube.com/watch?v=i5G0qYx9_kY",
+    "source_title": "Discipline Doesn't Negotiate",
+    "music_card_title": "X-COOL (Super Slowed Instrumental)",
+    "music_card_artist": "tienanh109",
+    "music_card_album": "X-COOL! (Instrumental)",
+    "evidence": "Parent agent directly observed the expanded live YouTube Music card; this file does not claim independent audio recognition."
+  },
+  "catalogue_recording_candidate": {
+    "title": "X-COOL! (Instrumental - Super Slowed)",
+    "artists": [
+      "tienanh109",
+      "HDN",
+      "hailong140"
+    ],
+    "album": "X-COOL! (Instrumental)",
+    "disc": 1,
+    "track": 3,
+    "release_date": "2026-04-19",
+    "recording_copyright": "2026 TAZ8 Records",
+    "publishers_listed": [
+      "Liquid State Limited",
+      "Sony Music Publishing LLC"
+    ],
+    "official_youtube_url": "https://www.youtube.com/watch?v=l1eqQ_QdnW4",
+    "youtube_evidence": "Official recording metadata was retrieved by parent agent; direct opening in this bounded subtask failed.",
+    "artist_label_album_url": "https://audiomack.com/dj-taz8/album/x-cool-instrumental-1844209",
+    "artist_label_album_evidence": "Opened DJ TAZ8 album page: exact Super Slowed instrumental listed as track3 with April19,2026 release and TAZ8 copyright.",
+    "apple_music_url": "https://music.apple.com/us/album/x-cool-instrumental/6774101686",
+    "apple_music_evidence": "Opened catalogue page corroborates artists, instrumental album, release date and TAZ8 copyright."
+  },
+  "clean_file_acquisition": {
+    "status": "PAID_DOWNLOAD_CATALOGUE_ROUTE_FOUND_NOT_ACQUIRED",
+    "store_url": "https://www.qobuz.com/nz-en/album/x-cool-tienanh109-hdn-hailong140/y6zzw8394gw0k",
+    "store_evidence": "Primary Qobuz catalogue lists exact disc1 track3 with Buy track and Digital Download; album format16-bit/44.1kHz stereo.",
+    "territory": "Retrieved New Zealand catalogue; availability to the user in Vietnam was not checked.",
+    "free_authorized_master_link_found": false,
+    "download_performed": false,
+    "purchase_performed": false,
+    "clean_music_file": null,
+    "clean_music_sha256": null
+  },
+  "audio_match": {
+    "status": "NOT_VERIFIED",
+    "basis_so_far": "Observed source-video attribution and consistent official catalogue metadata.",
+    "waveform_or_listening_comparison_performed": false,
+    "exact_edit_start_s": null,
+    "tempo_and_master_variant_match_confirmed": false,
+    "note": "Do not substitute regular, Slowed, Ultra Slowed, vocal or X-COOL2 versions; no substitute was downloaded."
+  },
+  "reuse_rights": {
+    "status": "UNVERIFIED",
+    "explicit_video_reuse_license_found": false,
+    "license_file": null,
+    "note": "Inspected artist/catalogue pages identify copyrights and purchase/streaming availability; this check found no grant to reuse the recording in a new published video.",
+    "publication_gate": "AUDIO_RELEASE_BLOCKED"
+  },
+  "bounded_check": {
+    "focused_searches": 2,
+    "sources_used": "Primary artist upload and music-service catalogue pages; no pirate downloads or copyright-free claim pages used.",
+    "actions": "Read only; created this provenance record. No messages, purchases, downloads or core-audio modifications."
+  },
+  "existing_sfx_unchanged_sha256": "e7fcb9adf542b88c0cead535b5447dbb61b5cc6e74c04dcf385723eb28e09152",
+  "delivery_revalidation": {
+    "revision": "r04",
+    "checked_at_bangkok": "2026-12-11T23:31:20+07:00",
+    "sfx_sha256": "e7fcb9adf542b88c0cead535b5447dbb61b5cc6e74c04dcf385723eb28e09152",
+    "private_composite_sha256": "f72154ecd464d82587443d81ab9f7fda86e19e618cf9a51db989c0d3c187a2b5",
+    "private_composite_generation_revision": "r03",
+    "private_composite_status": "UNCHANGED_REVALIDATED_FOR_R04_TIMELINE_INTERNAL_ONLY",
+    "source_mix_edit_start_s": 0,
+    "identified_clean_recording_edit_start_s": null,
+    "exact_recording_waveform_match": "NOT_VERIFIED",
+    "reuse_rights": "UNVERIFIED",
+    "listening_status": "NOT_TESTED",
+    "note": "Attribution is identified; no clean master was acquired and no official-recording waveform/offset or reuse-license verification was performed. Existing WAVs were not modified."
+  }
+}

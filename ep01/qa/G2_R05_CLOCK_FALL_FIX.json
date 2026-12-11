@@ -1,0 +1,99 @@
+{
+  "revision": "r05_motion_candidate",
+  "source_sha256": "437cf366fc94d4ea31faf32a10632bc25b4e454ab0f9580545b62e45508f9c6f",
+  "baseline_motion_sha256": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
+  "issue": "MAJOR V05: after BONG, previous source only crouched/stepped instead of falling onto a stair.",
+  "fix": "Antagonist-only bounded recoil/hold/fall/landing/rise; all clock event values and trajectory functions unchanged.",
+  "phase_frames": {
+    "contact_unchanged": 946,
+    "recoil": [
+      947,
+      949
+    ],
+    "body_hold": [
+      949,
+      953
+    ],
+    "topple": [
+      953,
+      960
+    ],
+    "landing_body_hit": 960,
+    "recovery": [
+      961,
+      973
+    ],
+    "original_pose_restored": 973
+  },
+  "bounded_validation_range": [
+    935,
+    975
+  ],
+  "changed_antagonist_pose_frames": [
+    947,
+    948,
+    949,
+    950,
+    951,
+    952,
+    953,
+    954,
+    955,
+    956,
+    957,
+    958,
+    959,
+    960,
+    961,
+    962,
+    963,
+    964,
+    965,
+    966,
+    967,
+    968,
+    969,
+    970,
+    971,
+    972
+  ],
+  "other_actor_changes": [],
+  "clock_state_changes": [],
+  "arm_segment_errors": [],
+  "stance_errors_over3px": [],
+  "epsilon_discontinuities_over5px": [],
+  "f948_through_f952_max_world_pose_difference": 0.0,
+  "max_continuous_joint_frame_displacement": {
+    "pixels": 66.05780002512397,
+    "frame": 957,
+    "joint": "head"
+  },
+  "post_hit_clock_head_overlap_under62px": [],
+  "landing_contact": {
+    "id": "clock_distraction_fall",
+    "point": [
+      673.8000000000001,
+      1002.2
+    ],
+    "owner": "stage",
+    "part": "hip_capsule_bottom",
+    "actor_point": [
+      673.8000000000001,
+      1002.2
+    ],
+    "frame": 960,
+    "gap": 0.0
+  },
+  "authoring_evidence": [
+    "qa/clock_fall_r05_authoring/board_1.png",
+    "qa/clock_fall_r05_authoring/board_2.png",
+    "qa/clock_fall_r05_authoring/board_3.png"
+  ],
+  "method": "Bounded source/state checks and visually inspected PIL AUTHORING no-FX still boards. These are not native Blender proof or continuous playback.",
+  "native_blender_retest": "NOT_TESTED",
+  "playback_1x": "NOT_TESTED",
+  "audio_listening": "NOT_TESTED",
+  "full_render_authorization": "NOT_GRANTED",
+  "audio_contract": "Existing cue id distraction_gag_fall / event_or_contact_id clock_distraction_fall at960 retained; no WAV edit.",
+  "source_status": "FROZEN"
+}

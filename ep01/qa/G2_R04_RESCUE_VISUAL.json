@@ -1,0 +1,303 @@
+{
+  "schema": "EP01_G2_STATIC_VISUAL_REVIEW_V1",
+  "review_id": "G2_R04_RESCUE_VISUAL",
+  "review_date": "2026-12-11",
+  "reviewer": "assistant /root/motion",
+  "scope": {
+    "source_range": [
+      498,
+      780
+    ],
+    "range_semantics": "start inclusive, end exclusive",
+    "total_available_frames": 282,
+    "artifact_ids": [
+      "16543213747",
+      "16542193669",
+      "16543608550",
+      "16542533447",
+      "16544312986",
+      "16542598779",
+      "16544495164",
+      "16544580440"
+    ]
+  },
+  "provenance": {
+    "head_sha": "51b6b75683fa1501f59279b54744524bbeb52a54",
+    "run_id": "48823365040",
+    "task_id": "stair-forward-ep01-20261211",
+    "request_id": "g2-r04-motion-pairs",
+    "profile": {
+      "width": 540,
+      "height": 960,
+      "fps": 30,
+      "samples": 16,
+      "blender_version": "5.0.1",
+      "paired_no_fx": true
+    },
+    "render_dependency_hashes": {
+      "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+      "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365",
+      "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+      "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+      "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+      "ep01_contract.py": "493e8037cbfe354727bcb90104be246789c6178f37c78a5b2e64a462c3b81461",
+      "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+      "ep01_motion.py": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
+      "ep01_props.py": "63488d0e655b772c35b8af1d07939a56eaf5dca3ee3482e8fcc6d13b1ec759bd",
+      "render.py": "74089e66bc723a81863717451e51be1b3b46922d39725778e207cbbc8a307b6b"
+    },
+    "source_dependency_agreement_across_artifacts": "PASS",
+    "manifest_scope_coverage": "PASS",
+    "selected_png_sha256_and_full_decode": "PASS",
+    "selected_png_count": 59,
+    "input_lineage": "qa/g2_r04_rescue_boards/BOARD_INPUTS.json",
+    "note": "Review binds to immutable r04 artifact source inventories, not later live source edits."
+  },
+  "method": {
+    "actual_native_rendered_pixels": true,
+    "image_review": "Actual PNGs viewed directly and in native-pixel contact-sheet crops. No interpolated, generated, or authoring-render substitutes were used.",
+    "contact_sheet_crop_xyxy": [
+      0,
+      340,
+      310,
+      800
+    ],
+    "contact_sheet_resampling": "none; source pixels pasted at 1:1",
+    "full_frame_images_viewed": [
+      516,
+      660,
+      720,
+      756
+    ],
+    "no_fx_source_frames_reviewed": [
+      498,
+      504,
+      508,
+      510,
+      512,
+      516,
+      526,
+      533,
+      550,
+      554,
+      558,
+      559,
+      560,
+      561,
+      562,
+      578,
+      594,
+      598,
+      599,
+      600,
+      601,
+      602,
+      610,
+      628,
+      638,
+      646,
+      650,
+      659,
+      660,
+      661,
+      690,
+      710,
+      718,
+      719,
+      720,
+      721,
+      722,
+      738,
+      748,
+      754,
+      755,
+      756,
+      757,
+      758,
+      759,
+      770,
+      779
+    ],
+    "beauty_source_frames_reviewed": [
+      516,
+      560,
+      600,
+      660,
+      710,
+      720,
+      721,
+      738,
+      748,
+      756,
+      759,
+      779
+    ],
+    "selection": "Support and recovery; attach/grab/pickup; loaded pull; break before/contact/after; release before/after including exact +/-2 frame attach/grab/break/release boundary samples.",
+    "additional_read_only_check": "Inspected frozen source and projected near-hand/head anchors at selected late-recovery frames to distinguish the elbow from the shared hand. This was corroboration, not a replacement for image inspection.",
+    "not_performed": [
+      "continuous 1x video playback",
+      "continuous slow-motion playback",
+      "audio listening",
+      "mobile-device display review",
+      "visual inspection of every available frame"
+    ]
+  },
+  "observations": [
+    {
+      "beat": "trip/support",
+      "frames": [
+        498,
+        504,
+        508,
+        510,
+        512,
+        516,
+        526,
+        533
+      ],
+      "result": "PASS_STATIC_SAMPLES",
+      "detail": "Yellow forward lean precedes white reach; F516 white hand visibly meets the yellow upper shoulder/arm region. White feet and bent knees remain readable against separate treads; selected recovery frames show no visible limb teleport or unsupported full-body float."
+    },
+    {
+      "beat": "chain attachment and downward pull",
+      "frames": [
+        550,
+        554,
+        558,
+        559,
+        560,
+        561,
+        562,
+        578,
+        594
+      ],
+      "result": "PASS_WITH_MINOR_READABILITY_NOTE",
+      "detail": "Purple chain reaches the yellow boot and then tracks the pulled pose. Yellow moves down/left relative to white; white remains above and braces. At initial attachment the two torsos/legs overlap, so the cuff is less easy to attribute until their separation increases."
+    },
+    {
+      "beat": "hand grab and chain pickup",
+      "frames": [
+        598,
+        599,
+        600,
+        601,
+        602,
+        610,
+        628,
+        638,
+        646,
+        650,
+        659,
+        660,
+        661
+      ],
+      "result": "PASS_STATIC_SAMPLES",
+      "detail": "Both hands meet at F600 in open space between the actors. The white rescuer lowers into the reach as yellow lifts the chained knee; F660 shows the second white hand at the chain while the first holds yellow. Support feet remain visible."
+    },
+    {
+      "beat": "tension and break",
+      "frames": [
+        690,
+        710,
+        718,
+        719,
+        720,
+        721,
+        722,
+        738
+      ],
+      "result": "PASS_STATIC_SAMPLES",
+      "detail": "The chain is straight under load before720; after720 disconnected loops/ends become visible and fall independently. The beauty impact is small and does not hide the hand/chain area. Static before/after frames show no unexplained whole-chain disappearance."
+    },
+    {
+      "beat": "recovery and release",
+      "frames": [
+        738,
+        748,
+        754,
+        755,
+        756,
+        757,
+        758,
+        759,
+        770,
+        779
+      ],
+      "result": "PASS_WITH_MINOR_READABILITY_NOTE",
+      "detail": "The held pair rises and the hands separate after756; chain fragments continue downward while the actors return to climbing. Two-colour head and torso overlap during the rise reduces silhouette clarity. In F756 the shared hand is below/right of the white head, not inside it; no contact gap is visible in the sampled hold frame."
+    }
+  ],
+  "findings": [
+    {
+      "id": "RESCUE_R04_MINOR_SILHOUETTE_CROWDING",
+      "severity": "MINOR",
+      "sampled_frames": [
+        533,
+        550,
+        560,
+        738,
+        748,
+        754,
+        755,
+        756,
+        757,
+        758,
+        759
+      ],
+      "description": "Motivation passes directly behind Discipline during attachment/recovery. Portions of yellow torso/forearm and the late shared-hand silhouette are partially occluded by white. The two head colours remain distinguishable, and the intended grab/pickup/break sequence is readable in the earlier separated poses.",
+      "evidence": [
+        "qa/g2_r04_rescue_boards/02_attach_grab_no_fx.png",
+        "qa/g2_r04_rescue_boards/05_release_no_fx.png",
+        "qa/g2_r04_rescue_boards/08_paired.png"
+      ],
+      "disposition": "Record for motion playback and final visual review; no source edit performed for this bounded static review."
+    }
+  ],
+  "conclusion": {
+    "new_blocker_or_major_found_in_reviewed_rescue_samples": false,
+    "static_contact_pose_review": "PASS_WITH_MINOR_NOTE",
+    "motion_playback_1x": "NOT_TESTED",
+    "audio_listening": "NOT_TESTED",
+    "g2_overall": "NOT_TESTED",
+    "final_render_authorization": "NOT_GRANTED_BY_THIS_REVIEW",
+    "limitations": "A sampled still review cannot establish timing, smoothness, physical weight at normal speed, or audio synchrony/perception. It is not full G2 approval."
+  },
+  "evidence_boards": [
+    {
+      "path": "qa/g2_r04_rescue_boards/01_support_no_fx.png",
+      "sha256": "4aa1be53ccc3ab633edbe82580aaa076e7d04137db1e90c8e0ea42bf6e25f546"
+    },
+    {
+      "path": "qa/g2_r04_rescue_boards/02_attach_grab_no_fx.png",
+      "sha256": "959dda7d4f55db63bebaa26fb804d7e13828bef1c1dda693559a8868e5d53dc1"
+    },
+    {
+      "path": "qa/g2_r04_rescue_boards/03_grab_pickup_no_fx.png",
+      "sha256": "98e0d558140a2cd716cf2692cfee3fa3dc7debf761bed5b9a50cd5963df5fb78"
+    },
+    {
+      "path": "qa/g2_r04_rescue_boards/04_pull_break_no_fx.png",
+      "sha256": "2fd9eedb918b1eca66e5bf586aed515d5d55f2cb08a0eb30ad46f471ab4f1d54"
+    },
+    {
+      "path": "qa/g2_r04_rescue_boards/05_release_no_fx.png",
+      "sha256": "b2dbd32f5fa4ee8dc4ad91d16d12810fef9b425e6aa47e516f9c2e4e1d4800d0"
+    },
+    {
+      "path": "qa/g2_r04_rescue_boards/06_paired.png",
+      "sha256": "f12b97ec9b9c1ccabcaf0289569399ef4c6ffec72499da2f9ad842a52d976f17"
+    },
+    {
+      "path": "qa/g2_r04_rescue_boards/07_paired.png",
+      "sha256": "f242518f597024735f2aa744ea92d52428d205346aed2178e75971859f9b4422"
+    },
+    {
+      "path": "qa/g2_r04_rescue_boards/08_paired.png",
+      "sha256": "3e234a442a1e3624151734a7b3a1204f8d6e9e553f4e748b75582e14ff572942"
+    },
+    {
+      "path": "qa/g2_r04_rescue_boards/09_contact_boundaries_no_fx.png",
+      "sha256": "ebeb30cbe7f595451f046d20a9f2c2878d2149179c53d6bb1a5b028aa9a59d7d"
+    }
+  ]
+}

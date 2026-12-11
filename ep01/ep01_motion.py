@@ -172,6 +172,93 @@ def _aim(p,target,amount,side='near',windup=0.,bend=1):
     _arm(p,side,arm_path(p['shoulder'],normal,target,amount,side),bend)
 
 
+def _clock_stair_fall(f,stage,normal,normal_feet):
+    """Recoil/hold, a real stair collapse at960, then a supported rise.
+
+    This bounded override preserves946 and973 exactly.  The frozen pose is
+    stored in world space; only the character arrests, not the camera/clock.
+    """
+    start_stage=_stage_at(stage,946)
+    start=_actor_core(946,start_stage)['distraction']['pose']
+    start={k:_screen(_world(v,start_stage),stage) for k,v in start.items()}
+    pivot=stage.foot(31,.32)
+    recoil=.10*smooth((f-946)/2)
+    held=bm.rotate_pose(start,math.degrees(recoil),pivot)
+    if f<=952:
+        feet=[{'side':'far','step':31,'lane':.32,'phase':'stance','anchor':held['far_foot']},
+              {'side':'near','step':None,'lane':.32,'phase':'airborne','anchor':held['near_foot']}]
+        return held,feet,True
+
+    # F953..960: the supporting foot slips, torso tips across the tread,
+    # knees lift/fold, and the hip plus bracing palm land on the lower stair.
+    # A bent upright gait is deliberately not used as the fallen pose.
+    held=bm.rotate_pose(start,math.degrees(.10),pivot)
+    land_angle=-1.15
+    land_hip=add(stage.foot(30,.35),(0,-12))
+    land=bm.move_pose(bm.rotate_pose(start,math.degrees(land_angle),start['hip']),
+                      sub(land_hip,start['hip']))
+    brace=add(stage.foot(29,.35),(0,-7))
+    land_hand={'near':sub(brace,land['shoulder']),'far':(-55.,-80.)}
+    if f<960:
+        u=smooth((f-952)/8)
+        hip=mix(held['hip'],land_hip,u)
+        angle=.10+(land_angle-.10)*u
+        p=bm.move_pose(bm.rotate_pose(start,math.degrees(angle),start['hip']),sub(hip,start['hip']))
+        for side,step,lift in [('near',31,54.),('far',30,32.)]:
+            foot=add(mix(held[side+'_foot'],stage.foot(step,.35),u),(0,-lift*math.sin(math.pi*u)))
+            p[side+'_foot']=foot
+            for part,off in [('ankle',(-8.,-7.)),('toe',(16.,0.))]:
+                p[side+'_'+part]=add(foot,mix(sub(held[side+'_'+part],held[side+'_foot']),off,u))
+            local=sub(bm.rotate(start[side+'_hand'],math.degrees(angle),start['shoulder']),start['shoulder'])
+            _arm(p,side,add(p['shoulder'],mix(local,land_hand[side],u)))
+        _resolve_legs(p)
+        feet=[{'side':side,'step':None,'lane':.35,'phase':'airborne','anchor':p[side+'_foot']} for side in ('near','far')]
+        return p,feet,False
+
+    if f>=973:
+        return normal,normal_feet,True
+    # F960 is the existing body-hit audio cue. Both boots and the hip have
+    # reached actual stair anchors; the subsequent rise replants one boot
+    # at a time instead of resetting the actor to a standing gait.
+    u=smooth((f-960)/13)
+    a0=math.atan2(start['shoulder'][1]-start['hip'][1],start['shoulder'][0]-start['hip'][0])
+    a1=math.atan2(normal['shoulder'][1]-normal['hip'][1],normal['shoulder'][0]-normal['hip'][0])-a0
+    angle=land_angle+(a1-land_angle)*u
+    hip=mix(land_hip,normal['hip'],u)
+    p=bm.move_pose(bm.rotate_pose(start,math.degrees(angle),start['hip']),sub(hip,start['hip']))
+    for part in ('head','neck'):
+        p[part]=add(p['shoulder'],mix(sub(p[part],p['shoulder']),sub(normal[part],normal['shoulder']),u))
+    for side in ('near','far'):
+        local=mix(land_hand[side],sub(normal[side+'_hand'],normal['shoulder']),u)
+        _arm(p,side,add(p['shoulder'],local))
+
+    feet=[]
+    final_lane=keys(973,[(0,.32),(958,.32),(980,.88),(1013,.88),(1050,.6)],True)
+    if f<=961:
+        near=stage.foot(31,.35);near_step=31;near_phase='stance'
+    elif f<967:
+        t=smooth((f-961)/6)
+        near=add(mix(stage.foot(31,.35),stage.foot(29,.35),t),(0,-45*math.sin(math.pi*t)))
+        near_step=None;near_phase='swing'
+    elif f<=971:
+        near=stage.foot(29,.35);near_step=29;near_phase='stance'
+    else:
+        near=mix(stage.foot(29,.35),normal['near_foot'],smooth((f-971)/2))
+        near_step=None;near_phase='swing'
+    if f<=966:
+        far=stage.foot(30,.35);far_step=30;far_lane=.35;far_phase='stance'
+    elif f<971:
+        t=smooth((f-966)/5)
+        far=add(mix(stage.foot(30,.35),stage.foot(29,final_lane),t),(0,-28*math.sin(math.pi*t)))
+        far_step=None;far_lane=final_lane;far_phase='swing'
+    else:
+        far=stage.foot(29,final_lane);far_step=29;far_lane=final_lane;far_phase='stance'
+    for side,foot,step,lane,phase in [('near',near,near_step,.35,near_phase),('far',far,far_step,far_lane,far_phase)]:
+        bm.set_foot(p,side,foot)
+        feet.append({'side':side,'step':step,'lane':lane,'phase':phase,'anchor':foot})
+    return p,feet,True
+
+
 def _actor_core(frame,stage):
     f=float(frame)
     hp=actor_progress(f,'discipline');mp=actor_progress(f,'motivation');dp=actor_progress(f,'distraction')
@@ -387,6 +474,8 @@ def _actor_core(frame,stage):
         shock=smooth((f-946)/4)*(1-smooth((f-961)/12))
         _aim(d,add(d['shoulder'],(90,-25)),shock,'near',bend=1)
         _aim(d,add(d['shoulder'],(-46,-77)),shock,'far',bend=-1)
+    if 946<f<974:
+        d,dfeet,grounded['distraction']=_clock_stair_fall(f,stage,d,dfeet)
     if 947<=f<=968:
         surprise=pulse(f,947,952,968)
         m['head']=add(m['head'],(-10*surprise,-4*surprise))
@@ -567,6 +656,11 @@ def scene_state(frame,stage):
     if f==946:
         contacts.append({'id':'clock_hit','point':add(d['head'],(-28,0)),'owner':'alarm_clock_01',
                          'frame':946,'gap':abs(distance(props['clock']['center'],d['head'])-62)})
+    if f==960:
+        tread=stage.foot(30,.35)
+        contacts.append({'id':'clock_distraction_fall','point':tread,'owner':'stage',
+                         'part':'hip_capsule_bottom','actor_point':add(d['hip'],(0,12)),
+                         'frame':960,'gap':distance(add(d['hip'],(0,12)),tread)})
     contact('final_block','motivation','near_hand',d['far_hand'],f==984,984,'motivation')
     contact('final_push','discipline','near_hand',add(d['shoulder'],(-7,66)),f==1013,1013,'discipline')
     return {'frame':int(frame),'progress':root_progress(f),'actors':actors,'props':props,
