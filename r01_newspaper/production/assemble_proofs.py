@@ -1,4 +1,4 @@
-"""Assemble complete R01 motion proofs; these are not the final narrated film."""
+"""Assemble R01 motion proofs or a source-timed silent story cut."""
 from __future__ import annotations
 
 import argparse
@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from common import PROOFS, digest, load_config, selected_frames
+from common import PROOFS, digest, load_config, scope_key, selected_frames
 
 
 def run(command):
@@ -62,6 +62,7 @@ def main():
     if len(heads) != 1:
         raise RuntimeError("Proof shards come from different repository heads")
     groups = defaultdict(list)
+    metadata = {}
     for job in config["jobs"]:
         receipt = chosen[job["id"]]
         expected = selected_frames(job, len(bakes[job["bake"]]["frames"]))
@@ -74,33 +75,42 @@ def main():
         video = receipt["_directory"] / receipt["video"]
         if digest(video) != receipt["video_sha256"]:
             raise RuntimeError(f"Artifact video bytes differ from receipt: {job['id']}")
-        groups[job["proof"]].append((expected[0], video, receipt))
+        bake = bakes[job["bake"]]
+        key = scope_key(job, bake)
+        groups[key].append((expected[0], video, receipt))
+        metadata[key] = {"proof": job["proof"], "shot_id": bake.get("r01", {}).get("shot_id"),
+                         "source_in_frame": bake.get("r01", {}).get("source_in_frame"),
+                         "set_variant": bake.get("r01", {}).get("set_variant")}
     products = []
-    for proof in PROOFS:
-        if proof not in groups:
-            continue
-        shards = sorted(groups[proof], key=lambda row: row[0])
+    ordered = sorted(groups, key=lambda key: (
+        metadata[key]["source_in_frame"] if metadata[key]["source_in_frame"] is not None
+        else (PROOFS.index(metadata[key]["proof"]) if metadata[key]["proof"] in PROOFS else len(PROOFS)) * 1000000, key))
+    for key in ordered:
+        meta = metadata[key]
+        shards = sorted(groups[key], key=lambda row: row[0])
         if len({row[2]["render_identity"] for row in shards}) != 1:
-            raise RuntimeError(f"A proof mixes different render inputs: {proof}")
-        file = output / f"R01_{proof}_proof.mp4"
+            raise RuntimeError(f"A scope mixes different render inputs: {key}")
+        suffix = "shot" if meta["proof"] == "story" else "proof"
+        file = output / f"R01_{key}_{suffix}.mp4"
         probe = concatenate([row[1] for row in shards], file)
         stream = next(stream for stream in probe["streams"] if stream["codec_type"] == "video")
         expected_count = sum(row[2]["frame_count"] for row in shards)
         if int(stream["nb_frames"]) != expected_count or stream["r_frame_rate"] != "30/1":
-            raise RuntimeError(f"Assembled proof frame count/FPS mismatch: {proof}")
-        (output / f"ffprobe_{proof}.json").write_text(json.dumps(probe, indent=2) + "\n", encoding="utf-8")
-        products.append({"proof": proof, "file": file.name, "frames": expected_count,
+            raise RuntimeError(f"Assembled scope frame count/FPS mismatch: {key}")
+        (output / f"ffprobe_{key}.json").write_text(json.dumps(probe, indent=2) + "\n", encoding="utf-8")
+        products.append({**meta, "scope": key, "file": file.name, "frames": expected_count,
                          "seconds": expected_count / config["fps"], "sha256": digest(file),
                          "render_identity": shards[0][2]["render_identity"]})
-    reel = output / "R01_proof_reel.mp4"
+    story_cut = config.get("assembly_kind") == "story"
+    reel = output / ("R01_story_silent.mp4" if story_cut else "R01_proof_reel.mp4")
     probe = concatenate([output / product["file"] for product in products], reel)
     stream = next(stream for stream in probe["streams"] if stream["codec_type"] == "video")
     if int(stream["nb_frames"]) != sum(product["frames"] for product in products):
         raise RuntimeError("Proof reel frame count mismatch")
-    receipt = {"task_id": config["task_id"], "head": next(iter(heads)), "phase": "motion_proof",
+    receipt = {"task_id": config["task_id"], "head": next(iter(heads)), "phase": "silent_story_cut" if story_cut else "motion_proof",
                "fps": config["fps"], "resolution": config["resolution"], "proofs": products,
                "reel_file": reel.name, "reel_sha256": digest(reel),
-               "audio_status": "SILENT_MOTION_PROOF", "visual_status": "REQUIRES_REVIEW",
+               "audio_status": "SILENT_VISUAL_CUT" if story_cut else "SILENT_MOTION_PROOF", "visual_status": "REQUIRES_REVIEW",
                "is_final_film": False, "caption_status": "NOT_ADDED_TO_PROOF"}
     (output / "assembly_receipt.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(receipt, ensure_ascii=False, indent=2))

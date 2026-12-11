@@ -1,0 +1,47 @@
+{
+  "image": "baker.png",
+  "sha256": "15aaf1d505c3c6e59b1a609150b2476528f410476dd3c5a44e579c34139fc324",
+  "origin": "new R01 bakery scene render",
+  "source_render_frame_one_based": 42,
+  "local_frame_zero_based": 41,
+  "reference_video_pixels_used": false,
+  "visual_review": "Face/moustache, apron and cake visible. Updated wood background matches current set. Review is for this printed portrait, not whole film approval.",
+  "render_receipt": {
+    "proof": "baker",
+    "source_pin": "709befbdfc002d8065014fffa1e86fe174f5b930",
+    "source_renderer_sha256": "77a85c97b1ec1a3e00bd2c32dd770f15a306d145fb52e7a5246df171e053a33f",
+    "source_lock_sha256": "bb4091e48aff67163b67a926a0af104a50e39f0ebe2eada4a92e2ee7fa9eac0b",
+    "wrapper_sha256": "e7f864c27ccf838a330bcf7e11af6798528379b7cae02465824447c1896614f3",
+    "sets_sha256": "78e5e141928be726d2ffcdb8d749f5ec65721a45a89eff9a5f39ddfcfbe669d7",
+    "bake_sha256": "893a249f3b13f3aa895a470f361767db05c5134cd5fc249359bb7db6707427bd",
+    "fps": 30,
+    "resolution": [
+      360,
+      640
+    ],
+    "frames_rendered": [
+      42,
+      140
+    ],
+    "frame_count": 2,
+    "render_engine": "BLENDER_EEVEE_NEXT",
+    "blender_version": "4.3.2",
+    "samples": 8,
+    "quality": "preview",
+    "source_files_unchanged": true,
+    "compatibility_adapters": [
+      "Blender 4.x compositor: author grade with legacy bloom API; confirm final look in pinned Blender 5.0.1"
+    ],
+    "render_seconds": 9.274371,
+    "visual_status": "NOT_REVIEWED",
+    "captions_rendered": false,
+    "callback_order": [
+      "build",
+      "style_actor",
+      "setup_props",
+      "native_frame",
+      "custom_frame_post",
+      "render"
+    ]
+  }
+}

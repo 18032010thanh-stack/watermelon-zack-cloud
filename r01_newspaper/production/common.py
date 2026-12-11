@@ -1,4 +1,4 @@
-"""Input and identity helpers for the current R01 proof workload."""
+"""Input and identity helpers for R01 proofs and independent story-shot bakes."""
 from __future__ import annotations
 
 import hashlib
@@ -9,6 +9,7 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 AUTHOR_PIN = "709befbdfc002d8065014fffa1e86fe174f5b930"
 PROOFS = ("opening", "baker", "climax")
+RENDER_MODES = PROOFS + ("story",)
 
 
 def digest(path):
@@ -24,6 +25,29 @@ def project_path(value):
     if not path.is_relative_to(ROOT.resolve()):
         raise ValueError(f"R01 input path leaves the project: {value}")
     return path
+
+
+def set_module_name(proof):
+    return "full_sets" if proof == "story" else "r01_sets"
+
+
+def scope_key(job, bake):
+    """Separate story shots and explicitly named benchmark variants."""
+    if job["proof"] == "story":
+        shot_id = bake.get("r01", {}).get("shot_id")
+        if not isinstance(shot_id, str) or not shot_id or not all(c.isalnum() or c in "_-" for c in shot_id):
+            raise ValueError(f"Story bake needs a filename-safe shot_id: {job['id']}")
+        if job.get("shot_id", shot_id) != shot_id:
+            raise ValueError(f"Job shot_id differs from its bake: {job['id']}")
+        key = "story_" + shot_id
+    else:
+        key = job["proof"]
+    variant = job.get("render_variant")
+    if variant is not None:
+        if not isinstance(variant, str) or not variant or not all(c.isalnum() or c in "_-" for c in variant):
+            raise ValueError(f"Invalid render_variant: {job['id']}")
+        key += "__" + variant
+    return key
 
 
 def selected_frames(job, length):
@@ -46,7 +70,7 @@ def load_config(path=None):
     if not isinstance(config.get("task_id"), str) or not config["task_id"].strip():
         raise ValueError("An explicit task_id is required")
     if config.get("fps") != 30:
-        raise ValueError("The current R01 proofs are baked at 30 fps")
+        raise ValueError("R01 bakes are authored at 30 fps")
     width, height = (int(value) for value in config["resolution"].split("x"))
     if min(width, height, int(config.get("samples", 16))) < 1:
         raise ValueError("Resolution and samples must be positive")
@@ -56,7 +80,7 @@ def load_config(path=None):
     bakes = {}
     coverage = {}
     for job in jobs:
-        if job["proof"] not in PROOFS:
+        if job["proof"] not in RENDER_MODES:
             raise ValueError(f"Unknown R01 proof: {job['proof']}")
         if not all(char.isalnum() or char in "_-" for char in job["id"]):
             raise ValueError("Job IDs may contain letters, digits, underscore and hyphen")
@@ -73,10 +97,13 @@ def load_config(path=None):
         proof_in_bake = bake.get("r01", {}).get("proof")
         if proof_in_bake and proof_in_bake != job["proof"]:
             raise ValueError(f"Wrong proof bake: {job['id']}")
+        if job["proof"] == "story" and not bake.get("r01", {}).get("set_variant"):
+            raise ValueError(f"Story bake needs its set_variant: {job['id']}")
         frames = selected_frames(job, len(bake["frames"]))
-        group = coverage.setdefault(job["proof"], {"frames": [], "bake": job["bake"], "length": len(bake["frames"])})
+        key = scope_key(job, bake)
+        group = coverage.setdefault(key, {"frames": [], "bake": job["bake"], "length": len(bake["frames"])})
         if group["bake"] != job["bake"]:
-            raise ValueError(f"One proof cannot mix separate bake files: {job['proof']}")
+            raise ValueError(f"One scope cannot mix separate bake files: {key}")
         group["frames"].extend(frames)
     for proof, group in coverage.items():
         frames = group["frames"]
@@ -86,6 +113,29 @@ def load_config(path=None):
             raise ValueError(f"Assembled proof {proof} must cover its whole bake exactly once")
     if config.get("assemble", False) and any(job.get("frame_list") is not None for job in jobs):
         raise ValueError("Still-frame jobs are not video shards; set assemble=false")
+    if config.get("assembly_kind", "proofs") not in ("proofs", "story"):
+        raise ValueError("assembly_kind must be proofs or story")
+    if config.get("assembly_kind") == "story" and config.get("assemble", False):
+        expected_count = config.get("expected_total_frames")
+        if not isinstance(expected_count, int) or expected_count < 1:
+            raise ValueError("Story assembly needs its explicit expected_total_frames")
+        ranges = []
+        for group in coverage.values():
+            r01 = bakes[group["bake"]].get("r01", {})
+            first = r01.get("source_in_frame")
+            if not isinstance(first, int) or first < 0:
+                raise ValueError("Story assembly needs source_in_frame for every bake")
+            end = first + group["length"]
+            if r01.get("source_out_frame_exclusive", end) != end:
+                raise ValueError("Story bake length differs from its declared timeline interval")
+            ranges.append((first, end))
+        cursor = 0
+        for first, end in sorted(ranges):
+            if first != cursor:
+                raise ValueError(f"Story timeline has a gap/overlap at frame {cursor}")
+            cursor = end
+        if cursor != expected_count:
+            raise ValueError(f"Story covers {cursor} frames, expected {expected_count}")
     return config, bakes
 
 
@@ -133,4 +183,9 @@ def render_identity(config, job, author_receipt):
     identity = {"task_id": config["task_id"], "proof": job["proof"], "fps": config["fps"],
                 "author_pin": author_receipt["pin"], "author_code_lock": author_receipt["lock_sha256"],
                 "bake_sha256": job["bake_sha256"], "render_inputs": inputs, "settings": settings}
+    if job["proof"] == "story":
+        metadata = json.loads(project_path(job["bake"]).read_text(encoding="utf-8"))["r01"]
+        identity.update(shot_id=metadata["shot_id"], set_variant=metadata["set_variant"])
+    if job.get("render_variant"):
+        identity["render_variant"] = job["render_variant"]
     return canonical_digest(identity), identity, settings

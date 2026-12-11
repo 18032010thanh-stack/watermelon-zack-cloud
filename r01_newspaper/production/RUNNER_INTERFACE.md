@@ -1,4 +1,4 @@
-# R01 proof runner
+# R01 proof and story runner
 
 The current workload renders three visual/motion proofs. It does not call the old EP01 builder or resume EP01. It does not label a silent proof as the completed film.
 
@@ -73,3 +73,13 @@ The native renderer remains byte-identical on disk. The wrapper uses in-memory h
 Outputs include the MP4 shard or selected PNGs, `receipt.json`, the native integration receipt, per-frame camera/actor/custom-channel evidence in `frame_receipts.jsonl`, proof PNGs, ffprobe, progress, and logs. Render/ZIP/decode success is separate from visual review. Assembly selects the latest matching attempt deterministically, rejects conflicting input identities, and emits individual proof clips plus a silent `R01_proof_reel.mp4` with `is_final_film:false`.
 
 V10/runtime files are reused from the verified `ep01_gravity/render_v10` folder. The R01 workflow uses read-only repository permissions, immutable Action pins, the original Blender archive cache key/checksum and an explicit R01 branch/path trigger. No repository mutation or dispatch was performed while creating these files.
+
+## Independent story shots and benchmark variants
+
+`--proof story` selects `full_sets.py`; the three original proof modes still select `r01_sets.py`. Both modules implement the same four callbacks. A story bake supplies `r01.shot_id`, `r01.set_variant`, `r01.source_in_frame`, `r01.source_out_frame_exclusive`, `r01.prop_frames`, and `r01.action_frames`. The wrapper records the selected shot/module hash and absolute custom track samples in its receipts. Actor/camera motion still comes through the native renderer.
+
+Each story job uses `proof:"story"` and its own `bake:"bakes/story/Fxxxx.json"`. Optional `shot_id` in the job must match the bake. Frame coverage and assembly are grouped by shot ID, so separate source shots never share a single animation file by accident. Existing proof bakes can remain separate scopes within the same render config.
+
+For a settings canary, give same-frame jobs different explicit `render_variant` labels (for example `preview16_1080` and `final24_540`), per-job `resolution`/`samples`/`quality`, and `assemble:false`. The identity records actual settings and original resolution; the runner does not upscale. These are measurement jobs, not a full-film submission.
+
+To assemble a full silent cut after the scene owner freezes the scope, set `assembly_kind:"story"`, `assemble:true`, and the explicit `expected_total_frames` (currently 4646 for the reference edit). Source intervals must then cover the timeline once from zero to that total. Assembly orders scopes by each bake's `source_in_frame`, writes per-shot files and `R01_story_silent.mp4`, and keeps `is_final_film:false` until sound and visual review are separately completed. The default `assembly_kind:"proofs"` preserves the three-proof reel behavior. Neither this documentation nor local adapter edits publish a run config.

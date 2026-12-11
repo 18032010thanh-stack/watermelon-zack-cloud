@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib
 import json
 import math
 from pathlib import Path
@@ -30,7 +31,7 @@ def sha256(path):
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--author-root", type=Path, required=True)
-    parser.add_argument("--proof", choices=("opening", "baker", "climax"), required=True)
+    parser.add_argument("--proof", choices=("opening", "baker", "climax", "story"), required=True)
     parser.add_argument("--bake", type=Path, required=True)
     parser.add_argument("--outdir", type=Path, required=True)
     parser.add_argument("--res", default="540x960")
@@ -84,6 +85,8 @@ DATA["_r01_runtime"] = {
     "project_root": str(PROJECT_ROOT),
     "bake_path": str(BAKE_PATH),
     "proof": ARGS.proof,
+    "shot_id": DATA.get("r01", {}).get("shot_id", DATA.get("shot_id")),
+    "set_variant": DATA.get("r01", {}).get("set_variant"),
     "resolution": list(RESOLUTION),
     "output_root": str(OUT),
 }
@@ -92,12 +95,13 @@ for path in (AUTHOR / "blender", AUTHOR / "bounce/render", AUTHOR / "bounce/core
 
 import sets as bsets  # noqa: E402
 import rbx_import  # noqa: E402
-import r01_sets  # noqa: E402
+SET_MODULE_NAME = "full_sets" if ARGS.proof == "story" else "r01_sets"
+r01_sets = importlib.import_module(SET_MODULE_NAME)
 
 
 for callback in ("build", "style_actor", "setup_props", "update"):
     if not callable(getattr(r01_sets, callback, None)):
-        raise RuntimeError(f"r01_sets.{callback} callback is missing")
+        raise RuntimeError(f"{SET_MODULE_NAME}.{callback} callback is missing")
 
 original_import_avatar = rbx_import.import_avatar
 
@@ -216,6 +220,11 @@ def frame_evidence(scene, frame):
         "actors": actor_rows,
         "custom_channels": {key: value for key, value in FRAMES[frame - 1].items() if key not in ("cam", "actors")},
     }
+    # Story custom tracks live alongside frames in the immutable bake. Record
+    # their selected absolute sample separately from observed world matrices.
+    for track in ("prop_frames", "action_frames"):
+        if DATA.get("r01", {}).get(track):
+            row["custom_channels"]["baked_" + track] = DATA["r01"][track][frame - 1]
     return row
 
 
@@ -273,7 +282,10 @@ def render_callback():
         "proof": ARGS.proof, "source_pin": AUTHOR_PIN,
         "source_renderer_sha256": sha256(SOURCE_RENDERER),
         "source_lock_sha256": sha256(SOURCE_LOCK),
-        "wrapper_sha256": sha256(__file__), "sets_sha256": sha256(SCENE_DIR / "r01_sets.py"),
+        "wrapper_sha256": sha256(__file__), "sets_sha256": sha256(SCENE_DIR / f"{SET_MODULE_NAME}.py"),
+        "set_module": SET_MODULE_NAME,
+        "shot_id": DATA["_r01_runtime"]["shot_id"],
+        "set_variant": DATA["_r01_runtime"]["set_variant"],
         "bake_sha256": sha256(BAKE_PATH), "fps": DATA["fps"], "resolution": list(RESOLUTION),
         "frames_rendered": completed, "frame_count": len(completed),
         "render_engine": scene.render.engine, "blender_version": bpy.app.version_string,

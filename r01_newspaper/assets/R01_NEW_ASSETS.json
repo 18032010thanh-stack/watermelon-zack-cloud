@@ -1,0 +1,28 @@
+[
+  {
+    "file": "elephant_google.glb",
+    "title": "Elephant",
+    "author": "Poly by Google",
+    "source": "https://poly.pizza/m/a27MA0rXyyj",
+    "license": "CC-BY-3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "bytes": 1094848,
+    "sha256": "58508ba4a8d026d54091cc13651906783254ad37226213c42638d6d7fca4b130",
+    "acquired_via": "Normal public Download GLB UI; CC-BY notice read; no login.",
+    "visual_status": "Local Blender render inspected: readable complete model; no embedded animation. Requires scene-specific motion.",
+    "animations": 0
+  },
+  {
+    "file": "firetruck_ivan_klus.glb",
+    "title": "Fire Truck",
+    "author": "Ivan Klus",
+    "source": "https://poly.pizza/m/7iHJ519SwxG",
+    "license": "CC-BY-3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "bytes": 255676,
+    "sha256": "4a5bbbeb51b744ba2b59f8943176f90d0f0378575892097c4a311cca8151f476",
+    "acquired_via": "Normal public Download GLB UI; CC-BY notice read; no login.",
+    "visual_status": "Local Blender render inspected: readable complete model; no embedded animation. Requires scene-specific motion.",
+    "animations": 0
+  }
+]

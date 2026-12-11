@@ -1,0 +1,191 @@
+{
+  "task_id": "r01_newspaper_rebuild",
+  "phase": "settings_canary",
+  "fps": 30,
+  "resolution": "540x960",
+  "samples": 24,
+  "quality": "final",
+  "dof": 0,
+  "blur": 0,
+  "assemble": false,
+  "keep_frames": true,
+  "scope_note": "Authorized 16-still native settings study only. Story F0831/F2239 are draft framing/hand samples for cost comparison; this run is not full-film quality approval or a full-film batch.",
+  "jobs": [
+    {
+      "id": "canary_opening_final24_540",
+      "proof": "opening",
+      "render_variant": "final24_540",
+      "bake": "bakes/opening.json",
+      "bake_sha256": "7bb1c261c87f188c1283f8a9948da268ba8d0068cac3745d8590b7728f991b1e",
+      "frame_list": [
+        31,
+        103
+      ],
+      "proof_frames": [
+        31,
+        103
+      ],
+      "resolution": "540x960",
+      "samples": 24,
+      "quality": "final"
+    },
+    {
+      "id": "canary_opening_preview16_1080",
+      "proof": "opening",
+      "render_variant": "preview16_1080",
+      "bake": "bakes/opening.json",
+      "bake_sha256": "7bb1c261c87f188c1283f8a9948da268ba8d0068cac3745d8590b7728f991b1e",
+      "frame_list": [
+        31,
+        103
+      ],
+      "proof_frames": [
+        31,
+        103
+      ],
+      "resolution": "1080x1920",
+      "samples": 16,
+      "quality": "preview"
+    },
+    {
+      "id": "canary_baker_final24_540",
+      "proof": "baker",
+      "render_variant": "final24_540",
+      "bake": "bakes/baker.json",
+      "bake_sha256": "893a249f3b13f3aa895a470f361767db05c5134cd5fc249359bb7db6707427bd",
+      "frame_list": [
+        76,
+        182
+      ],
+      "proof_frames": [
+        76,
+        182
+      ],
+      "resolution": "540x960",
+      "samples": 24,
+      "quality": "final"
+    },
+    {
+      "id": "canary_baker_preview16_1080",
+      "proof": "baker",
+      "render_variant": "preview16_1080",
+      "bake": "bakes/baker.json",
+      "bake_sha256": "893a249f3b13f3aa895a470f361767db05c5134cd5fc249359bb7db6707427bd",
+      "frame_list": [
+        76,
+        182
+      ],
+      "proof_frames": [
+        76,
+        182
+      ],
+      "resolution": "1080x1920",
+      "samples": 16,
+      "quality": "preview"
+    },
+    {
+      "id": "canary_climax_final24_540",
+      "proof": "climax",
+      "render_variant": "final24_540",
+      "bake": "bakes/climax.json",
+      "bake_sha256": "0c35eba1ae08321237b34a4156a416b667ccabefbb6550cd20776cebe452a575",
+      "frame_list": [
+        105,
+        240
+      ],
+      "proof_frames": [
+        105,
+        240
+      ],
+      "resolution": "540x960",
+      "samples": 24,
+      "quality": "final"
+    },
+    {
+      "id": "canary_climax_preview16_1080",
+      "proof": "climax",
+      "render_variant": "preview16_1080",
+      "bake": "bakes/climax.json",
+      "bake_sha256": "0c35eba1ae08321237b34a4156a416b667ccabefbb6550cd20776cebe452a575",
+      "frame_list": [
+        105,
+        240
+      ],
+      "proof_frames": [
+        105,
+        240
+      ],
+      "resolution": "1080x1920",
+      "samples": 16,
+      "quality": "preview"
+    },
+    {
+      "id": "canary_F0831_final24_540",
+      "proof": "story",
+      "render_variant": "final24_540",
+      "bake": "bakes/story/F0831.json",
+      "bake_sha256": "dfae3cfa250dff5793ca635d4348797c84490f46016a2975a74c01ddc4a1aaa4",
+      "frame_list": [
+        24
+      ],
+      "proof_frames": [
+        24
+      ],
+      "resolution": "540x960",
+      "samples": 24,
+      "quality": "final",
+      "shot_id": "F0831"
+    },
+    {
+      "id": "canary_F0831_preview16_1080",
+      "proof": "story",
+      "render_variant": "preview16_1080",
+      "bake": "bakes/story/F0831.json",
+      "bake_sha256": "dfae3cfa250dff5793ca635d4348797c84490f46016a2975a74c01ddc4a1aaa4",
+      "frame_list": [
+        24
+      ],
+      "proof_frames": [
+        24
+      ],
+      "resolution": "1080x1920",
+      "samples": 16,
+      "quality": "preview",
+      "shot_id": "F0831"
+    },
+    {
+      "id": "canary_F2239_final24_540",
+      "proof": "story",
+      "render_variant": "final24_540",
+      "bake": "bakes/story/F2239.json",
+      "bake_sha256": "cbb967ddb17d2e5edcd2dcaa812c66b6364b43a1e91e95916e96eb8376f7f603",
+      "frame_list": [
+        16
+      ],
+      "proof_frames": [
+        16
+      ],
+      "resolution": "540x960",
+      "samples": 24,
+      "quality": "final",
+      "shot_id": "F2239"
+    },
+    {
+      "id": "canary_F2239_preview16_1080",
+      "proof": "story",
+      "render_variant": "preview16_1080",
+      "bake": "bakes/story/F2239.json",
+      "bake_sha256": "cbb967ddb17d2e5edcd2dcaa812c66b6364b43a1e91e95916e96eb8376f7f603",
+      "frame_list": [
+        16
+      ],
+      "proof_frames": [
+        16
+      ],
+      "resolution": "1080x1920",
+      "samples": 16,
+      "quality": "preview",
+      "shot_id": "F2239"
+    }
+  ]
+}

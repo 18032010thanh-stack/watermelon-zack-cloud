@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import time
 
-from common import ROOT, digest, load_config, project_path, render_identity, selected_frames, verify_author
+from common import ROOT, digest, load_config, project_path, render_identity, selected_frames, set_module_name, verify_author
 
 
 def run(command, log=None):
@@ -73,8 +73,11 @@ def main():
     render_receipt = json.loads((frames_dir / "r01_render_receipt.json").read_text(encoding="utf-8"))
     if render_receipt["frames_rendered"] != expected or render_receipt["bake_sha256"] != job["bake_sha256"]:
         raise RuntimeError("Renderer receipt does not match the requested scope")
-    if render_receipt["wrapper_sha256"] != digest(ROOT / "scene/render_r01.py") or render_receipt["sets_sha256"] != digest(ROOT / "scene/r01_sets.py"):
+    sets_file = ROOT / "scene" / (set_module_name(job["proof"]) + ".py")
+    if render_receipt["wrapper_sha256"] != digest(ROOT / "scene/render_r01.py") or render_receipt["sets_sha256"] != digest(sets_file):
         raise RuntimeError("Renderer receipt belongs to a different scene/wrapper revision")
+    if job["proof"] == "story" and render_receipt.get("shot_id") != bakes[job["bake"]]["r01"]["shot_id"]:
+        raise RuntimeError("Renderer receipt belongs to a different story shot")
     if os.environ.get("GITHUB_ACTIONS") == "true" and render_receipt["blender_version"] != "5.0.1":
         raise RuntimeError("GitHub R01 proofs require the verified V10 Blender 5.0.1 runtime")
     proof_frames = {actual[0], actual[len(actual) // 2], actual[-1]}
@@ -97,7 +100,8 @@ def main():
             raise RuntimeError("Encoded proof frame count or FPS mismatch")
         (output / "ffprobe.json").write_text(json.dumps(probe, indent=2) + "\n", encoding="utf-8")
     receipt = {
-        "task_id": config["task_id"], "phase": "proof", "proof": job["proof"], "job": job,
+        "task_id": config["task_id"], "phase": config.get("phase", "proof"), "proof": job["proof"], "job": job,
+        "shot_id": render_receipt.get("shot_id"), "set_variant": render_receipt.get("set_variant"),
         "repo_head": os.environ.get("GITHUB_SHA"), "run_id": os.environ.get("GITHUB_RUN_ID"),
         "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"), "author_source": author_receipt,
         "render_identity": identity, "identity_inputs": identity_inputs,
