@@ -89,7 +89,7 @@ def verify_workspace_inputs(config):
         raise ValueError(f"Render input allowlist differs: extra={sorted(actual_r01-expected_r01)}, missing={sorted(expected_r01-actual_r01)}")
 
 
-def timing_profile(roots):
+def timing_profile(roots, render_profile="author_final"):
     """Use latest supplied evidence group per bake; retain first/following times."""
     latest = {}
     latest_quality = {}
@@ -103,6 +103,9 @@ def timing_profile(roots):
         for path in sorted(Path(root).rglob("receipt.json")):
             try:
                 receipt = json.loads(path.read_text())
+                actual_profile = receipt.get("identity_inputs", {}).get("settings", {}).get("render_profile", "author_final")
+                if actual_profile != render_profile:
+                    continue
                 frames_path = path.parent / "frame_receipts.jsonl"
                 if receipt.get("resolution") != "1080x1920" or not frames_path.exists():
                     continue
@@ -117,6 +120,7 @@ def timing_profile(roots):
                           "bake_sha256": receipt["bake_sha256"], "render_identity": receipt["render_identity"],
                           "run_id": receipt.get("run_id"), "frames": receipt["frames"],
                           "quality": receipt["identity_inputs"]["settings"]["quality"],
+                          "render_profile": actual_profile,
                           "samples": receipt["identity_inputs"]["settings"]["samples"],
                           "first_frame_seconds": values[0], "following_frame_seconds": values[1:],
                           "frame_seconds_sum": round(sum(values), 6),
@@ -140,7 +144,7 @@ def timing_profile(roots):
             latest_by_quality.setdefault(bake, {})[quality] = {"seconds_p75": round(percentile(values), 6), "samples": samples}
     if not latest:
         raise ValueError("Native 1080 timing evidence is required; no synthetic benchmark fallback")
-    return {"schema": "r01-observed-render-timing/v1",
+    return {"schema": "r01-observed-render-timing/v1", "render_profile": render_profile,
             "note": "render_seconds measures bpy.ops.render after scene updates; scene import/build is outside it. First-frame shader work may be included. Each record carries actual quality/samples; prior preview evidence does not measure final/HIGH bloom.",
             "by_bake_seconds_p75": {key: round(percentile(vals), 6) for key, vals in sorted(latest.items())},
             "by_bake_settings": latest_quality,
@@ -264,13 +268,24 @@ def build(args):
         cursor = stop
     if cursor != EXPECTED_FRAMES:
         raise ValueError("Source config must identify all 103 bakes / 4646 frames")
-    profile = timing_profile(args.timing_root)
+    profile = timing_profile(args.timing_root, args.render_profile)
     observed = profile["by_bake_seconds_p75"]
     by_set = defaultdict(list)
+    final_by_set = defaultdict(list)
+    final_values = []
     for rel, measurements in profile["by_bake_quality_measurements"].items():
-        if rel in bakes and "preview" in measurements:
+        if rel in bakes:
             meta = bakes[rel]["r01"]
-            by_set[meta.get("set_variant", meta["proof"])].append(measurements["preview"]["seconds_p75"])
+            set_key = meta.get("set_variant", meta["proof"])
+            if "preview" in measurements:
+                by_set[set_key].append(measurements["preview"]["seconds_p75"])
+            if "final" in measurements:
+                measurement = measurements["final"]
+                # Normalize measured final times directly to the requested
+                # samples. No preview/final ratio is needed for these data.
+                seconds = measurement["seconds_p75"] * args.samples / measurement["samples"]
+                final_by_set[set_key].append(seconds)
+                final_values.append(seconds)
     preview_values = [measurements["preview"]["seconds_p75"] for measurements in profile["by_bake_quality_measurements"].values() if "preview" in measurements]
     fallback = percentile(preview_values) if preview_values else percentile(list(observed.values()))
     paired_ratios = []
@@ -283,9 +298,10 @@ def build(args):
             paired_ratios.append(ratio)
             meta = bakes[rel]["r01"]
             ratios_by_set[meta.get("set_variant", meta["proof"])].append(ratio)
-    if not paired_ratios:
-        raise ValueError("Measured native final-quality evidence paired with prior preview is required; the unmeasured +10% estimate is retired")
-    global_final_factor = percentile(paired_ratios)
+    if not paired_ratios and not final_values:
+        raise ValueError("Actual native final-quality timing evidence is required; an unmeasured preview-to-final factor is not accepted")
+    global_final_factor = percentile(paired_ratios) if paired_ratios else None
+    final_fallback = percentile(final_values) if final_values else None
     set_final_factors = {key: percentile(values) for key, values in ratios_by_set.items()}
     config = {"schema": SCHEMA, "task_id": args.task_id or ("r01_final_v7" if args.phase == "final" else "r01_motion_risks_v7"),
               "phase": args.phase, "execution_authorized": True, "final_video_authorized": True,
@@ -294,6 +310,7 @@ def build(args):
               "review_passes": {"1_stills": "NOT_REVIEWED", "2_all_native_motion": "NOT_REVIEWED", "3_complete_final_cut": "NOT_REVIEWED"},
               "fps": 30, "resolution": "1080x1920" if args.phase == "final" else "540x960",
               "samples": args.samples, "quality": "final", "dof": 0, "blur": 0,
+              "render_profile": args.render_profile,
               "assemble": args.phase == "final", "assembly_kind": "story", "keep_frames": False,
               "artifact_keep_proof_frames": False, "expected_total_frames": EXPECTED_FRAMES,
               "source_duration_seconds": EXPECTED_FRAMES / 30,
@@ -301,15 +318,16 @@ def build(args):
               "runtime": {"blender_version": BLENDER_VERSION, "author_pin": AUTHOR_PIN,
                           "v10_pin": "b5d3ff6b1523d6359217b9a5a182f50ab5b4d3aa",
                           "blender_archive_sha256": "8019580ee1b7262e505f4196a00237ccf743c88d205b38d34201510676e60b09",
-                          "branch": BRANCH, "runner": "ubuntu-24.04", "max_parallel": 20,
+                          "branch": args.branch, "runner": "ubuntu-24.04", "max_parallel": 20,
                           "timeout_minutes": 45, "fail_fast": False},
               "planning": {"max_batch_seconds": args.batch_seconds, "runner_setup_seconds": 90,
                            "per_render_process_overhead_seconds": 25,
-                           "prior_preview_to_final_quality_factor": round(global_final_factor, 6),
+                           "quality_timing_mode": "paired_preview_final" if paired_ratios else "measured_final_only",
+                           "prior_preview_to_final_quality_factor": round(global_final_factor, 6) if global_final_factor is not None else None,
                            "per_set_preview_to_final_factors": {key: round(value, 6) for key, value in set_final_factors.items()},
                            "observed_final_quality_factor": 1.0,
                            "motion_resolution_factor": .55,
-                           "basis": "Observed native final frame p75 within each source camera cut when available. Proof bakes split at source cuts before time-based sharding, so the fast wheel view is not averaged with the slow flooded wide view. Unmeasured final shots use prior preview timing and a conservative p75 ratio from actual paired final/preview evidence in the same set, falling back to the global paired ratio. This includes scene/runner differences and is an estimate, not an isolated quality benchmark. Final enables original-engine raytracing and additional shadows. Samples changes and the motion540 factor0.55 are planning inferences. 20 is a concurrency cap, not guaranteed slots.",
+                           "basis": "Observed native final frame p75 within each source camera cut when available. Proof bakes split at source cuts before time-based sharding. If paired final/preview evidence exists, an observed p75 quality ratio can convert prior preview times. Without paired evidence, unmeasured shots use actual final-quality p75 in the same set or the global final fallback; no preview ratio is invented or required. Timings include scene/runner differences and remain estimates when scene inputs differ. Samples changes and the motion540 factor0.55 are planning inferences. 20 is a concurrency cap, not guaranteed slots.",
                            "timing_evidence_sha256": canonical_digest(profile)},
               "jobs": [], "batches": []}
     author = verify_author(args.author_root)
@@ -340,9 +358,16 @@ def build(args):
             value = percentile(by_set[meta.get("set_variant", meta["proof"])]) if by_set[meta.get("set_variant", meta["proof"])] else fallback
             timing_basis = "set_or_global_fallback"
         measured_settings = profile["by_bake_settings"].get(rel, {})
-        quality_factor = (1.0 if measured_settings.get("quality") == "final" else
-                          set_final_factors.get(meta.get("set_variant", meta["proof"]), global_final_factor))
-        sample_factor = args.samples / measured_settings.get("samples", 24)
+        if global_final_factor is None and measured_settings.get("quality") != "final":
+            set_key = meta.get("set_variant", meta["proof"])
+            value = percentile(final_by_set[set_key]) if final_by_set[set_key] else final_fallback
+            timing_basis = "measured_final_set_or_global_fallback_no_preview_ratio"
+            quality_factor = 1.0
+            sample_factor = 1.0  # final fallback values are already normalized.
+        else:
+            quality_factor = (1.0 if measured_settings.get("quality") == "final" else
+                              set_final_factors.get(meta.get("set_variant", meta["proof"]), global_final_factor))
+            sample_factor = args.samples / measured_settings.get("samples", 24)
         resolution_factor = .55 if args.phase == "motion" else 1
         fallback_seconds = value * quality_factor * sample_factor * resolution_factor
         segments = []
@@ -351,6 +376,10 @@ def build(args):
             if segment_start > segment_end:
                 continue
             measured = segment_measurement(profile, rel, cut_start, cut_end, args.samples)
+            if measured and measured["quality"] == "preview" and global_final_factor is None:
+                # A preview observation cannot establish a final cost without
+                # paired evidence. Keep the real final-only fallback instead.
+                measured = None
             seconds = fallback_seconds
             segment_basis = timing_basis
             factor = quality_factor
@@ -590,6 +619,8 @@ def main():
     build_parser.add_argument("--phase", choices=["motion", "final"], required=True)
     build_parser.add_argument("--out", type=Path, required=True)
     build_parser.add_argument("--task-id")
+    build_parser.add_argument("--branch", default=BRANCH)
+    build_parser.add_argument("--render-profile", choices=["author_final", "screen_trace_off"], default="author_final")
     build_parser.add_argument("--samples", type=int, default=24)
     build_parser.add_argument("--batch-seconds", type=int, default=1500)
     build_parser.add_argument("--risk-spec", type=Path)

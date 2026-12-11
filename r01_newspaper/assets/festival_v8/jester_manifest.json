@@ -1,0 +1,16 @@
+{
+  "asset_id": 24123971,
+  "name": "Jester",
+  "creator": "Roblox",
+  "catalog_url": "https://www.roblox.com/catalog/24123971/Jester",
+  "mesh_id": 24101708,
+  "texture_id": 24101693,
+  "retrieval": "Official public assetdelivery.roblox.com; no authentication or purchase",
+  "geometry_conversion": "Frozen author build_avatar.geo and rbx_import.make_mesh; original triangles and UVs",
+  "scene_changes": "Fitted accessory size and four-colour material palette matching observed reference; no replacement topology",
+  "license": "Roblox avatar asset; not asserted CC0 or generally redistributable",
+  "files": {
+    "jester_accessory.json": "fb0f103a0e76bf39cec2de0f6447dfbb53664c737f831ced03295dbb4f96b983",
+    "jester_24101693.png": "b9d90e95d6159f9618141d0893479774f649dbb250d9d5dc1cecc4827414db2f"
+  }
+}

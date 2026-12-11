@@ -471,21 +471,19 @@ def newsroom_interior(scene,data):
     before=_capture();handles={}
     # The camera now looks +Y -> -Y at a source-aligned arrangement: press
     # world +X / editor world -X. This places press left and editor right.
-    wall=_grain_wood('news_inside_cladding','#875431','#bd824c',coords='Generated')
+    # The supplied source shows broad warm masonry courses below a timber
+    # pitched roof. Horizontal wood cladding erased the source's brick joints.
+    wall=R.brick('newsroom_sandstone_v8','#a86b37','#c18b51',mortar='#b58c68',scale=.33)
     beam=_grain_wood('news_beams_native_review','#382719','#65452e')
     roofwood=_grain_wood('news_roof_wood','#3b2418','#6e4228',coords='Generated')
     _plank_floor('pressroom_floor',(0,9),(38,42),'#80502e','#b57944')
     def back_dress():
-        # Broad horizontal timber panels rather than the old dense brick grid.
-        for z in [1.4,2.8,4.2,5.6,7,8.4,9.8,11.2,12.6,14,15.4,16.8]:
-            R.box('pressroom_cladding_seam',(0,-9.70,z),(36,.035,.035),beam,bevel=0)
         for x in [-17.7,-10.5,0,10.5,17.7]:R.box('pressroom_back_post',(x,-9.65,8.7),(.42,.48,17.4),beam)
         R.box('pressroom_back_tie',(0,-9.56,12.1),(36,.5,.4),beam)
     _wall('pressroom_back',(0,-10,9.2),(36.8,.5,18.4),wall,(0,-9.75,0),(0,1,0),back_dress)
     for side in [-1,1]:
         x=side*18
         def side_dress(side=side,x=x):
-            for z in [1.4,2.8,4.2,5.6,7,8.4,9.8,11.2,12.6]:R.box('pressroom_side_seam',(x-side*.33,10,z),(.035,40,.035),beam,bevel=0)
             for y in [-9.7,0,10,20,29.7]:R.box('pressroom_side_post',(x-side*.31,y,6.5),(.5,.4,13),beam)
         _wall('pressroom_side',(x,10,6.5),(.6,40.6,13),wall,(x-side*.3,0,0),(-side,0,0),side_dress)
     _wall('pressroom_front',(0,30.2,9.2),(36.8,.6,18.4),wall,(0,30,0),(0,-1,0))
@@ -569,11 +567,17 @@ def newsroom_interior(scene,data):
     R.box('press_record_sign_backing',(-4.6,-9.28,6.6),(3.1,.12,4.3),R.material('full_sign_board','#e0c98c',.8),bevel=.02)
     handles['sign_fifty_years']=R.sign('sign_fifty_years.png',(-4.6,-9.20,6.6),2.95,4.15,yaw=180)
     handles['editor_seat_mark']=R.empty('editor_seat_mark',(-3,0,2.2))
-    if data.get('r01',{}).get('source_action')=='editor_sips':
+    action=data.get('r01',{}).get('source_action')
+    if action in ('editor_sips','editor_side','editor_final'):
         # This close diagonal cut places the existing machine behind the
         # rocker. Keep its output tray clear of the chair's rear footprint.
         press.location=(3,-7.7,0)
         R.hide_tree(handles['tea_table'],True)
+    if action in ('editor_sips','editor_side','editor_front','editor_final'):
+        R.hide_tree(handles['sign_fifty_years'],True)
+        for ob in bpy.data.objects:
+            if ob.name.startswith('press_record_sign_backing'):
+                ob.hide_render=True
     R.fill_light((0,7,12),(0,0,5),1050,7)
     R.fill_light((8,2,11),(4,-1,6),750,5)
     R.fill_light((-7,3,9),(-3,0,4),720,4)

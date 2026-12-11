@@ -128,10 +128,12 @@ def freeze(args):
     config, bakes = load_config(config_path)
     author = verify_author(args.author_root)
     identities = {}
+    profiles = {}
     source_hash = None
     inputs = {}
     for job in config["jobs"]:
-        identity, values, _ = render_identity(config, job, author)
+        identity, values, settings = render_identity(config, job, author)
+        profiles[job["id"]] = settings["render_profile"]
         if config.get("schema") == "r01-final-config/v1":
             require(job.get("expected_render_identity") == identity,
                     "Final config identity is stale: " + job["id"])
@@ -172,6 +174,7 @@ def freeze(args):
                "execution_authorized": True, "authorization_basis": args.authorization,
                "config": lock(config_path), "render_inputs_sha256": source_hash,
                "author_source": author, "expected_render_identities": identities,
+               "render_profiles": profiles,
                "inputs": [inputs[k] for k in sorted(inputs)], "gates": gates,
                "dispatch_job_ids": selected, "batches": groups,
                "max_parallel": args.max_parallel, "timeout_minutes": args.timeout_minutes,

@@ -1,73 +1,242 @@
 {
-  "task_id": "r01_v8_lighting_gate1",
+  "task_id": "r01_v8_fidelity_gate2",
+  "phase": "still_fidelity_and_profile_diagnostic",
   "fps": 30,
   "resolution": "1080x1920",
   "samples": 24,
   "quality": "final",
   "dof": 0,
   "blur": 0,
+  "render_profile": "author_final",
   "assemble": false,
+  "execution_authorized": true,
   "final_video_authorized": false,
   "keep_frames": true,
-  "shots_per_batch": 1,
-  "batch_strategy": "balanced_stills",
-  "parallel_batches": 5,
+  "visual_status": "NOT_REVIEWED",
+  "profile_selection": "PENDING_ACTUAL_A_B_REVIEW",
+  "purpose": "Native image fidelity gate and a controlled 6-frame consecutive profile experiment; not a motion pass.",
   "jobs": [
     {
-      "id": "light_opening",
-      "proof": "opening",
-      "bake": "bakes/opening.json",
-      "bake_sha256": "c81d38800da6f745bfe0ee3554a1ac858ca17c02cb294c3ca9ecd6ba9437f939",
-      "frame_list": [
-        31,
-        103
-      ],
+      "id": "ab_pool_author_final",
+      "proof": "story",
+      "shot_id": "F1855",
+      "bake": "bakes/story/F1855.json",
+      "bake_sha256": "31462e9cac013a08b57a11c0e1e9bb80a624a2830530a38625040721ed5e65b3",
+      "render_profile": "author_final",
+      "render_variant": "author_final",
       "proof_frames": [
-        31,
-        103
+        16,
+        18,
+        21
+      ],
+      "frame_list": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
       ]
     },
     {
-      "id": "light_F1855",
+      "id": "ab_pool_screen_trace_off",
       "proof": "story",
+      "shot_id": "F1855",
       "bake": "bakes/story/F1855.json",
       "bake_sha256": "31462e9cac013a08b57a11c0e1e9bb80a624a2830530a38625040721ed5e65b3",
-      "frame_list": [
-        16
-      ],
+      "render_profile": "screen_trace_off",
+      "render_variant": "screen_trace_off",
       "proof_frames": [
-        16
+        16,
+        18,
+        21
       ],
-      "shot_id": "F1855"
+      "frame_list": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ]
     },
     {
-      "id": "light_F2125",
+      "id": "ab_editor_author_final",
       "proof": "story",
+      "shot_id": "F2125",
       "bake": "bakes/story/F2125.json",
-      "bake_sha256": "f5083e616aac166f1c9bec155c21f96437eabfc8ded902a644cf9c572b00015f",
-      "frame_list": [
-        42
-      ],
+      "bake_sha256": "f60205b6fdc87973c1c5edd1dbac948b56a9775b57a90cd1366137d4ff7784f8",
+      "render_profile": "author_final",
+      "render_variant": "author_final",
       "proof_frames": [
-        42
+        39,
+        41,
+        44
       ],
-      "shot_id": "F2125"
+      "frame_list": [
+        39,
+        40,
+        41,
+        42,
+        43,
+        44
+      ]
     },
     {
-      "id": "light_F3832",
+      "id": "ab_editor_screen_trace_off",
+      "proof": "story",
+      "shot_id": "F2125",
+      "bake": "bakes/story/F2125.json",
+      "bake_sha256": "f60205b6fdc87973c1c5edd1dbac948b56a9775b57a90cd1366137d4ff7784f8",
+      "render_profile": "screen_trace_off",
+      "render_variant": "screen_trace_off",
+      "proof_frames": [
+        39,
+        41,
+        44
+      ],
+      "frame_list": [
+        39,
+        40,
+        41,
+        42,
+        43,
+        44
+      ]
+    },
+    {
+      "id": "gate_opening",
+      "proof": "opening",
+      "bake": "bakes/opening.json",
+      "bake_sha256": "cddee1228e761429ab77047a3c04c24c55abb296f3a06d488f6a6ec7f80c7a57",
+      "frame_list": [
+        31,
+        103
+      ],
+      "proof_frames": [
+        31,
+        103
+      ],
+      "render_profile": "author_final"
+    },
+    {
+      "id": "gate_F0282",
+      "proof": "story",
+      "bake": "bakes/story/F0282.json",
+      "bake_sha256": "6c309cea8c031f98530747fd5f4ba882004cc39177efaee14a0f3bd720331657",
+      "frame_list": [
+        20
+      ],
+      "proof_frames": [
+        20
+      ],
+      "render_profile": "author_final",
+      "shot_id": "F0282"
+    },
+    {
+      "id": "gate_F0322",
+      "proof": "story",
+      "bake": "bakes/story/F0322.json",
+      "bake_sha256": "9a7fd4f8a082c700b8f71473b95c6dbe585dc2b4f75d1ed6e7bb390acdc8d268",
+      "frame_list": [
+        24
+      ],
+      "proof_frames": [
+        24
+      ],
+      "render_profile": "author_final",
+      "shot_id": "F0322"
+    },
+    {
+      "id": "gate_F2310",
+      "proof": "story",
+      "bake": "bakes/story/F2310.json",
+      "bake_sha256": "88490e3eb470f86f5e2c7e9c78d11f11bdb91749132947c74ec51da3a42167db",
+      "frame_list": [
+        24
+      ],
+      "proof_frames": [
+        24
+      ],
+      "render_profile": "author_final",
+      "shot_id": "F2310"
+    },
+    {
+      "id": "gate_F2535",
+      "proof": "story",
+      "bake": "bakes/story/F2535.json",
+      "bake_sha256": "88b3434e3d36e71f67694210d3165a337762ed76491960ee1d67f41390ed7706",
+      "frame_list": [
+        13
+      ],
+      "proof_frames": [
+        13
+      ],
+      "render_profile": "author_final",
+      "shot_id": "F2535"
+    },
+    {
+      "id": "gate_F3832",
       "proof": "story",
       "bake": "bakes/story/F3832.json",
-      "bake_sha256": "bc037769afed5c557ab4c910dbc3dcdcdd5a3c149a3bf4799b3b079c5e34e11e",
+      "bake_sha256": "627f22cd4859abe589267f29fca9d2e422c437f07a396a4716c5fbe792de643d",
       "frame_list": [
         48
       ],
       "proof_frames": [
         48
       ],
+      "render_profile": "author_final",
       "shot_id": "F3832"
     },
     {
-      "id": "light_climax",
+      "id": "gate_F3927",
+      "proof": "story",
+      "bake": "bakes/story/F3927.json",
+      "bake_sha256": "b5009f7767ce7a2a9dcb0fb2cbb830d9e63202e7067f1ad564c264add2a66a92",
+      "frame_list": [
+        14,
+        33,
+        44
+      ],
+      "proof_frames": [
+        14,
+        33,
+        44
+      ],
+      "render_profile": "author_final",
+      "shot_id": "F3927"
+    },
+    {
+      "id": "gate_F4125",
+      "proof": "story",
+      "bake": "bakes/story/F4125.json",
+      "bake_sha256": "e19bd814ccd3fa5a551cca7e0eff20b10ded6455d31da21fbe4395e1c86e139a",
+      "frame_list": [
+        18
+      ],
+      "proof_frames": [
+        18
+      ],
+      "render_profile": "author_final",
+      "shot_id": "F4125"
+    },
+    {
+      "id": "gate_F4462",
+      "proof": "story",
+      "bake": "bakes/story/F4462.json",
+      "bake_sha256": "25dfef2f24407ff6705123b35c5a416a8d9d69de3551d3209a606fe049ac6e83",
+      "frame_list": [
+        20
+      ],
+      "proof_frames": [
+        20
+      ],
+      "render_profile": "author_final",
+      "shot_id": "F4462"
+    },
+    {
+      "id": "gate_climax",
       "proof": "climax",
       "bake": "bakes/climax.json",
       "bake_sha256": "e98581b67bd2056352cc28d854f794fb3d8a26bbd195b2645965476efb203f8a",
@@ -76,7 +245,97 @@
       ],
       "proof_frames": [
         160
+      ],
+      "render_profile": "author_final"
+    }
+  ],
+  "batches": [
+    {
+      "id": "gate2_01",
+      "jobs": [
+        "ab_pool_author_final"
+      ]
+    },
+    {
+      "id": "gate2_02",
+      "jobs": [
+        "ab_pool_screen_trace_off"
+      ]
+    },
+    {
+      "id": "gate2_03",
+      "jobs": [
+        "ab_editor_author_final"
+      ]
+    },
+    {
+      "id": "gate2_04",
+      "jobs": [
+        "ab_editor_screen_trace_off"
+      ]
+    },
+    {
+      "id": "gate2_05",
+      "jobs": [
+        "gate_opening"
+      ]
+    },
+    {
+      "id": "gate2_06",
+      "jobs": [
+        "gate_F0282"
+      ]
+    },
+    {
+      "id": "gate2_07",
+      "jobs": [
+        "gate_F0322"
+      ]
+    },
+    {
+      "id": "gate2_08",
+      "jobs": [
+        "gate_F2310"
+      ]
+    },
+    {
+      "id": "gate2_09",
+      "jobs": [
+        "gate_F2535"
+      ]
+    },
+    {
+      "id": "gate2_10",
+      "jobs": [
+        "gate_F3832"
+      ]
+    },
+    {
+      "id": "gate2_11",
+      "jobs": [
+        "gate_F3927"
+      ]
+    },
+    {
+      "id": "gate2_12",
+      "jobs": [
+        "gate_F4125"
+      ]
+    },
+    {
+      "id": "gate2_13",
+      "jobs": [
+        "gate_F4462"
+      ]
+    },
+    {
+      "id": "gate2_14",
+      "jobs": [
+        "gate_climax"
       ]
     }
-  ]
+  ],
+  "shots_per_batch": 1,
+  "parallel_batches": 16,
+  "batch_strategy": "explicit"
 }

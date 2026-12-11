@@ -201,7 +201,9 @@ def pool(scene,data):
         bm.normal_update()
         bm.to_mesh(ob.data);bm.free();ob.data.update()
 
-    ground('pool_garden',(260,260),(0,-50))
+    garden=ground('pool_garden',(260,260),(0,-50))
+    garden.data.materials.clear()
+    garden.data.materials.append(R.noise('pool_reference_lawn_v8','#51ae65','#73c886',.12,.95,.012))
     P7.build_hills()
     # Acquired CC0 Wooden Tub is the basin. Horizontal scaling turns the genuine
     # stave/hoop mesh into the low wooden garden pool in the reference.
@@ -671,13 +673,10 @@ def attach_native_accessory(rig,avatar,contains,color=None,name=None):
 
 def style_editor_head(rig,actor_name):
     before=set(bpy.data.objects);remove_native_accessories(rig,keep=('round glasses',))
-    # Use the acquired, connected native short hair mesh. Pal Hair is made of
-    # separated broad strips and reads as dangling paper when recolored silver.
-    hair=attach_native_accessory(rig,'teacher','Horn.002Accessory','#a7aaa8','editor_reused_swept_hair')
-    hair.data=hair.data.copy()
-    for v in hair.data.vertices:
-        if v.co.z>.30:v.co.z=.30+(v.co.z-.30)*.55
-    hair.location=(0,-.10,.12)
+    # Real catalog combed-hair topology replaces the unrelated spiky mesh.
+    from acquired_hair_v8 import attach as attach_combed_hair
+    hair=attach_combed_hair(rig,'editor_acquired_combed_hair','#a7aaa8',height_scale=.88)
+    hair.location=(0,-.035,.035)
     moustache=attach_native_accessory(rig,'principal','GrayOfficerStache','#deded7','editor_reused_officer_moustache')
     moustache.location.z=-.20
     set_head_skin(rig,'#d8b77a')

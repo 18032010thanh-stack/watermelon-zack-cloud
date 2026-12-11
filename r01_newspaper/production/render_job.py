@@ -50,7 +50,8 @@ def main():
                "--python", ROOT / "scene/render_r01.py", "--",
                "--author-root", author, "--proof", job["proof"], "--bake", project_path(job["bake"]),
                "--outdir", frames_dir, "--res", settings["resolution"], "--samples", settings["samples"],
-               "--quality", settings["quality"], "--dof", settings["dof"], "--blur", settings["blur"]]
+               "--quality", settings["quality"], "--dof", settings["dof"], "--blur", settings["blur"],
+               "--render-profile", settings["render_profile"]]
     if job.get("frame_list") is not None:
         command += ["--frame-list", ",".join(str(frame) for frame in expected)]
     else:
@@ -73,6 +74,8 @@ def main():
     render_receipt = json.loads((frames_dir / "r01_render_receipt.json").read_text(encoding="utf-8"))
     if render_receipt["frames_rendered"] != expected or render_receipt["bake_sha256"] != job["bake_sha256"]:
         raise RuntimeError("Renderer receipt does not match the requested scope")
+    if render_receipt.get("render_profile") != settings["render_profile"]:
+        raise RuntimeError("Renderer receipt belongs to a different native render profile")
     sets_file = ROOT / "scene" / (set_module_name(job["proof"]) + ".py")
     if render_receipt["wrapper_sha256"] != digest(ROOT / "scene/render_r01.py") or render_receipt["sets_sha256"] != digest(sets_file):
         raise RuntimeError("Renderer receipt belongs to a different scene/wrapper revision")
@@ -107,6 +110,8 @@ def main():
         "render_identity": identity, "identity_inputs": identity_inputs,
         "bake_sha256": job["bake_sha256"], "frames": actual, "frame_count": len(actual),
         "fps": config["fps"], "resolution": settings["resolution"],
+        "render_profile": settings["render_profile"],
+        "render_profile_settings": render_receipt["render_profile_settings"],
         "render_wall_seconds": round(render_seconds, 3), "visual_status": "NOT_REVIEWED",
         "video": video.name if video else None, "video_sha256": digest(video) if video else None,
         "proof_frames": sorted(proof_frames), "blender_version": render_receipt["blender_version"],

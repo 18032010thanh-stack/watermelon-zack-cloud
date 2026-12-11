@@ -19,21 +19,24 @@ def read_pose(a, phase=0):
 
 def opening(anim):
     S=anim.Scene('r01_opening',duration=192/FPS,set_name='r01_opening')
-    hero=S.actor('hero',avatar='principal',x=0,y=0,yaw=0)
+    hero=S.actor('hero',avatar='principal',x=1.3,y=0,yaw=0)
     read_pose(hero)
+    hero.key(0,{'larm.raise':40,'rarm.raise':12})
+    hero.key(59/FPS,{'root.x':1.3,'larm.raise':40,'rarm.raise':12})
+    hero.key(60/FPS,{'root.x':0,'arms.raise':-6})
     readers=[]
-    for i,(x,y,yaw,av) in enumerate([(-3.6,4.5,10,'ben'),(2.9,4.2,-10,'dad'),
-                                    (-.5,8.2,0,'teacher'),(5,8.8,18,'mom'),
-                                    (-5.6,10.4,-5,'skye')]):
+    for i,(x,y,yaw,av) in enumerate([(-4.8,3.6,3,'ben'),(2.8,5.0,0,'dad'),
+                                    (.8,9.6,0,'ben'),(-2.4,6.6,0,'mom'),
+                                    (-6.8,8.2,-5,'skye')]):
         a=S.actor('reader_%d'%i,avatar=av,x=x,y=y,yaw=yaw)
         read_pose(a,i*.8);a.show(2,False);readers.append(a.name)
     # The breakfast insert has a separate furnished room, not a re-angle of the street.
-    for i,(x,y,av) in enumerate([(1001.8,.2,'mom'),(998.2,.2,'dad')]):
+    for i,(x,y,av) in enumerate([(1001.2,.2,'mom'),(999.1,.2,'dad')]):
         a=S.actor('breakfast_%d'%i,avatar=av,x=x,y=y,yaw=0)
         read_pose(a,i)
         a.key(0,{'root.ground':0,'root.z':.2,'legs.swing':87,'head.nod':22})
         if i==0:
-            a.key(0,{'rarm.swing':112,'rarm.twist':42,'larm.swing':35,'head.nod':6})
+            a.key(0,{'larm.swing':112,'larm.twist':42,'rarm.swing':35,'head.nod':6})
         else:
             readers.append(a.name)
     for i,(x,y,av) in enumerate([(1998.3,0,'teacher'),(2001,.5,'principal'),(2003.7,1,'mom')]):
@@ -41,13 +44,13 @@ def opening(anim):
         read_pose(a,i);readers.append(a.name)
     p=S.actor('forecast_reader',avatar='dad',x=28,y=0,yaw=0)
     read_pose(p);readers.append(p.name)
-    S.cam=anim.Camera(tx=0,ty=2.1,tz=3.8,dist=15.5,az=191,el=47,roll=-13,fov=52)
+    S.cam=anim.Camera(tx=.25,ty=2.1,tz=3.8,dist=15.5,az=180,el=47,roll=-13,fov=52)
     S.cam.key(.24,roll=0,dist=14.6,el=45)
     S.cam.move(.24,1.72,dist=13,ty=2.6,tz=3.9,el=46)
     c=S.cut(60/FPS,tx=.3,ty=1.0,tz=4.7,dist=10.2,az=245,el=15,fov=49)
     c.move(60/FPS,29/FPS,dist=9.8,az=240,tz=4.7)
-    c=S.cut(90/FPS,tx=1000.65,ty=.6,tz=3.9,dist=12.4,az=-25,el=17,fov=46)
-    c.move(90/FPS,24/FPS,dist=12.1,az=-23)
+    c=S.cut(90/FPS,tx=1000.25,ty=.2,tz=3.8,dist=9.1,az=-25,el=9.5,fov=46)
+    c.move(90/FPS,24/FPS,dist=8.95,az=-23)
     c=S.cut(115/FPS,tx=2001,ty=.5,tz=4.0,dist=14.5,az=164,el=12,fov=46)
     c.move(115/FPS,40/FPS,dist=14.1,az=162)
     c=S.cut(156/FPS,tx=28.4,ty=.8,tz=4.5,dist=9.8,az=240,el=25,fov=47)

@@ -87,6 +87,8 @@ def _rock_face(R, root, side, row, z, radius_z, material):
             bound = max(2.71, _edge_at(world_z, 1)+.025)
             vertex.co.x = max(world_x, bound)-cx
     ob.data.update()
+    for polygon in ob.data.polygons:
+        polygon.use_smooth = True
     surface_uv(ob, 8, (.23*row+.17, .19*row+.41*(side+1)))
     return ob
 
@@ -131,7 +133,8 @@ def build_dam_reveal(R, data):
     if 'dam_reveal_v7' in R.STATE:
         return R.STATE['dam_reveal_v7']
 
-    material = rock_material(R)
+    material = rock_material(R).copy()
+    material.name = 'dam_reveal_soft_grey_moss_v8'
     hidden = []
     for ob in list(bpy.data.objects):
         if ob.name.startswith(('dam_outlet_header', 'outlet_header_fractured_rock',
@@ -154,6 +157,29 @@ def build_dam_reveal(R, data):
     # than a colored screen or a metal guide used to simulate a crack.
     water = R.box('dam_reveal_reservoir_volume_v7', (2.4, 4.875, 14.45),
                   (4.6, 8.65, 6.2), _water_material(R), bevel=0, parent=root)
+    # Water occupies the actual recess.  A depth tint and soft surface
+    # emission preserve the source's blue opening under the shaded stones.
+    nt=water.data.materials[0].node_tree;bs=nt.nodes.get('Principled BSDF')
+    if bs is not None:
+        geo=nt.nodes.new('ShaderNodeNewGeometry');sep=nt.nodes.new('ShaderNodeSeparateXYZ')
+        depth=nt.nodes.new('ShaderNodeMapRange')
+        depth.inputs['From Min'].default_value=11.4
+        depth.inputs['From Max'].default_value=17.55
+        depth.clamp=True
+        ramp=nt.nodes.new('ShaderNodeValToRGB')
+        import sets as S
+        ramp.color_ramp.elements[0].color=S.hexcol('#092f39')
+        ramp.color_ramp.elements[1].color=S.hexcol('#4faec4')
+        ramp.color_ramp.elements.new(.68).color=S.hexcol('#235b6e')
+        nt.links.new(geo.outputs['Position'],sep.inputs['Vector'])
+        nt.links.new(sep.outputs['Z'],depth.inputs['Value'])
+        nt.links.new(depth.outputs['Result'],ramp.inputs[0])
+        nt.links.new(ramp.outputs['Color'],bs.inputs['Base Color'])
+        nt.links.new(ramp.outputs['Color'],bs.inputs['Emission Color'])
+        bs.inputs['Emission Strength'].default_value=.38
+        bs.inputs['Metallic'].default_value=.03
+        bs.inputs['Roughness'].default_value=.12
+        bs.inputs['Transmission Weight'].default_value=.06
     result = {'root': root, 'structural': structural, 'facings': facings,
               'water': water, 'hidden_original_names': hidden,
               'scope': 'dam_reveal only', 'gate_transform_changed': False,

@@ -282,6 +282,8 @@ def opening_set():
     interior['breakfast_chairs'][2].location.x-=1.7
     interior['breakfast_setting_mom'].location.x+=2.0
     interior['breakfast_setting_dad'].location.x-=2.0
+    import opening_fidelity_v8
+    opening_fidelity_v8.dress_opening(interior)
     import repair_exterior_sets as E
     # Reuse the acquired house assets, but place this insert explicitly.  The
     # complete home-front set also contains opposite-side houses; rotating that
@@ -360,7 +362,11 @@ def build(name,scene,look,data):
     light_profile=lighting_v8.apply(scene,look,'climax' if name=='r01_climax' else 'day')
     if name=='r01_opening':opening_set()
     elif name=='r01_baker':baker_set()
-    elif name=='r01_climax':climax_set()
+    elif name=='r01_climax':
+        climax_set()
+        STATE['variant']='festival_dam'
+        import festival_fidelity_v8
+        festival_fidelity_v8.build(sys.modules[__name__],data)
     else:raise ValueError('Unimplemented R01 set '+name)
     if name=='r01_opening':
         fill_light((10,-12,28),(0,5,2),4500,30)
@@ -392,8 +398,8 @@ def body_material(name,role,part):
             else:n.inputs[i].default_value=S.hexcol(c)
         return n.outputs[0]
     if role=='hero':
-        stripe=mathnode('GREATER_THAN',mathnode('PINGPONG',mathnode('MULTIPLY',sp.outputs['Z'],30),1),.5)
-        color=mix(stripe,'#f8f3dd','#142c62')
+        stripe=mathnode('GREATER_THAN',mathnode('PINGPONG',mathnode('MULTIPLY',sp.outputs['Z'],50),1),.5)
+        color=mix(stripe,'#f8f8f3','#142c62')
         if 'Arm' in part:
             color=mix(mathnode('LESS_THAN',sp.outputs['Z'],.38),color,skin)
         if 'Leg' in part:
@@ -418,6 +424,9 @@ def body_material(name,role,part):
 
 
 def style_actor(rig,actor_name,data):
+    if data.get('r01',{}).get('proof')=='opening':
+        import opening_fidelity_v8
+        if opening_fidelity_v8.style_actor(rig,actor_name,data):return
     if actor_name.startswith('residential_'):
         import repair_exterior_sets as E
         parts=rig['parts'];E.set_head_skin(rig,'#ebc766')
@@ -502,6 +511,9 @@ def paper(actor_name,rig,filename):
     back=mesh('newspaper_back_'+actor_name,[(x,y+.018,z) for x,y,z in verts],
               [(3,4,1,0),(4,5,2,1)],ma,
               [(1,0),(.5,0),(0,0),(1,1),(.5,1),(0,1)],r)
+    if STATE.get('proof')=='opening':
+        import opening_fidelity_v8
+        opening_fidelity_v8.adjust_paper(actor_name,r,ob,back)
     STATE['paper_objects'][actor_name]=[r,ob,back]
 
 
@@ -547,8 +559,10 @@ def update(scene,rigs,data):
         for o in obs:o.hide_render=not fr['actors'][n].get('vis',True)
     proof=STATE['proof']
     if proof=='opening' and 'breakfast_drinking_cup' in STATE:
+        import opening_fidelity_v8
+        opening_fidelity_v8.update_paper(f)
         cup=STATE['breakfast_drinking_cup']
-        hand=rigs['breakfast_0']['parts']['Right Arm']
+        hand=rigs['breakfast_0']['parts']['Left Arm']
         cup.location=hand.matrix_world @ Vector((0,.23,-.85))
         cup.rotation_euler=(0,0,0)
     if proof=='baker':
@@ -576,3 +590,5 @@ def update(scene,rigs,data):
         fire=max(0,1-flood_u*1.3)
         stage_tail=.18*max(0,1-(t-6.4)/1.45) if t>=6.4 else 0
         update_climax_state(scene,t,gate_u,flow_u,flood_u,fire,fire,stage_tail)
+        import festival_fidelity_v8
+        festival_fidelity_v8.update(sys.modules[__name__],scene,t,data)

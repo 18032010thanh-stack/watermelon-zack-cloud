@@ -1,0 +1,47 @@
+{
+ "slug": "western-signpost",
+ "triangles": 14528,
+ "texture_px": 2048,
+ "triangles_light": null,
+ "texture_px_light": null,
+ "files": {
+  "glb": {
+   "name": "western-signpost.glb",
+   "bytes": 1272560
+  },
+  "blend": {
+   "name": "western-signpost.blend",
+   "bytes": 1182288
+  },
+  "fbx": {
+   "name": "western-signpost.fbx",
+   "bytes": 2191660
+  },
+  "obj": {
+   "name": "western-signpost-obj.zip",
+   "bytes": 1236610
+  },
+  "usdz": {
+   "name": "western-signpost.usdz",
+   "bytes": 1872140
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "1.241 x 0.812 x 2.530",
+  "triangles": 14528,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-10-25",
+  "real_size": "western signpost, 2.5 m tall, four arrow boards 78 cm long, fieldstone base 60 cm across",
+  "notes": "round dark wooden post with a cap and iron band on a mortared base of colorful field stones, four arrow boards at different heights and directions with pictograms on both sides instead of text: mine (adit and pickaxe), town (houses), water (waves) and cactus. Dry grass and a small prickly pear at the base. No moving parts. Front faces -Y",
+  "set": "Cozy Wild West Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

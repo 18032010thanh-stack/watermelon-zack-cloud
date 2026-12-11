@@ -1,0 +1,47 @@
+{
+ "slug": "gumball-machine",
+ "triangles": 14888,
+ "texture_px": 2048,
+ "triangles_light": null,
+ "texture_px_light": null,
+ "files": {
+  "glb": {
+   "name": "gumball-machine.glb",
+   "bytes": 1306968
+  },
+  "blend": {
+   "name": "gumball-machine.blend",
+   "bytes": 1076154
+  },
+  "fbx": {
+   "name": "gumball-machine.fbx",
+   "bytes": 2275324
+  },
+  "obj": {
+   "name": "gumball-machine-obj.zip",
+   "bytes": 1229983
+  },
+  "usdz": {
+   "name": "gumball-machine.usdz",
+   "bytes": 2123080
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "0.190 x 0.190 x 0.369",
+  "triangles": 14888,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-10-18",
+  "real_size": "tabletop gumball machine, approx. 19 x 19 x 37 cm",
+  "notes": "cherry red enamel stand, brass collar and coin plate with slot (no text), clear glass globe (alpha blend, 'gumball-machine_globe_glass', not baked) filled with colourful gumballs, red dome cap; turning knob 'gumball-machine_knob' is a separate object, origin on its axis (rotate around the Y axis); flap and opening below",
+  "set": "Cozy Sweets Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

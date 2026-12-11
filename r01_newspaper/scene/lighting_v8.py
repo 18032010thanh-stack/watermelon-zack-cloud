@@ -31,15 +31,22 @@ PROFILES = {
         'bloom': .05, 'fill_scale': .90, 'fill_color': (1.0, .94, .84),
     },
     'festival': {
-        'ambient': {'color': '#b6c6e8', 'strength': .40},
-        'sun': (2.7, 52, -35, '#fff5e7', 2.5),
-        'exposure': .02, 'sat': 1.10, 'contrast': .065, 'bloom': .035,
-        'fill_scale': .66, 'fill_color': (.97, .975, 1.0),
+        'ambient': {'color': '#c6d0e4', 'strength': .52},
+        # Festival cameras face +Y; their key therefore comes from -Y.
+        # The first native gate exposed the old street-oriented backlight.
+        'sun': (2.7, 52, 145, '#fff5e7', 2.5),
+        'exposure': .04, 'sat': 1.055, 'contrast': .055, 'bloom': .035,
+        'fill_scale': .80, 'fill_color': (.97, .975, 1.0),
     },
 }
 
 PROFILES['pool'] = deepcopy(PROFILES['day'])
-PROFILES['pool'].update(sat=1.025, contrast=.05)
+PROFILES['pool'].update(
+    sat=1.025, contrast=.05,
+    ambient={'color':'#c8d9ed','strength':.62},
+    sun=(3.25,42,-15,'#fff8e9',2.5),
+    sky=[(0,'#9dcddb'),(.18,'#3cafd4'),(.8,'#0988c5')],
+)
 
 
 def profile_for(variant, rainy=False):

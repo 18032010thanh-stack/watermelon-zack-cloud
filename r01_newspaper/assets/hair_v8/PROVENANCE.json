@@ -1,0 +1,17 @@
+{
+  "asset_id": 5163620561,
+  "source_url": "https://www.roblox.com/catalog/5163620561/White-Combed-Hair",
+  "creator": "Homemade_Meal",
+  "title": "White Combed Hair",
+  "license": "Roblox catalog asset; not CC0. Roblox platform and creator rights apply.",
+  "access": "Public asset delivery GET, without authentication, account action, or purchase.",
+  "mesh_id": 5148091566,
+  "texture_id": 4824748097,
+  "conversion": "Frozen author build_avatar.geo and HairAttachment inverse transform. Original geometry, UVs and texture retained. Optional scene shader recolor only.",
+  "files": {
+    "white_combed_5163620561.rbxm": "8c2100914ddb50817f7419f6778658df3c694a1136567dd2faa4099b1f38bb89",
+    "white_mesh_5148091566.mesh": "7027b24a30eee38ecd65f4b3ddc82f26d7d3cd6e682961268a450ab4e99c0d73",
+    "white_texture_4824748097.png": "5cf00bfc8260773492674c2f5c3ac57adcf41adfe419390d76d698d33a430576"
+  },
+  "exact_source_asset": false
+}

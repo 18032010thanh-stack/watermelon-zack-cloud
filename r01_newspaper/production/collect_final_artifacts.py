@@ -75,6 +75,7 @@ def validate_receipt(config, job, path, expected_head, expected_run=None, replac
     require(receipt.get("bake_sha256") == job["bake_sha256"], "Receipt bake mismatch")
     require(receipt.get("fps") == config["fps"] and receipt.get("resolution") == config["resolution"], "Receipt FPS/resolution mismatch")
     settings = {key: job.get(key, config[key]) for key in ("resolution", "samples", "quality", "dof", "blur")}
+    settings["render_profile"] = job.get("render_profile", config.get("render_profile", "author_final"))
     require(identity["settings"] == settings, "Render settings mismatch")
     require(receipt.get("blender_version") == BLENDER_VERSION, "Receipt Blender version mismatch")
     native_path = path.parent / "r01_render_receipt.json"
@@ -86,6 +87,11 @@ def validate_receipt(config, job, path, expected_head, expected_run=None, replac
     require(native.get("render_engine") == "BLENDER_EEVEE", "Unexpected native render engine")
     require(native["fps"] == config["fps"] and native["resolution"] == list(map(int, config["resolution"].split("x"))), "Native dimensions/FPS mismatch")
     require(native["samples"] == settings["samples"] and native["quality"] == settings["quality"], "Native quality settings mismatch")
+    require(native.get("render_profile", "author_final") == settings["render_profile"], "Native render profile mismatch")
+    if settings["render_profile"] == "screen_trace_off":
+        observed = native.get("render_profile_settings", {})
+        require(observed.get("changed_properties") == ["use_raytracing"], "Candidate changed unexpected render settings")
+        require(observed.get("effective", {}).get("use_raytracing") is False, "Candidate did not disable the requested raytracing module")
     require(native["wrapper_sha256"] == identity["render_inputs"]["scene/render_r01.py"], "Native wrapper hash mismatch")
     require(native["sets_sha256"] == identity["render_inputs"]["scene/" + set_module_name(job["proof"]) + ".py"], "Native sets hash mismatch")
     if job["proof"] == "story":

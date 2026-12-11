@@ -37,6 +37,7 @@ def parse_args():
     parser.add_argument("--res", default="540x960")
     parser.add_argument("--samples", type=int, default=16)
     parser.add_argument("--quality", choices=("auto", "preview", "final"), default="preview")
+    parser.add_argument("--render-profile", choices=("author_final", "screen_trace_off"), default="author_final")
     parser.add_argument("--engine", choices=("author",), default="author")
     parser.add_argument("--dof", type=float, default=0)
     parser.add_argument("--blur", type=float, default=0)
@@ -240,6 +241,10 @@ def render_callback():
     r01_sets.setup_props(rigs, DATA)
     bpy.app.handlers.frame_change_post.append(update_after_actor)
     scene.render.use_lock_interface = True
+    # The original author has finished configuring EEVEE and the compositor.
+    # A candidate changes one explicitly requested property, never the source
+    # renderer on disk, sample count, shadow settings, bloom, or image size.
+    profile_receipt = apply_render_profile(scene)
     started = time.perf_counter()
     completed = []
     try:
@@ -290,6 +295,8 @@ def render_callback():
         "frames_rendered": completed, "frame_count": len(completed),
         "render_engine": scene.render.engine, "blender_version": bpy.app.version_string,
         "samples": ARGS.samples, "quality": ARGS.quality,
+        "render_profile": ARGS.render_profile,
+        "render_profile_settings": profile_receipt,
         "lighting_profile": scene.get("r01_v8_light_profile"),
         "lighting_adapter_sha256": sha256(SCENE_DIR / "lighting_v8.py") if (SCENE_DIR / "lighting_v8.py").exists() else None,
         "source_files_unchanged": True, "compatibility_adapters": COMPATIBILITY,
@@ -299,6 +306,43 @@ def render_callback():
     }
     (OUT / "r01_render_receipt.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("R01_RENDER_COMPLETE", ARGS.proof, len(completed), "frames", flush=True)
+
+
+def render_profile_state(scene):
+    ee = scene.eevee
+    values = {name: getattr(ee, name, None) for name in (
+        "taa_render_samples", "use_raytracing", "use_shadows", "shadow_ray_count",
+        "shadow_step_count", "shadow_resolution_scale", "use_fast_gi", "fast_gi_distance")}
+    ray = getattr(ee, "ray_tracing_options", None)
+    values["ray_tracing_resolution_scale"] = getattr(ray, "resolution_scale", None)
+    values["resolution"] = [scene.render.resolution_x, scene.render.resolution_y,
+                            scene.render.resolution_percentage]
+    values["motion_blur_enabled"] = scene.render.use_motion_blur
+    values["dof_enabled"] = scene.camera.data.dof.use_dof
+    values["glare_quality"] = []
+    tree = getattr(scene, "compositing_node_group", None)
+    if tree:
+        for node in tree.nodes:
+            if node.bl_idname == "CompositorNodeGlare" and node.inputs.get("Quality"):
+                values["glare_quality"].append(node.inputs["Quality"].default_value)
+    return values
+
+
+def apply_render_profile(scene):
+    before = render_profile_state(scene)
+    if ARGS.render_profile == "screen_trace_off":
+        if ARGS.quality != "final" or before["use_raytracing"] is not True:
+            raise RuntimeError("screen_trace_off requires the unchanged author final raytracing baseline")
+        scene.eevee.use_raytracing = False
+    after = render_profile_state(scene)
+    changed = [key for key in before if before[key] != after[key]]
+    expected = ["use_raytracing"] if ARGS.render_profile == "screen_trace_off" else []
+    if changed != expected:
+        raise RuntimeError(f"Unexpected render-profile changes: {changed}")
+    receipt = {"profile": ARGS.render_profile, "before": before, "effective": after,
+               "changed_properties": changed}
+    print("R01_RENDER_PROFILE", json.dumps(receipt, sort_keys=True), flush=True)
+    return receipt
 
 
 def replace_once(source, old, new):

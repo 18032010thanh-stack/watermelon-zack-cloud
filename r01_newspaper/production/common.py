@@ -179,7 +179,12 @@ def render_identity(config, job, author_receipt):
             raise ValueError(f"Reused source asset mismatch: {file}")
         inputs["../ep01_gravity/assets/" + asset["file"]] = actual
     settings = {key: job.get(key, config.get(key, default)) for key, default in
-                (("resolution", "540x960"), ("samples", 16), ("quality", "preview"), ("dof", 0), ("blur", 0))}
+                (("resolution", "540x960"), ("samples", 16), ("quality", "preview"), ("dof", 0), ("blur", 0),
+                 ("render_profile", "author_final"))}
+    if settings["render_profile"] not in ("author_final", "screen_trace_off"):
+        raise ValueError("Unknown native render profile")
+    if settings["render_profile"] == "screen_trace_off" and settings["quality"] != "final":
+        raise ValueError("The screen_trace_off experiment requires author final quality")
     identity = {"task_id": config["task_id"], "proof": job["proof"], "fps": config["fps"],
                 "author_pin": author_receipt["pin"], "author_code_lock": author_receipt["lock_sha256"],
                 "bake_sha256": job["bake_sha256"], "render_inputs": inputs, "settings": settings}

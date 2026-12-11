@@ -67,6 +67,9 @@ def reuse_asset(filename, height):
 
 def street(scene, data):
     action=data['r01'].get('source_action')
+    if action in ('lottery_closed','lottery_hero'):
+        import lottery_repair_v8
+        return lottery_repair_v8.build(scene,data)
     if action in ('rain_readers','traffic_walk','festival_procession','hero_left_out'):
         return E.long_street(scene,data)
     if action=='community_read':return E.community_plaza(scene,data)
@@ -221,6 +224,8 @@ def festival_dam(scene, data):
             if action=='dam_climb_upper' and y>-12:continue
             z=y+25
             R.cyl('stair_post',(x,y,z+1.2),.075,2.4,R.material('iron','#18232b'))
+    import festival_fidelity_v8
+    festival_fidelity_v8.build(R,data)
     return {'wheel':R.STATE['wheel'],'gate':R.STATE['gate']}
 
 
@@ -325,6 +330,14 @@ def crowd_shout_material(rig):
 
 def style_actor(rig, actor_name, data):
     role=data.get('r01',{}).get('cast_roles',{}).get(actor_name)
+    if role=='clown':
+        import festival_fidelity_v8
+        if festival_fidelity_v8.style_actor(R,rig,actor_name,data):
+            return
+    if role=='lottery_mayor':
+        import lottery_repair_v8
+        if lottery_repair_v8.style_actor(rig,actor_name,data):
+            return
     native_role={'mayor':'leader'}.get(role,role)
     if native_role in ('hero','baker','courier','leader'):
         R.style_actor(rig,native_role,data)
@@ -352,7 +365,7 @@ def style_actor(rig, actor_name, data):
             if role=='editor':color='#f2ebd4' if 'Arm' in pname else '#4e2e20' if pname=='Torso' else '#211e19'
             elif role=='teacher':color='#24384e' if 'Leg' not in pname else '#202b3b'
             else:color='#d92b3d' if pname=='Torso' else '#f0c638' if 'Arm' in pname else '#3554a3'
-            ob.data.materials.clear();ob.data.materials.append(E.sleeve_material('costume_'+role+'_'+pname,color) if role in ('teacher','editor') and 'Arm' in pname else R.material('costume_'+role+'_'+pname,color,.75))
+            ob.data.materials.clear();ob.data.materials.append(E.sleeve_material('costume_'+role+'_'+pname,color,skin='#d8b77a' if role=='editor' else '#eac974') if role in ('teacher','editor') and 'Arm' in pname else R.material('costume_'+role+'_'+pname,color,.75))
         if role=='editor':
             E.style_editor_head(rig,actor_name)
             cream=R.material('editor_shirt','#e8dec4')
@@ -609,3 +622,5 @@ def update(scene,rigs,data):
     if R.STATE['variant']=='festival_dam':
         R.update_climax_state(scene,t,ch.get('gate_open',0),ch.get('flow_u',ch.get('gate_open',0)),
                              ch.get('flood',0),ch.get('fire',0),ch.get('smoke',ch.get('fire',0)),ch.get('stage_fire',0))
+        import festival_fidelity_v8
+        festival_fidelity_v8.update(R,scene,t,data)

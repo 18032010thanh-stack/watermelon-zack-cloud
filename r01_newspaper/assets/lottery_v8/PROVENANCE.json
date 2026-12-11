@@ -1,0 +1,46 @@
+{
+  "sources": [
+    {
+      "filename": "source_gumball-machine.glb",
+      "url": "https://grab3d.com/models/props/gumball-machine/",
+      "download": "https://grab3d.com/dl/gumball-machine/gumball-machine.glb",
+      "sha256": "774ba63370a5e75d7e986802ec35c3b1bfb4c49774f3d58c7bb727154391e6db",
+      "creator": "Grab3D",
+      "license": "CC0-1.0",
+      "origin": "Procedural Blender asset published by Grab3D; no generative-AI geometry or textures."
+    },
+    {
+      "filename": "source_metal-chain.glb",
+      "url": "https://grab3d.com/models/props/metal-chain/",
+      "download": "https://grab3d.com/dl/metal-chain/metal-chain.glb",
+      "sha256": "ce61d136cd692ac81f79b8c5bfb19366dc1ffd54590601578fdd01929407bcab",
+      "creator": "Grab3D",
+      "license": "CC0-1.0",
+      "origin": "Procedural Blender asset published by Grab3D; no generative-AI geometry or textures."
+    },
+    {
+      "filename": "source_western-signpost.glb",
+      "url": "https://grab3d.com/models/props/western-signpost/",
+      "download": "https://grab3d.com/dl/western-signpost/western-signpost.glb",
+      "sha256": "cffdabea2cdb971bc14d77468a4a2763322c3872868e9c40fe99a290445a0423",
+      "creator": "Grab3D",
+      "license": "CC0-1.0",
+      "origin": "Procedural Blender asset published by Grab3D; no generative-AI geometry or textures."
+    },
+    {
+      "filename": "source_fire-escape.glb",
+      "url": "https://grab3d.com/models/city/fire-escape/",
+      "download": "https://grab3d.com/dl/fire-escape/fire-escape.glb",
+      "sha256": "baa266c4a9407a408aeda88ad39707aed2eea27a84aa8f858e879de109bcfc56",
+      "creator": "Grab3D",
+      "license": "CC0-1.0",
+      "origin": "Procedural Blender asset published by Grab3D; no generative-AI geometry or textures."
+    }
+  ],
+  "derivatives": {
+    "machine_adapted.glb": "Retains original stand, casing, dome, collar, glass and 77 ball meshes. Casing vertices deformed to rectangular proportions; balls uniformly scaled/repositioned; recolored green and black. Not the exact source-video asset.",
+    "wood_sign_adapted.glb": "Retains original wood post and one acquired arrowboard; board squared by vertex deformation and duplicated into three planks.",
+    "chain_adapted.glb": "Retains the 14 original chain links; centered, rotated and uniformly scaled.",
+    "padlock": "Uses existing ../padlock_quaternius.glb, CC0, recolored and stretched to observed long yellow proportions."
+  }
+}

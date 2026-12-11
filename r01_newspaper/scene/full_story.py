@@ -265,16 +265,34 @@ def make_street(S):
                            world(ident,part_anchor(a,t,joint),(0,(-55,-20,0,20,55)[k],0),
                                  scale=((.65,.45,.80,.45,.65)[k],)*3),color=col)
     elif key in ('lottery_closed','lottery_hero'):
-        a=S.person('hero',loc=(0,-2,0))
-        S.prop('lock','padlock',lambda t:world('lock',(0,-8.0,3.7)))
         if key=='lottery_closed':
-            a.show(0,False)
-            mayor=S.person('mayor',role='leader',loc=(-3,-6,0),yaw=-100)
-            pose(mayor,0,{'rarm.swing':96,'head.nod':4});pose(mayor,d*.5,'arms_crossed')
-            camera(S,(0,-7.0,6.0),(9,12,8.5),50,(0,-7.0,6.0),(8,10.5,8))
+            # F282 starts on the locked green ball machine. The black-coated
+            # adult enters from screen-right only after the establishing beat.
+            # Static lock/chains/sign belong to lottery_repair_v8's acquired set.
+            mayor=S.person('mayor',role='lottery_mayor',avatar='teacher',
+                           loc=(-7.0,.8,0),yaw=-90)
+            mayor.key(0,{'head.nod':6,'rarm.swing':-8,'larm.swing':12})
+            mayor.move(.18,.48,{'root.x':-4.03,'root.y':.8},ease='smooth')
+            for t,sgn in ((.18,1),(.34,-1),(.50,1),(.66,0)):
+                mayor.key(t,{'rleg.swing':sgn*18,'lleg.swing':-sgn*18,
+                             'rarm.swing':-sgn*14,'larm.swing':sgn*14})
+            mayor.move(.65,.25,{'root.yaw':-145,'head.turn':-8,
+                                'torso.pitch':8,'rarm.swing':26,'larm.swing':18})
+            mayor.nospring(['root.x','root.y','root.yaw'],0,d)
+            camera(S,(0,-3.5,5.925),(0,19.0,3.6),50,
+                   (0,-3.5,5.925),(0,18.75,3.60))
         else:
-            pose(a,.10,'shrug');pose(a,.65,'point',face='talk')
-            camera(S,(0,-4.6,4.4),(1,13.6,7),50,(0,-4.6,4.4),(1,13,6.8))
+            # On the hard cut the child is foreground-left, looking off to
+            # screen-left with the screen-left arm already extended sideways.
+            a=S.person('hero',loc=(1.65,2.35,0),yaw=0)
+            a.key(0,{'rarm.raise':88,'rarm.swing':12,'larm.raise':5,
+                     'head.turn':-82,'head.tilt':-3,'legs.raise':3})
+            pose(a,.42,{'rarm.raise':69,'rarm.swing':15,'head.turn':-82},dur=.18)
+            pose(a,.92,{'rarm.raise':91,'rarm.swing':8,'head.turn':-12,
+                        'head.tilt':4},dur=.30)
+            a.face(1.15,'smug')
+            camera(S,(0,-3.5,4.06),(0,16.2,5.5),50,
+                   (0,-3.5,4.06),(0,16.00,5.48))
     elif key in ('baker_read_ots','baker_read_front'):
         a=S.person('baker',loc=(0,-1,0))
         pose(a,0,'carry');a.key(0,{'head.nod':18})
@@ -692,7 +710,7 @@ def make_newsroom(S):
             camera(S,(-3.35,-.2,3.6),(-3.35,11.5,5.7),50,(-3.35,-.2,3.6),(-3.35,11.25,5.65))
     elif key=='editor_sips':
         hero.show(0,False)
-        pose(editor,d*.52,{'rarm.swing':91,'rarm.twist':50,'rarm.raise':5,'larm.swing':48,'head.nod':3,'head.turn':-20},face='neutral',dur=.16)
+        pose(editor,d*.40,{'rarm.swing':109,'rarm.twist':52,'rarm.raise':5,'larm.swing':48,'head.nod':3,'head.turn':-20},face='neutral',dur=.18)
         pose(editor,d*.83,{'rarm.swing':27,'rarm.twist':12,'rarm.raise':5,'larm.swing':48,'head.turn':-12},face='neutral',dur=.18)
         editor.nospring(['rarm.swing','rarm.twist','rarm.raise'],0,d)
         # Look diagonally across the rocker so the actual press sits behind
@@ -710,13 +728,21 @@ def make_newsroom(S):
             pose(editor,.20,tucked,face='neutral',dur=.12)
             pose(editor,.32,dict(tucked,**{'rarm.swing':30}),face='neutral',dur=.25)
             editor.nospring(['rarm.swing','rarm.twist','rarm.raise'],0,d)
-            camera(S,(-3,0,3.5),(-3,8.7,4.9),48,(-3,0,3.5),(-3,8.5,4.86))
+            # Source F2310 is a close seated portrait with head lower in frame,
+            # cropped shoulders and boots near the bottom, not a chair full shot.
+            camera(S,(-3,0,5.15),(-3,7.25,6.50),50,(-3,0,5.15),(-3,7.10,6.47))
         else:
             pose(editor,0,{'arms.swing':42,'head.turn':-48,'head.nod':0},face='neutral')
             editor.move(d*.25,d*.18,{'head.turn':-36},ease='smooth')
             editor.move(d*.6,d*.18,{'head.turn':-52},ease='smooth')
-            camera(S,(-2.8,0,3.25),(-3.6,9.6,5.1),48,(-2.8,0,3.25),(-3.6,9.35,5.05))
+            camera(S,(-3,-.2,5.2),(-7.4,6.3,6.5),50,(-3,-.2,5.2),(-7.32,6.18,6.47))
     else:raise ValueError(key)
+    if key in ('editor_side','editor_front','editor_record','editor_final','editor_points'):
+        # Source reply shots visibly speak; preserve the authored head action
+        # while choosing the existing native talking face for the spoken beat.
+        editor.face_keys=[]
+        editor.face(0,'talk')
+        editor.face(max(.03,d-.10),'neutral')
 
 
 def make_busroad(S):
@@ -1053,7 +1079,7 @@ def make_festival(S):
     elif key in ('juggler','torch_curtain'):
         is_curtain=key=='torch_curtain'
         phase_offset=(3927-3832)/FPS if is_curtain else 0
-        clown=S.person('clown',loc=(-19,-30,2),yaw=180)
+        clown=S.person('clown',loc=(-19,-30.4,2),yaw=180)
         pose(clown,0,{'arms.swing':98,'arms.twist':-18,'head.nod':-9},face='happy')
         for k in range(int(d/.23)+1):
             t=k*.23
@@ -1068,27 +1094,41 @@ def make_festival(S):
                 # all of the flames across the clown's hat.
                 p,r=juggle_pose(t,j,phase_offset)
                 if is_curtain and j==0:
-                    start_u=(phase_offset*1.25)%1
-                    angle0=math.tau*start_u
-                    start,_=juggle_pose(0,j,phase_offset)
-                    contact=(-23.2,-27.55,6.4)
-                    v=clamp(t/1.10);p=mix(start,contact,v);p[2]+=3.6*math.sin(math.pi*v)
-                    r=(0,360*start_u+(-70-360*start_u)*v,0)
-                    if t>1.10:
-                        fall=smooth((t-1.10)/max(.1,d-1.10))
-                        p=mix(contact,(-23.2,-27.55,2.1),fall);r=(0,-70-20*fall,0)
+                    # F3927 cuts to the left curtain, following one falling
+                    # club through the close insert. Keep its impact on the
+                    # visible cloth, before any flood/steam exists.
+                    if t>.45:
+                        start,rotation=juggle_pose(.45,j,phase_offset)
+                        u=clamp((t-.45)/max(.01,d-.45-.033))
+                        p=mix(start,(-23.5,-27.62,2.15),u)
+                        p[2]+=3.8*math.sin(math.pi*u)
+                        r=(0,rotation[1]+(-90-rotation[1])*u,0)
                 return world(f'torch_{j}',p,r)
             S.prop(f'torch_{j}','torch',torch)
         if is_curtain:
             pose(clown,1.00,'hands_on_head',face='shock',dur=.12)
-            S.action(lambda t:{'stage_fire':.7*smooth((t-1.10)/max(.1,d-1.10)),
-                               'smoke':.22*smooth((t-1.10)/max(.1,d-1.10))})
-            camera(S,(-19.5,-28.8,6.9),(-19.5,-48,8.7),49,
-                     (-19.4,-28.6,6.7),(-19.3,-46.8,8.5))
+            S.action(lambda t:{'stage_fire':.30*smooth((t-1.32)/max(.1,d-1.32)),
+                               'smoke':0})
+            cam=camera(S,(-19,-30,6.14),(-19,-39.78,11.37),85.24)
+            def follow_torch(at,duration,target,position,fov):
+                delta=[position[i]-target[i] for i in range(3)]
+                distance=math.sqrt(sum(v*v for v in delta))
+                az=math.degrees(math.atan2(-delta[0],delta[1]))
+                previous=cam.ch['az'].sample(at)
+                az=previous+((az-previous+180)%360-180)
+                cam.move(at,duration,tx=target[0],ty=target[1],tz=target[2],
+                         dist=distance,az=az,
+                         el=math.degrees(math.asin(delta[2]/distance)),fov=fov)
+            # Source 131.35..131.95 tilts upward after the bad throw, then
+            # 131.95..132.25 follows the club down into the left curtain.
+            follow_torch(.43,.46,(-20.3,-28,10.0),(-20.1,-39.0,11.2),62)
+            follow_torch(.89,.20,(-22.0,-27.5,11.2),(-22.3,-38.0,11.1),58)
+            follow_torch(1.09,.30,(-24.0,-27.3,4.4),(-24.0,-38.5,8.1),58)
         else:
-            cam=camera(S,(-19,-30,6.6),(-19,-48,7.6),49,(-19,-30,6.6),(-18.6,-46.8,7.4))
+            cam=camera(S,(-19,-30,6.14),(-19,-39.78,11.37),85.24,
+                         (-19,-30,6.14),(-18.92,-39.56,11.26))
             # Same-stage short pull recorded inside this production unit.
-            cam.move(1.85,.12,dist=cam.ch['dist'].sample(1.85)*1.06,tz=6.6)
+            cam.move(1.85,.12,dist=cam.ch['dist'].sample(1.85)*1.025,tz=6.14)
     elif key=='crowd_trapped':
         crowd=festival_people(S,panic=True)
         camera(S,(0,-45.4,3.2),(0,-63,6.6),39,(0,-45.4,3.3),(0,-61.6,6.3))
@@ -1127,15 +1167,16 @@ def make_festival(S):
             pose(a,.08+(i%3)*.035,{'head.nod':-27,'arms.swing':10},face='shock',dur=.14)
         # Two citizens frame the bottom of a low upward view. The boy and
         # wheel must remain visible together above the real height of the dam.
-        for a,x,y,yaw in ((crowd[0],-8.95,-44.35,-93.3),
-                          (crowd[1],-7.05,-44.45,86.7)):
+        for a,x,y,yaw in ((crowd[0],-8.50,-20.10,-93.3),
+                          (crowd[1],-6.20,-20.10,86.7)):
             a.key(0,{'root.x':x,'root.y':y,'root.yaw':yaw,'head.nod':-8})
             pose(a,0,{'head.nod':-8,'arms.swing':3,'arms.raise':0},face='shock',dur=.01)
             pose(a,.10,{'head.nod':-48},face='shock',dur=.22)
             a.nospring(['head'],0,d+.2)
-        hero=S.person('hero',loc=(-6,2.2,18),yaw=180,face='happy')
+        hero=S.person('hero',loc=(-7.05,.25,18),yaw=180,face='happy')
         pose(hero,0,'both_arms_up',face='happy')
-        camera(S,(-8,2,9.2),(-8,-50,5.4),43,(-8,2,9.2),(-8,-49.6,5.45))
+        camera(S,(-7.4,2,8.30),(-7.4,-24.3,6.0),64.4,
+                 (-7.4,2,8.30),(-7.4,-24.15,6.0))
     elif key=='wet_newspaper':
         # The folded page spans z=.08..18, entirely below the shallow surface
         # at z=.29. No panel crosses the water plane and produces blue strips.

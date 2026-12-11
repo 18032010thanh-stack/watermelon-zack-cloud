@@ -29,7 +29,20 @@ def _pbr_material(R,name,prefix,metallic,normal_strength):
 
 
 def rock_material(R):
-    return _pbr_material(R,'dam_acquired_mossy_rock_v7','mossy_rock',0,.70)
+    ma=_pbr_material(R,'dam_acquired_mossy_rock_v7','mossy_rock',0,.43)
+    if not ma.get('r01_grey_moss_v8'):
+        nt=ma.node_tree;bs=nt.nodes['Principled BSDF']
+        source=bs.inputs['Base Color'].links[0].from_socket
+        hsv=nt.nodes.new('ShaderNodeHueSaturation')
+        hsv.inputs['Saturation'].default_value=.57
+        hsv.inputs['Value'].default_value=1.52
+        nt.links.new(source,hsv.inputs['Color'])
+        grey=nt.nodes.new('ShaderNodeMixRGB');grey.inputs[0].default_value=.22
+        grey.inputs[2].default_value=(.34,.36,.35,1)
+        nt.links.new(hsv.outputs['Color'],grey.inputs[1])
+        nt.links.new(grey.outputs[0],bs.inputs['Base Color'])
+        ma['r01_grey_moss_v8']=True
+    return ma
 
 
 def rust_material(R):
@@ -69,7 +82,7 @@ def rock_chunk(R,name,loc,radii,material,seed=0):
         for axis in range(3):
             q[axis]=(q[axis]*(1+warp)+.035*math.sin(p[(axis+1)%3]*7+phase+axis))*radii[axis]
         vertex.co=q
-    for face in ob.data.polygons:face.use_smooth=False
+    for face in ob.data.polygons:face.use_smooth=True
     ob.data.update()
     surface_uv(ob,8,(seed*.173,seed*.231))
     return ob
