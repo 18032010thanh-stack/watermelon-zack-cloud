@@ -35,8 +35,8 @@ def load_request(path):
         or width > 2160 or width % 2 or height % 2 or height * 9 != width * 16):
         raise ValueError("Require an even-size 9:16 raster within the task limits")
     parallel = cfg.get("max_parallel", 1)
-    if not isinstance(parallel, int) or not 1 <= parallel <= 8:
-        raise ValueError("max_parallel must be 1..8 for this task request")
+    if not isinstance(parallel, int) or not 1 <= parallel <= 16:
+        raise ValueError("max_parallel must be 1..16 for this task request")
     matrix = cfg.get("matrix")
     if not isinstance(matrix, list) or not 1 <= len(matrix) <= 32:
         raise ValueError("Expected 1..32 explicit shards")

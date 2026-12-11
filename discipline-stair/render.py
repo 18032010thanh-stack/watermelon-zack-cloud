@@ -155,6 +155,8 @@ def assemble_canvas(frame):
     placed=[]
     for q in names:
         half=len(q['text'])*q['size']*.31;origin=q['y']
+        if -20<q['x']<1100 and 0<q['y']<1920:
+            q['x']=max(half+14,min(1080-half-14,q['x']))
         def intersects(y):
             return any(abs(q['x']-x)<half+w+8 and abs(y-yy)<35 for x,yy,w in placed)
         if intersects(origin):

@@ -56,5 +56,10 @@ Video xuất H.264, yuv420p, 1080 × 1920, 30 fps; AAC stereo khi có âm thanh;
 |---|---|---|---|
 | P01 / commit `3681f6ae` | 8 ảnh 1080 × 1920 / 8 samples | Blender 5.0.1 trên GitHub | Đủ ảnh, hash/CRC/decode PASS |
 | P02 / commit `aa08c974` | 4 đoạn × 45 frame / 540 × 960 / 16 samples | Blender 5.0.1 trên GitHub | Đủ 180 ảnh, 4 job PASS |
+| P03 / commit `c188f017` | 12 ảnh 1080 × 1920 / 32 samples | Blender 5.0.1 trên GitHub | Đủ 12 ảnh, 4 job PASS |
 
 Sau P02, đã tiếp tục hiệu chỉnh bố cục đạo cụ, vị trí Distraction, tư thế ghì Doubt, độ tối bối cảnh, chiều cao chữ và lớp sáng chiếu nghỉ. Các ảnh/clip chẩn đoán trước đó không đại diện toàn bộ các sửa đổi mới này. Request hiện tại và commit của run là căn cứ tái tạo chính xác mỗi lượt xuất.
+
+## Yêu cầu xuất đầy đủ
+
+Request `final-f01-v004` giữ 1080 × 1920, 32 samples, chia chính xác [0,1107) thành 16 shard, mỗi shard tối đa 70 frame. Trần song song 16 để dùng slot khi GitHub có sẵn; số job chạy thực tế còn phụ thuộc các workflow khác và giới hạn tài khoản. Sau P03 chỉ điều chỉnh vị trí nhãn khi chạm mép ảnh để chữ không bị cắt, cùng cấu hình chia việc; không đổi rig hoặc đạo cụ.
