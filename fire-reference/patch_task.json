@@ -1,0 +1,33 @@
+{
+  "task_id": "fire-reference-20261211",
+  "base_commit": "afe52e678fc54359781625cdc79fe58472f632ff",
+  "base_run_id": 48744947388,
+  "base_revision": 5,
+  "base_affected_interval": [
+    1274,
+    1456
+  ],
+  "patch_interval": [
+    1274,
+    1298
+  ],
+  "affected_lane": "madness",
+  "changed_motion_frames": [
+    1278,
+    1279,
+    1280,
+    1281,
+    1282,
+    1283,
+    1284,
+    1285,
+    1286,
+    1287,
+    1288,
+    1289,
+    1290
+  ],
+  "reason": "Keep the withdrawing injured leg behind the concrete until the full stroke clears the actual tilted slab edge; no trajectory changes.",
+  "base_reuse": "15 encoded R5 shards unchanged; only the affected 182-frame shard is decoded, patched and encoded again.",
+  "user_quality_approval": false
+}

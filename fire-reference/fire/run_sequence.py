@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -70,6 +71,26 @@ def main():
        'run_id':os.environ.get('GITHUB_RUN_ID'),'run_attempt':os.environ.get('GITHUB_RUN_ATTEMPT'),
        'elapsed_s':round(time.monotonic()-started,3),'video_sha256':hashlib.sha256(movie.read_bytes()).hexdigest(),
        'file':movie.name,'decode':'PASS','audio':'silent visual review','user_quality_approval':False}
+    task=json.loads((ROOT/'reference_task.json').read_text())
+    if task['mode']=='patch':
+        patch_task=json.loads((ROOT/'patch_task.json').read_text())
+        assert patch_task['patch_interval']==[a.start,a.end] and a.stride==1
+        raw_dir=deliver/'raw_patch_frames';raw_dir.mkdir(exist_ok=True)
+        entries=[]
+        for n,frame in enumerate(frames):
+            target=raw_dir/f'FIRE_F{frame:06d}.png'
+            shutil.copyfile(output/'assembled'/f'{n:06d}.png',target)
+            entries.append({'source_frame':frame,'file':target.name,
+                'sha256':hashlib.sha256(target.read_bytes()).hexdigest(),'width':1080,'height':1920})
+        raw_manifest={'task':receipt['task'],'commit':receipt['commit'],'run_id':receipt['run_id'],
+            'run_attempt':receipt['run_attempt'],
+            'start_frame':a.start,'end_frame_exclusive':a.end,'frames':entries}
+        raw_path=raw_dir/'manifest.json'
+        raw_path.write_text(json.dumps(raw_manifest,indent=2)+'\n')
+        receipt['raw_patch_manifest']='raw_patch_frames/manifest.json'
+        receipt['raw_patch_manifest_sha256']=hashlib.sha256(raw_path.read_bytes()).hexdigest()
+        receipt['patch_task_sha256']=hashlib.sha256((ROOT/'patch_task.json').read_bytes()).hexdigest()
+        shutil.copyfile(ROOT/'patch_task.json',deliver/'patch_task.json')
     (deliver/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
     (deliver/'ffprobe.json').write_text(json.dumps(probe,indent=2)+'\n')
     print('FIRE_SEQUENCE_COMPLETE '+json.dumps({k:v for k,v in receipt.items() if k!='source_frames'}),flush=True)

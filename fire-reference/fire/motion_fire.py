@@ -367,7 +367,13 @@ def _madness(t):
                'knee_r':(x+1.03,.32),'foot_r':(x+1.32,.035)}
         p=blend(crawl(56.5,t),final,ramp(t,40.75,41.8));cam=camera(x-.47,9.0,z=.93)
     props['slab']=prop(30.981,mix(3.4,.20,ramp(t,15.25,15.63)),angle=.06,visible=t>=15.25,scale=(.96/1.8,1.,.34/.4))
-    hero=actor('hero',p,color,injured=injured,injured_leg='l',pinned_leg=('l' if 15.25<=t<21.3 else None))
+    # Keep the withdrawing leg behind the concrete until its full stroke has
+    # cleared the tilted slab's conservative right edge. A time-only release
+    # at 21.30 s exposed the still-covered shin for one frame.
+    slab_right=30.981+.48*math.cos(.06)+.17*math.sin(.06)
+    covered_ankle=min(p[k][0] for k in ('hip','knee_l','foot_l'))-.045<=slab_right
+    pinned=(15.25<=t<21.3) or (21.3<=t<21.75 and covered_ankle)
+    hero=actor('hero',p,color,injured=injured,injured_leg='l',pinned_leg=('l' if pinned else None))
     rank='2ND' if t>=2413/60 else ''
     return {'actors':_npc_runs(t,cam,0)+[hero],'camera':cam,'props':props,'events':events,
             'labels':{'title':'MADNESS','rank':rank,'saved':None,'color':color}}

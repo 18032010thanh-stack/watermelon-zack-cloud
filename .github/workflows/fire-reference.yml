@@ -8,6 +8,7 @@ on:
       - 'fire-reference/assets/**'
       - 'fire-reference/reference/**'
       - 'fire-reference/reference_task.json'
+      - 'fire-reference/patch_task.json'
       - 'fire-reference/v10/**'
       - '.github/workflows/fire-reference.yml'
   workflow_dispatch:
@@ -39,7 +40,7 @@ jobs:
           import json,os
           c=json.load(open('fire-reference/reference_task.json'))
           assert c['task_id']=='fire-reference-20261211'
-          assert c['mode'] in ('stills','review','preview','full')
+          assert c['mode'] in ('stills','review','preview','full','patch')
           assert c['frame_count']==2910 and c['fps']==60
           f=c['proof_frames'];assert f and len(f)<=6 and all(type(x)is int and 0<=x<2910 for x in f)
           if c['mode']=='full':
@@ -49,6 +50,14 @@ jobs:
                   assert s['stride']==1 and s['start']==end and s['start']<s['end']<=2910
                   end=s['end']
               assert end==2910
+          if c['mode']=='patch':
+              p=json.load(open('fire-reference/patch_task.json'))
+              assert p['task_id']==c['task_id']
+              assert p['base_commit']=='afe52e678fc54359781625cdc79fe58472f632ff'
+              assert p['base_run_id']==48744947388
+              assert p['patch_interval']==[1274,1298]
+              assert p['base_affected_interval']==[1274,1456]
+              assert c['sequences']==[{'start':1274,'end':1298,'stride':1}]
           with open(os.environ['GITHUB_OUTPUT'],'a') as out:
               out.write('frames='+json.dumps(f,separators=(',',':'))+'\n')
               out.write('revision='+str(int(c['revision']))+'\n')
@@ -67,6 +76,44 @@ jobs:
           path: fire-reference/output/bake/
           if-no-files-found: error
           retention-days: 14
+
+  assemble_patch:
+    needs: [plan, sequence]
+    if: needs.plan.outputs.mode == 'patch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: fire-reference
+      - name: Restore the exact successful R5 base shards
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48744947388
+          pattern: fire-r5-sequence-*
+          path: fire-base-shards
+      - name: Restore this run's bounded patch
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: fire-r${{ needs.plan.outputs.revision }}-sequence-*
+          path: fire-patch
+      - name: Assemble the corrected master with explicit source provenance
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 update
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 install -y --no-install-recommends ffmpeg python3-pil
+          python3 fire-reference/fire/assemble_patch.py --base fire-base-shards --patch fire-patch --output fire-reference/output/patched-final
+      - name: Publish the corrected full visual master
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fire-r${{ needs.plan.outputs.revision }}-visual-master-${{ github.run_attempt }}
+          path: fire-reference/output/patched-final/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Collect supplied V10 status
+        if: always()
+        run: python3 fire-reference/v10/vendor/tools/render-control/status.py --repo "$GITHUB_REPOSITORY" --run "$GITHUB_RUN_ID" --json /tmp/fire-status.json
 
   proof:
     needs: plan
@@ -98,6 +145,7 @@ jobs:
         run: bash fire-reference/v10/runtime/setup-blender.sh
       - name: Install image assembly dependency
         run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 update
           sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 install -y --no-install-recommends python3-pil fonts-dejavu-core
           blender --version
           ffmpeg -version | head -1
@@ -151,7 +199,9 @@ jobs:
       - name: Install V10 runtime
         run: bash fire-reference/v10/runtime/setup-blender.sh
       - name: Install compositor dependency
-        run: sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 install -y --no-install-recommends python3-pil fonts-dejavu-core
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 update
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 install -y --no-install-recommends python3-pil fonts-dejavu-core
       - name: Render exact interval and encode
         env:
           FIRE_START: ${{ matrix.segment.start }}
@@ -195,6 +245,7 @@ jobs:
           path: fire-shards
       - name: Assemble verified complete source-frame coverage
         run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 update
           sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 install -y --no-install-recommends ffmpeg
           python3 fire-reference/fire/assemble_sequences.py --input fire-shards --output fire-reference/output/final
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

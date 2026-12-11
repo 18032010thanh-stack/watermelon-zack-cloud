@@ -125,3 +125,33 @@ F945 is15.75s. Exact source frame945 was decoded for this comparison. Material s
 - **Mania:** source at15.75s runs/jumps past a prone gray person and broken rubble. An unchanged clean repeating office misses that staging.
 
 Carry pose caution sent to the motion author for the next review: sourceF1698/28.3s does contain a blue limb protruding left behind the shoulder, tip around(555,1127), but it is below the head center(590,1115), not raised above the head. The other visible blue arm forms a bent support shape around shoulder(590,1138), elbow(598,1170), hand(608,1140). Do not remove both arms downwards merely to avoid the protrusion; match the observed support silhouette.
+
+## R5 targeted review — newly rendered actions
+
+Receipt: `receipts/received_r5_batch1.json`. Actual media reviewed are the 60 fps GitHub shards covering F1092–1273, F1274–1455, F1820–2001 and F2002–2183. Decode/hash/fps checks were already completed by the root agent and were not repeated. This review did not repeat source research.
+
+### Material finding: Madness foot release at F1278
+
+The splice F1273→F1274 preserves character, camera and slab placement. A separate visible occlusion discontinuity occurs at **F1277→F1278 (21.30 seconds)**: the injured shin changes from behind the slab to in front of its visible face in one frame while the foot is still inside the slab's horizontal span. Approximately 35 px of red shin, plus part of the foot/leg silhouette, becomes visible abruptly. The slab's right edge is around x483 in this close-up. This is a depth-order pop during foot release, not a shard-splice defect.
+
+Analysis frame evidence: `../analysis/r5_new_action_review/foot_adj_02.png` is F1277; `foot_adj_03.png` is F1278; `foot_adj_04.png` is F1279. The frame extraction list was n2,n3,n4,n5 relative to the F1274 shard, so the first crop is F1276. The affected render branch stops assigning `pinned_leg` at t=21.3. Root and motion author were notified; this note does not imply an approved implementation change or a corrected render.
+
+### Discipline lever: lowering observed; final hand release pending
+
+The available shard ends at **F1455 = 24.25 seconds**. Through that frame, the lever/slab lower in sequence and the victim has withdrawn before the slab reaches the floor. The hand release/run branch begins at **24.30 seconds, F1458**, so the present shard cannot establish continuity across that boundary. Review F1456–1470 from the next shard before declaring the release passed.
+
+### Motivation to Purpose: outcome passes; contrast limitation
+
+The label and character treatment change at F2034 = 33.90 seconds, matching the previously measured event time. The hero continues lifting the slab; the victim withdraws and the slab is lowered afterward. No reversal of the rescue outcome or character teleport was observed in the sampled action frames through F2183.
+
+The bright panel-wide effect visibly lowers contrast between hands, slab and background during the transformation, and the large central PURPOSE title temporarily covers part of the actor. These are readability/fidelity limitations to report honestly, not evidence of an incorrect story outcome. Without reopening source analysis, this review does not assert that the effect duration or opacity is an exact source match.
+
+R5 batch-one review is therefore **not an unconditional visual pass**: the Madness depth pop is confirmed, and the Discipline release boundary remains pending the next actual render segment.
+
+### R5 follow-up: actual Discipline F1456–1470
+
+The next actual clip, `R05_FIRE_001456_001638_60fps.mp4`, resolves the release-boundary uncertainty above. F1456–1470 was decoded and inspected, including seven representative images and head-position measurements for all 15 frames.
+
+F1457–1459 retain the crouched pose. The hero then rises and begins the jump/run transition through successive intermediate poses; the hands leave the lever, the lever stays on the floor, and the victim remains outside the lowered slab. There is no visible pose teleport at F1458 or at the shard splice. Approximate lane-local head center moves from (358,176) at F1458–1459 to (409,92) at F1470; the largest adjacent displacement is 6 px horizontally and 10 px vertically, with a progressive acceleration/deceleration sequence rather than an isolated jump.
+
+The rise/jump is brisk, about 0.2 seconds, which gives it a light physical feel. This is a smaller movement-quality limitation, not an incorrect rescue outcome or a new material continuity defect. **Discipline release passes this targeted check; no additional correction is requested for this segment.** The separately confirmed Madness foot-depth pop is still a distinct finding until a corrected actual render is received. This targeted pass is not a declaration that the full video is user-approved or an exact source match.

@@ -61,3 +61,11 @@ Run [48739625757](https://github.com/18032010thanh-stack/watermelon-zack-cloud/a
 Ảnh cho thấy còn sai staging/camera của Madness ngã và Motivation ngồi; camera/đạo cụ ngoài cửa; beam ngắn; khe hở thật ở đòn bẩy. Đã đo mesh nhập: lever cao .08m và sâu .13m, thay vì coi .13m là chiều cao. R3 sửa theo mesh thật, không chỉ kiểm tọa độ target.
 
 Chu kỳ chạy nguồn của Discipline có 8 sample đã ghi rõ đo/nội suy, khoảng37frame/0,6167s. Motion R3 áp dụng chu kỳ này và bàn chân trụ được kiểm trong world. Hai đoạn xem thử tiếp theo 0–2s và22–24s ở30fps dùng để đánh giá chạy/đòn bẩy và đo chi phí render batch; bản đủ vẫn dự kiến60fps.
+
+## R5 đủ 16 đoạn; R6 phục hồi ghép và sửa hẹp
+
+Run R5 `48744947388`, commit `afe52e678fc54359781625cdc79fe58472f632ff`: cả 16 đoạn, 2910 frame ở60fps, đã render, tải và decode thành công. 48 PNG review và16 clip đã đưa vào chat ngay khi nhận. Assembly chưa chạy tới Python: Ubuntu mirror trả404 cho libsndfile1, apt-get thoát100. Giữ nguyên tất cả output, không render lại16đoạn.
+
+Kiểm actual phát hiện chân Madness đổi lớp hiển thị đột ngột tại F1277→1278. R6 giữ chân sau slab tới khi toàn bộ nét chân vượt mép phải; chỉ thuộc tính pinned_leg đổi ởF1278..1290. Đã so toàn bộ11640lane-framepose: mọi giá trị khác và mọi frame ngoài khoảng này giữ nguyên. Render24frameF1274..1297 để có biên đối chiếu, thay đúng24PNG raw vào đoạn1274..1456. 15MP4 R5 khác giữ nguyênbyte; đoạn bị sửa được mã hóa lại từ158frameR5đã giải mã và24PNG R6.
+
+Workflow R6 cập nhật apt indexes trước install để giải quyết404, pinruntime/actionsV10 giữ nguyên. Finalreceipt ghi rõ nguồnR5/R6; không gán nhầm toàn bộ phim là render mới. Chưa có người dùng duyệt chất lượng; chưa đóng gói quy trình phim mới.
