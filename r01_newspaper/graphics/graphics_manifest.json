@@ -1,0 +1,904 @@
+{
+  "project": "R01_REFERENCE_REBUILD",
+  "generated_from_code": true,
+  "source_images_embedded_in_output": false,
+  "fonts": {
+    "family": "Liberation Serif / Liberation Sans",
+    "license": "SIL Open Font License 1.1",
+    "license_file": "fonts/LIBERATION_LICENSE.txt",
+    "files": [
+      "LiberationSerif-Regular.ttf",
+      "LiberationSerif-Bold.ttf",
+      "LiberationSans-Regular.ttf",
+      "LiberationSans-Bold.ttf",
+      "LiberationSans-BoldItalic.ttf"
+    ],
+    "modified_font_files": false,
+    "vietnamese_glyph_coverage": "Checked every printed Unicode character against each selected font cmap."
+  },
+  "paper_layout": {
+    "canvas_px": [
+      2048,
+      2048
+    ],
+    "width_over_height": 1.0,
+    "status": "Near-square working layout, inferred from oblique source views; physical paper aspect was not directly measurable. Refine the plane/UV and typography in matching camera, do not treat this as a surveyed dimension.",
+    "uv_orientation": "PNG top is masthead; apply normal UV orientation. Do not flip the texture to compensate for a back-facing mesh; fix mesh normal/UV instead.",
+    "source_photo_policy": "Blank photo slots must be filled with new production renders. No image cropped from competitor video is in these assets."
+  },
+  "assets": [
+    {
+      "asset_id": "news_opening",
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "rgba": true,
+      "background": "#fffef4",
+      "files": {
+        "png": "news_opening.png",
+        "ink": "news_opening_ink.png",
+        "outlined_svg": "news_opening.svg",
+        "editable_svg": "news_opening_editable.svg",
+        "composed_png": "news_opening.png"
+      },
+      "text": [
+        {
+          "text": "BÁO NGÀY MAI",
+          "font_key": "serif",
+          "font_px": 249.0,
+          "box_px": [
+            95,
+            105,
+            1858,
+            240
+          ],
+          "baseline_px": 331.0,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "SỐ RA NGÀY MAI · CHƯA SAI LẦN NÀO · GIÁ 2.000 ĐỒNG",
+          "font_key": "sans_bold",
+          "font_px": 51.0,
+          "box_px": [
+            118,
+            378,
+            1812,
+            49
+          ],
+          "baseline_px": 424.5,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "TIN CỦA NGÀY MAI",
+          "font_key": "sans_bold",
+          "font_px": 157.0,
+          "box_px": [
+            100,
+            476,
+            1848,
+            170
+          ],
+          "baseline_px": 630.0,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        }
+      ],
+      "photo_slot": {
+        "rect_px": [
+          106,
+          730,
+          876,
+          1210
+        ],
+        "rect_uv_top_left": [
+          0.0517578125,
+          0.3564453125,
+          0.427734375,
+          0.5908203125
+        ],
+        "mask": "news_opening_photo_mask.png",
+        "image_supplied": true,
+        "expected_source": "New render of R01 character or environment; no source video crop embedded",
+        "compose_command": "python graphics/compose_paper_photo.py news_opening path/to/new_render.png path/to/completed_page.png",
+        "source_photo": "photos/town.png",
+        "source_photo_sha256": "f71751aa6f44097e2fca6d6c46bfbb411a8c6f5aacc132188dae85bde7309dc5",
+        "source_type": "NEW_R01_PRODUCTION_RENDER",
+        "reference_video_pixels_used": false
+      },
+      "source_frame_seconds": [
+        2.0
+      ],
+      "description": "Newspaper print layout with new production town photograph: town/street photograph from the new scene",
+      "status": "PHOTO_COMPOSED_PENDING_IN_SCENE_COMPARISON",
+      "origin": "Generated shapes and typography from this script; no cropped reference image inside graphic."
+    },
+    {
+      "asset_id": "news_baker",
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "rgba": true,
+      "background": "#fffef4",
+      "files": {
+        "png": "news_baker.png",
+        "ink": "news_baker_ink.png",
+        "outlined_svg": "news_baker.svg",
+        "editable_svg": "news_baker_editable.svg"
+      },
+      "text": [
+        {
+          "text": "BÁO NGÀY MAI",
+          "font_key": "serif",
+          "font_px": 249.0,
+          "box_px": [
+            95,
+            105,
+            1858,
+            240
+          ],
+          "baseline_px": 331.0,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "SỐ RA NGÀY MAI · CHƯA SAI LẦN NÀO · GIÁ 2.000 ĐỒNG",
+          "font_key": "sans_bold",
+          "font_px": 51.0,
+          "box_px": [
+            118,
+            378,
+            1812,
+            49
+          ],
+          "baseline_px": 424.5,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "ÔNG THỢ LÀM BÁNH RÔ",
+          "font_key": "sans_bold",
+          "font_px": 130.0,
+          "box_px": [
+            100,
+            469,
+            1848,
+            140
+          ],
+          "baseline_px": 585.0,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "LÀM RƠI BÁNH CƯỚI",
+          "font_key": "sans_bold",
+          "font_px": 145.0,
+          "box_px": [
+            100,
+            619,
+            1848,
+            140
+          ],
+          "baseline_px": 752.5,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        }
+      ],
+      "photo_slot": {
+        "rect_px": [
+          106,
+          810,
+          876,
+          1130
+        ],
+        "rect_uv_top_left": [
+          0.0517578125,
+          0.3955078125,
+          0.427734375,
+          0.5517578125
+        ],
+        "mask": "news_baker_photo_mask.png",
+        "image_supplied": false,
+        "expected_source": "New render of R01 character or environment; no source video crop embedded",
+        "compose_command": "python graphics/compose_paper_photo.py news_baker path/to/new_render.png path/to/completed_page.png"
+      },
+      "source_frame_seconds": [
+        14.0
+      ],
+      "description": "Newspaper print layout with blank photo slot: portrait of the recreated baker Rô",
+      "status": "TYPOGRAPHY_READY_PHOTO_PENDING_IN_SCENE_COMPARISON",
+      "origin": "Generated shapes and typography from this script; no cropped reference image inside graphic."
+    },
+    {
+      "asset_id": "news_hero_headline",
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "rgba": true,
+      "background": "#fffef4",
+      "files": {
+        "png": "news_hero_headline.png",
+        "ink": "news_hero_headline_ink.png",
+        "outlined_svg": "news_hero_headline.svg",
+        "editable_svg": "news_hero_headline_editable.svg"
+      },
+      "text": [
+        {
+          "text": "BÁO NGÀY MAI",
+          "font_key": "serif",
+          "font_px": 249.0,
+          "box_px": [
+            95,
+            105,
+            1858,
+            240
+          ],
+          "baseline_px": 331.0,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "SỐ RA NGÀY MAI · CHƯA SAI LẦN NÀO · GIÁ 2.000 ĐỒNG",
+          "font_key": "sans_bold",
+          "font_px": 51.0,
+          "box_px": [
+            118,
+            378,
+            1812,
+            49
+          ],
+          "baseline_px": 424.5,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "BÉ TRAI 11 TUỔI NHẤN CHÌM CẢ",
+          "font_key": "sans_bold",
+          "font_px": 117.0,
+          "box_px": [
+            100,
+            469,
+            1848,
+            140
+          ],
+          "baseline_px": 591.0,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "THỊ TRẤN TRONG BIỂN NƯỚC",
+          "font_key": "sans_bold",
+          "font_px": 126.0,
+          "box_px": [
+            100,
+            619,
+            1848,
+            140
+          ],
+          "baseline_px": 734.0,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        }
+      ],
+      "photo_slot": {
+        "rect_px": [
+          106,
+          810,
+          876,
+          1130
+        ],
+        "rect_uv_top_left": [
+          0.0517578125,
+          0.3955078125,
+          0.427734375,
+          0.5517578125
+        ],
+        "mask": "news_hero_headline_photo_mask.png",
+        "image_supplied": false,
+        "expected_source": "New render of R01 character or environment; no source video crop embedded",
+        "compose_command": "python graphics/compose_paper_photo.py news_hero_headline path/to/new_render.png path/to/completed_page.png"
+      },
+      "source_frame_seconds": [
+        30.0,
+        150.0
+      ],
+      "description": "Newspaper print layout with blank photo slot: portrait of the recreated sailor-shirt hero",
+      "status": "TYPOGRAPHY_READY_PHOTO_PENDING_IN_SCENE_COMPARISON",
+      "origin": "Generated shapes and typography from this script; no cropped reference image inside graphic."
+    },
+    {
+      "asset_id": "news_rain",
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "rgba": true,
+      "background": "#fffef4",
+      "files": {
+        "png": "news_rain.png",
+        "ink": "news_rain_ink.png",
+        "outlined_svg": "news_rain.svg",
+        "editable_svg": "news_rain_editable.svg"
+      },
+      "text": [
+        {
+          "text": "BÁO NGÀY MAI",
+          "font_key": "serif",
+          "font_px": 249.0,
+          "box_px": [
+            95,
+            105,
+            1858,
+            240
+          ],
+          "baseline_px": 331.0,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "SỐ RA NGÀY MAI · CHƯA SAI LẦN NÀO · GIÁ 2.000 ĐỒNG",
+          "font_key": "sans_bold",
+          "font_px": 51.0,
+          "box_px": [
+            118,
+            378,
+            1812,
+            49
+          ],
+          "baseline_px": 424.5,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "NGÀY MAI CÓ MƯA",
+          "font_key": "sans_bold",
+          "font_px": 157.0,
+          "box_px": [
+            100,
+            476,
+            1848,
+            170
+          ],
+          "baseline_px": 629.5,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        }
+      ],
+      "photo_slot": null,
+      "source_frame_seconds": [
+        6.0
+      ],
+      "description": "Weather edition with newly drawn rain icon; same masthead family.",
+      "status": "GENERATED_PRINT_PLATE_NEEDS_IN_SCENE_COMPARISON",
+      "origin": "Generated shapes and typography from this script; no cropped reference image inside graphic."
+    },
+    {
+      "asset_id": "news_traffic",
+      "dimensions_px": [
+        2048,
+        2048
+      ],
+      "rgba": true,
+      "background": "#fffef4",
+      "files": {
+        "png": "news_traffic.png",
+        "ink": "news_traffic_ink.png",
+        "outlined_svg": "news_traffic.svg",
+        "editable_svg": "news_traffic_editable.svg",
+        "composed_png": "news_traffic.png"
+      },
+      "text": [
+        {
+          "text": "BÁO NGÀY MAI",
+          "font_key": "serif",
+          "font_px": 249.0,
+          "box_px": [
+            95,
+            105,
+            1858,
+            240
+          ],
+          "baseline_px": 331.0,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "SỐ RA NGÀY MAI · CHƯA SAI LẦN NÀO · GIÁ 2.000 ĐỒNG",
+          "font_key": "sans_bold",
+          "font_px": 51.0,
+          "box_px": [
+            118,
+            378,
+            1812,
+            49
+          ],
+          "baseline_px": 424.5,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "KẸT XE TRÊN",
+          "font_key": "sans_bold",
+          "font_px": 130.0,
+          "box_px": [
+            100,
+            469,
+            1848,
+            140
+          ],
+          "baseline_px": 585.0,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "ĐƯỜNG CHÍNH",
+          "font_key": "sans_bold",
+          "font_px": 145.0,
+          "box_px": [
+            100,
+            619,
+            1848,
+            140
+          ],
+          "baseline_px": 752.5,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        }
+      ],
+      "photo_slot": {
+        "rect_px": [
+          106,
+          810,
+          876,
+          1130
+        ],
+        "rect_uv_top_left": [
+          0.0517578125,
+          0.3955078125,
+          0.427734375,
+          0.5517578125
+        ],
+        "mask": "news_traffic_photo_mask.png",
+        "image_supplied": true,
+        "expected_source": "New render of R01 character or environment; no source video crop embedded",
+        "compose_command": "python graphics/compose_paper_photo.py news_traffic path/to/new_render.png path/to/completed_page.png",
+        "source_photo": "photos/town.png",
+        "source_photo_sha256": "f71751aa6f44097e2fca6d6c46bfbb411a8c6f5aacc132188dae85bde7309dc5",
+        "source_type": "NEW_R01_PRODUCTION_RENDER",
+        "reference_video_pixels_used": false
+      },
+      "source_frame_seconds": [
+        8.0
+      ],
+      "description": "Newspaper print layout with new production town photograph: town/street photograph from the new scene",
+      "status": "PHOTO_COMPOSED_PENDING_IN_SCENE_COMPARISON",
+      "origin": "Generated shapes and typography from this script; no cropped reference image inside graphic."
+    },
+    {
+      "asset_id": "sign_lottery",
+      "dimensions_px": [
+        1600,
+        1000
+      ],
+      "rgba": true,
+      "background": "#553125",
+      "files": {
+        "png": "sign_lottery.png",
+        "ink": "sign_lottery_ink.png",
+        "outlined_svg": "sign_lottery.svg",
+        "editable_svg": "sign_lottery_editable.svg"
+      },
+      "text": [
+        {
+          "text": "CẤM",
+          "font_key": "sans_bold_italic",
+          "font_px": 340.0,
+          "box_px": [
+            165,
+            105,
+            1270,
+            335
+          ],
+          "baseline_px": 423.5,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "XỔ SỐ",
+          "font_key": "sans_bold_italic",
+          "font_px": 325.0,
+          "box_px": [
+            80,
+            475,
+            1440,
+            350
+          ],
+          "baseline_px": 794.0,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        }
+      ],
+      "photo_slot": null,
+      "source_frame_seconds": [
+        10.0,
+        12.0
+      ],
+      "description": "Two-line wooden lottery prohibition sign.",
+      "status": "GENERATED_PRINT_PLATE_NEEDS_IN_SCENE_COMPARISON",
+      "origin": "Generated shapes and typography from this script; no cropped reference image inside graphic."
+    },
+    {
+      "asset_id": "sign_newsroom",
+      "dimensions_px": [
+        1800,
+        980
+      ],
+      "rgba": true,
+      "background": "#7d7131",
+      "files": {
+        "png": "sign_newsroom.png",
+        "ink": "sign_newsroom_ink.png",
+        "outlined_svg": "sign_newsroom.svg",
+        "editable_svg": "sign_newsroom_editable.svg"
+      },
+      "text": [
+        {
+          "text": "TÒA SOẠN",
+          "font_key": "serif_bold",
+          "font_px": 210.0,
+          "box_px": [
+            150,
+            210,
+            1500,
+            230
+          ],
+          "baseline_px": 394.0,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "BÁO NGÀY MAI",
+          "font_key": "serif_bold",
+          "font_px": 200.0,
+          "box_px": [
+            130,
+            470,
+            1540,
+            250
+          ],
+          "baseline_px": 680.0,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        }
+      ],
+      "photo_slot": null,
+      "source_frame_seconds": [
+        68.0
+      ],
+      "description": "Newsroom name plaque, dark green with gold rim.",
+      "status": "GENERATED_PRINT_PLATE_NEEDS_IN_SCENE_COMPARISON",
+      "origin": "Generated shapes and typography from this script; no cropped reference image inside graphic."
+    },
+    {
+      "asset_id": "sign_fifty_years",
+      "dimensions_px": [
+        1100,
+        1500
+      ],
+      "rgba": true,
+      "background": "#ad9a60",
+      "files": {
+        "png": "sign_fifty_years.png",
+        "ink": "sign_fifty_years_ink.png",
+        "outlined_svg": "sign_fifty_years.svg",
+        "editable_svg": "sign_fifty_years_editable.svg"
+      },
+      "text": [
+        {
+          "text": "50 NĂM",
+          "font_key": "serif_bold",
+          "font_px": 160.0,
+          "box_px": [
+            150,
+            360.0,
+            800,
+            260
+          ],
+          "baseline_px": 558.5,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "CHƯA SAI",
+          "font_key": "serif_bold",
+          "font_px": 160.0,
+          "box_px": [
+            150,
+            620.0,
+            800,
+            260
+          ],
+          "baseline_px": 807.0,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "LẦN NÀO",
+          "font_key": "serif_bold",
+          "font_px": 160.0,
+          "box_px": [
+            150,
+            880.0,
+            800,
+            260
+          ],
+          "baseline_px": 1080.0,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        }
+      ],
+      "photo_slot": null,
+      "source_frame_seconds": [
+        68.0,
+        82.0,
+        88.0
+      ],
+      "description": "Framed assertion of fifty years without error; line breaks match interior/exterior variant.",
+      "status": "GENERATED_PRINT_PLATE_NEEDS_IN_SCENE_COMPARISON",
+      "origin": "Generated shapes and typography from this script; no cropped reference image inside graphic."
+    },
+    {
+      "asset_id": "sign_fifty_years_exterior",
+      "dimensions_px": [
+        1100,
+        1500
+      ],
+      "rgba": true,
+      "background": "#ad9a60",
+      "files": {
+        "png": "sign_fifty_years_exterior.png",
+        "ink": "sign_fifty_years_exterior_ink.png",
+        "outlined_svg": "sign_fifty_years_exterior.svg",
+        "editable_svg": "sign_fifty_years_exterior_editable.svg"
+      },
+      "text": [
+        {
+          "text": "50 NĂM",
+          "font_key": "serif_bold",
+          "font_px": 160.0,
+          "box_px": [
+            150,
+            320.0,
+            800,
+            215
+          ],
+          "baseline_px": 496.0,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "CHƯA",
+          "font_key": "serif_bold",
+          "font_px": 160.0,
+          "box_px": [
+            150,
+            535.0,
+            800,
+            215
+          ],
+          "baseline_px": 699.5,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "SAI",
+          "font_key": "serif_bold",
+          "font_px": 160.0,
+          "box_px": [
+            150,
+            750.0,
+            800,
+            215
+          ],
+          "baseline_px": 909.5,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "LẦN NÀO",
+          "font_key": "serif_bold",
+          "font_px": 160.0,
+          "box_px": [
+            150,
+            965.0,
+            800,
+            215
+          ],
+          "baseline_px": 1142.5,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        }
+      ],
+      "photo_slot": null,
+      "source_frame_seconds": [
+        68.0,
+        82.0,
+        88.0
+      ],
+      "description": "Framed assertion of fifty years without error; line breaks match interior/exterior variant.",
+      "status": "GENERATED_PRINT_PLATE_NEEDS_IN_SCENE_COMPARISON",
+      "origin": "Generated shapes and typography from this script; no cropped reference image inside graphic."
+    },
+    {
+      "asset_id": "sign_leaving_town",
+      "dimensions_px": [
+        1800,
+        650
+      ],
+      "rgba": true,
+      "background": "#d5dfe0",
+      "files": {
+        "png": "sign_leaving_town.png",
+        "ink": "sign_leaving_town_ink.png",
+        "outlined_svg": "sign_leaving_town.svg",
+        "editable_svg": "sign_leaving_town_editable.svg"
+      },
+      "text": [
+        {
+          "text": "RỜI THỊ TRẤN",
+          "font_key": "sans_bold",
+          "font_px": 190.0,
+          "box_px": [
+            135,
+            170,
+            1530,
+            300
+          ],
+          "baseline_px": 388.0,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        }
+      ],
+      "photo_slot": null,
+      "source_frame_seconds": [
+        94.0
+      ],
+      "description": "Road sign at the town exit.",
+      "status": "GENERATED_PRINT_PLATE_NEEDS_IN_SCENE_COMPARISON",
+      "origin": "Generated shapes and typography from this script; no cropped reference image inside graphic."
+    },
+    {
+      "asset_id": "sign_festival_tomorrow",
+      "dimensions_px": [
+        2000,
+        1000
+      ],
+      "rgba": true,
+      "background": "#af001d",
+      "files": {
+        "png": "sign_festival_tomorrow.png",
+        "ink": "sign_festival_tomorrow_ink.png",
+        "outlined_svg": "sign_festival_tomorrow.svg",
+        "editable_svg": "sign_festival_tomorrow_editable.svg"
+      },
+      "text": [
+        {
+          "text": "LỄ HỘI THỊ TRẤN",
+          "font_key": "sans_bold_italic",
+          "font_px": 207.0,
+          "box_px": [
+            140,
+            140,
+            1720,
+            300
+          ],
+          "baseline_px": 367.0,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "NGÀY MAI",
+          "font_key": "sans_bold_italic",
+          "font_px": 250.0,
+          "box_px": [
+            180,
+            535,
+            1640,
+            300
+          ],
+          "baseline_px": 794.5,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        }
+      ],
+      "photo_slot": null,
+      "source_frame_seconds": [
+        110.0
+      ],
+      "description": "Red festival announcement behind the crowd.",
+      "status": "GENERATED_PRINT_PLATE_NEEDS_IN_SCENE_COMPARISON",
+      "origin": "Generated shapes and typography from this script; no cropped reference image inside graphic."
+    },
+    {
+      "asset_id": "door_accusation",
+      "dimensions_px": [
+        2048,
+        1200
+      ],
+      "rgba": true,
+      "background": null,
+      "files": {
+        "png": "door_accusation.png",
+        "ink": "door_accusation_ink.png",
+        "outlined_svg": "door_accusation.svg",
+        "editable_svg": "door_accusation_editable.svg"
+      },
+      "text": [
+        {
+          "text": "KẺ HỦY DIỆT",
+          "font_key": "sans_bold_italic",
+          "font_px": 300.0,
+          "box_px": [
+            70,
+            80,
+            1908,
+            380
+          ],
+          "baseline_px": 381.0,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "THỊ TRẤN",
+          "font_key": "sans_bold_italic",
+          "font_px": 315.0,
+          "box_px": [
+            220,
+            630,
+            1608,
+            350
+          ],
+          "baseline_px": 921.5,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        }
+      ],
+      "photo_slot": null,
+      "source_frame_seconds": [
+        46.0,
+        48.0
+      ],
+      "description": "Transparent red painted accusation decal; apply over actual doorway material.",
+      "status": "GENERATED_PRINT_PLATE_NEEDS_IN_SCENE_COMPARISON",
+      "origin": "Generated shapes and typography from this script; no cropped reference image inside graphic."
+    },
+    {
+      "asset_id": "sign_festival_today",
+      "dimensions_px": [
+        2000,
+        1000
+      ],
+      "rgba": true,
+      "background": "#af001d",
+      "files": {
+        "png": "sign_festival_today.png",
+        "ink": "sign_festival_today_ink.png",
+        "outlined_svg": "sign_festival_today.svg",
+        "editable_svg": "sign_festival_today_editable.svg"
+      },
+      "text": [
+        {
+          "text": "LỄ HỘI",
+          "font_key": "sans_bold_italic",
+          "font_px": 293.0,
+          "box_px": [
+            140,
+            135,
+            1720,
+            310
+          ],
+          "baseline_px": 398.5,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        },
+        {
+          "text": "THỊ TRẤN",
+          "font_key": "sans_bold_italic",
+          "font_px": 294.0,
+          "box_px": [
+            140,
+            535,
+            1720,
+            310
+          ],
+          "baseline_px": 799.0,
+          "source_status": "VISUALLY_READABLE_REFERENCE_TEXT"
+        }
+      ],
+      "photo_slot": null,
+      "source_frame_seconds": [
+        128.0,
+        130.0,
+        146.0
+      ],
+      "description": "Festival stage banner: LỄ HỘI / THỊ TRẤN. No future-date wording. Root requested this variant for the festival/fire scene.",
+      "status": "GENERATED_PRINT_PLATE_NEEDS_IN_SCENE_COMPARISON",
+      "origin": "Generated shapes and typography from this script; no cropped reference image inside graphic."
+    }
+  ],
+  "limitations": [
+    "Font family matches serif/sans role but is a licensed substitute, not an identification of the source font.",
+    "The paper and door paint layout needs in-scene comparison under the matching camera.",
+    "Blank photo slots are not final approved newspaper textures.",
+    "Reference frames in evidence/ are for comparison only and must not be packaged as new generated artwork."
+  ]
+}
