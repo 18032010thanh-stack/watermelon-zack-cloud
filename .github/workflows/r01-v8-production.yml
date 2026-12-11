@@ -10,7 +10,7 @@ permissions:
   actions: read
 concurrency:
   group: r01-newspaper-final-v8
-  cancel-in-progress: false
+  cancel-in-progress: ${{ contains(github.event.head_commit.message, '[supersede-queued-gate]') }}
 env:
   PYTHONDONTWRITEBYTECODE: '1'
 jobs:

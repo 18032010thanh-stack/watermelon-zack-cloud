@@ -3,7 +3,7 @@
   "stage": "still",
   "repository": "18032010thanh-stack/watermelon-zack-cloud",
   "branch": "r01-newspaper-final-v8",
-  "created_at": "2026-12-11T15:12:49.953777+00:00",
+  "created_at": "2026-12-11T15:20:16.951907+00:00",
   "execution_authorized": true,
   "authorization_basis": "Current user request on 2026-12-11 explicitly authorizes Blender reconstruction, GitHub rendering through the final video, and three visual/motion/full-cut review passes.",
   "config": {
@@ -11,7 +11,7 @@
     "sha256": "a2ede1f7e5a2880a3b4cf8cb6a79299a1b48c52fe9ca5a6f7898cfabe9a22842",
     "bytes": 7259
   },
-  "render_inputs_sha256": "276b3608e62d4ce76a60caaf963e510e113e6e2c220000860f4e114470dfa57c",
+  "render_inputs_sha256": "0bd3360e60061295c4bdc7b6f4c4b9c374b90b689a9820ff3fbfd551814850ce",
   "author_source": {
     "pin": "709befbdfc002d8065014fffa1e86fe174f5b930",
     "git_head": "709befbdfc002d8065014fffa1e86fe174f5b930",
@@ -20,20 +20,20 @@
     "lock_sha256": "bb4091e48aff67163b67a926a0af104a50e39f0ebe2eada4a92e2ee7fa9eac0b"
   },
   "expected_render_identities": {
-    "ab_pool_author_final": "c899a20b0a25ab1457a82a78dbbb065e35d0840a57fcf27b6aef5fa6bc00d172",
-    "ab_pool_screen_trace_off": "09038d9a39545bf6dd6a9bcd59e07ab8dcefcb02f206ee4575998463df1cd62c",
-    "ab_editor_author_final": "bebfed77853d84246b75e1231cd314ebe61488acb4981bf495c92e8a71562b25",
-    "ab_editor_screen_trace_off": "d4498fa11ab662665b096f62eae3712c91a15fc68e78c37aa4efc7cb2e573cb5",
-    "gate_opening": "0da4fec241a31aa4636dcbd6f123286d9a7610c31abc43d76437bbbec9a83fd5",
-    "gate_F0282": "2ae25729fda2fa03e8f1ab9795f9c25307943007e8df0329d52033f987daedf3",
-    "gate_F0322": "646908801af55ae1ca3fafaa1302f69afbe1610a94da07b85cb2c510e11e955f",
-    "gate_F2310": "2028d7775b2657eb9f8dca595fc177296ce404d931f1f1c45a87b3f1fd8e0903",
-    "gate_F2535": "8e11f9cdc5f26e0329094d362373889adef415c12402c3810274146cc1a2a2d6",
-    "gate_F3832": "1d8fe33877f41048398da8cd23c074567977e5fad0458faf4b94b1ba0c85f4cb",
-    "gate_F3927": "2f68ade0db105c4606292566b4c95fbaf0912ec605c1c1e9475203c003838afd",
-    "gate_F4125": "81ee2f8b2f9bc1da9480b9edf9d13fde397f844f3276b52ce802b773cf4df5b5",
-    "gate_F4462": "73ab979a70c22401a3bb7ef2d9c1aeb6def3d9d74ebf24754cfc603d8c222819",
-    "gate_climax": "9d8dd3e68f0853d57568c79bf48fab7ffe1948a4a9df22e646e91abe2927a092"
+    "ab_pool_author_final": "0733145dbb9f3752640e94ed547ce58e282f544b3f142ad2b39111cd556f8e83",
+    "ab_pool_screen_trace_off": "f38a57479e8584cc9a7e99f4992f449e609e00bf935bee3b1e077980177358be",
+    "ab_editor_author_final": "246d1aab32ae1406cfd444c45bc54504f63ff2942a5b314c14a9821f2dc79efb",
+    "ab_editor_screen_trace_off": "0f7146d25f8f6ead0f92951e1a404f2873a9740c101cee4e9f69bf33504aece0",
+    "gate_opening": "48014eb5ed2ff84e4f2f3b1cbd3937fd0e198fe29a604439ca2642bb044aab88",
+    "gate_F0282": "921091d0184e98a6010cf60ed555dfbc968d4ccb3519c450075f2836727636a2",
+    "gate_F0322": "3f9751d538a33b750a76d89860fe9e6691d57ebbdd836c815a4cf0b4ac9b755b",
+    "gate_F2310": "dea295112debe8866aa61649bb33559957e65e7fff5d6d8ca1eef2a7dd56985d",
+    "gate_F2535": "52bf33837bcad1e5b321a02e45068193f3c5bbfe4d4156103304825d518c863a",
+    "gate_F3832": "4cfc6911308301a3d7f7124530f637841329ab70579c8a341f110f17742c6821",
+    "gate_F3927": "eb16356fafe29442fc7da22ff035986ca08bacce38ef33224a6b09f86bb43e19",
+    "gate_F4125": "d6ea284a0914dcda0b311943df00b1083f812b51a9dd1b6b5b46c0971797a934",
+    "gate_F4462": "1f1f0e661e10c20a401c6c23cc3adf1545dd260d8e750f698345ee17c0a6e39e",
+    "gate_climax": "d22c0278c2e2914ece0f258df926944dbe65ef924ce4aaadcb1f0d8642093791"
   },
   "render_profiles": {
     "ab_pool_author_final": "author_final",
@@ -54,8 +54,8 @@
   "inputs": [
     {
       "repo_path": ".github/workflows/r01-v8-production.yml",
-      "sha256": "34201323d2e1a8cfe141ed896268332dcf013b2e60d7822b0eb11e9d9f85a68d",
-      "bytes": 5044
+      "sha256": "3ed7c18e8bf2b9fbd34c6cab28248407cbb8a3ce5797792076a2f07f07f889fd",
+      "bytes": 5115
     },
     {
       "repo_path": "ep01_gravity/assets/chair_creativetrio.glb",
@@ -1034,8 +1034,8 @@
     },
     {
       "repo_path": "r01_newspaper/scene/acquired_hair_v8.py",
-      "sha256": "6123a85fa8e06d49fc13c7400ded4075bcd271bc28f98bf6a2b3a46f52ef2577",
-      "bytes": 1828
+      "sha256": "fe5a6eea130a2b8d52cdbf7852f56f892ab995dde713a2a7108707c8ae7fb489",
+      "bytes": 1830
     },
     {
       "repo_path": "r01_newspaper/scene/baker_scene.py",

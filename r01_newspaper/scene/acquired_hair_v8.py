@@ -28,7 +28,7 @@ def attach(rig,name='acquired_combed_hair_v8',color='#d2d2cb',height_scale=1.0):
     ob=rbx_import.make_mesh(name,d,ma,rig['collection']);ob.parent=rig['parts']['Head']
     if height_scale!=1:
         for v in ob.data.vertices:v.co.z=.30+(v.co.z-.30)*height_scale
-    ob['source_asset_id']=5163620561;ob['source_creator']='Homemade_Meal'
+    ob['source_asset_id']='5163620561';ob['source_creator']='Homemade_Meal'
     ob['source_catalog']='https://www.roblox.com/catalog/5163620561/White-Combed-Hair'
     ob['geometry_origin']='Acquired Roblox mesh; original topology and UVs; optional height fit'
     return ob
