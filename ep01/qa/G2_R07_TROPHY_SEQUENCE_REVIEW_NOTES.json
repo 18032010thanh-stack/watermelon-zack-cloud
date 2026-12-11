@@ -1,0 +1,432 @@
+{
+  "status": "SUPERSEDED_BY_COMPLETE_PLANNED_REVIEW",
+  "created_utc": "2026-12-11T17:45:35.940040+00:00",
+  "source_head": "2a3314c4194764aa2a525f131732130ff22ae27e",
+  "viewed_boards": [
+    {
+      "name": "C_contact_118_125",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/C_contact_118_125.png",
+      "sha256": "444e70efebe5ff704075c384ed21f20834f8e5e9c30afe46ae729c558ba6894c",
+      "source_frames": [
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125
+      ],
+      "mode": "no_fx",
+      "crop_box": [
+        200,
+        300,
+        440,
+        490
+      ],
+      "crop_pixel_dimensions": [
+        240,
+        190
+      ],
+      "display_dimensions_per_panel": [
+        240,
+        190
+      ],
+      "resampling": "none",
+      "dimensions": [
+        960,
+        432
+      ],
+      "actually_viewed": true
+    },
+    {
+      "name": "D_contact_126_133",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/D_contact_126_133.png",
+      "sha256": "5ef3cfa864453e4616d223d690d1f1477aa69fb0a1d2e0e94e2b969e4f7519fc",
+      "source_frames": [
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133
+      ],
+      "mode": "no_fx",
+      "crop_box": [
+        200,
+        300,
+        440,
+        490
+      ],
+      "crop_pixel_dimensions": [
+        240,
+        190
+      ],
+      "display_dimensions_per_panel": [
+        240,
+        190
+      ],
+      "resampling": "none",
+      "dimensions": [
+        960,
+        432
+      ],
+      "actually_viewed": true
+    },
+    {
+      "name": "E_recovery_134_143",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/E_recovery_134_143.png",
+      "sha256": "163bf7b37ba06de0e8f3a8f7f50ff70e683730956ad96223db520ca28e3c2136",
+      "source_frames": [
+        134,
+        135,
+        136,
+        137,
+        139,
+        140,
+        143,
+        146
+      ],
+      "mode": "no_fx",
+      "crop_box": [
+        65,
+        220,
+        500,
+        750
+      ],
+      "crop_pixel_dimensions": [
+        435,
+        530
+      ],
+      "display_dimensions_per_panel": [
+        270,
+        329
+      ],
+      "resampling": "Lanczos",
+      "dimensions": [
+        1080,
+        710
+      ],
+      "actually_viewed": true
+    },
+    {
+      "name": "F_recovery_147_160",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/F_recovery_147_160.png",
+      "sha256": "b0e33198a029971ef9184b5508294e8fe9b3f1a203a8e9c042ea02f8e3275235",
+      "source_frames": [
+        147,
+        149,
+        150,
+        151,
+        152,
+        155,
+        158,
+        160
+      ],
+      "mode": "no_fx",
+      "crop_box": [
+        65,
+        220,
+        500,
+        750
+      ],
+      "crop_pixel_dimensions": [
+        435,
+        530
+      ],
+      "display_dimensions_per_panel": [
+        270,
+        329
+      ],
+      "resampling": "Lanczos",
+      "dimensions": [
+        1080,
+        710
+      ],
+      "actually_viewed": true
+    },
+    {
+      "name": "G_end_boundary",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/G_end_boundary.png",
+      "sha256": "6a52436fd35d0319602ca983ed43f51dd4f1feb25feeb0543d35acf99cb1e09a",
+      "source_frames": [
+        160,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166
+      ],
+      "mode": "no_fx",
+      "crop_box": [
+        65,
+        220,
+        500,
+        750
+      ],
+      "crop_pixel_dimensions": [
+        435,
+        530
+      ],
+      "display_dimensions_per_panel": [
+        270,
+        329
+      ],
+      "resampling": "Lanczos",
+      "dimensions": [
+        1080,
+        710
+      ],
+      "actually_viewed": true
+    },
+    {
+      "name": "H_beauty_context",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/H_beauty_context.png",
+      "sha256": "4dffaf2da83eb40006f65cb9a2c22bd782fa1bd7be08a142f0c983ff727c31ae",
+      "source_frames": [
+        110,
+        118,
+        124,
+        128,
+        136,
+        140,
+        149,
+        151,
+        155,
+        160,
+        162,
+        163
+      ],
+      "mode": "beauty",
+      "crop_box": null,
+      "crop_pixel_dimensions": [
+        540,
+        960
+      ],
+      "display_dimensions_per_panel": [
+        270,
+        480
+      ],
+      "resampling": "Lanczos",
+      "dimensions": [
+        1080,
+        1518
+      ],
+      "actually_viewed": true
+    },
+    {
+      "name": "I_beauty_contact",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/I_beauty_contact.png",
+      "sha256": "23bd1ceb3b51b9ff280e08ce4421f87ddcc985fd303ef28dc65646201d19ff0b",
+      "source_frames": [
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        131,
+        136
+      ],
+      "mode": "beauty",
+      "crop_box": [
+        200,
+        300,
+        440,
+        490
+      ],
+      "crop_pixel_dimensions": [
+        240,
+        190
+      ],
+      "display_dimensions_per_panel": [
+        240,
+        190
+      ],
+      "resampling": "none",
+      "dimensions": [
+        960,
+        432
+      ],
+      "actually_viewed": true
+    },
+    {
+      "name": "K_precontact_context",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/K_precontact_context.png",
+      "sha256": "fd455372c4e8fe198d72338d8a5571aa40a8a8aeb23e21201a043dc4ba64724d",
+      "source_frames": [
+        104,
+        110,
+        114,
+        117
+      ],
+      "mode": "no_fx",
+      "crop_box": [
+        65,
+        220,
+        500,
+        750
+      ],
+      "crop_pixel_dimensions": [
+        435,
+        530
+      ],
+      "display_dimensions_per_panel": [
+        270,
+        329
+      ],
+      "resampling": "Lanczos",
+      "dimensions": [
+        1080,
+        355
+      ],
+      "actually_viewed": true
+    },
+    {
+      "name": "L_contact_native_gap",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/L_contact_native_gap.png",
+      "sha256": "b4ce8a96c40b785aa107023c9e564270aefdbd5b462db8f605a75ce8e05ccfbc",
+      "source_frames": [
+        124,
+        125,
+        126,
+        127
+      ],
+      "mode": "no_fx",
+      "crop_box": [
+        270,
+        350,
+        335,
+        420
+      ],
+      "crop_pixel_dimensions": [
+        65,
+        70
+      ],
+      "display_dimensions_per_panel": [
+        65,
+        70
+      ],
+      "resampling": "none",
+      "dimensions": [
+        260,
+        96
+      ],
+      "actually_viewed": true
+    },
+    {
+      "name": "L2_contact_gap_magnified",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/L2_contact_gap_magnified.png",
+      "sha256": "9447dece2522b6bc1a4c7297b2d15baa3fa38a4d3c31d3d3ac2232bf713e43e6",
+      "source_frames": [
+        124,
+        125,
+        126,
+        127
+      ],
+      "mode": "no_fx",
+      "crop_box": [
+        245,
+        340,
+        340,
+        435
+      ],
+      "crop_pixel_dimensions": [
+        95,
+        95
+      ],
+      "display_dimensions_per_panel": [
+        285,
+        285
+      ],
+      "resampling": "Nearest-neighbor x3 pixel magnification",
+      "dimensions": [
+        1140,
+        311
+      ],
+      "actually_viewed": true,
+      "reason": "Resolve exact hand/handle surface onset and brief own-hand/head adjacency during recoil; no source changes."
+    },
+    {
+      "name": "M_recoil_hand_head_detail",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/M_recoil_hand_head_detail.png",
+      "sha256": "4547bb55517cfcb6c1913f644b4c6b2b10f68bafc45a890f05bf15f3960793dc",
+      "source_frames": [
+        129,
+        130,
+        131,
+        132
+      ],
+      "mode": "no_fx",
+      "crop_box": [
+        235,
+        345,
+        340,
+        455
+      ],
+      "crop_pixel_dimensions": [
+        105,
+        110
+      ],
+      "display_dimensions_per_panel": [
+        315,
+        330
+      ],
+      "resampling": "Nearest-neighbor x3 pixel magnification",
+      "dimensions": [
+        1260,
+        356
+      ],
+      "actually_viewed": true,
+      "reason": "Resolve exact hand/handle surface onset and brief own-hand/head adjacency during recoil; no source changes."
+    }
+  ],
+  "visually_inspected_pairs": 59,
+  "still_missing_frames": [
+    64,
+    65,
+    66,
+    70,
+    74,
+    75,
+    78,
+    82,
+    86,
+    90,
+    98
+  ],
+  "findings": [
+    {
+      "id": "contact",
+      "severity": "NO_NEW_MAJOR",
+      "observation": "Actual no-FX/beauty gap through126; surface contact127; trophy fragments128. Head-to-cup separation remains readable."
+    },
+    {
+      "id": "recovery",
+      "severity": "NO_NEW_MAJOR",
+      "observation": "Overreach/recoil becomes a lowered forward lean then upright recovery by146..151; fragments fade and no pose reset observed across162/163."
+    },
+    {
+      "id": "own_hand_head_adjacency",
+      "severity": "MINOR",
+      "frames": [
+        125,
+        130,
+        131
+      ],
+      "observation": "Near hand briefly crowds the head/neck silhouette during reach/recoil. The head outline remains readable and the arm clears into recovery. No production change proposed."
+    }
+  ],
+  "unfinished": [
+    "F64..98 approach/prelude native review",
+    "F63/64 historical/patch seam"
+  ],
+  "normal_speed_playback_1x": "NOT_TESTED",
+  "audio_perception": "NOT_TESTED",
+  "production_edits": false,
+  "final_report": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_VISUAL.json",
+  "final_report_sha256": "fdaef6f9fd031a907640472bd839419ca88100d4d33b8384c6eca424ed1613b4"
+}

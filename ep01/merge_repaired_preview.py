@@ -124,6 +124,36 @@ def select_repaired(base_rows, patch_rows, expected_patch):
     return selected, [f for f in range(1107) if f not in patch_rows]
 
 
+def scope_check_batched(old, current, old_hashes, current_hashes, frames, *, batch_size=111):
+    """Run the unchanged strict worker on bounded selections, then bind all batches."""
+    frames = C.frame_list(frames, "reused scope frames", 1107)
+    require(frames and type(batch_size) is int and 1 <= batch_size <= 111, "Invalid bounded scope batch")
+    batches = [frames[start:start + batch_size] for start in range(0, len(frames), batch_size)]
+    def run(selection):
+        return M.scope_check(old, current, old_hashes, current_hashes, selection)
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        pairs = list(executor.map(run, batches))
+    combined = []
+    for index, hashes in enumerate((old_hashes, current_hashes)):
+        selected = [pair[index] for pair in pairs]
+        require(all(row["source_hashes"] == hashes and row["profile"] == M.PROFILE and
+                    row["font_sha256"] == pairs[0][0]["font_sha256"] for row in selected),
+                "Scope source/profile/font differs between batches")
+        require(all([row["frame"] for row in snapshot["frames"]] == batch
+                    for snapshot, batch in zip(selected, batches)), "Scope batch selection differs")
+        rows = [row for snapshot in selected for row in snapshot["frames"]]
+        require([row["frame"] for row in rows] == frames, "Aggregate scope coverage differs")
+        combined.append({"source_hashes": hashes, "profile": M.PROFILE,
+                         "font_sha256": pairs[0][0]["font_sha256"], "frames": rows})
+    require(combined[0]["frames"] == combined[1]["frames"], "Aggregate scope inputs differ")
+    evidence = {"maximum_frames_per_batch": batch_size, "maximum_concurrent_pairs": 4,
+                "subprocess_timeout_seconds": 180, "frame_count": len(frames),
+                "batches": [{"frames": batch, "base_snapshot_sha256": M.digest(pair[0]),
+                             "current_snapshot_sha256": M.digest(pair[1])}
+                            for batch, pair in zip(batches, pairs)]}
+    return tuple(combined), evidence
+
+
 def merge(args):
     output, base, current = args.output.resolve(), args.base.resolve(), args.current_source.resolve()
     frozen, patch_collection = args.base_source.resolve(), args.patch_collection.resolve()
@@ -138,7 +168,7 @@ def merge(args):
     tracked[args.patch_expected.resolve()] = C.digest(selection_raw)
     selected, reused = select_repaired(base_rows, patch_rows, expected_patch)
     require(reused, "This scoped-repair helper requires an unreplaced base region")
-    snapshots = M.scope_check(frozen, current, old_hashes, current_hashes, reused)
+    snapshots, scope_batches = scope_check_batched(frozen, current, old_hashes, current_hashes, reused)
     require(snapshots[0]["font_sha256"] == base_record.get("font_scope_sha256"),
             "Scope font bytes changed since the accepted r06 base")
     stable = lambda: M.package(frozen, "r06")[0] == old_hashes and M.package(current, "r07")[0] == current_hashes
@@ -170,7 +200,8 @@ def merge(args):
                   "base_receipt": str(base / "merged_receipt.json"), "base_receipt_sha256": args.base_receipt_sha256,
                   "base_source": str(frozen), "render_dependencies": {**base_record["render_dependencies"], "r07": current_hashes},
                   "scope_snapshots": {"base_r06": M.digest(snapshots[0]), "current_r07": M.digest(snapshots[1])},
-                  "scope_method": "Fresh isolated source copies recompute ordered commands, label avoidance and every other Canvas attribute for every unreplaced frame. Native backend unchanged; contract differs only in REVISION. Prior r06 provenance remains bound to the supplied base receipt SHA.",
+                  "scope_batches": scope_batches,
+                  "scope_method": "Fresh isolated source copies recompute ordered commands, label avoidance and every other Canvas attribute for every unreplaced frame in disjoint bounded batches, with exact aggregate coverage and source/profile/font equality. Native backend unchanged; contract differs only in REVISION. Prior r06 provenance remains bound to the supplied base receipt SHA.",
                   "script_sha256": C.file_digest(Path(__file__).resolve()),
                   "scope_helper_sha256": C.file_digest(HERE / "merge_scoped_preview.py"),
                   "strict_collector_sha256": C.file_digest(HERE / "collect_verified_frames.py"),

@@ -123,7 +123,7 @@
     "reviewer": "Independent props agent",
     "full_repaired_merge": "NOT_RUN"
   },
-  "current_helper_sha256": "12a09909c4da7a4f6eded5e2407a77c1bda24455ee23d69c20257f13b7508a94",
+  "current_helper_sha256": "05c76bd53617e2459ba413ffb33d84e73aea15ca1d1679d9a335a15d27b4789f",
   "full_r07_scope_evidence": {
     "report": "qa/R07_REPAIR_SCOPE.json",
     "sha256": "795240dbd332cdef20ce747e0473eff31651f4f8a361115f1b8ee342cb86eb69",
@@ -134,6 +134,50 @@
     "changed_count": 208,
     "unchanged_count": 899,
     "candidate_selection_identical": true,
+    "quality_approval": "NOT_ASSERTED"
+  },
+  "bounded_batch_amendment": {
+    "checked_at": "2026-12-11T17:39:40.209047+00:00",
+    "reason": "Unbatched full scope exceeded240s;899-frame single-worker merge timing not established. Bound existing strict worker selections without reducing coverage.",
+    "frames_per_batch": 111,
+    "concurrent_pairs": 4,
+    "per_subprocess_timeout_s": 180,
+    "tests": [
+      {
+        "test": "actual_two_batch_coverage_and_prior_full_proof_identity",
+        "frames": [
+          600,
+          601,
+          946,
+          947
+        ],
+        "batch_size": 2,
+        "status": "PASS"
+      },
+      {
+        "test": "changed_actual_frame",
+        "frames": [
+          128,
+          600,
+          601
+        ],
+        "status": "PASS_EXPECTED_REJECTION",
+        "reason": "Old-selected frames changed actual canvas inputs: [128]"
+      },
+      {
+        "test": "duplicate_selection",
+        "frames": [
+          600,
+          600
+        ],
+        "status": "PASS_EXPECTED_REJECTION",
+        "reason": "Duplicate frame in reused scope frames"
+      }
+    ],
+    "elapsed_s": 0.913,
+    "production_ten_modules_changed": false,
+    "existing_scope_helper_changed": false,
+    "full_899_frame_merge_not_run_yet": true,
     "quality_approval": "NOT_ASSERTED"
   }
 }

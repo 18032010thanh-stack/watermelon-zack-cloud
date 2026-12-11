@@ -1,0 +1,3974 @@
+{
+  "status": "COMPLETE_PLANNED_SAMPLED_NATIVE_IMAGE_REVIEW",
+  "source_head": "2a3314c4194764aa2a525f131732130ff22ae27e",
+  "artifacts": [
+    {
+      "artifact_id": "16553460524",
+      "directory": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "receipt": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/receipt.json",
+      "receipt_sha256": "f4ebe78b0d8f5f3b0236395d4beb88ce92beee25eaafc72b3ff1055e3b0a6bf2",
+      "receipt_status": "TECHNICAL_PASS",
+      "render_dependencies": {
+        "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+        "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365",
+        "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+        "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+        "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+        "ep01_contract.py": "a928d3424359d91809d816045c571a4480156c54ab0cf1516e18cdf014fc4319",
+        "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+        "ep01_motion.py": "7c5d6c9234abdb49145db2829743355c862b4bdff3b295ac0f6a6ef1aa76c2db",
+        "ep01_props.py": "7d49f54008cae7c05201622883dac7c06130827232a293a91de61e23f9933ead",
+        "render.py": "ac6cdb8d27acb0b7f37b7f579eef38c9b9cd5f86c0ee60f8049cced7483af5c8"
+      },
+      "v10_receipt": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48838407278/16553460524.json",
+      "v10_receipt_sha256": "f87440c4b6374dd260cc398ce13488e53cae33d5b08141cf55d3a3c2b8f6fd01",
+      "archive": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48838407278/16553460524.zip",
+      "archive_sha256": "dc224758af441281ee6997974ecdd852d5fd28a64308dc0239efe7b16d000efc",
+      "archive_bytes": 21354762,
+      "remote_digest_verified": true,
+      "zip_crc_status_in_v10_receipt": "PASS",
+      "run_attempt": "1"
+    },
+    {
+      "artifact_id": "16552566079",
+      "directory": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "receipt": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/receipt.json",
+      "receipt_sha256": "7682e1b8fb0ff17735c2b5c6b94512f9c0b72a57a4ab10a3827b925571259f12",
+      "receipt_status": "TECHNICAL_PASS",
+      "render_dependencies": {
+        "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+        "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365",
+        "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+        "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+        "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+        "ep01_contract.py": "a928d3424359d91809d816045c571a4480156c54ab0cf1516e18cdf014fc4319",
+        "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+        "ep01_motion.py": "7c5d6c9234abdb49145db2829743355c862b4bdff3b295ac0f6a6ef1aa76c2db",
+        "ep01_props.py": "7d49f54008cae7c05201622883dac7c06130827232a293a91de61e23f9933ead",
+        "render.py": "ac6cdb8d27acb0b7f37b7f579eef38c9b9cd5f86c0ee60f8049cced7483af5c8"
+      },
+      "v10_receipt": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48838407278/16552566079.json",
+      "v10_receipt_sha256": "8c71b393a0da0a8c97c3024e5bf9cc4f3099ee4e5c1613a6304056f3e69226d0",
+      "archive": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48838407278/16552566079.zip",
+      "archive_sha256": "6ead548e4d41c7ce607cbcdd57c10078b1a4546682cf8bd7eff6fd28ad97f8ea",
+      "archive_bytes": 21421107,
+      "remote_digest_verified": true,
+      "zip_crc_status_in_v10_receipt": "PASS",
+      "run_attempt": "1"
+    },
+    {
+      "artifact_id": "16552678939",
+      "directory": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-00",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/render_manifest.json",
+      "manifest_sha256": "efe965f97250c350c861320236e573a8dd37e9d8287f453cab34b4bead8b632d",
+      "receipt": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/receipt.json",
+      "receipt_sha256": "0c073da85698bd47ec6cfa7ad3dc31a09af0866227b6f8b6a40b1a5fd6791b20",
+      "receipt_status": "TECHNICAL_PASS",
+      "render_dependencies": {
+        "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+        "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365",
+        "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+        "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+        "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+        "ep01_contract.py": "a928d3424359d91809d816045c571a4480156c54ab0cf1516e18cdf014fc4319",
+        "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+        "ep01_motion.py": "7c5d6c9234abdb49145db2829743355c862b4bdff3b295ac0f6a6ef1aa76c2db",
+        "ep01_props.py": "7d49f54008cae7c05201622883dac7c06130827232a293a91de61e23f9933ead",
+        "render.py": "ac6cdb8d27acb0b7f37b7f579eef38c9b9cd5f86c0ee60f8049cced7483af5c8"
+      },
+      "v10_receipt": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48838407278/16552678939.json",
+      "v10_receipt_sha256": "c3896aa8317314567ab46b042aca69f70ed2347741ba0ba52db4391a5716f8c1",
+      "archive": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48838407278/16552678939.zip",
+      "archive_sha256": "55e0e50ceabacf2091716ee2f275ce2303821dcc1dc575b6bacc175f69978863",
+      "archive_bytes": 21241671,
+      "remote_digest_verified": true,
+      "zip_crc_status_in_v10_receipt": "PASS",
+      "run_attempt": "2"
+    },
+    {
+      "artifact_id": "16544800019",
+      "directory": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16544800019",
+      "run_id": "48823365040",
+      "shard_id": "g2-01",
+      "head_sha": "51b6b75683fa1501f59279b54744524bbeb52a54",
+      "revision": "r04",
+      "historical_reuse": true,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16544800019/render_manifest.json",
+      "manifest_sha256": "dfd67c5ddcbcb0b758711ccca5cad88fdbb6a4c935a90e5e8f8705be06e9d654",
+      "receipt": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16544800019/receipt.json",
+      "receipt_sha256": "4201456af0fe8980393993410ddc1391adef3ad8d3c76fb516d5efc85e1c26f5",
+      "receipt_status": "TECHNICAL_PASS",
+      "render_dependencies": {
+        "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+        "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365",
+        "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+        "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+        "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+        "ep01_contract.py": "493e8037cbfe354727bcb90104be246789c6178f37c78a5b2e64a462c3b81461",
+        "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+        "ep01_motion.py": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
+        "ep01_props.py": "63488d0e655b772c35b8af1d07939a56eaf5dca3ee3482e8fcc6d13b1ec759bd",
+        "render.py": "74089e66bc723a81863717451e51be1b3b46922d39725778e207cbbc8a307b6b"
+      },
+      "reuse_proof": {
+        "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/R07_REPAIR_SCOPE.json",
+        "sha256": "795240dbd332cdef20ce747e0473eff31651f4f8a361115f1b8ee342cb86eb69",
+        "qualification": "Original source lineage retained; accepted by full r06 merge and unchanged in both modes in r07 proof."
+      },
+      "run_attempt": "1",
+      "v10_receipt": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48823365040/16544800019.json",
+      "v10_receipt_sha256": "bb65a7cfb75cfec112239cff74122df46224c17e9022b6156d60d35f19877841",
+      "archive": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48823365040/16544800019.zip",
+      "archive_sha256": "5feaf1405a7aeaecbe2a169dac78674d39799234c09eb4c889a20381ffe72a05",
+      "archive_bytes": 24636385,
+      "remote_digest_verified": true,
+      "zip_crc_status_in_v10_receipt": "PASS"
+    },
+    {
+      "artifact_id": "16546453455",
+      "directory": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546453455",
+      "run_id": "48829764233",
+      "shard_id": "g3r06-02",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "revision": "r06",
+      "historical_reuse": true,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546453455/render_manifest.json",
+      "manifest_sha256": "d4a35659eadb8ec78989063f175fa74c076b0e46ec561a2ec2c2c379c3e8199e",
+      "receipt": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546453455/receipt.json",
+      "receipt_sha256": "d410e094cdaee8b06271caaf56296ca017e842b3a777e7091b921275764262d1",
+      "receipt_status": "TECHNICAL_PASS",
+      "render_dependencies": {
+        "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+        "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365",
+        "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+        "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+        "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+        "ep01_contract.py": "47d74d149c7c502349971c924973a107a20de9f4d02ffca25095e3fe370ad319",
+        "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+        "ep01_motion.py": "2c93d83c584557dc21276e7f95fc9eaa8d85064a045b7bb9936354946df9fafe",
+        "ep01_props.py": "7d49f54008cae7c05201622883dac7c06130827232a293a91de61e23f9933ead",
+        "render.py": "74089e66bc723a81863717451e51be1b3b46922d39725778e207cbbc8a307b6b"
+      },
+      "reuse_proof": {
+        "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/R07_REPAIR_SCOPE.json",
+        "sha256": "795240dbd332cdef20ce747e0473eff31651f4f8a361115f1b8ee342cb86eb69",
+        "qualification": "Original source lineage retained; accepted by full r06 merge and unchanged in both modes in r07 proof."
+      },
+      "run_attempt": "1",
+      "v10_receipt": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48829764233/16546453455.json",
+      "v10_receipt_sha256": "22c73ebdbf6c47d29381be811a5fed80858cd8006c878e70fddb59766e883166",
+      "archive": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48829764233/16546453455.zip",
+      "archive_sha256": "3e6ae46d86468f3dbf82b22dc33f8d61065823b9ce2479497166d63bce52dea0",
+      "archive_bytes": 21216382,
+      "remote_digest_verified": true,
+      "zip_crc_status_in_v10_receipt": "PASS"
+    }
+  ],
+  "pngs": [
+    {
+      "source_frame": 62,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16544800019/no_fx/frame_000062.png",
+      "sha256": "70cf8a8d60dc97356cf064b118c807ae34c8af6f2dce8ee1cd3a444e49ae5e51",
+      "bytes": 294953,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16544800019",
+      "run_id": "48823365040",
+      "shard_id": "g2-01",
+      "head_sha": "51b6b75683fa1501f59279b54744524bbeb52a54",
+      "revision": "r04",
+      "historical_reuse": true,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16544800019/render_manifest.json",
+      "manifest_sha256": "dfd67c5ddcbcb0b758711ccca5cad88fdbb6a4c935a90e5e8f8705be06e9d654",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          221.52999877929688,
+          884.0771591663361,
+          424.61066484451294,
+          911.0105550289154
+        ],
+        "MOTIVATION": [
+          387.96602725982666,
+          688.9991617202759,
+          620.8299839496613,
+          715.9345245361328
+        ],
+        "DISTRACTION": [
+          636.0076689720154,
+          546.2688064575195,
+          886.0821628570557,
+          573.2041454315186
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 63,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16544800019/no_fx/frame_000063.png",
+      "sha256": "eb64ace3d8d2b336743a0329e6a3e698913ed1ce0f47144bd51b8e1804907287",
+      "bytes": 295602,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16544800019",
+      "run_id": "48823365040",
+      "shard_id": "g2-01",
+      "head_sha": "51b6b75683fa1501f59279b54744524bbeb52a54",
+      "revision": "r04",
+      "historical_reuse": true,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16544800019/render_manifest.json",
+      "manifest_sha256": "dfd67c5ddcbcb0b758711ccca5cad88fdbb6a4c935a90e5e8f8705be06e9d654",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          221.52532577514648,
+          883.4694123268127,
+          424.60601568222046,
+          910.4028081893921
+        ],
+        "MOTIVATION": [
+          386.0174560546875,
+          699.204216003418,
+          618.8814008235931,
+          726.1395788192749
+        ],
+        "DISTRACTION": [
+          635.8957314491272,
+          545.7621192932129,
+          885.9702491760254,
+          572.6974582672119
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 64,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/no_fx/frame_000064.png",
+      "sha256": "c6da39dfbe0dbfd197f4653ba15be024814e357646b908eba56e58045261032d",
+      "bytes": 296321,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552678939",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-00",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/render_manifest.json",
+      "manifest_sha256": "efe965f97250c350c861320236e573a8dd37e9d8287f453cab34b4bead8b632d",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          221.51888847351074,
+          882.8897988796234,
+          424.5995783805847,
+          909.8231947422028
+        ],
+        "MOTIVATION": [
+          383.2054400444031,
+          697.0265483856201,
+          616.0693907737732,
+          723.961911201477
+        ],
+        "DISTRACTION": [
+          635.8047747612,
+          545.2663040161133,
+          885.8792686462402,
+          572.2016429901123
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 65,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/no_fx/frame_000065.png",
+      "sha256": "0ea857a7a88ef5f9f0556429d566877ecd0e6499e20f9f02b8e56202374858bc",
+      "bytes": 296770,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552678939",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-00",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/render_manifest.json",
+      "manifest_sha256": "efe965f97250c350c861320236e573a8dd37e9d8287f453cab34b4bead8b632d",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          221.51073455810547,
+          882.3519444465637,
+          424.59140062332153,
+          909.2853403091431
+        ],
+        "MOTIVATION": [
+          379.89635705947876,
+          690.325722694397,
+          612.7603077888489,
+          717.2610855102539
+        ],
+        "DISTRACTION": [
+          635.7348942756653,
+          544.7932815551758,
+          885.8094120025635,
+          571.7286205291748
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 66,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/no_fx/frame_000066.png",
+      "sha256": "f5ed303166e2d7de85985f960cba0eeac5364f102595e5252ab7c607255c965a",
+      "bytes": 297856,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552678939",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-00",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/render_manifest.json",
+      "manifest_sha256": "efe965f97250c350c861320236e573a8dd37e9d8287f453cab34b4bead8b632d",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          221.50081634521484,
+          881.8683838844299,
+          424.5814824104309,
+          908.8017797470093
+        ],
+        "MOTIVATION": [
+          376.45702600479126,
+          679.4507598876953,
+          609.3209767341614,
+          706.3861227035522
+        ],
+        "DISTRACTION": [
+          635.6862092018127,
+          544.3544483184814,
+          885.7607269287109,
+          571.2897872924805
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 70,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/no_fx/frame_000070.png",
+      "sha256": "810a477dd6389a21e6e671bae7de27cd4991096bca09fe1a3f4334f31d3523f6",
+      "bytes": 300715,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552678939",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-00",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/render_manifest.json",
+      "manifest_sha256": "efe965f97250c350c861320236e573a8dd37e9d8287f453cab34b4bead8b632d",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          221.44469261169434,
+          880.6745684146881,
+          424.5253825187683,
+          907.6079642772675
+        ],
+        "MOTIVATION": [
+          366.78160667419434,
+          625.6002759933472,
+          599.6455633640289,
+          652.5356388092041
+        ],
+        "DISTRACTION": [
+          635.7060694694519,
+          543.12668800354,
+          885.7805633544922,
+          570.0620269775391
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 74,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/no_fx/frame_000074.png",
+      "sha256": "8f8e52c625457c3ae45ad242c2ff5302cc73fb264c0d02f081aeebf073d920d5",
+      "bytes": 297419,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552678939",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-00",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/render_manifest.json",
+      "manifest_sha256": "efe965f97250c350c861320236e573a8dd37e9d8287f453cab34b4bead8b632d",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          221.36396408081055,
+          880.9037363529205,
+          424.4446539878845,
+          907.8371322154999
+        ],
+        "MOTIVATION": [
+          363.41850996017456,
+          593.5984706878662,
+          596.2824606895447,
+          620.5338335037231
+        ],
+        "DISTRACTION": [
+          636.0754990577698,
+          542.9966068267822,
+          886.150016784668,
+          569.9319458007812
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 75,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/no_fx/frame_000075.png",
+      "sha256": "231d6a7fc12171e15131df058443c3ce69b2c9e4ea18ca1facb82421d14f9309",
+      "bytes": 297743,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552678939",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-00",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/render_manifest.json",
+      "manifest_sha256": "efe965f97250c350c861320236e573a8dd37e9d8287f453cab34b4bead8b632d",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          221.34021759033203,
+          881.1794316768646,
+          424.4208836555481,
+          908.112827539444
+        ],
+        "MOTIVATION": [
+          363.89605045318604,
+          593.5338830947876,
+          596.7600071430206,
+          620.4692459106445
+        ],
+        "DISTRACTION": [
+          636.1446404457092,
+          543.1386566162109,
+          886.2191581726074,
+          570.07399559021
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 78,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/no_fx/frame_000078.png",
+      "sha256": "dc4c4eefc9ed15acdf32c1aa32c484b756894a0b62e12152c8fffd72e9d6e525",
+      "bytes": 300822,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552678939",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-00",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/render_manifest.json",
+      "manifest_sha256": "efe965f97250c350c861320236e573a8dd37e9d8287f453cab34b4bead8b632d",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          221.26091957092285,
+          882.2221612930298,
+          424.3416094779968,
+          909.1555571556091
+        ],
+        "MOTIVATION": [
+          366.81708335876465,
+          598.5263919830322,
+          599.6810281276703,
+          625.4617547988892
+        ],
+        "DISTRACTION": [
+          635.7040190696716,
+          543.6920261383057,
+          885.7785129547119,
+          570.6273651123047
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 82,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/no_fx/frame_000082.png",
+      "sha256": "0e98710bf29359ac29c61742a010b63fe3184270e67bb8d6c4212d8d70cdbb53",
+      "bytes": 302089,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552678939",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-00",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/render_manifest.json",
+      "manifest_sha256": "efe965f97250c350c861320236e573a8dd37e9d8287f453cab34b4bead8b632d",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          221.13789558410645,
+          883.9691078662872,
+          424.2185616493225,
+          910.9025037288666
+        ],
+        "MOTIVATION": [
+          371.2551975250244,
+          605.1005458831787,
+          604.119154214859,
+          632.0359086990356
+        ],
+        "DISTRACTION": [
+          634.3503737449646,
+          544.4740867614746,
+          884.4248676300049,
+          571.4094257354736
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 86,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/no_fx/frame_000086.png",
+      "sha256": "270e0a41d8156efe8579e92c30ae319e4d2d210af74b7b1694696812b683665d",
+      "bytes": 302090,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552678939",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-00",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/render_manifest.json",
+      "manifest_sha256": "efe965f97250c350c861320236e573a8dd37e9d8287f453cab34b4bead8b632d",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          220.9971809387207,
+          881.5974152088165,
+          424.0778708457947,
+          908.5308110713959
+        ],
+        "MOTIVATION": [
+          374.7576856613159,
+          611.599931716919,
+          607.621636390686,
+          638.5352945327759
+        ],
+        "DISTRACTION": [
+          633.2951807975769,
+          540.9170722961426,
+          883.3696746826172,
+          567.8524112701416
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 90,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/no_fx/frame_000090.png",
+      "sha256": "3c4587ff7b84fa8e013277aa4c24930602257e687f9b3254b24d4b79d070b566",
+      "bytes": 301244,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552678939",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-00",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/render_manifest.json",
+      "manifest_sha256": "efe965f97250c350c861320236e573a8dd37e9d8287f453cab34b4bead8b632d",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          220.84111213684082,
+          879.804459810257,
+          423.9218020439148,
+          906.7378556728363
+        ],
+        "MOTIVATION": [
+          378.19689750671387,
+          618.0447196960449,
+          611.0608422756195,
+          644.9800825119019
+        ],
+        "DISTRACTION": [
+          633.8308119773865,
+          537.8127193450928,
+          883.9053058624268,
+          564.7480583190918
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 98,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/no_fx/frame_000098.png",
+      "sha256": "7c3e23c64e62ad8da0f039cf2f733e1d65ef085ae16530d5ea0abe9d805f08c8",
+      "bytes": 302986,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552678939",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-00",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/render_manifest.json",
+      "manifest_sha256": "efe965f97250c350c861320236e573a8dd37e9d8287f453cab34b4bead8b632d",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          220.4922103881836,
+          879.4021642208099,
+          423.57287645339966,
+          906.3355600833893
+        ],
+        "MOTIVATION": [
+          383.359911441803,
+          630.8454847335815,
+          616.2238621711731,
+          657.7808475494385
+        ],
+        "DISTRACTION": [
+          639.9408602714539,
+          534.7707843780518,
+          890.0153541564941,
+          561.7061233520508
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 104,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/no_fx/frame_000104.png",
+      "sha256": "a946e02dc829fcb60689e9d08d549601d7f839b305672a116f0e074ac7310275",
+      "bytes": 302680,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          220.2074432373047,
+          881.6020226478577,
+          423.28813314437866,
+          908.535418510437
+        ],
+        "MOTIVATION": [
+          385.6518769264221,
+          634.9129056930542,
+          618.5158276557922,
+          661.8482685089111
+        ],
+        "DISTRACTION": [
+          646.2543034553528,
+          533.9780902862549,
+          896.328821182251,
+          560.9134292602539
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 110,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/no_fx/frame_000110.png",
+      "sha256": "b6d8de747af62ccb3c9c0cbb4173db58000d396ad8aa5c26f97ede7385a190af",
+      "bytes": 301654,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          219.91161346435547,
+          878.9259171485901,
+          422.99227952957153,
+          905.8593130111694
+        ],
+        "MOTIVATION": [
+          399.0631127357483,
+          633.4240770339966,
+          631.9270575046539,
+          660.3594398498535
+        ],
+        "DISTRACTION": [
+          651.9953751564026,
+          527.406415939331,
+          902.0698928833008,
+          554.3417549133301
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 114,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/no_fx/frame_000114.png",
+      "sha256": "77704dd6f312ffa59efd82c6e096a90b6cb1ad722daf9facc48a22426b82d68c",
+      "bytes": 300055,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          219.71210479736328,
+          877.2396957874298,
+          422.79277086257935,
+          904.1730916500092
+        ],
+        "MOTIVATION": [
+          412.396183013916,
+          633.4509706497192,
+          645.2601337432861,
+          660.3863334655762
+        ],
+        "DISTRACTION": [
+          654.7623419761658,
+          524.3426895141602,
+          904.836835861206,
+          551.2780284881592
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 117,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/no_fx/frame_000117.png",
+      "sha256": "d635391fab4bcb19cfeed6496d1b328e3ccadd940de7dc9a9a41ef548fb3c1ea",
+      "bytes": 300536,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          219.56290245056152,
+          876.7047679424286,
+          422.6435685157776,
+          903.6381638050079
+        ],
+        "MOTIVATION": [
+          422.90616273880005,
+          635.7852554321289,
+          655.7701134681702,
+          662.7206182479858
+        ],
+        "DISTRACTION": [
+          656.7362093925476,
+          523.0034923553467,
+          906.8107032775879,
+          549.9388313293457
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 118,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/no_fx/frame_000118.png",
+      "sha256": "3be337a36806ed19b463d317ad9161a4f44fd1e33400b3025345454ac702ee03",
+      "bytes": 300891,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          219.51345443725586,
+          876.6795909404755,
+          422.5941205024719,
+          903.6129868030548
+        ],
+        "MOTIVATION": [
+          426.29581928253174,
+          637.2150039672852,
+          659.1597700119019,
+          664.1503667831421
+        ],
+        "DISTRACTION": [
+          657.39581823349,
+          522.7326488494873,
+          907.4703121185303,
+          549.6679878234863
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 119,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/no_fx/frame_000119.png",
+      "sha256": "9028bdc2fcadda44660524e38b377311335e988bc5c4ef4cd02703bb67a1379b",
+      "bytes": 301647,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          219.46419715881348,
+          876.7301774024963,
+          422.54486322402954,
+          903.6635732650757
+        ],
+        "MOTIVATION": [
+          429.56300020217896,
+          638.8362979888916,
+          662.4269509315491,
+          665.7716608047485
+        ],
+        "DISTRACTION": [
+          658.055260181427,
+          522.5394821166992,
+          908.1297779083252,
+          549.4748210906982
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 120,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/no_fx/frame_000120.png",
+      "sha256": "1898a189d8906b04102bdc8aad4b2d3a332922324ae7c6afed2e9754d4443145",
+      "bytes": 302266,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          219.4151782989502,
+          876.8539345264435,
+          422.49584436416626,
+          903.7873303890228
+        ],
+        "MOTIVATION": [
+          432.66847372055054,
+          640.4619550704956,
+          665.5324244499207,
+          667.3973178863525
+        ],
+        "DISTRACTION": [
+          658.7140345573425,
+          522.4150276184082,
+          908.7885284423828,
+          549.3503665924072
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 121,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/no_fx/frame_000121.png",
+      "sha256": "1a8e43f91c904a9f9aae27855bec0194fbf39f9f4dcadf1416eeafbfc1ee91aa",
+      "bytes": 302795,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          219.36639785766602,
+          877.0469164848328,
+          422.44708776474,
+          903.9803123474121
+        ],
+        "MOTIVATION": [
+          435.57307958602905,
+          642.0920944213867,
+          668.4370303153992,
+          669.0274572372437
+        ],
+        "DISTRACTION": [
+          659.371497631073,
+          522.3486995697021,
+          909.4459915161133,
+          549.2840385437012
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 122,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/no_fx/frame_000122.png",
+      "sha256": "a081f7fe2dd5534deda2990df89a7e014dc7fd4f598e97bd63c1cbce1795405d",
+      "bytes": 302929,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          219.3179988861084,
+          877.3038899898529,
+          422.39866495132446,
+          904.2372858524323
+        ],
+        "MOTIVATION": [
+          438.2377767562866,
+          643.7269306182861,
+          671.1017274856567,
+          670.6622934341431
+        ],
+        "DISTRACTION": [
+          660.0271248817444,
+          522.3286724090576,
+          910.1016426086426,
+          549.2640113830566
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 123,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/no_fx/frame_000123.png",
+      "sha256": "ff6c718b76bc181b7f91059f98a084b3be52bd434a2f2136e9de0169f3315d4a",
+      "bytes": 303467,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          219.2698860168457,
+          877.6184237003326,
+          422.35055208206177,
+          904.551819562912
+        ],
+        "MOTIVATION": [
+          440.62354803085327,
+          645.3666067123413,
+          673.4874987602234,
+          672.3019695281982
+        ],
+        "DISTRACTION": [
+          660.6803202629089,
+          522.3419761657715,
+          910.7548141479492,
+          549.2773151397705
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 124,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/no_fx/frame_000124.png",
+      "sha256": "495d061cd3ad70a448bfc77e6e4960d307b70927598419742bd75d83dd4d5094",
+      "bytes": 303316,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          219.22215461730957,
+          877.9830253124237,
+          422.30284452438354,
+          904.916421175003
+        ],
+        "MOTIVATION": [
+          442.6913821697235,
+          647.0112657546997,
+          675.5553388595581,
+          673.9466285705566
+        ],
+        "DISTRACTION": [
+          661.3305115699768,
+          522.375020980835,
+          911.405029296875,
+          549.310359954834
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 125,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/no_fx/frame_000125.png",
+      "sha256": "b91f8bbfa8f6749b3080eb23a382288d634dc2198b89120a41a4e5cb97621b37",
+      "bytes": 303460,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          219.17485237121582,
+          878.3892786502838,
+          422.2555422782898,
+          905.3226745128632
+        ],
+        "MOTIVATION": [
+          444.402220249176,
+          648.6610746383667,
+          677.2661709785461,
+          675.5964374542236
+        ],
+        "DISTRACTION": [
+          661.9771027565002,
+          521.2483501434326,
+          912.0516204833984,
+          548.1836891174316
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 126,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/no_fx/frame_000126.png",
+      "sha256": "e8698f5c054e99a352611adbd4ac28d4a98bd25622f5c13ce3f57d81949ad010",
+      "bytes": 303551,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          219.12802696228027,
+          878.8279867172241,
+          422.20869302749634,
+          905.7613825798035
+        ],
+        "MOTIVATION": [
+          445.7168662548065,
+          650.3161764144897,
+          678.5808229446411,
+          677.2515392303467
+        ],
+        "DISTRACTION": [
+          662.6195454597473,
+          520.0437164306641,
+          912.6940631866455,
+          546.9790554046631
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 127,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/no_fx/frame_000127.png",
+      "sha256": "5713b632d5c7aa262d836e54a879c535ba95bd394b7dd6aac3d146838820a1a7",
+      "bytes": 303205,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          219.08167839050293,
+          879.2893445491791,
+          422.162344455719,
+          906.2227404117584
+        ],
+        "MOTIVATION": [
+          446.59592151641846,
+          651.9767141342163,
+          679.4598722457886,
+          678.9120769500732
+        ],
+        "DISTRACTION": [
+          663.2572197914124,
+          518.8709831237793,
+          913.3317375183105,
+          545.8063220977783
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 128,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/no_fx/frame_000128.png",
+      "sha256": "d9badb7580eaffd6bc4f3e347b2329ffb3070f6eab05ca38522895263872e7e8",
+      "bytes": 302270,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          219.0358066558838,
+          879.7631359100342,
+          422.11649656295776,
+          906.6965317726135
+        ],
+        "MOTIVATION": [
+          446.9996654987335,
+          653.6428308486938,
+          679.8636221885681,
+          680.5781936645508
+        ],
+        "DISTRACTION": [
+          663.8895535469055,
+          517.744312286377,
+          913.9640712738037,
+          544.679651260376
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 129,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/no_fx/frame_000129.png",
+      "sha256": "fb5673dd4337ee0599b85b12611721095babcafa2525db87463ef682bcc36fc7",
+      "bytes": 302146,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.9905548095703,
+          879.2469000816345,
+          422.0712447166443,
+          906.1802959442139
+        ],
+        "MOTIVATION": [
+          448.8893473148346,
+          654.8340654373169,
+          681.7532920837402,
+          681.7694282531738
+        ],
+        "DISTRACTION": [
+          664.515974521637,
+          516.78391456604,
+          914.5904922485352,
+          543.7192535400391
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 130,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/no_fx/frame_000130.png",
+      "sha256": "fe77fc422ed229f17fb5cc92e748a30091206f87bb6202985809f5f4889fb98f",
+      "bytes": 301489,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.94587516784668,
+          878.735659122467,
+          422.02656507492065,
+          905.6690549850464
+        ],
+        "MOTIVATION": [
+          453.4255290031433,
+          656.0304260253906,
+          686.2894797325134,
+          682.9657888412476
+        ],
+        "DISTRACTION": [
+          665.1358866691589,
+          515.8671474456787,
+          915.2103805541992,
+          542.8024864196777
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 131,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/no_fx/frame_000131.png",
+      "sha256": "ac682399c9267ebf9718e2e8d8088d2fdb5dd57eba58f596dac14223f5b43291",
+      "bytes": 300602,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.90186309814453,
+          878.2338714599609,
+          421.9825291633606,
+          905.1672673225403
+        ],
+        "MOTIVATION": [
+          459.3384349346161,
+          657.2320556640625,
+          692.2023916244507,
+          684.1674184799194
+        ],
+        "DISTRACTION": [
+          665.7486701011658,
+          514.999303817749,
+          915.823163986206,
+          541.934642791748
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 132,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/no_fx/frame_000132.png",
+      "sha256": "ce63a6dfc8b7b7f1d0a5a09666a1c63d1e4493218fd9ca64fe98874252aaaf46",
+      "bytes": 300659,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.85847091674805,
+          877.7459239959717,
+          421.939160823822,
+          904.679319858551
+        ],
+        "MOTIVATION": [
+          465.3764867782593,
+          658.43909740448,
+          698.2404375076294,
+          685.3744602203369
+        ],
+        "DISTRACTION": [
+          666.3537764549255,
+          514.1849613189697,
+          916.4282703399658,
+          541.1203002929688
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 133,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/no_fx/frame_000133.png",
+      "sha256": "a468fbb80214bccf8c76a0c2670f030f8d80e94a4f628f644988f41b6218c4f7",
+      "bytes": 301330,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.81579399108887,
+          877.2760665416718,
+          421.89648389816284,
+          904.2094624042511
+        ],
+        "MOTIVATION": [
+          470.3730368614197,
+          659.6516704559326,
+          703.2369875907898,
+          686.5870332717896
+        ],
+        "DISTRACTION": [
+          666.9505858421326,
+          513.4282207489014,
+          917.0250797271729,
+          540.3635597229004
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 134,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/no_fx/frame_000134.png",
+      "sha256": "3ca68b84f3d8539c1f8253f64d8ff7d2f0ac815353b42d40068cb204ba1354da",
+      "bytes": 301255,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.7738800048828,
+          876.8284058570862,
+          421.8545699119568,
+          903.7618017196655
+        ],
+        "MOTIVATION": [
+          473.28990936279297,
+          660.8699178695679,
+          706.1538600921631,
+          687.8052806854248
+        ],
+        "DISTRACTION": [
+          667.5385022163391,
+          512.7323246002197,
+          917.6130199432373,
+          539.6676635742188
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 135,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/no_fx/frame_000135.png",
+      "sha256": "80da543aa152490503c0aeb54a2def553f19974fa183955cecfda9d72c409539",
+      "bytes": 300270,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.73272895812988,
+          876.4068102836609,
+          421.81341886520386,
+          903.3402061462402
+        ],
+        "MOTIVATION": [
+          473.2047760486603,
+          662.0939826965332,
+          706.0687208175659,
+          689.0293455123901
+        ],
+        "DISTRACTION": [
+          668.1169533729553,
+          512.0997524261475,
+          918.1914710998535,
+          539.0350914001465
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 136,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/no_fx/frame_000136.png",
+      "sha256": "7b0ad2f181275558cc3952b1495e07a3a48851d65ccc92065b43e0d816ced9b8",
+      "bytes": 300678,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.69243621826172,
+          876.0149276256561,
+          421.7731022834778,
+          902.9483234882355
+        ],
+        "MOTIVATION": [
+          469.21730875968933,
+          663.3239603042603,
+          702.0812654495239,
+          690.2593231201172
+        ],
+        "DISTRACTION": [
+          668.6852955818176,
+          511.5322685241699,
+          918.7598133087158,
+          538.467607498169
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 137,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/no_fx/frame_000137.png",
+      "sha256": "ec136536253b5a75c6b5934fc6573bf0a9c815713c88477ddd55caec579850f6",
+      "bytes": 302002,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.6529541015625,
+          875.6560957431793,
+          421.73362016677856,
+          902.5894916057587
+        ],
+        "MOTIVATION": [
+          462.2419738769531,
+          664.5599699020386,
+          695.1059246063232,
+          691.4953327178955
+        ],
+        "DISTRACTION": [
+          669.2429804801941,
+          511.03087425231934,
+          919.3174743652344,
+          537.9662132263184
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 139,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/no_fx/frame_000139.png",
+      "sha256": "3031af1433b6ea9a155e97cfe2e9add668e94ccad3e270604fad7abe5549119e",
+      "bytes": 300762,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.57666015625,
+          875.0493264198303,
+          421.657350063324,
+          901.9827222824097
+        ],
+        "MOTIVATION": [
+          444.929381608963,
+          667.0505619049072,
+          677.7933382987976,
+          693.9859247207642
+        ],
+        "DISTRACTION": [
+          670.3239226341248,
+          510.2260684967041,
+          920.398416519165,
+          537.1614074707031
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 140,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/no_fx/frame_000140.png",
+      "sha256": "38404369e3bea7552e18114e1e43c74219800d58da649adc23d5f713390c884f",
+      "bytes": 300804,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.53999137878418,
+          874.8063480854034,
+          421.62065744400024,
+          901.7397439479828
+        ],
+        "MOTIVATION": [
+          435.2054500579834,
+          668.3053827285767,
+          668.0694007873535,
+          695.2407455444336
+        ],
+        "DISTRACTION": [
+          670.8459877967834,
+          509.92074966430664,
+          920.9205055236816,
+          536.8560886383057
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 143,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/no_fx/frame_000143.png",
+      "sha256": "afbf56ede08089ae122813b63e79c3e26cc855bd2daff04b6195d789bc72b7f1",
+      "bytes": 302989,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.43599319458008,
+          874.3402695655823,
+          421.51665925979614,
+          901.2736654281616
+        ],
+        "MOTIVATION": [
+          405.85696935653687,
+          673.4176731109619,
+          638.7209260463715,
+          700.3530359268188
+        ],
+        "DISTRACTION": [
+          672.3312401771545,
+          509.36676025390625,
+          922.4057579040527,
+          536.3020992279053
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 146,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/no_fx/frame_000146.png",
+      "sha256": "0a5a18679673ba062ea207f2ad54048d1e5e5f9a6e494d34fb9d79a59607e109",
+      "bytes": 302190,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.3419132232666,
+          874.2849922180176,
+          421.4226031303406,
+          901.2183880805969
+        ],
+        "MOTIVATION": [
+          383.9252018928528,
+          678.6004638671875,
+          616.7891526222229,
+          705.5358266830444
+        ],
+        "DISTRACTION": [
+          673.6824774742126,
+          509.281644821167,
+          923.7569713592529,
+          536.216983795166
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 147,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/no_fx/frame_000147.png",
+      "sha256": "1910dbe8db83154c69385ee1963802c03228d8ebcff5e7f2d0b73da4390756e7",
+      "bytes": 302074,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.31292152404785,
+          874.3572926521301,
+          421.3936114311218,
+          901.2906885147095
+        ],
+        "MOTIVATION": [
+          378.4674310684204,
+          680.0373888015747,
+          611.331387758255,
+          706.9727516174316
+        ],
+        "DISTRACTION": [
+          674.1002583503723,
+          509.33671951293945,
+          924.1747760772705,
+          536.2720584869385
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 149,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/no_fx/frame_000149.png",
+      "sha256": "afbf8ed9ba3e839bdf40fba24ebfe59b151f8001d7e207054bed95683a5573b1",
+      "bytes": 300986,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.25875282287598,
+          874.6311461925507,
+          421.33944272994995,
+          901.56454205513
+        ],
+        "MOTIVATION": [
+          369.1213393211365,
+          682.6296186447144,
+          601.9852900505066,
+          709.5649814605713
+        ],
+        "DISTRACTION": [
+          674.8833203315735,
+          509.5412349700928,
+          924.9578380584717,
+          536.4765739440918
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 150,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/no_fx/frame_000150.png",
+      "sha256": "46dff045bc44db611b9f9df6a57bf237f930c2ce62158e479b895f8aba078495",
+      "bytes": 301852,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.2336711883545,
+          874.8289203643799,
+          421.31433725357056,
+          901.7623162269592
+        ],
+        "MOTIVATION": [
+          365.760281085968,
+          683.9293098449707,
+          598.6242318153381,
+          710.8646726608276
+        ],
+        "DISTRACTION": [
+          675.2473378181458,
+          509.6799945831299,
+          925.321855545044,
+          536.6153335571289
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 151,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/no_fx/frame_000151.png",
+      "sha256": "1251f734515d4102b5ec0af89ebd233da6547e9f9fa47e0b76f79b4950e33d44",
+      "bytes": 300783,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.20987701416016,
+          875.0640726089478,
+          421.29056692123413,
+          901.9974684715271
+        ],
+        "MOTIVATION": [
+          363.6209988594055,
+          685.3633737564087,
+          596.4849495887756,
+          712.2987365722656
+        ],
+        "DISTRACTION": [
+          675.592257976532,
+          509.13463592529297,
+          925.6667518615723,
+          536.069974899292
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 152,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/no_fx/frame_000152.png",
+      "sha256": "afd179c72c20f46da8fdb91e39d5ca0e828517f7a4141ab7c385ebc39d8d7cdf",
+      "bytes": 301160,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.18751335144043,
+          875.333741903305,
+          421.2682032585144,
+          902.2671377658844
+        ],
+        "MOTIVATION": [
+          362.1113324165344,
+          686.9071340560913,
+          594.9752831459045,
+          713.8424968719482
+        ],
+        "DISTRACTION": [
+          675.9174132347107,
+          508.3818531036377,
+          925.991907119751,
+          535.3171920776367
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 155,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/no_fx/frame_000155.png",
+      "sha256": "d6ea037183f8f4881616195d727f5077b90934174d1a552a5a8d6f19f15f3320",
+      "bytes": 301246,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.12914848327637,
+          876.3164913654327,
+          421.20983839035034,
+          903.2498872280121
+        ],
+        "MOTIVATION": [
+          357.0630693435669,
+          691.5142869949341,
+          589.9270260334015,
+          718.449649810791
+        ],
+        "DISTRACTION": [
+          676.7684483528137,
+          506.32582664489746,
+          926.8429660797119,
+          533.2611656188965
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 158,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/no_fx/frame_000158.png",
+      "sha256": "964fb6cebfacf2841130050f0dcb201f2215863c91e2c21cd9b1a0eea34c13b7",
+      "bytes": 299471,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.08465957641602,
+          699.3147706985474,
+          421.1653256416321,
+          726.2481546401978
+        ],
+        "MOTIVATION": [
+          351.98320388793945,
+          625.7557249069214,
+          584.847160577774,
+          652.6910877227783
+        ],
+        "DISTRACTION": [
+          677.4201416969299,
+          504.68417167663574,
+          927.4946594238281,
+          531.6195106506348
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 160,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/no_fx/frame_000160.png",
+      "sha256": "314c956ebe98753ca1b5c195d85b227fb344d99a359d9fc22fea99d8727d8c77",
+      "bytes": 300212,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.06315422058105,
+          714.6350240707397,
+          421.1438202857971,
+          741.5684080123901
+        ],
+        "MOTIVATION": [
+          349.05476808547974,
+          632.0701456069946,
+          581.9187188148499,
+          659.0055084228516
+        ],
+        "DISTRACTION": [
+          677.7358555793762,
+          503.87712478637695,
+          927.8103733062744,
+          530.812463760376
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 161,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/no_fx/frame_000161.png",
+      "sha256": "ddd94eed6da163fa56d8b00e65d7eb7ed653d142188dbbd7d51df31db1aecc39",
+      "bytes": 300171,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.05495262145996,
+          720.7648611068726,
+          421.13564252853394,
+          747.698245048523
+        ],
+        "MOTIVATION": [
+          347.83517360687256,
+          612.8428792953491,
+          580.6991302967072,
+          639.778242111206
+        ],
+        "DISTRACTION": [
+          677.8562808036804,
+          503.5692310333252,
+          927.9307746887207,
+          530.5045700073242
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 162,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/no_fx/frame_000162.png",
+      "sha256": "893ebe09fdfd2c3638ecc9bc3f39629e7f7298548f5265a00c2f66e8b430d993",
+      "bytes": 298952,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.04851531982422,
+          687.9135942459106,
+          421.1292052268982,
+          714.846978187561
+        ],
+        "MOTIVATION": [
+          346.8263292312622,
+          594.9025249481201,
+          579.6902740001678,
+          621.837887763977
+        ],
+        "DISTRACTION": [
+          677.9509806632996,
+          503.32799911499023,
+          928.0254745483398,
+          530.2633380889893
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 163,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546453455/no_fx/frame_000163.png",
+      "sha256": "6317603d899c75c24f2c6390bff2cc514fe800078c7daaa3d349ba2c10f75a16",
+      "bytes": 298900,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16546453455",
+      "run_id": "48829764233",
+      "shard_id": "g3r06-02",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "revision": "r06",
+      "historical_reuse": true,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546453455/render_manifest.json",
+      "manifest_sha256": "d4a35659eadb8ec78989063f175fa74c076b0e46ec561a2ec2c2c379c3e8199e",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.04388999938965,
+          660.9411573410034,
+          421.1245560646057,
+          687.8745412826538
+        ],
+        "MOTIVATION": [
+          346.06391429901123,
+          579.9665784835815,
+          578.9278650283813,
+          606.9019412994385
+        ],
+        "DISTRACTION": [
+          678.0193591117859,
+          503.1548595428467,
+          928.0938529968262,
+          530.0901985168457
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 164,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546453455/no_fx/frame_000164.png",
+      "sha256": "98b00ae181275b091b2b6dfe0e56539d99b7fe2abeecb6ceb2863abe4da5b5a5",
+      "bytes": 299394,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16546453455",
+      "run_id": "48829764233",
+      "shard_id": "g3r06-02",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "revision": "r06",
+      "historical_reuse": true,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546453455/render_manifest.json",
+      "manifest_sha256": "d4a35659eadb8ec78989063f175fa74c076b0e46ec561a2ec2c2c379c3e8199e",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.04107666015625,
+          642.6878309249878,
+          421.1217665672302,
+          669.6212148666382
+        ],
+        "MOTIVATION": [
+          345.5836319923401,
+          569.7532033920288,
+          578.4475827217102,
+          596.6885662078857
+        ],
+        "DISTRACTION": [
+          678.0607962608337,
+          503.05076599121094,
+          928.135290145874,
+          529.98610496521
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 165,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546453455/no_fx/frame_000165.png",
+      "sha256": "d12532456762b20f3250096309f0fe64d1e8bd7739d9f796e6a58d8eef3d19b1",
+      "bytes": 299277,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16546453455",
+      "run_id": "48829764233",
+      "shard_id": "g3r06-02",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "revision": "r06",
+      "historical_reuse": true,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546453455/render_manifest.json",
+      "manifest_sha256": "d4a35659eadb8ec78989063f175fa74c076b0e46ec561a2ec2c2c379c3e8199e",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.04012298583984,
+          635.9778738021851,
+          421.1208128929138,
+          662.9112577438354
+        ],
+        "MOTIVATION": [
+          345.4211378097534,
+          565.9768676757812,
+          578.2850885391235,
+          592.9122304916382
+        ],
+        "DISTRACTION": [
+          678.0747437477112,
+          503.01609992980957,
+          928.1492614746094,
+          529.9514389038086
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 166,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546453455/no_fx/frame_000166.png",
+      "sha256": "242eab9fb863012e9c394bb8745f450ec9720e5ecc4c5854a670207c53e48874",
+      "bytes": 310686,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16546453455",
+      "run_id": "48829764233",
+      "shard_id": "g3r06-02",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "revision": "r06",
+      "historical_reuse": true,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546453455/render_manifest.json",
+      "manifest_sha256": "d4a35659eadb8ec78989063f175fa74c076b0e46ec561a2ec2c2c379c3e8199e",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.04231643676758,
+          635.9778738021851,
+          421.12300634384155,
+          662.9112577438354
+        ],
+        "MOTIVATION": [
+          345.3323268890381,
+          565.9768676757812,
+          578.1962716579437,
+          592.9122304916382
+        ],
+        "DISTRACTION": [
+          677.946617603302,
+          503.0070400238037,
+          928.0211353302002,
+          529.9423789978027
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 110,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/frame_000110.png",
+      "sha256": "0b48f6861a4af9ae9c21162770ff355645302ab3ae50c3d3ce1fd267326f834f",
+      "bytes": 304792,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          219.91161346435547,
+          878.9259171485901,
+          422.99227952957153,
+          905.8593130111694
+        ],
+        "MOTIVATION": [
+          399.0631127357483,
+          633.4240770339966,
+          631.9270575046539,
+          660.3594398498535
+        ],
+        "DISTRACTION": [
+          651.9953751564026,
+          527.406415939331,
+          902.0698928833008,
+          554.3417549133301
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 118,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/frame_000118.png",
+      "sha256": "6be6950ecd7687314f58c230c76058d2cd41aa759965d57050ed5aa9f9f83a43",
+      "bytes": 303838,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          219.51345443725586,
+          876.6795909404755,
+          422.5941205024719,
+          903.6129868030548
+        ],
+        "MOTIVATION": [
+          426.29581928253174,
+          637.2150039672852,
+          659.1597700119019,
+          664.1503667831421
+        ],
+        "DISTRACTION": [
+          657.39581823349,
+          522.7326488494873,
+          907.4703121185303,
+          549.6679878234863
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 124,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/frame_000124.png",
+      "sha256": "d55a0bbe2bec799d9bac67bf001c5155e849fce8ab1c743dc049f130be8b1234",
+      "bytes": 306465,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          219.22215461730957,
+          877.9830253124237,
+          422.30284452438354,
+          904.916421175003
+        ],
+        "MOTIVATION": [
+          442.6913821697235,
+          647.0112657546997,
+          675.5553388595581,
+          673.9466285705566
+        ],
+        "DISTRACTION": [
+          661.3305115699768,
+          522.375020980835,
+          911.405029296875,
+          549.310359954834
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 128,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/frame_000128.png",
+      "sha256": "ffb00e0753e2a8449f0d61fecabae50fea4955c6025fee26470d5aaec323283d",
+      "bytes": 304376,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          219.0358066558838,
+          879.7631359100342,
+          422.11649656295776,
+          906.6965317726135
+        ],
+        "MOTIVATION": [
+          446.9996654987335,
+          653.6428308486938,
+          679.8636221885681,
+          680.5781936645508
+        ],
+        "DISTRACTION": [
+          663.8895535469055,
+          517.744312286377,
+          913.9640712738037,
+          544.679651260376
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 136,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/frame_000136.png",
+      "sha256": "5fad169ba7ff953a3035e2500e572214e8d64ec73b11767186a0803b916fae16",
+      "bytes": 304526,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.69243621826172,
+          876.0149276256561,
+          421.7731022834778,
+          902.9483234882355
+        ],
+        "MOTIVATION": [
+          469.21730875968933,
+          663.3239603042603,
+          702.0812654495239,
+          690.2593231201172
+        ],
+        "DISTRACTION": [
+          668.6852955818176,
+          511.5322685241699,
+          918.7598133087158,
+          538.467607498169
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 140,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/frame_000140.png",
+      "sha256": "f7eb72821016e3018616eac56bed580d53a790174116510b657b8a87fd1abb68",
+      "bytes": 303487,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.53999137878418,
+          874.8063480854034,
+          421.62065744400024,
+          901.7397439479828
+        ],
+        "MOTIVATION": [
+          435.2054500579834,
+          668.3053827285767,
+          668.0694007873535,
+          695.2407455444336
+        ],
+        "DISTRACTION": [
+          670.8459877967834,
+          509.92074966430664,
+          920.9205055236816,
+          536.8560886383057
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 149,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/frame_000149.png",
+      "sha256": "c14bd258a4ae8da98300a5e7c7118506039b190d855309601bb989848cc19304",
+      "bytes": 303365,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.25875282287598,
+          874.6311461925507,
+          421.33944272994995,
+          901.56454205513
+        ],
+        "MOTIVATION": [
+          369.1213393211365,
+          682.6296186447144,
+          601.9852900505066,
+          709.5649814605713
+        ],
+        "DISTRACTION": [
+          674.8833203315735,
+          509.5412349700928,
+          924.9578380584717,
+          536.4765739440918
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 151,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/frame_000151.png",
+      "sha256": "4b1a190c2eccd8b7f89d6e2e92172af4098474bbc32466559d1db91f36fddb73",
+      "bytes": 303028,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.20987701416016,
+          875.0640726089478,
+          421.29056692123413,
+          901.9974684715271
+        ],
+        "MOTIVATION": [
+          363.6209988594055,
+          685.3633737564087,
+          596.4849495887756,
+          712.2987365722656
+        ],
+        "DISTRACTION": [
+          675.592257976532,
+          509.13463592529297,
+          925.6667518615723,
+          536.069974899292
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 155,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/frame_000155.png",
+      "sha256": "ae9a8620a61017652985b22bcbe5ebf8cd3af67f4ad4904b896fb93a25332a7b",
+      "bytes": 303413,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.12914848327637,
+          876.3164913654327,
+          421.20983839035034,
+          903.2498872280121
+        ],
+        "MOTIVATION": [
+          357.0630693435669,
+          691.5142869949341,
+          589.9270260334015,
+          718.449649810791
+        ],
+        "DISTRACTION": [
+          676.7684483528137,
+          506.32582664489746,
+          926.8429660797119,
+          533.2611656188965
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 160,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/frame_000160.png",
+      "sha256": "b1fb88aa477ce379c1f2167a72e063458e70304be05bfd49710daeee194ea87f",
+      "bytes": 302273,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.06315422058105,
+          714.6350240707397,
+          421.1438202857971,
+          741.5684080123901
+        ],
+        "MOTIVATION": [
+          349.05476808547974,
+          632.0701456069946,
+          581.9187188148499,
+          659.0055084228516
+        ],
+        "DISTRACTION": [
+          677.7358555793762,
+          503.87712478637695,
+          927.8103733062744,
+          530.812463760376
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 162,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/frame_000162.png",
+      "sha256": "dc926897f51898033a376962d58270f50764f129d3d286033fb42132d563fd7d",
+      "bytes": 300948,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552566079",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-02",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079/render_manifest.json",
+      "manifest_sha256": "06fd0a7c667d7952a4404669afb0a81c677fa799678a0ed8e4de247ff588b01b",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.04851531982422,
+          687.9135942459106,
+          421.1292052268982,
+          714.846978187561
+        ],
+        "MOTIVATION": [
+          346.8263292312622,
+          594.9025249481201,
+          579.6902740001678,
+          621.837887763977
+        ],
+        "DISTRACTION": [
+          677.9509806632996,
+          503.32799911499023,
+          928.0254745483398,
+          530.2633380889893
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 163,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546453455/frame_000163.png",
+      "sha256": "b4be22847bc8e7a2ab2f01b255d8dc529f942f59f2053be2954aa692a2bde833",
+      "bytes": 300888,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16546453455",
+      "run_id": "48829764233",
+      "shard_id": "g3r06-02",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "revision": "r06",
+      "historical_reuse": true,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546453455/render_manifest.json",
+      "manifest_sha256": "d4a35659eadb8ec78989063f175fa74c076b0e46ec561a2ec2c2c379c3e8199e",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.04388999938965,
+          660.9411573410034,
+          421.1245560646057,
+          687.8745412826538
+        ],
+        "MOTIVATION": [
+          346.06391429901123,
+          579.9665784835815,
+          578.9278650283813,
+          606.9019412994385
+        ],
+        "DISTRACTION": [
+          678.0193591117859,
+          503.1548595428467,
+          928.0938529968262,
+          530.0901985168457
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 125,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/frame_000125.png",
+      "sha256": "357666562b109c8dec0dc00020a46aa7075372918df5bafa7b2fe067cbcacf41",
+      "bytes": 306787,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          219.17485237121582,
+          878.3892786502838,
+          422.2555422782898,
+          905.3226745128632
+        ],
+        "MOTIVATION": [
+          444.402220249176,
+          648.6610746383667,
+          677.2661709785461,
+          675.5964374542236
+        ],
+        "DISTRACTION": [
+          661.9771027565002,
+          521.2483501434326,
+          912.0516204833984,
+          548.1836891174316
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 126,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/frame_000126.png",
+      "sha256": "71ddf330d0340d3a9acce698441f9c4f21d4f84945c3d0c7de8ccaa515a6d71e",
+      "bytes": 306835,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          219.12802696228027,
+          878.8279867172241,
+          422.20869302749634,
+          905.7613825798035
+        ],
+        "MOTIVATION": [
+          445.7168662548065,
+          650.3161764144897,
+          678.5808229446411,
+          677.2515392303467
+        ],
+        "DISTRACTION": [
+          662.6195454597473,
+          520.0437164306641,
+          912.6940631866455,
+          546.9790554046631
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 127,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/frame_000127.png",
+      "sha256": "f47b0ed4c8ad0f64a1dbc6796d3ac1150de04115a245bfde17a8cf307bca54d8",
+      "bytes": 306332,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          219.08167839050293,
+          879.2893445491791,
+          422.162344455719,
+          906.2227404117584
+        ],
+        "MOTIVATION": [
+          446.59592151641846,
+          651.9767141342163,
+          679.4598722457886,
+          678.9120769500732
+        ],
+        "DISTRACTION": [
+          663.2572197914124,
+          518.8709831237793,
+          913.3317375183105,
+          545.8063220977783
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 129,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/frame_000129.png",
+      "sha256": "7acc11517629d1bea8eb2f745901420973e45abda9f17246a7f9c7cefa1917b1",
+      "bytes": 304333,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.9905548095703,
+          879.2469000816345,
+          422.0712447166443,
+          906.1802959442139
+        ],
+        "MOTIVATION": [
+          448.8893473148346,
+          654.8340654373169,
+          681.7532920837402,
+          681.7694282531738
+        ],
+        "DISTRACTION": [
+          664.515974521637,
+          516.78391456604,
+          914.5904922485352,
+          543.7192535400391
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 131,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/frame_000131.png",
+      "sha256": "808187ce2e30681496dd374964c9ca0e2a9e0d316c6c5e3f90cfbdcaa12d67f9",
+      "bytes": 303155,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16553460524",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-01",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524/render_manifest.json",
+      "manifest_sha256": "5faf93bab7524a48842b1a06bf0c5ca2a099faa17076f295bee26c32a62c7475",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.90186309814453,
+          878.2338714599609,
+          421.9825291633606,
+          905.1672673225403
+        ],
+        "MOTIVATION": [
+          459.3384349346161,
+          657.2320556640625,
+          692.2023916244507,
+          684.1674184799194
+        ],
+        "DISTRACTION": [
+          665.7486701011658,
+          514.999303817749,
+          915.823163986206,
+          541.934642791748
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 63,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16544800019/frame_000063.png",
+      "sha256": "9d876bc78290f61c722a88cc01d9a5206b6176ff36178032137937220ea832c6",
+      "bytes": 296866,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16544800019",
+      "run_id": "48823365040",
+      "shard_id": "g2-01",
+      "head_sha": "51b6b75683fa1501f59279b54744524bbeb52a54",
+      "revision": "r04",
+      "historical_reuse": true,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16544800019/render_manifest.json",
+      "manifest_sha256": "dfd67c5ddcbcb0b758711ccca5cad88fdbb6a4c935a90e5e8f8705be06e9d654",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          221.52532577514648,
+          883.4694123268127,
+          424.60601568222046,
+          910.4028081893921
+        ],
+        "MOTIVATION": [
+          386.0174560546875,
+          699.204216003418,
+          618.8814008235931,
+          726.1395788192749
+        ],
+        "DISTRACTION": [
+          635.8957314491272,
+          545.7621192932129,
+          885.9702491760254,
+          572.6974582672119
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 64,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/frame_000064.png",
+      "sha256": "dd9e0e27fe195e0371568f0b0a4bd957c811794aba5a621618812a8272c57a2f",
+      "bytes": 297578,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552678939",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-00",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/render_manifest.json",
+      "manifest_sha256": "efe965f97250c350c861320236e573a8dd37e9d8287f453cab34b4bead8b632d",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          221.51888847351074,
+          882.8897988796234,
+          424.5995783805847,
+          909.8231947422028
+        ],
+        "MOTIVATION": [
+          383.2054400444031,
+          697.0265483856201,
+          616.0693907737732,
+          723.961911201477
+        ],
+        "DISTRACTION": [
+          635.8047747612,
+          545.2663040161133,
+          885.8792686462402,
+          572.2016429901123
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 70,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/frame_000070.png",
+      "sha256": "6af352a4b0b6a66a450a25849c182c255000170d00045ec4bef50edafe0c06da",
+      "bytes": 302390,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552678939",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-00",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/render_manifest.json",
+      "manifest_sha256": "efe965f97250c350c861320236e573a8dd37e9d8287f453cab34b4bead8b632d",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          221.44469261169434,
+          880.6745684146881,
+          424.5253825187683,
+          907.6079642772675
+        ],
+        "MOTIVATION": [
+          366.78160667419434,
+          625.6002759933472,
+          599.6455633640289,
+          652.5356388092041
+        ],
+        "DISTRACTION": [
+          635.7060694694519,
+          543.12668800354,
+          885.7805633544922,
+          570.0620269775391
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 75,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/frame_000075.png",
+      "sha256": "39eaa7ae885271d59e923bf0c0257503fffdc09dfac61f5df0e1b375476367ec",
+      "bytes": 299278,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552678939",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-00",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/render_manifest.json",
+      "manifest_sha256": "efe965f97250c350c861320236e573a8dd37e9d8287f453cab34b4bead8b632d",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          221.34021759033203,
+          881.1794316768646,
+          424.4208836555481,
+          908.112827539444
+        ],
+        "MOTIVATION": [
+          363.89605045318604,
+          593.5338830947876,
+          596.7600071430206,
+          620.4692459106445
+        ],
+        "DISTRACTION": [
+          636.1446404457092,
+          543.1386566162109,
+          886.2191581726074,
+          570.07399559021
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 82,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/frame_000082.png",
+      "sha256": "e627d2b133a4d2b12b8aa1448ce0506299ff3c56b101f14b75fa422f7ba2aba7",
+      "bytes": 305583,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552678939",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-00",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/render_manifest.json",
+      "manifest_sha256": "efe965f97250c350c861320236e573a8dd37e9d8287f453cab34b4bead8b632d",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          221.13789558410645,
+          883.9691078662872,
+          424.2185616493225,
+          910.9025037288666
+        ],
+        "MOTIVATION": [
+          371.2551975250244,
+          605.1005458831787,
+          604.119154214859,
+          632.0359086990356
+        ],
+        "DISTRACTION": [
+          634.3503737449646,
+          544.4740867614746,
+          884.4248676300049,
+          571.4094257354736
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 98,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/frame_000098.png",
+      "sha256": "4cb975fd0079aae1d431c3a6871d730693535387bdec151c375a7527d3664668",
+      "bytes": 306395,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16552678939",
+      "run_id": "48838407278",
+      "shard_id": "g3r07-00",
+      "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+      "revision": "r07",
+      "historical_reuse": false,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939/render_manifest.json",
+      "manifest_sha256": "efe965f97250c350c861320236e573a8dd37e9d8287f453cab34b4bead8b632d",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          220.4922103881836,
+          879.4021642208099,
+          423.57287645339966,
+          906.3355600833893
+        ],
+        "MOTIVATION": [
+          383.359911441803,
+          630.8454847335815,
+          616.2238621711731,
+          657.7808475494385
+        ],
+        "DISTRACTION": [
+          639.9408602714539,
+          534.7707843780518,
+          890.0153541564941,
+          561.7061233520508
+        ]
+      },
+      "visually_inspected": true
+    },
+    {
+      "source_frame": 165,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546453455/frame_000165.png",
+      "sha256": "6dc21a865f8348edebfc5f67b0d5104698f4513bae6ac91a75266121df55dca7",
+      "bytes": 301276,
+      "dimensions": [
+        540,
+        960
+      ],
+      "pixel_mode": "RGB",
+      "artifact_id": "16546453455",
+      "run_id": "48829764233",
+      "shard_id": "g3r06-02",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "revision": "r06",
+      "historical_reuse": true,
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546453455/render_manifest.json",
+      "manifest_sha256": "d4a35659eadb8ec78989063f175fa74c076b0e46ec561a2ec2c2c379c3e8199e",
+      "label_bounds_1080_design_space": {
+        "DISCIPLINE": [
+          218.04012298583984,
+          635.9778738021851,
+          421.1208128929138,
+          662.9112577438354
+        ],
+        "MOTIVATION": [
+          345.4211378097534,
+          565.9768676757812,
+          578.2850885391235,
+          592.9122304916382
+        ],
+        "DISTRACTION": [
+          678.0747437477112,
+          503.01609992980957,
+          928.1492614746094,
+          529.9514389038086
+        ]
+      },
+      "visually_inspected": true
+    }
+  ],
+  "boards": [
+    {
+      "name": "A_open_boundary",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/A_open_boundary.png",
+      "sha256": "54daeca5c14702ead1ebcc67e426b53616fe9d88edca0ccbf0574e53763337e3",
+      "source_frames": [
+        62,
+        63,
+        64,
+        65,
+        66,
+        70,
+        74,
+        75
+      ],
+      "mode": "no_fx",
+      "crop_box": [
+        65,
+        220,
+        500,
+        750
+      ],
+      "crop_pixel_dimensions": [
+        435,
+        530
+      ],
+      "display_dimensions_per_panel": [
+        270,
+        329
+      ],
+      "resampling": "Lanczos",
+      "dimensions": [
+        1080,
+        710
+      ],
+      "actually_viewed": true
+    },
+    {
+      "name": "B_lure_approach",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/B_lure_approach.png",
+      "sha256": "c9fc3e47d84a8d91d76dee83e62701ff7662bb92b76258cadc704621d54ab158",
+      "source_frames": [
+        75,
+        78,
+        82,
+        86,
+        90,
+        98,
+        104,
+        110,
+        114,
+        117
+      ],
+      "mode": "no_fx",
+      "crop_box": [
+        65,
+        220,
+        500,
+        750
+      ],
+      "crop_pixel_dimensions": [
+        435,
+        530
+      ],
+      "display_dimensions_per_panel": [
+        270,
+        329
+      ],
+      "resampling": "Lanczos",
+      "dimensions": [
+        1350,
+        710
+      ],
+      "actually_viewed": true
+    },
+    {
+      "name": "C_contact_118_125",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/C_contact_118_125.png",
+      "sha256": "444e70efebe5ff704075c384ed21f20834f8e5e9c30afe46ae729c558ba6894c",
+      "source_frames": [
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125
+      ],
+      "mode": "no_fx",
+      "crop_box": [
+        200,
+        300,
+        440,
+        490
+      ],
+      "crop_pixel_dimensions": [
+        240,
+        190
+      ],
+      "display_dimensions_per_panel": [
+        240,
+        190
+      ],
+      "resampling": "none",
+      "dimensions": [
+        960,
+        432
+      ],
+      "actually_viewed": true
+    },
+    {
+      "name": "D_contact_126_133",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/D_contact_126_133.png",
+      "sha256": "5ef3cfa864453e4616d223d690d1f1477aa69fb0a1d2e0e94e2b969e4f7519fc",
+      "source_frames": [
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133
+      ],
+      "mode": "no_fx",
+      "crop_box": [
+        200,
+        300,
+        440,
+        490
+      ],
+      "crop_pixel_dimensions": [
+        240,
+        190
+      ],
+      "display_dimensions_per_panel": [
+        240,
+        190
+      ],
+      "resampling": "none",
+      "dimensions": [
+        960,
+        432
+      ],
+      "actually_viewed": true
+    },
+    {
+      "name": "E_recovery_134_143",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/E_recovery_134_143.png",
+      "sha256": "163bf7b37ba06de0e8f3a8f7f50ff70e683730956ad96223db520ca28e3c2136",
+      "source_frames": [
+        134,
+        135,
+        136,
+        137,
+        139,
+        140,
+        143,
+        146
+      ],
+      "mode": "no_fx",
+      "crop_box": [
+        65,
+        220,
+        500,
+        750
+      ],
+      "crop_pixel_dimensions": [
+        435,
+        530
+      ],
+      "display_dimensions_per_panel": [
+        270,
+        329
+      ],
+      "resampling": "Lanczos",
+      "dimensions": [
+        1080,
+        710
+      ],
+      "actually_viewed": true
+    },
+    {
+      "name": "F_recovery_147_160",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/F_recovery_147_160.png",
+      "sha256": "b0e33198a029971ef9184b5508294e8fe9b3f1a203a8e9c042ea02f8e3275235",
+      "source_frames": [
+        147,
+        149,
+        150,
+        151,
+        152,
+        155,
+        158,
+        160
+      ],
+      "mode": "no_fx",
+      "crop_box": [
+        65,
+        220,
+        500,
+        750
+      ],
+      "crop_pixel_dimensions": [
+        435,
+        530
+      ],
+      "display_dimensions_per_panel": [
+        270,
+        329
+      ],
+      "resampling": "Lanczos",
+      "dimensions": [
+        1080,
+        710
+      ],
+      "actually_viewed": true
+    },
+    {
+      "name": "G_end_boundary",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/G_end_boundary.png",
+      "sha256": "6a52436fd35d0319602ca983ed43f51dd4f1feb25feeb0543d35acf99cb1e09a",
+      "source_frames": [
+        160,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166
+      ],
+      "mode": "no_fx",
+      "crop_box": [
+        65,
+        220,
+        500,
+        750
+      ],
+      "crop_pixel_dimensions": [
+        435,
+        530
+      ],
+      "display_dimensions_per_panel": [
+        270,
+        329
+      ],
+      "resampling": "Lanczos",
+      "dimensions": [
+        1080,
+        710
+      ],
+      "actually_viewed": true
+    },
+    {
+      "name": "H_beauty_context",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/H_beauty_context.png",
+      "sha256": "4dffaf2da83eb40006f65cb9a2c22bd782fa1bd7be08a142f0c983ff727c31ae",
+      "source_frames": [
+        110,
+        118,
+        124,
+        128,
+        136,
+        140,
+        149,
+        151,
+        155,
+        160,
+        162,
+        163
+      ],
+      "mode": "beauty",
+      "crop_box": null,
+      "crop_pixel_dimensions": [
+        540,
+        960
+      ],
+      "display_dimensions_per_panel": [
+        270,
+        480
+      ],
+      "resampling": "Lanczos",
+      "dimensions": [
+        1080,
+        1518
+      ],
+      "actually_viewed": true
+    },
+    {
+      "name": "I_beauty_contact",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/I_beauty_contact.png",
+      "sha256": "23bd1ceb3b51b9ff280e08ce4421f87ddcc985fd303ef28dc65646201d19ff0b",
+      "source_frames": [
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        131,
+        136
+      ],
+      "mode": "beauty",
+      "crop_box": [
+        200,
+        300,
+        440,
+        490
+      ],
+      "crop_pixel_dimensions": [
+        240,
+        190
+      ],
+      "display_dimensions_per_panel": [
+        240,
+        190
+      ],
+      "resampling": "none",
+      "dimensions": [
+        960,
+        432
+      ],
+      "actually_viewed": true
+    },
+    {
+      "name": "J_beauty_boundaries",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/J_beauty_boundaries.png",
+      "sha256": "2d170c4d1a80580ab88ba7b5d673888c009f13738b37761ec29d521d3913ec9e",
+      "source_frames": [
+        63,
+        64,
+        70,
+        75,
+        82,
+        98,
+        163,
+        165
+      ],
+      "mode": "beauty",
+      "crop_box": null,
+      "crop_pixel_dimensions": [
+        540,
+        960
+      ],
+      "display_dimensions_per_panel": [
+        270,
+        480
+      ],
+      "resampling": "Lanczos",
+      "dimensions": [
+        1080,
+        1012
+      ],
+      "actually_viewed": true
+    },
+    {
+      "name": "K_precontact_context",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/K_precontact_context.png",
+      "sha256": "fd455372c4e8fe198d72338d8a5571aa40a8a8aeb23e21201a043dc4ba64724d",
+      "source_frames": [
+        104,
+        110,
+        114,
+        117
+      ],
+      "mode": "no_fx",
+      "crop_box": [
+        65,
+        220,
+        500,
+        750
+      ],
+      "crop_pixel_dimensions": [
+        435,
+        530
+      ],
+      "display_dimensions_per_panel": [
+        270,
+        329
+      ],
+      "resampling": "Lanczos",
+      "dimensions": [
+        1080,
+        355
+      ],
+      "actually_viewed": true
+    },
+    {
+      "name": "L_contact_native_gap",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/L_contact_native_gap.png",
+      "sha256": "b4ce8a96c40b785aa107023c9e564270aefdbd5b462db8f605a75ce8e05ccfbc",
+      "source_frames": [
+        124,
+        125,
+        126,
+        127
+      ],
+      "mode": "no_fx",
+      "crop_box": [
+        270,
+        350,
+        335,
+        420
+      ],
+      "crop_pixel_dimensions": [
+        65,
+        70
+      ],
+      "display_dimensions_per_panel": [
+        65,
+        70
+      ],
+      "resampling": "none",
+      "dimensions": [
+        260,
+        96
+      ],
+      "actually_viewed": true
+    },
+    {
+      "name": "L2_contact_gap_magnified",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/L2_contact_gap_magnified.png",
+      "sha256": "9447dece2522b6bc1a4c7297b2d15baa3fa38a4d3c31d3d3ac2232bf713e43e6",
+      "source_frames": [
+        124,
+        125,
+        126,
+        127
+      ],
+      "mode": "no_fx",
+      "crop_box": [
+        245,
+        340,
+        340,
+        435
+      ],
+      "crop_pixel_dimensions": [
+        95,
+        95
+      ],
+      "display_dimensions_per_panel": [
+        285,
+        285
+      ],
+      "resampling": "Nearest-neighbor x3 pixel magnification",
+      "dimensions": [
+        1140,
+        311
+      ],
+      "actually_viewed": true,
+      "reason": "Resolve exact hand/handle surface onset and brief own-hand/head adjacency during recoil; no source changes."
+    },
+    {
+      "name": "M_recoil_hand_head_detail",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G2_R07_TROPHY_SEQUENCE_BOARDS/M_recoil_hand_head_detail.png",
+      "sha256": "4547bb55517cfcb6c1913f644b4c6b2b10f68bafc45a890f05bf15f3960793dc",
+      "source_frames": [
+        129,
+        130,
+        131,
+        132
+      ],
+      "mode": "no_fx",
+      "crop_box": [
+        235,
+        345,
+        340,
+        455
+      ],
+      "crop_pixel_dimensions": [
+        105,
+        110
+      ],
+      "display_dimensions_per_panel": [
+        315,
+        330
+      ],
+      "resampling": "Nearest-neighbor x3 pixel magnification",
+      "dimensions": [
+        1260,
+        356
+      ],
+      "actually_viewed": true,
+      "reason": "Resolve exact hand/handle surface onset and brief own-hand/head adjacency during recoil; no source changes."
+    }
+  ],
+  "planned_frames_currently_available": [
+    62,
+    63,
+    64,
+    65,
+    66,
+    70,
+    74,
+    75,
+    78,
+    82,
+    86,
+    90,
+    98,
+    104,
+    110,
+    114,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    139,
+    140,
+    143,
+    146,
+    147,
+    149,
+    150,
+    151,
+    152,
+    155,
+    158,
+    160,
+    161,
+    162,
+    163,
+    164,
+    165,
+    166
+  ],
+  "planned_frames_still_missing": [],
+  "normal_speed_playback_1x": "NOT_TESTED",
+  "audio_perception": "NOT_TESTED"
+}

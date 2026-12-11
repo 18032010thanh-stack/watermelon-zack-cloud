@@ -1,0 +1,49 @@
+{
+  "repository": "18032010thanh-stack/watermelon-zack-cloud",
+  "run_id": 48838407278,
+  "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+  "artifacts": [
+    {
+      "id": 16553460524,
+      "name": "ep01-g3-r07-contact-repairs-2a3314c4194764aa2a525f131732130ff22ae27e-g3r07-01-attempt1",
+      "bytes": 21354762,
+      "digest": "sha256:dc224758af441281ee6997974ecdd852d5fd28a64308dc0239efe7b16d000efc",
+      "expired": false
+    },
+    {
+      "id": 16553096569,
+      "name": "ep01-g3-r07-contact-repairs-2a3314c4194764aa2a525f131732130ff22ae27e-g3r07-03-attempt1",
+      "bytes": 23309615,
+      "digest": "sha256:bebe4e69bd1d61b39b970dec211813bc0b2a0192b2a9af38c7d59b54bdb90bdc",
+      "expired": false
+    },
+    {
+      "id": 16552678939,
+      "name": "ep01-g3-r07-contact-repairs-2a3314c4194764aa2a525f131732130ff22ae27e-g3r07-00-attempt2",
+      "bytes": 21241671,
+      "digest": "sha256:55e0e50ceabacf2091716ee2f275ce2303821dcc1dc575b6bacc175f69978863",
+      "expired": false
+    },
+    {
+      "id": 16552566079,
+      "name": "ep01-g3-r07-contact-repairs-2a3314c4194764aa2a525f131732130ff22ae27e-g3r07-02-attempt1",
+      "bytes": 21421107,
+      "digest": "sha256:6ead548e4d41c7ce607cbcdd57c10078b1a4546682cf8bd7eff6fd28ad97f8ea",
+      "expired": false
+    },
+    {
+      "id": 16552221490,
+      "name": "ep01-g3-r07-contact-repairs-2a3314c4194764aa2a525f131732130ff22ae27e-g3r07-04-attempt1",
+      "bytes": 22345130,
+      "digest": "sha256:c06bcfb9b37a8e62e041459371102176535ed928618ec92645eb1e807a669db9",
+      "expired": false
+    },
+    {
+      "id": 16550774428,
+      "name": "ep01-g3-r07-contact-repairs-2a3314c4194764aa2a525f131732130ff22ae27e-g3r07-05-attempt1",
+      "bytes": 20937408,
+      "digest": "sha256:0b610c25703aa80da420b57e57a45644e59d1a1cea2a7bb2e368dbeb2402d847",
+      "expired": false
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "scope": "12 actual rendered story samples, not continuous playback",
+  "image_profile": "540x960/16samples",
+  "rows": [
+    {
+      "frame": 30,
+      "source_file": "/workspace/scratch/0d8a68b1972a/ep01/verified_g3_r06_full/frame_000030.png",
+      "sha256": "9da0c29000188105020f104f7e732b4ebd0da1502818f45a6699799721e0ba5f"
+    },
+    {
+      "frame": 127,
+      "source_file": "/workspace/scratch/0d8a68b1972a/ep01/verified_g3_r07_patch/frame_000127.png",
+      "sha256": "f47b0ed4c8ad0f64a1dbc6796d3ac1150de04115a245bfde17a8cf307bca54d8"
+    },
+    {
+      "frame": 230,
+      "source_file": "/workspace/scratch/0d8a68b1972a/ep01/verified_g3_r06_full/frame_000230.png",
+      "sha256": "11cc3734a048b8668b89803893e6dd1c56111abbba593f3ebf1d24436976ae3b"
+    },
+    {
+      "frame": 310,
+      "source_file": "/workspace/scratch/0d8a68b1972a/ep01/verified_g3_r07_patch/frame_000310.png",
+      "sha256": "846076a8f0f6c3da7d9957e1fe16877d1e71ba9beed0f33a14a6d2e8de2eab7e"
+    },
+    {
+      "frame": 415,
+      "source_file": "/workspace/scratch/0d8a68b1972a/ep01/verified_g3_r06_full/frame_000415.png",
+      "sha256": "da159a2d3da72ba239d411719f73d1ffc320cd77c08ec1f01790d4b035d37dc6"
+    },
+    {
+      "frame": 516,
+      "source_file": "/workspace/scratch/0d8a68b1972a/ep01/verified_g3_r06_full/frame_000516.png",
+      "sha256": "8582da760be511bf86acb1b28212ca47db16854a4b1899fc662f6b05e474d684"
+    },
+    {
+      "frame": 600,
+      "source_file": "/workspace/scratch/0d8a68b1972a/ep01/verified_g3_r06_full/frame_000600.png",
+      "sha256": "5b4a9c5a44e0756c3f5d73914d0535370777c5023cb1f967b519cbd441f86656"
+    },
+    {
+      "frame": 720,
+      "source_file": "/workspace/scratch/0d8a68b1972a/ep01/verified_g3_r06_full/frame_000720.png",
+      "sha256": "653689857cceae5e7c67acd6d4d6ad52d0f5422796c01eb9e5c3506bca3342df"
+    },
+    {
+      "frame": 836,
+      "source_file": "/workspace/scratch/0d8a68b1972a/ep01/verified_g3_r06_full/frame_000836.png",
+      "sha256": "d910d73c183bf35054e9ac61a6450e4f329f79498ff269f2d7b651c1472f752e"
+    },
+    {
+      "frame": 946,
+      "source_file": "/workspace/scratch/0d8a68b1972a/ep01/verified_g3_r06_full/frame_000946.png",
+      "sha256": "73488d9e81e6ee090a8140e3a8d6860e5d4daddb3b08f06d3ac225acdbbab3c3"
+    },
+    {
+      "frame": 1013,
+      "source_file": "/workspace/scratch/0d8a68b1972a/ep01/verified_g3_r06_full/frame_001013.png",
+      "sha256": "34254b03273e6624b0fb32afa54a78d7a9b523cabf590a74fb5e175589e0bfb7"
+    },
+    {
+      "frame": 1080,
+      "source_file": "/workspace/scratch/0d8a68b1972a/ep01/verified_g3_r06_full/frame_001080.png",
+      "sha256": "b2ea71d15d766b897b74848d3581e3a2c945c8137c321b5856e12fb492af1ca6"
+    }
+  ],
+  "reviewer": "AI root",
+  "review_method": "Direct visual inspection of the actual rendered 12-frame overview",
+  "board_sha256": "5562930fb700e8ae2b7a14589c8d87472854ac040d1204de9cd71124fc488b84",
+  "scoped_result": "PASS_WITH_DOCUMENTED_MINOR_ISSUES",
+  "findings": [
+    "The selected images show the twelve scripted beats and the unchanged English closing text.",
+    "Palette, staircase, three actor identities and prop continuity remain readable in these sampled frames.",
+    "No additional major defect identified in these twelve samples; existing minor crowding and label-motion notes remain open."
+  ],
+  "continuous_1x_playback": "NOT_TESTED",
+  "listening": "NOT_TESTED",
+  "whole_film_quality_approval": "NOT_ASSERTED"
+}

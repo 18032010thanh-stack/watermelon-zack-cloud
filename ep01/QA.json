@@ -2,7 +2,7 @@
   "schema_version": 2,
   "episode_id": "EP01_DISCIPLINE_MOTIVATION",
   "revision": "r07",
-  "stage": "G3_R07_SCOPED_MOTION_RETEST",
+  "stage": "FULL_540P_PREVIEW_DELIVERED_REQUIRED_PERCEPTUAL_REVIEW_PENDING",
   "status_values": [
     "PASS",
     "FAIL",
@@ -10,13 +10,13 @@
     "NOT_APPLICABLE"
   ],
   "technical_pass": false,
-  "visual_approval": "NOT_ASSERTED",
+  "visual_approval": "SCOPED_NATIVE_STILLS_AND_FRAME_REPAIRS_PASS_WITH_MINOR_NOT_FULL_PLAYBACK",
   "audio_rights_status": "AUDIO_RELEASE_BLOCKED",
   "full_render_authorization": true,
   "gates": {
     "G1_stills": "PASS",
-    "G2_motion_proofs": "FAIL",
-    "G3_full_preview": "FAIL",
+    "G2_motion_proofs": "NOT_TESTED",
+    "G3_full_preview": "NOT_TESTED",
     "G4_native_render": "NOT_TESTED",
     "G5_final_review": "NOT_TESTED"
   },
@@ -146,9 +146,10 @@
       "status": "RESOLVED",
       "fix": "Ease pickup toward actual shared rope point; preserve world position on ownership change.",
       "retest_evidence": [
-        "qa_independent/INDEPENDENT_RETEST_R02.json"
+        "qa_independent/INDEPENDENT_RETEST_R02.json",
+        "qa/G2_R04_RESCUE_VISUAL.json"
       ],
-      "resolution_scope": "Numerical and authoring review; native/playback still required."
+      "resolution_scope": "Numerical/authoring evidence supplemented by actual rendered frame inspection; current reuse is input-equivalence verified. Real 1x playback/listening remains NOT_TESTED."
     },
     {
       "id": "M02",
@@ -162,9 +163,10 @@
       "status": "RESOLVED",
       "fix": "Capture release pose and ease hands separately into recovery.",
       "retest_evidence": [
-        "qa_independent/INDEPENDENT_RETEST_R02.json"
+        "qa_independent/INDEPENDENT_RETEST_R02.json",
+        "qa/G2_R04_RESCUE_VISUAL.json"
       ],
-      "resolution_scope": "Numerical and authoring review; native/playback still required."
+      "resolution_scope": "Numerical/authoring evidence supplemented by actual rendered frame inspection; current reuse is input-equivalence verified. Real 1x playback/listening remains NOT_TESTED."
     },
     {
       "id": "M03",
@@ -178,9 +180,11 @@
       "status": "RESOLVED",
       "fix": "Sustained duck, continuous held-clock pose, redirect rebound, interpolate reaction/recovery.",
       "retest_evidence": [
-        "qa_independent/INDEPENDENT_RETEST_R02.json"
+        "qa_independent/INDEPENDENT_RETEST_R02.json",
+        "qa/G2_R04_CLOCK_VISUAL.json",
+        "qa/G2_R05_FALL_NATIVE_VISUAL.json"
       ],
-      "resolution_scope": "Numerical and authoring review; native/playback still required."
+      "resolution_scope": "Numerical/authoring evidence supplemented by actual rendered frame inspection; current reuse is input-equivalence verified. Real 1x playback/listening remains NOT_TESTED."
     },
     {
       "id": "V01",
@@ -274,8 +278,10 @@
       "status": "RESOLVED",
       "retest_evidence": [
         "qa/G1_R05_SHADOW_RETEST.json",
-        "qa/R05_REPAIR_SCOPE_SUMMARY.json"
-      ]
+        "qa/R05_REPAIR_SCOPE_SUMMARY.json",
+        "qa/G2_R05_SHADOW_NATIVE_VISUAL.json"
+      ],
+      "resolution_scope": "Numerical/authoring evidence supplemented by actual rendered frame inspection; current reuse is input-equivalence verified. Real 1x playback/listening remains NOT_TESTED."
     },
     {
       "id": "V05",
@@ -290,8 +296,10 @@
       "status": "RESOLVED",
       "retest_evidence": [
         "qa/G1_R05_FALL_RETEST.json",
-        "qa/R05_REPAIR_SCOPE_SUMMARY.json"
-      ]
+        "qa/R05_REPAIR_SCOPE_SUMMARY.json",
+        "qa/G2_R05_FALL_NATIVE_VISUAL.json"
+      ],
+      "resolution_scope": "Numerical/authoring evidence supplemented by actual rendered frame inspection; current reuse is input-equivalence verified. Real 1x playback/listening remains NOT_TESTED."
     },
     {
       "id": "V06",
@@ -300,7 +308,7 @@
         783,
         798
       ],
-      "observed": "Actual Blender F782\u2192783: chain tail and three falling links disappear before leaving the frame.",
+      "observed": "Actual Blender F782→783: chain tail and three falling links disappear before leaving the frame.",
       "module": "ep01_motion.py visibility bounds",
       "status": "RESOLVED",
       "evidence": [
@@ -321,11 +329,16 @@
       ],
       "observed": "Command/camera audit: wood remains in viewport326 then cuts327; metal remains in viewport379 then cuts380.",
       "module": "ep01_motion.py visibility bounds",
-      "status": "FIX_IMPLEMENTED_PENDING_NATIVE_RETEST",
+      "status": "RESOLVED",
       "evidence": [
         "qa/OBSTACLE_EXIT_CULL_SCOPE_R05.json"
       ],
-      "fix": "Extend visibility without modifying fall trajectories until all geometry is outside render viewport."
+      "fix": "Extend visibility without modifying fall trajectories until all geometry is outside render viewport.",
+      "retest_evidence": [
+        "qa/G3_R07_PROJECTILE_SEQUENCE_VISUAL.json",
+        "qa/G3_R06_METAL_EXIT_VISUAL.json"
+      ],
+      "resolution_scope": "Actual paired rendered-frame inspection only. Real 1x motion and listening remain NOT_TESTED."
     },
     {
       "id": "V08",
@@ -336,15 +349,17 @@
       ],
       "observed": "Actual r06F118/F127 Motivation head overlaps the false trophy bowl before hand contact128. Early trophy handle also crowds label.",
       "module": "ep01_motion.py and render.py",
-      "status": "FIX_IMPLEMENTED_NATIVE_STILL_PASS_SEQUENCE_RETEST_PENDING",
+      "status": "RESOLVED",
       "fix": "Bounded trophy position/shared grip reach and smooth object-aware label placement; keep touch128 and recovery timing.",
       "evidence": [
         "qa/G3_R06_STORY_PARTIAL_VISUAL.json"
       ],
       "retest_evidence": [
         "qa/G1_R07_CURRENT_SELECTION.json",
-        "qa/R07_REPAIR_SCOPE.json"
-      ]
+        "qa/R07_REPAIR_SCOPE.json",
+        "qa/G2_R07_TROPHY_SEQUENCE_VISUAL.json"
+      ],
+      "resolution_scope": "Actual paired rendered-frame inspection only. Real 1x motion and listening remain NOT_TESTED."
     },
     {
       "id": "V09",
@@ -355,15 +370,77 @@
       ],
       "observed": "Actual r06 wooden obstacle returns through white head at298; stone crosses yellow upper torso310 and white head315 after dodge.",
       "module": "ep01_motion.py projectile trajectories",
-      "status": "FIX_IMPLEMENTED_NATIVE_STILL_PASS_SEQUENCE_RETEST_PENDING",
+      "status": "RESOLVED",
       "fix": "Redirect coherent approach/exit trajectories to clear both climbing actors, preserve authored event frames, support and material cues.",
       "evidence": [
         "qa/G3_R06_STORY_PARTIAL_VISUAL.json"
       ],
       "retest_evidence": [
         "qa/G1_R07_CURRENT_SELECTION.json",
-        "qa/R07_REPAIR_SCOPE.json"
-      ]
+        "qa/R07_REPAIR_SCOPE.json",
+        "qa/G3_R07_PROJECTILE_SEQUENCE_VISUAL.json"
+      ],
+      "resolution_scope": "Actual paired rendered-frame inspection only. Real 1x motion and listening remain NOT_TESTED."
+    },
+    {
+      "id": "MINOR01",
+      "frame_range": [
+        264,
+        269
+      ],
+      "observed": "Wood originates beside the upper NPC boot rather than a clearly visible hand release.",
+      "evidence": [
+        "qa/G3_R07_PROJECTILE_SEQUENCE_VISUAL.json"
+      ],
+      "severity_BLOCKER_MAJOR_MINOR": "MINOR",
+      "module": "visual readability",
+      "status": "OPEN",
+      "acceptance_scope": "Retained for current preview only; actual 1x judgment pending."
+    },
+    {
+      "id": "MINOR02",
+      "frame_range": [
+        349,
+        356
+      ],
+      "observed": "Readable labels return in two discrete upward adjustments. At540p DISCIPLINE/MOTIVATION move38.77/18.87px at350 and18.49/19.88px at355.",
+      "evidence": [
+        "qa/G3_R07_PROJECTILE_SEQUENCE_VISUAL.json"
+      ],
+      "severity_BLOCKER_MAJOR_MINOR": "MINOR",
+      "module": "visual readability",
+      "status": "OPEN",
+      "acceptance_scope": "Retained for current preview only; actual 1x judgment pending."
+    },
+    {
+      "id": "MINOR03",
+      "frame_range": [
+        125,
+        132
+      ],
+      "observed": "Near hand briefly crowds the Motivation head/neck silhouette during trophy reach and recoil; head outline remains readable.",
+      "evidence": [
+        "qa/G2_R07_TROPHY_SEQUENCE_VISUAL.json"
+      ],
+      "severity_BLOCKER_MAJOR_MINOR": "MINOR",
+      "module": "visual readability",
+      "status": "OPEN",
+      "acceptance_scope": "Retained for current preview only; actual 1x judgment pending."
+    },
+    {
+      "id": "MINOR04",
+      "frame_range": [
+        1024,
+        1078
+      ],
+      "observed": "Distraction label is slightly crowded near the rolling body and briefly remains after body exit.",
+      "evidence": [
+        "qa/G3_R06_ENDING_BOUNDARY_VISUAL.json"
+      ],
+      "severity_BLOCKER_MAJOR_MINOR": "MINOR",
+      "module": "visual readability",
+      "status": "OPEN",
+      "acceptance_scope": "Retained for current preview only; actual 1x judgment pending."
     }
   ],
   "issue_fields": [
@@ -379,7 +456,7 @@
   ],
   "approved_by": null,
   "approval_scope": null,
-  "next_action": "Render208 exact changed frames with paired noFX, inspect contact/exit sequences, merge899 verified unchanged base frames, and encode full36.9s review video. Listening/continuous1x remain NOT_TESTED; native final guard closed.",
+  "next_action": "Obtain actual full-speed audiovisual and muted-story review results, plus clean matching music or explicit user audio direction. Keep native-final gates closed until the required current-revision reviews pass.",
   "review_authority": "AI_SELF_REVIEW_IF_FULL_TASK",
   "task_scope": "full_production",
   "reviewed_revision": "r07",
@@ -454,7 +531,7 @@
         "qa/G2_clock_boards/H_posthit_fall.jpg"
       ],
       "findings": [
-        "V04 shadow forearm abrupt disappearance869\u2192870.",
+        "V04 shadow forearm abrupt disappearance869→870.",
         "V05 clock response lacks scripted fall and hold."
       ],
       "scope": "Actual rendered frame inspection; not full-speed playback or listening."
@@ -472,7 +549,7 @@
       ],
       "findings": [
         "Clock fall and shadow retraction corrections pass inspected frame scopes.",
-        "Actual chain782\u2192783 cuts while still visible; related obstacle lifetime audit extended repair scope."
+        "Actual chain782→783 cuts while still visible; related obstacle lifetime audit extended repair scope."
       ],
       "scope": "Actual rendered frame inspection and bounded numerical audit; no full-speed audiovisual approval."
     },
@@ -493,6 +570,41 @@
         "Ending continues upward through shard/storyboundary; only minor label crowding retained."
       ],
       "scope": "Native frame samples/sequences; continuous1x and listening NOT_TESTED."
+    },
+    {
+      "round_number": 6,
+      "gate": "R07_NATIVE_AND_FRAME_REPAIR_RETEST",
+      "revision": "r07",
+      "status": "PASS",
+      "reviewer": "AI root plus independent motion and props reviewers",
+      "evidence": [
+        "qa/G1_R07_CURRENT_SELECTION.json",
+        "qa/G2_R07_TROPHY_SEQUENCE_VISUAL.json",
+        "qa/G3_R07_PROJECTILE_SEQUENCE_VISUAL.json",
+        "qa/G3_R07_STORY_OVERVIEW_INPUTS.json"
+      ],
+      "findings": [
+        "Known major trophy/head and projectile/body collisions are resolved in inspected actual frames.",
+        "79 trophy PNG/mode samples and222 projectile/boundary PNGs inspected; documented minor issues retained."
+      ],
+      "scope": "Still and sequential-frame inspection only. No continuous1x or listening approval."
+    },
+    {
+      "round_number": 7,
+      "gate": "R07_FULL_PREVIEW_TECHNICAL_REVIEW",
+      "revision": "r07",
+      "status": "PASS",
+      "reviewer": "AI root plus independent audio/media verifier",
+      "evidence": [
+        "qa/G3_R07_FULL_TECHNICAL_REVIEW.json",
+        "qa/PREVIEW_DELIVERY_MANIFEST.json",
+        "qa/R07_NO_FX_DIAGNOSTICS.json"
+      ],
+      "findings": [
+        "Exact1107-frame full preview merged and encoded in two audio variants.",
+        "Independent full decode, timestamps, source-frame correspondence and numerical audio alignment passed."
+      ],
+      "scope": "Technical only. All actual hearing and continuous playback checks remain NOT_TESTED."
     }
   ],
   "round_fields": [
@@ -509,5 +621,15 @@
   "user_approval_status": "NOT_REQUESTED",
   "publication_authorization": false,
   "motion_source_sha256": "7c5d6c9234abdb49145db2829743355c862b4bdff3b295ac0f6a6ef1aa76c2db",
-  "source_change_summary": "Bounded trophy head/hand clearance, trophy label band, and obstacle paths avoiding unintended secondary character collisions."
+  "source_change_summary": "Bounded trophy head/hand clearance, trophy label band, and obstacle paths avoiding unintended secondary character collisions.",
+  "preview_technical_pass": true,
+  "preview_delivery_manifest": "qa/PREVIEW_DELIVERY_MANIFEST.json",
+  "required_user_review_status": "REQUESTED_NOT_YET_RECEIVED",
+  "gate_notes": {
+    "G1_stills": "12 primary current-source native pairs plus valid repair pairs; image scope passed.",
+    "G2_motion_proofs": "Known major geometry/exit issues repaired and actual frame sequences inspected; real 1x motion/audio judgment unavailable.",
+    "G3_full_preview": "Exact full preview and independent technical checks passed; uninterrupted audiovisual and muted playback untested.",
+    "G4_native_render": "Not dispatched. Authorization exists, but required audiovisual gates remain unmet.",
+    "G5_final_review": "No native-final MP4 exists."
+  }
 }

@@ -1,0 +1,40 @@
+{
+  "schema": "ep01.preview-delivery.v1",
+  "revision": "r07",
+  "scope": "FULL_540P_PREVIEW_AND_REVIEW_MEDIA_NOT_NATIVE_FINAL",
+  "frame_count": 1107,
+  "duration_seconds": 36.9,
+  "fps": 30,
+  "width": 540,
+  "height": 960,
+  "render_head": "2a3314c4194764aa2a525f131732130ff22ae27e",
+  "render_run_id": 48838407278,
+  "merged_receipt_sha256": "d0977c8417c600228b8f79f2e7c0c60c1cd39939dec579619effc2c99ade0ef6",
+  "technical_review_sha256": "8e48cb82a2da57070d1498298e98bdc0365463066d6af471bdfcdaf4a41fff04",
+  "media": [
+    {
+      "file_name": "EP01_PREVIEW_R07_SFX_ONLY.mp4",
+      "bytes": 8633564,
+      "sha256": "f14064e5f5450980a91d2bf179555d9460ce044b29d57ad0da2e82a01abe22d8"
+    },
+    {
+      "file_name": "EP01_PREVIEW_R07_NHAC_THAM_CHIEU.mp4",
+      "bytes": 8759714,
+      "sha256": "d89ad2af4039580209b3e7bb020d0fd5d99238240d1964500e96ad23b051907b"
+    },
+    {
+      "file_name": "EP01_NO_FX_REVIEW_R07.zip",
+      "bytes": 3120318,
+      "sha256": "20c06fa54b54ce115d5ceb8eeafb404a6f4dfe54e7e2b12c7c46edf2ff1be46d"
+    },
+    {
+      "file_name": "EP01_SFX_STEMS_R06.zip",
+      "bytes": 9343670,
+      "sha256": "a7720b3d94b87362cc5c0a7c27d70cea9eda1a86b6112da87e143b57d46d3225"
+    }
+  ],
+  "actual_listening": "NOT_TESTED",
+  "continuous_1x_audiovisual": "NOT_TESTED",
+  "native_final_complete": false,
+  "private_reference_audio_in_public_repository": false
+}

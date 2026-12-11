@@ -1,0 +1,324 @@
+{
+  "revision": "r07",
+  "status": "CRITERIA_PREPARED_AWAITING_ACTUAL_R07_ARTIFACTS",
+  "frozen_head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+  "frozen_render_dependencies": {
+    "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+    "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+    "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+    "ep01_contract.py": "a928d3424359d91809d816045c571a4480156c54ab0cf1516e18cdf014fc4319",
+    "ep01_motion.py": "7c5d6c9234abdb49145db2829743355c862b4bdff3b295ac0f6a6ef1aa76c2db",
+    "ep01_props.py": "7d49f54008cae7c05201622883dac7c06130827232a293a91de61e23f9933ead",
+    "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+    "render.py": "ac6cdb8d27acb0b7f37b7f579eef38c9b9cd5f86c0ee60f8049cced7483af5c8",
+    "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+    "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365"
+  },
+  "native_profile": {
+    "width": 540,
+    "height": 960,
+    "fps": 30,
+    "samples": 16,
+    "seed": 411201,
+    "blender_version": "5.0.1",
+    "render_engine": "BLENDER_CYCLES_CPU",
+    "reference_pixels_used": false,
+    "source_frame_mapping": "blender=source+1",
+    "no_fx": false
+  },
+  "source_scope_proof": {
+    "file": "qa/R07_REPAIR_SCOPE.json",
+    "sha256": "795240dbd332cdef20ce747e0473eff31651f4f8a361115f1b8ee342cb86eb69",
+    "changed_ranges_end_exclusive": [
+      [
+        64,
+        163
+      ],
+      [
+        251,
+        360
+      ]
+    ],
+    "both_modes_exact_same_changed_union": true
+  },
+  "planned_current_frame_inspection": {
+    "frames": [
+      251,
+      252,
+      253,
+      254,
+      255,
+      256,
+      257,
+      258,
+      259,
+      260,
+      261,
+      262,
+      263,
+      264,
+      265,
+      266,
+      267,
+      268,
+      269,
+      270,
+      271,
+      272,
+      273,
+      274,
+      275,
+      276,
+      277,
+      278,
+      279,
+      280,
+      281,
+      282,
+      283,
+      284,
+      285,
+      286,
+      287,
+      288,
+      289,
+      290,
+      291,
+      292,
+      293,
+      294,
+      295,
+      296,
+      297,
+      298,
+      299,
+      300,
+      301,
+      302,
+      303,
+      304,
+      305,
+      306,
+      307,
+      308,
+      309,
+      310,
+      311,
+      312,
+      313,
+      314,
+      315,
+      316,
+      317,
+      318,
+      319,
+      320,
+      321,
+      322,
+      323,
+      324,
+      325,
+      326,
+      327,
+      328,
+      329,
+      330,
+      331,
+      332,
+      333,
+      334,
+      335,
+      336,
+      337,
+      338,
+      339,
+      340,
+      341,
+      342,
+      343,
+      344,
+      345,
+      346,
+      347,
+      348,
+      349,
+      350,
+      351,
+      352,
+      353,
+      354,
+      355,
+      356,
+      357,
+      358,
+      359
+    ],
+    "modes": [
+      "beauty",
+      "no_fx"
+    ],
+    "planned_png_count": 218,
+    "method": "Chronological actual-PNG contact boards for every listed frame, with native-pixel paired crops for critical intervals. Viewing still sequences does not equal continuous playback."
+  },
+  "unchanged_boundary_context": {
+    "required_frames": [
+      250,
+      360
+    ],
+    "additional_context_if_useful": [
+      249,
+      361
+    ],
+    "beauty_collection": "verified_g3_r06_full",
+    "base_receipt_sha256": "359579463ee21b148b1d2fd2c2f8488fe22d1768e3db2388fd12b7a1ec385ddf",
+    "scope_unchanged_both_modes": true,
+    "no_fx_policy": "The merged r06 collection is beauty only. Companion no_fx boundary PNGs may be read from their original authenticated artifacts if present, with their own manifest hashes/provenance explicitly recorded; never label them as files in the beauty-only merged collection."
+  },
+  "criteria": [
+    {
+      "id": "label_entry",
+      "frames_inclusive": [
+        249,
+        264
+      ],
+      "critical_boundaries": [
+        [
+          250,
+          251
+        ]
+      ],
+      "pass": "Actual labels remain complete and legible as they move into the left column. No abrupt one-frame placement discontinuity at250\u2192251, no new overlap with heads, mirror debris or incoming crate."
+    },
+    {
+      "id": "wood_incoming_parry",
+      "frames_inclusive": [
+        263,
+        286
+      ],
+      "pass": "Crate approaches the unchanged hand-contact event285; readable hand contact and deflection. No new head/torso strike. Previously reviewed upper-NPC boot proximity264\u2013268 is recorded as the accepted unchanged MINOR origin-readability exception, not concealed by a global no-intersections claim."
+    },
+    {
+      "id": "wood_outgoing_clearance",
+      "frames_inclusive": [
+        286,
+        321
+      ],
+      "critical_frames": [
+        289,
+        298
+      ],
+      "pass": "Crate separates upward-left from parry without crossing either main head. F298 former white-head overlap absent; shape/rotation remain readable and temporally traceable across actual successive stills."
+    },
+    {
+      "id": "stone_labels",
+      "frames_inclusive": [
+        299,
+        310
+      ],
+      "critical_frames": [
+        304,
+        305,
+        306,
+        307,
+        308
+      ],
+      "pass": "Stone stays visibly separate from MOTIVATION/DISCIPLINE glyphs and heads; stable left label column does not chase the rock. Each304..308 reviewed in beauty and no_fx."
+    },
+    {
+      "id": "stone_dodge",
+      "frames_inclusive": [
+        307,
+        315
+      ],
+      "critical_frames": [
+        307,
+        310,
+        315
+      ],
+      "pass": "Stone clears Motivation head/torso and the ducked white head/arms. Crouched white silhouette remains readable; no FX masking intersection."
+    },
+    {
+      "id": "stone_lower_npc_pass",
+      "frames_inclusive": [
+        313,
+        322
+      ],
+      "critical_frames": [
+        317,
+        318,
+        319,
+        320
+      ],
+      "pass": "Visible stone travels above/left of the lower NPC and clears head, hair, raised hand, far arm and other limb paint at every inspected frame. This is a required actual-sequence follow-up to the G1 stills."
+    },
+    {
+      "id": "stone_exit",
+      "frames_inclusive": [
+        321,
+        326
+      ],
+      "critical_frames": [
+        323,
+        324,
+        325
+      ],
+      "pass": "Stone continues through the left image boundary before disappearing. Source measurement predicts first entirely clear viewport324 and zero-emission325; actual native images must show a natural edge exit rather than opaque in-frame cutoff."
+    },
+    {
+      "id": "wood_exit",
+      "frames_inclusive": [
+        329,
+        336
+      ],
+      "critical_frames": [
+        332,
+        333,
+        334,
+        335
+      ],
+      "pass": "Wood exits left before visibility removal. Source measurement predicts clear viewport333 and zero-emission335; verify actual last visible pixels and subsequent clear frames."
+    },
+    {
+      "id": "metal_context",
+      "frames_inclusive": [
+        325,
+        350
+      ],
+      "critical_frames": [
+        337,
+        338,
+        339
+      ],
+      "pass": "Unchanged metal kick338 remains readable; new label placement introduces no glyph/prop collision. No claim to re-review later metal379..401 unless needed."
+    },
+    {
+      "id": "label_return",
+      "frames_inclusive": [
+        335,
+        361
+      ],
+      "critical_boundaries": [
+        [
+          359,
+          360
+        ]
+      ],
+      "pass": "Labels return smoothly from the fixed column and remain legible. Boundary359new\u2192360verified-unchanged has no visible snap or clipping. No invented playback judgment from contact boards."
+    }
+  ],
+  "required_provenance_before_claims": [
+    "Actual artifact head/revision/profile and10renderdependencies match frozen r07",
+    "Each viewed PNG hash/bytes/decode agrees with authenticated render manifest",
+    "Current and historical images keep distinct per-image run/head/source lineage",
+    "Contact boards identify true source-frame numbers and mode",
+    "Report only frames actually viewed; do not infer unread intermediate frames"
+  ],
+  "report_target": "qa/G3_R07_PROJECTILE_SEQUENCE_VISUAL.json",
+  "major_defect_handling": "Immediately report concrete frame/mode/evidence to root; do not edit frozen source.",
+  "production_source_edits_allowed": false,
+  "actual_current_images_inspected_so_far": 0,
+  "playback_1x": "NOT_TESTED",
+  "slow_playback": "NOT_TESTED",
+  "audio_listening": "NOT_TESTED",
+  "quality_approval": "PENDING_ACTUAL_ARTIFACT_REVIEW"
+}

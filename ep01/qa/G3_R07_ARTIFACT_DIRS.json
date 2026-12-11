@@ -1,0 +1,44 @@
+[
+  {
+    "directory": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553460524",
+    "v10_receipt": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48838407278/16553460524.json",
+    "archive": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48838407278/16553460524.zip",
+    "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+    "run_id": 48838407278
+  },
+  {
+    "directory": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16553096569",
+    "v10_receipt": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48838407278/16553096569.json",
+    "archive": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48838407278/16553096569.zip",
+    "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+    "run_id": 48838407278
+  },
+  {
+    "directory": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552566079",
+    "v10_receipt": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48838407278/16552566079.json",
+    "archive": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48838407278/16552566079.zip",
+    "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+    "run_id": 48838407278
+  },
+  {
+    "directory": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552221490",
+    "v10_receipt": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48838407278/16552221490.json",
+    "archive": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48838407278/16552221490.zip",
+    "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+    "run_id": 48838407278
+  },
+  {
+    "directory": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16550774428",
+    "v10_receipt": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48838407278/16550774428.json",
+    "archive": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48838407278/16550774428.zip",
+    "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+    "run_id": 48838407278
+  },
+  {
+    "directory": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16552678939",
+    "v10_receipt": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48838407278/16552678939.json",
+    "archive": "/workspace/scratch/0d8a68b1972a/ep01/artifact-cache/18032010thanh-stack/watermelon-zack-cloud/48838407278/16552678939.zip",
+    "head_sha": "2a3314c4194764aa2a525f131732130ff22ae27e",
+    "run_id": 48838407278
+  }
+]
