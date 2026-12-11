@@ -1,7 +1,7 @@
 name: R01 Repaired Preview Images
 on:
   push:
-    branches: [r01-newspaper-rebuild]
+    branches: [r01-newspaper-final-v7]
     paths:
       - 'r01_newspaper/production/preview_review_config.json'
 permissions:

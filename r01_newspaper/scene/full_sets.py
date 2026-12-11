@@ -169,27 +169,8 @@ def festival_dam(scene, data):
         ground=next(o for o in bpy.data.objects if o.name=='valley')
         ground.scale.x*=5;ground.scale.y*=5
     if action=='hero_looks_down':
-        # Reuse the actual cliff mesh as a steep rock apron below the left
-        # crest. This view looks down the cliff, away from the broad spillway.
-        source=next(o for o in bpy.data.objects if o.name.startswith('near_rock_wall'))
-        for i,x in enumerate((-15,-10,-5)):
-            cliff=source.copy();cliff.name='look_down_existing_cliff_apron_%d'%i
-            cliff.data=source.data.copy()
-            # Flatten the broad crest of the existing set rock and shear its
-            # lower face outward. The result is one continuous steep face,
-            # not three rounded low ridges pointing at the camera.
-            for v in cliff.data.vertices:
-                xx,yy,zz=v.co;zz=min(1,(zz+1)/1.25*2-1)
-                rough=max(0,1-zz*zz)
-                v.co=(xx,zz+.30*yy+.055*math.sin(xx*8+zz*11+i)*rough,
-                       zz+.075*math.sin(xx*11+zz*9+i*2)*rough)
-            bpy.context.collection.objects.link(cliff)
-            # Apply the shear in vertex coordinates: an Object TRS matrix
-            # cannot retain this affine transform without decomposition.
-            # Keep normalized local coordinates so the original cliff shader
-            # retains its rock-scale variation instead of tiny gravel speckle.
-            cliff.location=(x,-14.5,8.95);cliff.rotation_euler=(0,0,0)
-            cliff.scale=(4.6,14,9);cliff.data.update()
+        from cliff_repair_v7 import build_look_down_cliff
+        build_look_down_cliff(R)
     if action=='fire_aerial':
         # A ring of burning stalls and stage fuel, leaving the central people
         # visible. These are custom VFX, using the existing fire/smoke shader.
@@ -222,6 +203,13 @@ def festival_dam(scene, data):
             h=15+.4*(i-15)
         R.box('dam_access_step',(12,-24.5+i,h/2),(4,1.04,h),stone,bevel=.025)
     R.box('dam_stair_landing',(12,-3.5,17.8),(5,7,.4),stone)
+    if action=='dam_climb_upper':
+        lipmat=R.noise('climb_rock_lip_v7','#69717b','#afb5b6',14,.94,.33)
+        for x in (10.5,13.5):
+            R.sphere('climb_rock_lip_v7',(x,-6.65,17.45),(1.65,1.6,.60),lipmat,sub=3)
+        grass=R.noise('climb_lip_grass_v7','#4e7134','#879e50',9,.94,.16)
+        for x in (10.1,13.9):
+            R.sphere('climb_rock_moss_v7',(x,-6.22,18.005),(.82,.66,.045),grass,sub=2)
     for x in [9.9,14.1]:
         rail_points=([(x,-25,2.5),(x,-12,15.5)] if action=='dam_climb_upper'
                      else [(x,-25,2.5),(x,-7,20.5),(x,0,20.5)])
@@ -507,10 +495,8 @@ def story_prop(spec):
         import full_interior_sets as I
         a=I._paper_boat('animated_paperboat',(0,0,0));a.parent=root
     elif kind=='backpack':
-        yellow=R.material('backpack','#f1df1d',.43)
-        R.box('yellow_backpack',(0,0,.85),(1.55,.65,1.7),yellow,parent=root,bevel=.25)
-        R.box('pack_pocket',(0,.4,.55),(1.25,.18,.65),yellow,parent=root,bevel=.12)
-        for x in [-.65,.65]:R.curve('pack_strap',[(x,-.3,.3),(x,-.65,1.6),(x,-.3,1.65)],.07,yellow,root)
+        from imported_props_v7 import backpack as imported_backpack
+        imported_backpack(R,name='ground_backpack_imported',parent=root)
     elif kind=='torch':
         R.cyl('torch_stick',(0,0,.8),.11,1.6,R.wood('torch_wood','#684329','#b3824a'),root)
         R.cyl('torch_head',(0,0,1.65),.23,.4,R.material('torch_cloth','#4b3526'),root)

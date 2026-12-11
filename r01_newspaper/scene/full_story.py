@@ -100,7 +100,7 @@ class StoryScene(anim.Scene):
                       source_action=self.spec['action'],observed_action=self.spec.get('description',self.spec['action']),
                       show_fountain=self.spec['action']=='community_read',
                       hide_backpack_for=['hero'] if self.spec['action'] in ('hero_pack','valley_view','binoculars',
-                            'hero_alarm','hero_looks_down','dam_reveal','hero_relief','hero_end','crowd_thanks','pool_gag') else [])
+                            'hero_alarm','dam_reveal','hero_relief','hero_end','crowd_thanks','pool_gag') else [])
         return d
 
 def pose(a,t,p,face=None,dur=.10):
@@ -532,18 +532,9 @@ def make_school(S):
 
 
 def make_pool(S):
-    # Source gag: a guarded boy stands on grass beyond a small raised pool.
-    # Feet stay outside the basin; the final source beat is a flinch at water.
-    d=S.duration
-    hero=S.person('hero',loc=(0,-7.2,0),face='smug')
-    hero.key(0,{'root.ground':0,'arms.swing':82,'arms.twist':16,'arms.raise':8,
-                'legs.swing':0,'torso.pitch':-3,'head.nod':8})
-    hero.move(d*.20,d*.25,{'arms.swing':88,'head.turn':-8,'head.nod':11},ease='smooth')
-    hero.move(d*.54,d*.12,{'arms.swing':82,'head.turn':0,'torso.pitch':-5},ease='smooth')
-    hero.move(d*.72,.12,{'arms.swing':108,'arms.raise':17,'head.turn':0,'head.nod':-3},ease='out')
-    hero.face(d*.72,'worried')
-    S.action(lambda t:{'pool_splash':smooth((t-d*.68)/max(.10,d*.22))})
-    camera(S,(0,-4,3.5),(0,10.8,6.3),50,(0,-4,3.5),(0,10.6,6.25))
+    from pool_repair_v7 import make_pool as build_pool
+    return build_pool(S)
+
 
 def make_home(S):
     key=S.spec['action'];d=S.duration
@@ -627,7 +618,7 @@ def make_newsroom(S):
             else:pose(editor,0,cup_pose,face='neutral')
         def cup_track(t):
             p=part_anchor(editor,t,local=(0,.28,-.72),offset_world=(0,0,.17))
-            tilt=-10*math.sin(math.pi*clamp((t-d*.48)/(d*.32))) if key=='editor_sips' else 0
+            tilt=22*math.sin(math.pi*clamp((t-d*.48)/(d*.32))) if key=='editor_sips' else 0
             return world('cup',p,(tilt,0,0),scale=(.62,.62,.75))
         S.prop('cup','cup',cup_track)
     S.action(lambda t:{'press_spin_deg':(S.spec['in']/FPS+t)*125,
@@ -976,8 +967,8 @@ def make_festival(S):
             hero=S.person('hero',loc=(12,-9,14.5),yaw=0,face='worried')
             hero.key(0,{'root.ground':0,'torso.pitch':45,'arms.swing':140,
                         'arms.raise':0,'head.nod':-23,'lleg.swing':42,'rleg.swing':-18})
-            hero.move(.04,d*.82,{'torso.pitch':27,'arms.swing':76,
-                                'head.nod':-12,'lleg.swing':8,'rleg.swing':35},ease='smooth')
+            hero.move(.04,d*.82,{'torso.pitch':35,'arms.swing':125,
+                                'head.nod':-20,'lleg.swing':28,'rleg.swing':6},ease='smooth')
             hero.nospring(['root','torso','larm','rarm','head','lleg','rleg'],0,d+.2)
             def ledge_grip(a,t):
                 e=anim.joint_eulers({c:a._raw(c,t) for c in anim.ALL})
@@ -991,10 +982,10 @@ def make_festival(S):
                 return {'root.y':-6.94-py-a._raw('root.y',t),
                         'root.z':18.12-pz-a._raw('root.z',t)}
             hero.layer(ledge_grip)
-            camera(S,(12,-8.7,18.4),(17.8,-4,25.8),49,
-                     (12,-8.4,18.6),(17.5,-3.8,25.6))
+            camera(S,(12,-8.7,18.4),(12.7,-1.0,25.8),49,
+                     (12,-8.6,18.5),(12.65,-.9,25.7))
     elif key=='hero_crest':
-        hero=S.person('hero',loc=(-5.2,4.5,0),yaw=170)
+        hero=S.person('hero',loc=(-5.2,4.5,0),yaw=170,face='sad')
         walk_for(hero,0,-5.5,2.2,d,gait='walk')
         hero.layer(lambda a,t:{'root.z':18.05})
         camera(S,(-5.3,3.6,21.1),(-5.3,-10.2,23.5),48,
@@ -1106,8 +1097,8 @@ def make_festival(S):
             hero.key(0,{'root.x':-11,'root.y':-1.25,'root.z':18.05,'root.ground':1})
             pose(hero,0,{'torso.pitch':28,'head.nod':38,'arms.swing':35})
             pose(hero,d*.5,{'torso.pitch':44,'head.nod':34},dur=.14)
-            camera(S,(-11,-16,6),(-11,4,38),59,
-                     (-11,-16.5,5.5),(-11,3.9,37.8))
+            camera(S,(-11,-12,7),(-11,.9,33),52,
+                     (-11,-12.25,6.8),(-11,.85,32.8))
         else:
             pose(hero,0,{'head.nod':18,'arms.raise':12})
             camera(S,(4.08,-1.1,8.7),(5.7,-8.7,10.0),42,
@@ -1125,14 +1116,14 @@ def make_festival(S):
             pose(a,.08+(i%3)*.035,{'head.nod':-27,'arms.swing':10},face='shock',dur=.14)
         # Two citizens frame the bottom of a low upward view. The boy and
         # wheel must remain visible together above the real height of the dam.
-        for a,x,y,yaw in ((crowd[0],-.95,-43.94,-93.3),
-                          (crowd[1],1.65,-44.08,86.7)):
+        for a,x,y,yaw in ((crowd[0],-8.95,-44.35,-93.3),
+                          (crowd[1],-7.05,-44.45,86.7)):
             a.key(0,{'root.x':x,'root.y':y,'root.yaw':yaw,'head.nod':-48})
             pose(a,0,{'head.nod':-48,'arms.swing':3,'arms.raise':0},face='shock',dur=.01)
             a.nospring(['head'],0,d+.2)
-        hero=S.person('hero',loc=(9.6,2.2,18),yaw=180,face='happy')
+        hero=S.person('hero',loc=(-6,2.2,18),yaw=180,face='happy')
         pose(hero,0,'both_arms_up',face='happy')
-        camera(S,(3,2,12.5),(0,-50,5.5),44,(3,2,12.5),(0,-49.6,5.55))
+        camera(S,(-8,2,9.2),(-8,-50,5.4),43,(-8,2,9.2),(-8,-49.6,5.45))
     elif key=='wet_newspaper':
         # The folded page spans z=.08..18, entirely below the shallow surface
         # at z=.29. No panel crosses the water plane and produces blue strips.
@@ -1386,9 +1377,9 @@ def write_manifest(path=None):
              production_edit_unit_count=len(edits),render_unit_count=len(units),new_native_scene_count=len(SHOTS),
              source_aligned_proof_frames=sum(b-a for a,b,_ in PROOF_RANGES),new_frames=sum(s['out']-s['in'] for s in SHOTS),
              count_qualification='118 production edit units. This is not a claim of 118 independently verified source camera shots; three proofs have18 adjacent-frame-confirmed source edits, other units use visually reviewed scene-detector pairs with the uncertainty below.',
-             source_project_status='Only exported reference frames are available. Physical camera travel versus digital reframing, original lenses, 3D assets and engine cannot be uniquely recovered.',
+             source_project_status='Reference video and exported frames are available; the original 3D project and exact source assets are not. Physical camera travel versus digital reframing and original lenses cannot be uniquely recovered.',
              inspection_scope='Previously inspected41 content blocks,11 cut-pair sheets and3 proof motion strips. Only7 ambiguous remaining candidate boundaries were additionally decoded at n-1/n/n+1. No full realtime playback or audio audition claimed by this authoring task.',
-             reconstruction_status='Repaired preview bakes. Preview images require actual rendered visual review and user acceptance before any final film is authorized.',
+             reconstruction_status='User authorized production through final video on 2026-12-11. This permission supersedes the earlier image-approval gate; visual and motion quality remain subject to the three-pass review.',
              excluded_detector_events=[{'source_frame':n,'reason':why} for n,why in excluded],
              render_units=units,shots=edits,
              structural_validation={'coverage_exact':True,'no_gaps_or_overlap':True,'all_numbers_finite':True,

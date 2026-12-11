@@ -63,7 +63,7 @@ def opening(anim):
 
 def climax(anim):
     S=anim.Scene('r01_climax',duration=274/FPS,set_name='r01_climax')
-    a=S.actor('hero',avatar='principal',x=1.4,y=3.15,yaw=0)
+    a=S.actor('hero',avatar='principal',x=-10.6,y=3.15,yaw=0)
     a.key(0,{'root.z':18,'arms.swing':83,'arms.raise':-8,'head.nod':-4})
     a.face(0,'worried')
     # Braced feet and alternating arm/torso effort, then a visible release.
@@ -106,9 +106,9 @@ def climax(anim):
         p.move(8.45,.55,{'head.nod':-6,'arms.raise':42,'arms.swing':25})
         p.layer(lambda _,t,ph=i: {'head.tilt':2*math.sin(t*3+ph)})
     # Seven observed cuts. Camera travel and lens are reconstruction estimates.
-    S.cam=anim.Camera(tx=.3,ty=4.0,tz=21.5,dist=14.9,az=135,el=11,fov=48)
-    S.cam.move(0,2.1,dist=14.2,az=140,tx=.6)
-    c=S.cut(64/FPS,tx=.6,ty=4.1,tz=21.4,dist=14.8,az=154,el=22,fov=48)
+    S.cam=anim.Camera(tx=-11.7,ty=4.0,tz=21.5,dist=14.9,az=135,el=11,fov=48)
+    S.cam.move(0,2.1,dist=14.2,az=140,tx=-11.4)
+    c=S.cut(64/FPS,tx=-11.4,ty=4.1,tz=21.4,dist=14.8,az=154,el=22,fov=48)
     c.move(64/FPS,37/FPS,dist=14.2,az=159)
     c=S.cut(102/FPS,tx=0,ty=-2,tz=7.8,dist=24,az=164,el=5,fov=46)
     c.move(102/FPS,21/FPS,dist=22,tz=7.2,az=160)
@@ -125,7 +125,7 @@ def climax(anim):
     d=S.bake(fps=FPS)
     d['r01']={'proof':'climax','source_in_frame':4188,
               'source_cuts':[4188,4252,4290,4312,4338,4380,4413],
-              'wheel_center':[0,4.7,21.2], 'wheel_radius':3.2,
+              'wheel_center':[-12,4.7,21.2], 'wheel_radius':3.2,
               'cast_roles':{'hero':'hero','leader':'leader','wet_citizen_2':'mom'},
               'world_parameters':'estimated reconstruction; controlled mesh water and stylized effects'}
     return d

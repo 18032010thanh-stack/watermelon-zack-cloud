@@ -5,7 +5,7 @@ Task-specific construction is approved for matching the supplied reference.
 No source video pixels/audio are used as renderable scene content.
 """
 from pathlib import Path
-import math, random
+import math, random, sys
 import bpy
 from mathutils import Vector, Euler
 import sets as S
@@ -470,10 +470,8 @@ def style_actor(rig,actor_name,data):
             mesh('neckerchief_tail',[(0,.62,.17),(-.13,.62,-.34),(0,.63,-.53),(.13,.62,-.34)],[(0,1,2,3)],red,parent=torso)
             # Back sailor collar and two straps stay attached to torso motion.
             box('back_collar',(0,-.54,.65),(1.75,.08,.6),blue,parent=torso)
-            yellow=material('backpack','#f1df1d',.43)
-            box('backpack',(0,-.88,-.1),(1.55,.6,1.7),yellow,parent=torso,bevel=.28)
-            box('backpack_pocket',(0,-1.22,-.4),(1.25,.17,.7),yellow,parent=torso,bevel=.16)
-            for x in [-.68,.68]:box('strap',(x,.54,.2),(.17,.13,1.6),yellow,parent=torso,bevel=.04)
+            from imported_props_v7 import backpack as imported_backpack
+            imported_backpack(sys.modules[__name__],loc=(0,-.88,-.95),parent=torso)
     if role=='baker':
         hat=material('beret','#612537');sphere('beret',(0,0,.73),(.78,.66,.22),hat,head,sub=3)
         cyl('beret_pin',(0,0,.99),.075,.12,hat,head)

@@ -11,7 +11,7 @@ from mathutils import Vector
 
 STAGE_CENTER = (-19.0, -27.0)
 STAGE_TOP = 2.0
-WHEEL_CENTER = (0.0, 4.7, 21.2)
+WHEEL_CENTER = (-12.0, 4.7, 21.2)
 FLOW_START = (0.0, -1.0, 0.0)
 FLOW_LENGTH = 49.0
 
@@ -19,19 +19,26 @@ FLOW_LENGTH = 49.0
 def flow_point(u, v=0.0, t=0.0):
     """Local water top, from the actual sill to the festival centre aisle."""
     spread=max(0,min(1,(u-.67)/.17));spread=spread*spread*(3-2*spread)
-    half = 3.8 + 5.4 * (u ** .72) + 17.0*spread
+    half = 3.8 + 7.1 * (u ** .72) + 16.0*spread
     z = .42 + 5.05 * max(0.0, 1.0-u/.36) ** 1.35
-    z += .11 * math.sin(u*39+v*5+t*3) + .065*math.sin(u*81-v*8)
+    z += .085 * math.sin(u*39+v*5+t*3) + .045*math.sin(u*81-v*8+t*5)
+    z += .025*math.sin(u*151+v*19-t*8)
     return (v*half, -FLOW_LENGTH*u, z)
 
 
 def build(R):
-    rock=R.noise('rock','#555e59','#a2a48e',4,.92,.55)
+    rock=R.noise('rock','#565c66','#a7adb1',12,.94,.38)
     stone=R.brick('dam_stone','#75847a','#a9ad98','#3d4943',.28)
     grass=R.noise('bank','#486d35','#82934c',1.8,.88,.2)
     rust=R.noise('rust','#8b3925','#bd7240',8,.72,.28)
     steel=R.material('valve_steel','#4b5953',.35)
-    water=R.water_material()
+    # Separate the rushing-water look from the pool's material. The source
+    # shows pale translucent blue, not a dark metallic turquoise sheet.
+    water=R.noise('climax_water_v7','#479eb7','#b2e3e9',1.5,.16,.16)
+    wb=water.node_tree.nodes['Principled BSDF']
+    wb.inputs['Metallic'].default_value=.025
+    if 'Coat Weight' in wb.inputs:wb.inputs['Coat Weight'].default_value=.24
+    if 'Transmission Weight' in wb.inputs:wb.inputs['Transmission Weight'].default_value=.14
     proof_only=R.STATE.get('proof')=='climax'
     # The proof's aerial and stage lenses see beyond the old x=-80 bank edge.
     # Keep story adapters unchanged; their shot-specific dressing is separate.
@@ -62,7 +69,11 @@ def build(R):
         for col in range(14):
             x=-22.3+col*3.35+(1.65 if row%2 else 0)
             if abs(x)>21.3 or (abs(x)<6.2 and 4.0<z<12.2):continue
-            R.box('dam_facing_block',(x,-.66-rng.uniform(0,.12),z),(3.18+rng.uniform(-.12,.1),.48,1.55+rng.uniform(-.07,.06)),R.noise('block%d'%((row+col)%4),'#68766e','#98a18c',3,.89,.24),bevel=.14)
+            ob=R.sphere('dam_facing_rock',(x,-.70-rng.uniform(0,.14),z),
+                        (1.82+rng.uniform(-.18,.18),.64+rng.uniform(-.10,.12),1.03+rng.uniform(-.15,.12)),rock,sub=2)
+            ob.rotation_euler.y=rng.uniform(-.16,.16)
+            ob.rotation_euler.z=rng.uniform(-.10,.10)
+            for face in ob.data.polygons:face.use_smooth=False
     R.box('outlet_tunnel_floor',(0,4,4.45),(8.9,12,.2),rock,bevel=.04)
     R.box('tunnel_rear_shadow',(0,9.05,8),(8.8,.08,7.2),R.material('tunnel_dark','#111d20'),bevel=0)
     R.box('dam_walkway',(0,4,17.85),(46,8,.5),R.noise('damtop','#697c53','#adb37c',4,.84,.15))
@@ -97,6 +108,14 @@ def build(R):
     R.STATE['gate']=gate
     for x,z,sx,sz in [(-4.2,5.4,.65,1.0),(4.15,6.6,.72,1.2),(-4.2,9.8,.7,1.0),(3.9,10.6,.7,.9)]:
         R.box('outlet_bonded_jamb',(-4.95 if x<0 else 4.95,.2,z),(1.05,2.3,sz*2),rock,bevel=.22)
+    # Irregular rock around the opening gives a real uneven contour. Keep
+    # the clear water aperture and gate's travel path physically open.
+    for side in (-1,1):
+        for i,z in enumerate((5.35,7.55,9.8)):
+            ob=R.sphere('outlet_rock_edge',(side*5.30,-.34,z),(1.05,.90,1.35),rock,sub=2)
+            ob.rotation_euler.y=side*(.10+i*.03)
+    for x,z in ((-2.8,11.58),(0,11.95),(2.8,11.58)):
+        R.sphere('outlet_rock_arch',(x,-.24,z),(2.0,.95,.92),rock,sub=2)
     # Pressure water sits within the real outlet, behind the narrow gate seams.
     # This lets the source's close inspection reveal a water barrier before it opens.
     R.STATE['pressure_seams']=[R.box('reservoir_pressure_seam',(x,-.98,8.0),(.35,.38,6.85),water,bevel=.02)
@@ -107,10 +126,10 @@ def build(R):
     for a in (0,60,120):
         o=R.box('open_valve_spoke',(0,0,0),(.20,.24,6.16),rust,parent=wheel)
         o.rotation_euler[1]=math.radians(a)
-    R.cyl('valve_axle',(0,5.3,21.2),.20,1.3,steel,rot=(90,0,0))
+    R.cyl('valve_axle',(-12,5.3,21.2),.20,1.3,steel,rot=(90,0,0))
     # Small bearing only: former radius3.1 backplate obscured every spoke.
-    R.cyl('valve_bearing',(0,6.0,21.2),.58,.45,steel,rot=(90,0,0))
-    R.box('valve_pedestal',(0,6.1,19.45),(1.25,1.4,2.9),steel)
+    R.cyl('valve_bearing',(-12,6.0,21.2),.58,.45,steel,rot=(90,0,0))
+    R.box('valve_pedestal',(-12,6.1,19.45),(1.25,1.4,2.9),steel)
 
     dry=R.paving('festival_dry',False)
     cobble=R.box('festival_cobble',(0,-40,-.12),(69,54,.24),dry)
@@ -240,7 +259,7 @@ def build(R):
 
     flowroot=R.empty('water_flow',FLOW_START);R.STATE['flow_root']=flowroot
     # Closed 3D sheet: top, two sidewalls, floor and thick rounded surge front.
-    n=41;m=13;pts=[];faces=[]
+    n=81;m=25;pts=[];faces=[]
     for j in range(n):
         u=j/(n-1)
         for k in range(m):pts.append(flow_point(u,(2*k/(m-1)-1)))
@@ -282,9 +301,9 @@ def build(R):
     inlet=R.mesh('connected_tunnel_water',inletverts,inletfaces,flowma,parent=flowroot)
     R.STATE['inlet_water']=inlet
     foam=[];rng=random.Random(27);foamma=R.material('foam','#d9f5f0',.34,.08)
-    for i in range(100):
+    for i in range(135):
         u=rng.random();v=rng.uniform(-.96,.96);p=flow_point(u,v)
-        o=R.sphere('whitewater_foam',(p[0],p[1],p[2]+.025),(rng.uniform(.11,.27),rng.uniform(.5,1.25),rng.uniform(.025,.05)),foamma,flowroot,sub=2)
+        o=R.sphere('whitewater_foam',(p[0],p[1],p[2]+.025),(rng.uniform(.035,.11),rng.uniform(.12,.42),rng.uniform(.015,.035)),foamma,flowroot,sub=1)
         foam.append((o,u,v))
     R.STATE['foam']=foam
     crest=R.empty('wave_front',parent=flowroot);R.STATE['wave_front']=crest
@@ -375,6 +394,29 @@ def build(R):
             ob=R.particle('smoke',(x,y,base+12+j%3),(4.6,6,1))
             smokes.append((ob,tuple(ob.location),tuple(ob.scale),80+j))
     R.STATE.update(fires=fires,smokes=smokes,steam=steam)
+    # Use a different noise phase per particle and animate it from absolute
+    # time. This removes the synchronized, identical static flame silhouettes.
+    phases=[]
+    for kind in ('fire','smoke'):
+        material=R.particle_material(kind)
+        nt=material.node_tree
+        noise=next(n for n in nt.nodes if n.type=='TEX_NOISE')
+        noise.noise_dimensions='4D'
+        noise.inputs['Scale'].default_value=8.0 if kind=='fire' else 5.5
+        noise.inputs['Detail'].default_value=5
+        noise.inputs['Roughness'].default_value=.72
+        obj=nt.nodes.new('ShaderNodeObjectInfo')
+        random_phase=nt.nodes.new('ShaderNodeMath');random_phase.operation='MULTIPLY'
+        random_phase.inputs[1].default_value=17.0
+        nt.links.new(obj.outputs['Random'],random_phase.inputs[0])
+        time_node=nt.nodes.new('ShaderNodeValue');time_node.name='R01_V7_FX_TIME'
+        phase=nt.nodes.new('ShaderNodeMath');phase.operation='ADD'
+        nt.links.new(random_phase.outputs[0],phase.inputs[0]);nt.links.new(time_node.outputs[0],phase.inputs[1])
+        nt.links.new(phase.outputs[0],noise.inputs['W']);phases.append((time_node,2.7 if kind=='fire' else .38))
+        if kind=='fire':
+            emission=next(n for n in nt.nodes if n.type=='EMISSION')
+            emission.inputs['Strength'].default_value=1.45
+    R.STATE['fx_phase_nodes_v7']=phases
 
 
 def _wet_cast(R,amount):
@@ -406,6 +448,8 @@ def _wet_cast(R,amount):
 
 def update(R,scene,t,gate_open,flow_u,flood_u,fire,smoke,stage_fire=0):
     clamp=lambda x:max(0.0,min(1.0,float(x)))
+    for node,speed in R.STATE.get('fx_phase_nodes_v7',[]):
+        node.outputs[0].default_value=t*speed
     gate_open=clamp(gate_open);flow_u=clamp(flow_u);flood_u=clamp(flood_u)
     R.STATE['gate'].location.z=8.0+gate_open*7.45
     for seam in R.STATE.get('pressure_seams',[]):seam.hide_render=gate_open>.15

@@ -146,6 +146,7 @@ def open_bakery_inner_door():
 def pool(scene,data):
     from full_sets import asset
     import bmesh
+    import pool_repair_v7 as P7
 
     def timber(name,light,dark,cap=False):
         """Horizontal wood grain on the acquired boards, in world-sized units."""
@@ -201,7 +202,7 @@ def pool(scene,data):
         bm.to_mesh(ob.data);bm.free();ob.data.update()
 
     ground('pool_garden',(260,260),(0,-50))
-    landscape('pool_hills',(0,-155),1.10)
+    P7.build_hills()
     # Acquired CC0 Wooden Tub is the basin. Horizontal scaling turns the genuine
     # stave/hoop mesh into the low wooden garden pool in the reference.
     tub=asset('wooden_tub_assetquest.glb',2.2)
@@ -238,15 +239,15 @@ def pool(scene,data):
         if o.type=='MESH' and 'Water' in o.name:
             water=o
             o.data=o.data.copy();o.data.materials.clear()
-            ma=R.noise('pool_calm_water','#109f96','#29c9b7',.55,.16,.12)
+            ma=R.noise('pool_calm_water','#078f6f','#37d8c2',.55,.08,.12)
             nt=ma.node_tree;geo=nt.nodes.new('ShaderNodeNewGeometry')
             for node in nt.nodes:
                 if node.type=='TEX_NOISE':
                     nt.links.new(geo.outputs['Position'],node.inputs['Vector']);node.inputs['Scale'].default_value=.85;node.inputs['Detail'].default_value=2
                 if node.type=='BUMP':node.inputs['Distance'].default_value=.035
             bs=ma.node_tree.nodes.get('Principled BSDF');bs.inputs['Metallic'].default_value=0
-            bs.inputs['Coat Weight'].default_value=.32;bs.inputs['IOR'].default_value=1.333
-            bs.inputs['Transmission Weight'].default_value=.22
+            bs.inputs['Coat Weight'].default_value=.40;bs.inputs['IOR'].default_value=1.333
+            bs.inputs['Transmission Weight'].default_value=.40
             o.data.materials.append(ma)
     if water is None:raise RuntimeError('Acquired wooden tub has no actual water surface')
     bpy.context.view_layer.update();wl,wh=mesh_bounds(water);waterline=(wl.z+wh.z)/2
@@ -280,10 +281,13 @@ def pool(scene,data):
         # GLTF original torus has z in [-.006007,.006007], full toy top .025195.
         # Normalization to height3 puts the last torus vertex at z1.1552.
         remove_faces(ob,lambda pts:max(p.z for p in pts)>1.17)
-        ob.data.materials.clear();ob.data.materials.append(R.material('pool_inflatable_yellow','#ecf32a',.25))
+        ob.data.materials.clear();ma=R.material('pool_inflatable_yellow','#c3ed23',.10)
+        bs=ma.node_tree.nodes.get('Principled BSDF');bs.inputs['Transmission Weight'].default_value=.36
+        bs.inputs['Coat Weight'].default_value=.60;bs.inputs['IOR'].default_value=1.42
+        ob.data.materials.append(ma)
         for poly in ob.data.polygons:poly.material_index=0;poly.use_smooth=True
         sub=ob.modifiers.new('soft_inflated_acquired_ring','SUBSURF');sub.levels=1;sub.render_levels=1
-    ring.parent=float_root;ring.location=(0,0,-.23);ring.scale=(.82,.90,.42)
+    ring.parent=float_root;ring.location=(0,0,-.16);ring.scale=(.90,.84,.32)
     duck=asset('rubber_duck_creativetrio.glb',2.8);duck.name='pool_acquired_duck_head_beak'
     bpy.context.view_layer.update()
     for ob in duck.children_recursive:
@@ -298,36 +302,22 @@ def pool(scene,data):
                 bs.inputs['Metallic'].default_value=0;bs.inputs['Roughness'].default_value=.25
                 bs.inputs['Coat Weight'].default_value=.28
         ob.data.update()
-    duck_glasses(duck)
-    duck.parent=float_root;duck.location=(-.65,1.5,-1.10);duck.scale=(1.12,1.12,1.12)
+    glasses=duck_glasses(duck)
+    P7.fit_duck(duck,glasses)
+    duck.parent=float_root;duck.location=(-.60,1.35,0);duck.scale=(1,1,1)
     duck.rotation_euler.z=math.radians(175)
     float_root['waterline_base']=float_root.location.z
     # Three visual depth planes: near lawn/flower border, neighbourhood, then hills.
-    for x,y,h,yaw,col in [(-22,-55,7.6,16,'#c0a2a5'),(-7,-48,8.0,22,'#d1cba5'),(8,-52,9.0,-10,'#80a1b3')]:
-        town_house((x,y,0),h,yaw,col)
-    # Tile the acquired author Bush meshes directly on the actual hill surface.
-    # This low foliage fills the visible slopes without raising tree trunks off
-    # the ground or leaving the skyline as a row of isolated lollipops.
-    hills=[(-75,4,38,26,26),(-37,-14,38,29,33),(0,0,40,25,26),(36,-8,42,28,36),(80,7,38,30,24)]
-    for row in range(6):
-        for i in range(31):
-            x=(i-15)*6.3+(row%2)*3.15;y=-128-row*7.2
-            surf=max(0,max(-3+rz*1.10*math.sqrt(max(0,1-((x-cx*1.10)/(rx*1.10))**2-((y-(-155+cy*1.10))/(ry*1.10))**2)) for cx,cy,rx,ry,rz in hills))
-            bush=R.place('5003870763',(x,y,surf-.6),scale=.90+.09*((i+row)%4),yaw=(i*31+row*17)%360)
-            for ob in bush.children_recursive:
-                if ob.type=='MESH':
-                    ob.data=ob.data.copy();ob.data.materials.clear();ob.data.materials.append(R.noise('pool_forest_foliage','#28643a','#64923a',3.3,.96,.12))
+    for i,(x,y,h,yaw,col,sx) in enumerate([(.2,-44,10.6,2,'#8caa92',.32),
+                                          (-5.8,-46,9.0,-3,'#c498ad',.32),
+                                          (-11.0,-48,8.1,0,'#8daab1',.40)]):
+        house=town_house((x,y,0),h,yaw,col)
+        P7.fit_house(house,h,col,i);house.scale.x=sx
     tub.rotation_euler.z=math.radians(12)
-    tub.scale.x*=.76;tub.location.x=-1.6
+    tub.scale.x*=.88;tub.location.x=-1.6
     R.box('pool_neighbourhood_road',(0,-35,-.035),(150,7,.11),S.asphalt_mat('pool_road'),bevel=0)
     for y in (-30.7,-39.3):R.box('pool_sidewalk',(0,y,-.01),(150,1.3,.08),R.paving('pool_walk'),bevel=0)
-    summer_pine((13,-18,0),.59)
-    hedge_line(-18,(-24,-16,16,24),.8)
-    fence_line(-20,(-25,-13,13,25),.65)
-    for i,(x,y,s) in enumerate([(-15,-8,1.55),(19,-20,1.5),(-28,-30,1.4),(30,-34,1.6),(-11,-39,1.2),(13,-43,1.25)]):
-        R.tree(x,y,scale=s,seed=950+i)
-    for x,y in [(-10,-5),(11,-5),(-18,-16),(18,-16),(-25,-27),(26,-28)]:
-        R.place('1353190583',(x,y,0),scale=.55)
+    P7.build_near_garden()
     R.STATE['pool_waterline']=waterline
     R.STATE['pool_drop_origin']=(0,-6.7,.18)
     drops=[]
@@ -350,6 +340,7 @@ def pool(scene,data):
         jet.location=(x,y,.03);jet.hide_render=True;jet.visible_shadow=False
         jets.append((jet,i*.7))
     R.STATE['pool_splash_jets']=jets
+    P7.animate_float(scene,data,float_root)
     return {'pool_water':water,'swim_ring':float_root,'pool_basin':tub}
 
 
