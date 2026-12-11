@@ -39,10 +39,14 @@ def layout_labels(c, state):
         w,h=_font_dimensions(q['text'],q['size']);w+=6;h+=6
         q['x']=max(24+w/2,min(980-w/2,q['x']))
         origin=q['y']
-        for d in (0,-42,-84,42,-126,84):
+        for d in (0,-42,-84,-126,-168,-210,-252,-294,-336,-378,-420,42,84):
             y=max(50,min(1680,origin+d));box=(q['x']-w/2,y-h/2,q['x']+w/2,y+h/2)
             if not collision(box):q['y']=y;occupied.append(box);break
-        else:occupied.append(box)
+        else:
+            q['y']=110+len(occupied)*45
+            box=(q['x']-w/2,q['y']-h/2,q['x']+w/2,q['y']+h/2)
+            occupied.append(box)
+    c.label_avoid_boxes=body_boxes
 
 def assemble_canvas(frame, no_fx=False):
     from ep01_motion import root_progress, scene_state, draw_characters
@@ -77,7 +81,7 @@ class EP01BlenderCanvas(BlenderCanvas):
                 groups.setdefault(ob.data.body,[]).append(ob)
         self.label_bounds={}
         from mathutils import Vector
-        occupied=[]
+        occupied=list(getattr(canvas,'label_avoid_boxes',[]))
         for text in ['DISCIPLINE','MOTIVATION','DISTRACTION']:
             obs=groups.get(text,[])
             if not obs:continue
@@ -85,7 +89,7 @@ class EP01BlenderCanvas(BlenderCanvas):
             l=min(v.x for v in pts)*100+540;r=max(v.x for v in pts)*100+540
             t=960-max(v.y for v in pts)*100;b=960-min(v.y for v in pts)*100
             dx=max(0,24-l)+min(0,980-r);dy=0
-            for shift in (0,-45,-90,45,-135,90):
+            for shift in (0,-45,-90,-135,-180,-225,-270,-315,-360,-405,45,90):
                 if not any(l+dx<rr+8 and r+dx>ll-8 and t+shift<bb+8 and b+shift>tt-8 for ll,tt,rr,bb in occupied):dy=shift;break
             for ob in obs:ob.location.x+=dx/100;ob.location.y-=dy/100
             box=(l+dx,t+dy,r+dx,b+dy);occupied.append(box);self.label_bounds[text]=box

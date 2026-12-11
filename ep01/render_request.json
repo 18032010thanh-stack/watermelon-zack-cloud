@@ -1,0 +1,55 @@
+{
+  "task_id": "stair-forward-ep01-20261211",
+  "episode_id": "EP01_DISCIPLINE_MOTIVATION",
+  "episode_revision": "r02",
+  "request_id": "g1-r02-paired-native",
+  "stage": "stills",
+  "task_scope": "full_production",
+  "authorization_source": "Current user request to plan and make EP01 with all Master V3 rules.",
+  "allow_full": false,
+  "runner_profile": "standard_public_cpu",
+  "frame_count": 1107,
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "samples": 32,
+  "threads": 4,
+  "seed": 411201,
+  "no_fx": false,
+  "paired_no_fx": true,
+  "max_parallel": 4,
+  "matrix": [
+    {
+      "id": "g1-00",
+      "frames": [
+        0,
+        110,
+        230
+      ]
+    },
+    {
+      "id": "g1-01",
+      "frames": [
+        285,
+        516,
+        660
+      ]
+    },
+    {
+      "id": "g1-02",
+      "frames": [
+        720,
+        805,
+        897
+      ]
+    },
+    {
+      "id": "g1-03",
+      "frames": [
+        946,
+        1013,
+        1080
+      ]
+    }
+  ]
+}

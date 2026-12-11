@@ -10,9 +10,16 @@ import math
 from copy import deepcopy
 import base_motion as bm
 from canvas import mix as color_mix
+from ep01_contract import EVENTS
 
 FPS = 30
 FRAME_COUNT = 1107
+_AUTHORED_EVENTS = {'trophy_touch':128,'mirror_assist':208,'mirror_break':230,
+    'npc_parry':285,'npc_dodge':310,'npc_kick':338,'clock_setup':470,
+    'trip':510,'support':516,'chain_attach':560,'hand_grab':600,'chain_break':720,
+    'hand_release':756,'shadow_contact':805,'shadow_repel':836,'clock_throw':878,
+    'clock_catch':897,'clock_return':929,'clock_hit':946,'final_block':984,'final_push':1013}
+assert all(EVENTS.get(k)==v for k,v in _AUTHORED_EVENTS.items()), 'Motion/audio event contract drift'
 
 PROGRESS_KEYS = [
     (0,0.0),(75,3.7),(128,6.0),(165,7.2),(208,8.6),(230,9.0),
@@ -89,6 +96,9 @@ def _stage_at(stage,f):return type(stage)(int(f),progress=root_progress(f))
 
 def _arm(p,side,target,bend=1):
     """The shoulder placement is authored to remain within two 72px links."""
+    # A stable per-side pole prevents an action's first zero-weight frame from
+    # flipping the elbow to the other IK branch.  Projected lengths stay72px.
+    bend=1 if side=='near' else -1
     dx=target[0]-p['shoulder'][0];dy=target[1]-p['shoulder'][1]
     length=max(.0001,math.hypot(dx,dy));half=length*.5
     rise=math.sqrt(max(0.,72.*72.-half*half))
@@ -162,19 +172,21 @@ def _actor_core(frame,stage):
     grounded={'discipline':True,'motivation':True,'distraction':True}
 
     # Opening: independent running gait, two-step hop, beckoning shoulder/head.
-    if f<75:
-        m=_reshape(m,lean=.13)
+    if f<85:
+        run_weight=1-smooth((f-61)/14)
+        m=_reshape(m,lean=.13*run_weight)
         run=.8*math.sin(f*.32)
-        _arm(m,'near',add(m['shoulder'],(-64*run,20+45*run)),-1)
-        _arm(m,'far',add(m['shoulder'],(64*run,20-45*run)),1)
+        _aim(m,add(m['shoulder'],(-64*run,20+45*run)),run_weight,'near',bend=-1)
+        _aim(m,add(m['shoulder'],(64*run,20-45*run)),run_weight,'far',bend=1)
         if 39<=f<=63:
             u=(f-39)/24
             lift=75*math.sin(math.pi*u)
             m=bm.move_pose(m,(0,-lift))
             grounded['motivation']=u in (0.,1.)
             for q in mfeet:q['phase']='airborne'
-            _arm(m,'near',add(m['shoulder'],(75,-75)),-1)
-            _arm(m,'far',add(m['shoulder'],(-55,-42)),1)
+        jump_arms=smooth((f-31)/8)*(1-smooth((f-58)/12))
+        _aim(m,add(m['shoulder'],(75,-75)),jump_arms,'near',bend=-1)
+        _aim(m,add(m['shoulder'],(-55,-42)),jump_arms,'far',bend=1)
         beckon=pulse(f,61,68,84)
         _aim(m,add(m['shoulder'],(-105,0)),beckon,'far',bend=-1)
         m['head']=add(m['head'],(-8*beckon,0))
@@ -210,9 +222,11 @@ def _actor_core(frame,stage):
         strike=pulse(f,218,230,246)
         h=_reshape(h,hip=(19*strike,0),lean=.09*strike,crouch=3*strike)
         target=mirror_hit
-        if f<224:
-            _aim(h,add(h['shoulder'],(-53,54)),smooth((f-214)/7),'near',bend=1)
-        else:_aim(h,target,strike,'near',bend=1)
+        rest=h['near_hand'];windup=add(h['shoulder'],(-53,54))
+        if f<222:hand=mix(rest,windup,smooth((f-214)/8))
+        elif f<=230:hand=mix(windup,target,smooth((f-222)/8))
+        else:hand=mix(target,rest,smooth((f-230)/18))
+        _arm(h,'near',hand,1)
 
     # The three crowd obstacles are a parry, head duck, then kick.
     if 270<=f<=299:
@@ -247,7 +261,7 @@ def _actor_core(frame,stage):
             h['head']=add(h['head'],(-9*glance,3*glance))
 
     # Alarm startle, foot catches a riser, hero supports the upper arm.
-    if 468<=f<=527:
+    if 468<=f<=533:
         alarm=pulse(f,468,480,498)
         _aim(m,add(m['head'],(30,25)),alarm,'near',bend=1)
         _aim(m,add(m['head'],(-28,26)),alarm,'far',bend=-1)
@@ -255,7 +269,7 @@ def _actor_core(frame,stage):
         trip=pulse(f,501,510,526)
         m=_reshape(m,lean=.48*trip,crouch=12*trip)
         _aim(m,add(m['shoulder'],(104,3)),trip,'near',bend=1)
-        if 509<=f<=528:
+        if 508<=f<=533:
             support=add(m['shoulder'],(-7,22))
             h=_reshape(h,hip=(12*trip,0),lean=.1*trip)
             _aim(h,support,pulse(f,508,516,533),'near',bend=1)
@@ -267,21 +281,32 @@ def _actor_core(frame,stage):
         h=_reshape(h,hip=(10*pull,0),lean=-.19*pull,crouch=27*pull)
         for q in mfeet:
             if 560<=f<692:q['phase']='drag'
-        rescue=smooth((f-660)/96)
+        # Motivation bends the chained knee; the other boot still bears load.
+        # This raises a real chain segment within a crouching hero's reach.
+        lift=smooth((f-628)/30)*(1-smooth((f-720)/26))
+        lifted_foot=mix(m['far_foot'],add(m['hip'],(72,3)),lift)
+        bm.set_foot(m,'far',lifted_foot)
+        for q in mfeet:
+            if q['side']=='far' and lift>.001:
+                q.update(phase='chain_lift',step=None,anchor=lifted_foot)
+        lower=smooth((f-628)/26)*(1-smooth((f-690)/42))
+        h=_reshape(h,lean=-.16*lower,crouch=55*lower)
         shared=mix(add(m['shoulder'],(87,-35)),add(h['shoulder'],(-45,68)),.52)
         reach=smooth((f-578)/22)*(1-smooth((f-756)/14))
         _aim(h,shared,reach,'near',bend=-1)
         _aim(m,shared,reach,'near',bend=1)
         _aim(m,add(m['shoulder'],(-61,60)),pull,'far',bend=-1)
-        grip=add(h['hip'],(-38,12))
-        grasp=smooth((f-638)/22)*(1-smooth((f-720)/18))
+        chain_origin=add(stage.foot(16.2,.32),(0,-5))
+        rope_point=mix(chain_origin,m['far_ankle'],.96)
+        grip=mix(rope_point,add(h['hip'],(-38,8)),smooth((f-660)/52))
+        grasp=smooth((f-646)/14)*(1-smooth((f-720)/18))
         _aim(h,grip,grasp,'far',bend=1)
-        if 694<=f<=721:
+        if 694<=f<=737:
             strength=pulse(f,694,718,737)
             h=_reshape(h,hip=(11*strength,0),lean=.035*strength)
             # Reassert one master hand anchor after the whole-torso load shift.
             _arm(h,'near',shared,-1);_arm(m,'near',shared,1)
-            _arm(h,'far',grip,1)
+            _aim(h,grip,grasp,'far',bend=1)
 
     # Shadow arm resisted by separately planted actors; support at another height.
     if 786<=f<=849:
@@ -316,20 +341,21 @@ def _actor_core(frame,stage):
     # Catch -> held beat -> windup -> return. The clock center uses these hands.
     if 884<=f<=938:
         catch=add(h['shoulder'],(102,-32))
-        hold=add(h['shoulder'],(65,34))
-        windup=add(h['shoulder'],(-69,-50))
+        hold=add(h['shoulder'],(105,-35))
+        front_up=add(h['shoulder'],(108,-86))
+        windup=add(h['shoulder'],(-54,-127))
         release=add(h['shoulder'],(116,-53))
         if f<897:target=mix(h['near_hand'],catch,smooth((f-884)/13))
         elif f<904:target=mix(catch,hold,smooth((f-897)/7))
-        elif f<914:target=hold
-        elif f<923:target=mix(hold,windup,smooth((f-914)/9))
+        elif f<912:target=mix(hold,front_up,smooth((f-904)/8))
+        elif f<923:target=mix(front_up,windup,smooth((f-912)/11))
         elif f<=929:target=mix(windup,release,smooth((f-923)/6))
         else:target=mix(release,h['near_hand'],smooth((f-929)/9))
         _arm(h,'near',target,1)
         h['head']=add(h['head'],(3*smooth((f-914)/12),0))
-    if 875<=f<=910:
-        duck=pulse(f,878,890,909)
-        m=_reshape(m,lean=.43*duck,crouch=48*duck)
+    if 875<=f<=945:
+        duck=smooth((f-875)/8)*(1-smooth((f-931)/14))
+        m=_reshape(m,hip=(85*duck,0),lean=1.12*duck,crouch=65*duck)
         _aim(m,add(m['head'],(14,14)),duck,'near',bend=1)
         _aim(m,add(m['shoulder'],(-48,82)),duck,'far',bend=-1)
     if 930<=f<=973:
@@ -338,7 +364,7 @@ def _actor_core(frame,stage):
         _aim(d,add(d['hip'],(-24,-40)),confidence,'near',bend=-1)
         _aim(d,add(d['shoulder'],(-78,48)),confidence,'far',bend=-1)
         d['head']=add(d['head'],(-4*confidence,-4*confidence))
-    if 947<=f<=973:
+    if 946<=f<=973:
         recoil=min(f-946,4)/4
         fall=smooth((f-950)/11)
         recover=smooth((f-961)/12)
@@ -368,7 +394,7 @@ def _actor_core(frame,stage):
         _aim(h,target,push,'near',bend=1)
         _aim(h,add(h['shoulder'],(47,83)),push,'far',bend=1)
         m=_reshape(m,lean=.06*push)
-    if f>=1014:
+    if f>=1013:
         fall=clamp((f-1013)/37)
         pivot=d['hip']
         d=bm.rotate_pose(d,math.degrees(-fall*math.pi*2.25),pivot)
@@ -402,29 +428,32 @@ def _clock_state(f,stage,actors):
        'scale':1.4,'rotation':0.,'angle':0.,'impact_frame':946,
        'ring':450<=f<493 or 852<=f<878,'owner':'distraction','phase':'held'}
     if f<878:
-        p['center']=add(d['near_hand'],(0,44))
-        p['rotation']=.06*math.sin(f*1.2) if p['ring'] else 0.
+        ring_decay=1-smooth((f-489)/4) if f<800 else 1-smooth((f-874)/4)
+        p['rotation']=.06*math.sin(f*1.2)*ring_decay if p['ring'] else 0.
+        p['center']=add(d['near_hand'],(-44*math.sin(p['rotation']),44*math.cos(p['rotation'])))
     elif f<897:
         p0=_point_at(stage,878,'distraction','near_hand',(0,44))
         p1=_point_at(stage,897,'discipline','near_hand',(0,44))
         p['center']=_screen(_ballistic(f,878,897,p0,p1,.4),stage)
         p['rotation']=(f-878)*math.tau/19;p['owner']=None;p['phase']='incoming'
     elif f<929:
-        p['center']=add(h['near_hand'],(0,44));p['owner']='discipline';p['phase']='caught'
+        p['rotation']=-math.pi*smooth((f-904)/8)
+        offset=(-44*math.sin(p['rotation']),44*math.cos(p['rotation']))
+        p['center']=add(h['near_hand'],offset);p['owner']='discipline';p['phase']='caught'
     elif f<=946:
-        p0=_point_at(stage,929,'discipline','near_hand',(0,44))
+        p0=_point_at(stage,929,'discipline','near_hand',(0,-44))
         p1=_point_at(stage,946,'distraction','head',(-62,0))
         p['center']=_screen(_ballistic(f,929,946,p0,p1,.24),stage)
-        p['rotation']=(f-929)*.34;p['owner']=None;p['phase']='return_flight'
+        p['rotation']=-math.pi+(f-929)*.34;p['owner']=None;p['phase']='return_flight'
     else:
         origin=_point_at(stage,946,'distraction','head',(-62,0))
         dt=f-946
-        p['center']=_screen(add(origin,(-6.6*dt,-7.3*dt+.38*dt*dt)),stage)
-        p['rotation']=17*.34+dt*.24;p['owner']=None;p['phase']='bounce_fall'
+        p['center']=_screen(add(origin,(-1.4*dt,-8.5*dt+.35*dt*dt)),stage)
+        p['rotation']=-math.pi+17*.34+dt*.24;p['owner']=None;p['phase']='bounce_fall'
         # A physical out-of-frame departure, not a timed disappearance.
         p['visible']=p['center'][1]<2100 and p['center'][0]>-150
     p['angle']=p['rotation']
-    p['grip_point']=add(p['center'],(0,-44))
+    p['grip_point']=add(p['center'],(44*math.sin(p['rotation']),-44*math.cos(p['rotation'])))
     p['impact_origin']=_screen(_point_at(stage,946,'distraction','head',(-28,0)),stage)
     return p
 
@@ -469,7 +498,7 @@ def scene_state(frame,stage):
     }
     chain_a=add(stage.foot(16.2,.32),(0,-5))
     chain_b=m['far_ankle']
-    break_point=h['far_hand'] if 651<=f<=720 else mix(chain_a,chain_b,.54)
+    break_point=h['far_hand'] if 660<=f<=720 else mix(chain_a,chain_b,.96)
     if f>720:
         s720=_stage_at(stage,720)
         release_actors=_actor_core(720,s720)
@@ -486,7 +515,7 @@ def scene_state(frame,stage):
     obstacles=[]
     for idx,hit,kind in [(0,285,'wood'),(1,310,'stone'),(2,338,'metal')]:
         hs=_stage_at(stage,hit);pose=_actor_core(hit,hs)['discipline']['pose']
-        point=pose['near_hand'] if idx==0 else add(pose['head'],(-8,-75)) if idx==1 else pose['near_foot']
+        point=pose['near_hand'] if idx==0 else add(pose['head'],(-8,-75)) if idx==1 else pose['near_toe']
         origin=_world(add(point,(27 if idx==0 else 18 if idx==2 else 0,0)),hs)
         age=f-hit
         if age<0:
@@ -506,11 +535,24 @@ def scene_state(frame,stage):
             contacts.append({'id':cid,'actor':actor,'joint':joint,'point':point,'owner':owner,
                              'frame':frame,'gap':distance(actors[actor]['pose'][joint],point)})
     contact('trophy_touch','motivation','near_hand',props['trophy']['impact_origin'],f==128,128,'false_trophy')
-    contact('mirror_shatter','discipline','near_hand',props['mirror']['hit_point'],f==230,230,'illusion_mirror')
-    contact('help_hand','discipline','near_hand',m['near_hand'],600<=f<=756,600,'discipline')
+    contact('mirror_assist','discipline','far_hand',m['shoulder'],f==208,208,'motivation')
+    contact('mirror_break','discipline','near_hand',props['mirror']['hit_point'],f==230,230,'illusion_mirror')
+    contact('npc_parry','discipline','near_hand',props['obstacles'][0]['impact_origin'],f==285,285,'obstacle_1')
+    contact('npc_kick','discipline','near_toe',props['obstacles'][2]['impact_origin'],f==338,338,'obstacle_3')
+    contact('support','discipline','near_hand',add(m['shoulder'],(-7,22)),f==516,516,'motivation')
+    contact('chain_attach','motivation','far_ankle',props['chain']['b'],f==560,560,'tension_chain')
+    contact('hand_grab','discipline','near_hand',m['near_hand'],600<=f<=756,600,'discipline')
+    contact('chain_break','discipline','far_hand',props['chain']['break_point'],f==720,720,'tension_chain')
+    contact('hand_release','discipline','near_hand',m['near_hand'],f==756,756,'discipline')
+    contact('shadow_contact','discipline','near_hand',props['shadow']['contact_point'],f==805,805,'shadow_arm')
+    contact('shadow_support','motivation','near_hand',props['shadow']['support_point'],f==805,805,'shadow_arm')
+    contact('shadow_repel','discipline','near_hand',props['shadow']['contact_point'],f==836,836,'shadow_arm')
+    contact('clock_setup','distraction','near_hand',props['clock'].get('grip_point',(0,0)),f==470,470,'alarm_clock_01')
+    contact('clock_throw','distraction','near_hand',props['clock'].get('grip_point',(0,0)),f==878,878,'alarm_clock_01')
     contact('clock_catch','discipline','near_hand',props['clock'].get('grip_point',(0,0)),f==897,897,'alarm_clock_01')
+    contact('clock_return','discipline','near_hand',props['clock'].get('grip_point',(0,0)),f==929,929,'alarm_clock_01')
     if f==946:
-        contacts.append({'id':'clock_bong','point':add(d['head'],(-28,0)),'owner':'alarm_clock_01',
+        contacts.append({'id':'clock_hit','point':add(d['head'],(-28,0)),'owner':'alarm_clock_01',
                          'frame':946,'gap':abs(distance(props['clock']['center'],d['head'])-62)})
     contact('final_block','motivation','near_hand',d['far_hand'],f==984,984,'motivation')
     contact('final_push','discipline','near_hand',add(d['shoulder'],(-7,66)),f==1013,1013,'discipline')

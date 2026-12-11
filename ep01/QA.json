@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "episode_id": "EP01_DISCIPLINE_MOTIVATION",
-  "revision": "r01",
-  "stage": "AUTHORING",
+  "revision": "r02",
+  "stage": "G1_STILLS_REQUESTED",
   "status_values": [
     "PASS",
     "FAIL",
@@ -133,7 +133,92 @@
       ]
     }
   ],
-  "open_issues": [],
+  "open_issues": [
+    {
+      "id": "M01",
+      "severity_BLOCKER_MAJOR_MINOR": "MAJOR",
+      "frame_range": [
+        650,
+        665
+      ],
+      "observed": "Chain break/pickup anchor jumps roughly271px at651 in audited first implementation.",
+      "module": "ep01_motion.py",
+      "status": "RESOLVED",
+      "fix": "Ease pickup toward actual shared rope point; preserve world position on ownership change.",
+      "retest_evidence": [
+        "qa_independent/INDEPENDENT_RETEST_R02.json"
+      ],
+      "resolution_scope": "Numerical and authoring review; native/playback still required."
+    },
+    {
+      "id": "M02",
+      "severity_BLOCKER_MAJOR_MINOR": "MAJOR",
+      "frame_range": [
+        756,
+        774
+      ],
+      "observed": "Rescue hands snap when release condition stops.",
+      "module": "ep01_motion.py",
+      "status": "RESOLVED",
+      "fix": "Capture release pose and ease hands separately into recovery.",
+      "retest_evidence": [
+        "qa_independent/INDEPENDENT_RETEST_R02.json"
+      ],
+      "resolution_scope": "Numerical and authoring review; native/playback still required."
+    },
+    {
+      "id": "M03",
+      "severity_BLOCKER_MAJOR_MINOR": "MAJOR",
+      "frame_range": [
+        878,
+        1002
+      ],
+      "observed": "Clock incoming/rebound intersects actors; sharp arm condition transitions.",
+      "module": "ep01_motion.py",
+      "status": "RESOLVED",
+      "fix": "Sustained duck, continuous held-clock pose, redirect rebound, interpolate reaction/recovery.",
+      "retest_evidence": [
+        "qa_independent/INDEPENDENT_RETEST_R02.json"
+      ],
+      "resolution_scope": "Numerical and authoring review; native/playback still required."
+    },
+    {
+      "id": "V01",
+      "severity_BLOCKER_MAJOR_MINOR": "MAJOR",
+      "frame_range": [
+        208,
+        1030
+      ],
+      "observed": "Close actor labels collide with heads in first authoring review.",
+      "module": "render.py",
+      "status": "RETEST_REQUIRED",
+      "fix": "Expanded measured-bbox candidate positions, corrected fallback, native label curves avoid actor heads."
+    },
+    {
+      "id": "A01",
+      "severity_BLOCKER_MAJOR_MINOR": "BLOCKER",
+      "frame_range": [
+        0,
+        1107
+      ],
+      "observed": "Source music mix contains prior-story SFX; no verified clean music file or publication rights.",
+      "module": "audio",
+      "status": "OPEN",
+      "fix": "Obtain exact clean music master; keep source mix private and labeled internal reference."
+    },
+    {
+      "id": "A02",
+      "severity_BLOCKER_MAJOR_MINOR": "BLOCKER",
+      "frame_range": [
+        0,
+        1107
+      ],
+      "observed": "Actual audio-perception attempt returned: audio content omitted because you do not support audio input. Real listening and continuous audiovisual review cannot be asserted.",
+      "module": "review capability",
+      "status": "OPEN",
+      "fix": "Preserve honest NOT_TESTED and provide rendered review media for actual human audiovisual inspection."
+    }
+  ],
   "issue_fields": [
     "id",
     "severity_BLOCKER_MAJOR_MINOR",
@@ -147,11 +232,34 @@
   ],
   "approved_by": null,
   "approval_scope": null,
-  "next_action": null,
+  "next_action": "Finish known major motion repairs, render12 paired Blender5.0.1 native stills, then motion proofs and complete low preview for audiovisual review.",
   "review_authority": "AI_SELF_REVIEW_IF_FULL_TASK",
   "task_scope": "full_production",
   "reviewed_revision": null,
-  "review_rounds": [],
+  "review_rounds": [
+    {
+      "round_number": 0,
+      "gate": "AUTHORING_DIAGNOSTICS",
+      "revision": "r01",
+      "status": "FAIL",
+      "reviewer": "AI root + independent motion audit",
+      "evidence": [
+        "diagnostic_root/sheet.jpg",
+        "qa_independent/no_fx_contact_sheet.jpg",
+        "audio/INDEPENDENT_MOTION_NUMERICAL_AUDIT.json",
+        "audio/INDEPENDENT_CONTINUITY_AUDIT.json"
+      ],
+      "findings": [
+        "Actual silhouettes/conditional pose boundaries fail despite zero declared contact gap.",
+        "PIL images are diagnostics, not Blender gate evidence."
+      ],
+      "fixes": [
+        "Motion agent correcting shared-anchor recovery, clock clearance and arm transitions.",
+        "Root corrected label placement."
+      ],
+      "retest_evidence": []
+    }
+  ],
   "round_fields": [
     "round_number",
     "gate",
@@ -164,5 +272,6 @@
     "reviewer"
   ],
   "user_approval_status": "NOT_REQUESTED",
-  "publication_authorization": false
+  "publication_authorization": false,
+  "motion_source_sha256": "3634303f7515fb381bb7492d945b6624cf7d21304054d0630037fe23806c0444"
 }

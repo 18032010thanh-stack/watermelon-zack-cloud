@@ -1,8 +1,8 @@
 {
   "schema_version": 3,
-  "status": "IMPLEMENTATION_IN_PROGRESS",
+  "status": "IMPLEMENTED_UNDER_REVIEW",
   "episode_id": "EP01_DISCIPLINE_MOTIVATION",
-  "revision": "r01",
+  "revision": "r02",
   "user_idea": "Execute the supplied final EP01 script with all Master V3 rules.",
   "theme": "Discipline supports motivation",
   "message_one_sentence": "Motivation starts; discipline continues and helps motivation recover.",
@@ -30,22 +30,498 @@
     "tempo_changed": false,
     "cue_grid_status": "estimated_not_listened",
     "public_use_rights": "AUDIO_RELEASE_BLOCKED",
-    "sfx_plan": [],
+    "sfx_plan": [
+      {
+        "id": "trophy_touch",
+        "frame": 128,
+        "event_or_contact_id": "trophy_touch",
+        "stem": "FOLEY",
+        "source_rights": "Original deterministic procedural synthesis",
+        "status": "IMPLEMENTED_UNHEARD"
+      },
+      {
+        "id": "mirror_assist",
+        "frame": 208,
+        "event_or_contact_id": "mirror_assist",
+        "stem": "FOLEY",
+        "source_rights": "Original deterministic procedural synthesis",
+        "status": "IMPLEMENTED_UNHEARD"
+      },
+      {
+        "id": "mirror_break",
+        "frame": 230,
+        "event_or_contact_id": "mirror_break",
+        "stem": "IMPACT",
+        "source_rights": "Original deterministic procedural synthesis",
+        "status": "IMPLEMENTED_UNHEARD"
+      },
+      {
+        "id": "npc_parry",
+        "frame": 285,
+        "event_or_contact_id": "npc_parry",
+        "stem": "IMPACT",
+        "source_rights": "Original deterministic procedural synthesis",
+        "status": "IMPLEMENTED_UNHEARD"
+      },
+      {
+        "id": "npc_dodge",
+        "frame": 310,
+        "event_or_contact_id": "npc_dodge",
+        "stem": "FOLEY",
+        "source_rights": "Original deterministic procedural synthesis",
+        "status": "IMPLEMENTED_UNHEARD"
+      },
+      {
+        "id": "npc_kick",
+        "frame": 338,
+        "event_or_contact_id": "npc_kick",
+        "stem": "IMPACT",
+        "source_rights": "Original deterministic procedural synthesis",
+        "status": "IMPLEMENTED_UNHEARD"
+      },
+      {
+        "id": "clock_setup",
+        "frame": 470,
+        "event_or_contact_id": "clock_setup",
+        "stem": "FOLEY",
+        "source_rights": "Original deterministic procedural synthesis",
+        "status": "IMPLEMENTED_UNHEARD"
+      },
+      {
+        "id": "trip",
+        "frame": 510,
+        "event_or_contact_id": "trip",
+        "stem": "FOLEY",
+        "source_rights": "Original deterministic procedural synthesis",
+        "status": "IMPLEMENTED_UNHEARD"
+      },
+      {
+        "id": "support",
+        "frame": 516,
+        "event_or_contact_id": "support",
+        "stem": "FOLEY",
+        "source_rights": "Original deterministic procedural synthesis",
+        "status": "IMPLEMENTED_UNHEARD"
+      },
+      {
+        "id": "chain_attach",
+        "frame": 560,
+        "event_or_contact_id": "chain_attach",
+        "stem": "FOLEY",
+        "source_rights": "Original deterministic procedural synthesis",
+        "status": "IMPLEMENTED_UNHEARD"
+      },
+      {
+        "id": "hand_grab",
+        "frame": 600,
+        "event_or_contact_id": "hand_grab",
+        "stem": "FOLEY",
+        "source_rights": "Original deterministic procedural synthesis",
+        "status": "IMPLEMENTED_UNHEARD"
+      },
+      {
+        "id": "chain_break",
+        "frame": 720,
+        "event_or_contact_id": "chain_break",
+        "stem": "IMPACT",
+        "source_rights": "Original deterministic procedural synthesis",
+        "status": "IMPLEMENTED_UNHEARD"
+      },
+      {
+        "id": "hand_release",
+        "frame": 756,
+        "event_or_contact_id": "hand_release",
+        "stem": "FOLEY",
+        "source_rights": "Original deterministic procedural synthesis",
+        "status": "IMPLEMENTED_UNHEARD"
+      },
+      {
+        "id": "shadow_contact",
+        "frame": 805,
+        "event_or_contact_id": "shadow_contact",
+        "stem": "FOLEY",
+        "source_rights": "Original deterministic procedural synthesis",
+        "status": "IMPLEMENTED_UNHEARD"
+      },
+      {
+        "id": "shadow_repel",
+        "frame": 836,
+        "event_or_contact_id": "shadow_repel",
+        "stem": "FOLEY",
+        "source_rights": "Original deterministic procedural synthesis",
+        "status": "IMPLEMENTED_UNHEARD"
+      },
+      {
+        "id": "clock_throw",
+        "frame": 878,
+        "event_or_contact_id": "clock_throw",
+        "stem": "FOLEY",
+        "source_rights": "Original deterministic procedural synthesis",
+        "status": "IMPLEMENTED_UNHEARD"
+      },
+      {
+        "id": "clock_catch",
+        "frame": 897,
+        "event_or_contact_id": "clock_catch",
+        "stem": "FOLEY",
+        "source_rights": "Original deterministic procedural synthesis",
+        "status": "IMPLEMENTED_UNHEARD"
+      },
+      {
+        "id": "clock_return",
+        "frame": 929,
+        "event_or_contact_id": "clock_return",
+        "stem": "FOLEY",
+        "source_rights": "Original deterministic procedural synthesis",
+        "status": "IMPLEMENTED_UNHEARD"
+      },
+      {
+        "id": "clock_hit",
+        "frame": 946,
+        "event_or_contact_id": "clock_hit",
+        "stem": "COMEDY_SFX",
+        "source_rights": "Original deterministic procedural synthesis",
+        "status": "IMPLEMENTED_UNHEARD"
+      },
+      {
+        "id": "final_block",
+        "frame": 984,
+        "event_or_contact_id": "final_block",
+        "stem": "FOLEY",
+        "source_rights": "Original deterministic procedural synthesis",
+        "status": "IMPLEMENTED_UNHEARD"
+      },
+      {
+        "id": "final_push",
+        "frame": 1013,
+        "event_or_contact_id": "final_push",
+        "stem": "IMPACT",
+        "source_rights": "Original deterministic procedural synthesis",
+        "status": "IMPLEMENTED_UNHEARD"
+      }
+    ],
     "mix_revision": null,
     "mix_sha256": null,
     "listening_status": "NOT_TESTED",
     "sfx_cue_contract": "Each cue: id, frame, event_or_contact_id, stem, file, gain_db, duration_s, offset_ms, fade, source_rights, status. See AUDIO.md.",
-    "music_source_note": "Supplied source mix: private cue reference; no verified clean track. No tempo change; no track substitution."
+    "music_source_note": "Supplied source mix: private cue reference; no verified clean track. No tempo change; no track substitution.",
+    "sfx_plan_source": "build_audio.py + ep01_contract.py + current motion foot-contact states"
   },
   "world": {
     "top_step": 32,
-    "progress_keys": "ep01_motion.py authored absolute-frame keys",
-    "lanes": [
-      0.16,
-      0.5,
-      0.9
+    "progress_keys": [
+      [
+        0,
+        0.0
+      ],
+      [
+        75,
+        3.7
+      ],
+      [
+        128,
+        6.0
+      ],
+      [
+        165,
+        7.2
+      ],
+      [
+        208,
+        8.6
+      ],
+      [
+        230,
+        9.0
+      ],
+      [
+        255,
+        10.0
+      ],
+      [
+        285,
+        11.5
+      ],
+      [
+        310,
+        12.3
+      ],
+      [
+        338,
+        13.0
+      ],
+      [
+        360,
+        14.1
+      ],
+      [
+        390,
+        15.25
+      ],
+      [
+        450,
+        17.0
+      ],
+      [
+        470,
+        18.0
+      ],
+      [
+        500,
+        18.8
+      ],
+      [
+        516,
+        19.05
+      ],
+      [
+        540,
+        19.4
+      ],
+      [
+        560,
+        19.65
+      ],
+      [
+        590,
+        19.3
+      ],
+      [
+        600,
+        19.25
+      ],
+      [
+        660,
+        19.1
+      ],
+      [
+        700,
+        19.25
+      ],
+      [
+        720,
+        19.3
+      ],
+      [
+        740,
+        19.75
+      ],
+      [
+        756,
+        20.5
+      ],
+      [
+        780,
+        21.3
+      ],
+      [
+        805,
+        21.8
+      ],
+      [
+        826,
+        21.68
+      ],
+      [
+        836,
+        22.0
+      ],
+      [
+        855,
+        22.8
+      ],
+      [
+        878,
+        23.3
+      ],
+      [
+        897,
+        23.4
+      ],
+      [
+        929,
+        23.5
+      ],
+      [
+        946,
+        23.6
+      ],
+      [
+        960,
+        23.7
+      ],
+      [
+        984,
+        24.1
+      ],
+      [
+        1013,
+        24.3
+      ],
+      [
+        1030,
+        25.0
+      ],
+      [
+        1050,
+        25.8
+      ],
+      [
+        1107,
+        28.8
+      ]
     ],
-    "camera_keys": "ep01_stage.py authored continuous camera",
+    "lanes": [
+      {
+        "id": "hero",
+        "lane": 0.61
+      },
+      {
+        "id": "motivation",
+        "lane_range": [
+          0.12,
+          0.2
+        ]
+      },
+      {
+        "id": "distraction",
+        "lane": 0.32
+      }
+    ],
+    "camera_keys": [
+      [
+        0,
+        0.99,
+        4,
+        0
+      ],
+      [
+        60,
+        1.0,
+        4,
+        0
+      ],
+      [
+        165,
+        1.06,
+        12,
+        5
+      ],
+      [
+        210,
+        1.12,
+        25,
+        18
+      ],
+      [
+        250,
+        1.04,
+        10,
+        8
+      ],
+      [
+        355,
+        1.0,
+        4,
+        4
+      ],
+      [
+        450,
+        1.02,
+        5,
+        5
+      ],
+      [
+        510,
+        1.08,
+        20,
+        15
+      ],
+      [
+        550,
+        1.1,
+        28,
+        12
+      ],
+      [
+        600,
+        1.19,
+        78,
+        12
+      ],
+      [
+        700,
+        1.2,
+        82,
+        15
+      ],
+      [
+        755,
+        1.13,
+        43,
+        12
+      ],
+      [
+        795,
+        1.07,
+        18,
+        10
+      ],
+      [
+        845,
+        1.04,
+        8,
+        5
+      ],
+      [
+        875,
+        1.02,
+        6,
+        2
+      ],
+      [
+        940,
+        1.02,
+        6,
+        2
+      ],
+      [
+        960,
+        1.05,
+        12,
+        8
+      ],
+      [
+        1000,
+        1.08,
+        22,
+        14
+      ],
+      [
+        1040,
+        1.02,
+        15,
+        8
+      ],
+      [
+        1050,
+        1.0,
+        10,
+        0
+      ],
+      [
+        1090,
+        0.83,
+        0,
+        -14
+      ],
+      [
+        1106,
+        0.83,
+        0,
+        -14
+      ]
+    ],
     "style_changes": []
   },
   "actors": [
