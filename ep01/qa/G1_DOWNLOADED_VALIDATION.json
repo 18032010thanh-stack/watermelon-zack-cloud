@@ -1,0 +1,69 @@
+[
+  {
+    "artifact_id": 16539603678,
+    "head": "003cd71496b828ee36075d38470513f7e8025b6b",
+    "frames": [
+      0,
+      110,
+      230
+    ],
+    "png_hash_decode": "PASS",
+    "profile": "PASS",
+    "blender_version": "5.0.1"
+  },
+  {
+    "artifact_id": 16539738594,
+    "head": "003cd71496b828ee36075d38470513f7e8025b6b",
+    "frames": [
+      946,
+      1013,
+      1080
+    ],
+    "png_hash_decode": "PASS",
+    "profile": "PASS",
+    "blender_version": "5.0.1"
+  },
+  {
+    "artifact_id": 16544265496,
+    "head": "9c264508080406208ce5dc80cf1952229bcbc56c",
+    "frames": [
+      285,
+      516
+    ],
+    "png_hash_decode": "PASS",
+    "profile": "PASS",
+    "blender_version": "5.0.1"
+  },
+  {
+    "artifact_id": 16543985606,
+    "head": "9c264508080406208ce5dc80cf1952229bcbc56c",
+    "frames": [
+      0,
+      110
+    ],
+    "png_hash_decode": "PASS",
+    "profile": "PASS",
+    "blender_version": "5.0.1"
+  },
+  {
+    "artifact_id": 16542236360,
+    "head": "9c264508080406208ce5dc80cf1952229bcbc56c",
+    "frames": [
+      660,
+      720
+    ],
+    "png_hash_decode": "PASS",
+    "profile": "PASS",
+    "blender_version": "5.0.1"
+  },
+  {
+    "artifact_id": 16542121251,
+    "head": "9c264508080406208ce5dc80cf1952229bcbc56c",
+    "frames": [
+      805
+    ],
+    "png_hash_decode": "PASS",
+    "profile": "PASS",
+    "blender_version": "5.0.1"
+  }
+]

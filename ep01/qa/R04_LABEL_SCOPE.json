@@ -1,0 +1,1669 @@
+{
+  "schema_version": 1,
+  "assessment": "R04_CLOCK_LABEL_SCOPE",
+  "created_utc": "2026-12-11T16:10:30.576298+00:00",
+  "r03_commit": "9c264508080406208ce5dc80cf1952229bcbc56c",
+  "r03_render_git_blob_sha": "6804be3b81cf3ed44a83c37ed6bc78134470e252",
+  "r03_render_sha256": "b3d60ee1f6a59b271a903aceb83ac3472b3f17a05092ab7dd968bf3895501be9",
+  "r04_render_sha256": "83af4ccb22ad32da84a017ff98bfe2492c9bdf886c3719c51f6043bf9f44a13b",
+  "frozen_motion_sha256": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
+  "method": "Two isolated Python processes load exact old/new renderer source in memory and the matching r03/r04 contract. All other rendering modules remain the verified frozen current files. Compare ordered command buffers and native label avoidance inputs in both modes.",
+  "dependencies": [
+    {
+      "path": "ep01/base_motion.py",
+      "old_git_blob_sha": "8cdaf6b87909777c206d7a7e5da18e660d44ff56",
+      "current_git_blob_sha": "8cdaf6b87909777c206d7a7e5da18e660d44ff56",
+      "current_sha256": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+      "byte_identical": true
+    },
+    {
+      "path": "ep01/base_props.py",
+      "old_git_blob_sha": "d24f402790a49582262a20ff32e724a9dcd570d6",
+      "current_git_blob_sha": "d24f402790a49582262a20ff32e724a9dcd570d6",
+      "current_sha256": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+      "byte_identical": true
+    },
+    {
+      "path": "ep01/canvas.py",
+      "old_git_blob_sha": "42f26f92a86ef86cc4f6acaa7bb82b7db8767527",
+      "current_git_blob_sha": "42f26f92a86ef86cc4f6acaa7bb82b7db8767527",
+      "current_sha256": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+      "byte_identical": true
+    },
+    {
+      "path": "ep01/ep01_contract.py",
+      "old_git_blob_sha": "958f6a1a9b93a3b28805804f557e3b38f2261257",
+      "current_git_blob_sha": "745565a547cb08b62b7bb181fd3cafbfbb26d739",
+      "current_sha256": "493e8037cbfe354727bcb90104be246789c6178f37c78a5b2e64a462c3b81461",
+      "byte_identical": false,
+      "exception": "verified_revision_metadata_only"
+    },
+    {
+      "path": "ep01/ep01_motion.py",
+      "old_git_blob_sha": "38af60b043aeaf12c475b476b6f833b9d8527e37",
+      "current_git_blob_sha": "38af60b043aeaf12c475b476b6f833b9d8527e37",
+      "current_sha256": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
+      "byte_identical": true
+    },
+    {
+      "path": "ep01/ep01_props.py",
+      "old_git_blob_sha": "fb162fc0ba9866aa967a21e0b4ffc53fb42ddc31",
+      "current_git_blob_sha": "fb162fc0ba9866aa967a21e0b4ffc53fb42ddc31",
+      "current_sha256": "63488d0e655b772c35b8af1d07939a56eaf5dca3ee3482e8fcc6d13b1ec759bd",
+      "byte_identical": true
+    },
+    {
+      "path": "ep01/ep01_stage.py",
+      "old_git_blob_sha": "ffc060ae5269fa23d849c229a22ad623facdd094",
+      "current_git_blob_sha": "ffc060ae5269fa23d849c229a22ad623facdd094",
+      "current_sha256": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+      "byte_identical": true
+    },
+    {
+      "path": "ep01/render.py",
+      "old_git_blob_sha": "6804be3b81cf3ed44a83c37ed6bc78134470e252",
+      "current_git_blob_sha": "40c62e610d7212bb57cb9c645054f1aed6ed4ee9",
+      "current_sha256": "83af4ccb22ad32da84a017ff98bfe2492c9bdf886c3719c51f6043bf9f44a13b",
+      "byte_identical": false,
+      "exception": "intentional_clock_label_layout_change"
+    },
+    {
+      "path": "ep01/render_request.json",
+      "old_git_blob_sha": "bf51ad69becc470cebd88ee12bc9b9fee7d161e6",
+      "current_git_blob_sha": "bf51ad69becc470cebd88ee12bc9b9fee7d161e6",
+      "current_sha256": "436e627fedb4beff79bc83f1cb77b47f4f8b5e49a94a912862b13310b597db9a",
+      "byte_identical": true,
+      "exception": "request_identity_and_scope_metadata_not_used_by_assemble_canvas"
+    },
+    {
+      "path": "ep01/renderer_base.py",
+      "old_git_blob_sha": "ec3cc3131226b8c4d9386e50fbda60a0b5a0891c",
+      "current_git_blob_sha": "ec3cc3131226b8c4d9386e50fbda60a0b5a0891c",
+      "current_sha256": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+      "byte_identical": true
+    },
+    {
+      "path": "ep01/stage.py",
+      "old_git_blob_sha": "a386005791816fc1fd3084e30d100d0665df059e",
+      "current_git_blob_sha": "a386005791816fc1fd3084e30d100d0665df059e",
+      "current_sha256": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365",
+      "byte_identical": true
+    }
+  ],
+  "contract_metadata_exception": {
+    "change": "REVISION = 'r03' -> 'r04'",
+    "old_git_blob_sha": "958f6a1a9b93a3b28805804f557e3b38f2261257",
+    "new_git_blob_sha": "745565a547cb08b62b7bb181fd3cafbfbb26d739",
+    "old_sha256": "700c77b8e6a9ee4b443bb7d437b31fbe42f93bd22cac294f6b8895b413dd5fa2",
+    "new_sha256": "493e8037cbfe354727bcb90104be246789c6178f37c78a5b2e64a462c3b81461",
+    "proof": "Normalizing the sole REVISION assignment exactly reproduces the r03 commit contract Git blob; events/beats/seed and all other bytes are unchanged."
+  },
+  "frames": [
+    {
+      "frame": 0,
+      "modes": {
+        "beauty": {
+          "unchanged": true,
+          "r03": {
+            "commands_sha256": "ad2d77bff35d98af9bdb4e339c1b5f2f2698ed1575fc4f6d7971892affabc9c6",
+            "native_input_sha256": "eaaca260d8fe01c19afcba43013725b0f3c35186d07d4ca7399594ada6236760",
+            "label_avoid_boxes_sha256": "235cd74a9eea7986b9199178ffd9d0b259b4d731e7df7a8bfa74f53e2430925e",
+            "command_count": 1116
+          },
+          "r04": {
+            "commands_sha256": "ad2d77bff35d98af9bdb4e339c1b5f2f2698ed1575fc4f6d7971892affabc9c6",
+            "native_input_sha256": "eaaca260d8fe01c19afcba43013725b0f3c35186d07d4ca7399594ada6236760",
+            "label_avoid_boxes_sha256": "235cd74a9eea7986b9199178ffd9d0b259b4d731e7df7a8bfa74f53e2430925e",
+            "command_count": 1116
+          },
+          "changed_command_count": 0,
+          "changed_commands": []
+        },
+        "no_fx": {
+          "unchanged": true,
+          "r03": {
+            "commands_sha256": "eea342a1b87a37991e135a605abd535c4f3d8937a1fdb6f448df05cb71e88ef4",
+            "native_input_sha256": "b1f1a25d2ff869c6d2dafc9a46449e239f9a454fe242497c8240b5cac66c521d",
+            "label_avoid_boxes_sha256": "235cd74a9eea7986b9199178ffd9d0b259b4d731e7df7a8bfa74f53e2430925e",
+            "command_count": 1114
+          },
+          "r04": {
+            "commands_sha256": "eea342a1b87a37991e135a605abd535c4f3d8937a1fdb6f448df05cb71e88ef4",
+            "native_input_sha256": "b1f1a25d2ff869c6d2dafc9a46449e239f9a454fe242497c8240b5cac66c521d",
+            "label_avoid_boxes_sha256": "235cd74a9eea7986b9199178ffd9d0b259b4d731e7df7a8bfa74f53e2430925e",
+            "command_count": 1114
+          },
+          "changed_command_count": 0,
+          "changed_commands": []
+        }
+      },
+      "unchanged_in_both_modes": true
+    },
+    {
+      "frame": 110,
+      "modes": {
+        "beauty": {
+          "unchanged": true,
+          "r03": {
+            "commands_sha256": "9eee54f844fcc2581b3cd692094609bc4551f100381925407d451c5f71845a9c",
+            "native_input_sha256": "1a3718cf9023fba4c5c27d1be1fa84a8534b9208816851abed571a4f03d2860f",
+            "label_avoid_boxes_sha256": "9f371d5c12b02c939961ff42479cd3c51a13ba8b779e0b3c61c710b001f54df2",
+            "command_count": 1115
+          },
+          "r04": {
+            "commands_sha256": "9eee54f844fcc2581b3cd692094609bc4551f100381925407d451c5f71845a9c",
+            "native_input_sha256": "1a3718cf9023fba4c5c27d1be1fa84a8534b9208816851abed571a4f03d2860f",
+            "label_avoid_boxes_sha256": "9f371d5c12b02c939961ff42479cd3c51a13ba8b779e0b3c61c710b001f54df2",
+            "command_count": 1115
+          },
+          "changed_command_count": 0,
+          "changed_commands": []
+        },
+        "no_fx": {
+          "unchanged": true,
+          "r03": {
+            "commands_sha256": "cf8f60b5ce37eba0c95ec681d2c859619d6384316ea90117d83ab6a57505ca1b",
+            "native_input_sha256": "c1c789372a8c810c2f482bcb214da08bd87bf37bbb8f60ce8eee03653c8fd3f3",
+            "label_avoid_boxes_sha256": "9f371d5c12b02c939961ff42479cd3c51a13ba8b779e0b3c61c710b001f54df2",
+            "command_count": 1109
+          },
+          "r04": {
+            "commands_sha256": "cf8f60b5ce37eba0c95ec681d2c859619d6384316ea90117d83ab6a57505ca1b",
+            "native_input_sha256": "c1c789372a8c810c2f482bcb214da08bd87bf37bbb8f60ce8eee03653c8fd3f3",
+            "label_avoid_boxes_sha256": "9f371d5c12b02c939961ff42479cd3c51a13ba8b779e0b3c61c710b001f54df2",
+            "command_count": 1109
+          },
+          "changed_command_count": 0,
+          "changed_commands": []
+        }
+      },
+      "unchanged_in_both_modes": true
+    },
+    {
+      "frame": 230,
+      "modes": {
+        "beauty": {
+          "unchanged": true,
+          "r03": {
+            "commands_sha256": "5ee744febf97bf09ff1577eb010737bf6252c9b757e28103531f19f416f4802b",
+            "native_input_sha256": "758ffe3f8825b021a824e8ad6be0c6b5f9edec8c5f7866395ad5168198d3eb46",
+            "label_avoid_boxes_sha256": "dd11636f3f2b870a0123d5a6d26ed2c7a328e9dfef43ce60fd6332fe1a64c780",
+            "command_count": 1070
+          },
+          "r04": {
+            "commands_sha256": "5ee744febf97bf09ff1577eb010737bf6252c9b757e28103531f19f416f4802b",
+            "native_input_sha256": "758ffe3f8825b021a824e8ad6be0c6b5f9edec8c5f7866395ad5168198d3eb46",
+            "label_avoid_boxes_sha256": "dd11636f3f2b870a0123d5a6d26ed2c7a328e9dfef43ce60fd6332fe1a64c780",
+            "command_count": 1070
+          },
+          "changed_command_count": 0,
+          "changed_commands": []
+        },
+        "no_fx": {
+          "unchanged": true,
+          "r03": {
+            "commands_sha256": "d2f5c24d4596872dd08666539dbcb81c70112f58c1f03df91e3f0011d33fbf67",
+            "native_input_sha256": "a3e2e91a7f84c96e1239639abbc51ad21ec17ed5709d9898d8762a1ed0cbf536",
+            "label_avoid_boxes_sha256": "dd11636f3f2b870a0123d5a6d26ed2c7a328e9dfef43ce60fd6332fe1a64c780",
+            "command_count": 1063
+          },
+          "r04": {
+            "commands_sha256": "d2f5c24d4596872dd08666539dbcb81c70112f58c1f03df91e3f0011d33fbf67",
+            "native_input_sha256": "a3e2e91a7f84c96e1239639abbc51ad21ec17ed5709d9898d8762a1ed0cbf536",
+            "label_avoid_boxes_sha256": "dd11636f3f2b870a0123d5a6d26ed2c7a328e9dfef43ce60fd6332fe1a64c780",
+            "command_count": 1063
+          },
+          "changed_command_count": 0,
+          "changed_commands": []
+        }
+      },
+      "unchanged_in_both_modes": true
+    },
+    {
+      "frame": 285,
+      "modes": {
+        "beauty": {
+          "unchanged": true,
+          "r03": {
+            "commands_sha256": "daf5216c0714c56ea513de91aca577f628dda4e651c54541b05c5eb8357b097a",
+            "native_input_sha256": "14fade6577170648e4960aafbb176ab3c82ec09eedb02bb19a3c7cc2668b358a",
+            "label_avoid_boxes_sha256": "f4df7a3196a4d2a831612809d3c458d51c93463ee7a09cc2ac15c6c9ef8b3dd5",
+            "command_count": 1173
+          },
+          "r04": {
+            "commands_sha256": "daf5216c0714c56ea513de91aca577f628dda4e651c54541b05c5eb8357b097a",
+            "native_input_sha256": "14fade6577170648e4960aafbb176ab3c82ec09eedb02bb19a3c7cc2668b358a",
+            "label_avoid_boxes_sha256": "f4df7a3196a4d2a831612809d3c458d51c93463ee7a09cc2ac15c6c9ef8b3dd5",
+            "command_count": 1173
+          },
+          "changed_command_count": 0,
+          "changed_commands": []
+        },
+        "no_fx": {
+          "unchanged": true,
+          "r03": {
+            "commands_sha256": "74deac0e6f335452cb4815ce5d8e67cda8936ad9bf6bf14203b5b24a5f7ede37",
+            "native_input_sha256": "85841e9514ed35b80420d8fb7cbea99117b51084ce60c89737bda373d533c556",
+            "label_avoid_boxes_sha256": "f4df7a3196a4d2a831612809d3c458d51c93463ee7a09cc2ac15c6c9ef8b3dd5",
+            "command_count": 1171
+          },
+          "r04": {
+            "commands_sha256": "74deac0e6f335452cb4815ce5d8e67cda8936ad9bf6bf14203b5b24a5f7ede37",
+            "native_input_sha256": "85841e9514ed35b80420d8fb7cbea99117b51084ce60c89737bda373d533c556",
+            "label_avoid_boxes_sha256": "f4df7a3196a4d2a831612809d3c458d51c93463ee7a09cc2ac15c6c9ef8b3dd5",
+            "command_count": 1171
+          },
+          "changed_command_count": 0,
+          "changed_commands": []
+        }
+      },
+      "unchanged_in_both_modes": true
+    },
+    {
+      "frame": 516,
+      "modes": {
+        "beauty": {
+          "unchanged": true,
+          "r03": {
+            "commands_sha256": "9f5af42a6f505282c0aef46652f4c42adb3a160c9d1349a92f9a2bec60c121de",
+            "native_input_sha256": "9a716a2bddb0a3542ec2e7e43136a72e55e025f4300af24ab06818f91b0f0395",
+            "label_avoid_boxes_sha256": "a75f05ffbf5afe8a528d6a5571ea86897e509444aa89a5243c5108e6782af7af",
+            "command_count": 1061
+          },
+          "r04": {
+            "commands_sha256": "9f5af42a6f505282c0aef46652f4c42adb3a160c9d1349a92f9a2bec60c121de",
+            "native_input_sha256": "9a716a2bddb0a3542ec2e7e43136a72e55e025f4300af24ab06818f91b0f0395",
+            "label_avoid_boxes_sha256": "a75f05ffbf5afe8a528d6a5571ea86897e509444aa89a5243c5108e6782af7af",
+            "command_count": 1061
+          },
+          "changed_command_count": 0,
+          "changed_commands": []
+        },
+        "no_fx": {
+          "unchanged": true,
+          "r03": {
+            "commands_sha256": "05b87b036624f329ce63d3222a7d925508926b6bc8cbb0a62aa25fb44f428c8d",
+            "native_input_sha256": "2a81a5a08ff33d3ab7739d453ea188dc975791a83ff71315381ce11e31f760ec",
+            "label_avoid_boxes_sha256": "a75f05ffbf5afe8a528d6a5571ea86897e509444aa89a5243c5108e6782af7af",
+            "command_count": 1059
+          },
+          "r04": {
+            "commands_sha256": "05b87b036624f329ce63d3222a7d925508926b6bc8cbb0a62aa25fb44f428c8d",
+            "native_input_sha256": "2a81a5a08ff33d3ab7739d453ea188dc975791a83ff71315381ce11e31f760ec",
+            "label_avoid_boxes_sha256": "a75f05ffbf5afe8a528d6a5571ea86897e509444aa89a5243c5108e6782af7af",
+            "command_count": 1059
+          },
+          "changed_command_count": 0,
+          "changed_commands": []
+        }
+      },
+      "unchanged_in_both_modes": true
+    },
+    {
+      "frame": 660,
+      "modes": {
+        "beauty": {
+          "unchanged": true,
+          "r03": {
+            "commands_sha256": "0e6f071eaab56861529fd6cdbb939f1675368976b0822ee59f57839fd8be6af5",
+            "native_input_sha256": "83fb84024d8a47fa84dee41a21afcfca3f93e57934eb8f058ee1588a02c7433d",
+            "label_avoid_boxes_sha256": "4965aca732daa6310b07f05d5010c2fc30540672b5e1dfec93484f6f81301894",
+            "command_count": 995
+          },
+          "r04": {
+            "commands_sha256": "0e6f071eaab56861529fd6cdbb939f1675368976b0822ee59f57839fd8be6af5",
+            "native_input_sha256": "83fb84024d8a47fa84dee41a21afcfca3f93e57934eb8f058ee1588a02c7433d",
+            "label_avoid_boxes_sha256": "4965aca732daa6310b07f05d5010c2fc30540672b5e1dfec93484f6f81301894",
+            "command_count": 995
+          },
+          "changed_command_count": 0,
+          "changed_commands": []
+        },
+        "no_fx": {
+          "unchanged": true,
+          "r03": {
+            "commands_sha256": "b4afa187ac5a222f66b233817e5e4ed510b23608612ac01efac7ac9d81640bbd",
+            "native_input_sha256": "9232cad58686e5919dcaa9bf62d5f713fb473dd71b0b0caac9ebabbaefa6b375",
+            "label_avoid_boxes_sha256": "4965aca732daa6310b07f05d5010c2fc30540672b5e1dfec93484f6f81301894",
+            "command_count": 992
+          },
+          "r04": {
+            "commands_sha256": "b4afa187ac5a222f66b233817e5e4ed510b23608612ac01efac7ac9d81640bbd",
+            "native_input_sha256": "9232cad58686e5919dcaa9bf62d5f713fb473dd71b0b0caac9ebabbaefa6b375",
+            "label_avoid_boxes_sha256": "4965aca732daa6310b07f05d5010c2fc30540672b5e1dfec93484f6f81301894",
+            "command_count": 992
+          },
+          "changed_command_count": 0,
+          "changed_commands": []
+        }
+      },
+      "unchanged_in_both_modes": true
+    },
+    {
+      "frame": 720,
+      "modes": {
+        "beauty": {
+          "unchanged": true,
+          "r03": {
+            "commands_sha256": "dc0814e640f8ba7f30d7446f6b50f0d55295b15fc28d70cafa896291cb32e127",
+            "native_input_sha256": "05443b3ea659bb676dc076961746e8177127d516cab246e77dfba0c29d9adcd0",
+            "label_avoid_boxes_sha256": "d57b643b45532685a5a9e03a0c80b64fa1468dd35a86b11d972c6c786f57eb14",
+            "command_count": 1062
+          },
+          "r04": {
+            "commands_sha256": "dc0814e640f8ba7f30d7446f6b50f0d55295b15fc28d70cafa896291cb32e127",
+            "native_input_sha256": "05443b3ea659bb676dc076961746e8177127d516cab246e77dfba0c29d9adcd0",
+            "label_avoid_boxes_sha256": "d57b643b45532685a5a9e03a0c80b64fa1468dd35a86b11d972c6c786f57eb14",
+            "command_count": 1062
+          },
+          "changed_command_count": 0,
+          "changed_commands": []
+        },
+        "no_fx": {
+          "unchanged": true,
+          "r03": {
+            "commands_sha256": "6c29ab315f3ed79016d4fc024053aba3072f504d32e3d7cb3ba9c7ae7cec9271",
+            "native_input_sha256": "ba9e808646f14b678e5fb315c4c7ee971ea4a1398207107eb4825a4877bcfd28",
+            "label_avoid_boxes_sha256": "d57b643b45532685a5a9e03a0c80b64fa1468dd35a86b11d972c6c786f57eb14",
+            "command_count": 1053
+          },
+          "r04": {
+            "commands_sha256": "6c29ab315f3ed79016d4fc024053aba3072f504d32e3d7cb3ba9c7ae7cec9271",
+            "native_input_sha256": "ba9e808646f14b678e5fb315c4c7ee971ea4a1398207107eb4825a4877bcfd28",
+            "label_avoid_boxes_sha256": "d57b643b45532685a5a9e03a0c80b64fa1468dd35a86b11d972c6c786f57eb14",
+            "command_count": 1053
+          },
+          "changed_command_count": 0,
+          "changed_commands": []
+        }
+      },
+      "unchanged_in_both_modes": true
+    },
+    {
+      "frame": 805,
+      "modes": {
+        "beauty": {
+          "unchanged": true,
+          "r03": {
+            "commands_sha256": "6ed088cd70dd366f1ae1b7ab70db25932d18a162e6a1e714f577525c3fea3762",
+            "native_input_sha256": "dc635535c92a5ef3af3c0266b819088d411b07d23e7ec34904a00ecfb98269df",
+            "label_avoid_boxes_sha256": "79236cd39b0ce0ffe0c03d0bb42dccad1762264e54ba3e4ea4b2b9867054d5f3",
+            "command_count": 988
+          },
+          "r04": {
+            "commands_sha256": "6ed088cd70dd366f1ae1b7ab70db25932d18a162e6a1e714f577525c3fea3762",
+            "native_input_sha256": "dc635535c92a5ef3af3c0266b819088d411b07d23e7ec34904a00ecfb98269df",
+            "label_avoid_boxes_sha256": "79236cd39b0ce0ffe0c03d0bb42dccad1762264e54ba3e4ea4b2b9867054d5f3",
+            "command_count": 988
+          },
+          "changed_command_count": 0,
+          "changed_commands": []
+        },
+        "no_fx": {
+          "unchanged": true,
+          "r03": {
+            "commands_sha256": "e485419fd44cea4630a748081063d45f9b8abd96c7fb2feaa130e78736266ad0",
+            "native_input_sha256": "4fdf1335004da3f1189ee5aeae0c23ebd9ddb5d95ad24680c9776fce70e651e1",
+            "label_avoid_boxes_sha256": "79236cd39b0ce0ffe0c03d0bb42dccad1762264e54ba3e4ea4b2b9867054d5f3",
+            "command_count": 986
+          },
+          "r04": {
+            "commands_sha256": "e485419fd44cea4630a748081063d45f9b8abd96c7fb2feaa130e78736266ad0",
+            "native_input_sha256": "4fdf1335004da3f1189ee5aeae0c23ebd9ddb5d95ad24680c9776fce70e651e1",
+            "label_avoid_boxes_sha256": "79236cd39b0ce0ffe0c03d0bb42dccad1762264e54ba3e4ea4b2b9867054d5f3",
+            "command_count": 986
+          },
+          "changed_command_count": 0,
+          "changed_commands": []
+        }
+      },
+      "unchanged_in_both_modes": true
+    },
+    {
+      "frame": 897,
+      "modes": {
+        "beauty": {
+          "unchanged": false,
+          "r03": {
+            "commands_sha256": "5827d510e0743e04df2dd697b27a29b93bb44bd13e55831083be1d53ed2eb5db",
+            "native_input_sha256": "8ae20fd8b81a6fbc344318df105cb279989486802da941fe68f02be837e9c790",
+            "label_avoid_boxes_sha256": "c852729d28103c5f99bb66a160365e5556d4d49aa0d7bfc5d7fc5985518451e5",
+            "command_count": 936
+          },
+          "r04": {
+            "commands_sha256": "6a3ad99a119131b9c7342aef931cf49ba01c7d769a2fc57a89ea26b90985705f",
+            "native_input_sha256": "45750d5f8f9430aef88c4de28cb8330a8aa26f567e53c94f5331b3fa16812bd1",
+            "label_avoid_boxes_sha256": "6242eced2c4d6541f8228b09eb1eaa95dd902b260ea4551fff1e12c998eeb158",
+            "command_count": 936
+          },
+          "changed_command_count": 3,
+          "changed_commands": [
+            {
+              "command_index": 874,
+              "kind": "text",
+              "text": "DISTRACTION",
+              "changed_fields": [
+                "y"
+              ]
+            },
+            {
+              "command_index": 891,
+              "kind": "text",
+              "text": "MOTIVATION",
+              "changed_fields": [
+                "y"
+              ]
+            },
+            {
+              "command_index": 906,
+              "kind": "text",
+              "text": "DISCIPLINE",
+              "changed_fields": [
+                "y"
+              ]
+            }
+          ]
+        },
+        "no_fx": {
+          "unchanged": false,
+          "r03": {
+            "commands_sha256": "f8acfaaac998be3c2818981adc5ceb1a25e4e98f58dca8d8ddf11db91f80e319",
+            "native_input_sha256": "d166469b974f9d315daa97464dfd1b7d46452c555b2fbb20aea6e14f927b18c2",
+            "label_avoid_boxes_sha256": "c852729d28103c5f99bb66a160365e5556d4d49aa0d7bfc5d7fc5985518451e5",
+            "command_count": 934
+          },
+          "r04": {
+            "commands_sha256": "f707cb3d94ffbed971b1c4712e18abf15f9a9d699be820312c866c3ef2f1b92c",
+            "native_input_sha256": "f20784b09696b364280374eec06b7d76dc2dcdcf41d552ccb58dece8f9722567",
+            "label_avoid_boxes_sha256": "6242eced2c4d6541f8228b09eb1eaa95dd902b260ea4551fff1e12c998eeb158",
+            "command_count": 934
+          },
+          "changed_command_count": 3,
+          "changed_commands": [
+            {
+              "command_index": 874,
+              "kind": "text",
+              "text": "DISTRACTION",
+              "changed_fields": [
+                "y"
+              ]
+            },
+            {
+              "command_index": 889,
+              "kind": "text",
+              "text": "MOTIVATION",
+              "changed_fields": [
+                "y"
+              ]
+            },
+            {
+              "command_index": 904,
+              "kind": "text",
+              "text": "DISCIPLINE",
+              "changed_fields": [
+                "y"
+              ]
+            }
+          ]
+        }
+      },
+      "unchanged_in_both_modes": false
+    },
+    {
+      "frame": 946,
+      "modes": {
+        "beauty": {
+          "unchanged": false,
+          "r03": {
+            "commands_sha256": "a53ad0fd3d6a8e9a260af8622a1089c546a3d772a5ceb2bae423b890d925771b",
+            "native_input_sha256": "d948289ee2ad86500c3c99cf47cf6fbb439cc662dda5ebdd911b83886041d6ae",
+            "label_avoid_boxes_sha256": "b3c19368a4e6a27b4e89c0451ba74c22d54e10a4a51b9c6ebfdccaa6f95607bc",
+            "command_count": 918
+          },
+          "r04": {
+            "commands_sha256": "9357208605de009f4194e1b2bab75f087c2bbf23edc97a9eca3f483b9e8af99a",
+            "native_input_sha256": "049cb60eea38dd861ab0c3007375c481372460edd88db9427ca57ae9f01ef2f1",
+            "label_avoid_boxes_sha256": "23dba7268789b6b0d39996e0e76e9144f11f9ff40af5a9d3f6af5a4753b6f63a",
+            "command_count": 918
+          },
+          "changed_command_count": 3,
+          "changed_commands": [
+            {
+              "command_index": 855,
+              "kind": "text",
+              "text": "DISTRACTION",
+              "changed_fields": [
+                "y"
+              ]
+            },
+            {
+              "command_index": 872,
+              "kind": "text",
+              "text": "MOTIVATION",
+              "changed_fields": [
+                "y"
+              ]
+            },
+            {
+              "command_index": 887,
+              "kind": "text",
+              "text": "DISCIPLINE",
+              "changed_fields": [
+                "y"
+              ]
+            }
+          ]
+        },
+        "no_fx": {
+          "unchanged": false,
+          "r03": {
+            "commands_sha256": "14694532b6ce2ee2683b5a90421eb604a352b4c68020d976f3589313180f6c3f",
+            "native_input_sha256": "397baafc3f9c98de27898005bc5368b3a8820364ec16049636fff067d9ddbaae",
+            "label_avoid_boxes_sha256": "b3c19368a4e6a27b4e89c0451ba74c22d54e10a4a51b9c6ebfdccaa6f95607bc",
+            "command_count": 915
+          },
+          "r04": {
+            "commands_sha256": "8b27be0b6ea8ed9c247e7440422f318c7655fca755897774008229078526d004",
+            "native_input_sha256": "6288ac76722ee0362060e108af8364c40cede123ff662d12c8ec8c8c61d72cd6",
+            "label_avoid_boxes_sha256": "23dba7268789b6b0d39996e0e76e9144f11f9ff40af5a9d3f6af5a4753b6f63a",
+            "command_count": 915
+          },
+          "changed_command_count": 3,
+          "changed_commands": [
+            {
+              "command_index": 855,
+              "kind": "text",
+              "text": "DISTRACTION",
+              "changed_fields": [
+                "y"
+              ]
+            },
+            {
+              "command_index": 870,
+              "kind": "text",
+              "text": "MOTIVATION",
+              "changed_fields": [
+                "y"
+              ]
+            },
+            {
+              "command_index": 885,
+              "kind": "text",
+              "text": "DISCIPLINE",
+              "changed_fields": [
+                "y"
+              ]
+            }
+          ]
+        }
+      },
+      "unchanged_in_both_modes": false
+    },
+    {
+      "frame": 1013,
+      "modes": {
+        "beauty": {
+          "unchanged": false,
+          "r03": {
+            "commands_sha256": "01f28f6a079e3d636214436b7712c51053248abefe505ffee094994462d522c4",
+            "native_input_sha256": "9aed6b10021192fe8195d6b945523aae2b5f2aa39928d93762bbbd11a5243ee3",
+            "label_avoid_boxes_sha256": "a07917f638ebf281e9ba5c881ed0e6d3f7be2dedf15919aed90b2b88ae2768ce",
+            "command_count": 881
+          },
+          "r04": {
+            "commands_sha256": "2851cc42387f0de7f135911d06dc896987c4e2f7425b06e995a56ec446b656c9",
+            "native_input_sha256": "8364754b5986e419a4c26f90dc623602b3161893bc6447fb4d9fc793b946f302",
+            "label_avoid_boxes_sha256": "25222f5b3de4f61396e7c19dd09852496332542c4ac4197b4d81135868c95c2b",
+            "command_count": 881
+          },
+          "changed_command_count": 3,
+          "changed_commands": [
+            {
+              "command_index": 819,
+              "kind": "text",
+              "text": "DISTRACTION",
+              "changed_fields": [
+                "y"
+              ]
+            },
+            {
+              "command_index": 836,
+              "kind": "text",
+              "text": "MOTIVATION",
+              "changed_fields": [
+                "y"
+              ]
+            },
+            {
+              "command_index": 851,
+              "kind": "text",
+              "text": "DISCIPLINE",
+              "changed_fields": [
+                "y"
+              ]
+            }
+          ]
+        },
+        "no_fx": {
+          "unchanged": false,
+          "r03": {
+            "commands_sha256": "167a10c0de76e21aaeffbdbf9372b7fc6077b3299e7f6cc2fce3d485970e8a82",
+            "native_input_sha256": "60ad2fd62df0646e72db7f93a544600ac3085608ffd10f5f101bb998de85a588",
+            "label_avoid_boxes_sha256": "a07917f638ebf281e9ba5c881ed0e6d3f7be2dedf15919aed90b2b88ae2768ce",
+            "command_count": 879
+          },
+          "r04": {
+            "commands_sha256": "231d9e0225aa6f58a103a4ade5b7000df884f005b0731fea02ef14762f9038e4",
+            "native_input_sha256": "458d6b4dab1e977b3aa892174842e9c375a467fc59a90b8397798b82c06e462b",
+            "label_avoid_boxes_sha256": "25222f5b3de4f61396e7c19dd09852496332542c4ac4197b4d81135868c95c2b",
+            "command_count": 879
+          },
+          "changed_command_count": 3,
+          "changed_commands": [
+            {
+              "command_index": 819,
+              "kind": "text",
+              "text": "DISTRACTION",
+              "changed_fields": [
+                "y"
+              ]
+            },
+            {
+              "command_index": 834,
+              "kind": "text",
+              "text": "MOTIVATION",
+              "changed_fields": [
+                "y"
+              ]
+            },
+            {
+              "command_index": 849,
+              "kind": "text",
+              "text": "DISCIPLINE",
+              "changed_fields": [
+                "y"
+              ]
+            }
+          ]
+        }
+      },
+      "unchanged_in_both_modes": false
+    },
+    {
+      "frame": 1080,
+      "modes": {
+        "beauty": {
+          "unchanged": true,
+          "r03": {
+            "commands_sha256": "7aec41004215965195adf93044eac4100bc35cde00a14264e1b1986b83acb0b3",
+            "native_input_sha256": "b36a4a7d23179e81bdc0e543bcd569ebe4fc6283e3899083cc339127440a684f",
+            "label_avoid_boxes_sha256": "1025d0f4c2df436d1bd3d9ac41e9a22e2d80d7fa2305c084fe5ecde26a238cb7",
+            "command_count": 832
+          },
+          "r04": {
+            "commands_sha256": "7aec41004215965195adf93044eac4100bc35cde00a14264e1b1986b83acb0b3",
+            "native_input_sha256": "b36a4a7d23179e81bdc0e543bcd569ebe4fc6283e3899083cc339127440a684f",
+            "label_avoid_boxes_sha256": "1025d0f4c2df436d1bd3d9ac41e9a22e2d80d7fa2305c084fe5ecde26a238cb7",
+            "command_count": 832
+          },
+          "changed_command_count": 0,
+          "changed_commands": []
+        },
+        "no_fx": {
+          "unchanged": true,
+          "r03": {
+            "commands_sha256": "3bd0cbbdb982149a5f48d3c225eb6832df16077ceb4a2a69698fcc869a2cace3",
+            "native_input_sha256": "6e1f1ea4e2284e61c2e78de13e356b9e5b5deffcbcc69eaec30c7604374c3ccb",
+            "label_avoid_boxes_sha256": "1025d0f4c2df436d1bd3d9ac41e9a22e2d80d7fa2305c084fe5ecde26a238cb7",
+            "command_count": 830
+          },
+          "r04": {
+            "commands_sha256": "3bd0cbbdb982149a5f48d3c225eb6832df16077ceb4a2a69698fcc869a2cace3",
+            "native_input_sha256": "6e1f1ea4e2284e61c2e78de13e356b9e5b5deffcbcc69eaec30c7604374c3ccb",
+            "label_avoid_boxes_sha256": "1025d0f4c2df436d1bd3d9ac41e9a22e2d80d7fa2305c084fe5ecde26a238cb7",
+            "command_count": 830
+          },
+          "changed_command_count": 0,
+          "changed_commands": []
+        }
+      },
+      "unchanged_in_both_modes": true
+    }
+  ],
+  "unchanged_g1_frames": [
+    0,
+    110,
+    230,
+    285,
+    516,
+    660,
+    720,
+    805,
+    1080
+  ],
+  "changed_g1_frames": [
+    897,
+    946,
+    1013
+  ],
+  "scope_is_renderer_input_identity_only": true,
+  "native_retest": {
+    "status": "PASS_FOR_SIX_INSPECTED_FRAMES",
+    "method": "Direct view of six existing native Blender PNGs; no playback or listening.",
+    "profile": {
+      "episode_revision": "r04",
+      "width": 540,
+      "height": 960,
+      "samples": 16,
+      "seed": 411201,
+      "fps": 30,
+      "render_engine": "BLENDER_CYCLES_CPU",
+      "blender_version": "5.0.1"
+    },
+    "manifest_path": "/workspace/scratch/0d8a68b1972a/ep01/clock_label_retest_r04/render_manifest.json",
+    "manifest_sha256": "48b55b714d7d7bd85d6de59cbf4cae1c711765afbbf60901333ec8cfdfa7b279",
+    "frames": [
+      {
+        "frame": 893,
+        "file": "/workspace/scratch/0d8a68b1972a/ep01/clock_label_retest_r04/frame_000893.png",
+        "sha256": "c832eec287a5c8e7a1bff8dff25df52d54b5aa19bfff18bb24f5c5c64f554316",
+        "matches_manifest": true,
+        "visual_clock_label_clearance": "PASS_ON_INSPECTED_FRAME",
+        "label_readability": "PASS_ON_INSPECTED_FRAME",
+        "native_label_bounds": {
+          "DISCIPLINE": [
+            219.7025203704834,
+            675.9778594970703,
+            422.7832102775574,
+            702.9112434387207
+          ],
+          "MOTIVATION": [
+            495.65446615219116,
+            535.9768962860107,
+            728.5184168815613,
+            562.9122352600098
+          ],
+          "DISTRACTION": [
+            632.9163336753845,
+            405.9768772125244,
+            882.9908275604248,
+            432.91221618652344
+          ]
+        }
+      },
+      {
+        "frame": 913,
+        "file": "/workspace/scratch/0d8a68b1972a/ep01/clock_label_retest_r04/frame_000913.png",
+        "sha256": "45bb9d27a2c71ea694eb935f8ad2a31470d96dfee33fc71c0dc5f28896f4bef0",
+        "matches_manifest": true,
+        "visual_clock_label_clearance": "PASS_ON_INSPECTED_FRAME",
+        "label_readability": "PASS_ON_INSPECTED_FRAME",
+        "native_label_bounds": {
+          "DISCIPLINE": [
+            219.7025203704834,
+            675.9778594970703,
+            422.7832102775574,
+            702.9112434387207
+          ],
+          "MOTIVATION": [
+            496.2133491039276,
+            535.9768962860107,
+            729.0773057937622,
+            562.9122352600098
+          ],
+          "DISTRACTION": [
+            625.1308703422546,
+            405.9768772125244,
+            875.2053642272949,
+            432.91221618652344
+          ]
+        }
+      },
+      {
+        "frame": 920,
+        "file": "/workspace/scratch/0d8a68b1972a/ep01/clock_label_retest_r04/frame_000920.png",
+        "sha256": "b8a747ca68a27b46cd65063ba37654ff561a96e33fad58ef0dbe5cd4642e22c7",
+        "matches_manifest": true,
+        "visual_clock_label_clearance": "PASS_ON_INSPECTED_FRAME",
+        "label_readability": "PASS_ON_INSPECTED_FRAME",
+        "native_label_bounds": {
+          "DISCIPLINE": [
+            221.23254776000977,
+            675.9778594970703,
+            424.31321382522583,
+            702.9112434387207
+          ],
+          "MOTIVATION": [
+            496.0895085334778,
+            535.9768962860107,
+            728.9534592628479,
+            562.9122352600098
+          ],
+          "DISTRACTION": [
+            622.1705222129822,
+            405.9768772125244,
+            872.2450160980225,
+            432.91221618652344
+          ]
+        }
+      },
+      {
+        "frame": 929,
+        "file": "/workspace/scratch/0d8a68b1972a/ep01/clock_label_retest_r04/frame_000929.png",
+        "sha256": "1dfb299a451692c6ec9a47762f9c7699234655f75887ee1c094095d70b1c2461",
+        "matches_manifest": true,
+        "visual_clock_label_clearance": "PASS_ON_INSPECTED_FRAME",
+        "label_readability": "PASS_ON_INSPECTED_FRAME",
+        "native_label_bounds": {
+          "DISCIPLINE": [
+            222.7625274658203,
+            675.9778594970703,
+            425.8432173728943,
+            702.9112434387207
+          ],
+          "MOTIVATION": [
+            495.94069957733154,
+            535.9768962860107,
+            728.8046503067017,
+            562.9122352600098
+          ],
+          "DISTRACTION": [
+            618.8307547569275,
+            405.9768772125244,
+            868.9052486419678,
+            432.91221618652344
+          ]
+        }
+      },
+      {
+        "frame": 954,
+        "file": "/workspace/scratch/0d8a68b1972a/ep01/clock_label_retest_r04/frame_000954.png",
+        "sha256": "ba614c148305e3f310e3db733841aae32bffeb09af005ee016224cfc68b9f787",
+        "matches_manifest": true,
+        "visual_clock_label_clearance": "PASS_ON_INSPECTED_FRAME",
+        "label_readability": "PASS_ON_INSPECTED_FRAME",
+        "native_label_bounds": {
+          "DISCIPLINE": [
+            219.90102767944336,
+            675.9778594970703,
+            422.98171758651733,
+            702.9112434387207
+          ],
+          "MOTIVATION": [
+            264.5069980621338,
+            535.9768962860107,
+            497.3709487915039,
+            562.9122352600098
+          ],
+          "DISTRACTION": [
+            666.3610243797302,
+            405.9768772125244,
+            916.4355182647705,
+            432.91221618652344
+          ]
+        }
+      },
+      {
+        "frame": 974,
+        "file": "/workspace/scratch/0d8a68b1972a/ep01/clock_label_retest_r04/frame_000974.png",
+        "sha256": "e6304dfdf47aeae42aa8eedf26f6e7de17bdf2763daddd4bcc0e586b4c65b46d",
+        "matches_manifest": true,
+        "visual_clock_label_clearance": "PASS_ON_INSPECTED_FRAME",
+        "label_readability": "PASS_ON_INSPECTED_FRAME",
+        "native_label_bounds": {
+          "DISCIPLINE": [
+            221.15406036376953,
+            675.9778594970703,
+            424.2347502708435,
+            702.9112434387207
+          ],
+          "MOTIVATION": [
+            286.4801788330078,
+            535.9768962860107,
+            519.3441414833069,
+            562.9122352600098
+          ],
+          "DISTRACTION": [
+            508.23105216026306,
+            405.9768772125244,
+            758.3055639266968,
+            432.91221618652344
+          ]
+        }
+      }
+    ],
+    "findings": "Previously reported inbound, held/windup and rebound clock-label collisions are visibly cleared in these six images. All three names are legible and separated from the clock. No new collision observed in this bounded retest.",
+    "unverified": "Transition frames, continuous motion, native1080 final appearance, playback and sound are NOT_TESTED."
+  },
+  "reuse_conditions": [
+    "Existing remote artifacts/receipts have not yet been downloaded and validated; this report alone does not authorize unconditional reuse.",
+    "Unchanged frames may be reused only after exact source/run/PNG hash/dimensions/settings/runtime/font identity validation.",
+    "Changed frames require r04-rendered evidence in both modes. Preserve original provenance; no pixel-hash equality or full gate approval is asserted."
+  ],
+  "extensions": [
+    {
+      "assessment": "R04_MIRROR_LABEL_EXTENSION",
+      "created_utc": "2026-12-11T16:17:19.002257+00:00",
+      "prior_receipt_sha256": "1ac80b0f5b163707b91e6ecbd6c1266c2d810b08701db350ff0d58e4589bef6d",
+      "r03_commit": "9c264508080406208ce5dc80cf1952229bcbc56c",
+      "prior_r04_render_sha256": "83af4ccb22ad32da84a017ff98bfe2492c9bdf886c3719c51f6043bf9f44a13b",
+      "latest_r04_render_sha256": "74089e66bc723a81863717451e51be1b3b46922d39725778e207cbbc8a307b6b",
+      "frozen_motion_sha256": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
+      "exact_change_proof": "Removing exactly the mirror_band/rectangle block and the two-label mirror-band placement block restores the original r04 renderer SHA256. Clock-band source and every other renderer byte are unchanged.",
+      "activation_scope": {
+        "mirror_band_nonzero_integer_frames": "156..274 inclusive",
+        "mirror_box_additional_condition": "mirror visible and frame <= 238",
+        "outside_scope_proof": "Both new branches are inactive when mirror_band is zero; existing code path and all render dependencies are unchanged. Full-series hashes were not generated."
+      },
+      "contract_metadata_exception": {
+        "change": "REVISION = 'r03' -> 'r04'",
+        "old_git_blob_sha": "958f6a1a9b93a3b28805804f557e3b38f2261257",
+        "new_git_blob_sha": "745565a547cb08b62b7bb181fd3cafbfbb26d739",
+        "old_sha256": "700c77b8e6a9ee4b443bb7d437b31fbe42f93bd22cac294f6b8895b413dd5fa2",
+        "new_sha256": "493e8037cbfe354727bcb90104be246789c6178f37c78a5b2e64a462c3b81461",
+        "proof": "Normalizing the sole REVISION assignment exactly reproduces the r03 commit contract Git blob; events/beats/seed and all other bytes are unchanged."
+      },
+      "g1_comparison_against_exact_r03": [
+        {
+          "frame": 0,
+          "modes": {
+            "beauty": {
+              "r03": {
+                "commands_sha256": "ad2d77bff35d98af9bdb4e339c1b5f2f2698ed1575fc4f6d7971892affabc9c6",
+                "native_input_sha256": "eaaca260d8fe01c19afcba43013725b0f3c35186d07d4ca7399594ada6236760",
+                "label_avoid_boxes_sha256": "235cd74a9eea7986b9199178ffd9d0b259b4d731e7df7a8bfa74f53e2430925e",
+                "command_count": 1116
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "ad2d77bff35d98af9bdb4e339c1b5f2f2698ed1575fc4f6d7971892affabc9c6",
+                "native_input_sha256": "eaaca260d8fe01c19afcba43013725b0f3c35186d07d4ca7399594ada6236760",
+                "label_avoid_boxes_sha256": "235cd74a9eea7986b9199178ffd9d0b259b4d731e7df7a8bfa74f53e2430925e",
+                "command_count": 1116
+              },
+              "unchanged": true
+            },
+            "no_fx": {
+              "r03": {
+                "commands_sha256": "eea342a1b87a37991e135a605abd535c4f3d8937a1fdb6f448df05cb71e88ef4",
+                "native_input_sha256": "b1f1a25d2ff869c6d2dafc9a46449e239f9a454fe242497c8240b5cac66c521d",
+                "label_avoid_boxes_sha256": "235cd74a9eea7986b9199178ffd9d0b259b4d731e7df7a8bfa74f53e2430925e",
+                "command_count": 1114
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "eea342a1b87a37991e135a605abd535c4f3d8937a1fdb6f448df05cb71e88ef4",
+                "native_input_sha256": "b1f1a25d2ff869c6d2dafc9a46449e239f9a454fe242497c8240b5cac66c521d",
+                "label_avoid_boxes_sha256": "235cd74a9eea7986b9199178ffd9d0b259b4d731e7df7a8bfa74f53e2430925e",
+                "command_count": 1114
+              },
+              "unchanged": true
+            }
+          },
+          "unchanged_in_both_modes": true
+        },
+        {
+          "frame": 110,
+          "modes": {
+            "beauty": {
+              "r03": {
+                "commands_sha256": "9eee54f844fcc2581b3cd692094609bc4551f100381925407d451c5f71845a9c",
+                "native_input_sha256": "1a3718cf9023fba4c5c27d1be1fa84a8534b9208816851abed571a4f03d2860f",
+                "label_avoid_boxes_sha256": "9f371d5c12b02c939961ff42479cd3c51a13ba8b779e0b3c61c710b001f54df2",
+                "command_count": 1115
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "9eee54f844fcc2581b3cd692094609bc4551f100381925407d451c5f71845a9c",
+                "native_input_sha256": "1a3718cf9023fba4c5c27d1be1fa84a8534b9208816851abed571a4f03d2860f",
+                "label_avoid_boxes_sha256": "9f371d5c12b02c939961ff42479cd3c51a13ba8b779e0b3c61c710b001f54df2",
+                "command_count": 1115
+              },
+              "unchanged": true
+            },
+            "no_fx": {
+              "r03": {
+                "commands_sha256": "cf8f60b5ce37eba0c95ec681d2c859619d6384316ea90117d83ab6a57505ca1b",
+                "native_input_sha256": "c1c789372a8c810c2f482bcb214da08bd87bf37bbb8f60ce8eee03653c8fd3f3",
+                "label_avoid_boxes_sha256": "9f371d5c12b02c939961ff42479cd3c51a13ba8b779e0b3c61c710b001f54df2",
+                "command_count": 1109
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "cf8f60b5ce37eba0c95ec681d2c859619d6384316ea90117d83ab6a57505ca1b",
+                "native_input_sha256": "c1c789372a8c810c2f482bcb214da08bd87bf37bbb8f60ce8eee03653c8fd3f3",
+                "label_avoid_boxes_sha256": "9f371d5c12b02c939961ff42479cd3c51a13ba8b779e0b3c61c710b001f54df2",
+                "command_count": 1109
+              },
+              "unchanged": true
+            }
+          },
+          "unchanged_in_both_modes": true
+        },
+        {
+          "frame": 230,
+          "modes": {
+            "beauty": {
+              "r03": {
+                "commands_sha256": "5ee744febf97bf09ff1577eb010737bf6252c9b757e28103531f19f416f4802b",
+                "native_input_sha256": "758ffe3f8825b021a824e8ad6be0c6b5f9edec8c5f7866395ad5168198d3eb46",
+                "label_avoid_boxes_sha256": "dd11636f3f2b870a0123d5a6d26ed2c7a328e9dfef43ce60fd6332fe1a64c780",
+                "command_count": 1070
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "384a91940744760dca249b47ab2122be131ec6af6821742d0fabe03c5576d2dc",
+                "native_input_sha256": "11792d94b365395e58346fef4f2864902a76e6ca8f801a8f0f9aeba8f9bf7814",
+                "label_avoid_boxes_sha256": "5de131d1b23d0f6756de4cb6eff2db912530c14c5e232eee7b707ea46c352b62",
+                "command_count": 1070
+              },
+              "unchanged": false
+            },
+            "no_fx": {
+              "r03": {
+                "commands_sha256": "d2f5c24d4596872dd08666539dbcb81c70112f58c1f03df91e3f0011d33fbf67",
+                "native_input_sha256": "a3e2e91a7f84c96e1239639abbc51ad21ec17ed5709d9898d8762a1ed0cbf536",
+                "label_avoid_boxes_sha256": "dd11636f3f2b870a0123d5a6d26ed2c7a328e9dfef43ce60fd6332fe1a64c780",
+                "command_count": 1063
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "e7cfb6beb4df74ecb4d6b27737d971c13a954dd16e1f85fed4a65764451db75d",
+                "native_input_sha256": "e8d9c447eea23fdcda37075778e1d0739508d74f5ea20270db1046a9e2ae3f89",
+                "label_avoid_boxes_sha256": "5de131d1b23d0f6756de4cb6eff2db912530c14c5e232eee7b707ea46c352b62",
+                "command_count": 1063
+              },
+              "unchanged": false
+            }
+          },
+          "unchanged_in_both_modes": false
+        },
+        {
+          "frame": 285,
+          "modes": {
+            "beauty": {
+              "r03": {
+                "commands_sha256": "daf5216c0714c56ea513de91aca577f628dda4e651c54541b05c5eb8357b097a",
+                "native_input_sha256": "14fade6577170648e4960aafbb176ab3c82ec09eedb02bb19a3c7cc2668b358a",
+                "label_avoid_boxes_sha256": "f4df7a3196a4d2a831612809d3c458d51c93463ee7a09cc2ac15c6c9ef8b3dd5",
+                "command_count": 1173
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "daf5216c0714c56ea513de91aca577f628dda4e651c54541b05c5eb8357b097a",
+                "native_input_sha256": "14fade6577170648e4960aafbb176ab3c82ec09eedb02bb19a3c7cc2668b358a",
+                "label_avoid_boxes_sha256": "f4df7a3196a4d2a831612809d3c458d51c93463ee7a09cc2ac15c6c9ef8b3dd5",
+                "command_count": 1173
+              },
+              "unchanged": true
+            },
+            "no_fx": {
+              "r03": {
+                "commands_sha256": "74deac0e6f335452cb4815ce5d8e67cda8936ad9bf6bf14203b5b24a5f7ede37",
+                "native_input_sha256": "85841e9514ed35b80420d8fb7cbea99117b51084ce60c89737bda373d533c556",
+                "label_avoid_boxes_sha256": "f4df7a3196a4d2a831612809d3c458d51c93463ee7a09cc2ac15c6c9ef8b3dd5",
+                "command_count": 1171
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "74deac0e6f335452cb4815ce5d8e67cda8936ad9bf6bf14203b5b24a5f7ede37",
+                "native_input_sha256": "85841e9514ed35b80420d8fb7cbea99117b51084ce60c89737bda373d533c556",
+                "label_avoid_boxes_sha256": "f4df7a3196a4d2a831612809d3c458d51c93463ee7a09cc2ac15c6c9ef8b3dd5",
+                "command_count": 1171
+              },
+              "unchanged": true
+            }
+          },
+          "unchanged_in_both_modes": true
+        },
+        {
+          "frame": 516,
+          "modes": {
+            "beauty": {
+              "r03": {
+                "commands_sha256": "9f5af42a6f505282c0aef46652f4c42adb3a160c9d1349a92f9a2bec60c121de",
+                "native_input_sha256": "9a716a2bddb0a3542ec2e7e43136a72e55e025f4300af24ab06818f91b0f0395",
+                "label_avoid_boxes_sha256": "a75f05ffbf5afe8a528d6a5571ea86897e509444aa89a5243c5108e6782af7af",
+                "command_count": 1061
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "9f5af42a6f505282c0aef46652f4c42adb3a160c9d1349a92f9a2bec60c121de",
+                "native_input_sha256": "9a716a2bddb0a3542ec2e7e43136a72e55e025f4300af24ab06818f91b0f0395",
+                "label_avoid_boxes_sha256": "a75f05ffbf5afe8a528d6a5571ea86897e509444aa89a5243c5108e6782af7af",
+                "command_count": 1061
+              },
+              "unchanged": true
+            },
+            "no_fx": {
+              "r03": {
+                "commands_sha256": "05b87b036624f329ce63d3222a7d925508926b6bc8cbb0a62aa25fb44f428c8d",
+                "native_input_sha256": "2a81a5a08ff33d3ab7739d453ea188dc975791a83ff71315381ce11e31f760ec",
+                "label_avoid_boxes_sha256": "a75f05ffbf5afe8a528d6a5571ea86897e509444aa89a5243c5108e6782af7af",
+                "command_count": 1059
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "05b87b036624f329ce63d3222a7d925508926b6bc8cbb0a62aa25fb44f428c8d",
+                "native_input_sha256": "2a81a5a08ff33d3ab7739d453ea188dc975791a83ff71315381ce11e31f760ec",
+                "label_avoid_boxes_sha256": "a75f05ffbf5afe8a528d6a5571ea86897e509444aa89a5243c5108e6782af7af",
+                "command_count": 1059
+              },
+              "unchanged": true
+            }
+          },
+          "unchanged_in_both_modes": true
+        },
+        {
+          "frame": 660,
+          "modes": {
+            "beauty": {
+              "r03": {
+                "commands_sha256": "0e6f071eaab56861529fd6cdbb939f1675368976b0822ee59f57839fd8be6af5",
+                "native_input_sha256": "83fb84024d8a47fa84dee41a21afcfca3f93e57934eb8f058ee1588a02c7433d",
+                "label_avoid_boxes_sha256": "4965aca732daa6310b07f05d5010c2fc30540672b5e1dfec93484f6f81301894",
+                "command_count": 995
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "0e6f071eaab56861529fd6cdbb939f1675368976b0822ee59f57839fd8be6af5",
+                "native_input_sha256": "83fb84024d8a47fa84dee41a21afcfca3f93e57934eb8f058ee1588a02c7433d",
+                "label_avoid_boxes_sha256": "4965aca732daa6310b07f05d5010c2fc30540672b5e1dfec93484f6f81301894",
+                "command_count": 995
+              },
+              "unchanged": true
+            },
+            "no_fx": {
+              "r03": {
+                "commands_sha256": "b4afa187ac5a222f66b233817e5e4ed510b23608612ac01efac7ac9d81640bbd",
+                "native_input_sha256": "9232cad58686e5919dcaa9bf62d5f713fb473dd71b0b0caac9ebabbaefa6b375",
+                "label_avoid_boxes_sha256": "4965aca732daa6310b07f05d5010c2fc30540672b5e1dfec93484f6f81301894",
+                "command_count": 992
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "b4afa187ac5a222f66b233817e5e4ed510b23608612ac01efac7ac9d81640bbd",
+                "native_input_sha256": "9232cad58686e5919dcaa9bf62d5f713fb473dd71b0b0caac9ebabbaefa6b375",
+                "label_avoid_boxes_sha256": "4965aca732daa6310b07f05d5010c2fc30540672b5e1dfec93484f6f81301894",
+                "command_count": 992
+              },
+              "unchanged": true
+            }
+          },
+          "unchanged_in_both_modes": true
+        },
+        {
+          "frame": 720,
+          "modes": {
+            "beauty": {
+              "r03": {
+                "commands_sha256": "dc0814e640f8ba7f30d7446f6b50f0d55295b15fc28d70cafa896291cb32e127",
+                "native_input_sha256": "05443b3ea659bb676dc076961746e8177127d516cab246e77dfba0c29d9adcd0",
+                "label_avoid_boxes_sha256": "d57b643b45532685a5a9e03a0c80b64fa1468dd35a86b11d972c6c786f57eb14",
+                "command_count": 1062
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "dc0814e640f8ba7f30d7446f6b50f0d55295b15fc28d70cafa896291cb32e127",
+                "native_input_sha256": "05443b3ea659bb676dc076961746e8177127d516cab246e77dfba0c29d9adcd0",
+                "label_avoid_boxes_sha256": "d57b643b45532685a5a9e03a0c80b64fa1468dd35a86b11d972c6c786f57eb14",
+                "command_count": 1062
+              },
+              "unchanged": true
+            },
+            "no_fx": {
+              "r03": {
+                "commands_sha256": "6c29ab315f3ed79016d4fc024053aba3072f504d32e3d7cb3ba9c7ae7cec9271",
+                "native_input_sha256": "ba9e808646f14b678e5fb315c4c7ee971ea4a1398207107eb4825a4877bcfd28",
+                "label_avoid_boxes_sha256": "d57b643b45532685a5a9e03a0c80b64fa1468dd35a86b11d972c6c786f57eb14",
+                "command_count": 1053
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "6c29ab315f3ed79016d4fc024053aba3072f504d32e3d7cb3ba9c7ae7cec9271",
+                "native_input_sha256": "ba9e808646f14b678e5fb315c4c7ee971ea4a1398207107eb4825a4877bcfd28",
+                "label_avoid_boxes_sha256": "d57b643b45532685a5a9e03a0c80b64fa1468dd35a86b11d972c6c786f57eb14",
+                "command_count": 1053
+              },
+              "unchanged": true
+            }
+          },
+          "unchanged_in_both_modes": true
+        },
+        {
+          "frame": 805,
+          "modes": {
+            "beauty": {
+              "r03": {
+                "commands_sha256": "6ed088cd70dd366f1ae1b7ab70db25932d18a162e6a1e714f577525c3fea3762",
+                "native_input_sha256": "dc635535c92a5ef3af3c0266b819088d411b07d23e7ec34904a00ecfb98269df",
+                "label_avoid_boxes_sha256": "79236cd39b0ce0ffe0c03d0bb42dccad1762264e54ba3e4ea4b2b9867054d5f3",
+                "command_count": 988
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "6ed088cd70dd366f1ae1b7ab70db25932d18a162e6a1e714f577525c3fea3762",
+                "native_input_sha256": "dc635535c92a5ef3af3c0266b819088d411b07d23e7ec34904a00ecfb98269df",
+                "label_avoid_boxes_sha256": "79236cd39b0ce0ffe0c03d0bb42dccad1762264e54ba3e4ea4b2b9867054d5f3",
+                "command_count": 988
+              },
+              "unchanged": true
+            },
+            "no_fx": {
+              "r03": {
+                "commands_sha256": "e485419fd44cea4630a748081063d45f9b8abd96c7fb2feaa130e78736266ad0",
+                "native_input_sha256": "4fdf1335004da3f1189ee5aeae0c23ebd9ddb5d95ad24680c9776fce70e651e1",
+                "label_avoid_boxes_sha256": "79236cd39b0ce0ffe0c03d0bb42dccad1762264e54ba3e4ea4b2b9867054d5f3",
+                "command_count": 986
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "e485419fd44cea4630a748081063d45f9b8abd96c7fb2feaa130e78736266ad0",
+                "native_input_sha256": "4fdf1335004da3f1189ee5aeae0c23ebd9ddb5d95ad24680c9776fce70e651e1",
+                "label_avoid_boxes_sha256": "79236cd39b0ce0ffe0c03d0bb42dccad1762264e54ba3e4ea4b2b9867054d5f3",
+                "command_count": 986
+              },
+              "unchanged": true
+            }
+          },
+          "unchanged_in_both_modes": true
+        },
+        {
+          "frame": 897,
+          "modes": {
+            "beauty": {
+              "r03": {
+                "commands_sha256": "5827d510e0743e04df2dd697b27a29b93bb44bd13e55831083be1d53ed2eb5db",
+                "native_input_sha256": "8ae20fd8b81a6fbc344318df105cb279989486802da941fe68f02be837e9c790",
+                "label_avoid_boxes_sha256": "c852729d28103c5f99bb66a160365e5556d4d49aa0d7bfc5d7fc5985518451e5",
+                "command_count": 936
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "6a3ad99a119131b9c7342aef931cf49ba01c7d769a2fc57a89ea26b90985705f",
+                "native_input_sha256": "45750d5f8f9430aef88c4de28cb8330a8aa26f567e53c94f5331b3fa16812bd1",
+                "label_avoid_boxes_sha256": "6242eced2c4d6541f8228b09eb1eaa95dd902b260ea4551fff1e12c998eeb158",
+                "command_count": 936
+              },
+              "unchanged": false
+            },
+            "no_fx": {
+              "r03": {
+                "commands_sha256": "f8acfaaac998be3c2818981adc5ceb1a25e4e98f58dca8d8ddf11db91f80e319",
+                "native_input_sha256": "d166469b974f9d315daa97464dfd1b7d46452c555b2fbb20aea6e14f927b18c2",
+                "label_avoid_boxes_sha256": "c852729d28103c5f99bb66a160365e5556d4d49aa0d7bfc5d7fc5985518451e5",
+                "command_count": 934
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "f707cb3d94ffbed971b1c4712e18abf15f9a9d699be820312c866c3ef2f1b92c",
+                "native_input_sha256": "f20784b09696b364280374eec06b7d76dc2dcdcf41d552ccb58dece8f9722567",
+                "label_avoid_boxes_sha256": "6242eced2c4d6541f8228b09eb1eaa95dd902b260ea4551fff1e12c998eeb158",
+                "command_count": 934
+              },
+              "unchanged": false
+            }
+          },
+          "unchanged_in_both_modes": false
+        },
+        {
+          "frame": 946,
+          "modes": {
+            "beauty": {
+              "r03": {
+                "commands_sha256": "a53ad0fd3d6a8e9a260af8622a1089c546a3d772a5ceb2bae423b890d925771b",
+                "native_input_sha256": "d948289ee2ad86500c3c99cf47cf6fbb439cc662dda5ebdd911b83886041d6ae",
+                "label_avoid_boxes_sha256": "b3c19368a4e6a27b4e89c0451ba74c22d54e10a4a51b9c6ebfdccaa6f95607bc",
+                "command_count": 918
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "9357208605de009f4194e1b2bab75f087c2bbf23edc97a9eca3f483b9e8af99a",
+                "native_input_sha256": "049cb60eea38dd861ab0c3007375c481372460edd88db9427ca57ae9f01ef2f1",
+                "label_avoid_boxes_sha256": "23dba7268789b6b0d39996e0e76e9144f11f9ff40af5a9d3f6af5a4753b6f63a",
+                "command_count": 918
+              },
+              "unchanged": false
+            },
+            "no_fx": {
+              "r03": {
+                "commands_sha256": "14694532b6ce2ee2683b5a90421eb604a352b4c68020d976f3589313180f6c3f",
+                "native_input_sha256": "397baafc3f9c98de27898005bc5368b3a8820364ec16049636fff067d9ddbaae",
+                "label_avoid_boxes_sha256": "b3c19368a4e6a27b4e89c0451ba74c22d54e10a4a51b9c6ebfdccaa6f95607bc",
+                "command_count": 915
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "8b27be0b6ea8ed9c247e7440422f318c7655fca755897774008229078526d004",
+                "native_input_sha256": "6288ac76722ee0362060e108af8364c40cede123ff662d12c8ec8c8c61d72cd6",
+                "label_avoid_boxes_sha256": "23dba7268789b6b0d39996e0e76e9144f11f9ff40af5a9d3f6af5a4753b6f63a",
+                "command_count": 915
+              },
+              "unchanged": false
+            }
+          },
+          "unchanged_in_both_modes": false
+        },
+        {
+          "frame": 1013,
+          "modes": {
+            "beauty": {
+              "r03": {
+                "commands_sha256": "01f28f6a079e3d636214436b7712c51053248abefe505ffee094994462d522c4",
+                "native_input_sha256": "9aed6b10021192fe8195d6b945523aae2b5f2aa39928d93762bbbd11a5243ee3",
+                "label_avoid_boxes_sha256": "a07917f638ebf281e9ba5c881ed0e6d3f7be2dedf15919aed90b2b88ae2768ce",
+                "command_count": 881
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "2851cc42387f0de7f135911d06dc896987c4e2f7425b06e995a56ec446b656c9",
+                "native_input_sha256": "8364754b5986e419a4c26f90dc623602b3161893bc6447fb4d9fc793b946f302",
+                "label_avoid_boxes_sha256": "25222f5b3de4f61396e7c19dd09852496332542c4ac4197b4d81135868c95c2b",
+                "command_count": 881
+              },
+              "unchanged": false
+            },
+            "no_fx": {
+              "r03": {
+                "commands_sha256": "167a10c0de76e21aaeffbdbf9372b7fc6077b3299e7f6cc2fce3d485970e8a82",
+                "native_input_sha256": "60ad2fd62df0646e72db7f93a544600ac3085608ffd10f5f101bb998de85a588",
+                "label_avoid_boxes_sha256": "a07917f638ebf281e9ba5c881ed0e6d3f7be2dedf15919aed90b2b88ae2768ce",
+                "command_count": 879
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "231d9e0225aa6f58a103a4ade5b7000df884f005b0731fea02ef14762f9038e4",
+                "native_input_sha256": "458d6b4dab1e977b3aa892174842e9c375a467fc59a90b8397798b82c06e462b",
+                "label_avoid_boxes_sha256": "25222f5b3de4f61396e7c19dd09852496332542c4ac4197b4d81135868c95c2b",
+                "command_count": 879
+              },
+              "unchanged": false
+            }
+          },
+          "unchanged_in_both_modes": false
+        },
+        {
+          "frame": 1080,
+          "modes": {
+            "beauty": {
+              "r03": {
+                "commands_sha256": "7aec41004215965195adf93044eac4100bc35cde00a14264e1b1986b83acb0b3",
+                "native_input_sha256": "b36a4a7d23179e81bdc0e543bcd569ebe4fc6283e3899083cc339127440a684f",
+                "label_avoid_boxes_sha256": "1025d0f4c2df436d1bd3d9ac41e9a22e2d80d7fa2305c084fe5ecde26a238cb7",
+                "command_count": 832
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "7aec41004215965195adf93044eac4100bc35cde00a14264e1b1986b83acb0b3",
+                "native_input_sha256": "b36a4a7d23179e81bdc0e543bcd569ebe4fc6283e3899083cc339127440a684f",
+                "label_avoid_boxes_sha256": "1025d0f4c2df436d1bd3d9ac41e9a22e2d80d7fa2305c084fe5ecde26a238cb7",
+                "command_count": 832
+              },
+              "unchanged": true
+            },
+            "no_fx": {
+              "r03": {
+                "commands_sha256": "3bd0cbbdb982149a5f48d3c225eb6832df16077ceb4a2a69698fcc869a2cace3",
+                "native_input_sha256": "6e1f1ea4e2284e61c2e78de13e356b9e5b5deffcbcc69eaec30c7604374c3ccb",
+                "label_avoid_boxes_sha256": "1025d0f4c2df436d1bd3d9ac41e9a22e2d80d7fa2305c084fe5ecde26a238cb7",
+                "command_count": 830
+              },
+              "r04_mirror_fixed": {
+                "commands_sha256": "3bd0cbbdb982149a5f48d3c225eb6832df16077ceb4a2a69698fcc869a2cace3",
+                "native_input_sha256": "6e1f1ea4e2284e61c2e78de13e356b9e5b5deffcbcc69eaec30c7604374c3ccb",
+                "label_avoid_boxes_sha256": "1025d0f4c2df436d1bd3d9ac41e9a22e2d80d7fa2305c084fe5ecde26a238cb7",
+                "command_count": 830
+              },
+              "unchanged": true
+            }
+          },
+          "unchanged_in_both_modes": true
+        }
+      ],
+      "changed_g1_frames_vs_r03": [
+        230,
+        897,
+        946,
+        1013
+      ],
+      "unchanged_g1_frames_vs_r03": [
+        0,
+        110,
+        285,
+        516,
+        660,
+        720,
+        805,
+        1080
+      ],
+      "clock_prior_native_retest_input_comparison": [
+        {
+          "frame": 893,
+          "modes": {
+            "beauty": {
+              "prior_r04": {
+                "commands_sha256": "175bfeb55a61d70cf76afe601195cba896b31925c6cac9f389023f739ecf3706",
+                "native_input_sha256": "33728e538f55689f9136260341491ab89982fa094752f391635d7bf300fc77f1",
+                "label_avoid_boxes_sha256": "a653090e060f7da262a214142c02f42968baa1969f31bdee01a26fffaaca0598",
+                "command_count": 938
+              },
+              "latest_r04": {
+                "commands_sha256": "175bfeb55a61d70cf76afe601195cba896b31925c6cac9f389023f739ecf3706",
+                "native_input_sha256": "33728e538f55689f9136260341491ab89982fa094752f391635d7bf300fc77f1",
+                "label_avoid_boxes_sha256": "a653090e060f7da262a214142c02f42968baa1969f31bdee01a26fffaaca0598",
+                "command_count": 938
+              },
+              "unchanged": true
+            },
+            "no_fx": {
+              "prior_r04": {
+                "commands_sha256": "c6d7841b1bc30eab176706910aae0642f169083fb6260517dd077023195261d6",
+                "native_input_sha256": "d3fef089999172427cd75273181f1e49e33acd581c93a2a52fbce91e5f0add50",
+                "label_avoid_boxes_sha256": "a653090e060f7da262a214142c02f42968baa1969f31bdee01a26fffaaca0598",
+                "command_count": 936
+              },
+              "latest_r04": {
+                "commands_sha256": "c6d7841b1bc30eab176706910aae0642f169083fb6260517dd077023195261d6",
+                "native_input_sha256": "d3fef089999172427cd75273181f1e49e33acd581c93a2a52fbce91e5f0add50",
+                "label_avoid_boxes_sha256": "a653090e060f7da262a214142c02f42968baa1969f31bdee01a26fffaaca0598",
+                "command_count": 936
+              },
+              "unchanged": true
+            }
+          },
+          "unchanged_in_both_modes": true
+        },
+        {
+          "frame": 913,
+          "modes": {
+            "beauty": {
+              "prior_r04": {
+                "commands_sha256": "797c34516c807781bf86dcfb97b927004397128f09358420430141865e55ad2b",
+                "native_input_sha256": "8730b640c3a7243586443b8af38c2dab588490b71671d1cbe1edcc6d914294ea",
+                "label_avoid_boxes_sha256": "726cb02b515f3afcd32debaf131407ec0ab323fb98e215ce9dbc8a2cef4367bc",
+                "command_count": 934
+              },
+              "latest_r04": {
+                "commands_sha256": "797c34516c807781bf86dcfb97b927004397128f09358420430141865e55ad2b",
+                "native_input_sha256": "8730b640c3a7243586443b8af38c2dab588490b71671d1cbe1edcc6d914294ea",
+                "label_avoid_boxes_sha256": "726cb02b515f3afcd32debaf131407ec0ab323fb98e215ce9dbc8a2cef4367bc",
+                "command_count": 934
+              },
+              "unchanged": true
+            },
+            "no_fx": {
+              "prior_r04": {
+                "commands_sha256": "c3946cc4578d575cca93dfc417f7481b9c9d37990f33bf7bf4869e63b4f9c826",
+                "native_input_sha256": "fcd6056eae9de27ac3886d29cd0e81c3b96935a3f1c498d83ba65c8185190c66",
+                "label_avoid_boxes_sha256": "726cb02b515f3afcd32debaf131407ec0ab323fb98e215ce9dbc8a2cef4367bc",
+                "command_count": 932
+              },
+              "latest_r04": {
+                "commands_sha256": "c3946cc4578d575cca93dfc417f7481b9c9d37990f33bf7bf4869e63b4f9c826",
+                "native_input_sha256": "fcd6056eae9de27ac3886d29cd0e81c3b96935a3f1c498d83ba65c8185190c66",
+                "label_avoid_boxes_sha256": "726cb02b515f3afcd32debaf131407ec0ab323fb98e215ce9dbc8a2cef4367bc",
+                "command_count": 932
+              },
+              "unchanged": true
+            }
+          },
+          "unchanged_in_both_modes": true
+        },
+        {
+          "frame": 920,
+          "modes": {
+            "beauty": {
+              "prior_r04": {
+                "commands_sha256": "71278ceccf8d7b6872f36add2853ebe3e84b98a5fdafee2ffbd98eae8e0ef496",
+                "native_input_sha256": "a4881b0261c9e33b2a20c04df38edfb6d73775679feee4fdbf9b1f6c0322ab60",
+                "label_avoid_boxes_sha256": "7dd6ed76c4dfb259cfec930eadf9e26c8f98cfca82c04eb0313fe7349ffe869d",
+                "command_count": 936
+              },
+              "latest_r04": {
+                "commands_sha256": "71278ceccf8d7b6872f36add2853ebe3e84b98a5fdafee2ffbd98eae8e0ef496",
+                "native_input_sha256": "a4881b0261c9e33b2a20c04df38edfb6d73775679feee4fdbf9b1f6c0322ab60",
+                "label_avoid_boxes_sha256": "7dd6ed76c4dfb259cfec930eadf9e26c8f98cfca82c04eb0313fe7349ffe869d",
+                "command_count": 936
+              },
+              "unchanged": true
+            },
+            "no_fx": {
+              "prior_r04": {
+                "commands_sha256": "b4b1bfdc635ac3238e143b74b04231d897e500e9fcdb9dfa06ead9484ba8f1a8",
+                "native_input_sha256": "e52eaf4b8c519ea8a3feaf6359833565344823144d0258e47d29a1ef7fbd15bc",
+                "label_avoid_boxes_sha256": "7dd6ed76c4dfb259cfec930eadf9e26c8f98cfca82c04eb0313fe7349ffe869d",
+                "command_count": 934
+              },
+              "latest_r04": {
+                "commands_sha256": "b4b1bfdc635ac3238e143b74b04231d897e500e9fcdb9dfa06ead9484ba8f1a8",
+                "native_input_sha256": "e52eaf4b8c519ea8a3feaf6359833565344823144d0258e47d29a1ef7fbd15bc",
+                "label_avoid_boxes_sha256": "7dd6ed76c4dfb259cfec930eadf9e26c8f98cfca82c04eb0313fe7349ffe869d",
+                "command_count": 934
+              },
+              "unchanged": true
+            }
+          },
+          "unchanged_in_both_modes": true
+        },
+        {
+          "frame": 929,
+          "modes": {
+            "beauty": {
+              "prior_r04": {
+                "commands_sha256": "de941234610dbaa0c9e9c31edb43e681bea494b0e4bbc73fc066e84d18c792eb",
+                "native_input_sha256": "20c3fb028fcb75f499345a55b2144c39b80f491225ce534fed0c1af201a994dc",
+                "label_avoid_boxes_sha256": "b237ad1488d612bd9b2535f5eb2bfbd3b96ee3502738abed487ee98045df7d1b",
+                "command_count": 936
+              },
+              "latest_r04": {
+                "commands_sha256": "de941234610dbaa0c9e9c31edb43e681bea494b0e4bbc73fc066e84d18c792eb",
+                "native_input_sha256": "20c3fb028fcb75f499345a55b2144c39b80f491225ce534fed0c1af201a994dc",
+                "label_avoid_boxes_sha256": "b237ad1488d612bd9b2535f5eb2bfbd3b96ee3502738abed487ee98045df7d1b",
+                "command_count": 936
+              },
+              "unchanged": true
+            },
+            "no_fx": {
+              "prior_r04": {
+                "commands_sha256": "360c39ccf7b61de83161c909caf482742f3b5681bdf88774b4adee9a459317b7",
+                "native_input_sha256": "62bd0eb2a896b6786c41600564c1e7b11dd3de9f9e6c64d00534500f420a5115",
+                "label_avoid_boxes_sha256": "b237ad1488d612bd9b2535f5eb2bfbd3b96ee3502738abed487ee98045df7d1b",
+                "command_count": 934
+              },
+              "latest_r04": {
+                "commands_sha256": "360c39ccf7b61de83161c909caf482742f3b5681bdf88774b4adee9a459317b7",
+                "native_input_sha256": "62bd0eb2a896b6786c41600564c1e7b11dd3de9f9e6c64d00534500f420a5115",
+                "label_avoid_boxes_sha256": "b237ad1488d612bd9b2535f5eb2bfbd3b96ee3502738abed487ee98045df7d1b",
+                "command_count": 934
+              },
+              "unchanged": true
+            }
+          },
+          "unchanged_in_both_modes": true
+        },
+        {
+          "frame": 954,
+          "modes": {
+            "beauty": {
+              "prior_r04": {
+                "commands_sha256": "48250e06c0760698bf48af4c3392091272f05c93181cb933048c3567d49bf45c",
+                "native_input_sha256": "5cb80e201f026768702a7149beb6a43297654b1ca17e5e18fb3995e6b9093b10",
+                "label_avoid_boxes_sha256": "5a49f91de5645b5f0ec58a62e9a69021a72ae2a2905018e96e0d2573b50963c3",
+                "command_count": 908
+              },
+              "latest_r04": {
+                "commands_sha256": "48250e06c0760698bf48af4c3392091272f05c93181cb933048c3567d49bf45c",
+                "native_input_sha256": "5cb80e201f026768702a7149beb6a43297654b1ca17e5e18fb3995e6b9093b10",
+                "label_avoid_boxes_sha256": "5a49f91de5645b5f0ec58a62e9a69021a72ae2a2905018e96e0d2573b50963c3",
+                "command_count": 908
+              },
+              "unchanged": true
+            },
+            "no_fx": {
+              "prior_r04": {
+                "commands_sha256": "a4985e06fb725cce09f4adc1cca2fc030293a58e66b825265ab84e44fae1341a",
+                "native_input_sha256": "296f354f641cfa1851785535f764d1f884059505e2a270e40e92863c0935aa49",
+                "label_avoid_boxes_sha256": "5a49f91de5645b5f0ec58a62e9a69021a72ae2a2905018e96e0d2573b50963c3",
+                "command_count": 903
+              },
+              "latest_r04": {
+                "commands_sha256": "a4985e06fb725cce09f4adc1cca2fc030293a58e66b825265ab84e44fae1341a",
+                "native_input_sha256": "296f354f641cfa1851785535f764d1f884059505e2a270e40e92863c0935aa49",
+                "label_avoid_boxes_sha256": "5a49f91de5645b5f0ec58a62e9a69021a72ae2a2905018e96e0d2573b50963c3",
+                "command_count": 903
+              },
+              "unchanged": true
+            }
+          },
+          "unchanged_in_both_modes": true
+        },
+        {
+          "frame": 974,
+          "modes": {
+            "beauty": {
+              "prior_r04": {
+                "commands_sha256": "a6ca9ffc4c1802dc3e3d88d413775ad52e53988a8b14d0c80bc6ded625b66dd2",
+                "native_input_sha256": "acf25daddbfe40671bec2f8acd77702e4656a112e394ce5a135d02915f840370",
+                "label_avoid_boxes_sha256": "652711f336d6b588bd895a6f19e3eeff40971ef1019b363ce5b091ac28d43fe8",
+                "command_count": 892
+              },
+              "latest_r04": {
+                "commands_sha256": "a6ca9ffc4c1802dc3e3d88d413775ad52e53988a8b14d0c80bc6ded625b66dd2",
+                "native_input_sha256": "acf25daddbfe40671bec2f8acd77702e4656a112e394ce5a135d02915f840370",
+                "label_avoid_boxes_sha256": "652711f336d6b588bd895a6f19e3eeff40971ef1019b363ce5b091ac28d43fe8",
+                "command_count": 892
+              },
+              "unchanged": true
+            },
+            "no_fx": {
+              "prior_r04": {
+                "commands_sha256": "b77af86c6d52844bfc0e3e94df2f6c538e004ddc6f2f2bec9d0a7ac2cdb9cbb1",
+                "native_input_sha256": "d839a5f16692e4275d7909f2ccb59ab30308ebcf8895a6e293427b38401723f7",
+                "label_avoid_boxes_sha256": "652711f336d6b588bd895a6f19e3eeff40971ef1019b363ce5b091ac28d43fe8",
+                "command_count": 890
+              },
+              "latest_r04": {
+                "commands_sha256": "b77af86c6d52844bfc0e3e94df2f6c538e004ddc6f2f2bec9d0a7ac2cdb9cbb1",
+                "native_input_sha256": "d839a5f16692e4275d7909f2ccb59ab30308ebcf8895a6e293427b38401723f7",
+                "label_avoid_boxes_sha256": "652711f336d6b588bd895a6f19e3eeff40971ef1019b363ce5b091ac28d43fe8",
+                "command_count": 890
+              },
+              "unchanged": true
+            }
+          },
+          "unchanged_in_both_modes": true
+        }
+      ],
+      "all_twelve_clock_mode_inputs_unchanged": true,
+      "mirror_native_retest": {
+        "profile": {
+          "episode_revision": "r04",
+          "width": 1080,
+          "height": 1920,
+          "samples": 32,
+          "seed": 411201,
+          "blender_version": "5.0.1",
+          "render_engine": "BLENDER_CYCLES_CPU"
+        },
+        "frame": 230,
+        "status": "PASS_FOR_INSPECTED_BEAUTY_AND_NO_FX",
+        "actual_observation": "DISCIPLINE and MOTIVATION labels sit above the mirror with clear separation from its frame, glass and white punching arm. Antagonist label is also clear. Hand/glass contact remains readable in no-FX.",
+        "files": {
+          "beauty": {
+            "file": "/workspace/scratch/0d8a68b1972a/ep01/mirror_label_retest_r04/frame_000230.png",
+            "sha256": "47628a7bc817be75c8158e9f98ce346b1797eb16ac70e2142074552ac2477282",
+            "directly_viewed": true,
+            "label_clearance": "PASS_ON_INSPECTED_FRAME"
+          },
+          "no_fx": {
+            "file": "/workspace/scratch/0d8a68b1972a/ep01/mirror_label_retest_r04/no_fx/frame_000230.png",
+            "sha256": "1ef85987ae4984bc5adf1e02681d0de7ec2b66e729747eecbbd93e9e097d850b",
+            "directly_viewed": true,
+            "label_clearance": "PASS_ON_INSPECTED_FRAME"
+          }
+        },
+        "manifest_sha256": "4b397515f3477f07788f7b75f2f5e19f33d541cd1278544853a120d3c4e26d55"
+      },
+      "reuse_conditions": "Retain original artifact provenance and all original source/run/PNG/settings/runtime/font checks. The latest change invalidates prior F230 visual evidence for current labels; unchanged clock native retest inputs remain valid. No PNG pixel-equivalence or full gate approval is asserted.",
+      "playback": "NOT_TESTED",
+      "audio": "NOT_TESTED"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "episode_id": "EP01_DISCIPLINE_MOTIVATION",
-  "revision": "r03",
-  "stage": "G1_CORRECTION_RENDER_PREPARED",
+  "revision": "r04",
+  "stage": "G2_MOTION_PROOFS_PREPARED",
   "status_values": [
     "PASS",
     "FAIL",
@@ -14,7 +14,7 @@
   "audio_rights_status": "AUDIO_RELEASE_BLOCKED",
   "full_render_authorization": true,
   "gates": {
-    "G1_stills": "NOT_TESTED",
+    "G1_stills": "PASS",
     "G2_motion_proofs": "NOT_TESTED",
     "G3_full_preview": "NOT_TESTED",
     "G4_native_render": "NOT_TESTED",
@@ -191,8 +191,14 @@
       ],
       "observed": "Close actor labels collide with heads in first authoring review.",
       "module": "render.py",
-      "status": "RETEST_REQUIRED",
-      "fix": "Expanded measured-bbox candidate positions, corrected fallback, native label curves avoid actor heads."
+      "status": "RESOLVED",
+      "fix": "Expanded measured-bbox candidate positions, corrected fallback, native label curves avoid actor heads.",
+      "retest_evidence": [
+        "qa/G1_R04_SELECTION.json",
+        "qa/G1_R04_VISUAL_A.json",
+        "qa/G1_R04_VISUAL_B.json",
+        "qa/R04_LABEL_SCOPE.json"
+      ]
     },
     {
       "id": "A01",
@@ -217,6 +223,43 @@
       "module": "review capability",
       "status": "OPEN",
       "fix": "Preserve honest NOT_TESTED and provide rendered review media for actual human audiovisual inspection."
+    },
+    {
+      "id": "V02",
+      "severity_BLOCKER_MAJOR_MINOR": "MAJOR",
+      "frame_range": [
+        838,
+        1030
+      ],
+      "observed": "Native clock proof shows held/windup and rebound clock covering character label glyphs at913/920/926/929/954.",
+      "module": "render.py/layout_labels",
+      "status": "RESOLVED",
+      "fix": "Stable smoothly entered label bands above full clock path, plus clock silhouette including bells in native label avoidance.",
+      "evidence": [
+        "qa/NATIVE_CLOCK_VISUAL_REVIEW.json"
+      ],
+      "retest_evidence": [
+        "qa/G1_R04_SELECTION.json",
+        "qa/G1_R04_VISUAL_A.json",
+        "qa/G1_R04_VISUAL_B.json",
+        "qa/R04_LABEL_SCOPE.json"
+      ]
+    },
+    {
+      "id": "V03",
+      "severity_BLOCKER_MAJOR_MINOR": "MAJOR",
+      "frame_range": [
+        155,
+        275
+      ],
+      "observed": "DISCIPLINE label crossedmirror border/glass at230.",
+      "module": "render.py",
+      "status": "RESOLVED",
+      "fix": "Smooth mirror-phase labelband and boundingbox avoidance.",
+      "retest_evidence": [
+        "mirror_label_retest_r04/frame_000230.png",
+        "mirror_label_retest_r04/no_fx/frame_000230.png"
+      ]
     }
   ],
   "issue_fields": [
@@ -232,10 +275,10 @@
   ],
   "approved_by": null,
   "approval_scope": null,
-  "next_action": "Render seven changed native still pairs, validate original and correction artifacts, inspect G1, then render bounded motion proofs. Actual listening remains NOT_TESTED.",
+  "next_action": "Render649 paired motion-proof frames on GitHub, assemble real SFX clips, inspect visual sequences; then complete full540p preview with scoped frame reuse. Actual listening and full audiovisual approval remainNOT_TESTED; native final remains locked.",
   "review_authority": "AI_SELF_REVIEW_IF_FULL_TASK",
   "task_scope": "full_production",
-  "reviewed_revision": null,
+  "reviewed_revision": "r04",
   "review_rounds": [
     {
       "round_number": 0,
@@ -258,6 +301,42 @@
         "Root corrected label placement."
       ],
       "retest_evidence": []
+    },
+    {
+      "round_number": 1,
+      "gate": "NATIVE_IMAGE_AND_CLOCK_PROOF",
+      "revision": "r03",
+      "status": "FAIL",
+      "evidence": [
+        "qa/NATIVE_CLOCK_VISUAL_REVIEW.json",
+        "qa/G1_DOWNLOADED_VALIDATION.json"
+      ],
+      "findings": [
+        "Held/rebounding clock intersected labels.",
+        "Mirror crossedDISCIPLINE label."
+      ],
+      "fixes": [
+        "Stable labelbands and silhouette avoidance."
+      ],
+      "reviewer": "AI root + independent props reviewer"
+    },
+    {
+      "round_number": 2,
+      "gate": "G1_STILLS_RETEST",
+      "revision": "r04",
+      "status": "PASS",
+      "evidence": [
+        "qa/G1_R04_SELECTION.json",
+        "qa/G1_R04_VISUAL_A.json",
+        "qa/G1_R04_VISUAL_B.json",
+        "qa/R04_LABEL_SCOPE.json"
+      ],
+      "findings": [
+        "12 native beauty/no-FX stillpairs inspected; previous serious label issues resolved.",
+        "Minor actor tangencies retained for motion review."
+      ],
+      "reviewer": "AI root + independent props reviewer",
+      "scope": "Still-image visual review only; not an audio or motion playback claim."
     }
   ],
   "round_fields": [

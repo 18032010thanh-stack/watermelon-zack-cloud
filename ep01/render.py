@@ -22,7 +22,7 @@ def _font_dimensions(text, size):
         widths={'DISCIPLINE':224.1,'MOTIVATION':240.3,'DISTRACTION':256.1}
         return widths.get(text, len(text)*size*.64)*(size/36),size*.76
 
-def layout_labels(c, state):
+def layout_labels(c, state, frame):
     labels = [q for q in c.commands if q['kind']=='text' and q['text'] in LABELS]
     labels.sort(key=lambda q: {'DISCIPLINE':0,'MOTIVATION':1,'DISTRACTION':2}[q['text']])
     occupied=[]
@@ -31,6 +31,23 @@ def layout_labels(c, state):
         if a.get('opacity',1)<.05: continue
         p=a['pose'];hx,hy=c.point(p['head']);r=31*c.zoom
         body_boxes.append((hx-r,hy-r,hx+r,hy+r))
+    # Reserve a stable band above the entire clock callback. A short smooth
+    # transition happens before the throw and after the prop has fallen away;
+    # labels must not chase the spinning clock or jump at each overlap.
+    def ease(u):
+        u=max(0,min(1,u));return u*u*(3-2*u)
+    clock_band=ease((frame-838)/17)*(1-ease((frame-1008)/22))
+    mirror_band=ease((frame-155)/10)*(1-ease((frame-245)/30))
+    if mirror_band>0:
+        mirror=state.get('props',{}).get('mirror',{})
+        if mirror.get('visible') and frame<=238:
+            mx,my=c.point(mirror['center'])
+            body_boxes.append((mx-110*c.zoom,my-154*c.zoom,mx+110*c.zoom,my+178*c.zoom))
+    if clock_band>0:
+        clock=state.get('props',{}).get('clock',{})
+        if clock.get('visible') and clock.get('opacity',1)>.05:
+            px,py=c.point(clock['center']);pr=67*c.zoom
+            body_boxes.append((px-pr,py-pr,px+pr,py+pr))
     def collision(box):
         l,t,r,b=box
         return any(l<rr+10 and r>ll-10 and t<bb+9 and b>tt-9 for ll,tt,rr,bb in occupied+body_boxes)
@@ -38,6 +55,12 @@ def layout_labels(c, state):
         q['size']=34
         w,h=_font_dimensions(q['text'],q['size']);w+=6;h+=6
         q['x']=max(24+w/2,min(980-w/2,q['x']))
+        if mirror_band>0 and q['text'] in {'DISCIPLINE','MOTIVATION'}:
+            band={'DISCIPLINE':650,'MOTIVATION':580}[q['text']]
+            q['y']+=(min(q['y'],band)-q['y'])*mirror_band
+        if clock_band>0:
+            band={'DISCIPLINE':690,'MOTIVATION':550,'DISTRACTION':420}[q['text']]
+            q['y']+=(min(q['y'],band)-q['y'])*clock_band
         origin=q['y']
         for d in (0,-42,-84,-126,-168,-210,-252,-294,-336,-378,-420,42,84):
             y=max(50,min(1680,origin+d));box=(q['x']-w/2,y-h/2,q['x']+w/2,y+h/2)
@@ -59,7 +82,7 @@ def assemble_canvas(frame, no_fx=False):
     draw_props(c,frame,st,state)
     if not no_fx:draw_effects(c,frame,st,state)
     else:c.commands=[q for q in c.commands if q['kind']!='glow' or q['layer']<0]
-    layout_labels(c,state)
+    layout_labels(c,state,frame)
     if frame>=1050:
         strength=min(1,max(0,(frame-1050)/10))
         c.emit('text',200,strength,x=510,y=365,text='MOTIVATION STARTS.',size=42,color='#E6C76C',anchor='center',stroke='#03050A',stroke_width=1.5,angle=0,label=True)

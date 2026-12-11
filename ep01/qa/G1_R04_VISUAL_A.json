@@ -1,0 +1,44 @@
+{
+  "revision": "r04",
+  "review_method": "Actual native PNG still inspection, beauty and no-FX; compare supplied STYLE_BOARD",
+  "frames": [
+    0,
+    110,
+    230,
+    285,
+    516,
+    660
+  ],
+  "findings": [
+    {
+      "frame": 0,
+      "observation": "Three identities and stair lanes readable; white/yellow have separate feet and head silhouettes."
+    },
+    {
+      "frame": 110,
+      "observation": "Trophy rim, base, handles and yellow body legible; label clears trophy."
+    },
+    {
+      "frame": 230,
+      "original_issue": "DISCIPLINE text crossed mirror border/glass",
+      "fix": "Smooth mirror-phase label band and mirror silhouette avoidance",
+      "retest": "Actual1080x1920/32samples beauty/no-FX shows text clear of mirror and contact fist."
+    },
+    {
+      "frame": 285,
+      "observation": "Wood parry and three differentiated NPCs readable. White/yellow body occlusion is crowded but heads and legs remain distinguishable.",
+      "severity": "MINOR_READABILITY_WATCH"
+    },
+    {
+      "frame": 516,
+      "observation": "White support arm meets yellow upper body while foot support is visible; persistent clock clear."
+    },
+    {
+      "frame": 660,
+      "observation": "Shared hands and chain/ankle support readable without FX; both bodies distinguishable."
+    }
+  ],
+  "visual_result": "PASS_FOR_STILL_SCOPE",
+  "playback": "NOT_TESTED",
+  "listening": "NOT_TESTED"
+}

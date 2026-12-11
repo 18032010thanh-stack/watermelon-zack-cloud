@@ -1,0 +1,215 @@
+{
+  "revision": "r04",
+  "status": "NATIVE_IMAGES_VISUALLY_REVIEWED",
+  "frames": [
+    {
+      "frame": 0,
+      "directory": "artifact-frames/16543985606",
+      "beauty": "frame_000000.png",
+      "beauty_sha256": "2bf6962a6d307e7dc1ecb6c31a16066757aeb74b8a420600db8880140f2c7098",
+      "no_fx": {
+        "file": "no_fx/frame_000000.png",
+        "sha256": "efeb76453008405160c58f94f27c690881a858c9c261faa58cbc838d1c312355",
+        "bytes": 1001848
+      },
+      "provenance": "GITHUB_ARTIFACT_VERIFIED",
+      "source_head": "9c264508080406208ce5dc80cf1952229bcbc56c",
+      "width": 1080,
+      "height": 1920,
+      "samples": 32,
+      "blender_version": "5.0.1"
+    },
+    {
+      "frame": 110,
+      "directory": "artifact-frames/16543985606",
+      "beauty": "frame_000110.png",
+      "beauty_sha256": "73fa33c328348401481b236dce1f04a930ea669019daf8db87205fa935a8af46",
+      "no_fx": {
+        "file": "no_fx/frame_000110.png",
+        "sha256": "e3e704de81186a1e87c5aa3bc82cc0ba1134877aab5421835e84e0dea5050dea",
+        "bytes": 1011180
+      },
+      "provenance": "GITHUB_ARTIFACT_VERIFIED",
+      "source_head": "9c264508080406208ce5dc80cf1952229bcbc56c",
+      "width": 1080,
+      "height": 1920,
+      "samples": 32,
+      "blender_version": "5.0.1"
+    },
+    {
+      "frame": 230,
+      "directory": "mirror_label_retest_r04",
+      "beauty": "frame_000230.png",
+      "beauty_sha256": "47628a7bc817be75c8158e9f98ce346b1797eb16ac70e2142074552ac2477282",
+      "no_fx": {
+        "file": "no_fx/frame_000230.png",
+        "sha256": "1ef85987ae4984bc5adf1e02681d0de7ec2b66e729747eecbbd93e9e097d850b",
+        "bytes": 1017384
+      },
+      "provenance": "LOCAL_BLENDER_NATIVE_PROOF",
+      "source_head": null,
+      "width": 1080,
+      "height": 1920,
+      "samples": 32,
+      "blender_version": "5.0.1"
+    },
+    {
+      "frame": 285,
+      "directory": "artifact-frames/16544265496",
+      "beauty": "frame_000285.png",
+      "beauty_sha256": "84c3046a1f1c720c0641d669b202951aa25e84ac08bf077b3e712523e7bf2e4c",
+      "no_fx": {
+        "file": "no_fx/frame_000285.png",
+        "sha256": "bc7bf266fad203ec6cff1bf707c1bf2b098bebd05e112a099a4d062d2b6dc26e",
+        "bytes": 1067056
+      },
+      "provenance": "GITHUB_ARTIFACT_VERIFIED",
+      "source_head": "9c264508080406208ce5dc80cf1952229bcbc56c",
+      "width": 1080,
+      "height": 1920,
+      "samples": 32,
+      "blender_version": "5.0.1"
+    },
+    {
+      "frame": 516,
+      "directory": "artifact-frames/16544265496",
+      "beauty": "frame_000516.png",
+      "beauty_sha256": "0d2642f1940b2eebf91c218a72963af2a42c68fee2c6bbb2b8026a6a15b49d41",
+      "no_fx": {
+        "file": "no_fx/frame_000516.png",
+        "sha256": "4e3c33e817efe1e46337066a19255aacc659ed11d8774c292497510bacee978a",
+        "bytes": 1032795
+      },
+      "provenance": "GITHUB_ARTIFACT_VERIFIED",
+      "source_head": "9c264508080406208ce5dc80cf1952229bcbc56c",
+      "width": 1080,
+      "height": 1920,
+      "samples": 32,
+      "blender_version": "5.0.1"
+    },
+    {
+      "frame": 660,
+      "directory": "artifact-frames/16542236360",
+      "beauty": "frame_000660.png",
+      "beauty_sha256": "5b865a37c79448d08f8c3c0f06f45297877a502f85a3d55dd1df67ce0b9a1b23",
+      "no_fx": {
+        "file": "no_fx/frame_000660.png",
+        "sha256": "0dc16b2fd8a8edd58f6f9ee1eb6564ff3b5a08e157ea7596705ff45d016ee2aa",
+        "bytes": 1073799
+      },
+      "provenance": "GITHUB_ARTIFACT_VERIFIED",
+      "source_head": "9c264508080406208ce5dc80cf1952229bcbc56c",
+      "width": 1080,
+      "height": 1920,
+      "samples": 32,
+      "blender_version": "5.0.1"
+    },
+    {
+      "frame": 720,
+      "directory": "artifact-frames/16542236360",
+      "beauty": "frame_000720.png",
+      "beauty_sha256": "33d0e2b5cede39da45183fb95f83a2991d3909205979d5b899b657d4f47993c4",
+      "no_fx": {
+        "file": "no_fx/frame_000720.png",
+        "sha256": "5fbb9c7fa6caaaeb3e067632904dd445267bde841396a5f4f8fd37669fb7e3d1",
+        "bytes": 1068431
+      },
+      "provenance": "GITHUB_ARTIFACT_VERIFIED",
+      "source_head": "9c264508080406208ce5dc80cf1952229bcbc56c",
+      "width": 1080,
+      "height": 1920,
+      "samples": 32,
+      "blender_version": "5.0.1"
+    },
+    {
+      "frame": 805,
+      "directory": "artifact-frames/16542121251",
+      "beauty": "frame_000805.png",
+      "beauty_sha256": "abdceecab7b3b0e2bc0c9fbb3e24a1de6a9266de3afc591434326a3e4d3f3ebb",
+      "no_fx": {
+        "file": "no_fx/frame_000805.png",
+        "sha256": "8ceb90006a07f6de09aca134a8db5467937fd37978c75c6b81d39ca576753e30",
+        "bytes": 1026772
+      },
+      "provenance": "GITHUB_ARTIFACT_VERIFIED",
+      "source_head": "9c264508080406208ce5dc80cf1952229bcbc56c",
+      "width": 1080,
+      "height": 1920,
+      "samples": 32,
+      "blender_version": "5.0.1"
+    },
+    {
+      "frame": 897,
+      "directory": "g1_local_r04/part_b",
+      "beauty": "frame_000897.png",
+      "beauty_sha256": "8454138d843ac56647d6970c5f6a658d342d8a87fb96d797affaae4a05c569f9",
+      "no_fx": {
+        "file": "no_fx/frame_000897.png",
+        "sha256": "530e42f8e443daf12fe932dcf7d97b4e0ebac35dad1dae81c7b0b4df65521a7c",
+        "bytes": 991110
+      },
+      "provenance": "LOCAL_BLENDER_NATIVE_PROOF",
+      "source_head": null,
+      "width": 1080,
+      "height": 1920,
+      "samples": 32,
+      "blender_version": "5.0.1"
+    },
+    {
+      "frame": 946,
+      "directory": "g1_local_r04/part_b",
+      "beauty": "frame_000946.png",
+      "beauty_sha256": "8c12046cbb2ef685ce23ef2774b55dcbecd219fa0b930c2dd9a827deabb45113",
+      "no_fx": {
+        "file": "no_fx/frame_000946.png",
+        "sha256": "dec87721cfaf8ec9f2f6a158c3e0aae92b9a1f526d342bdfdff3905464943623",
+        "bytes": 997319
+      },
+      "provenance": "LOCAL_BLENDER_NATIVE_PROOF",
+      "source_head": null,
+      "width": 1080,
+      "height": 1920,
+      "samples": 32,
+      "blender_version": "5.0.1"
+    },
+    {
+      "frame": 1013,
+      "directory": "g1_local_r04/part_b",
+      "beauty": "frame_001013.png",
+      "beauty_sha256": "473fb5c0f9e3a6940237e8cd1b5dbf366fa79b32a864c7481f07f629be3eaa8c",
+      "no_fx": {
+        "file": "no_fx/frame_001013.png",
+        "sha256": "6627caee7a6a5003d794bcd8cea595181244d0fac776b287162193b9fde78647",
+        "bytes": 1024069
+      },
+      "provenance": "LOCAL_BLENDER_NATIVE_PROOF",
+      "source_head": null,
+      "width": 1080,
+      "height": 1920,
+      "samples": 32,
+      "blender_version": "5.0.1"
+    },
+    {
+      "frame": 1080,
+      "directory": "artifact-frames/16539738594",
+      "beauty": "frame_001080.png",
+      "beauty_sha256": "9b115d390bb0b7aa9ed8f404ec62e6fd2b20f904373944822c0fc70334e524a8",
+      "no_fx": {
+        "file": "no_fx/frame_001080.png",
+        "sha256": "e55f269d89de2eca179d52d25a1c978af75f42c81866cdc83aa794224c2bc66f",
+        "bytes": 1078520
+      },
+      "provenance": "GITHUB_ARTIFACT_VERIFIED",
+      "source_head": "003cd71496b828ee36075d38470513f7e8025b6b",
+      "width": 1080,
+      "height": 1920,
+      "samples": 32,
+      "blender_version": "5.0.1"
+    }
+  ],
+  "scope_proofs": [
+    "qa/REUSE_SCOPE.json",
+    "qa/R04_LABEL_SCOPE.json"
+  ],
+  "limitations": "Local r04 proof images are identified as local, never presented as GitHub artifact receipts."
+}

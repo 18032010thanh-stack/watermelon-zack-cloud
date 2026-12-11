@@ -1,0 +1,971 @@
+{
+  "schema": "ep01.g2-proof-scope.v1",
+  "status": "RENDER_AND_REVIEW_SCOPE_ONLY",
+  "quality_approval": "NOT_GRANTED",
+  "source": {
+    "motion_file": "ep01_motion.py",
+    "sha256": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
+    "event_contract": "ep01_contract.py",
+    "source_frame_count": 1107,
+    "frame_indexing": "0-based",
+    "range_convention": "[start,end_exclusive)"
+  },
+  "render_profile": {
+    "engine": "BLENDER_CYCLES_CPU",
+    "blender_version": "5.0.1",
+    "width": 540,
+    "height": 960,
+    "fps": 30,
+    "samples": 16,
+    "frame_resampling": false,
+    "beauty": true,
+    "no_fx": "Only the listed risk subranges are additional no-FX outputs; no low-frame-rate substitution."
+  },
+  "audio": {
+    "sfx_source": "audio/SFX_ONLY.wav",
+    "cue_source": "audio/AUDIO_CUES.json",
+    "trim": "Use each proof audio_trim_seconds with PTS reset; preserve source timing.",
+    "music_reference": "Optional private reference only; not cleared production music.",
+    "actual_listening_status": "NOT_TESTED"
+  },
+  "review_method": {
+    "first": "Watch each complete beauty proof at 1x with its real cue-linked SFX.",
+    "second": "Inspect listed no-FX subranges at 1x and frame-step; then return to beauty.",
+    "third": "Inspect review_sample_frames and contact ±1/2 frames within the stated windows.",
+    "claims": "Rendering or numerical checks alone do not grant G2 PASS."
+  },
+  "proofs": [
+    {
+      "id": "G2_OPENING",
+      "title": "Opening contrast, run, jump and landing",
+      "source_range": [
+        0,
+        85
+      ],
+      "full_phase_reason": "Includes the initial walking/running contrast, overtake, jump anticipation, airborne arc, landing, run recovery and final beckon recovery.",
+      "phases": [
+        {
+          "name": "walk_run_contrast_and_overtake",
+          "range": [
+            0,
+            39
+          ]
+        },
+        {
+          "name": "jump_arm_anticipation",
+          "range": [
+            31,
+            39
+          ]
+        },
+        {
+          "name": "jump_and_landing",
+          "range": [
+            39,
+            64
+          ]
+        },
+        {
+          "name": "jump_arm_recovery",
+          "range": [
+            58,
+            71
+          ]
+        },
+        {
+          "name": "run_to_walk_recovery",
+          "range": [
+            61,
+            76
+          ]
+        },
+        {
+          "name": "beckon_and_recovery",
+          "range": [
+            61,
+            85
+          ]
+        }
+      ],
+      "no_fx_subranges": [
+        {
+          "range": [
+            29,
+            43
+          ],
+          "inspect": "Jump anticipation and entry; shoulder, elbows, hips and feet remain continuous."
+        },
+        {
+          "range": [
+            57,
+            77
+          ],
+          "inspect": "Landing at63, raised-arm recovery and run-to-walk transition at75; retain real tread contact."
+        }
+      ],
+      "review_sample_frames": [
+        0,
+        12,
+        24,
+        31,
+        38,
+        39,
+        40,
+        48,
+        57,
+        62,
+        63,
+        64,
+        70,
+        74,
+        75,
+        84
+      ],
+      "review_focus": [
+        "White and yellow have clearly different gaits.",
+        "The jump has readable takeoff, airborne phase and landing.",
+        "Check remaining rapid continuous limb motion at normal playback speed."
+      ],
+      "frame_count": 85,
+      "duration_seconds": 2.8333333333333335,
+      "source_frame_mapping": "output_frame=source_frame-start; Blender_frame=source_frame+1",
+      "audio_trim_seconds": [
+        0.0,
+        2.8333333333333335
+      ],
+      "no_fx_unique_frame_count": 34,
+      "no_fx_unique_source_frames": [
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76
+      ]
+    },
+    {
+      "id": "G2_MIRROR",
+      "title": "Shoulder assist, mirror punch and falling fragments",
+      "source_range": [
+        190,
+        298
+      ],
+      "full_phase_reason": "Starts with the mirror readable and Motivation attracted, then covers the shared shoulder contact, withdrawal, punch anticipation, shatter, recovery and authored fragment exit.",
+      "phases": [
+        {
+          "name": "readable_illusion",
+          "range": [
+            190,
+            198
+          ]
+        },
+        {
+          "name": "shoulder_reach_grip_and_pull",
+          "range": [
+            197,
+            221
+          ]
+        },
+        {
+          "name": "punch_windup",
+          "range": [
+            214,
+            223
+          ]
+        },
+        {
+          "name": "punch_to_contact",
+          "range": [
+            222,
+            231
+          ]
+        },
+        {
+          "name": "punch_recovery",
+          "range": [
+            230,
+            249
+          ]
+        },
+        {
+          "name": "fragment_separation_fall_exit",
+          "range": [
+            230,
+            298
+          ]
+        }
+      ],
+      "no_fx_subranges": [
+        {
+          "range": [
+            196,
+            222
+          ],
+          "inspect": "Shoulder contact208, independent silhouettes and assisting elbow motion around204."
+        },
+        {
+          "range": [
+            213,
+            249
+          ],
+          "inspect": "Complete windup, strike, exact hand-to-glass contact230 and recovery; inspect frame224 and the continuous fast elbow motion."
+        },
+        {
+          "range": [
+            247,
+            258
+          ],
+          "inspect": "Shards continue physically across the scene255 boundary."
+        },
+        {
+          "range": [
+            286,
+            298
+          ],
+          "inspect": "Final fragments leave or finish their authored fade without a premature visibility cutoff."
+        }
+      ],
+      "review_sample_frames": [
+        190,
+        197,
+        203,
+        204,
+        207,
+        208,
+        209,
+        214,
+        221,
+        222,
+        223,
+        224,
+        229,
+        230,
+        231,
+        236,
+        248,
+        255,
+        275,
+        297
+      ],
+      "review_focus": [
+        "The helper hand reaches the actual shoulder before Motivation moves away.",
+        "Punch contact remains visible without flash.",
+        "Fragments begin at the glass and continue through the next scene boundary."
+      ],
+      "frame_count": 108,
+      "duration_seconds": 3.6,
+      "source_frame_mapping": "output_frame=source_frame-start; Blender_frame=source_frame+1",
+      "audio_trim_seconds": [
+        6.333333333333333,
+        9.933333333333334
+      ],
+      "no_fx_unique_frame_count": 74,
+      "no_fx_unique_source_frames": [
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222,
+        223,
+        224,
+        225,
+        226,
+        227,
+        228,
+        229,
+        230,
+        231,
+        232,
+        233,
+        234,
+        235,
+        236,
+        237,
+        238,
+        239,
+        240,
+        241,
+        242,
+        243,
+        244,
+        245,
+        246,
+        247,
+        248,
+        249,
+        250,
+        251,
+        252,
+        253,
+        254,
+        255,
+        256,
+        257,
+        286,
+        287,
+        288,
+        289,
+        290,
+        291,
+        292,
+        293,
+        294,
+        295,
+        296,
+        297
+      ]
+    },
+    {
+      "id": "G2_SUPPORT_CHAIN",
+      "title": "Trip support, chain pull, rescue, break and release",
+      "source_range": [
+        498,
+        780
+      ],
+      "full_phase_reason": "One continuous 9.4-second proof is required to preserve the complete support-to-chain-to-rescue state sequence; splitting at scene boundaries would hide the transitions under review.",
+      "phases": [
+        {
+          "name": "trip_support_and_recovery",
+          "range": [
+            498,
+            534
+          ]
+        },
+        {
+          "name": "chain_spawn_and_ankle_attachment",
+          "range": [
+            540,
+            573
+          ]
+        },
+        {
+          "name": "drag_and_shared_hand_grab",
+          "range": [
+            560,
+            613
+          ]
+        },
+        {
+          "name": "raised_chained_knee_and_rope_pickup",
+          "range": [
+            628,
+            663
+          ]
+        },
+        {
+          "name": "loaded_pull_and_chain_break",
+          "range": [
+            660,
+            733
+          ]
+        },
+        {
+          "name": "broken_chain_recoil_and_recovery",
+          "range": [
+            720,
+            750
+          ]
+        },
+        {
+          "name": "shared_hand_release_and_walking_recovery",
+          "range": [
+            750,
+            780
+          ]
+        }
+      ],
+      "no_fx_subranges": [
+        {
+          "range": [
+            498,
+            534
+          ],
+          "inspect": "Trip510 and support516; check support-body onset508 and complete recovery through533."
+        },
+        {
+          "range": [
+            554,
+            573
+          ],
+          "inspect": "Ankle attachment560 and chain tension under actual backward progress."
+        },
+        {
+          "range": [
+            594,
+            613
+          ],
+          "inspect": "Shared hand contact600; both actor rigs use the same anchor."
+        },
+        {
+          "range": [
+            626,
+            663
+          ],
+          "inspect": "Chained knee rises, hero lowers stance, reaches the real rope and acquires it at660; inspect650/651/659/660 for anchor continuity."
+        },
+        {
+          "range": [
+            694,
+            739
+          ],
+          "inspect": "Loaded stance, chain tension, break720 and independent recoil; hand and knee poses stay continuous through737/738."
+        },
+        {
+          "range": [
+            750,
+            775
+          ],
+          "inspect": "Release756 and recovery to770; check756/757/758/759 for hand and elbow continuity."
+        }
+      ],
+      "review_sample_frames": [
+        498,
+        501,
+        507,
+        508,
+        509,
+        510,
+        515,
+        516,
+        517,
+        527,
+        533,
+        540,
+        554,
+        559,
+        560,
+        561,
+        585,
+        594,
+        599,
+        600,
+        601,
+        628,
+        646,
+        650,
+        651,
+        658,
+        659,
+        660,
+        661,
+        690,
+        699,
+        719,
+        720,
+        721,
+        732,
+        737,
+        738,
+        750,
+        755,
+        756,
+        757,
+        758,
+        759,
+        770,
+        779
+      ],
+      "review_focus": [
+        "Physical backward travel and a planted support foot make the pull readable.",
+        "The free hand reaches an actual chain segment before lifting it.",
+        "Broken chain endpoints detach from Motivation and follow their own fall.",
+        "The rescued character remains supported and recovers into walking."
+      ],
+      "frame_count": 282,
+      "duration_seconds": 9.4,
+      "source_frame_mapping": "output_frame=source_frame-start; Blender_frame=source_frame+1",
+      "audio_trim_seconds": [
+        16.6,
+        26.0
+      ],
+      "no_fx_unique_frame_count": 181,
+      "no_fx_unique_source_frames": [
+        498,
+        499,
+        500,
+        501,
+        502,
+        503,
+        504,
+        505,
+        506,
+        507,
+        508,
+        509,
+        510,
+        511,
+        512,
+        513,
+        514,
+        515,
+        516,
+        517,
+        518,
+        519,
+        520,
+        521,
+        522,
+        523,
+        524,
+        525,
+        526,
+        527,
+        528,
+        529,
+        530,
+        531,
+        532,
+        533,
+        554,
+        555,
+        556,
+        557,
+        558,
+        559,
+        560,
+        561,
+        562,
+        563,
+        564,
+        565,
+        566,
+        567,
+        568,
+        569,
+        570,
+        571,
+        572,
+        594,
+        595,
+        596,
+        597,
+        598,
+        599,
+        600,
+        601,
+        602,
+        603,
+        604,
+        605,
+        606,
+        607,
+        608,
+        609,
+        610,
+        611,
+        612,
+        626,
+        627,
+        628,
+        629,
+        630,
+        631,
+        632,
+        633,
+        634,
+        635,
+        636,
+        637,
+        638,
+        639,
+        640,
+        641,
+        642,
+        643,
+        644,
+        645,
+        646,
+        647,
+        648,
+        649,
+        650,
+        651,
+        652,
+        653,
+        654,
+        655,
+        656,
+        657,
+        658,
+        659,
+        660,
+        661,
+        662,
+        694,
+        695,
+        696,
+        697,
+        698,
+        699,
+        700,
+        701,
+        702,
+        703,
+        704,
+        705,
+        706,
+        707,
+        708,
+        709,
+        710,
+        711,
+        712,
+        713,
+        714,
+        715,
+        716,
+        717,
+        718,
+        719,
+        720,
+        721,
+        722,
+        723,
+        724,
+        725,
+        726,
+        727,
+        728,
+        729,
+        730,
+        731,
+        732,
+        733,
+        734,
+        735,
+        736,
+        737,
+        738,
+        750,
+        751,
+        752,
+        753,
+        754,
+        755,
+        756,
+        757,
+        758,
+        759,
+        760,
+        761,
+        762,
+        763,
+        764,
+        765,
+        766,
+        767,
+        768,
+        769,
+        770,
+        771,
+        772,
+        773,
+        774
+      ]
+    },
+    {
+      "id": "G2_CLOCK_GAG",
+      "title": "Clock callback, throw, catch, return, impact and reaction",
+      "source_range": [
+        850,
+        975
+      ],
+      "full_phase_reason": "Includes the callback preparation, antagonist throw, complete duck/catch/overhand return, impact and full authored reaction/recovery through974. The visible rebound is sampled throughout this window; its later descent is covered by the full preview.",
+      "phases": [
+        {
+          "name": "callback_ring_and_windup",
+          "range": [
+            850,
+            878
+          ]
+        },
+        {
+          "name": "incoming_flight_and_duck",
+          "range": [
+            878,
+            898
+          ]
+        },
+        {
+          "name": "catch_and_short_hold",
+          "range": [
+            897,
+            905
+          ]
+        },
+        {
+          "name": "grip_rotation_and_overhand_windup",
+          "range": [
+            904,
+            924
+          ]
+        },
+        {
+          "name": "return_release_and_flight",
+          "range": [
+            923,
+            947
+          ]
+        },
+        {
+          "name": "head_contact_and_comic_recoil",
+          "range": [
+            946,
+            951
+          ]
+        },
+        {
+          "name": "fall_surprise_and_recovery",
+          "range": [
+            950,
+            975
+          ]
+        }
+      ],
+      "no_fx_subranges": [
+        {
+          "range": [
+            870,
+            881
+          ],
+          "inspect": "Windup and release878; exact object grip, angle and world-position continuity."
+        },
+        {
+          "range": [
+            883,
+            900
+          ],
+          "inspect": "The clock clears the ducking head, torso and arms, especially892/896, then reaches the catching hand897."
+        },
+        {
+          "range": [
+            902,
+            932
+          ],
+          "inspect": "Held clock rotates about its grip; safe overhand path914/919/923 and continuous release929."
+        },
+        {
+          "range": [
+            940,
+            962
+          ],
+          "inspect": "Clear approach, head contact946, reaction and 4-frame comic beat; keep the actual impact visible."
+        },
+        {
+          "range": [
+            960,
+            975
+          ],
+          "inspect": "Rebound stays away from both heroes; antagonist recovery reaches974 without a pose reset."
+        }
+      ],
+      "review_sample_frames": [
+        850,
+        852,
+        864,
+        872,
+        877,
+        878,
+        879,
+        883,
+        888,
+        892,
+        896,
+        897,
+        898,
+        904,
+        912,
+        914,
+        919,
+        923,
+        928,
+        929,
+        930,
+        936,
+        940,
+        945,
+        946,
+        947,
+        948,
+        949,
+        950,
+        951,
+        952,
+        960,
+        961,
+        973,
+        974
+      ],
+      "review_focus": [
+        "One continuously retained clock is used in setup and callback.",
+        "Motivation ducks clear of the entire throw path.",
+        "Catch, hold, windup, release, flight, head contact and bounce remain distinct.",
+        "Use the actual cue-linked BONG at946; listening is a separate required review."
+      ],
+      "frame_count": 125,
+      "duration_seconds": 4.166666666666667,
+      "source_frame_mapping": "output_frame=source_frame-start; Blender_frame=source_frame+1",
+      "audio_trim_seconds": [
+        28.333333333333332,
+        32.5
+      ],
+      "no_fx_unique_frame_count": 93,
+      "no_fx_unique_source_frames": [
+        870,
+        871,
+        872,
+        873,
+        874,
+        875,
+        876,
+        877,
+        878,
+        879,
+        880,
+        883,
+        884,
+        885,
+        886,
+        887,
+        888,
+        889,
+        890,
+        891,
+        892,
+        893,
+        894,
+        895,
+        896,
+        897,
+        898,
+        899,
+        902,
+        903,
+        904,
+        905,
+        906,
+        907,
+        908,
+        909,
+        910,
+        911,
+        912,
+        913,
+        914,
+        915,
+        916,
+        917,
+        918,
+        919,
+        920,
+        921,
+        922,
+        923,
+        924,
+        925,
+        926,
+        927,
+        928,
+        929,
+        930,
+        931,
+        940,
+        941,
+        942,
+        943,
+        944,
+        945,
+        946,
+        947,
+        948,
+        949,
+        950,
+        951,
+        952,
+        953,
+        954,
+        955,
+        956,
+        957,
+        958,
+        959,
+        960,
+        961,
+        962,
+        963,
+        964,
+        965,
+        966,
+        967,
+        968,
+        969,
+        970,
+        971,
+        972,
+        973,
+        974
+      ]
+    }
+  ],
+  "totals": {
+    "beauty_frames": 600,
+    "beauty_duration_seconds": 20.0,
+    "additional_no_fx_unique_frames": 382,
+    "maximum_total_frame_renders_if_all_no_fx_outputs_are_needed": 982
+  },
+  "gate_dependencies": {
+    "G1": "Pending native artifact retrieval/review. This file does not change G1 status.",
+    "G2": "Pending rendering and actual motion/audio review.",
+    "full_final": "Blocked by actual audio perception and other unmet Master gates; this scope is not final-render authorization."
+  }
+}

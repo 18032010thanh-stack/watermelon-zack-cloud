@@ -1,0 +1,191 @@
+{
+  "review_type": "BOUNDED_ACTUAL_PNG_FRAME_INSPECTION",
+  "created_utc": "2026-12-11T16:07:27.100969+00:00",
+  "status": "FAIL_KNOWN_MAJOR_LABEL_PROP_COLLISION",
+  "episode_revision": "r03",
+  "motion_source_sha256": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
+  "scope": "Clock throw, catch, held return, impact and reaction. Actual existing native Blender PNGs only; no source edits, no expanded scene audit.",
+  "method": "Directly viewed full actual PNGs F897,F929,F946 and a 16-frame contact sheet made from existing PNG crops. Crop retains original pixel scale (450x460 crop from540x960); excludes empty borders only.",
+  "playback_1x": "NOT_TESTED",
+  "playback_slow": "NOT_TESTED",
+  "listening": "NOT_TESTED",
+  "native_1080_final_qa": "NOT_TESTED",
+  "manifest_profile": {
+    "part_a": {
+      "task_id": "stair-forward-ep01-20261211",
+      "episode_revision": "r03",
+      "width": 540,
+      "height": 960,
+      "fps": 30,
+      "samples": 16,
+      "seed": 411201,
+      "render_engine": "BLENDER_CYCLES_CPU",
+      "blender_version": "5.0.1",
+      "head_sha": null,
+      "status": "rendered_not_visually_approved"
+    },
+    "part_b": {
+      "task_id": "stair-forward-ep01-20261211",
+      "episode_revision": "r03",
+      "width": 540,
+      "height": 960,
+      "fps": 30,
+      "samples": 16,
+      "seed": 411201,
+      "render_engine": "BLENDER_CYCLES_CPU",
+      "blender_version": "5.0.1",
+      "head_sha": null,
+      "status": "rendered_not_visually_approved"
+    }
+  },
+  "findings": [
+    {
+      "id": "CLOCK_LABEL_01",
+      "severity": "MAJOR",
+      "status": "OPEN",
+      "observed_frames": [
+        913,
+        920,
+        926,
+        929
+      ],
+      "finding": "Held and windup clock crosses DISCIPLINE text. In these actual images the clock face/bell region overlaps the white glyph area; portions of both the label and prop become visually merged.",
+      "recommendation": "Reserve the clock silhouette including bells in label placement. Use a stable offset across the held/windup phase to avoid introducing label jitter."
+    },
+    {
+      "id": "CLOCK_LABEL_02",
+      "severity": "MAJOR",
+      "status": "OPEN",
+      "observed_frames": [
+        954
+      ],
+      "finding": "Rebounding clock overlaps the beginning of the DISTRACTION label above the recoiling antagonist.",
+      "recommendation": "Include the post-impact clock trajectory in the antagonist label avoidance region."
+    },
+    {
+      "id": "CLOCK_LABEL_03",
+      "severity": "MINOR",
+      "status": "OPEN",
+      "observed_frames": [
+        893
+      ],
+      "finding": "Inbound clock rim/bell region touches or overlaps the left edge of MOTIVATION lettering. Separation is insufficient at the proof resolution.",
+      "recommendation": "Check the nearby inbound frames when reserving the prop trajectory in label layout."
+    }
+  ],
+  "visible_positive_observations": [
+    {
+      "frames": [
+        878,
+        883,
+        897,
+        900,
+        929,
+        935,
+        942,
+        946,
+        954
+      ],
+      "observation": "The same red-rim twin-bell clock remains recognisable across throw, catch, reversed hold, return and rebound."
+    },
+    {
+      "frames": [
+        897,
+        900
+      ],
+      "observation": "White hand and clock grip relationship are visible; the crouching yellow figure is distinguishable from the white catcher in these inspected frames."
+    },
+    {
+      "frames": [
+        945,
+        946,
+        949
+      ],
+      "observation": "Clock/head meeting and subsequent recoil can be distinguished in individual images; no solid flash hides the contact region."
+    }
+  ],
+  "evidence": [
+    {
+      "frame": 875,
+      "path": "/workspace/scratch/0d8a68b1972a/ep01/authoring_clock_r03/part_a/frame_000875.png",
+      "sha256": "654e2b4ac5f2c17eec0ec20a92e1fe842cff1ef4b488b3e6bf2cd326907213e3"
+    },
+    {
+      "frame": 878,
+      "path": "/workspace/scratch/0d8a68b1972a/ep01/authoring_clock_r03/part_a/frame_000878.png",
+      "sha256": "f7bafa6f009222c2c25f17be88cad7d510c729f7009f41ae565cc36756bf6f12"
+    },
+    {
+      "frame": 883,
+      "path": "/workspace/scratch/0d8a68b1972a/ep01/authoring_clock_r03/part_a/frame_000883.png",
+      "sha256": "762df2585f93595a18cf2a6ffbca3eaeab7022858ac65cd0fdf8629452c2f684"
+    },
+    {
+      "frame": 893,
+      "path": "/workspace/scratch/0d8a68b1972a/ep01/authoring_clock_r03/part_a/frame_000893.png",
+      "sha256": "edd6eef9b878abe237d027027324b6ce3b61a364a24ffe8b7f28a3de0863a4a1"
+    },
+    {
+      "frame": 897,
+      "path": "/workspace/scratch/0d8a68b1972a/ep01/authoring_clock_r03/part_a/frame_000897.png",
+      "sha256": "e0939f09c468193fd9f13abdf74e26a0e3545272ad6ef51f59e9e4cc4e769792"
+    },
+    {
+      "frame": 900,
+      "path": "/workspace/scratch/0d8a68b1972a/ep01/authoring_clock_r03/part_a/frame_000900.png",
+      "sha256": "40529913bc8a7cff50e2e45ea94b36385f986f8c2e15ee8229aff153868b349f"
+    },
+    {
+      "frame": 913,
+      "path": "/workspace/scratch/0d8a68b1972a/ep01/authoring_clock_r03/part_b/frame_000913.png",
+      "sha256": "26be5fcf66b13f7ddbd77b869ba53c9c4915bb96caa09a5f250c87a52303a982"
+    },
+    {
+      "frame": 920,
+      "path": "/workspace/scratch/0d8a68b1972a/ep01/authoring_clock_r03/part_b/frame_000920.png",
+      "sha256": "707cb643f019f89bd11a464259d1b0c78b387066d722c5c6ef64be707a69e93b"
+    },
+    {
+      "frame": 926,
+      "path": "/workspace/scratch/0d8a68b1972a/ep01/authoring_clock_r03/part_b/frame_000926.png",
+      "sha256": "f9b082e8c83ba2206bdf5106fe8ee33ed948337abcdac52b95da6c8aec9d148c"
+    },
+    {
+      "frame": 929,
+      "path": "/workspace/scratch/0d8a68b1972a/ep01/authoring_clock_r03/part_b/frame_000929.png",
+      "sha256": "2753ccf53d4d0e41fd6a8574a946f9156e52cb7e78153711cab5249ecdca52cb"
+    },
+    {
+      "frame": 935,
+      "path": "/workspace/scratch/0d8a68b1972a/ep01/authoring_clock_r03/part_b/frame_000935.png",
+      "sha256": "e1707723130d6fab7c1bd46055a6e35ea22b15f28da2ded85394bf6ab1f2ea49"
+    },
+    {
+      "frame": 942,
+      "path": "/workspace/scratch/0d8a68b1972a/ep01/authoring_clock_r03/part_b/frame_000942.png",
+      "sha256": "a127b45fb5471838965fd8fca9cce1d4d32e8b858c72541e9b4138c630c91c30"
+    },
+    {
+      "frame": 945,
+      "path": "/workspace/scratch/0d8a68b1972a/ep01/authoring_clock_r03/part_b/frame_000945.png",
+      "sha256": "b13bffed582da9f0e25911cc44b97b3816e6e7aa4b35c2c81be78cf7a6d8537f"
+    },
+    {
+      "frame": 946,
+      "path": "/workspace/scratch/0d8a68b1972a/ep01/authoring_clock_r03/part_b/frame_000946.png",
+      "sha256": "c8e82dcbbbb02f377b30d0f04bdfbe2793e4891ea52c3f9776d7b75e22cf7c53"
+    },
+    {
+      "frame": 949,
+      "path": "/workspace/scratch/0d8a68b1972a/ep01/authoring_clock_r03/part_b/frame_000949.png",
+      "sha256": "3db33bc1800dc07dd22e59c45b04d28a8abc2fd0f9a66bc93d77e7c03de13de6"
+    },
+    {
+      "frame": 954,
+      "path": "/workspace/scratch/0d8a68b1972a/ep01/authoring_clock_r03/part_b/frame_000954.png",
+      "sha256": "e10973ce51ce409d93a935816d03d8055ab68e3560c252b9ed5a816bfb18606a"
+    }
+  ],
+  "contact_sheet": "/workspace/scratch/0d8a68b1972a/ep01/qa/NATIVE_CLOCK_REVIEW_CONTACT.jpg",
+  "limits": "These are selected frame observations. They do not establish continuous motion, timing quality, 3-5frame comedy hold, catch/release continuity, or audible BONG synchronization. Those require playback/listening and their dedicated tests."
+}

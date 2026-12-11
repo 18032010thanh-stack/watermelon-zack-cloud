@@ -1,6 +1,6 @@
 {
   "episode_id": "EP01_DISCIPLINE_MOTIVATION",
-  "revision": "r03",
+  "revision": "r04",
   "format": {
     "sample_rate": 48000,
     "channels": 2,
@@ -13,7 +13,7 @@
   "cue_status": "IMPLEMENTED_NOT_LISTENED",
   "event_sync": {
     "source": "ep01_contract.py",
-    "sha256": "700c77b8e6a9ee4b443bb7d437b31fbe42f93bd22cac294f6b8895b413dd5fa2",
+    "sha256": "493e8037cbfe354727bcb90104be246789c6178f37c78a5b2e64a462c3b81461",
     "primary_contacts": 21,
     "status": "SYNCED_TO_SHARED_EVENT_CONTRACT"
   },
@@ -43,28 +43,7 @@
     "music_rights_are_separate": true
   },
   "global_sfx_attenuation_db": 0.0,
-  "reference": {
-    "file_name": "MASTER_SOURCE_MIX.m4a",
-    "sha256": "81b031e6decc9b4a61a36e51f7762551606bdf5c55aafd940ca39824418013a9",
-    "edit_start_s": 0,
-    "duration_s": 36.9,
-    "gain_db": -7.0,
-    "clean_music": false,
-    "tempo_changed": false,
-    "time_stretch": false,
-    "private_only": true,
-    "publication_rights": "UNVERIFIED",
-    "legacy_sfx_presence": "POSSIBLE_NOT_LISTENED",
-    "music_identity": "UNVERIFIED",
-    "gag_duck": {
-      "contact_frame": 946,
-      "attack_ms": 20,
-      "hold_ms": 140,
-      "release_ms": 180,
-      "depth_db": 6
-    },
-    "additional_mix_attenuation_db": 0.0
-  },
+  "reference": null,
   "stats": {
     "FOLEY": {
       "samples": 1771200,
@@ -131,28 +110,6 @@
       "rms_dbfs": -33.36,
       "finite": true,
       "sample_clipping": false
-    },
-    "PRIVATE_SOURCE_REFERENCE_PLUS_SFX": {
-      "samples": 1771200,
-      "sample_rate": 48000,
-      "channels": 2,
-      "duration_s": 36.9,
-      "sample_peak_dbfs": -5.49,
-      "true_peak_4x_dbtp": -5.482,
-      "rms_dbfs": -20.144,
-      "finite": true,
-      "sample_clipping": false
-    },
-    "PRIVATE_MUSIC_REFERENCE_NOT_CLEAN": {
-      "samples": 1771200,
-      "sample_rate": 48000,
-      "channels": 2,
-      "duration_s": 36.9,
-      "sample_peak_dbfs": -8.68,
-      "true_peak_4x_dbtp": -8.674,
-      "rms_dbfs": -20.352,
-      "finite": true,
-      "sample_clipping": false
     }
   },
   "files": [
@@ -197,18 +154,6 @@
       "bytes": 768044,
       "sha256": "e709933f7b0b5ed3bf129bee223bed6a2fa683c31c4b17aa6a1de5d4e1293899",
       "public_safe_no_third_party_samples": true
-    },
-    {
-      "file": "PRIVATE_SOURCE_REFERENCE_PLUS_SFX.wav",
-      "bytes": 7084844,
-      "sha256": "f72154ecd464d82587443d81ab9f7fda86e19e618cf9a51db989c0d3c187a2b5",
-      "public_safe_no_third_party_samples": false
-    },
-    {
-      "file": "PRIVATE_MUSIC_REFERENCE_NOT_CLEAN.wav",
-      "bytes": 7084844,
-      "sha256": "b9431d185b15a798221ce7a8c0fc9a2695432615fd8c17e5379887d8a85bc4ef",
-      "public_safe_no_third_party_samples": false
     }
   ],
   "limitations": [

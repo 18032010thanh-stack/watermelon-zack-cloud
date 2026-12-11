@@ -1,0 +1,340 @@
+{
+  "schema_version": 1,
+  "review": "G1_R04_VISUAL_B",
+  "created_utc": "2026-12-11T16:15:31.633998+00:00",
+  "scope_status": "PASS_FOR_SIX_NATIVE_STILL_PAIRS_WITH_ONE_MINOR_OBSERVATION",
+  "gate_scope": "Second half of G1 only; not a complete G1/G2/G3 approval or final acceptance.",
+  "episode_target_revision": "r04",
+  "motion_sha256": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
+  "method": "Directly viewed all12 supplied full1080x1920 PNGs, beauty and no-FX. Verified each file SHA against its render manifest. No source edits.",
+  "remote_artifact_validation_note": "Parent reported six downloaded artifacts V10-ingested with digest/CRC verification. This review independently checks the selected PNG hashes against render manifests; it does not repeat remote archive transfer verification.",
+  "source_reuse_note": "Older GitHub frames require the existing scoped reuse evidence to map to r04. Local native r04 F897/F946/F1013 were reviewed visually; their new remote receipts remain pending.",
+  "frames": [
+    {
+      "frame": 720,
+      "status": "PASS_FOR_INSPECTED_STILL",
+      "provenance": "GITHUB_ARTIFACT",
+      "artifact_id": 16542236360,
+      "remote_r04_receipt_status": "ROOT_REPORTED_V10_INGEST_DIGEST_CRC_VERIFIED",
+      "render_manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16542236360/render_manifest.json",
+      "render_manifest_sha256": "b4c3ec45813de3d55d2259b8d7dd881968c3153adc83a4e7e91a6b06dafd6224",
+      "profile": {
+        "episode_revision": "r03",
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "samples": 32,
+        "seed": 411201,
+        "render_engine": "BLENDER_CYCLES_CPU",
+        "blender_version": "5.0.1",
+        "head_sha": "9c264508080406208ce5dc80cf1952229bcbc56c"
+      },
+      "modes": {
+        "beauty": {
+          "path": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16542236360/frame_000720.png",
+          "sha256": "33d0e2b5cede39da45183fb95f83a2991d3909205979d5b899b657d4f47993c4",
+          "matches_render_manifest": true,
+          "dimensions": [
+            1080,
+            1920
+          ],
+          "directly_viewed": true
+        },
+        "no_fx": {
+          "path": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16542236360/no_fx/frame_000720.png",
+          "sha256": "5fbb9c7fa6caaaeb3e067632904dd445267bde841396a5f4f8fd37669fb7e3d1",
+          "matches_render_manifest": true,
+          "dimensions": [
+            1080,
+            1920
+          ],
+          "directly_viewed": true
+        }
+      },
+      "actual_observations": [
+        "White, yellow and purple round heads are distinct. All three labels are readable and clear of heads/clock.",
+        "White lowered hand meets the purple chain junction; links and the yellow ankle region remain visible in no-FX.",
+        "Small beauty accent marks do not conceal the break anchor. This is the exact onset still, so subsequent separation/recoil is not established here.",
+        "Antagonist retains the same red twin-bell clock in the upper-right hand; stairs and character feet remain in frame."
+      ],
+      "geometry_contact_readability": "PASS_ON_INSPECTED_STILL",
+      "labels": "PASS_ON_INSPECTED_STILL",
+      "playback": "NOT_TESTED",
+      "audio": "NOT_TESTED"
+    },
+    {
+      "frame": 805,
+      "status": "PASS_FOR_INSPECTED_STILL",
+      "provenance": "GITHUB_ARTIFACT",
+      "artifact_id": 16542121251,
+      "remote_r04_receipt_status": "ROOT_REPORTED_V10_INGEST_DIGEST_CRC_VERIFIED",
+      "render_manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16542121251/render_manifest.json",
+      "render_manifest_sha256": "4b4e8adc2ecf625f862b8371cbd534e18018f6a2dc29610816dce88fc363fd7a",
+      "profile": {
+        "episode_revision": "r03",
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "samples": 32,
+        "seed": 411201,
+        "render_engine": "BLENDER_CYCLES_CPU",
+        "blender_version": "5.0.1",
+        "head_sha": "9c264508080406208ce5dc80cf1952229bcbc56c"
+      },
+      "modes": {
+        "beauty": {
+          "path": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16542121251/frame_000805.png",
+          "sha256": "abdceecab7b3b0e2bc0c9fbb3e24a1de6a9266de3afc591434326a3e4d3f3ebb",
+          "matches_render_manifest": true,
+          "dimensions": [
+            1080,
+            1920
+          ],
+          "directly_viewed": true
+        },
+        "no_fx": {
+          "path": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16542121251/no_fx/frame_000805.png",
+          "sha256": "8ceb90006a07f6de09aca134a8db5467937fd37978c75c6b81d39ca576753e30",
+          "matches_render_manifest": true,
+          "dimensions": [
+            1080,
+            1920
+          ],
+          "directly_viewed": true
+        }
+      },
+      "actual_observations": [
+        "The giant purple hand connects visually to the antagonist arm. Its palm surface and the separate white/yellow hand endpoints are visible in no-FX.",
+        "White and yellow heads, torsos and bent support legs remain distinguishable despite the intended close cooperation.",
+        "Persistent clock is legible in the antagonist other hand. Labels do not collide with heads, hands or props.",
+        "Warm tread edges, dark stair face and deep blue-black backdrop preserve the reference series palette."
+      ],
+      "geometry_contact_readability": "PASS_ON_INSPECTED_STILL",
+      "labels": "PASS_ON_INSPECTED_STILL",
+      "playback": "NOT_TESTED",
+      "audio": "NOT_TESTED"
+    },
+    {
+      "frame": 897,
+      "status": "PASS_FOR_INSPECTED_STILL",
+      "provenance": "LOCAL_NATIVE_R04_PROOF",
+      "artifact_id": null,
+      "remote_r04_receipt_status": "PENDING",
+      "render_manifest": "/workspace/scratch/0d8a68b1972a/ep01/g1_local_r04/part_b/render_manifest.json",
+      "render_manifest_sha256": "638ca89d304ecbb7ded162c6fcf4c16a7541a5f56d150a327160d2eaf7800e1e",
+      "profile": {
+        "episode_revision": "r04",
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "samples": 32,
+        "seed": 411201,
+        "render_engine": "BLENDER_CYCLES_CPU",
+        "blender_version": "5.0.1",
+        "head_sha": null
+      },
+      "modes": {
+        "beauty": {
+          "path": "/workspace/scratch/0d8a68b1972a/ep01/g1_local_r04/part_b/frame_000897.png",
+          "sha256": "8454138d843ac56647d6970c5f6a658d342d8a87fb96d797affaae4a05c569f9",
+          "matches_render_manifest": true,
+          "dimensions": [
+            1080,
+            1920
+          ],
+          "directly_viewed": true
+        },
+        "no_fx": {
+          "path": "/workspace/scratch/0d8a68b1972a/ep01/g1_local_r04/part_b/no_fx/frame_000897.png",
+          "sha256": "530e42f8e443daf12fe932dcf7d97b4e0ebac35dad1dae81c7b0b4df65521a7c",
+          "matches_render_manifest": true,
+          "dimensions": [
+            1080,
+            1920
+          ],
+          "directly_viewed": true
+        }
+      },
+      "actual_observations": [
+        "White hand and clock top grip are visible; twin bells and red rim are recognisable.",
+        "Yellow ducking silhouette is separate from the white catcher; the clock is above the yellow torso rather than hidden by it.",
+        "All three names occupy the reserved upper bands and remain clear of the clock and actor heads in beauty/no-FX.",
+        "This still verifies readability at catch, not approach continuity or impact timing."
+      ],
+      "geometry_contact_readability": "PASS_ON_INSPECTED_STILL",
+      "labels": "PASS_ON_INSPECTED_STILL",
+      "playback": "NOT_TESTED",
+      "audio": "NOT_TESTED"
+    },
+    {
+      "frame": 946,
+      "status": "PASS_FOR_INSPECTED_STILL_WITH_MINOR_NOTE",
+      "provenance": "LOCAL_NATIVE_R04_PROOF",
+      "artifact_id": null,
+      "remote_r04_receipt_status": "PENDING",
+      "render_manifest": "/workspace/scratch/0d8a68b1972a/ep01/g1_local_r04/part_b/render_manifest.json",
+      "render_manifest_sha256": "638ca89d304ecbb7ded162c6fcf4c16a7541a5f56d150a327160d2eaf7800e1e",
+      "profile": {
+        "episode_revision": "r04",
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "samples": 32,
+        "seed": 411201,
+        "render_engine": "BLENDER_CYCLES_CPU",
+        "blender_version": "5.0.1",
+        "head_sha": null
+      },
+      "modes": {
+        "beauty": {
+          "path": "/workspace/scratch/0d8a68b1972a/ep01/g1_local_r04/part_b/frame_000946.png",
+          "sha256": "8c12046cbb2ef685ce23ef2774b55dcbecd219fa0b930c2dd9a827deabb45113",
+          "matches_render_manifest": true,
+          "dimensions": [
+            1080,
+            1920
+          ],
+          "directly_viewed": true
+        },
+        "no_fx": {
+          "path": "/workspace/scratch/0d8a68b1972a/ep01/g1_local_r04/part_b/no_fx/frame_000946.png",
+          "sha256": "dec87721cfaf8ec9f2f6a158c3e0aae92b9a1f526d342bdfdff3905464943623",
+          "matches_render_manifest": true,
+          "dimensions": [
+            1080,
+            1920
+          ],
+          "directly_viewed": true
+        }
+      },
+      "actual_observations": [
+        "Clock rim meets the left side of purple head; clock, head and contact region remain readable in no-FX.",
+        "Beauty sound-ring accent leaves the contact region visible and does not become a solid flash.",
+        "Clock remains clear of every label after the r04 label-band change.",
+        "Yellow trailing hand lies close beneath the white head/neck, producing a minor silhouette tangency; both actor heads and bodies remain distinguishable."
+      ],
+      "geometry_contact_readability": "PASS_ON_INSPECTED_STILL",
+      "labels": "PASS_ON_INSPECTED_STILL",
+      "playback": "NOT_TESTED",
+      "audio": "NOT_TESTED"
+    },
+    {
+      "frame": 1013,
+      "status": "PASS_FOR_INSPECTED_STILL",
+      "provenance": "LOCAL_NATIVE_R04_PROOF",
+      "artifact_id": null,
+      "remote_r04_receipt_status": "PENDING",
+      "render_manifest": "/workspace/scratch/0d8a68b1972a/ep01/g1_local_r04/part_b/render_manifest.json",
+      "render_manifest_sha256": "638ca89d304ecbb7ded162c6fcf4c16a7541a5f56d150a327160d2eaf7800e1e",
+      "profile": {
+        "episode_revision": "r04",
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "samples": 32,
+        "seed": 411201,
+        "render_engine": "BLENDER_CYCLES_CPU",
+        "blender_version": "5.0.1",
+        "head_sha": null
+      },
+      "modes": {
+        "beauty": {
+          "path": "/workspace/scratch/0d8a68b1972a/ep01/g1_local_r04/part_b/frame_001013.png",
+          "sha256": "473fb5c0f9e3a6940237e8cd1b5dbf366fa79b32a864c7481f07f629be3eaa8c",
+          "matches_render_manifest": true,
+          "dimensions": [
+            1080,
+            1920
+          ],
+          "directly_viewed": true
+        },
+        "no_fx": {
+          "path": "/workspace/scratch/0d8a68b1972a/ep01/g1_local_r04/part_b/no_fx/frame_001013.png",
+          "sha256": "6627caee7a6a5003d794bcd8cea595181244d0fac776b287162193b9fde78647",
+          "matches_render_manifest": true,
+          "dimensions": [
+            1080,
+            1920
+          ],
+          "directly_viewed": true
+        }
+      },
+      "actual_observations": [
+        "White pushing forearm and its endpoint at the purple torso are visible in no-FX; three heads remain individually readable.",
+        "The white forward lean and purple backward-leaning silhouette are visible; momentum and foot stability require motion review.",
+        "Labels are separated from all heads. The already-released clock is still visible falling in the lower frame, with no label overlap.",
+        "Close white/yellow body overlap belongs to this group action, but limbs remain differentiated by near/far colors."
+      ],
+      "geometry_contact_readability": "PASS_ON_INSPECTED_STILL",
+      "labels": "PASS_ON_INSPECTED_STILL",
+      "playback": "NOT_TESTED",
+      "audio": "NOT_TESTED"
+    },
+    {
+      "frame": 1080,
+      "status": "PASS_FOR_INSPECTED_STILL",
+      "provenance": "GITHUB_ARTIFACT",
+      "artifact_id": 16539738594,
+      "remote_r04_receipt_status": "ROOT_REPORTED_V10_INGEST_DIGEST_CRC_VERIFIED",
+      "render_manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16539738594/render_manifest.json",
+      "render_manifest_sha256": "900aed4e8921a94bee1930abca5c076b892b6a7068a5124a712970f4ab3a70a1",
+      "profile": {
+        "episode_revision": "r02",
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "samples": 32,
+        "seed": 411201,
+        "render_engine": "BLENDER_CYCLES_CPU",
+        "blender_version": "5.0.1",
+        "head_sha": "003cd71496b828ee36075d38470513f7e8025b6b"
+      },
+      "modes": {
+        "beauty": {
+          "path": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16539738594/frame_001080.png",
+          "sha256": "9b115d390bb0b7aa9ed8f404ec62e6fd2b20f904373944822c0fc70334e524a8",
+          "matches_render_manifest": true,
+          "dimensions": [
+            1080,
+            1920
+          ],
+          "directly_viewed": true
+        },
+        "no_fx": {
+          "path": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16539738594/no_fx/frame_001080.png",
+          "sha256": "e55f269d89de2eca179d52d25a1c978af75f42c81866cdc83aa794224c2bc66f",
+          "matches_render_manifest": true,
+          "dimensions": [
+            1080,
+            1920
+          ],
+          "directly_viewed": true
+        }
+      },
+      "actual_observations": [
+        "Both heroes and the next stair/landing are visible, with yellow and white identities preserved and distinct step poses.",
+        "MOTIVATION STARTS. and DISCIPLINE CONTINUES. are fully visible, readable and clear of actors.",
+        "The warm light column and landing read as the destination while the background remains restrained.",
+        "No opponent or obsolete prop occupies the ending; body labels remain clear of heads."
+      ],
+      "geometry_contact_readability": "PASS_ON_INSPECTED_STILL",
+      "labels": "PASS_ON_INSPECTED_STILL",
+      "playback": "NOT_TESTED",
+      "audio": "NOT_TESTED"
+    }
+  ],
+  "known_blocker_major_findings_in_this_scope": [],
+  "minor_observations": [
+    {
+      "id": "G1B_YELLOW_WHITE_TANGENCY_F946",
+      "frame": 946,
+      "severity": "MINOR",
+      "description": "Yellow trailing hand lies immediately beneath white head/neck in this still. The close silhouette tangency can momentarily read as incidental contact, although the two actors remain distinct.",
+      "followup": "Consider during already-planned motion playback; no independent source change requested by this bounded review."
+    }
+  ],
+  "playback_1x": "NOT_TESTED",
+  "slow_playback": "NOT_TESTED",
+  "audio_listening": "NOT_TESTED",
+  "limits": "Still review cannot establish foot sliding, velocity continuity, balance over time, chain break/recoil sequence, clock catch/release continuity, comedy hold duration, audio alignment or complete story pacing."
+}
