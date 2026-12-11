@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Current-task orchestration. Source bytes never enter the output artifact.
+"""Current-task orchestration. Production artifacts exclude source media.
 
 python shredder/render/runner.py --request shredder/requests/render.json --plan
 python shredder/render/runner.py --request ... --shard gate --output output/gate
 python shredder/render/runner.py --request ... --probe-source --output output/source-probe
 
 Manifest sources: parts (ordered path/sha256/bytes records), youtube (pinned
-sha256 and exact dimensions/fps/frames), or prebaked (cache_dir and optional
+sha256 and exact dimensions/fps/frames), secure (transient runner private key),
+or prebaked (cache_dir and optional
 caches records with frame/path/sha256/bytes). All frames are ZERO BASED inclusive.
 """
 import argparse
@@ -224,7 +225,7 @@ def source_probe(req, output):
                           source_in_artifact=True, source_artifact_file=preserved.name,
                           source_artifact_retention_days=1)
         except Exception as exc:
-            # Keep bounded diagnostic text; never copy the fetched source to output.
+            # Keep bounded diagnostic text. Successful source retention is explicit.
             record['error_type'] = type(exc).__name__
             record['error'] = str(exc)[:1500]
             if isinstance(exc, subprocess.CalledProcessError):
@@ -334,7 +335,12 @@ def do_render(req, digest, shard_id, output):
                 'frame_index_origin': 0, 'fps': FPS, 'width': WIDTH, 'height': HEIGHT,
                 'head_sha': os.environ.get('GITHUB_SHA'), 'run_id': os.environ.get('GITHUB_RUN_ID'),
                 'run_attempt': os.environ.get('GITHUB_RUN_ATTEMPT'),
-                'job_id': os.environ.get('GITHUB_JOB'),
+                'job_key': os.environ.get('GITHUB_JOB'),
+                'renderer_sha256': sha256(source_path('shredder/render/render_mesh.py')),
+                'baker_sha256': sha256(source_path('shredder/tools/region_bake.cpp')),
+                'runner_sha256': sha256(Path(__file__)),
+                'geometry_tolerance': req.get('geometry_tolerance', 1),
+                'runtime_archive_sha256': '8019580ee1b7262e505f4196a00237ccf743c88d205b38d34201510676e60b09',
                 'source_media_in_artifact': False, 'audio_in_artifact': False}
     save_json(output / 'request_receipt.json', identity)
     with tempfile.TemporaryDirectory(prefix='shredder-render-') as td:

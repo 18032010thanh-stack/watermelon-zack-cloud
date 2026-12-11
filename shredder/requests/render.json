@@ -1,13 +1,9 @@
 {
-  "request_id": "shredder-gate-r02-20261211",
-  "mode": "gate",
+  "request_id": "shredder-full-r03-20261211",
+  "mode": "full",
   "max_parallel": 4,
   "source_manifest": "shredder/data/input_manifest.json",
   "geometry_tolerance": 1,
-  "frames": [
-    240,
-    1500,
-    1800
-  ],
+  "blender_threads": 4,
   "probe_youtube": false
 }

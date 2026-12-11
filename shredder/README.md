@@ -31,3 +31,7 @@ Blender5.0.1 Linux x64, official archive SHA256:
 The pinned original author engine was inspected and is a Roblox R6 renderer; its humanoid geometry and motion are incompatible with this flat reference. The current user permits technical-method changes to maximize similarity, so this task uses the new renderer in this branch, identified by immutable commit SHA. It does not masquerade as the original author engine, and no locked EP02 profile is executed.
 
 The reference's audio is retained locally and muxed into the final after verified rendered frames are retrieved. No soundtrack is placed in this repository. Output receipts record exact frame identity, geometry tolerance, rendered PNG hashes and actual time. A successful job by itself is not visual acceptance.
+
+## Private input transport
+
+Only encrypted reference samples are committed. Each current GitHub job generates its own temporary RSA key and publishes the public key. The local source is encrypted once using AES256-GCM, with the key wrapped to those job-specific public keys. Only the matching live jobs can decrypt it. Private keys are never put in artifacts, logs, caches or the repository, and plaintext input is deleted when the job ends. No new account secret or login is required.
