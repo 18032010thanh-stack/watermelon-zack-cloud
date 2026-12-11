@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "task_id": "discipline-stair-20261211",
+  "request_id": "stills-p01-v001",
+  "stage": "stills",
+  "reference_sha256": "60daf1dc799d2a551fc5537a9dcc15e79a811c395009470425843bf305fa5605",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "frame_count": 1107,
+  "samples": 8,
+  "seed": 20261211,
+  "max_parallel": 1,
+  "matrix": [
+    {
+      "id": "look-p01",
+      "frames": [
+        0,
+        86,
+        150,
+        300,
+        576,
+        736,
+        1021,
+        1080
+      ]
+    }
+  ]
+}

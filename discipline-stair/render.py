@@ -1,0 +1,145 @@
+"""Blender CPU renderer for the authored Discipline staircase animation.
+
+No reference video pixels are used in the scene. Frames are generated as
+layered illustrated mesh geometry from stage, rig, props and animation code.
+"""
+import os,sys,math,json,time,hashlib,argparse
+from pathlib import Path
+ROOT=Path(__file__).resolve().parent
+sys.path.insert(0,str(ROOT))
+from canvas import Canvas,rgb
+
+
+def srgb_to_linear(v):
+    return v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4
+
+class BlenderCanvas:
+    def __init__(self,width,height,samples=4,threads=4):
+        import bpy
+        self.bpy=bpy
+        bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
+        self.scene=bpy.context.scene
+        s=self.scene;s.render.engine='CYCLES';s.cycles.device='CPU'
+        s.cycles.samples=samples;s.cycles.use_denoising=False;s.cycles.use_adaptive_sampling=False
+        s.cycles.max_bounces=0;s.cycles.diffuse_bounces=0;s.cycles.glossy_bounces=0
+        s.cycles.transmission_bounces=0;s.cycles.transparent_max_bounces=64
+        s.render.resolution_x=width;s.render.resolution_y=height;s.render.resolution_percentage=100
+        s.render.image_settings.file_format='PNG';s.render.image_settings.color_mode='RGB';s.render.image_settings.color_depth='8'
+        s.render.film_transparent=False;s.render.threads_mode='FIXED';s.render.threads=threads
+        s.render.fps=30;s.render.fps_base=1
+        s.view_settings.view_transform='Standard'
+        try:s.view_settings.look='None'
+        except TypeError:pass
+        s.view_settings.exposure=0;s.view_settings.gamma=1
+        s.render.dither_intensity=.45
+        s.world=bpy.data.worlds.new('World') if not s.world else s.world
+        s.world.use_nodes=True;s.world.node_tree.nodes['Background'].inputs['Color'].default_value=(0,0,0,1)
+        s.world.node_tree.nodes['Background'].inputs['Strength'].default_value=0
+        cd=bpy.data.cameras.new('Camera');cam=bpy.data.objects.new('Camera',cd);s.collection.objects.link(cam)
+        cam.location=(0,0,100);cam.rotation_euler=(0,0,0);cd.type='ORTHO';cd.ortho_scale=19.2;cd.clip_end=200;s.camera=cam
+        self.font=None
+        for path in ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf','/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf']:
+            if os.path.exists(path):self.font=bpy.data.fonts.load(path);break
+        self.objects=[];self.materials=[];self.curves=[];self.meshes=[]
+    def clear(self):
+        bpy=self.bpy
+        for x in self.objects:bpy.data.objects.remove(x,do_unlink=True)
+        for x in self.meshes:bpy.data.meshes.remove(x)
+        for x in self.curves:bpy.data.curves.remove(x)
+        for x in self.materials:bpy.data.materials.remove(x)
+        self.objects=[];self.materials=[];self.curves=[];self.meshes=[]
+    def build(self,canvas):
+        bpy=self.bpy;self.clear();verts=[];faces=[];mindices=[];cache={};mats=[]
+        def material(color,opacity):
+            col=rgb(color);key=tuple(round(q,6) for q in col)+(round(opacity,5),)
+            if key in cache:return cache[key]
+            m=bpy.data.materials.new('Ink_%03d'%len(mats));m.use_nodes=True
+            ns=m.node_tree.nodes;ns.clear();out=ns.new('ShaderNodeOutputMaterial');em=ns.new('ShaderNodeEmission')
+            em.inputs['Color'].default_value=(*[srgb_to_linear(c) for c in col],1);em.inputs['Strength'].default_value=1
+            if opacity<.9999:
+                tr=ns.new('ShaderNodeBsdfTransparent');mix=ns.new('ShaderNodeMixShader');mix.inputs[0].default_value=opacity
+                m.node_tree.links.new(tr.outputs[0],mix.inputs[1]);m.node_tree.links.new(em.outputs[0],mix.inputs[2]);m.node_tree.links.new(mix.outputs[0],out.inputs['Surface'])
+            else:m.node_tree.links.new(em.outputs[0],out.inputs['Surface'])
+            cache[key]=len(mats);mats.append(m);self.materials.append(m);return cache[key]
+        def poly(pts,z,mat):
+            if len(pts)<3:return
+            idx=len(verts);verts.extend(((x-540)*.01,(960-y)*.01,z) for x,y in pts)
+            # Each primitive is convex or star-shaped; mesh ngons triangulate in Blender.
+            faces.append(tuple(range(idx,idx+len(pts))));mindices.append(mat)
+        def disc(x,y,r,z,mat):
+            n=max(12,min(56,int(r*1.6)))
+            poly([(x+math.cos(i*2*math.pi/n)*r,y+math.sin(i*2*math.pi/n)*r) for i in range(n)],z,mat)
+        for rank,(_,cmd) in enumerate(canvas.sorted()):
+            z=rank*.0002;mat=material(cmd['color'],cmd['opacity'])
+            if cmd['kind']=='poly':poly(cmd['points'],z,mat)
+            elif cmd['kind']=='line':
+                p=cmd['points'];r=cmd['width']/2
+                for a,b in zip(p,p[1:]):
+                    dx,dy=b[0]-a[0],b[1]-a[1];d=math.hypot(dx,dy)
+                    if d<.001:continue
+                    nx,ny=-dy/d*r,dx/d*r
+                    poly([(a[0]+nx,a[1]+ny),(b[0]+nx,b[1]+ny),(b[0]-nx,b[1]-ny),(a[0]-nx,a[1]-ny)],z,mat)
+                for x,y in p:disc(x,y,r,z,mat)
+            elif cmd['kind']=='text':
+                # Black outline is explicit offset glyph geometry behind the fill.
+                def txt(color,offset,dz):
+                    mi=material(color,cmd['opacity']);curve=bpy.data.curves.new('Label','FONT')
+                    curve.body=cmd['text'];curve.size=cmd['size']*.0185;curve.align_x={'center':'CENTER','left':'LEFT','right':'RIGHT'}.get(cmd['anchor'],'CENTER')
+                    curve.align_y='CENTER';curve.offset=offset*.01;curve.resolution_u=8
+                    if self.font:curve.font=self.font
+                    ob=bpy.data.objects.new('Label',curve);self.scene.collection.objects.link(ob)
+                    ob.location=((cmd['x']-540)*.01,(960-cmd['y'])*.01,z+dz);ob.rotation_euler[2]=-cmd.get('angle',0)
+                    curve.materials.append(mats[mi]);self.objects.append(ob);self.curves.append(curve)
+                if cmd.get('stroke') and cmd.get('stroke_width',0)>0:txt(cmd['stroke'],cmd['stroke_width'],0)
+                txt(cmd['color'],0,.00005)
+        mesh=bpy.data.meshes.new('Illustration');mesh.from_pydata(verts,[],faces);mesh.update()
+        for m in mats:mesh.materials.append(m)
+        for p,mi in zip(mesh.polygons,mindices):p.material_index=mi
+        ob=bpy.data.objects.new('Illustration',mesh);self.scene.collection.objects.link(ob)
+        self.objects.append(ob);self.meshes.append(mesh)
+    def render(self,canvas,path,frame):
+        self.build(canvas);self.scene.frame_set(frame+1);self.scene.cycles.seed=getattr(self,'base_seed',410731)+frame
+        self.scene.render.filepath=str(path);self.bpy.ops.render.render(write_still=True)
+
+
+def assemble_canvas(frame):
+    from stage import Stage
+    from motion import root_progress,draw_characters
+    from props import draw_props,draw_effects
+    stage=Stage(frame,progress=root_progress(frame))
+    camera=stage.camera() if callable(getattr(stage,'camera',None)) else getattr(stage,'camera',{})
+    c=Canvas(camera)
+    stage.draw(c)
+    # Explicit per-object layers make draw order independent of call order.
+    anchors=draw_characters(c,frame,stage)
+    draw_props(c,frame,stage,anchors)
+    draw_effects(c,frame,stage,anchors)
+    if frame>=1090:c.overlay('#000000',min(.985,(frame-1090)/17))
+    return c,anchors
+
+
+def main():
+    args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else sys.argv[1:]
+    ap=argparse.ArgumentParser();ap.add_argument('--config');ap.add_argument('--start',type=int,default=0);ap.add_argument('--end-exclusive',type=int,default=1);ap.add_argument('--frames');ap.add_argument('--output',required=True);ap.add_argument('--width',type=int);ap.add_argument('--debug-raster',action='store_true');ns=ap.parse_args(args)
+    cfg=json.loads(Path(ns.config).read_text()) if ns.config else {}
+    width=ns.width or cfg.get('width',1080);height=round(width*16/9);samples=cfg.get('samples',4)
+    frames=[int(x) for x in ns.frames.split(',')] if ns.frames else list(range(ns.start,ns.end_exclusive))
+    assert frames and len(frames)==len(set(frames)) and all(0<=x<1107 for x in frames)
+    dest=Path(ns.output);dest.mkdir(parents=True,exist_ok=True)
+    renderer=None if ns.debug_raster else BlenderCanvas(width,height,samples,threads=int(cfg.get('threads',4)))
+    if renderer:renderer.base_seed=int(cfg.get('seed',410731))
+    manifest={'task_id':cfg.get('task_id','discipline-stair-20261211'),'status':'rendering','source_frame_mapping':'blender=source+1','width':width,'height':height,'fps':30,'samples':samples,'frames':[],'reference_pixels_used':False,'render_engine':'PIL_AUTHORING_PROOF' if ns.debug_raster else 'BLENDER_CYCLES_CPU'}
+    for frame in frames:
+        start=time.monotonic();c,anchors=assemble_canvas(frame);p=dest/f'frame_{frame:06d}.png'
+        if ns.debug_raster:
+            from canvas import raster_debug
+            raster_debug(c,p,width=width,supersample=2)
+        else:renderer.render(c,p,frame)
+        elapsed=time.monotonic()-start
+        entry={'source_frame':frame,'file':p.name,'seconds':round(elapsed,4),'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'bytes':p.stat().st_size,'commands':len(c.commands)}
+        manifest['frames'].append(entry);(dest/'render_manifest.json').write_text(json.dumps(manifest,indent=2))
+        print('FRAME_DONE '+json.dumps(entry),flush=True)
+    manifest['status']='rendered_not_visually_approved';manifest['frame_count']=len(frames);manifest['blender_version']=None if ns.debug_raster else renderer.bpy.app.version_string
+    (dest/'render_manifest.json').write_text(json.dumps(manifest,indent=2))
+
+if __name__=='__main__':main()

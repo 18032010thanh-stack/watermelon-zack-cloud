@@ -1,0 +1,123 @@
+{
+  "repository": "18032010thanh-stack/watermelon-zack-cloud",
+  "commit": "b5d3ff6b1523d6359217b9a5a182f50ab5b4d3aa",
+  "engine_repository": "CocajolaOffical/town-story-engine",
+  "engine_commit": "709befbdfc002d8065014fffa1e86fe174f5b930",
+  "groups": {
+    "core": [
+      "tools/render-control/status.py",
+      "tools/render-control/notify.py",
+      "tools/render-control/artifact_manager.py",
+      "tools/render-control/recovery_plan.py",
+      "rc1-ep02/setup.sh"
+    ],
+    "profiling": [
+      "tools/render-control/status.py",
+      "tools/render-control/notify.py",
+      "tools/render-control/artifact_manager.py",
+      "tools/render-control/recovery_plan.py",
+      "rc1-ep02/setup.sh",
+      "tools/render-control/profiler.py",
+      "tools/render-control/scheduler.py",
+      "tools/render-control/multiwave.py"
+    ],
+    "advanced": [
+      "tools/render-control/status.py",
+      "tools/render-control/notify.py",
+      "tools/render-control/artifact_manager.py",
+      "tools/render-control/recovery_plan.py",
+      "rc1-ep02/setup.sh",
+      "tools/render-control/profiler.py",
+      "tools/render-control/scheduler.py",
+      "tools/render-control/multiwave.py",
+      "tools/render-control/matrix_plan.py",
+      "tools/render-control/adaptive.py",
+      "tools/render-control/adaptive_monitor.py",
+      "tools/render-control/pilot_receipt.py",
+      "tools/render-control/renderer_profiles.py",
+      "tools/render-control/telemetry.py",
+      "tools/render-control/telemetry_verify.py",
+      "tools/render-control/reconcile.py",
+      "tools/render-control/retry_audit.py",
+      ".github/workflows/render-control-execute.yml"
+    ]
+  },
+  "files": {
+    "tools/render-control/status.py": {
+      "git_blob_sha": "64377899a5ba0971b67904583c2df7b0f842d381",
+      "embedded": true
+    },
+    "tools/render-control/notify.py": {
+      "git_blob_sha": "02b41371cc79147d00b9bdd9f288a0c1e2bff07e",
+      "embedded": true
+    },
+    "tools/render-control/artifact_manager.py": {
+      "git_blob_sha": "b3c5b8267115da38b08e8b925ad4133fd64776af",
+      "embedded": true
+    },
+    "tools/render-control/recovery_plan.py": {
+      "git_blob_sha": "46402de8c1fa35aef6f76f0cd85ada2816632b58",
+      "embedded": true
+    },
+    "rc1-ep02/setup.sh": {
+      "git_blob_sha": "04515da6ef97bf946157c54aa05ee8c114f4c4d3",
+      "embedded": true
+    },
+    "tools/render-control/profiler.py": {
+      "git_blob_sha": "ef85ab06c624cfbb513a037366bc8e8f157974f6",
+      "embedded": false
+    },
+    "tools/render-control/scheduler.py": {
+      "git_blob_sha": "1dc2fe1febf70646f8ccccb0c0ce8f4870a16afc",
+      "embedded": false
+    },
+    "tools/render-control/multiwave.py": {
+      "git_blob_sha": "7a8c0ed5f08e0292887d2ee9017fb7893250e43d",
+      "embedded": false
+    },
+    "tools/render-control/matrix_plan.py": {
+      "git_blob_sha": "325b3dc8c9adff806b7fe49c738c4f89409750b0",
+      "embedded": false
+    },
+    "tools/render-control/adaptive.py": {
+      "git_blob_sha": "4e75fe022bcb07f49b569eeefc2705a1c33b94b4",
+      "embedded": false
+    },
+    "tools/render-control/adaptive_monitor.py": {
+      "git_blob_sha": "d3614feb6ceefe8475067a990681b80cf7c7f1c1",
+      "embedded": false
+    },
+    "tools/render-control/pilot_receipt.py": {
+      "git_blob_sha": "f34d9eca19b733ff4d7c015449f7407b26ddd651",
+      "embedded": false
+    },
+    "tools/render-control/renderer_profiles.py": {
+      "git_blob_sha": "3ef7453f6b8a7829bc6d218ff2007e6f2fb07e2a",
+      "embedded": false
+    },
+    "tools/render-control/telemetry.py": {
+      "git_blob_sha": "d70c477faf43e18410bcad074151d89dd43429a3",
+      "embedded": false
+    },
+    "tools/render-control/telemetry_verify.py": {
+      "git_blob_sha": "68a93eb19e44aec48f33dcd56929a6953f10676f",
+      "embedded": false
+    },
+    "tools/render-control/reconcile.py": {
+      "git_blob_sha": "9b09143e9a6a1c65312b4ccb2ea278989527137a",
+      "embedded": false
+    },
+    "tools/render-control/retry_audit.py": {
+      "git_blob_sha": "2d1906fb4118e891e22c777fa2e19558c8eb4cd2",
+      "embedded": false
+    },
+    ".github/workflows/render-control-execute.yml": {
+      "git_blob_sha": "e900234bea872c2077e9436a171c3475b4d33561",
+      "embedded": false
+    }
+  },
+  "package_runtime_sha256": {
+    "runtime/setup-blender.sh": "1e3d9a05fe39cfeb585274c56c53ac8f82883be9e91495da4d55e5514fe64878",
+    "runtime/STEPS.yml": "09c2e1c9c0ff81728ddfd4d67a8162c2b8f2874779af2b4214211fcc8d540702"
+  }
+}
