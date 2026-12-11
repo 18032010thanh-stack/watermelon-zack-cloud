@@ -1,0 +1,505 @@
+{
+  "selected_from_reports": {
+    "master": {
+      "worst_psnr_frames": [
+        {
+          "frame_index": 1160,
+          "time_seconds": 19.333333333333332,
+          "psnr_mse_avg": 0.57,
+          "psnr_mse_r": 0.58,
+          "psnr_mse_g": 0.52,
+          "psnr_mse_b": 0.62,
+          "psnr_psnr_avg": 50.54,
+          "psnr_psnr_r": 50.48,
+          "psnr_psnr_g": 50.97,
+          "psnr_psnr_b": 50.2,
+          "psnr_max_avg": 255.0,
+          "psnr_max_r": 255.0,
+          "psnr_max_g": 255.0,
+          "psnr_max_b": 255.0,
+          "ssim_R": 0.966499,
+          "ssim_G": 0.968983,
+          "ssim_B": 0.968191,
+          "ssim_All": 0.967891
+        },
+        {
+          "frame_index": 1164,
+          "time_seconds": 19.4,
+          "psnr_mse_avg": 0.57,
+          "psnr_mse_r": 0.58,
+          "psnr_mse_g": 0.52,
+          "psnr_mse_b": 0.62,
+          "psnr_psnr_avg": 50.54,
+          "psnr_psnr_r": 50.47,
+          "psnr_psnr_g": 50.95,
+          "psnr_psnr_b": 50.24,
+          "psnr_max_avg": 255.0,
+          "psnr_max_r": 255.0,
+          "psnr_max_g": 255.0,
+          "psnr_max_b": 255.0,
+          "ssim_R": 0.96649,
+          "ssim_G": 0.968866,
+          "ssim_B": 0.967541,
+          "ssim_All": 0.967632
+        }
+      ],
+      "worst_ssim_frames": [
+        {
+          "frame_index": 1863,
+          "time_seconds": 31.05,
+          "psnr_mse_avg": 0.56,
+          "psnr_mse_r": 0.59,
+          "psnr_mse_g": 0.51,
+          "psnr_mse_b": 0.57,
+          "psnr_psnr_avg": 50.68,
+          "psnr_psnr_r": 50.45,
+          "psnr_psnr_g": 51.07,
+          "psnr_psnr_b": 50.56,
+          "psnr_max_avg": 255.0,
+          "psnr_max_r": 255.0,
+          "psnr_max_g": 255.0,
+          "psnr_max_b": 255.0,
+          "ssim_R": 0.855124,
+          "ssim_G": 0.851486,
+          "ssim_B": 0.851202,
+          "ssim_All": 0.852604
+        },
+        {
+          "frame_index": 1792,
+          "time_seconds": 29.866666666666667,
+          "psnr_mse_avg": 0.54,
+          "psnr_mse_r": 0.54,
+          "psnr_mse_g": 0.51,
+          "psnr_mse_b": 0.55,
+          "psnr_psnr_avg": 50.85,
+          "psnr_psnr_r": 50.78,
+          "psnr_psnr_g": 51.04,
+          "psnr_psnr_b": 50.73,
+          "psnr_max_avg": 255.0,
+          "psnr_max_r": 255.0,
+          "psnr_max_g": 255.0,
+          "psnr_max_b": 255.0,
+          "ssim_R": 0.882564,
+          "ssim_G": 0.846481,
+          "ssim_B": 0.854113,
+          "ssim_All": 0.861053
+        }
+      ]
+    },
+    "common": {
+      "worst_psnr_frames": [
+        {
+          "frame_index": 227,
+          "time_seconds": 3.783333333333333,
+          "psnr_mse_avg": 3.76,
+          "psnr_mse_r": 3.72,
+          "psnr_mse_g": 2.97,
+          "psnr_mse_b": 4.57,
+          "psnr_psnr_avg": 42.38,
+          "psnr_psnr_r": 42.42,
+          "psnr_psnr_g": 43.4,
+          "psnr_psnr_b": 41.53,
+          "psnr_max_avg": 255.0,
+          "psnr_max_r": 255.0,
+          "psnr_max_g": 255.0,
+          "psnr_max_b": 255.0,
+          "ssim_R": 0.978658,
+          "ssim_G": 0.988802,
+          "ssim_B": 0.989153,
+          "ssim_All": 0.985538
+        },
+        {
+          "frame_index": 229,
+          "time_seconds": 3.816666666666667,
+          "psnr_mse_avg": 3.76,
+          "psnr_mse_r": 3.72,
+          "psnr_mse_g": 3.0,
+          "psnr_mse_b": 4.56,
+          "psnr_psnr_avg": 42.38,
+          "psnr_psnr_r": 42.43,
+          "psnr_psnr_g": 43.37,
+          "psnr_psnr_b": 41.54,
+          "psnr_max_avg": 255.0,
+          "psnr_max_r": 255.0,
+          "psnr_max_g": 255.0,
+          "psnr_max_b": 255.0,
+          "ssim_R": 0.978531,
+          "ssim_G": 0.988721,
+          "ssim_B": 0.988802,
+          "ssim_All": 0.985351
+        }
+      ],
+      "worst_ssim_frames": [
+        {
+          "frame_index": 1792,
+          "time_seconds": 29.866666666666667,
+          "psnr_mse_avg": 2.67,
+          "psnr_mse_r": 2.39,
+          "psnr_mse_g": 2.05,
+          "psnr_mse_b": 3.56,
+          "psnr_psnr_avg": 43.87,
+          "psnr_psnr_r": 44.34,
+          "psnr_psnr_g": 45.01,
+          "psnr_psnr_b": 42.62,
+          "psnr_max_avg": 255.0,
+          "psnr_max_r": 255.0,
+          "psnr_max_g": 255.0,
+          "psnr_max_b": 255.0,
+          "ssim_R": 0.835072,
+          "ssim_G": 0.837765,
+          "ssim_B": 0.837737,
+          "ssim_All": 0.836858
+        },
+        {
+          "frame_index": 1853,
+          "time_seconds": 30.883333333333333,
+          "psnr_mse_avg": 2.6,
+          "psnr_mse_r": 2.34,
+          "psnr_mse_g": 1.97,
+          "psnr_mse_b": 3.5,
+          "psnr_psnr_avg": 43.98,
+          "psnr_psnr_r": 44.43,
+          "psnr_psnr_g": 45.19,
+          "psnr_psnr_b": 42.69,
+          "psnr_max_avg": 255.0,
+          "psnr_max_r": 255.0,
+          "psnr_max_g": 255.0,
+          "psnr_max_b": 255.0,
+          "ssim_R": 0.843167,
+          "ssim_G": 0.844629,
+          "ssim_B": 0.84496,
+          "ssim_All": 0.844252
+        }
+      ]
+    }
+  },
+  "unique_frame_count": 7,
+  "frames": [
+    227,
+    229,
+    1160,
+    1164,
+    1792,
+    1853,
+    1863
+  ],
+  "pixel_metrics": [
+    {
+      "frame_index": 227,
+      "time_seconds": 3.783333333333333,
+      "comparisons": {
+        "master": {
+          "mae": 0.5469238683127572,
+          "max_abs": 1,
+          "psnr_rgb": 50.75153484027682,
+          "p99_abs": 1.0,
+          "fraction_any_channel_gt1": 0.0,
+          "fraction_any_channel_gt10": 0.0
+        },
+        "common": {
+          "mae": 1.398190747170782,
+          "max_abs": 67,
+          "psnr_rgb": 42.382930686474396,
+          "p99_abs": 6.0,
+          "fraction_any_channel_gt1": 0.5144926697530864,
+          "fraction_any_channel_gt10": 0.005166377314814815
+        }
+      }
+    },
+    {
+      "frame_index": 229,
+      "time_seconds": 3.816666666666667,
+      "comparisons": {
+        "master": {
+          "mae": 0.5438347157921811,
+          "max_abs": 1,
+          "psnr_rgb": 50.776134334609466,
+          "p99_abs": 1.0,
+          "fraction_any_channel_gt1": 0.0,
+          "fraction_any_channel_gt10": 0.0
+        },
+        "common": {
+          "mae": 1.3981139081790124,
+          "max_abs": 70,
+          "psnr_rgb": 42.38162290659285,
+          "p99_abs": 6.0,
+          "fraction_any_channel_gt1": 0.5129364390432098,
+          "fraction_any_channel_gt10": 0.00503809799382716
+        }
+      }
+    },
+    {
+      "frame_index": 1160,
+      "time_seconds": 19.333333333333332,
+      "comparisons": {
+        "master": {
+          "mae": 0.5747034143518519,
+          "max_abs": 1,
+          "psnr_rgb": 50.5363658355366,
+          "p99_abs": 1.0,
+          "fraction_any_channel_gt1": 0.0,
+          "fraction_any_channel_gt10": 0.0
+        },
+        "common": {
+          "mae": 1.263203928755144,
+          "max_abs": 68,
+          "psnr_rgb": 43.411731019286975,
+          "p99_abs": 5.0,
+          "fraction_any_channel_gt1": 0.44581645447530865,
+          "fraction_any_channel_gt10": 0.003120659722222222
+        }
+      }
+    },
+    {
+      "frame_index": 1164,
+      "time_seconds": 19.4,
+      "comparisons": {
+        "master": {
+          "mae": 0.5736815200617283,
+          "max_abs": 1,
+          "psnr_rgb": 50.54409500639438,
+          "p99_abs": 1.0,
+          "fraction_any_channel_gt1": 0.0,
+          "fraction_any_channel_gt10": 0.0
+        },
+        "common": {
+          "mae": 1.2311442258230452,
+          "max_abs": 67,
+          "psnr_rgb": 43.64104461518969,
+          "p99_abs": 4.0,
+          "fraction_any_channel_gt1": 0.43535300925925924,
+          "fraction_any_channel_gt10": 0.002679880401234568
+        }
+      }
+    },
+    {
+      "frame_index": 1792,
+      "time_seconds": 29.866666666666667,
+      "comparisons": {
+        "master": {
+          "mae": 0.5351980452674897,
+          "max_abs": 1,
+          "psnr_rgb": 50.84565842302264,
+          "p99_abs": 1.0,
+          "fraction_any_channel_gt1": 0.0,
+          "fraction_any_channel_gt10": 0.0
+        },
+        "common": {
+          "mae": 1.1032941100823046,
+          "max_abs": 79,
+          "psnr_rgb": 43.86994829224334,
+          "p99_abs": 5.0,
+          "fraction_any_channel_gt1": 0.30278645833333334,
+          "fraction_any_channel_gt10": 0.003524787808641975
+        }
+      }
+    },
+    {
+      "frame_index": 1853,
+      "time_seconds": 30.883333333333333,
+      "comparisons": {
+        "master": {
+          "mae": 0.5213374485596708,
+          "max_abs": 1,
+          "psnr_rgb": 50.95961438705746,
+          "p99_abs": 1.0,
+          "fraction_any_channel_gt1": 0.0,
+          "fraction_any_channel_gt10": 0.0
+        },
+        "common": {
+          "mae": 1.0971103395061728,
+          "max_abs": 73,
+          "psnr_rgb": 43.976370479472365,
+          "p99_abs": 5.0,
+          "fraction_any_channel_gt1": 0.3019526427469136,
+          "fraction_any_channel_gt10": 0.0033135609567901234
+        }
+      }
+    },
+    {
+      "frame_index": 1863,
+      "time_seconds": 31.05,
+      "comparisons": {
+        "master": {
+          "mae": 0.5555068479938272,
+          "max_abs": 1,
+          "psnr_rgb": 50.68390943805966,
+          "p99_abs": 1.0,
+          "fraction_any_channel_gt1": 0.0,
+          "fraction_any_channel_gt10": 0.0
+        },
+        "common": {
+          "mae": 1.1241499485596709,
+          "max_abs": 73,
+          "psnr_rgb": 43.81412937534012,
+          "p99_abs": 5.0,
+          "fraction_any_channel_gt1": 0.3037090084876543,
+          "fraction_any_channel_gt10": 0.003625096450617284
+        }
+      }
+    }
+  ],
+  "nearblack_analysis": {
+    "1863": {
+      "independent_float64_ssim_8x8_mean": 0.9762941980090412,
+      "source_nearblack_fraction": 0.19810136959876543,
+      "nearblack_source_rgb_mean": [
+        0.09466555334568373,
+        0.08079448273175861,
+        0.10354615453901451
+      ],
+      "nearblack_master_rgb_mean": [
+        0.8749266644432705,
+        0.8881940099760701,
+        0.9190789297512312
+      ],
+      "nearblack_absdiff_max": 1.0,
+      "nearblack_master_minus_source_mean": 0.801064471184705,
+      "uniform_ssim_nearblack_mean": 0.8985270353351564,
+      "uniform_ssim_other_mean": 0.9956224991722572,
+      "ssim_definition": {
+        "window": "8x8 uniform; reflect boundary; mean excludes4px outer border",
+        "data_range": 255,
+        "C1": 6.502500000000001,
+        "C2": 58.522499999999994
+      },
+      "source_black_value_counts": [
+        1134017,
+        82053,
+        16279
+      ]
+    },
+    "1792": {
+      "independent_float64_ssim_8x8_mean": 0.9806208939054517,
+      "source_nearblack_fraction": 0.20595341435185185,
+      "nearblack_source_rgb_mean": [
+        0.021242667977942466,
+        0.02415557350754569,
+        0.030985915492957747
+      ],
+      "nearblack_master_rgb_mean": [
+        0.5738400477679042,
+        0.752756606137239,
+        0.7257583740180066
+      ],
+      "nearblack_absdiff_max": 1.0,
+      "nearblack_master_minus_source_mean": 0.658656956981568,
+      "uniform_ssim_nearblack_mean": 0.9234553605712583,
+      "uniform_ssim_other_mean": 0.9955839214073169,
+      "ssim_definition": {
+        "window": "8x8 uniform; reflect boundary; mean excludes4px outer border",
+        "data_range": 255,
+        "C1": 6.502500000000001,
+        "C2": 58.522499999999994
+      },
+      "source_black_value_counts": [
+        1257069,
+        15631,
+        8495
+      ]
+    }
+  },
+  "constant_controls": [
+    {
+      "source_constant_rgb": 0,
+      "target_constant_rgb": 0,
+      "absolute_error": 0,
+      "ffmpeg_output": [
+        "[Parsed_ssim_2 @ 0x7fdc14003e00] SSIM R:1.000000 (inf) G:1.000000 (inf) B:1.000000 (inf) All:1.000000 (inf)"
+      ],
+      "formula_mean_based_C1_6_5025": 1.0
+    },
+    {
+      "source_constant_rgb": 0,
+      "target_constant_rgb": 1,
+      "absolute_error": 1,
+      "ffmpeg_output": [
+        "[Parsed_ssim_2 @ 0x7f6b0c003e00] SSIM R:0.092199 (0.420091) G:0.092199 (0.420091) B:0.092199 (0.420091) All:0.092199 (0.420091)"
+      ],
+      "formula_mean_based_C1_6_5025": 0.8667110963012329
+    },
+    {
+      "source_constant_rgb": 128,
+      "target_constant_rgb": 129,
+      "absolute_error": 1,
+      "ffmpeg_output": [
+        "[Parsed_ssim_2 @ 0x7f5440003e00] SSIM R:0.999970 (45.188562) G:0.999970 (45.188562) B:0.999970 (45.188562) All:0.999970 (45.188562)"
+      ],
+      "formula_mean_based_C1_6_5025": 0.9999697258700236
+    }
+  ],
+  "single_frame_ssim_reproduction": [
+    {
+      "frame": 1863,
+      "target": "master",
+      "ssim_log": [
+        "[Parsed_ssim_2 @ 0x7f32a4003e00] SSIM R:0.855124 (8.390029) G:0.851486 (8.282315) B:0.851202 (8.274036) All:0.852604 (8.315140)"
+      ]
+    },
+    {
+      "frame": 1863,
+      "target": "common",
+      "ssim_log": [
+        "[Parsed_ssim_2 @ 0x7f1b90003e00] SSIM R:0.844310 (8.077393) G:0.845069 (8.098625) B:0.846123 (8.128272) All:0.845168 (8.101380)"
+      ]
+    },
+    {
+      "frame": 1792,
+      "target": "master",
+      "ssim_log": [
+        "[Parsed_ssim_2 @ 0x7f2598003e00] SSIM R:0.882564 (9.301991) G:0.846481 (8.138375) B:0.854113 (8.359829) All:0.861053 (8.571495)"
+      ]
+    },
+    {
+      "frame": 1792,
+      "target": "common",
+      "ssim_log": [
+        "[Parsed_ssim_2 @ 0x7fd058003e00] SSIM R:0.835072 (7.827043) G:0.837765 (7.898562) B:0.837737 (7.897800) All:0.836858 (7.874338)"
+      ]
+    }
+  ],
+  "nearblack_causal_control": [
+    {
+      "frame": 1863,
+      "diagnostic_only_not_deliverable": true,
+      "operation": "At source pixels where max(R,G,B)<=2, set diagnostic target pixel equal to source; other master pixels unchanged",
+      "replaced_pixel_fraction": 0.19810136959876543,
+      "ffmpeg_ssim_after_nearblack_equalization": 0.996129,
+      "log": "[Parsed_ssim_2 @ 0x7f02fc003e00] SSIM R:0.995637 (23.602027) G:0.996604 (24.689879) B:0.996146 (24.140362) All:0.996129 (24.121420)"
+    },
+    {
+      "frame": 1792,
+      "diagnostic_only_not_deliverable": true,
+      "operation": "At source pixels where max(R,G,B)<=2, set diagnostic target pixel equal to source; other master pixels unchanged",
+      "replaced_pixel_fraction": 0.20595341435185185,
+      "ffmpeg_ssim_after_nearblack_equalization": 0.996052,
+      "log": "[Parsed_ssim_2 @ 0x7f9f04003e00] SSIM R:0.995640 (23.604734) G:0.996640 (24.736242) B:0.995878 (23.849106) All:0.996052 (24.036775)"
+    }
+  ],
+  "visual_review": {
+    "status": "PASS_VISUAL_SAMPLED",
+    "all_selected_pairs_visually_inspected": true,
+    "native_crops_inspected": [
+      1792,
+      1863
+    ],
+    "prior_unique_visual_frame_count": 40,
+    "new_unique_visual_frame_count": 7,
+    "cumulative_unique_visual_frame_count": 47,
+    "master_max_abs_rgb_all_selected_frames": 1,
+    "master_any_pixel_gt1": false,
+    "content_or_alignment_error_found": false,
+    "common_real_difference": "Subtle chroma edge softening/color shifts in 4:2:0, no structural scene or pose discrepancy found",
+    "ssim_diagnosis": "Reproducible near-black sensitivity to 0/1 quantization; not frame/PTS/statistics parsing failure. Near-black equalization diagnostic raises FFmpeg SSIM to ~0.996. Actual video unmodified.",
+    "whole_film_metrics_rerun": false,
+    "rerender_needed_from_this_review": false,
+    "audio_evaluated": false,
+    "scope_note": "Only seven worst-selected video frame indices plus previous sample review; no claim of visually examining all2508 frames. Packaging agent confirmed no master file mutation; audio agent confirmed compatibility video preserved byte-for-byte across AAC-only remux. See separate final_audio_tail_fix.json.",
+    "packaging_video_equivalence": {
+      "master": "No mutation confirmed by github_runtime; binary delivery splitting only",
+      "common": "Encoded video byte-identical confirmed by geometry_bake",
+      "common_evidence_path": "shredder/qa/final_audio_tail_fix.json"
+    }
+  },
+  "evidence_directory": "shredder/qa/worst_frame_review"
+}

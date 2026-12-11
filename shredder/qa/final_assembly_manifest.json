@@ -1,0 +1,80 @@
+{
+  "run_id": 48823917685,
+  "render_code_sha": "6df3c353c2d5517db0642f2de7d1e82e516aacc5",
+  "frame_coverage": {
+    "first": 0,
+    "last": 2507,
+    "frames": 2508,
+    "gaps": 0,
+    "duplicates": 0
+  },
+  "shards": [
+    {
+      "shard": "frames-000000-000627",
+      "frames": 628,
+      "sha256": "91c43dfc69db9680bfb2d914bc3736bcb0b9b109f0fa9fa4c1046a54bd1f5239",
+      "wall_seconds": 508.828,
+      "attempt": "1"
+    },
+    {
+      "shard": "frames-000628-001255",
+      "frames": 628,
+      "sha256": "848f6ffc6343b647efbf282ddf7ed09946bb002c2ef487c924a5c59dc586593a",
+      "wall_seconds": 557.811,
+      "attempt": "1"
+    },
+    {
+      "shard": "frames-001256-001883",
+      "frames": 628,
+      "sha256": "704828b933c2141f50b475090e61f7c23b6726af63ebfaafa6dd3ae3dd924c63",
+      "wall_seconds": 603.713,
+      "attempt": "1"
+    },
+    {
+      "shard": "frames-001884-002507",
+      "frames": 624,
+      "sha256": "ae05427a2674fdd1974d515a084d37ed6af64ded3a78c6fd1b78463fb632e529",
+      "wall_seconds": 467.054,
+      "attempt": "1"
+    }
+  ],
+  "master": {
+    "file": "SHREDDER_BLENDER_MASTER_RGB_LOSSLESS.mp4",
+    "sha256": "72300d2e3cab52e58857ad8fad1f819108e8a8e158adb30fc16e827b0bda7b67",
+    "bytes": 1024307262,
+    "image_processing": "unchanged RGB lossless shard packets; no image recompression; two delivery parts reconstruct the complete original MP4 byte-for-byte",
+    "audio_verified": true,
+    "delivery_parts": [
+      {
+        "file": "SHREDDER_RGB_MASTER.part001",
+        "bytes": 512153631,
+        "sha256": "762d1bfb3ebc19ea4356d7fac389b309390244b03ebfcde08bdb8dfab7670e20"
+      },
+      {
+        "file": "SHREDDER_RGB_MASTER.part002",
+        "bytes": 512153631,
+        "sha256": "26f4b2869e5f6dbf64ad59169f55846d3b49c5f4d8a416487d530710d42fe6fc"
+      }
+    ],
+    "delivery_helpers_zip": "SHREDDER_RGB_MASTER_HUONG_DAN.zip",
+    "recombined_stream_sha256": "72300d2e3cab52e58857ad8fad1f819108e8a8e158adb30fc16e827b0bda7b67",
+    "delivery_identity_verified": true
+  },
+  "compatibility": {
+    "file": "SHREDDER_BLENDER_FINAL_1080P60.mp4",
+    "sha256": "0295cb6b6e23050c11d442ed7b4e8c25916d510930a0fb1c94d19aba35a206ec",
+    "bytes": 90340197,
+    "image_processing": "single H264 4:2:0 CRF10 encode at native resolution",
+    "encoded_video_payload_sha256": "884a8ca858f8950fde680503fc4eb06780d2d5083302b326cf8719c40faa2dbe",
+    "audio_verified": true
+  },
+  "audio": "Complete original AAC: 1803 unchanged encoded packets in master, compatibility and comparison; payload, packet timing, side data and decoded audio verified.",
+  "comparison": {
+    "file": "SHREDDER_DOI_CHIEU_GOC_VA_BLENDER.mp4",
+    "sha256": "805f930255c5e1330ee714621b39c91f1d04042a29dc3ad4b87f9ce63cbf4eb7",
+    "bytes": 38860703,
+    "encoded_video_payload_sha256": "85ede164a2009332f5aefd056c05c29077a93f53f806e64ce5de84231c590daf",
+    "audio_verified": true
+  },
+  "audio_verified": true
+}

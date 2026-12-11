@@ -35,3 +35,18 @@ The reference's audio is retained locally and muxed into the final after verifie
 ## Private input transport
 
 Only encrypted reference samples are committed. Each current GitHub job generates its own temporary RSA key and publishes the public key. The local source is encrypted once using AES256-GCM, with the key wrapped to those job-specific public keys. Only the matching live jobs can decrypt it. Private keys are never put in artifacts, logs, caches or the repository, and plaintext input is deleted when the job ends. No new account secret or login is required.
+
+
+## Completed deliverables and verification
+
+The complete production run is [48823917685](https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48823917685), rendered from commit `6df3c353c2d5517db0642f2de7d1e82e516aacc5`. All four jobs completed on attempt 1. Coverage is exactly frames 0–2507; no older project's artifact is used.
+
+- `render/assemble_final.py`: verify current-run receipts and join the four lossless RGB shards; produce the final portable MP4 with the full original AAC track.
+- `qa/verify_final.py`: complete frame/decode/cadence/audio checks and native-resolution RGB PSNR/SSIM comparison.
+- `qa/final_visual_review_COMPLETE.md`: direct source/master inspection of 40 exact frames, all three join boundaries and the complete ending's key actions.
+- `qa/final_worst_frame_review.md`: additional inspection of the frames selected by the lowest measured PSNR/SSIM.
+- `docs/BAO_CAO_FINAL.md`: detailed final specification, measured results, codec decisions and delivery limitations.
+
+Final packaging preserves the full original AAC tail. Video has 2,508 frames at 60 fps (41.800 seconds), while the original audio/container ends at 41.865578 seconds. A lower delivery size for the RGB master may be obtained only with a lossless recompression verified by all-frame decoded RGB hashes. Frame imagery remains identical to the verified render.
+
+Source media is still needed for a fresh production run. Encrypted input envelopes are specific to the completed jobs' ephemeral keys; rerunning requires new job public keys and a new encrypted payload produced with `tools/encrypt_payload.py`. The repository does not contain a reusable plaintext copy of the reference or soundtrack.

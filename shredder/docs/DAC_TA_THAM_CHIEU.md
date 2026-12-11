@@ -5,7 +5,7 @@ Phương pháp: giải mã 84 khung hình đúng mốc 0,0; 0,5; …; 41,5 giây
 
 ## 1. Định dạng và bố cục
 
-- Hình: 1080 × 1920, 60 fps, 2508 frames, 41,800 giây. Âm thanh AAC stereo 44,1 kHz, dài 41,865578 giây. Khi xuất nên lấy video 41,800 giây làm chuẩn và cắt audio đúng thời lượng.
+- Hình: 1080 × 1920, 60 fps, 2508 frames, 41,800 giây. Âm thanh AAC stereo 44,1 kHz, dài 41,865578 giây. Quyết định xuất cuối: giữ đủ packet AAC gốc, gồm phần đuôi khoảng 0,066 giây sau hình; không cắt audio theo thời lượng video. Quyết định này thay thế đề xuất cắt đuôi trong phân tích ban đầu, sau khi kiểm tra tính toàn vẹn audio.
 - Đây là **bốn đường chạy đồng thời**, không phải bốn cảnh nối tiếp. Bốn ô giữ thứ tự từ trên xuống: MADNESS (xanh chanh), OBSESSION (hồng đậm), DISCIPLINE (xanh lam), MOTIVATION (vàng).
 - Camera nhìn ngang phẳng. Hình có vẻ vector/2D hoạt hình, không có phối cảnh của người thật hoặc nhân vật 3D tròn. Blender nên dựng theo 2.5D orthographic: polygon/curve nhiều lớp, chi tiết cơ khí có nét viền, nguồn sáng được điều khiển riêng; không thêm ánh sáng PBR hoặc volumetric làm mất độ tương đồng.
 - Tại khung 0, các biên logic của bốn ô là y≈244/665/1084/1500/1920. Mỗi ô có nhãn trên nền đen ở đầu. Có dải đen phân cách, đường sàn và viền kim loại mảnh. Nội dung từng ô pan và zoom độc lập.

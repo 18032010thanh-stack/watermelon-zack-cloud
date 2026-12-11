@@ -1,0 +1,23 @@
+{
+  "format": "ordered_binary_parts_v1",
+  "master_file": "SHREDDER_BLENDER_MASTER_RGB_LOSSLESS.mp4",
+  "master_bytes": 1024307262,
+  "master_sha256": "72300d2e3cab52e58857ad8fad1f819108e8a8e158adb30fc16e827b0bda7b67",
+  "parts": [
+    {
+      "file": "SHREDDER_RGB_MASTER.part001",
+      "bytes": 512153631,
+      "sha256": "762d1bfb3ebc19ea4356d7fac389b309390244b03ebfcde08bdb8dfab7670e20"
+    },
+    {
+      "file": "SHREDDER_RGB_MASTER.part002",
+      "bytes": 512153631,
+      "sha256": "26f4b2869e5f6dbf64ad59169f55846d3b49c5f4d8a416487d530710d42fe6fc"
+    }
+  ],
+  "part_limit_bytes": 536870912,
+  "reassembled_stream_sha256": "72300d2e3cab52e58857ad8fad1f819108e8a8e158adb30fc16e827b0bda7b67",
+  "reassembled_stream_verified": true,
+  "media_transcoding_performed": false,
+  "instructions": "Download both parts into one folder with this manifest and helpers. Run GHEP_MASTER_RGB.bat on Windows or python join_master_rgb.py."
+}

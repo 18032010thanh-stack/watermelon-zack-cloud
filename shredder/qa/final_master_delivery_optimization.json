@@ -1,0 +1,54 @@
+{
+  "decision": "binary_split_of_unchanged_master",
+  "blocker": {
+    "operation": "direct Library upload",
+    "failed_before_upload": true,
+    "master_bytes": 1024307262,
+    "maximum_file_bytes": 536870912,
+    "reason": "file exceeds the verified 512 MiB per-file limit"
+  },
+  "original_master": {
+    "file": "SHREDDER_BLENDER_MASTER_RGB_LOSSLESS.mp4",
+    "bytes": 1024307262,
+    "sha256": "72300d2e3cab52e58857ad8fad1f819108e8a8e158adb30fc16e827b0bda7b67",
+    "encoder": "libx264rgb CRF 0 medium"
+  },
+  "compression_probe": {
+    "frames": 360,
+    "seconds": 6,
+    "source_first_360_video_packet_bytes": 166638423,
+    "medium_bytes": 166641842,
+    "slow_bytes": 163185895,
+    "slow_reduction_fraction": 0.020738770998462663,
+    "projected_whole_bytes_using_sample_ratio": 1003064388,
+    "projection_is_not_full_encode_measurement": true,
+    "full_reencode_performed": false,
+    "reason": "Only 2.07% reduction observed, far from the roughly 47.6% required. Avoided an unnecessary full encode."
+  },
+  "delivery_parts": [
+    {
+      "file": "SHREDDER_RGB_MASTER.part001",
+      "bytes": 512153631,
+      "sha256": "762d1bfb3ebc19ea4356d7fac389b309390244b03ebfcde08bdb8dfab7670e20"
+    },
+    {
+      "file": "SHREDDER_RGB_MASTER.part002",
+      "bytes": 512153631,
+      "sha256": "26f4b2869e5f6dbf64ad59169f55846d3b49c5f4d8a416487d530710d42fe6fc"
+    }
+  ],
+  "delivery_helpers_zip": "SHREDDER_RGB_MASTER_HUONG_DAN.zip",
+  "identity_verification": {
+    "original_sha256": "72300d2e3cab52e58857ad8fad1f819108e8a8e158adb30fc16e827b0bda7b67",
+    "recombined_stream_sha256": "72300d2e3cab52e58857ad8fad1f819108e8a8e158adb30fc16e827b0bda7b67",
+    "total_bytes": 1024307262,
+    "byte_for_byte_identical": true,
+    "guarantee": "The ordered parts reproduce the exact original complete MP4 byte stream, so all 2508 decoded RGB frames, their timestamps, and all 1803 encoded AAC packets remain identical."
+  },
+  "master_replaced": false,
+  "video_reencoded": false,
+  "audio_remuxed": false,
+  "previous_whole_film_metrics_preserved": true,
+  "additional_full_metrics_run": false,
+  "wall_seconds": 3.969
+}

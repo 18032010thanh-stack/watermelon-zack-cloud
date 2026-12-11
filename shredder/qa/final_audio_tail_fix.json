@@ -1,0 +1,116 @@
+{
+  "scope": "AAC tail restoration only; no Blender render, video encode, or full-image-metric rerun.",
+  "source_aac_payload_sha256": "b1972a37c5d2412dc61dc8e4cdf3aa295c2d91edc1bb9c7b218b4a85a3b21591",
+  "source_audio_packets": 1803,
+  "source_audio_duration_seconds": 41.865578,
+  "results": [
+    {
+      "label": "compatibility",
+      "path": "deliverables/SHREDDER_BLENDER_FINAL_1080P60.mp4",
+      "before_file_sha256": "8c2c3cdd1d2b13eaf29ca5f5a190e04ac5f8a631024267d23b839fe7ca7d96aa",
+      "after_file_sha256": "0295cb6b6e23050c11d442ed7b4e8c25916d510930a0fb1c94d19aba35a206ec",
+      "before_file_bytes": 90338937,
+      "after_file_bytes": 90340197,
+      "encoded_video_before": {
+        "sha256": "884a8ca858f8950fde680503fc4eb06780d2d5083302b326cf8719c40faa2dbe",
+        "bytes": 89600200,
+        "definition": "SHA-256 over concatenated unchanged encoded H.264 video packet payload bytes (ffmpeg data muxer)"
+      },
+      "encoded_video_after": {
+        "sha256": "884a8ca858f8950fde680503fc4eb06780d2d5083302b326cf8719c40faa2dbe",
+        "bytes": 89600200,
+        "definition": "SHA-256 over concatenated unchanged encoded H.264 video packet payload bytes (ffmpeg data muxer)"
+      },
+      "video_payload_identical": true,
+      "before_audio_packets": 1800,
+      "after_audio_packets": 1803,
+      "before_audio_duration_seconds": 41.795918,
+      "after_audio_duration_seconds": 41.865578,
+      "complete_original_aac_sha256": "b1972a37c5d2412dc61dc8e4cdf3aa295c2d91edc1bb9c7b218b4a85a3b21591",
+      "audio_comparison": {
+        "pass": true,
+        "unchanged_aac_elementary_payload": true,
+        "packet_count_equal": true,
+        "packet_sizes_equal": true,
+        "codec_sample_rate_channels_match": true,
+        "packet_side_data_equal": true,
+        "maximum_packet_pts_delta_seconds": 0.0,
+        "maximum_packet_duration_delta_seconds": 0.0,
+        "stream_duration_delta_seconds": 0.0,
+        "one_audio_sample_seconds": 2.2675736961451248e-05,
+        "listening_review_performed": false,
+        "scope": "Encoded AAC payload, complete audio decode, packet timing and metadata only; no listening claim."
+      },
+      "video_timing": {
+        "decoded_frames": 2508,
+        "first_pts_seconds": 0.0,
+        "last_pts_seconds": 41.783333,
+        "min_frame_step_seconds": 0.016665999999997183,
+        "max_frame_step_seconds": 0.016667000000005316,
+        "max_deviation_from_60fps_seconds": 3.3333333604446125e-07,
+        "decode_stderr": "",
+        "fully_decoded": true
+      }
+    },
+    {
+      "label": "comparison",
+      "path": "deliverables/SHREDDER_DOI_CHIEU_GOC_VA_BLENDER.mp4",
+      "before_file_sha256": "7945557e9246e58eeeb3177caf8c09c6a6fa651637bcb9b210c4fe34f74a452d",
+      "after_file_sha256": "805f930255c5e1330ee714621b39c91f1d04042a29dc3ad4b87f9ce63cbf4eb7",
+      "before_file_bytes": 38859443,
+      "after_file_bytes": 38860703,
+      "encoded_video_before": {
+        "sha256": "85ede164a2009332f5aefd056c05c29077a93f53f806e64ce5de84231c590daf",
+        "bytes": 38120426,
+        "definition": "SHA-256 over concatenated unchanged encoded H.264 video packet payload bytes (ffmpeg data muxer)"
+      },
+      "encoded_video_after": {
+        "sha256": "85ede164a2009332f5aefd056c05c29077a93f53f806e64ce5de84231c590daf",
+        "bytes": 38120426,
+        "definition": "SHA-256 over concatenated unchanged encoded H.264 video packet payload bytes (ffmpeg data muxer)"
+      },
+      "video_payload_identical": true,
+      "before_audio_packets": 1800,
+      "after_audio_packets": 1803,
+      "before_audio_duration_seconds": 41.795918,
+      "after_audio_duration_seconds": 41.865578,
+      "complete_original_aac_sha256": "b1972a37c5d2412dc61dc8e4cdf3aa295c2d91edc1bb9c7b218b4a85a3b21591",
+      "audio_comparison": {
+        "pass": true,
+        "unchanged_aac_elementary_payload": true,
+        "packet_count_equal": true,
+        "packet_sizes_equal": true,
+        "codec_sample_rate_channels_match": true,
+        "packet_side_data_equal": true,
+        "maximum_packet_pts_delta_seconds": 0.0,
+        "maximum_packet_duration_delta_seconds": 0.0,
+        "stream_duration_delta_seconds": 0.0,
+        "one_audio_sample_seconds": 2.2675736961451248e-05,
+        "listening_review_performed": false,
+        "scope": "Encoded AAC payload, complete audio decode, packet timing and metadata only; no listening claim."
+      },
+      "video_timing": {
+        "decoded_frames": 2508,
+        "first_pts_seconds": 0.0,
+        "last_pts_seconds": 41.783333,
+        "min_frame_step_seconds": 0.016665999999997183,
+        "max_frame_step_seconds": 0.016667000000005316,
+        "max_deviation_from_60fps_seconds": 3.3333333604446125e-07,
+        "decode_stderr": "",
+        "fully_decoded": true
+      }
+    }
+  ],
+  "master_file_unchanged": true,
+  "master_state": {
+    "size": 1024307262,
+    "mtime_ns": 1797007108243683813,
+    "inode": 657198
+  },
+  "image_metrics_unchanged": true,
+  "image_comparison_json_sha256": "50bc6f689842a0426a8d5166c8076d26a4e890b1862ef755a05c3ce1395f8c61",
+  "compatibility_all_technical_checks_pass": true,
+  "master_all_technical_checks_pass": true,
+  "future_pipeline_fix": "Video-only encoding followed by a separate stream-only mux of full source AAC; both assemble_final.py and verify_final.py comparison_video updated.",
+  "elapsed_seconds": 32.88803209599973
+}

@@ -53,3 +53,10 @@ Blender dùng hai tam giác cho mỗi mặt và màu đỉnh giống nhau trên 
 - Render nguồn bằng Blender được xác minh qua log và receipt; video cuối decode thànhcông.
 - Các sốđo của mesh, renderPNG và MP4 sauencode phải ghi riêng; không gọi sai sốmesh1/255 là bound cho MP4 nén.
 - Giữ attribution VARKYN; không tuyên bố đây là thiết kế mới hoặc model3D đầyđủ.
+
+
+## Quyết định bảo toàn màu ở bước xuất
+
+Thử mã hóa H.264 4:2:0 CRF10 trên ba frame cho PSNR RGB khoảng41,7–42,6dB, trong khi ảnh mesh/render khoảng50,9–51,0dB. Phần sai số lớn tập trung ở các nét màu mảnh do bước lấy mẫu màu. Bản master sẽ giữ nguyên video trung gian libx264rgb CRF0 để không thêm mất mát vào màu render. Bản MP4 4:2:0 được xuất kèm để thuận tiện xem trên thiết bị phổ biến. Chỉ số của hai bản phải báo riêng.
+
+Dữ liệu đầu vào được chuyển bằng AES256-GCM; khóa giải mã chỉ được bọc cho public key dùng một lần của bốn job đang chạy. Repository chỉ nhận ciphertext. Không đưa bản gốc hoặc audio dạng đọc được lên repository. Các khóa riêng không được đưa vào artifact hoặc log.
