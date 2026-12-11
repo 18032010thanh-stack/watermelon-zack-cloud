@@ -1,0 +1,92 @@
+{
+  "task": "fire-reference-independent",
+  "version": 1,
+  "excluded": "No resource from ROBLOX_CHAT_MASTER_V3 used",
+  "assets": [
+    {
+      "id": "bookcaseOpen",
+      "file": "assets/models/bookcaseOpen.glb",
+      "bytes": 18020,
+      "sha256": "750702218d68c062b15dfef6ab06a4014d1cfa8bd05f02e57c53b7e13bec157c",
+      "license": "CC0-1.0",
+      "verified": "Downloaded file hash checked. Imported successfully into Blender 4.3.2 without rendering; GitHub Blender 5.0.1 proof remains to run.",
+      "author": "Kenney",
+      "source_url": "https://kenney.nl/assets/furniture-kit",
+      "download_url": "https://github.com/WaviestSun/atelier-packs/releases/download/packs-2/kenney_furniture-kit.zip",
+      "pack_sha256": "e67652d0932cee41683f74711c03d3e192a2af9979ef8e6b237711f5482d46b0",
+      "source_path": "Models/GLTF format/bookcaseOpen.glb",
+      "modifications": "Original GLB bytes unchanged. Scene applies uniform scale, placement, and low contrast material override.",
+      "license_file": "assets/KENNEY_FURNITURE_CC0.txt"
+    },
+    {
+      "id": "cabinetBedDrawer",
+      "file": "assets/models/cabinetBedDrawer.glb",
+      "bytes": 16088,
+      "sha256": "e3dfd2e120af3d4d29b66509e317452cd15bd3f57ac8945575462c582adc6de8",
+      "license": "CC0-1.0",
+      "verified": "Downloaded file hash checked. Imported successfully into Blender 4.3.2 without rendering; GitHub Blender 5.0.1 proof remains to run.",
+      "author": "Kenney",
+      "source_url": "https://kenney.nl/assets/furniture-kit",
+      "download_url": "https://github.com/WaviestSun/atelier-packs/releases/download/packs-2/kenney_furniture-kit.zip",
+      "pack_sha256": "e67652d0932cee41683f74711c03d3e192a2af9979ef8e6b237711f5482d46b0",
+      "source_path": "Models/GLTF format/cabinetBedDrawer.glb",
+      "modifications": "Original GLB bytes unchanged. Scene applies uniform scale, placement, and low contrast material override.",
+      "license_file": "assets/KENNEY_FURNITURE_CC0.txt"
+    },
+    {
+      "id": "chair",
+      "file": "assets/models/chair.glb",
+      "bytes": 10756,
+      "sha256": "c8a11eec93e89e31250ba91afc1b8d56c3bec7ae86640fd1239f595ff4180883",
+      "license": "CC0-1.0",
+      "verified": "Downloaded file hash checked. Imported successfully into Blender 4.3.2 without rendering; GitHub Blender 5.0.1 proof remains to run.",
+      "author": "Kenney",
+      "source_url": "https://kenney.nl/assets/furniture-kit",
+      "download_url": "https://github.com/WaviestSun/atelier-packs/releases/download/packs-2/kenney_furniture-kit.zip",
+      "pack_sha256": "e67652d0932cee41683f74711c03d3e192a2af9979ef8e6b237711f5482d46b0",
+      "source_path": "Models/GLTF format/chair.glb",
+      "modifications": "Original GLB bytes unchanged. Scene applies uniform scale, placement, and low contrast material override.",
+      "license_file": "assets/KENNEY_FURNITURE_CC0.txt"
+    },
+    {
+      "id": "lever_plank",
+      "file": "assets/models/lever_plank.glb",
+      "bytes": 1460,
+      "sha256": "d68b95956cb6d3cd9a2106699d923aae8ead271332f8ba66d6b2e646a4bf08e6",
+      "license": "CC0-1.0",
+      "verified": "Downloaded file hash checked. Imported successfully into Blender 4.3.2 without rendering; GitHub Blender 5.0.1 proof remains to run.",
+      "author": "Kay Lousberg",
+      "source_url": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0",
+      "source_commit": "84fa4e91af6a88989be7c99e0891cede11f2ca38",
+      "source_path": "addons/kaykit_medieval_hexagon_pack/Assets/obj/decoration/props/resource_lumber.obj",
+      "source_sha256": "47f9b13221c292535b59b555418dc589254e932f26962a8697d65bed35e5d250",
+      "modifications": "Extract connected component 0 (24 vertices, 44 triangles) from original lumber model; resize existing beveled plank to 2.1 × 0.08 × 0.13 m; convert OBJ to GLB. Original face topology retained.",
+      "license_file": "assets/KAYKIT_CC0.txt"
+    },
+    {
+      "id": "table",
+      "file": "assets/models/table.glb",
+      "bytes": 8196,
+      "sha256": "ff1a94498d023957f4bc3ff6f55a7a82977d336dbf01a573b3364f03afe5ff61",
+      "license": "CC0-1.0",
+      "verified": "Downloaded file hash checked. Imported successfully into Blender 4.3.2 without rendering; GitHub Blender 5.0.1 proof remains to run.",
+      "author": "Kenney",
+      "source_url": "https://kenney.nl/assets/furniture-kit",
+      "download_url": "https://github.com/WaviestSun/atelier-packs/releases/download/packs-2/kenney_furniture-kit.zip",
+      "pack_sha256": "e67652d0932cee41683f74711c03d3e192a2af9979ef8e6b237711f5482d46b0",
+      "source_path": "Models/GLTF format/table.glb",
+      "modifications": "Original GLB bytes unchanged. Scene applies uniform scale, placement, and low contrast material override.",
+      "license_file": "assets/KENNEY_FURNITURE_CC0.txt"
+    }
+  ],
+  "scene_generated": {
+    "architecture": "Walls, floor, windows, door jambs, exterior building silhouettes and broken structural slab/beam fragments.",
+    "vfx": "Animated flat flames and embers.",
+    "furniture": "Only imported model geometry, uniformly scaled. No primitive furniture substitutes."
+  },
+  "source_notes": [
+    "The official Kenney download link returned HTTP 403. The publicly redistributed unchanged CC0 archive was acquired and its hash matched the published value; the embedded original author license was verified.",
+    "A supplemental download from Hidencod/tge-assets was rejected by automatic approval review. None of its model bytes were created or used.",
+    "The lever source was acquired instead from the original KayKit author repository at an immutable commit, with its CC0 license."
+  ]
+}

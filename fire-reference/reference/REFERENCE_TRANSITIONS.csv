@@ -1,0 +1,7 @@
+event_id,frame,time_s,kind,observation,precision
+T_MANIA,685,11.416666666666666,label+flash,OBSESSION→MANIA. F685–686 white flash; F687 black lane background.,FRAME_EXACT_VISUAL
+T_FIRST,1483,24.716666666666665,rank_fade_begin,"1ST first visible, low opacity.",FRAME_EXACT_VISUAL
+T_PURPOSE,2034,33.9,label+flash,MOTIVATION→PURPOSE; bright white lane4.,FRAME_EXACT_VISUAL
+T_SECOND,2413,40.21666666666667,rank_fade_begin,"2ND first visible, low opacity.",FRAME_EXACT_VISUAL
+T_OBSESSION_RETURN,2452,40.86666666666667,label,MANIA→OBSESSION.,FRAME_EXACT_VISUAL
+T_THIRD,2692,44.86666666666667,rank_fade_begin,"3RD·1SAVED first visible, low opacity.",FRAME_EXACT_VISUAL

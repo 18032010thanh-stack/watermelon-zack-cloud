@@ -1,0 +1,36 @@
+{
+  "task_id": "fire-reference-20261211",
+  "mode": "stills",
+  "revision": 1,
+  "fps": 60,
+  "duration_s": 48.5,
+  "frame_count": 2910,
+  "width": 1080,
+  "height": 1920,
+  "lane_width": 1080,
+  "lane_height": 378,
+  "lanes": [
+    "madness",
+    "obsession",
+    "discipline",
+    "motivation"
+  ],
+  "proof_frames": [
+    0
+  ],
+  "engine": "BLENDER_EEVEE",
+  "taa_samples": 16,
+  "runtime": "Blender 5.0.1 Linux x64 via supplied V10 adapter",
+  "video_source_sha256": "2c9555968d2ade1809fcdf87a536465da8d7b6fed26c1ed34678961d93fd4e58",
+  "v10_source_sha256": "999fbb6b739734b00b4d887b533ba586b90b01ba02ed4d4d3794e89b7beb56e4",
+  "excluded_project": "ROBLOX_CHAT_MASTER_V3.zip",
+  "audio_status": "AUDIO_NOT_AUDITIONED",
+  "user_quality_approval": false,
+  "next_contact_frames": [
+    945,
+    1380,
+    1698,
+    2388,
+    2909
+  ]
+}

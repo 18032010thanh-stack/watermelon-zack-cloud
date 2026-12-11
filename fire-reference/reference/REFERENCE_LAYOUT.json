@@ -1,0 +1,146 @@
+{
+  "provenance": "Measured/visually estimated from source exact_0000.png, decoded video; never original project data.",
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60,
+    "frames": 2910,
+    "duration_video_s": 48.5,
+    "duration_audio_s": 48.576145,
+    "video_codec": "h264",
+    "pixel_format": "yuv420p",
+    "color_space": "bt709",
+    "audio_codec": "aac",
+    "audio_hz": 44100,
+    "audio_channels": 2,
+    "audio_status": "AUDIO_NOT_AUDITIONED"
+  },
+  "coordinate_convention": "Top-left origin; bbox [x,y,width,height]; frame0-based.",
+  "layout_approx": {
+    "header": [
+      0,
+      0,
+      1080,
+      250
+    ],
+    "lane1": [
+      0,
+      250,
+      1080,
+      378
+    ],
+    "lane2": [
+      0,
+      628,
+      1080,
+      378
+    ],
+    "lane3": [
+      0,
+      1006,
+      1080,
+      378
+    ],
+    "lane4": [
+      0,
+      1384,
+      1080,
+      378
+    ],
+    "footer": [
+      0,
+      1762,
+      1080,
+      158
+    ],
+    "initial_ground_y": [
+      521,
+      899,
+      1277,
+      1655
+    ],
+    "labels_x_range": [
+      16,
+      280
+    ],
+    "labels_y_top_relative": [
+      10,
+      10,
+      10,
+      10
+    ],
+    "main_title_bbox": [
+      256,
+      66,
+      566,
+      151
+    ],
+    "creator_wordmark_bbox": [
+      879,
+      76,
+      111,
+      24
+    ],
+    "creator_mascot_bbox": [
+      879,
+      107,
+      92,
+      179
+    ]
+  },
+  "layout_notes": [
+    "Lanes remain simultaneous; treat as 4 independent camera tracks.",
+    "Lane geometry boundary estimated ±2 px because border gradients/compression.",
+    "Ground y changes with per-lane zoom/camera; initial_ground_y only at frame0.",
+    "Creator mascot visibly overlaps header and lane1, and sometimes moves; must explicitly decide credit/mascot treatment later.",
+    "Dark bottom region inside each lane is graded lower-floor/divider; do not hard-mask a constant70px strip if it clips later camera movement."
+  ],
+  "colors_compressed_sample": {
+    "madness": "#BCEE09",
+    "obsession": "#FD3F49",
+    "discipline": "#3481FA",
+    "motivation": "#FDC325",
+    "npc": "#A59DA2",
+    "header": "#030209",
+    "wall": "#432F24",
+    "floor": "#503C31"
+  },
+  "color_method": "Median RGB of 11x11 source pixel patch inside head/material atframe0; lossy compressed source, not an original palette.",
+  "hero_initial_head_center_px": {
+    "madness": [
+      460,
+      369
+    ],
+    "obsession": [
+      459,
+      747
+    ],
+    "discipline": [
+      495,
+      1109
+    ],
+    "motivation": [
+      464,
+      1487
+    ]
+  },
+  "hero_scale_approx": {
+    "head_diameter_px": [
+      34,
+      38
+    ],
+    "limb_visible_stroke_px": [
+      8,
+      11
+    ],
+    "standing_height_px": [
+      165,
+      190
+    ],
+    "root_screen_x_fraction_initial": [
+      0.42,
+      0.46
+    ]
+  },
+  "lens_note": "No defensible physical lens mm derivation. Side-on orthographic/screen-space camera is a reconstruction choice, not proven originalengine."
+}

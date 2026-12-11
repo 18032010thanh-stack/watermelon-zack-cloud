@@ -1,0 +1,86 @@
+# Fire reference — targets for visual comparison
+
+Status: source observations and comparison suggestions, not a claim that production output passes. Date: 2026-12-11. This file does not add production rules. The authorized goal is the supplied fire reference; the excluded Roblox project contributes nothing here.
+
+## Source and scope
+
+Reference: `YTSave.to_Shorts_Media_pA3OAR7Aee8_4-Mindsets-Who-Escapes-From-The-Fire-shorts_001_1080p.mp4`, 1080×1920, 60 fps, 2910 frames. Source frame index is zero based; Blender frame is source index + 1. Frame 2909 is the last visible frame, at 48.483333 seconds. Four lanes play simultaneously.
+
+This review reuses the already measured layout, beats and exact transitions. It inspects `exact_0000.png`, `exact_2909.png`, `discipline_carry_28.3.png`, `discipline_detail_12.jpg`, `lane4_detail.jpg` and `madness_detail_00.jpg`. Their images are source crops, not generated results. Audio has not been auditioned.
+
+## First image: composition and style
+
+| Element | Observed source target at full resolution | What a visible mismatch means |
+|---|---|---|
+| Layout | Header y0–249; lanes begin y250,628,1006,1384 and are 378px high; footer begins y1762 | Shared full-frame camera or unequal lane crops will change the central visual format |
+| Ground | Initial y521,899,1277,1655, or local y271 | The initial actors must stand on this visible line; later camera zoom can legitimately move it |
+| Hero position | Initial head centers: Madness(460,369), Obsession(459,747), Discipline(495,1109), Motivation(464,1487) | A centered actor at x540 loses the source's look-ahead space on the right |
+| Figure | Circular head about34–38px; rounded limbs8–11px; standing/running height roughly165–190px depending pose | Thick cylinders, sphere joints or broad torsos read as a different character style |
+| Near/far limbs | Both are solid rounded strokes; farther limbs are appreciably darker | One uniform color tangles both arms and legs; black outlines on every tube can make the figure too heavy |
+| Initial palette | Lime#BCEE09; red#FD3F49; blue#3481FA; yellow#FDC325; NPC#A59DA2 | Values are compressed source measurements, useful for initial matching, not recovered design swatches |
+| Background | Brown#432F24 wall, brown#503C31 floor, muted purple windows; low-contrast furniture | Bright neutral lighting or highly reflective furniture competes with the figures |
+| Fire | Sharp tapered yellow/orange/red tongues in stacked irregular shapes, bright yellow-white core, small embers | Opaque smoke, round particle balls or a smooth cone will miss the source silhouette |
+| Floor divider | Thin light top edge, visible thickness and gradient falling towards black | A fixed opaque70px mask can clip lower poses and zooms later |
+
+The source is a side-on 2D/2.5D presentation. Recreating it with an orthographic camera is a production choice. It does not prove the source's engine or lens.
+
+## Typography
+
+Header: `WHO ESCAPES` white and `THE FIRE?` orange, both bold uppercase, centered in a combined approximate box x256–822,y66–217. Black outline/drop shadow is prominent. The lower line is larger. Lane names are uppercase, left aligned around x16 and localy10; colored bullet then text with dark outline. Result text extends the same baseline with a separator dot, rather than moving into a new panel.
+
+Dialogue belongs near the speaking character and is smaller, mixed case, with outline/shadow. Do not use the prose descriptions in the beat CSV as the final English caption transcript. Some were intentionally expanded for analysis. Font family is still unknown; chosen font must be labeled an approximation until visually compared.
+
+The source includes the `VARKYN` wordmark and a separate white outline mascot. At frame0 and the final frame it overlaps the header/lane1 boundary. It also moves around13–15s. It is not one of the gray rescue NPCs and does not count as saved. An omitted or static mascot is an explicit remaining difference, not a completed match.
+
+## Useful small proof set
+
+These are recommended samples for quick diagnosis, not an extra user-approval checklist. Frames should be shown as soon as the GitHub artifacts are retrieved and decoded, even if defects are present.
+
+| Source frame/time | Main reason to view | Visible source requirement |
+|---|---|---|
+| F0 /0.000s | Layout and style | Four simultaneous lanes; thin actor silhouettes; correct palette/ground/text; actual imported furniture |
+| F945 /15.750s | Madness contact | Both palms approach/plant on ground; a slab pins the rear foot; body falls forward without foot teleport |
+| F1380 /23.000s | Discipline lever | Hero left, fulcrum center-left, slab center, victim right; lever hand-end low and slab-end high; victim now has escape clearance |
+| F1698 /28.300s | Shoulder carry | Victim lies across the shoulders: head down behind/left, legs dangling front/right; red injured lower-leg persists |
+| F2388 /39.800s | Purpose beam | Two hands meet an inclined overhead beam, one knee lowered, path under beam readable, gray NPC passes without interpenetration |
+| F2909 /48.483s | End state | Madness seated injured outside; Obsession still blocked; Discipline lowering rescued victim; Purpose still holds beam with6SAVED |
+
+A still cannot prove foot planting, inertia, punch contact order or a clean state transition. Short existing-range clips around the lever/carry/beam or run phase diagnose those specific remaining risks; additional broad tests are unnecessary once those risks are resolved.
+
+## Camera and motion comparison by lane
+
+| Lane | Camera behavior to preserve | Most important failure to catch |
+|---|---|---|
+| Madness | Tracking through15.25s, then closer fall/pinned-foot framing; close struggle; wider crawl tracking; exterior stop after40s | Camera pan must not disguise foot sliding; pin remains until jerk free; injury remains during crawl and exterior sit |
+| Obsession | Track then frame hero and pile together after2.5s; close punches; Mania punch-in; rapid track; exterior/re-entry framing includes both sides of the second pile | The first and second pile cannot share one destruction state. The second victim is still trapped at the end |
+| Discipline | Steady track; widen/stop to include hand-end, fulcrum, slab and victim; follow paired carry; exterior stop/lowering | Cropping off the lever end hides the mechanism. Generic piggyback is a different action |
+| Motivation/Purpose | Run slows to a stationary sit; approaches victim; closer sustained lifting; transform punch-in; wider beam/rescue framing | Failed lifts must not release the leg. Successful slab lift starts before PURPOSE label; slab and overhead beam are separate objects |
+
+Camera positions are source-relative framing targets. No reliable physical lens millimeter values are available. Apparent figure scale grows in close-ups, so initial head size/ground coordinates are not locks for the complete video.
+
+## Contact readability
+
+- Lever sequence: fixed fulcrum → lever rotation → load-end/slab contact → grip targets → hand/arm solution. When hero presses left end down, the right end and slab rise; the victim's leg withdraws only after the opening exists.
+- Carry: source28.3s has the carrier upright and victim bent across the shoulders. Victim head hangs near carrier hip level on the left, arms hang down, bent legs hang on the right. A far-side carrier hand helps support the load.
+- Purpose slab: hands remain on the left edge while the long slab tilts. Victim is on the left with leg extending underneath to the right. Victim pulls back out of the gap; hero lowers slab before letting go.
+- Purpose beam: the near-vertical arms end at two distinct points along the same inclined beam. Keep the head below its underside and both hands above the head. Slight load tremor must preserve hand-to-beam attachment.
+- Punches: arm anticipation precedes contact, then dust/rubble impulse, then recoil. Endless wrist vibration against an unmoving wall does not reproduce the changing effort.
+
+The existing spec suggests a sustained contact gap larger than roughly a quarter of limb thickness is worth investigating. At9px limb width that is approximately2px. This is a diagnostic aid, not a new arbitrary pass/fail rule. Silhouette, causal sequence and visible action take precedence over whole-image similarity scores.
+
+## Frame exact overlay events already measured
+
+| Change | Zero-based source frame |
+|---|---:|
+| MANIA label and first white flash |685|
+| First faint1ST result |1483|
+| PURPOSE label/white flash |2034|
+| First faint2ND result |2413|
+| Return to OBSESSION |2452|
+| First faint3RD·1SAVED result |2692|
+
+The result fade starts are distinct from physical threshold crossings. Purpose saved-count timings currently have0.25s observation intervals, not exact source frames. The final count must be6 and the victim paths must explain that count.
+
+## Production review status
+
+No GitHub production image was supplied to this review yet. Therefore no silhouette, contact, camera, temporal, asset or overall visual pass is claimed. Root should attach actual commit/run/artifact/frame identifiers to subsequent findings and preserve already-good output when only one part changes.
