@@ -1,0 +1,395 @@
+{
+  "schema": "r01.exterior.freeze_scope.v1",
+  "client_date": "2026-12-11",
+  "status": "CODE_FROZEN_AWAITING_NATIVE_REVIEW",
+  "final_video_authorized": false,
+  "owned_file_sha256": {
+    "project/r01_newspaper/scene/full_sets.py": "579e4a53bcae88bf3822ccdf23cedd40ffe25385ff98d669eef40fc68e5600a5",
+    "project/r01_newspaper/scene/repair_exterior_sets.py": "d3d1ec91fff79eb520257c006d9f056cf62f2a96f7aab1335c0f43bfc84f0866",
+    "project/r01_newspaper/production/EXTERIOR_ASSET_CREDITS.json": "bd4714127d7f15249997689513b73f6aee5bc9627a0a28f9166185ff0010cdf6"
+  },
+  "owned_story_function_sha256": {
+    "make_street": "9ba9c3b321deb111899b30ef0efb3d86775a3478d181933f67b0631489150ece",
+    "make_baker_retreat": "4da508723983b1aa2b566843bccea71b2bde251e7cbf4a7068daae0c2067069d",
+    "make_news_exterior": "b5a6aff865a4a06dd249181e28892c67cde95f083b38a5d218c7eb6cc5b02c59",
+    "make_home_front": "904e04125fcaa542ad5ed00bb4b40d40bdf60995a24f76f818db2502c963b154",
+    "make_pool": "6011505f7e495ce2cefad5eeda8ac2a8c5988ccf4e0e2c783ba8792f4e152d79",
+    "make_busroad": "d146328c29232358ebe4a5fdc6061e80c338ad5b6b56ff384042e7ae68d50183",
+    "make_townhall": "93502b7028b26372a93dbc2240e4bc3710363df061b88db2cd56c965a059421c"
+  },
+  "root_owned_after_handoff": [
+    "make_grocery camera and semantic emotion mapping"
+  ],
+  "jobs": [
+    {
+      "id": "F0192",
+      "set": "street",
+      "action": "rain_readers",
+      "primary_frame": 15,
+      "source_frame": 206
+    },
+    {
+      "id": "F0246",
+      "set": "street",
+      "action": "traffic_walk",
+      "primary_frame": 18,
+      "source_frame": 263
+    },
+    {
+      "id": "F0282",
+      "set": "street",
+      "action": "lottery_closed",
+      "primary_frame": 20,
+      "source_frame": 301
+    },
+    {
+      "id": "F0322",
+      "set": "street",
+      "action": "lottery_hero",
+      "primary_frame": 24,
+      "source_frame": 345
+    },
+    {
+      "id": "F0370",
+      "set": "newsroom_exterior",
+      "action": "track_record",
+      "primary_frame": 21,
+      "source_frame": 390
+    },
+    {
+      "id": "F0411",
+      "set": "street",
+      "action": "baker_read_ots",
+      "primary_frame": 29,
+      "source_frame": 439
+    },
+    {
+      "id": "F0468",
+      "set": "street",
+      "action": "baker_read_front",
+      "primary_frame": 15,
+      "source_frame": 482
+    },
+    {
+      "id": "F0498",
+      "set": "baker_front",
+      "action": "baker_retreat",
+      "primary_frame": 31,
+      "source_frame": 528
+    },
+    {
+      "id": "F0594",
+      "set": "street",
+      "action": "five_oclock",
+      "primary_frame": 23,
+      "source_frame": 616
+    },
+    {
+      "id": "F1039",
+      "set": "street",
+      "action": "community_read",
+      "primary_frame": 19,
+      "source_frame": 1057
+    },
+    {
+      "id": "F1077",
+      "set": "street",
+      "action": "hero_neighbors",
+      "primary_frame": 16,
+      "source_frame": 1092
+    },
+    {
+      "id": "F1108",
+      "set": "home_front",
+      "action": "sandbags",
+      "primary_frame": 26,
+      "source_frame": 1133
+    },
+    {
+      "id": "F1158",
+      "set": "home_front",
+      "action": "watergun_intro",
+      "primary_frame": 14,
+      "source_frame": 1171
+    },
+    {
+      "id": "F1186",
+      "set": "home_front",
+      "action": "watergun_take",
+      "primary_frame": 21,
+      "source_frame": 1206
+    },
+    {
+      "id": "F1227",
+      "set": "grocery",
+      "action": "grocery_refusal",
+      "primary_frame": 30,
+      "source_frame": 1256
+    },
+    {
+      "id": "F1291",
+      "set": "home_front",
+      "action": "firetruck_arrive",
+      "primary_frame": 21,
+      "source_frame": 1311
+    },
+    {
+      "id": "F1333",
+      "set": "home_front",
+      "action": "firefighters",
+      "primary_frame": 19,
+      "source_frame": 1351
+    },
+    {
+      "id": "F1371",
+      "set": "home_front",
+      "action": "accusation_high",
+      "primary_frame": 26,
+      "source_frame": 1396
+    },
+    {
+      "id": "F1423",
+      "set": "home_front",
+      "action": "accusation_near",
+      "primary_frame": 18,
+      "source_frame": 1440
+    },
+    {
+      "id": "F1459",
+      "set": "home_front",
+      "action": "neighbours_reject",
+      "primary_frame": 31,
+      "source_frame": 1489
+    },
+    {
+      "id": "F1521",
+      "set": "home_front",
+      "action": "shutters_close",
+      "primary_frame": 7,
+      "source_frame": 1527
+    },
+    {
+      "id": "F1534",
+      "set": "home_front",
+      "action": "hero_tears",
+      "primary_frame": 6,
+      "source_frame": 1539
+    },
+    {
+      "id": "F1855",
+      "set": "pool",
+      "action": "pool_gag",
+      "primary_frame": 16,
+      "source_frame": 1870
+    },
+    {
+      "id": "F1917",
+      "set": "street",
+      "action": "hero_headline",
+      "primary_frame": 21,
+      "source_frame": 1937
+    },
+    {
+      "id": "F1959",
+      "set": "street",
+      "action": "hero_walk_news",
+      "primary_frame": 26,
+      "source_frame": 1984
+    },
+    {
+      "id": "F2011",
+      "set": "newsroom_exterior",
+      "action": "newsroom_arrive",
+      "primary_frame": 25,
+      "source_frame": 2035
+    },
+    {
+      "id": "F2560",
+      "set": "newsroom_exterior",
+      "action": "hero_plan",
+      "primary_frame": 24,
+      "source_frame": 2583
+    },
+    {
+      "id": "F2607",
+      "set": "newsroom_exterior",
+      "action": "hero_resolves",
+      "primary_frame": 31,
+      "source_frame": 2637
+    },
+    {
+      "id": "F2695",
+      "set": "busroad",
+      "action": "ticket_buy",
+      "primary_frame": 22,
+      "source_frame": 2716
+    },
+    {
+      "id": "F2739",
+      "set": "busroad",
+      "action": "ticket_show",
+      "primary_frame": 20,
+      "source_frame": 2758
+    },
+    {
+      "id": "F2779",
+      "set": "busroad",
+      "action": "bus_depart",
+      "primary_frame": 24,
+      "source_frame": 2802
+    },
+    {
+      "id": "F2827",
+      "set": "busroad",
+      "action": "bus_break",
+      "primary_frame": 9,
+      "source_frame": 2835
+    },
+    {
+      "id": "F2845",
+      "set": "busroad",
+      "action": "driver_engine",
+      "primary_frame": 20,
+      "source_frame": 2864
+    },
+    {
+      "id": "F2884",
+      "set": "busroad",
+      "action": "driver_defeat",
+      "primary_frame": 10,
+      "source_frame": 2893
+    },
+    {
+      "id": "F2904",
+      "set": "busroad",
+      "action": "passengers_push",
+      "primary_frame": 21,
+      "source_frame": 2924
+    },
+    {
+      "id": "F2946",
+      "set": "busroad",
+      "action": "push_return",
+      "primary_frame": 12,
+      "source_frame": 2957
+    },
+    {
+      "id": "F2970",
+      "set": "busroad",
+      "action": "bus_blame",
+      "primary_frame": 28,
+      "source_frame": 2997
+    },
+    {
+      "id": "F3025",
+      "set": "townhall",
+      "action": "mayor_wide",
+      "primary_frame": 33,
+      "source_frame": 3057
+    },
+    {
+      "id": "F3090",
+      "set": "townhall",
+      "action": "mayor_declare",
+      "primary_frame": 23,
+      "source_frame": 3112
+    },
+    {
+      "id": "F3135",
+      "set": "townhall",
+      "action": "festival_banner",
+      "primary_frame": 23,
+      "source_frame": 3157
+    },
+    {
+      "id": "F3180",
+      "set": "townhall",
+      "action": "mayor_bans",
+      "primary_frame": 10,
+      "source_frame": 3189
+    },
+    {
+      "id": "F3199",
+      "set": "townhall",
+      "action": "hero_excluded",
+      "primary_frame": 15,
+      "source_frame": 3213
+    },
+    {
+      "id": "F3228",
+      "set": "townhall",
+      "action": "crowd_applaud",
+      "primary_frame": 23,
+      "source_frame": 3250
+    },
+    {
+      "id": "F3273",
+      "set": "townhall",
+      "action": "crowd_shout",
+      "primary_frame": 22,
+      "source_frame": 3294
+    },
+    {
+      "id": "F3316",
+      "set": "townhall",
+      "action": "hero_isolated",
+      "primary_frame": 8,
+      "source_frame": 3323
+    },
+    {
+      "id": "F3382",
+      "set": "street",
+      "action": "festival_procession",
+      "primary_frame": 27,
+      "source_frame": 3408
+    },
+    {
+      "id": "F3436",
+      "set": "street",
+      "action": "hero_left_out",
+      "primary_frame": 10,
+      "source_frame": 3445
+    }
+  ],
+  "additional_required_pool_frames": [
+    {
+      "id": "F1855_contact_0001",
+      "frame": 1,
+      "source_frame": 1855
+    },
+    {
+      "id": "F1855_contact_0033",
+      "frame": 33,
+      "source_frame": 1887
+    }
+  ],
+  "contact_evidence": {
+    "F1521": [
+      "/workspace/scratch/3a69dcae2078/R01_PRODUCTION/audit_20261211/repair_work/exterior/revision_canary_v4/F1521/0007.png",
+      "/workspace/scratch/3a69dcae2078/R01_PRODUCTION/audit_20261211/repair_work/exterior/revision_canary_v4/F1521/0013.png"
+    ],
+    "F1855": [
+      "/workspace/scratch/3a69dcae2078/R01_PRODUCTION/audit_20261211/repair_work/exterior/pool_v10/0001.png",
+      "/workspace/scratch/3a69dcae2078/R01_PRODUCTION/audit_20261211/repair_work/exterior/pool_v10/0016.png",
+      "/workspace/scratch/3a69dcae2078/R01_PRODUCTION/audit_20261211/repair_work/exterior/pool_v10/0033.png"
+    ]
+  },
+  "last_layout_canaries": {
+    "F3382": "revision_canary_v5/F3382/0027.png",
+    "F3180": "revision_canary_v6/F3180/0010.png",
+    "F3135": "revision_canary_v6/F3135/0023.png",
+    "F3273": "revision_canary_v7/F3273/0022.png"
+  },
+  "native_review_required": true,
+  "native_review_note": "All47 exterior primary jobs plus the2 additional pool contact images must be visually reopened from the new exact-commit artifacts. Existing canaries are local360x640/6samples, not native final approval.",
+  "residuals": [
+    "Architecture is reconstructed with acquired assets, not source-identical; shutters are green on a one-storey house versus source brown/two-storey.",
+    "Native faces/hair/outfits remain different from the reference. Root fixes semantic angry/sad file selection in export; inspect F1227/F3180/crowd newly.",
+    "Native bus hood/body differ from source; driver has no red wrench.",
+    "Wheel rotation and continuous motion are not validated by still preview; final video remains unauthorized."
+  ],
+  "qa_reports": [
+    "audit_20261211/native_review_v2/qa/exterior_native.json",
+    "audit_20261211/native_review_v2/qa/exterior_repair_canaries.json"
+  ]
+}

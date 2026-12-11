@@ -1,5 +1,5 @@
 {
-  "task_id": "r01_repaired_preview_v2",
+  "task_id": "r01_repaired_preview_v3_visual_fixes",
   "phase": "repaired_image_review",
   "fps": 30,
   "resolution": "1080x1920",
@@ -11,6 +11,9 @@
   "final_video_authorized": false,
   "keep_frames": true,
   "shots_per_batch": 8,
+  "batch_strategy": "balanced_stills",
+  "parallel_batches": 12,
+  "retry_completed_still_on_teardown_error": true,
   "scope_note": "User approved repairs through preview images. Final video requires a later explicit acceptance of these images.",
   "review_manifest": "production/preview_review_manifest.json",
   "jobs": [
@@ -18,7 +21,7 @@
       "id": "review_opening",
       "proof": "opening",
       "bake": "bakes/opening.json",
-      "bake_sha256": "0aec2c82c62510eb647bf812e824efe62bb2770fb5a3069b6328e2e05517ebd7",
+      "bake_sha256": "48f20ac0cda124aa21a094070685b0bf3b9818dca5e570d26c414545e2c100e6",
       "frame_list": [
         31,
         76,
@@ -38,7 +41,7 @@
       "id": "review_F0192",
       "proof": "story",
       "bake": "bakes/story/F0192.json",
-      "bake_sha256": "4c276af47f62a961202de63acd8309d91ec895876798670737229a35c4ca4b2f",
+      "bake_sha256": "85158f1cbb57b0edfc2a080b73c1eda459d5859f215731a65832233ddb74eea3",
       "frame_list": [
         15
       ],
@@ -51,7 +54,7 @@
       "id": "review_F0219",
       "proof": "story",
       "bake": "bakes/story/F0219.json",
-      "bake_sha256": "da11190d25a38957bba9befd157edfa4d8373a395b2c1988ff5cc4b8d8341dd0",
+      "bake_sha256": "56d3df47945ff16d8ce7e8af2f6ca435c9408e7397bdf55cd0e1cde3df4aaa49",
       "frame_list": [
         14
       ],
@@ -64,7 +67,7 @@
       "id": "review_F0246",
       "proof": "story",
       "bake": "bakes/story/F0246.json",
-      "bake_sha256": "aac30ecc75d980348af3b839e8d27b0d81ddf355044a365ea2710d445e2b81cb",
+      "bake_sha256": "47e67eeef81b2cd4803847c95048a04bb4b6f63a5b4e9040c54225253ae98443",
       "frame_list": [
         18
       ],
@@ -77,7 +80,7 @@
       "id": "review_F0282",
       "proof": "story",
       "bake": "bakes/story/F0282.json",
-      "bake_sha256": "7526d26769013c1c305eb3711de46ccd87576e96b87b146d244c7ec10a640c5b",
+      "bake_sha256": "145492721e824b39214a42adffce033b588491da61f1da1d5c97568cdd012e4d",
       "frame_list": [
         20
       ],
@@ -90,7 +93,7 @@
       "id": "review_F0322",
       "proof": "story",
       "bake": "bakes/story/F0322.json",
-      "bake_sha256": "28fef12a666e77013436347a10cc063d0cadf4ece0e72ba7055ca5de603ebfbb",
+      "bake_sha256": "7e1a612bd2a399834f861a00125fe0d32d49400d8f6f7328903e25473e29fc99",
       "frame_list": [
         24
       ],
@@ -103,7 +106,7 @@
       "id": "review_F0370",
       "proof": "story",
       "bake": "bakes/story/F0370.json",
-      "bake_sha256": "8860e4e89c893df67c3574bb2cfc432cf16d096ba955e7260d125ac29d58bd99",
+      "bake_sha256": "aad37a640ba04ca9a26aaaf81486185fbd06275919b9756e1122ad7011846713",
       "frame_list": [
         21
       ],
@@ -116,7 +119,7 @@
       "id": "review_F0411",
       "proof": "story",
       "bake": "bakes/story/F0411.json",
-      "bake_sha256": "fee98b5a72aafe471822c69eee5012c1b940f6690eabdc2a9386a2fd75efd378",
+      "bake_sha256": "558479a64502e1685ad9cba67fc520a1ddfd3da0c591ded57e21ea124bfd2581",
       "frame_list": [
         29
       ],
@@ -129,7 +132,7 @@
       "id": "review_F0468",
       "proof": "story",
       "bake": "bakes/story/F0468.json",
-      "bake_sha256": "b23ca332546076c076a3163ce61bb25047cf98adf7d85b8b459f3c79b54bb1ca",
+      "bake_sha256": "0b4b3a8833b49ce932f6c948379010befec6e2905add05680bed1db7d18fb5ac",
       "frame_list": [
         15
       ],
@@ -142,7 +145,7 @@
       "id": "review_F0498",
       "proof": "story",
       "bake": "bakes/story/F0498.json",
-      "bake_sha256": "69d65ae5c00587070d7c7e605625f02f9796e20583311085d010eb68bae97da1",
+      "bake_sha256": "068b608bcebbf2e3114dc4418e3dfca1782c899cae87faf8340a05ac82b178f5",
       "frame_list": [
         31
       ],
@@ -155,7 +158,7 @@
       "id": "review_F0559",
       "proof": "story",
       "bake": "bakes/story/F0559.json",
-      "bake_sha256": "2a709f14151090e1ad8946cb0aa7ad3790cbf843434631340e799a57e01fc6c3",
+      "bake_sha256": "030676c15024eb0c1f5c505ca57c2070db896405a27a3ce7d8bc4a28604403c6",
       "frame_list": [
         18
       ],
@@ -168,7 +171,7 @@
       "id": "review_F0594",
       "proof": "story",
       "bake": "bakes/story/F0594.json",
-      "bake_sha256": "665060504c6d560d061069b90b65871806794653557fe75a4bd9b364f41b23eb",
+      "bake_sha256": "75dade7a674ab3979983a33be7271e9809b51641334dce864f34bd0ab8d32870",
       "frame_list": [
         23
       ],
@@ -181,7 +184,7 @@
       "id": "review_baker",
       "proof": "baker",
       "bake": "bakes/baker.json",
-      "bake_sha256": "fc97140da0b11316f8f94ce81b081e7734ff4c370eeed0ce04e1553312d6d8d2",
+      "bake_sha256": "702d73e3fa7212b0f4fa0f05bb32ad7e9cc4faf8e93d8e6caad479b6d2e0259d",
       "frame_list": [
         15,
         43,
@@ -209,7 +212,7 @@
       "id": "review_F0831",
       "proof": "story",
       "bake": "bakes/story/F0831.json",
-      "bake_sha256": "dfae3cfa250dff5793ca635d4348797c84490f46016a2975a74c01ddc4a1aaa4",
+      "bake_sha256": "ed421549d82e59761f0fed259cd3b36d999d9aad15ea479093b6e853b9a2c7fc",
       "frame_list": [
         1,
         21,
@@ -226,7 +229,7 @@
       "id": "review_F0873",
       "proof": "story",
       "bake": "bakes/story/F0873.json",
-      "bake_sha256": "a3c98ca4b6f9c014794d4df8db4a9d966083665e16ee09835e20d24002486744",
+      "bake_sha256": "a5c4b60af1d583ad5acd95d58264af911ccabdb687c92fcbad58c5df1cb97fbb",
       "frame_list": [
         31
       ],
@@ -239,7 +242,7 @@
       "id": "review_F0934",
       "proof": "story",
       "bake": "bakes/story/F0934.json",
-      "bake_sha256": "136d877514f5fb496ba1f61294e71422a42a1d484c082c04b77280a3af1021e9",
+      "bake_sha256": "8c2a7ab046f9e4e1bce7ae518dd5cd3758e0f02323facacc1636ae83d9fedd13",
       "frame_list": [
         18
       ],
@@ -252,7 +255,7 @@
       "id": "review_F0970",
       "proof": "story",
       "bake": "bakes/story/F0970.json",
-      "bake_sha256": "6bdade948b411b97b3ceb16cf5f8e35e5a4639842a31b452286fb12ca107499c",
+      "bake_sha256": "a4674eb41cd548fe5a3a6700483e48ddff4553b4dfdf5701dd93c48d0abd3245",
       "frame_list": [
         24
       ],
@@ -265,7 +268,7 @@
       "id": "review_F1017",
       "proof": "story",
       "bake": "bakes/story/F1017.json",
-      "bake_sha256": "e0f8ca08567a5ed9cbf47881ae04220bcd89d4941b13ecf7cfad8d312b698242",
+      "bake_sha256": "26db12ce613160d63a74d73cf72f5c0cd390c0a9c9d70bdb7a2670e61b14a02f",
       "frame_list": [
         11
       ],
@@ -278,7 +281,7 @@
       "id": "review_F1039",
       "proof": "story",
       "bake": "bakes/story/F1039.json",
-      "bake_sha256": "e8b80194f4524ce0b4174d06f0b88d609f56b487e869485552f73e550a433b6d",
+      "bake_sha256": "90b04651e787a6d510ed5cb96febd008dd2e03fc4d0cf5eea3f83112dfde8da3",
       "frame_list": [
         19
       ],
@@ -291,7 +294,7 @@
       "id": "review_F1077",
       "proof": "story",
       "bake": "bakes/story/F1077.json",
-      "bake_sha256": "d13262e4cf78a32b105a77f58eb8e0c91ef521cf480261b0f764f6ab7c08bff7",
+      "bake_sha256": "a07e0dc74be93f93c6f8e15af6ff1d33b41a3371afa88df0a629e48b3b9a5395",
       "frame_list": [
         16
       ],
@@ -304,7 +307,7 @@
       "id": "review_F1108",
       "proof": "story",
       "bake": "bakes/story/F1108.json",
-      "bake_sha256": "b14a2a2861d81ac65780e15b45a68d69a1db94a0a04d0410635bd6b3b54051d8",
+      "bake_sha256": "3ea08cc818efc54d3e26b85a4be90d631d9a3d215d4d24a95885a483d435abab",
       "frame_list": [
         26
       ],
@@ -317,7 +320,7 @@
       "id": "review_F1158",
       "proof": "story",
       "bake": "bakes/story/F1158.json",
-      "bake_sha256": "f07fd48c02f2bf0dc921e40343222272aec54315c1a342c32886ce10b6ebf93b",
+      "bake_sha256": "7cdd3ea42237bbe3c99de0edb434f713cfda75a3ba1de0be39231ef530b701b2",
       "frame_list": [
         14
       ],
@@ -330,7 +333,7 @@
       "id": "review_F1186",
       "proof": "story",
       "bake": "bakes/story/F1186.json",
-      "bake_sha256": "0ba73f557629d479325880239eddf98869ef58bf8d00595bf231fc3353c6c059",
+      "bake_sha256": "1d464d905777b5838b4ba9d2dc66c4c38586c161fbf9831a4832915d31dd08df",
       "frame_list": [
         21
       ],
@@ -343,7 +346,7 @@
       "id": "review_F1227",
       "proof": "story",
       "bake": "bakes/story/F1227.json",
-      "bake_sha256": "ac09d8e8c0342cba72bf85f7789400c4cf02eb28f2faf62ff82e93b64c326493",
+      "bake_sha256": "7256bf82ca1ef92446aa45e0d93ed54afa6a399648db4489a0f17c195508a5fd",
       "frame_list": [
         30
       ],
@@ -356,7 +359,7 @@
       "id": "review_F1291",
       "proof": "story",
       "bake": "bakes/story/F1291.json",
-      "bake_sha256": "ea80763d8bc65d6ba7f0fe9dad6780a75be46fb8d287623e05b66569a5cabc40",
+      "bake_sha256": "9bf27acf85348f63888823cb4150afa5acaec7b43ea75bd6248d09b3d5228ea0",
       "frame_list": [
         21
       ],
@@ -369,7 +372,7 @@
       "id": "review_F1333",
       "proof": "story",
       "bake": "bakes/story/F1333.json",
-      "bake_sha256": "e5e3be9872df0f86790167f05a12634c0ceb000d20874bc125d753a066441655",
+      "bake_sha256": "36269adb6601f643e3391b73bea20629aa541af9ed65d6d79dcf3d54763f14dc",
       "frame_list": [
         19
       ],
@@ -382,7 +385,7 @@
       "id": "review_F1371",
       "proof": "story",
       "bake": "bakes/story/F1371.json",
-      "bake_sha256": "e6ab459e6b1011117661980c21697c02219e96b2b1365bce229432eadb51c22d",
+      "bake_sha256": "75a03ce600a084be6904ba92dd80384779d2228457669d18f998ee372e17aad3",
       "frame_list": [
         26
       ],
@@ -395,7 +398,7 @@
       "id": "review_F1423",
       "proof": "story",
       "bake": "bakes/story/F1423.json",
-      "bake_sha256": "052ec4ae3300ade564f77c0cf1402d4c34a505665cb9f7b50aa5e34762e80b25",
+      "bake_sha256": "0d838fc5f79837e7fe5240dbac97948b76377d3dbf3186678048421fe82c6a31",
       "frame_list": [
         18
       ],
@@ -408,7 +411,7 @@
       "id": "review_F1459",
       "proof": "story",
       "bake": "bakes/story/F1459.json",
-      "bake_sha256": "cf10af1625c2002ac821e8d0dc0f7199e8d147901b973c86bc6ee9a01bae7e83",
+      "bake_sha256": "eb5390d3e25bbb4420b24aa1647d774eb22f041e0b5d5e8b0686c64dc52308a2",
       "frame_list": [
         31
       ],
@@ -421,12 +424,14 @@
       "id": "review_F1521",
       "proof": "story",
       "bake": "bakes/story/F1521.json",
-      "bake_sha256": "2fe66c35a99e25a40446cda1a70a2733bef5cb56da3631b22d9b4542bc8ec4c7",
+      "bake_sha256": "49b36153fce6a752f68fff0143b0d8dc9cd7364a828c04cf7a7eb1eff04e904c",
       "frame_list": [
-        7
+        7,
+        13
       ],
       "proof_frames": [
-        7
+        7,
+        13
       ],
       "shot_id": "F1521"
     },
@@ -434,7 +439,7 @@
       "id": "review_F1534",
       "proof": "story",
       "bake": "bakes/story/F1534.json",
-      "bake_sha256": "75b9e18949e7ba80f1a6a4eecb55afeb25b0fbfc41683b6e2454559f2c7b40ee",
+      "bake_sha256": "a18a8c0cc692c9827e83feaf7232b7ab797f468d054de32f530745de3abcd6f0",
       "frame_list": [
         6
       ],
@@ -447,7 +452,7 @@
       "id": "review_F1546",
       "proof": "story",
       "bake": "bakes/story/F1546.json",
-      "bake_sha256": "9462df8d47fe00d318554a30e4086ac4b5f1d7497932330f5de0239ec977d0ec",
+      "bake_sha256": "efd464908cd4196daf0da0ab497baa53f54907aed130924791eebc689e759c7a",
       "frame_list": [
         37
       ],
@@ -460,7 +465,7 @@
       "id": "review_F1620",
       "proof": "story",
       "bake": "bakes/story/F1620.json",
-      "bake_sha256": "9da1a30d3f71f56f3c76e4b2c96932bcafa618926cdeffbe83d64a0e41ca2db8",
+      "bake_sha256": "877da21100575e374192b5d4060fa1d83707adbf4238efd080c0d569e28fbed3",
       "frame_list": [
         27
       ],
@@ -473,7 +478,7 @@
       "id": "review_F1674",
       "proof": "story",
       "bake": "bakes/story/F1674.json",
-      "bake_sha256": "7627005b3515210de8f278e3574a77cafcc541e380b6bc66914e356f07ee5b9a",
+      "bake_sha256": "2d242f5c8fd93c64097b2e93a815057d1de7cdf5a746f82f6a8e6503cf944c8d",
       "frame_list": [
         23
       ],
@@ -486,7 +491,7 @@
       "id": "review_F1720",
       "proof": "story",
       "bake": "bakes/story/F1720.json",
-      "bake_sha256": "86ffdc961f52846f2cd8b08f28a330094891a5139ec9da4e8573043786fcf6cb",
+      "bake_sha256": "bb2d7892b171e5812a526cd2cd02caadd03290bc159c7520607a0cf980468eae",
       "frame_list": [
         19
       ],
@@ -499,7 +504,7 @@
       "id": "review_F1758",
       "proof": "story",
       "bake": "bakes/story/F1758.json",
-      "bake_sha256": "e6a67f9e33cca115f0952404aedcd03e7d9355c01f52737566e9a067be4cc3ac",
+      "bake_sha256": "e34265370fe20264fd718a710a03f19ebe8fb274b1c96bada277f064aa71221a",
       "frame_list": [
         15
       ],
@@ -512,7 +517,7 @@
       "id": "review_F1788",
       "proof": "story",
       "bake": "bakes/story/F1788.json",
-      "bake_sha256": "0789bb4e8caca95a3275f6c35b2161c692c6807baf142abee08d53f402fbe247",
+      "bake_sha256": "c6910d1345e00a5a3275d7490f3fb4cb081c6dfe72ce2303f59dd9680490e3cd",
       "frame_list": [
         15
       ],
@@ -525,7 +530,7 @@
       "id": "review_F1818",
       "proof": "story",
       "bake": "bakes/story/F1818.json",
-      "bake_sha256": "32259c83f589b698640380170077bcc18ca10a6ce79e1f1b54e3b212df2f2d96",
+      "bake_sha256": "7532758f97ec10f0d7f27cc447334b1bc8e79e16aba54d8acf379b05c3a9c8d9",
       "frame_list": [
         19
       ],
@@ -538,7 +543,7 @@
       "id": "review_F1855",
       "proof": "story",
       "bake": "bakes/story/F1855.json",
-      "bake_sha256": "947e1abee4caca3336b9e21077b793c94aaa28195c11b1d8b08444dbae0245f9",
+      "bake_sha256": "3bd60f75014f9056407b64c9c32e07b1de43bd5ebbc21520d219ac05e31e6d0d",
       "frame_list": [
         1,
         16,
@@ -555,7 +560,7 @@
       "id": "review_F1888",
       "proof": "story",
       "bake": "bakes/story/F1888.json",
-      "bake_sha256": "40783d2b22597ba10ff20b491018b571118d01358ef351010eba7715ade543ef",
+      "bake_sha256": "2e536308beb5e14d9e8ceb4ef3d06e254ddccadac537247d87f7b2ebf28a6919",
       "frame_list": [
         15
       ],
@@ -568,7 +573,7 @@
       "id": "review_F1917",
       "proof": "story",
       "bake": "bakes/story/F1917.json",
-      "bake_sha256": "33c68cb25c645310cd4c85de5dc1b3a985f86a79ee95f613189dfe6c5c799fdc",
+      "bake_sha256": "ccfa8fb87509ba40c96c382b0f5df249a72960bf4a37c9ae1702ba4bfabcd43e",
       "frame_list": [
         21
       ],
@@ -581,7 +586,7 @@
       "id": "review_F1959",
       "proof": "story",
       "bake": "bakes/story/F1959.json",
-      "bake_sha256": "0e439531960b2a6ac3707daeb88b639227dec81ad5a1121fb12b30af247423a5",
+      "bake_sha256": "be94fc3e600868cc9d349060a7bd49d35c1b5c94dbb55489e387e6fd38e8de30",
       "frame_list": [
         26
       ],
@@ -594,7 +599,7 @@
       "id": "review_F2011",
       "proof": "story",
       "bake": "bakes/story/F2011.json",
-      "bake_sha256": "f42c9247996db57bc9ab0f814703a83a054307cf53bce81ccab14e45dc6c7c7d",
+      "bake_sha256": "916dd32b0dd5456e16ea1eed49c80fdb451402ba959bcf95f8fe0131ceb59b8e",
       "frame_list": [
         25
       ],
@@ -607,7 +612,7 @@
       "id": "review_F2061",
       "proof": "story",
       "bake": "bakes/story/F2061.json",
-      "bake_sha256": "60bdeea704c3abc7997ce51ebcc7984ad4df03319b7a93c6ca46943b2d786c3d",
+      "bake_sha256": "2c90bbf4303512a2f243c7551209401332388177185136756c4d58f0c712b40b",
       "frame_list": [
         18
       ],
@@ -620,7 +625,7 @@
       "id": "review_F2097",
       "proof": "story",
       "bake": "bakes/story/F2097.json",
-      "bake_sha256": "dc831165555ad6bac7a50d6b2baf9ecc197b395ff8c2c5aef9eaaa311f48b990",
+      "bake_sha256": "92e815b68c629218de10fc66b9538c511a07f05e0cd0e2b8d9106af96ffa3842",
       "frame_list": [
         14
       ],
@@ -633,7 +638,7 @@
       "id": "review_F2125",
       "proof": "story",
       "bake": "bakes/story/F2125.json",
-      "bake_sha256": "4921a6b83f781b42f7e5b070a36b1f392f50193ac1e7b8e4dd69802b43ae6a76",
+      "bake_sha256": "0263bc87ea6054a73052f8e6da5123493f9b6de5782d00ae74733358d727e902",
       "frame_list": [
         12
       ],
@@ -646,7 +651,7 @@
       "id": "review_F2193",
       "proof": "story",
       "bake": "bakes/story/F2193.json",
-      "bake_sha256": "877f6e95d620cfc531f887a6da9c43932a57a42da7c5ca786472bf031205311d",
+      "bake_sha256": "082c61527630b4541afbcf81a95a52722ed2fc90b402b533b57fda7665d42b93",
       "frame_list": [
         23
       ],
@@ -659,7 +664,7 @@
       "id": "review_F2239",
       "proof": "story",
       "bake": "bakes/story/F2239.json",
-      "bake_sha256": "3a8ae048cb08956a5dcba3592e727d5cc3ee260290768fca951e80ef93856d93",
+      "bake_sha256": "0041a377182467e3b0c9ad31983dc0c748b7c4ff967f85733bd40275cd964214",
       "frame_list": [
         16
       ],
@@ -672,7 +677,7 @@
       "id": "review_F2271",
       "proof": "story",
       "bake": "bakes/story/F2271.json",
-      "bake_sha256": "6e9fc980f65861eb2961c88d4fc353d95dd58e03dc9fdad4c64ca806217aa063",
+      "bake_sha256": "841b3f15e41e4095846ca31e517925babf6731f21d364b8dacd2f237ceb5b42a",
       "frame_list": [
         10
       ],
@@ -685,7 +690,7 @@
       "id": "review_F2290",
       "proof": "story",
       "bake": "bakes/story/F2290.json",
-      "bake_sha256": "e1597ef40968ebf3a5686f4049fd75d7dcd9ca57947acdabbac15918b10c66fd",
+      "bake_sha256": "c01a6e85f1b91518affb46ca1532acc3b1cc880d291712f16ed6e3c1e2371aa6",
       "frame_list": [
         10
       ],
@@ -698,7 +703,7 @@
       "id": "review_F2310",
       "proof": "story",
       "bake": "bakes/story/F2310.json",
-      "bake_sha256": "a28a902d8f8e58bd82f7641d51cddf5d9f580945019a4ed5e884e7f5f54eabc8",
+      "bake_sha256": "8b62459dcb2c06baab120d9cfb17dc41c49ca6cdac13674b569da2fd1025da3a",
       "frame_list": [
         24
       ],
@@ -711,7 +716,7 @@
       "id": "review_F2358",
       "proof": "story",
       "bake": "bakes/story/F2358.json",
-      "bake_sha256": "3ca6b88f7de47bb7156ca43efa10f4a9db4c41835a0439e2d2da3b092fb5df3a",
+      "bake_sha256": "5b20174133fe8a42c1d2472d3d674fc5ac00f5733eb3b45f6aace98a33ae1c8e",
       "frame_list": [
         31
       ],
@@ -724,7 +729,7 @@
       "id": "review_F2419",
       "proof": "story",
       "bake": "bakes/story/F2419.json",
-      "bake_sha256": "32d12d5022d9b58195d57585dd7c34e6424da17bcc12178da1464b9e2677c8d7",
+      "bake_sha256": "45a1a8cc0649aaca5feba5138ea97870e6e37172b8e7e88e4a04234a7634bd7a",
       "frame_list": [
         1,
         15,
@@ -741,7 +746,7 @@
       "id": "review_F2448",
       "proof": "story",
       "bake": "bakes/story/F2448.json",
-      "bake_sha256": "5b15d48c3750248101873bc2ef276fdaf6e1030467babbc83bfbe2bcd33da614",
+      "bake_sha256": "ce6ffd2bee210005f2ec88885b7c7c03e25fa5b49c175ecb202057e7a0562751",
       "frame_list": [
         16
       ],
@@ -754,7 +759,7 @@
       "id": "review_F2479",
       "proof": "story",
       "bake": "bakes/story/F2479.json",
-      "bake_sha256": "3fe4c6815c924a2f4ea796f78c0f8011ca0181c9b470e5ed485ffe763247b01f",
+      "bake_sha256": "58d9cd9e9432443d71a0d67555bd7bcea629fc468f1c1fca113a2b8ddcce110d",
       "frame_list": [
         17
       ],
@@ -767,7 +772,7 @@
       "id": "review_F2512",
       "proof": "story",
       "bake": "bakes/story/F2512.json",
-      "bake_sha256": "ea929420798d44d286562026e520aa288d439d69273086683547779cc485ebc7",
+      "bake_sha256": "eda532e1af10888983f03a49fab6b1f56d3943a967de295efc78737d326d279b",
       "frame_list": [
         12
       ],
@@ -780,7 +785,7 @@
       "id": "review_F2535",
       "proof": "story",
       "bake": "bakes/story/F2535.json",
-      "bake_sha256": "b97ee804628442aa94cf35a3b986a57d96e045f61e6f39faaf6b6fabdebd7bf5",
+      "bake_sha256": "ef73bc8527b12c211a4a0732819f8a72b9465387c5d64632967df4968c04dad7",
       "frame_list": [
         13
       ],
@@ -793,7 +798,7 @@
       "id": "review_F2560",
       "proof": "story",
       "bake": "bakes/story/F2560.json",
-      "bake_sha256": "f32beec16081176bcd0a14e3ed8de73df33cbb2169ba08cfde85f635c2c52a2c",
+      "bake_sha256": "5dae3c32883ab3e1baacec33779cde8ffb9116faa945df856495b65c6b4a7dd3",
       "frame_list": [
         24
       ],
@@ -806,7 +811,7 @@
       "id": "review_F2607",
       "proof": "story",
       "bake": "bakes/story/F2607.json",
-      "bake_sha256": "58e7c993c84379a7a937e53c94026f52a9216231a6d853a1f9ea3f334991f62d",
+      "bake_sha256": "342f7201ee5e2c49a6f2f1ced35d838c731bb83627fe770475ceb7c0b9441278",
       "frame_list": [
         31
       ],
@@ -819,7 +824,7 @@
       "id": "review_F2668",
       "proof": "story",
       "bake": "bakes/story/F2668.json",
-      "bake_sha256": "20cdc5d55c786a46954cef851fd389e246bc57f9aaa455c2e5e3d8455f12c081",
+      "bake_sha256": "68241e606e9bee65007853351991a35a768a15c6fbad8f4f7a07e2cdb80c2136",
       "frame_list": [
         14
       ],
@@ -832,7 +837,7 @@
       "id": "review_F2695",
       "proof": "story",
       "bake": "bakes/story/F2695.json",
-      "bake_sha256": "e99cd1e058f68e188b504f694d78732691b01bc909850a1ad9f595a68dced209",
+      "bake_sha256": "1a479950cebc3a5d81a8a53e406701196c821553d18b3a367e0e5adf06e22634",
       "frame_list": [
         22
       ],
@@ -845,7 +850,7 @@
       "id": "review_F2739",
       "proof": "story",
       "bake": "bakes/story/F2739.json",
-      "bake_sha256": "b0f45d77d62a24302fcf097954bcfdb8dfa0fba5df0af0bdfe77bcb5f564e73d",
+      "bake_sha256": "55842709af301c4d71865b2e77cc959743e97c045bf3c99816d419059b70edb0",
       "frame_list": [
         20
       ],
@@ -858,7 +863,7 @@
       "id": "review_F2779",
       "proof": "story",
       "bake": "bakes/story/F2779.json",
-      "bake_sha256": "bf0642c15336961170a91ef2b6e3d85d019069adec9d86e784bcd14b24c89bbc",
+      "bake_sha256": "a8a80ec9a7815a627101f7624184cf169495ee02290f4fae216675630c49e0fd",
       "frame_list": [
         24
       ],
@@ -871,7 +876,7 @@
       "id": "review_F2827",
       "proof": "story",
       "bake": "bakes/story/F2827.json",
-      "bake_sha256": "727d77a430c46caced51c5781bd46ed80ec1144723b04a53e76fc0f2dd06baf1",
+      "bake_sha256": "98215da94a33fb2a765b024a8d7c978e93555d42ddb85b019af3c9996babc832",
       "frame_list": [
         9
       ],
@@ -884,7 +889,7 @@
       "id": "review_F2845",
       "proof": "story",
       "bake": "bakes/story/F2845.json",
-      "bake_sha256": "80de9ed7080cf1894f531b6348939e7d874f22b8bebe31f243614e5e574c73b5",
+      "bake_sha256": "357a0ca8122c0402e980dbc3c17a7a09cbac762cc18f28a26f01362f4bcf40db",
       "frame_list": [
         20
       ],
@@ -897,7 +902,7 @@
       "id": "review_F2884",
       "proof": "story",
       "bake": "bakes/story/F2884.json",
-      "bake_sha256": "298c25f06362090692791e2ef1a939c025c34c812cc483239b8fc25318df854f",
+      "bake_sha256": "b3cb250c2536729f1d77f03450d2e0425d7dd8100108626be887823d3aadbbc9",
       "frame_list": [
         10
       ],
@@ -910,7 +915,7 @@
       "id": "review_F2904",
       "proof": "story",
       "bake": "bakes/story/F2904.json",
-      "bake_sha256": "963df70448c06ce3a85e0b820dc8015d9dbb208a2669831c19dcb37f8df2b809",
+      "bake_sha256": "2713d2d9685a7ee7732a3655504dc63bb4975d966556bc442a79efe15c04f9dd",
       "frame_list": [
         21
       ],
@@ -923,7 +928,7 @@
       "id": "review_F2946",
       "proof": "story",
       "bake": "bakes/story/F2946.json",
-      "bake_sha256": "35cf6aa2b4dc7c4dbccd361fd6298cfe8daaa3021b558c1c56ec3230afec55f3",
+      "bake_sha256": "f5ba6b1d239551f6f76841c2629fd2b8f484bc987506c854b5c72073df288fa2",
       "frame_list": [
         12
       ],
@@ -936,7 +941,7 @@
       "id": "review_F2970",
       "proof": "story",
       "bake": "bakes/story/F2970.json",
-      "bake_sha256": "dc904209028effcb743ab737c129df927b8b05b0061b9d7b104199f64a0b1788",
+      "bake_sha256": "c0b7dfa69450e715eced67ce9c4dab3c44a4f508b4e34b014a7f64516004f530",
       "frame_list": [
         28
       ],
@@ -949,7 +954,7 @@
       "id": "review_F3025",
       "proof": "story",
       "bake": "bakes/story/F3025.json",
-      "bake_sha256": "6f41a66bd6966fe8285c86fa1b2f748968b4989a29683c3e572a134b0e350247",
+      "bake_sha256": "f595bcb49710e3cc888d0ba09bbe7298d08a49b5c247abeaa00a6fa92f8bedea",
       "frame_list": [
         33
       ],
@@ -962,7 +967,7 @@
       "id": "review_F3090",
       "proof": "story",
       "bake": "bakes/story/F3090.json",
-      "bake_sha256": "735deab1b5fb6dc7cb3ba1e75aeceff8319166481be8da68db1c0a522aeb3b83",
+      "bake_sha256": "04e3a4e8e4407b9a0cdfb6c46241d41a50c335685abc94d8cf9427f989be7cf8",
       "frame_list": [
         23
       ],
@@ -975,7 +980,7 @@
       "id": "review_F3135",
       "proof": "story",
       "bake": "bakes/story/F3135.json",
-      "bake_sha256": "e6b492c15430818be99a3bcbb7ae51bfb98b0dd4a6184c34192f1570e62d1b33",
+      "bake_sha256": "4ef827ff9128309a46baa5a038e9fdd118ad3d7683edb6f1cbd746ff898d59b3",
       "frame_list": [
         23
       ],
@@ -988,7 +993,7 @@
       "id": "review_F3180",
       "proof": "story",
       "bake": "bakes/story/F3180.json",
-      "bake_sha256": "6c14a71ded03ce3f7fed7f9763d1871ba96fb1d5f66bbf44a9fc340f43068596",
+      "bake_sha256": "f1753c16cdee24affb1fdb0a45b0114a88cf15094cc0321144e0b0d83e9f6db5",
       "frame_list": [
         10
       ],
@@ -1001,7 +1006,7 @@
       "id": "review_F3199",
       "proof": "story",
       "bake": "bakes/story/F3199.json",
-      "bake_sha256": "380e9062f15e71f90dc5679583f34cfb1c3c70800bd6d8c735f5a2eb3e5d98e6",
+      "bake_sha256": "79030c9055d11343da2ed1bcf0e5d8df1e62015ee503ed0235d720d93e179235",
       "frame_list": [
         15
       ],
@@ -1014,7 +1019,7 @@
       "id": "review_F3228",
       "proof": "story",
       "bake": "bakes/story/F3228.json",
-      "bake_sha256": "fed59969e9162d074bcc40caf6ac91135e98437b3603c77d635e7aafaab41d05",
+      "bake_sha256": "b11c4d82b83f642cdb314c82e8aacf477ee44b89f69b54dd0203c0fcfc23ee4d",
       "frame_list": [
         23
       ],
@@ -1027,7 +1032,7 @@
       "id": "review_F3273",
       "proof": "story",
       "bake": "bakes/story/F3273.json",
-      "bake_sha256": "d35b434c1ebcbca7a4b8edfb4dd9600654aacc4c65f1106605ed6778ea195686",
+      "bake_sha256": "ffe8dfdbf6d5f7b013a711f16630b83488afe258a901c9f1b6d6488216d04bbb",
       "frame_list": [
         22
       ],
@@ -1040,7 +1045,7 @@
       "id": "review_F3316",
       "proof": "story",
       "bake": "bakes/story/F3316.json",
-      "bake_sha256": "7087c6a45bad206ea7d0155ec9acd9f12fa91fcf900a076a02f00f8003bd6735",
+      "bake_sha256": "a84c18328cb67e3b2d049367d0dfb7d710b5c0284e060de2540b3f59896f241b",
       "frame_list": [
         8
       ],
@@ -1053,7 +1058,7 @@
       "id": "review_F3331",
       "proof": "story",
       "bake": "bakes/story/F3331.json",
-      "bake_sha256": "68718838b338406558465073b12bb62dc8847daffcae7d41aae623914e0c3f0e",
+      "bake_sha256": "27b12486baee2d1f91193724498bd13a19e7bd170838708be3ed91fa34bf2404",
       "frame_list": [
         26
       ],
@@ -1066,7 +1071,7 @@
       "id": "review_F3382",
       "proof": "story",
       "bake": "bakes/story/F3382.json",
-      "bake_sha256": "1e613c40f86db7235a8e0403f3a06a98e8499df0b6cb267ca8ba62941d884413",
+      "bake_sha256": "64d0c45a4cbbd19b83f662a07cbf70d3c50e4070e0bc9319e3fc1b6ec992b99a",
       "frame_list": [
         27
       ],
@@ -1079,7 +1084,7 @@
       "id": "review_F3436",
       "proof": "story",
       "bake": "bakes/story/F3436.json",
-      "bake_sha256": "9bced86e0ae568b5f8afee192e6417eacd5a687e4a534cf70b89693e7eb7e0c2",
+      "bake_sha256": "83521a588097031117d80314f569302da69e0d9e438e7b65bb2fb37ba2d3f737",
       "frame_list": [
         10
       ],
@@ -1092,7 +1097,7 @@
       "id": "review_F3456",
       "proof": "story",
       "bake": "bakes/story/F3456.json",
-      "bake_sha256": "c5587e4313cabb724ecbc423158c450930d6f3d6ef03d9ea1daeaf6ab04a5fe1",
+      "bake_sha256": "8ec824333efe2d0ebdbc90d034c8e87fa8383a519e0241dc34b599d1b8e05d15",
       "frame_list": [
         16
       ],
@@ -1105,7 +1110,7 @@
       "id": "review_F3487",
       "proof": "story",
       "bake": "bakes/story/F3487.json",
-      "bake_sha256": "2a587200dc848bc892225d3495b13e81d355d9bb7f6d9de4ac0fac790790d145",
+      "bake_sha256": "6d0e7514e1f605a880c6bea7d442a4fe337252ea9d431a4380f5956b6dd86941",
       "frame_list": [
         10
       ],
@@ -1118,7 +1123,7 @@
       "id": "review_F3507",
       "proof": "story",
       "bake": "bakes/story/F3507.json",
-      "bake_sha256": "edaad419f0c84f36ce31b36df71c5148a3d4cd2e7b543eaf84e5e67c4d849c19",
+      "bake_sha256": "289fc67a10317c0c41f1c5460f69d65c33df3be2ce91dcb86d81b34b7db17fdf",
       "frame_list": [
         30
       ],
@@ -1131,7 +1136,7 @@
       "id": "review_F3567",
       "proof": "story",
       "bake": "bakes/story/F3567.json",
-      "bake_sha256": "415f7f24696a03e8fb0f4a43390d14ec5483b83cb09e525df27450900f3cacd6",
+      "bake_sha256": "07be2644962f93b73451097540af3cd2a14e5732f56dd5365361ee50dc5c82e7",
       "frame_list": [
         17
       ],
@@ -1144,7 +1149,7 @@
       "id": "review_F3600",
       "proof": "story",
       "bake": "bakes/story/F3600.json",
-      "bake_sha256": "aa6f20568f4d56894b5af58b93bee456753204e0cc77b7ad4a1b9904c2251ddb",
+      "bake_sha256": "1823f1414a69389b0aced39abad39bf96df9962873217cae6a62965323dbd476",
       "frame_list": [
         38
       ],
@@ -1157,7 +1162,7 @@
       "id": "review_F3676",
       "proof": "story",
       "bake": "bakes/story/F3676.json",
-      "bake_sha256": "5e614c625299940496e941a0c3a521b86fc6a3ff1f03ed4d00c044346e882ffb",
+      "bake_sha256": "aab17404ee17a9f2faef99b58177223d55f68d54d8257b5d33309d72a2e32f74",
       "frame_list": [
         22
       ],
@@ -1170,7 +1175,7 @@
       "id": "review_F3720",
       "proof": "story",
       "bake": "bakes/story/F3720.json",
-      "bake_sha256": "d396f3e04964f00abc0422a2c41ff5d89f3e3849a3b38fb63664c12335b7d98e",
+      "bake_sha256": "f05dfc2e6a92252c62447093977b1b48ad3f00fc82f9d530c33d2731c0db5d31",
       "frame_list": [
         25
       ],
@@ -1183,7 +1188,7 @@
       "id": "review_F3769",
       "proof": "story",
       "bake": "bakes/story/F3769.json",
-      "bake_sha256": "aa31b06ed176e92be53b3bdcb5d716c7602fa16f2d5d32fad0f6488405894573",
+      "bake_sha256": "9cf8ef1a3636c3a3246b6ab688900fc0e661d36b71d719b34239f0fe4714a33b",
       "frame_list": [
         16
       ],
@@ -1196,7 +1201,7 @@
       "id": "review_F3801",
       "proof": "story",
       "bake": "bakes/story/F3801.json",
-      "bake_sha256": "d4158383802972871c8f4bdd2ba7813beb673f3bff96b4be7ef0a4f73dd81e9f",
+      "bake_sha256": "002b82691d40f812412ce95198a5d4690396c695766b239452e1efe243820a71",
       "frame_list": [
         16
       ],
@@ -1209,7 +1214,7 @@
       "id": "review_F3832",
       "proof": "story",
       "bake": "bakes/story/F3832.json",
-      "bake_sha256": "5bb60af39bc28a79bebf30937afa8720ecb87853c71a7fb2ac2542c622bcf09a",
+      "bake_sha256": "7fb62850ad0806691c86de55b8b14f31e6ed494e37914380e1403cc55cfef029",
       "frame_list": [
         48
       ],
@@ -1222,7 +1227,7 @@
       "id": "review_F3927",
       "proof": "story",
       "bake": "bakes/story/F3927.json",
-      "bake_sha256": "2feb050f20f24e839c49be945fccae38645a1cb50fffbd6b88b71072121ddf5b",
+      "bake_sha256": "d96f7aca96784abe67ee9de575b46582852ba641a9b89d0207350ef9bc26c6f1",
       "frame_list": [
         23
       ],
@@ -1235,7 +1240,7 @@
       "id": "review_F3973",
       "proof": "story",
       "bake": "bakes/story/F3973.json",
-      "bake_sha256": "4b953a61678a5eecb5187b293e20647a09d473b0fd05b98856b08bda5c4ef5f4",
+      "bake_sha256": "4bdce8b9bf63af7e8610dd5f82baff7d050e5da43b7a32f73d5b35cbe36c69b7",
       "frame_list": [
         34
       ],
@@ -1248,7 +1253,7 @@
       "id": "review_F4041",
       "proof": "story",
       "bake": "bakes/story/F4041.json",
-      "bake_sha256": "8c48ee7ee0f266d080feaf2ca9bcf2394852239a4783fefca8b4b6054334dd8e",
+      "bake_sha256": "394f7210ef6dc76b538d7805309887c97429c0d6fb178764c4bbd67072ca066d",
       "frame_list": [
         22
       ],
@@ -1261,7 +1266,7 @@
       "id": "review_F4084",
       "proof": "story",
       "bake": "bakes/story/F4084.json",
-      "bake_sha256": "7c8ab748e64776b8d6c5518d213332365ac88cb504b6674067c8e53818cbfd60",
+      "bake_sha256": "3e47d68c0c44abdc2aca52a4118478abc06f059e05f104aaf44caa21f0c62bb3",
       "frame_list": [
         8
       ],
@@ -1274,7 +1279,7 @@
       "id": "review_F4099",
       "proof": "story",
       "bake": "bakes/story/F4099.json",
-      "bake_sha256": "f16aa5ad4c8f15e3adc6ac0729686e64a6f92c3afabbff4ccc39278c7dd77b35",
+      "bake_sha256": "53462e90cb500cfc0e68531e28f98cbc5053e12ab167419c4b67c03f601770bc",
       "frame_list": [
         13
       ],
@@ -1287,7 +1292,7 @@
       "id": "review_F4125",
       "proof": "story",
       "bake": "bakes/story/F4125.json",
-      "bake_sha256": "5e2bdbb107eeb4d936f44ea881c4990e0961c5d843d49bf99f495b5b9dad4d4e",
+      "bake_sha256": "c8d21e6830c475333641ea828ca8976fe7ee9af8e4c910e64698cf994319ad35",
       "frame_list": [
         18
       ],
@@ -1300,7 +1305,7 @@
       "id": "review_F4161",
       "proof": "story",
       "bake": "bakes/story/F4161.json",
-      "bake_sha256": "ffeb782f9ea446246d00d422520043450d977c7acd8366ccbac129f73b3c4163",
+      "bake_sha256": "268c079651af7793ad2d6f37bdabc22cf126ae9bc4c05c7382d6a74d15958da3",
       "frame_list": [
         14
       ],
@@ -1313,7 +1318,7 @@
       "id": "review_climax",
       "proof": "climax",
       "bake": "bakes/climax.json",
-      "bake_sha256": "2ce09d0392e1b9fda26f6bd52cd9362e33ecd99d791e5eb9381912f46f045621",
+      "bake_sha256": "ba4c5ef95526ad4c671d9679cb94fa644c2540011b73092c76abf6bd66912a74",
       "frame_list": [
         31,
         83,
@@ -1347,7 +1352,7 @@
       "id": "review_F4462",
       "proof": "story",
       "bake": "bakes/story/F4462.json",
-      "bake_sha256": "528385841b28b4976e88fc15c9a2d0a2ad01af92132cec6d8b8d2562140a1a76",
+      "bake_sha256": "d49befcf0ff5f0ce84cc289123cf75af5246ad67088212f9131e0317865171ad",
       "frame_list": [
         15
       ],
@@ -1360,7 +1365,7 @@
       "id": "review_F4492",
       "proof": "story",
       "bake": "bakes/story/F4492.json",
-      "bake_sha256": "8b952338b55ef30b008d56f8b8097442068adb9233c109954a28c8fccd05735f",
+      "bake_sha256": "18f99999fb8f1e2105ec8cc33def2bb7d335a1f990ccb85c9a59b0ae687f3796",
       "frame_list": [
         16
       ],
@@ -1373,7 +1378,7 @@
       "id": "review_F4524",
       "proof": "story",
       "bake": "bakes/story/F4524.json",
-      "bake_sha256": "35df170523d0e00bec9dbceac23becabc51e9f257e158a15a51fb05932d71979",
+      "bake_sha256": "e4f0386b906f7b83d5edf4a0ea4ee0c2de579202e2e24da23215574d3aa50d63",
       "frame_list": [
         27
       ],
@@ -1386,7 +1391,7 @@
       "id": "review_F4578",
       "proof": "story",
       "bake": "bakes/story/F4578.json",
-      "bake_sha256": "94a39456c887f9b61a8c3c1b420432bb2d13e47e0fc37b15e62b8711052cb197",
+      "bake_sha256": "dc8a3c7a167544af7efb5d68a15151e549639b5cb151d5139bd87fb4a42c45c3",
       "frame_list": [
         20
       ],
@@ -1399,7 +1404,7 @@
       "id": "review_F4617",
       "proof": "story",
       "bake": "bakes/story/F4617.json",
-      "bake_sha256": "f141792908e24932aec2378f23abbcaf1d0e1fa6a0212f6cae681b269ac18178",
+      "bake_sha256": "6e1dc3931a60c8d79df8acd93fb0a3a92486307c22fff986a9c8dd3f8b597485",
       "frame_list": [
         15
       ],

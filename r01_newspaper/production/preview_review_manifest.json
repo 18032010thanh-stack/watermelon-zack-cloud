@@ -1,8 +1,8 @@
 {
-  "revision": "v2",
+  "revision": "v3_visual_fixes",
   "final_video_authorized": false,
   "primary_edit_units": 118,
-  "total_still_frames": 132,
+  "total_still_frames": 133,
   "frame_convention": "source is zero based CFR30; local_png_frame is one based",
   "visual_status": "PENDING_ACTUAL_IMAGE_REVIEW",
   "images": [
@@ -533,6 +533,18 @@
       "set": "home_front",
       "action": "shutters_close",
       "kind": "primary_edit_unit"
+    },
+    {
+      "id": "F1521_contact_0013",
+      "job": "review_F1521",
+      "bake_id": "F1521",
+      "local_png_frame": 13,
+      "source_frame": 1533,
+      "source_time_s": 51.1,
+      "baseline_preview_number": null,
+      "set": "home_front",
+      "action": "shutters_close",
+      "kind": "contact_or_state_check"
     },
     {
       "id": "F1534",

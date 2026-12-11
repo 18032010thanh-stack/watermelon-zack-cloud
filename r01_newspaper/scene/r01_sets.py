@@ -173,7 +173,7 @@ def particle_material(kind):
         ramp.color_ramp.elements[0].color=S.hexcol('#ffe97c');ramp.color_ramp.elements[1].color=S.hexcol('#c62a09')
         ramp.color_ramp.elements.new(.45).color=S.hexcol('#ff8715');em.inputs['Strength'].default_value=2
     else:
-        L(nz.outputs['Fac'],ramp.inputs[0]);ramp.color_ramp.elements[0].color=S.hexcol('#293237');ramp.color_ramp.elements[1].color=S.hexcol('#8b9290');em.inputs['Strength'].default_value=.8
+        L(nz.outputs['Fac'],ramp.inputs[0]);ramp.color_ramp.elements[0].color=S.hexcol('#d5e0df' if kind=='steam' else '#293237');ramp.color_ramp.elements[1].color=S.hexcol('#f8fbf9' if kind=='steam' else '#8b9290');em.inputs['Strength'].default_value=.8
     L(ramp.outputs['Color'],em.inputs['Color'])
     mix=N.new('ShaderNodeMixShader');L(gain.outputs[0],mix.inputs[0]);L(tr.outputs[0],mix.inputs[1]);L(em.outputs[0],mix.inputs[2]);L(mix.outputs[0],out.inputs['Surface'])
     try:ma.surface_render_method='BLENDED'
@@ -268,19 +268,30 @@ def opening_set():
     for i in range(4):box('paper_bundle',(-4.9,3.8,.12+i*.12),(2,1.7,.11),material('paper_edge','#e2ddd0'))
     # Reuse the repaired full-film room and house so proof inserts cannot drift.
     import full_interior_sets as I
-    interior=I.home_room(bpy.context.scene,{'r01':{'source_action':'opening_breakfast'}},origin=(100,0,0))
+    # The repaired gardens extend far beyond the actors. Isolate the inserts
+    # so another set's expanded terrain/buildings cannot enter their windows.
+    interior=I.home_room(bpy.context.scene,{'r01':{'source_action':'opening_breakfast'}},origin=(1000,0,0))
     hide_tree(interior['breakfast_chairs'][0],True)
     hide_tree(interior['breakfast_setting_hero'],True)
     hide_tree(interior['breakfast_paper_table'],True)
     interior['breakfast_table'].scale.x*=.82
-    interior['breakfast_chairs'][1].location.x+=1.1
-    interior['breakfast_chairs'][2].location.x-=1.1
-    interior['breakfast_setting_mom'].location.x+=1.4
-    interior['breakfast_setting_dad'].location.x-=1.4
-    import full_sets as F
-    handles={}
-    F.group('proof_residential_reuse',lambda:handles.update(F.home_front(bpy.context.scene,{'r01':{'source_action':'opening_residential'}})),(201,0,0),180)
-    if 'accusation' in handles:hide_tree(handles['accusation'],True)
+    interior['breakfast_chairs'][1].location.x+=1.7
+    interior['breakfast_chairs'][2].location.x-=1.7
+    interior['breakfast_setting_mom'].location.x+=2.0
+    interior['breakfast_setting_dad'].location.x-=2.0
+    import repair_exterior_sets as E
+    # Reuse the acquired house assets, but place this insert explicitly.  The
+    # complete home-front set also contains opposite-side houses; rotating that
+    # whole set put one of those houses between this camera and the readers.
+    E.ground('residential_insert_lawn',(180,200),(2001,50))
+    E.town_house((2002,42,0),16,135,'#d9d4c4')
+    E.native_house((1970,49,0),.65,155)
+    E.native_house((2035,47,0),.68,145)
+    for j,(x,y,sc) in enumerate([(1984,15,1.4),(2018,14,1.5),(2027,29,1.5),(1981,39,1.6)]):
+        tree(x,y,scale=sc,seed=970+j)
+    E.landscape('residential_insert_hills',(2001,110),1.0)
+    for x in (1988,2001,2014):place('115166383514065',(x,11,0),scale=.63,yaw=180)
+    box('residential_readers_pavement',(2001,1,.025),(23,8,.08),paving('residential_readers_paving'))
 
 
 def baker_set():
@@ -353,8 +364,8 @@ def build(name,scene,look,data):
     else:raise ValueError('Unimplemented R01 set '+name)
     if name=='r01_opening':
         fill_light((10,-12,28),(0,5,2),4500,30)
-        fill_light((100,3,15),(100,0,2),1800,12)
-        fill_light((201,-7,20),(201,5,3),2600,18)
+        fill_light((1000,3,15),(1000,0,2),1800,12)
+        fill_light((2001,-7,20),(2001,5,3),2600,18)
     elif name=='r01_baker':fill_light((7,12,21),(0,-1,3),3600,20)
     else:
         fill_light((12,-8,40),(0,3,20),4500,25)
@@ -404,6 +415,19 @@ def body_material(name,role,part):
 
 
 def style_actor(rig,actor_name,data):
+    if actor_name.startswith('residential_'):
+        import repair_exterior_sets as E
+        parts=rig['parts'];E.set_head_skin(rig,'#ebc766')
+        green=actor_name=='residential_1'
+        if green:E.remove_native_accessories(rig)
+        shirt='#326236' if green else '#ece9dd'
+        trousers='#b29b75' if green else '#524b42' if actor_name=='residential_0' else '#515558'
+        for pname,ob in parts.items():
+            if pname=='Head':continue
+            ma=E.sleeve_material('residential_'+actor_name+'_'+pname,shirt) if 'Arm' in pname else material('residential_'+actor_name+'_'+pname,trousers if 'Leg' in pname else shirt,.8)
+            ob.data.materials.clear();ob.data.materials.append(ma)
+        STATE['actor_additions'][actor_name]=[]
+        return
     if data.get('r01',{}).get('cast_roles',{}).get(actor_name)=='mom':
         import repair_exterior_sets as E
         E.style_mom(rig,actor_name);return
@@ -526,4 +550,5 @@ def update(scene,rigs,data):
         flow_u=max(0,min(1,(t-3.62)/2.10))
         flood_u=max(0,min(1,(t-5.6)/1.1))
         fire=max(0,1-flood_u*1.3)
-        update_climax_state(scene,t,gate_u,flow_u,flood_u,fire,fire)
+        stage_tail=.18*max(0,1-(t-6.4)/1.45) if t>=6.4 else 0
+        update_climax_state(scene,t,gate_u,flow_u,flood_u,fire,fire,stage_tail)

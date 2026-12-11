@@ -68,3 +68,48 @@
 ### Các giới hạn cần nói đúng
 
 Đây là tái dựng dựa trên bố cục và hành động nguồn, không khẳng định pixel giống hệt. Nhà nhiều tầng là asset Quaternius, bể là asset Wooden Tub đã hiệu chỉnh tỷ lệ/vật liệu. Cây dùng tài nguyên/hàm cây có sẵn của dự án. Ảnh540×960 canary không phải bản final hay phim hoàn chỉnh.
+
+## Vòng sửa sau review native — 2026-12-11
+
+Phạm vi được giao thêm: sửa các hàm ngoại cảnh trong `full_story.py` (`make_street`, `make_home_front`, `make_grocery`, `make_pool`, `make_busroad`, `make_townhall`, `make_news_exterior`, `make_baker_retreat`). Không sửa mã nguồn tác giả, không ghi đè các hàm nội thất/festival do người khác đảm trách. Bake trong `production` không được tái sinh bởi nhánh sửa này; canary dùng bản bake riêng.
+
+### Những lỗi được sửa từ PNG native thật
+
+- **Pool12:** mesh bể có sẵn được biến dạng đồng bộ sang chữ nhật bo góc, giữ khớp thanh gỗ/vòng đai/mặt nước. Xoay bể 12°, thu ngang thêm.76 và dời x−1.6 để góc bể hiện rõ. Thêm liner sáng vào các mặt trong có sẵn, nước xanh có phản xạ nhẹ. Nhà giữa xoay 20°/màu kem; lớp bụi rừng bám đúng bề mặt đồi, không nổi. Ảnh v10 xác nhận các frame1/16/33; canary v2 frame16 xác nhận lượt nhà cuối.
+- **Phố/cộng đồng:** `long_street` có hai dãy nhà thật chạy dọc đường, đèn/ghế/vỉa hè và nhà kết thúc phối cảnh; nhóm 12 người quay đúng về máy. Procession nhìn sau lưng, bong bóng asset thật có dây gắn tay. `community_plaza` dùng đài phun có thật và nhóm đọc báo mặt đối máy.
+- **Báo và tiệm bánh:** OTS nâng góc máy để đọc đủ headline; cảnh phản ứng hạ tờ báo xuống mặt lát thay vì vẫn giữ trước mặt. Cảnh rút vào tiệm có cửa ngoài xoay mở và thấy đủ bậc/khung cửa.
+- **Home:** vị trí hero/mayor đặt đúng cửa thật; bậc rộng 10 để cả hai có mặt đỡ; cảnh súng thấy tay chuyển đồ vật. Firefighter dùng helmet trích từ asset có thật, không dùng avatar bố thường; vị trí tránh mũ che hero. Camera xe cứu hỏa bám cùng hàm vị trí của xe để không chạy nhanh hơn làm cắt đầu xe; hướng xe thống nhất với chiều chạy. Chữ cáo buộc tăng đọc được. Shot cửa sổ bỏ nhân vật ngoài nghĩa nguồn và không để rào che chủ thể; gap rào thống nhất ở các cảnh home thường, riêng shot bao cát vẫn rào đầy đủ.
+- **Grocery:** đưa máy gần chủ quầy, chai nằm đúng mặt bàn, các hàng hóa có mặt kệ. Không giữ cuốn sách nổi của bản trước.
+- **Newsroom exterior:** đủ cả khối nhà/biển trên mái, bảng 50 năm nằm trước mullion; camera hero chỉ biển đúng hướng. Nền liên tục được mở rộng xuống dưới đường, không còn thấy sky qua mép set.
+- **Bus:** camera tránh các cây, cảnh rời thị trấn nhìn đuôi xe và thấy đủ biển. Xe dùng model9680600452. Hai cuboid trắng xoay chéo thừa tại mũi xe được nhận dạng sau mesh validation bằng mặt rộng, màu và tọa độ rồi xóa riêng 24 mặt; giữ thân, hood, bánh, đèn và bumper có sẵn. Khói hỏng máy là hiệu ứng kể chuyện tại mũi xe, không phải đạo cụ gia dụng mới. Driver có cap xanh, sơ mi/cà vạt và cử chỉ sửa xe.
+- **Townhall:** thêm bảng lễ hội ngày mai gắn mặt tiền; microphone đúng cỡ và không che mặt. Máy/crowd đổi để đọc được diễn giả, lời phản đối và người bị loại khỏi nhóm.
+- **Cast phối hợp với nội thất:** editor dùng tóc ngắn liền mesh Horn.002 từ avatar teacher, nhuộm bạc; ria thực tế từ principal hạ.20localZ; da vàng, cổ áo/bow tie nhỏ và nút áo. Mom giữ bun native đỏ. Teacher dùng bun native gọn/da vàng. School có role riêng redcap/greencap/denim/blond; không đổi avatar toàn cục.
+
+### Asset bổ sung do lỗi thật
+
+| Tệp | Nguồn và quyền | Phần thực dùng |
+|---|---|---|
+| `pie_kenney.glb` | Kenney, https://poly.pizza/m/GylOxuD0DB, CC0 | Bánh pie thấp + đĩa có sẵn, thay weddingcake sai loại |
+| `balloon_google.glb` | Poly by Google, https://poly.pizza/m/d1gDDhM7pTf, CC-BY3.0 | Quả bóng và dây gốc; chiều cao 5.2 gồm dây, root đặt tại tay người mang |
+| `fireman_benmitchell.glb` | Ben Mitchell, https://poly.pizza/m/ewkkzyp5fmt, CC-BY3.0 | Chỉ mesh helmet Part.7, fit đầu native và nhuộm đỏ; bỏ xe/figure đi kèm |
+
+Hash, nguồn, license và các chỉnh sửa được ghi trong `EXTERIOR_ASSET_CREDITS.json`. Tóc/ria/kính/mũ và kệ tái sử dụng từ source pack đã có; không thay bằng khối giả.
+
+### Bằng chứng review tách theo phiên bản
+
+- `audit_20261211/native_review_v2/qa/exterior_native.json` + `.md`:47 job ngoại cảnh native ban đầu, so sánh đúng sourceframe. Không sửa báo cáo này để đánh dấu ngầm bản cũ đã đạt.
+- `audit_20261211/native_review_v2/qa/exterior_repair_canaries.json` + `.md`: ảnh sửa sau đó, nêu rõ phiên bản, frame, nhận xét và trạng thái pending/pass layout.
+- `audit_20261211/repair_work/exterior/revision_canary_v1`, `revision_canary_v2`, `revision_canary_v3`: các PNG thật và log author renderer. Canary360×640/6samples chỉ xác nhận hình học/bố cục; root chạy lại preview native theo profile chốt để nghiệm thu chất lượng.
+
+Các thay đổi này ảnh hưởng toàn bộ variant tương ứng, kể cả khi chỉ một shot đại diện được canary. Cần tái render native toàn scope đã đổi; không ghép ảnh cũ có geometry cũ vào bộ preview mới. Video final vẫn chưa được phép.
+
+
+### Đóng các blocker cuối của vòng native sửa
+
+- Cửa chớp F1521: canary v4 frame7 và13 đã được hai người mở PNG độc lập. Khung đầu thấy đủ hai cánh ở ngoài kính và mái nhà; khung cuối cánh phủ kính. Nhà asset vẫn một tầng và cánh xanh so với nguồn hai tầng/cánh nâu: đây là sai khác đã ghi rõ, không gọi là sao chép giống hệt.
+- Xe bus F2827/F2845: canary v4 xác nhận chỉ hai cuboid trắng thừa bị loại; hood, bumper, bánh và thân vàng gốc còn nguyên. Khói hỏng máy và driver cúi sửa đọc được. Driver chưa có cờ lê đỏ của nguồn; hình thức xe còn khác nguồn. Chuyển động quay bánh chưa được nghiệm thu vì đây là cổng ảnh preview.
+- Procession F3382: canary v5 frame27 đã nhìn thấy hai cụm bóng tròn, không kéo dài thành xúc xích, gốc dây đặt ở hai bàn tay ngoài đang nâng. Dãy nhà và đồi tạo chiều sâu; khác biệt trang phục/kiểu kiến trúc nguồn còn được công bố.
+- Townhall: phát hiện podium bottom z1.6 và mayor feet z2 nhưng không có mặt đỡ thực. Thay các bậc rời bằng landing đá liên tục top z2, thu thân podium để bottom z2/top z4 giữ mặt bàn cũ. Bốn bậc giảm dần tới mặt quảng trường. Nhóm phản đối cũng có chân z2 trên landing, máy nhóm nâng đồng bộ; người giữa dịch ra trước để không giao lectern. Đây là sửa tiếp xúc kiến trúc, không thêm đồ trang trí.
+- F1227 được mở lại sau cross-review của root: canary v1 không đủ bằng chứng chai cầm/biểu cảm đúng. `angry.png` của nguồn tác giả thực tế có nét buồn; root xử lý mapping semantic trong bake, không sửa texture tác giả. Root đồng thời nới camera để chai cầm tay nằm trong khung. Không đổi báo cáo v1 thành PASS để che lỗi đã tìm thấy.
+
+Các báo cáo canary chỉ là bằng chứng sửa bố cục. Nghiệm thu ảnh cuối phải mở lại đủ47 job ngoại cảnh và3 mốc bể trong native revision3 của đúng commit; việc có mã hoặc file render không tự tạo PASS.

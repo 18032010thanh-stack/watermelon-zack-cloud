@@ -66,10 +66,14 @@ def reuse_asset(filename, height):
 
 
 def street(scene, data):
+    action=data['r01'].get('source_action')
+    if action in ('rain_readers','traffic_walk','festival_procession','hero_left_out'):
+        return E.long_street(scene,data)
+    if action=='community_read':return E.community_plaza(scene,data)
     E.add_street_depth()
     R.box('street_ground', (0, 2, -.19), (100, 72, .35), R.paving('street_paving'))
     rainy=data['r01'].get('source_action')=='rain_readers'
-    road_y=0 if rainy else 13
+    road_y=1 if action=='five_oclock' else 0 if rainy else 13
     road_mat=S.asphalt_mat('r01_full_road')
     if rainy:
         bs=road_mat.node_tree.nodes.get('Principled BSDF')
@@ -81,7 +85,7 @@ def street(scene, data):
         # Acquired full-volume houses replace the previous shallow wall strips.
         E.town_house((x,-14.33,0),19,0,col)
     for x in (-30,-17,17,30):R.place('15077974482',(x,-4,0),scale=.45)
-    for i, x in enumerate([-23, -11, 13, 27]):
+    for i, x in enumerate([-27,-18,24,35] if action=='five_oclock' else [-23, -11, 13, 27]):
         R.tree(x, -3.8, scale=1.1, seed=800 + i)
     for x in [-17, 20]:
         R.place('14874085291', (x, -5.5, 0), scale=.75)
@@ -105,7 +109,17 @@ def street(scene, data):
     for i in range(12):
         a=i*math.tau/12
         R.sphere('clock_mark', (math.sin(a)*1.2, .12, math.cos(a)*1.2), (.04,.035,.08), R.material('clock_ink','#182026'), clock, sub=1)
-    return {'shutter': shutter, 'clock_hour': hour, 'clock_minute': minute}
+    handles={'shutter': shutter, 'clock_hour': hour, 'clock_minute': minute}
+    if action not in ('lottery_closed','lottery_hero'):
+        for ob in list(bpy.data.objects):
+            if ob.name.startswith(('lottery_','shutter_rib')) or (ob.type=='FONT' and ob.data.body in ('XỔ SỐ','CẤM XỔ SỐ')):
+                bpy.data.objects.remove(ob,do_unlink=True)
+        handles.pop('shutter',None)
+    if action=='five_oclock':
+        clock.location=(6.5,4.7,8.0)
+        R.place('15077974482',(8.7,4.7,0),scale=.64)
+        R.curve('clock_bracket',[(8.7,4.7,8.8),(8.1,4.7,9.2),(6.5,4.7,9.2)],.09,R.material('clock_bracket','#26332c'))
+    return handles
 
 
 def home_front(scene, data):
@@ -121,20 +135,24 @@ def pool(scene, data):
 
 
 def busroad(scene, data):
-    E.add_busroad_depth()
-    R.box('road_land',(0,0,-.35),(130,180,.6),R.noise('road_grass','#5b7836','#9c9e4b',2,.9,.15))
-    R.box('busroad',(0,0,-.06),(24,180,.15),S.asphalt_mat('r01_busroad'))
+    dry=data['r01'].get('source_action') not in ('ticket_buy','ticket_show')
+    E.add_busroad_depth(dry=dry)
+    R.box('road_land',(0,0,-.35),(130,180,.6),R.noise('road_grass','#d0c9ad' if dry else '#5b7836','#e8dfc5' if dry else '#9c9e4b',2,.9,.10))
+    R.box('busroad',(0,0,-.06),(24,180,.15),R.noise('dusty_busroad','#b6ac94','#e1d7bb',2,.94,.05) if dry else S.asphalt_mat('r01_busroad'))
     for y in range(-84,85,9):R.box('center_dash',(0,y,.025),(.18,4,.03),R.material('road_paint','#e7e0b1'))
-    for i in range(14):R.tree((-1 if i%2 else 1)*(19+i%3*3),-65+i*10,scale=1.1+i%3*.12,seed=200+i)
+    if not dry:
+        for i in range(14):R.tree((-1 if i%2 else 1)*(23+i%3*3),-65+i*10,scale=.9+i%3*.12,seed=200+i)
     R.place('14874085291',(11,-10,0),scale=.75,yaw=90)
     # Same road world; the ticket-office shot enables the station frontage.
     if any(p.get('kind')=='ticket' for p in data['r01'].get('props',[])):
         R.place('8881398029',(0,-15,0),scale=.4)
         R.box('ticket_counter',(0,-6,3),(7,1.6,.35),R.wood('counterwood','#765331','#af895b'))
         label('VÉ XE',(0,-6.8,6.5),1.0,'#f5df9c')
-    sign=label('HẸN GẶP LẠI',(10,16,8.5),.85,'#f6eed4')
-    R.box('road_sign_back',(10,16.2,8.5),(10,.3,3),R.material('road_sign','#376f5d'))
-    for x in [6,14]:R.cyl('sign_post',(x,16,4),.12,8,R.material('post','#a6a9a1'))
+        R.box('ticket_sign_backing',(0,-6.92,6.5),(7,.22,1.8),R.wood('ticket_sign_wood','#713f32','#9d6250'))
+        for x in (-3.4,3.4):R.box('ticket_booth_post',(x,-6.95,3.2),(.24,.3,6.4),R.wood('ticket_sign_wood','#713f32','#9d6250'))
+    sign=label('RỜI THỊ TRẤN',(8.5,16,5.0),.72,'#f6eed4')
+    R.box('road_sign_back',(8.5,15.86,5.0),(7.8,.22,2.15),R.material('road_sign','#376f5d'))
+    for x in [5.0,12.0]:R.cyl('sign_post',(x,16,2.4),.12,4.8,R.material('post','#a6a9a1'))
     return {'road_sign':sign}
 
 
@@ -177,8 +195,18 @@ def build(name, scene, look, data):
     if variant in ('home_room','newsroom_exterior','newsroom_interior','classroom','corridor'):
         import full_interior_sets
         handles=getattr(full_interior_sets,variant)(scene,data)
+        if variant=='newsroom_exterior':
+            # The establishing camera sees beyond the original sidewalk tile.
+            # Continuous ground/road avoids an exposed sky void below the set.
+            baseground=E.ground('newsroom_neighbourhood_ground',(240,240),(0,0));baseground.location.z=-.5
+            R.box('news_road_extension',(0,16,-.18),(200,20,.20),S.asphalt_mat('full_news_road'))
     elif variant=='baker_front':
-        R.baker_set();handles={}
+        R.baker_set();hinge=R.empty('baker_retreat_door_hinge',(-3.4,-6.4,3.2))
+        bpy.context.view_layer.update()
+        for ob in list(bpy.data.objects):
+            if ob.name.startswith(('bakery_door','door_panel','knob')) and ob.type=='MESH':
+                matrix=ob.matrix_world.copy();ob.parent=hinge;ob.matrix_world=matrix
+        handles={'door':hinge}
     else:
         factories={'street':street,'home_front':home_front,'grocery':grocery,'pool':pool,
                    'busroad':busroad,'townhall':townhall,'festival_dam':festival_dam}
@@ -207,10 +235,15 @@ def style_actor(rig, actor_name, data):
             for ob in unwanted:
                 added.remove(ob);bpy.data.objects.remove(ob,do_unlink=True)
         R.STATE['actor_additions'][actor_name]=added
+        if native_role=='leader':E.style_leader_details(rig,actor_name)
     elif role=='shopkeeper':
         E.style_shopkeeper(rig,actor_name)
     elif role=='mom':
         E.style_mom(rig,actor_name)
+    elif role in ('firefighter','driver'):
+        E.style_service_worker(rig,actor_name,role)
+    elif role in ('pupil_redcap','pupil_greencap','pupil_denim','pupil_blond'):
+        E.style_pupil(rig,actor_name,role)
     elif role in ('editor','teacher','clown','stilt_performer'):
         before=set(bpy.data.objects);parts=rig['parts'];head=parts['Head'];torso=parts['Torso']
         for pname,ob in parts.items():
@@ -220,10 +253,15 @@ def style_actor(rig, actor_name, data):
             else:color='#d92b3d' if pname=='Torso' else '#f0c638' if 'Arm' in pname else '#3554a3'
             ob.data.materials.clear();ob.data.materials.append(E.sleeve_material('costume_'+role+'_'+pname,color) if role in ('teacher','editor') and 'Arm' in pname else R.material('costume_'+role+'_'+pname,color,.75))
         if role=='editor':
+            E.style_editor_head(rig,actor_name)
             cream=R.material('editor_shirt','#e8dec4')
-            R.mesh('editor_open_v',[(-.7,.53,1),(.7,.53,1),(0,.55,-.15)],[(0,1,2)],cream,parent=torso)
-            for z in [.15,-.3,-.7]:R.sphere('vest_button',(0,.58,z),(.055,.035,.055),R.material('vest_button','#2d251f'),torso,sub=1)
+            R.mesh('editor_open_v',[(-.35,.53,1),(.35,.53,1),(0,.55,.48)],[(0,1,2)],cream,parent=torso)
+            bow=R.material('editor_bow_tie','#332b23')
+            for side in (-1,1):R.mesh('editor_bow_tie',[(0,.59,.79),(side*.22,.59,.91),(side*.22,.59,.67)],[(0,1,2)],bow,parent=torso)
+            for x in (-.28,.28):
+                for z in [.15,-.3,-.7]:R.sphere('vest_button',(x,.58,z),(.045,.028,.045),R.material('vest_button','#d9c9a5'),torso,sub=1)
         elif role=='teacher':
+            E.style_teacher_head(rig,actor_name)
             # Reuse the author's actual converted glasses mesh, preserving provenance.
             import rbx_import
             folder=R.STATE['author_root']/'assets/avatars_classic/teacher'
@@ -284,10 +322,47 @@ def story_prop(spec):
                     ob.data=ob.data.copy();ob.data.materials.clear();ob.data.materials.append(burlap)
     elif kind=='bus':
         a=R.place('9680600452',(0,0,0));a.parent=root;a.scale=(6/9.8168484,16/45.8361313,6.5/11.8820551)
+        # Restore paint continuity on the acquired bonnet's pale conversion
+        # patches. Existing body topology, headlights and windows are retained.
+        for ob in a.children_recursive:
+            if ob.type!='MESH' or 'solid' not in ob.name:continue
+            ob.data=ob.data.copy()
+            # Two disconnected, rotated pale cuboids were embedded in the
+            # converted bonnet. Locate their broad faces by shape
+            # after Blender validates the source, which can renumber polygons.
+            # The horizontal bumper, lamps and actual yellow hood stay intact.
+            attr=ob.data.color_attributes.get('Col');bad=[]
+            if attr:
+                for poly in ob.data.polygons:
+                    c=attr.data[poly.loop_start].color
+                    zs=[ob.data.vertices[vi].co.z for vi in poly.vertices]
+                    tilted=(poly.center.y>18.3 and 1<poly.center.z<6 and .05<abs(poly.normal.z)<.99)
+                    flat_stray=(poly.center.y>17.5 and min(zs)>3.27 and max(zs)<3.87)
+                    if poly.area>.45 and min(c[:3])>.75 and (tilted or flat_stray):bad.append(poly.index)
+            if bad:
+                import bmesh
+                bm=bmesh.new();bm.from_mesh(ob.data);bm.faces.ensure_lookup_table()
+                bmesh.ops.delete(bm,geom=[bm.faces[i] for i in bad],context='FACES')
+                bm.to_mesh(ob.data);bm.free();ob.data.update()
+            attr=ob.data.color_attributes.get('Col')
+            if not attr:continue
+            for poly in ob.data.polygons:
+                if poly.center.y<16.3 or poly.center.z<6.7 or poly.center.z>9.1:continue
+                c=attr.data[poly.loop_start].color
+                if min(c[:3])>.62:
+                    for li in poly.loop_indices:attr.data[li].color=(1.0,.69,0,1)
         # Source model has integrated wheels; frame state moves the complete model.
         hood=R.empty('bus_hood_hinge',(0,6.3,3.8),root)
-        R.box('bus_hood',(0,.8,0),(5.3,1.7,.15),R.material('bus_hood','#e6ad22'),parent=hood)
+        # The native bus already supplies a supported closed hood.  The old
+        # added slab sliced into it when animated and is removed.
         R.STATE['set_handles']['bus_hood']=hood
+        R.STATE['bus_engine_smoke']=[]
+        for i in range(6):
+            ma=R.noise('bus_engine_smoke_'+str(i),'#38454b','#849093',3.0,1,.15)
+            bs=ma.node_tree.nodes.get('Principled BSDF');bs.inputs['Alpha'].default_value=.42
+            cloud=R.sphere('bus_engine_smoke_'+str(i),(0,7,4.4),(.4,.33,.27),ma,root,sub=2)
+            cloud.visible_shadow=False
+            R.STATE['bus_engine_smoke'].append(cloud)
     elif kind=='cup':
         import full_interior_sets as I
         a=I.teacup_asset('animated_teacup',(0,0,0),height=.65,saucer=True);a.parent=root
@@ -300,14 +375,18 @@ def story_prop(spec):
         import proplib
         a=proplib.build('homework');a.parent=root
     elif kind=='pie':
-        # Reuse the approved bakery cake geometry for the festival cake stall.
-        ident='festival_'+spec['id'];R.cake_tier(ident,1.1,.65)
-        a=R.STATE['cake'].pop(ident);a.parent=root
+        # Kenney's acquired shallow lattice pie, CC0.  Diameter 2.222, height .35
+        # before a baked prop scale; no icing/rose wedding-cake decorations.
+        a=asset('pie_kenney.glb',.35);a.parent=root
+    elif kind=='balloon':
+        a=asset('balloon_google.glb',5.2);a.parent=root
+        for ob in a.children_recursive:
+            if ob.type=='MESH':
+                ob.data=ob.data.copy();ob.data.materials.clear();ob.data.materials.append(R.material('balloon_'+spec.get('color','#db3337'),spec.get('color','#db3337'),.22))
     elif kind=='paperboat':
-        # Specific story fold; its silhouette must read as a paper boat.
-        white=R.material('folded_paper','#f2edda')
-        verts=[(-1.25,0,0),(0,-.55,0),(1.25,0,0),(0,.55,0),(0,0,.95)]
-        R.mesh('folded_paperboat',verts,[(0,1,4),(1,2,4),(2,3,4),(3,0,4),(0,3,2,1)],white,parent=root)
+        # Share the approved folded hull with the classroom's supported prop.
+        import full_interior_sets as I
+        a=I._paper_boat('animated_paperboat',(0,0,0));a.parent=root
     elif kind=='backpack':
         yellow=R.material('backpack','#f1df1d',.43)
         R.box('yellow_backpack',(0,0,.85),(1.55,.65,1.7),yellow,parent=root,bevel=.25)
@@ -390,6 +469,11 @@ def update(scene,rigs,data):
     if 'clock_hour' in H:H['clock_hour'].rotation_euler.y=math.radians(ch.get('clock_hour_deg',150))
     if 'clock_minute' in H:H['clock_minute'].rotation_euler.y=math.radians(ch.get('clock_minute_deg',0))
     if 'bus_hood' in H:H['bus_hood'].rotation_euler.x=math.radians(ch.get('bus_hood_open_deg',0))
+    for i,ob in enumerate(R.STATE.get('bus_engine_smoke',[])):
+        amount=ch.get('smoke',0);ob.hide_render=amount<=0
+        u=(i/6+t*.25)%1
+        ob.location=(.18*math.sin(i*2.1+t),7.0,4.1+4.2*u)
+        sc=.26+.62*u;ob.scale=(sc,sc*.8,sc*.55)
     if R.STATE['variant']=='corridor' and 'hero_desk' in H:
         H['hero_desk'].location.y=H['hero_desk']['r01_base_loc'][1]+ch.get('corridor_desk_dy',0)
     if 'wheel' in H:H['wheel'].rotation_euler.y=math.radians(ch.get('wheel_deg',0))

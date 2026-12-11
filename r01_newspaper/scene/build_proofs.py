@@ -28,12 +28,12 @@ def opening(anim):
         a=S.actor('reader_%d'%i,avatar=av,x=x,y=y,yaw=yaw)
         read_pose(a,i*.8);a.show(2,False);readers.append(a.name)
     # The breakfast insert has a separate furnished room, not a re-angle of the street.
-    for i,(x,y,av) in enumerate([(97.6,.2,'mom'),(102.4,.2,'dad')]):
+    for i,(x,y,av) in enumerate([(1001.8,.2,'mom'),(998.2,.2,'dad')]):
         a=S.actor('breakfast_%d'%i,avatar=av,x=x,y=y,yaw=0)
         read_pose(a,i)
         a.key(0,{'root.ground':0,'root.z':.2,'legs.swing':87,'head.nod':22})
         readers.append(a.name)
-    for i,(x,y,av) in enumerate([(197,0,'teacher'),(201,.5,'gary'),(204.8,1,'mom')]):
+    for i,(x,y,av) in enumerate([(1998.3,0,'teacher'),(2001,.5,'principal'),(2003.7,1,'mom')]):
         a=S.actor('residential_%d'%i,avatar=av,x=x,y=y,yaw=180)
         read_pose(a,i);readers.append(a.name)
     p=S.actor('forecast_reader',avatar='dad',x=28,y=0,yaw=0)
@@ -43,12 +43,12 @@ def opening(anim):
     S.cam.move(.24,1.72,dist=13,ty=2.6,tz=3.9,el=46)
     c=S.cut(60/FPS,tx=.3,ty=1.0,tz=4.7,dist=10.2,az=245,el=15,fov=49)
     c.move(60/FPS,29/FPS,dist=9.8,az=240,tz=4.7)
-    c=S.cut(90/FPS,tx=100,ty=1.2,tz=4.0,dist=19.5,az=9,el=14,fov=49)
-    c.move(90/FPS,24/FPS,dist=19.0,az=6)
-    c=S.cut(115/FPS,tx=201,ty=.5,tz=3.5,dist=18.5,az=150,el=12,fov=42)
-    c.move(115/FPS,40/FPS,dist=18,az=147)
-    c=S.cut(156/FPS,tx=28.4,ty=1.2,tz=4.5,dist=9.2,az=143,el=20,fov=47)
-    c.move(156/FPS,35/FPS,dist=8.6,az=149)
+    c=S.cut(90/FPS,tx=1000.1,ty=.6,tz=3.6,dist=11.8,az=-25,el=19,fov=46)
+    c.move(90/FPS,24/FPS,dist=11.5,az=-23)
+    c=S.cut(115/FPS,tx=2001,ty=.5,tz=4.0,dist=14.5,az=164,el=12,fov=46)
+    c.move(115/FPS,40/FPS,dist=14.1,az=162)
+    c=S.cut(156/FPS,tx=28.4,ty=.8,tz=4.5,dist=9.8,az=240,el=25,fov=47)
+    c.move(156/FPS,35/FPS,dist=9.4,az=237)
     d=S.bake(fps=FPS)
     d['r01']={'proof':'opening','source_in_frame':0,'readers':['hero']+readers,
               'newspapers':{n:('news_rain.png' if n=='forecast_reader' else 'news_opening.png') for n in ['hero']+readers},
@@ -60,7 +60,7 @@ def opening(anim):
 
 def climax(anim):
     S=anim.Scene('r01_climax',duration=274/FPS,set_name='r01_climax')
-    a=S.actor('hero',avatar='principal',x=1.4,y=2.2,yaw=0)
+    a=S.actor('hero',avatar='principal',x=1.4,y=3.15,yaw=0)
     a.key(0,{'root.z':18,'arms.swing':83,'arms.raise':-8,'head.nod':-4})
     a.face(0,'worried')
     # Braced feet and alternating arm/torso effort, then a visible release.
@@ -70,7 +70,26 @@ def climax(anim):
                                (3.25,13,0,85,92)]:
         a.key(t,{'torso.pitch':pitch,'torso.roll':roll,'larm.swing':ls,'rarm.swing':rs,
                  'head.nod':-pitch*.55,'legs.swing':pitch*.4})
-    a.face(2.65,'angry');a.face(3.2,'shock')
+    # The supplied sad.png has the inward angry brows; angry.png reads sad.
+    a.face(2.65,'sad');a.face(3.2,'shock')
+    # The previous wrist tips stopped a whole stud in front of the wheel.
+    # Derive the small fore/aft brace from the posed R6 geometry, keeping hands
+    # at the physical wheel plane without changing the author rig or renderer.
+    def wheel_contact(actor,t):
+        if t>3.46:return {}
+        p={key:actor._raw(key,t) for key in anim.ALL}
+        e=anim.joint_eulers(p);T=anim.euler_matrix(e['Torso'])
+        Y=anim.euler_matrix((0,0,math.radians(p['root.yaw'])))
+        ys=[]
+        for name in ('Left Arm','Right Arm'):
+            pivot,_,centre=anim.PARTS[name]
+            q=anim.mat_vec(anim.joint_matrix(name,e[name]),(centre[0],centre[1],centre[2]-1))
+            q=anim.mat_vec(T,tuple(pivot[i]+q[i] for i in range(3)))
+            q=anim.mat_vec(Y,q);ys.append(p['root.y']+q[1])
+        fade=1-max(0,min(1,(t-3.28)/.18))
+        return {'root.y':(4.60-sum(ys)/2)*fade}
+    a.layer(wheel_contact)
+    a.move(3.28,.18,{'arms.swing':15,'arms.raise':5,'torso.pitch':0,'head.nod':0})
     # Citizens are staged below the dam, and visibly react after the flood.
     for i,(x,y,av) in enumerate([(-2,-42,'teacher'),(-6,-44,'dad'),(2.5,-45,'mom'),
                                 (7,-46,'ben'),(-11,-47,'fogg'),(12,-43,'lunchlady'),
@@ -84,18 +103,20 @@ def climax(anim):
         p.move(8.45,.55,{'head.nod':-6,'arms.raise':42,'arms.swing':25})
         p.layer(lambda _,t,ph=i: {'head.tilt':2*math.sin(t*3+ph)})
     # Seven observed cuts. Camera travel and lens are reconstruction estimates.
-    S.cam=anim.Camera(tx=.65,ty=4.0,tz=21.7,dist=16.2,az=181,el=9,fov=48)
-    S.cam.move(0,2.1,dist=14.9,az=187,tx=.85)
-    c=S.cut(64/FPS,tx=.6,ty=4.1,tz=21.4,dist=13.5,az=154,el=22,fov=48)
-    c.move(64/FPS,37/FPS,dist=12.6,az=159)
+    S.cam=anim.Camera(tx=.3,ty=4.0,tz=21.5,dist=14.9,az=135,el=11,fov=48)
+    S.cam.move(0,2.1,dist=14.2,az=140,tx=.6)
+    c=S.cut(64/FPS,tx=.6,ty=4.1,tz=21.4,dist=14.8,az=154,el=22,fov=48)
+    c.move(64/FPS,37/FPS,dist=14.2,az=159)
     c=S.cut(102/FPS,tx=0,ty=-2,tz=7.8,dist=24,az=164,el=5,fov=46)
     c.move(102/FPS,21/FPS,dist=22,tz=7.2,az=160)
-    c=S.cut(124/FPS,tx=-2,ty=-20,tz=8.8,dist=83,az=189,el=38,fov=54)
-    c.move(124/FPS,25/FPS,dist=79,az=185,ty=-22)
+    c=S.cut(124/FPS,tx=-2,ty=-20,tz=8.8,dist=83,az=225,el=38,fov=54)
+    c.move(124/FPS,25/FPS,dist=79,az=222,ty=-22)
     c=S.cut(150/FPS,tx=-1,ty=-27,tz=7,dist=89,az=180,el=38,fov=54)
     c.move(150/FPS,41/FPS,dist=83,el=35,ty=-30)
-    c=S.cut(192/FPS,tx=-7,ty=-36,tz=4.3,dist=39,az=180,el=22,fov=50)
-    c.move(192/FPS,32/FPS,dist=36,tz=4.1)
+    # Diagonal lens clears the spectator row while retaining the
+    # stage, folded curtain, fallen torch and connected water in one insert.
+    c=S.cut(192/FPS,tx=-17.6,ty=-26.0,tz=5.9,dist=23.8,az=229,el=8.5,fov=63)
+    c.move(192/FPS,32/FPS,dist=23.3,tz=5.7)
     c=S.cut(225/FPS,tx=-1.8,ty=-42.7,tz=3.3,dist=15.7,az=180,el=10,fov=49)
     c.move(225/FPS,48/FPS,dist=14.3,tz=3.1)
     d=S.bake(fps=FPS)

@@ -60,8 +60,8 @@ def build(R):
         ob=R.sphere('near_rock_wall',(x,6+(i%2)*7,13),(9,15,21),rock,sub=2)
         for face in ob.data.polygons:face.use_smooth=False
         R.sphere('cliff_grass_cap',(x,9+(i%2)*7,29),(8,12,2.0),grass,sub=2)
-    for x in (-22,22):
-        R.sphere('spillway_bank',(x,-12,1.6),(9,15,3),rock,sub=2)
+    for x in (-25,25):
+        R.sphere('spillway_bank',(x,-9,1.6),(7,10,3),rock,sub=2)
     # Visible shallow channel supports the downhill sheet of water.
     bed=[];faces=[]
     for j in range(19):
@@ -72,13 +72,17 @@ def build(R):
     R.mesh('spillway_stone_channel',bed,faces,rock)
     R.rail(-22,22,.3,18);R.rail(-22,22,8,18)
     for x in (-16,15):R.place('15077974482',(x,5,18),scale=.48)
-    gate=R.box('sluice_gate',(0,-1.42,8.0),(8.6,.45,7.2),rust,bevel=.09)
+    gate=R.box('sluice_gate',(0,-1.42,8.0),(7.8,.45,7.2),rust,bevel=.09)
     for x in (-4.8,4.8):R.box('gate_guides',(x,-1.4,11.9),(.45,.75,15.2),steel)
     for x in (-3.9,3.9):
         for z in (5.1,7.9,10.9):R.sphere('gate_rivet',(x,-.28,z-8.0),(.12,.075,.12),steel,gate,sub=1)
     R.STATE['gate']=gate
     for x,z,sx,sz in [(-4.2,5.4,.65,1.0),(4.15,6.6,.72,1.2),(-4.2,9.8,.7,1.0),(3.9,10.6,.7,.9)]:
-        R.box('outlet_bonded_jamb',(-4.65 if x<0 else 4.65,.2,z),(1.65,2.3,sz*2),rock,bevel=.22)
+        R.box('outlet_bonded_jamb',(-4.95 if x<0 else 4.95,.2,z),(1.05,2.3,sz*2),rock,bevel=.22)
+    # Pressure water sits within the real outlet, behind the narrow gate seams.
+    # This lets the source's close inspection reveal a water barrier before it opens.
+    R.STATE['pressure_seams']=[R.box('reservoir_pressure_seam',(x,-.98,8.0),(.35,.38,6.85),water,bevel=.02)
+                               for x in (-4.15,4.15)]
     wheel=R.empty('valve_wheel',WHEEL_CENTER);R.STATE['wheel']=wheel
     R.torus('open_valve_rim',(0,0,0),3.2,.23,rust,wheel)
     R.cyl('valve_hub',(0,0,0),.47,.68,rust,wheel,rot=(90,0,0))
@@ -101,25 +105,69 @@ def build(R):
     R.STATE['festival_ground']=cobble
     R.STATE['stage_center']=STAGE_CENTER
     sx,sy=STAGE_CENTER
-    timber=R.noise('stagewood','#6d432d','#a96e44',6,.72,.1)
+    timber=R.wood('stagewood','#6d432d','#a96e44')
+    for node in timber.node_tree.nodes:
+        if node.bl_idname=='ShaderNodeVectorMath' and node.operation=='MULTIPLY':
+            node.inputs[1].default_value=(4,.13,4)
     red=R.material('stage_red','#90333a',.6)
     R.box('stage',(sx,sy,1),(17,12,2),timber)
-    R.box('stage_back',(sx,sy+5.7,6),(17,.35,10),timber)
+    for j in range(17):
+        R.box('stage_floor_board',(sx-8+j,sy,2.015),(.965,11.96,.06),timber,bevel=.018)
+    R.box('stage_front_step',(sx,sy-6.8,.52),(9,1.6,1.04),timber,bevel=.04)
+    R.box('stage_back',(sx,sy+5.7,6),(17,.35,10),stone)
     for x in (sx-7.6,sx+7.6):
         for y in (sy-5.6,sy+5.6):R.box('stage_post',(x,y,6),(.5,.5,10),red)
     R.box('stage_roof',(sx,sy,11.3),(18,13,.55),red)
-    for x in (sx-6.1,sx+6.1):R.box('stage_curtain',(x,sy-.3,6),(3,.24,8),R.material('curtain','#efd9ae'),bevel=.1)
-    R.sign('sign_festival_today.png',(sx,sy-5.98,9.0),10,3.3)
+    # The source has hanging cloth, not a featureless solid rectangular slab.
+    # These folds retain the same curtain footprint and ignition coordinates.
+    for x in (sx-6.1,sx+6.1):
+        cv=[];cf=[];nx,nz=41,9
+        for j in range(nz):
+            v=j/(nz-1)
+            for i in range(nx):
+                u=i/(nx-1);fold=math.cos(u*math.tau*5)
+                cv.append((x-1.5+3*u,sy-.3+.18*fold,2+8*v+.055*fold*(1-v)))
+        for j in range(nz-1):
+            for i in range(nx-1):
+                a=j*nx+i;cf.append((a,a+1,a+nx+1,a+nx))
+        curtain=R.mesh('stage_curtain_folds',cv,cf,R.material('curtain','#efd9ae'))
+        for face in curtain.data.polygons:face.use_smooth=True
+        solid=curtain.modifiers.new('cloth_thickness','SOLIDIFY');solid.thickness=.045
+        R.cyl('curtain_rod',(x,sy-.3,10.16),.065,3.35,steel,rot=(0,90,0),vertices=12)
+    R.STATE['wet_stage_controls']=[]
+    for ma in (timber,R.material('curtain','#efd9ae')):
+        nt=ma.node_tree;bs=nt.nodes['Principled BSDF'];mix=nt.nodes.new('ShaderNodeMixRGB');mix.blend_type='MULTIPLY'
+        mix.inputs[0].default_value=0;mix.inputs[2].default_value=(.55,.66,.73,1)
+        if bs.inputs['Base Color'].is_linked:nt.links.new(bs.inputs['Base Color'].links[0].from_socket,mix.inputs[1])
+        else:mix.inputs[1].default_value=bs.inputs['Base Color'].default_value
+        nt.links.new(mix.outputs[0],bs.inputs['Base Color'])
+        R.STATE['wet_stage_controls'].append((mix,bs,float(bs.inputs['Roughness'].default_value)))
+    if R.STATE.get('proof')=='climax':
+        R.cyl('fallen_torch_wood',(-14,-29,2.15),.11,1.6,R.wood('torch_wood','#684329','#b3824a'),rot=(0,90,0))
+        R.cyl('fallen_torch_head',(-13.1,-29,2.21),.23,.4,R.material('burned_torch','#292926'),rot=(0,90,0))
+    # Banner is behind the performer/torch flight envelope, not in front of it.
+    R.sign('sign_festival_today.png',(sx,sy+5.48,10.0),10,2.15)
     for x in (sx-6.7,sx+6.7):
         R.box('speaker',(x,sy-6.5,3.25),(1.5,1.4,2.5),R.material('speaker','#182126'))
         for z in (2.7,3.7):R.cyl('speaker_cone',(x,sy-7.23,z),.43,.1,R.material('speaker_cone','#35434b'),rot=(90,0,0))
     for y in (-38,-53):
-        R.pennants(-31,31,y,13.2)
-        for x in (-31,31):R.place('15077974482',(x,y,0),scale=.65)
+        height=18.0 if y==-53 else 15.8
+        R.pennants(-31,31,y,height)
+        for x in (-31,31):R.place('15077974482',(x,y,0),scale=.65*height/13.2)
     stalls=[(-25,-46),(20,-33),(23,-46)]
     for i,(x,y) in enumerate(stalls):
         # Existing wooden table asset is the counter, with story tent canopy.
-        R.glb_asset('table_creativetrio.glb',(x,y,0),3.1 if i==1 else 2.8)
+        table=R.glb_asset('table_creativetrio.glb',(x,y,0),3.1 if i==1 else 2.8)
+        if i==1:
+            cloth=R.noise('pie_counter_cloth','#9e313b','#c84b51',18,.84,.06)
+            for ob in table.children_recursive:
+                if ob.type=='MESH':
+                    ob.data=ob.data.copy();ob.data.materials.clear();ob.data.materials.append(cloth)
+            # Small real pies dress the remaining side of the real counter.
+            from full_sets import asset as story_asset
+            for dx in (-2.4,-1.25):
+                pastry=story_asset('pie_kenney.glb',.18)
+                pastry.location=(x+dx,y-1.05,3.13)
         R.box('festival_canopy',(x,y,8.5 if i==1 else 6),(8.5,7,.36),R.material('canopy%d'%i,['#bb414e','#47829a','#b6a44d'][i]),rot=(9,0,0))
         for dx in (-3.5,3.5):
             for dy in (-2.6,2.6):R.cyl('canopy_pole',(x+dx,y+dy,4.25 if i==1 else 3),.09,8.5 if i==1 else 6,steel,vertices=12)
@@ -129,6 +177,11 @@ def build(R):
     for x in (-17,17):R.place('14874085291',(x,-59,0),scale=.8,yaw=180)
     for x,y,yaw in [(-45,-58,30),(46,-63,180),(-46,-84,15),(44,-88,195)]:
         R.place('8881398029',(x,y,0),scale=.72,yaw=yaw)
+    from repair_exterior_sets import town_house
+    for x,y,h,yaw,tint in [(-14,-99,17,0,'#c8b8a1'),(9,-108,19,15,'#a8b6b2'),(-3,-133,20,0,'#bda9a2')]:
+        town_house((x,y,0),h,yaw,tint)
+    for i,(x,y) in enumerate([(-28,-89),(-3,-110),(25,-96)]):
+        R.tree(x,y,scale=1.6,seed=130+i)
 
     flowroot=R.empty('water_flow',FLOW_START);R.STATE['flow_root']=flowroot
     # Closed 3D sheet: top, two sidewalls, floor and thick rounded surge front.
@@ -149,7 +202,13 @@ def build(R):
         a=j*m+m-1;bb=base+a;faces.append((a,bb,bb+m,a+m))
     for j in (0,n-1):
         for k in range(m-1):a=j*m+k;bb=base+a;faces.append((a,bb,bb+1,a+1))
-    flow=R.mesh('connected_water_volume',pts,faces,water,parent=flowroot);R.STATE['flow']=flow;R.STATE['flow_grid']=(n,m)
+    flowma=water.copy();flowma.name='r01_connected_flow_water'
+    try:flowma.surface_render_method='BLENDED'
+    except Exception:
+        try:flowma.blend_method='BLEND'
+        except Exception:pass
+    R.STATE['flow_material']=flowma
+    flow=R.mesh('connected_water_volume',pts,faces,flowma,parent=flowroot);R.STATE['flow']=flow;R.STATE['flow_grid']=(n,m)
     for p in flow.data.polygons:p.use_smooth=True
     foam=[];rng=random.Random(27);foamma=R.material('foam','#d9f5f0',.34,.08)
     for i in range(100):
@@ -174,7 +233,13 @@ def build(R):
     ribbon=R.mesh('continuous_surge_foam',ribverts,ribfaces,foamma,parent=crest)
     for ob in (wave,ribbon):
         for face in ob.data.polygons:face.use_smooth=True
-    R.STATE['flood']=R.box('plaza_water',(0,-40,.18),(65,52,.22),water,bevel=0)
+    puddle=water.copy();puddle.name='r01_shallow_flood_water'
+    pbs=puddle.node_tree.nodes['Principled BSDF'];pbs.inputs['Alpha'].default_value=.33
+    try:puddle.surface_render_method='BLENDED'
+    except Exception:
+        try:puddle.blend_method='BLEND'
+        except Exception:pass
+    R.STATE['flood']=R.box('plaza_water',(0,-40,.18),(65,52,.22),puddle,bevel=0)
 
     # Short connected side wash clears the stage lip before reaching the fire.
     # It travels through the open side between the actual corner posts.
@@ -189,7 +254,7 @@ def build(R):
             u=j/(wn-1)
             for k in range(wm):
                 v=2*k/(wm-1)-1
-                x=-7.6-6.5*u;y=-31.4+.55*u+v*(.7+.45*u)
+                x=-7.6-6.1*u;y=-31.4+3.8*u+v*(.7+.45*u)
                 z=.6+1.5*u+1.6*math.sin(math.pi*u)-layer*.24
                 wv.append((x,y,z))
     for j in range(wn-1):
@@ -205,16 +270,20 @@ def build(R):
     R.STATE['stage_wash_grid']=(wash,wn,wm)
 
     fires=[];smokes=[];steam=[];rng=random.Random(51)
-    clusters=[(-25,-46),(20,-33),(23,-46),(sx+5,sy-4),(-13,-51),(12,-53)]
+    clusters=[(-25,-46),(20,-33),(23,-46),(sx+5.3,sy-.55),
+              (-3.1,-52.5),(3.1,-52.5),(-4.8,-43),(4.8,-43)]
     for j,(x,y) in enumerate(clusters):
         for i in range(6):
-            xx=x+rng.uniform(-2.5,2.5);yy=y+rng.uniform(-2.1,2.1)
-            o=R.particle('fire',(xx,yy,3.4+rng.random()*2.1),(1.75,3.6,1))
+            spread=.6 if j>=4 else 2.0
+            xx=x+rng.uniform(-spread,spread);yy=y+rng.uniform(-1.3,1.3)
+            base=2.0 if j==3 else 0.0
+            h=2.5+rng.random()*.85
+            o=R.particle('fire',(xx,yy,base+h*.88),(1.45 if j>=4 else 1.75,h,1))
             fires.append((o,tuple(o.location),tuple(o.scale),i+j*6))
             o=R.particle('smoke',(xx,yy,8+rng.random()*4.4),(2.8,3.8,1))
             smokes.append((o,tuple(o.location),tuple(o.scale),i+j*6))
         for i in range(3):
-            o=R.particle('smoke',(x+rng.uniform(-2,2),y+rng.uniform(-2,2),2+i),(1.3,1.5,1))
+            o=R.particle('steam',(x+rng.uniform(-2,2),y+rng.uniform(-2,2),2+i),(1.3,1.5,1))
             steam.append((o,tuple(o.location),i+j*3))
     R.STATE.update(fires=fires,smokes=smokes,steam=steam)
 
@@ -250,6 +319,7 @@ def update(R,scene,t,gate_open,flow_u,flood_u,fire,smoke,stage_fire=0):
     clamp=lambda x:max(0.0,min(1.0,float(x)))
     gate_open=clamp(gate_open);flow_u=clamp(flow_u);flood_u=clamp(flood_u)
     R.STATE['gate'].location.z=8.0+gate_open*7.45
+    for seam in R.STATE.get('pressure_seams',[]):seam.hide_render=gate_open>.15
     root=R.STATE['flow_root'];R.hide_tree(root,gate_open<.015 or flow_u<.005)
     root.scale=(1,1,1)
     # Extend over the physical channel rather than scaling a sloped surface.
@@ -264,7 +334,7 @@ def update(R,scene,t,gate_open,flow_u,flood_u,fire,smoke,stage_fire=0):
     front=flow_point(max(.01,flow_u),0,t);crest=R.STATE['wave_front']
     crest.location=(0,front[1],front[2]-.1)
     half=flow_point(max(.01,flow_u),1,t)[0]
-    crest.scale=(half/9.2,1,(.24+1.36*min(1,flow_u*1.35))*(1-flood_u))
+    crest.scale=(half/9.2,1,(.24+2.25*min(1,flow_u*1.35))*(1-flood_u))
     R.hide_tree(crest,flood_u>.92 or flow_u<.005 or gate_open<.015)
     for o,phase,v in R.STATE['foam']:
         u=((phase+t*.31)%1)*max(.01,flow_u);p=flow_point(u,v,t)
@@ -279,21 +349,25 @@ def update(R,scene,t,gate_open,flow_u,flood_u,fire,smoke,stage_fire=0):
             u=j/(wn-1)*max(.01,reach)
             for k in range(wm):
                 v=2*k/(wm-1)-1
-                x=-7.6-6.5*u;y=-31.4+.55*u+v*(.7+.45*u)
+                x=-7.6-6.1*u;y=-31.4+3.8*u+v*(.7+.45*u)
                 z=.6+1.5*u+1.6*math.sin(math.pi*u)-layer*.24
                 washmesh.data.vertices[layer*wn*wm+j*wm+k].co=(x,y,z)
     washmesh.data.update()
     R.STATE['stage_wash_material'].node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value=washfade
     flood=R.STATE['flood'];flood.hide_render=flood_u<.01
     flood.scale.y=max(.01,flood_u);flood.location.y=-14-26*flood_u
+    R.STATE['flow_material'].node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value=1-.78*clamp((flood_u-.55)/.45)
     _wet_cast(R,flood_u)
     wet,bsdf=R.STATE['wet_controls'];wet.inputs[0].default_value=flood_u
     bsdf.inputs['Roughness'].default_value=.78-.54*flood_u
     if 'Coat Weight' in bsdf.inputs:bsdf.inputs['Coat Weight'].default_value=.32*flood_u
+    for mix,bs,rough in R.STATE.get('wet_stage_controls',[]):
+        mix.inputs[0].default_value=flood_u;bs.inputs['Roughness'].default_value=rough*(1-flood_u)+.38*flood_u
     for o,loc,sc,i in R.STATE['fires']:
         is_stage=loc[0]<-8 and loc[1]>-35
         k=clamp(max(fire,stage_fire if is_stage else 0))
         o.hide_render=k<.02
+        o.location.z=(2.0 if is_stage else 0.0)+sc[1]*k*.88
         o.scale=(sc[0]*(.88+.15*math.sin(t*13+i))*k,sc[1]*(.90+.19*math.sin(t*16+i*.7))*k,1)
         o.rotation_euler=(scene.camera.location-o.location).to_track_quat('Z','Y').to_euler()
     for o,loc,sc,i in R.STATE['smokes']:
@@ -303,6 +377,8 @@ def update(R,scene,t,gate_open,flow_u,flood_u,fire,smoke,stage_fire=0):
         o.rotation_euler=(scene.camera.location-o.location).to_track_quat('Z','Y').to_euler()
     for o,loc,i in R.STATE['steam']:
         k=clamp(flood_u*1.6)*(1-clamp(flood_u*1.25-.2));o.hide_render=k<.025
+        if loc[0]<-8 and loc[1]>-35:k=max(k,clamp(stage_fire*4))
+        o.hide_render=k<.025
         o.location=(loc[0]+.2*math.sin(t*3+i),loc[1],loc[2]+flood_u*1.4)
         o.scale=(1.3*k,1.5*k,1)
         o.rotation_euler=(scene.camera.location-o.location).to_track_quat('Z','Y').to_euler()

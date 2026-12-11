@@ -1,6 +1,6 @@
 # R01 native settings canary candidate
 
-Status: authorized native settings study. This snapshot intentionally includes draft story framing/hand work for cost measurement; it is not full-story quality approval. The active three-proof run remains at commit `57e864e631939d32ffbf13a9b286eabc7462e18d`.
+Status: prepared locally; not dispatched. Regenerate `canary_candidate.json` after the scene owner finishes the current hand/prop corrections. The active three-proof run remains at commit `57e864e631939d32ffbf13a9b286eabc7462e18d`.
 
 The comparison uses the same eight baked samples in pinned Blender 5.0.1 with two complete presets: native 540×960, author final, 24 samples; and native 1080×1920, author preview, 16 samples. This compares a production choice, not the isolated effect of resolution or samples. Both use DOF 0 and blur 0. There is no image enlargement step.
 

@@ -27,6 +27,10 @@ import jump as J
 FPS = 30
 FRAME_COUNT = 4646
 PROOF_RANGES = ((0,192,'opening'), (639,831,'baker'), (4188,4462,'climax'))
+# Visual inspection of the supplied face images found the two brow shapes
+# opposite their filenames. Select the existing image by its actual expression;
+# do not modify the author's PNGs or renderer.
+FACE_FILE_FOR_MEANING = {'angry':'sad', 'sad':'angry'}
 
 def clamp(v, lo=0.0, hi=1.0):
     return min(hi, max(lo, v))
@@ -61,7 +65,7 @@ class StoryScene(anim.Scene):
         original_face=a.face
         def replace_face(t,value):
             a.face_keys=[k for k in a.face_keys if abs(k[0]-t)>1e-9]
-            return original_face(t,value)
+            return original_face(t,FACE_FILE_FOR_MEANING.get(value,value))
         a.face=replace_face
         a.held=[];a.key(0,{'root.z':loc[2],'arms.raise':4});a.face(0,face)
         self.roles[name]=role
@@ -89,6 +93,7 @@ class StoryScene(anim.Scene):
         d['r01']=dict(proof='story',shot_id=self.spec['id'],set_variant=self.spec['set'],
                       source_in_frame=self.spec['in'],source_out_frame_exclusive=self.spec['out'],
                       source_fps=FPS,cast_roles=self.roles,props=self.prop_specs,
+                      face_asset_selection=FACE_FILE_FOR_MEANING,
                       prop_frames=pframes,action_frames=aframes,
                       disable_default_props=True,subtitles=False,
                       world_parameters='Estimated reconstruction; no source scene/engine/lens recovered.',
@@ -152,9 +157,15 @@ def camera(S, target, pos, fov=50, target_end=None, pos_end=None):
         return dict(tx=t[0],ty=t[1],tz=t[2],dist=dist,
                     az=math.degrees(math.atan2(-delta[0],delta[1])),
                     el=math.degrees(math.asin(delta[2]/max(.0001,dist))),fov=fov)
-    S.cam=anim.Camera(**orbit(target,pos))
+    start=orbit(target,pos)
+    S.cam=anim.Camera(**start)
     if target_end is not None or pos_end is not None:
-        S.cam.move(0,max(.05,S.duration-.033),**orbit(target_end or target,pos_end or pos))
+        end=orbit(target_end or target,pos_end or pos)
+        # atan2 wraps at +/-180. The intended camera move follows the short
+        # angular arc rather than crossing the scene through a full orbit.
+        if abs(end['az']-start['az'])>180:
+            end['az']=start['az']+((end['az']-start['az']+180)%360-180)
+        S.cam.move(0,max(.05,S.duration-.033),**end)
     return S.cam
 
 def villagers(S,marks,face=None,gesture=None,yaw=0,prefix='citizen'):
@@ -225,14 +236,21 @@ def make_street(S):
             S.prop(f'umbrella_{i}','umbrella',lambda t,i=i,a=a:
                    world(f'umbrella_{i}',part_anchor(a,t),(0,0,i*31)))
         S.action(lambda t:{'rain':1.0})
-        close_camera(S,actors[:3],az=-12,el=7,size=.61,top=.15,amount=.08)
+        camera(S,(0,-1,4.2),(0,19,7.8),50,(0,-1,4.2),(0,18.5,7.6))
     elif key in ('traffic_walk','festival_procession'):
-        crowd=walking_crowd(S,[(-6,2,0),(-2,4,0),(2,1,0),(6,3,0),(-5,-3,0),(3,-4,0)],
-                             delta=(0,8),prefix='procession')
+        positions=[(x,y,0) for y in (1,-2.7,-6.4) for x in (-6,-2,2,6)]
+        crowd=walking_crowd(S,positions,delta=(0,5),prefix='procession')
         if key=='traffic_walk':
-            camera(S,(0,5,0),(13,19,23),50,(0,7,0),(12,21,21))
+            camera(S,(0,1,2.5),(0,24,15),50,(0,3,2.6),(0,25,14.2))
         else:
-            camera(S,(0,3,3.0),(1,-13,8),50,(0,5,3.2),(1,-10.5,7.7))
+            camera(S,(0,5,3.5),(0,-22.5,8.8),50,(0,8,3.8),(0,-20,8.5))
+            for j,a in enumerate((crowd[5],crowd[6])):
+                joint='Left Arm' if j==0 else 'Right Arm'
+                pose(a,0,{'larm.swing' if j==0 else 'rarm.swing':115})
+                for k,col in enumerate(('#ec262d','#2cd83c','#2665df','#e9e32a','#c8a4e9')):
+                    ident=f'procession_balloon_{j}_{k}'
+                    S.prop(ident,'balloon',lambda t,ident=ident,a=a,k=k,joint=joint:
+                           world(ident,part_anchor(a,t,joint),(0,9*(k-2),0),scale=(.7,)*3),color=col)
     elif key in ('lottery_closed','lottery_hero'):
         a=S.person('hero',loc=(0,-2,0))
         S.prop('lock','padlock',lambda t:world('lock',(0,-8.0,3.7)))
@@ -243,72 +261,83 @@ def make_street(S):
             camera(S,(0,-7.0,6.0),(9,12,8.5),50,(0,-7.0,6.0),(8,10.5,8))
         else:
             pose(a,.10,'shrug');pose(a,.65,'point',face='talk')
-            close_camera(S,a,az=-10,el=3,size=.66,top=.33,amount=.07)
+            camera(S,(0,-4.6,4.4),(1,13.6,7),50,(0,-4.6,4.4),(1,13,6.8))
     elif key in ('baker_read_ots','baker_read_front'):
         a=S.person('baker',loc=(0,-1,0))
         pose(a,0,'carry');a.key(0,{'head.nod':18})
         paper(S,a,'news_baker.png')
         if key=='baker_read_ots':
-            close_camera(S,a,az=150,el=40,size=.75,top=.15,amount=.10)
+            a.key(0,{'arms.swing':95,'head.nod':25})
+            S.prop_tracks[-1]=lambda t:held('paper','baker',offset=(0,.25,.10),rot=(-58,0,0))
+            camera(S,(0,1.1,4.0),(-1.5,-1.3,11.3),52,(0,1.1,4.0),(-1.4,-1.2,11.1))
         else:
-            a.face(d*.22,'shock');pose(a,d*.28,{'head.nod':-7,'torso.pitch':-5},dur=.1)
-            close_camera(S,a,az=0,el=4,size=.74,top=.22,amount=.15)
+            a.face(d*.22,'shock');pose(a,d*.28,{'head.nod':-7,'torso.pitch':-5,'arms.swing':18,'arms.raise':12},dur=.1)
+            # The reaction follows the paper falling onto the pavement.
+            S.prop_tracks[-1]=lambda t:held('paper','baker',offset=(0,.25,-.30)) if t<d*.20 else world('paper',(-2.4,1.0,.04),(90,0,18))
+            close_camera(S,a,az=-35,el=4,size=.70,top=.19,amount=.08)
     elif key=='five_oclock':
         a=S.person('courier',loc=(-7,0,0),yaw=-90)
         W.walk(a,0,6,0,gait='carry',stop_at_end=False)
         S.prop('deliverytruck','deliverytruck',lambda t:world('deliverytruck',(-16+28*clamp(t/d),1,0),(0,0,90)))
-        S.action(lambda t:{'clock_hour_deg':150,'clock_minute_deg':0})
-        camera(S,(8.5,-8,10),(4.5,8,15),48,(8.5,-8,10),(5.1,6.3,14.2))
+        S.action(lambda t:{'clock_hour_deg':-150,'clock_minute_deg':0})
+        camera(S,(4,-1,6),(4,27,7.5),48,(4,-1,6),(4,26,7.3))
     elif key=='community_read':
-        crowd=villagers(S,[(-4,0,0),(0,-1,0),(4,0,0),(-7,-5,0),(7,-5,0)])
+        crowd=villagers(S,[(-4,0,0),(0,-.3,0),(4,0,0),(-7,-4,0),(7,-4,0)])
         for i,a in enumerate(crowd):
             pose(a,0,'carry');a.key(0,{'head.nod':16});paper(S,a,ident=f'paper_{i}')
-        camera(S,(0,-1.8,3.3),(-10,15,14),50,(0,-1.8,3.5),(-8.5,14,12.5))
+        camera(S,(0,-2.5,5.1),(0,20.5,6.7),50,(0,-2.5,5.1),(0,20,6.6))
     elif key=='hero_neighbors':
-        a=S.person('hero',loc=(2,-4,0))
+        a=S.person('hero',loc=(-4,-2.2,0),face='sad')
         others=villagers(S,[(-4,2,0),(5,3,0),(-2,-3,0)],face='worried')
-        W.walk(a,0,2,4,gait='walk',stop_at_end=False)
+        walk_for(a,0,3,-2.2,d,gait='walk',stop=False)
         for i,p in enumerate(others):pose(p,.2+i*.1,'arms_crossed',face='worried')
-        close_camera(S,a,az=-18,el=5,size=.58,top=.18,amount=.04)
+        camera(S,(0,-1.5,3.2),(-1,18,6.2),50,(1,-1.5,3.2),(0,17.5,6.1))
     elif key=='hero_headline':
         a=S.person('hero',face='worried');pose(a,0,'carry')
         S.prop('paper','newspaper',lambda t:held('paper','hero',offset=(0,.4,.65-.9*smooth(t/d))),
                texture='news_hero_headline.png',size=[3.8,3.0])
         pose(a,d*.65,{'arms.swing':66,'head.nod':-3},dur=.15)
-        close_camera(S,a,az=0,el=6,size=.88,amount=.08)
+        close_camera(S,a,az=0,el=3,size=.54,top=.20,amount=.035)
     elif key=='hero_walk_news':
         a=S.person('hero',loc=(0,-6,0),face='worried')
         W.walk(a,0,0,6,gait='walk',stop_at_end=False)
-        close_camera(S,a,az=0,el=-7,size=.56,top=.23,amount=.05)
+        close_camera(S,a,az=28,el=-7,size=.55,top=.24,amount=.05)
     elif key=='hero_left_out':
         a=S.person('hero',face='sad')
-        walking_crowd(S,[(-4,2,0),(4,1,0),(-1,5,0)],delta=(0,7))
+        crowd=walking_crowd(S,[(-4.6,3,0),(4.6,2,0),(-4,-2,0),(4,-2,0),(-2,6,0),(2,7,0)],delta=(0,5))
         pose(a,.18,{'head.turn':-35,'rarm.swing':30},face='worried')
         pose(a,.42,{'head.turn':25,'larm.swing':30},dur=.10)
-        close_camera(S,a,az=0,el=6,size=.66,amount=.06)
+        camera(S,(0,2,3.2),(0,18,6),50,(0,2.5,3.2),(0,17.5,5.8))
+        for j,p in enumerate(crowd[:4]):
+            ident=f'leftout_balloon_{j}'
+            S.prop(ident,'balloon',lambda t,ident=ident,p=p:world(ident,part_anchor(p,t),scale=(1.2,)*3),color=('#e73036','#f0e82b','#5b56da','#43c948')[j])
     else:raise ValueError(key)
 
 def make_baker_retreat(S):
     a=S.person('baker',loc=(0,1.8,0),yaw=180,face='worried')
-    W.walk(a,0,0,-4.8,gait='scurry',stop_at_end=False)
+    walk_for(a,0,0,-8.5,S.duration*.85,gait='scurry',stop=True)
     a.key(0,{'root.ground':0})
     a.layer(lambda actor,t:{'root.z':clamp((-actor._raw('root.y',t)+3)/8)*3.2})
-    close_camera(S,a,az=0,el=11,size=.62,top=.20,move='pull',amount=.10)
+    S.action(lambda t:{'door_open_deg':-105*smooth(t/max(.1,S.duration*.28))})
+    camera(S,(0,-5,6.2),(7,17,7.8),50,(0,-5.8,6.2),(6.5,17.3,7.8))
 
 def make_news_exterior(S):
     key=S.spec['action'];d=S.duration
     a=S.person('hero',loc=(0,1,0))
     if key in ('track_record','newsroom_arrive'):
-        if key=='newsroom_arrive':W.walk(a,0,0,-3,gait='walk')
-        else:pose(a,.22,'point',face='talk')
-        camera(S,(0,-5,6.5),(11,21,12),50,(0,-5,7),(9,18.5,11.5))
+        if key=='newsroom_arrive':
+            W.walk(a,0,0,-3,gait='walk')
+            camera(S,(0,-8,12.5),(0,66,18),46,(0,-8,12.5),(0,63,17.5))
+        else:
+            a.key(0,{'root.yaw':180});pose(a,.22,{'rarm.swing':110,'head.nod':-25},face='talk')
+            camera(S,(0,-4,7.1),(0,22,9.2),48,(0,-4,7.3),(0,21,9.2))
     elif key=='hero_plan':
-        pose(a,0,'think',face='worried');pose(a,d*.55,{'head.turn':-22,'head.tilt':-5},face='smug')
+        pose(a,0,{'rarm.swing':74,'rarm.twist':-35,'larm.swing':35,'head.tilt':7},face='sad');pose(a,d*.55,{'head.turn':-22,'head.tilt':-5},face='smug')
         close_camera(S,a,az=0,el=5,size=.73,top=.18,amount=.09)
     else:
         pose(a,0,'point',face='talk');pose(a,d*.45,'both_arms_up',face='smug')
         pose(a,d*.72,{'rarm.swing':150,'larm.swing':18,'head.turn':-15},dur=.10)
-        close_camera(S,a,az=-20,el=-7,size=.69,top=.23,amount=.08)
+        close_camera(S,a,az=-38,el=-9,size=.64,top=.24,amount=.06)
 
 def make_home_front(S):
     key=S.spec['action'];d=S.duration
@@ -324,136 +353,161 @@ def make_home_front(S):
             S.prop(f'bag_{i}','sandbag',lambda t,i=i,x=x,y=y,z=z:world(f'bag_{i}',(x,y,z),scale=(1.6,1.6,1.6)))
         camera(S,(0,2.7,3.2),(0,-13.5,7.2),50,(0,2.5,3.2),(0,-12.5,6.8))
         return
-    hero=S.person('hero',loc=(0,-2.3,0),face=None)
+    hero=S.person('hero',loc=(-6.75,-5.8,.9),face=None)
     if key in ('watergun_intro','watergun_take'):
         hero.key(0,{'arms.swing':78,'arms.twist':8})
-        mayor=S.person('mayor',role='leader',loc=(-3.6,-2.1,0),yaw=-72)
+        mayor=S.person('mayor',role='leader',loc=(-10.5,-5.7,.9),yaw=-20)
         pose(mayor,0,{'rarm.swing':55,'head.turn':14})
         if key=='watergun_intro':
-            W.walk(mayor,0,-2.8,-2.1,gait='walk')
+            walk_for(mayor,0,-10.0,-5.7,d,gait='walk',stop=True)
             pose(hero,d*.4,{'head.turn':-25},face='worried')
             S.prop('watergun','watergun',lambda t:held('watergun','hero',offset=(0,.25,-.1),rot=(0,0,90)))
-            close_camera(S,[hero,mayor],az=-18,el=7,size=.58,top=.19,amount=.05)
+            camera(S,(-8,-5.7,3.7),(-8,8.3,6.5),50,(-8,-5.7,3.7),(-8,7.8,6.4))
         else:
             pose(mayor,.05,{'rarm.swing':96,'rarm.twist':-24,'torso.pitch':12},dur=.12)
             pose(hero,.24,{'arms.swing':20,'head.turn':-24},face='shock',dur=.13)
-            pose(mayor,.43,{'rarm.swing':74,'head.nod':0,'torso.pitch':0},dur=.10)
+            pose(mayor,.43,{'rarm.swing':145,'head.nod':0,'torso.pitch':0},face='happy',dur=.10)
             S.prop('watergun','watergun',lambda t:held('watergun','hero',offset=(0,.25,-.1),rot=(0,0,90))
                    if t<.26 else held('watergun','mayor','Right Arm',offset=(0,0,-1.1),rot=(-85,0,90)))
-            close_camera(S,[hero,mayor],az=17,el=9,size=.64,top=.18,amount=.08)
+            camera(S,(-8,-5.7,4.2),(-8.7,9.3,6.7),50,(-8,-5.7,4.2),(-8.5,8.8,6.6))
     elif key=='firetruck_arrive':
-        hero.key(0,{'root.y':-4.0});pose(hero,.4,'hands_on_head',face='shock')
-        S.prop('firetruck','firetruck',lambda t:world('firetruck',(-16+17*smooth(t/d),7,0),(0,0,90)))
-        camera(S,(0,-1,4),(25,37,20),50,(0,0,4),(22,34,18))
+        pose(hero,.4,'hands_on_head',face='shock')
+        S.prop('firetruck','firetruck',lambda t:world('firetruck',(-16+17*smooth(t/d),15,0),(0,0,-90)))
+        cam=camera(S,(0,8,4.5),(0,48,10.5),50)
+        # Match the moving asset exactly; the native camera's default easing
+        # otherwise outruns the truck and clips its nose in mid-shot.
+        cam.layer(lambda t:{'tx':-16+17*smooth(t/d)})
     elif key=='firefighters':
-        f=S.person('firefighter',role='citizen',avatar='dad',loc=(2,5,0),yaw=180)
+        f=S.person('firefighter',role='firefighter',avatar='principal',loc=(-1.0,1.0,0),yaw=180)
         pose(f,0,'point');pose(f,d*.45,{'rarm.swing':125,'larm.swing':30},face='talk')
         pose(hero,d*.20,'shrug',face='worried')
         for i,x in enumerate([-2,0,2]):S.prop(f'bag_{i}','sandbag',lambda t,i=i,x=x:world(f'bag_{i}',(x,-4,.1)))
-        close_camera(S,[hero,f],az=0,el=12,size=.62,top=.18,amount=.06)
+        camera(S,(-4.5,-3,3.5),(-3.5,14.8,6.5),50,(-4.5,-3,3.6),(-3.5,14.3,6.3))
     elif key in ('accusation_high','accusation_near'):
-        hero.key(0,{'root.y':2.5,'root.yaw':180})
-        W.walk(hero,0,0,-2.5,gait='walk')
+        hero.key(0,{'root.x':-1.5,'root.y':.5,'root.z':0,'root.yaw':180})
+        walk_for(hero,0,-1.5,-4.3,d*.42,gait='walk',stop=True)
         S.action(lambda t:{'accusation_visible':1})
         if key=='accusation_high':
-            camera(S,(0,-3,3.8),(8,21,25),50,(0,-3,4),(6.5,18,21))
+            camera(S,(-1.5,-5.8,4.0),(3.5,13.5,19),50,(-1.5,-5.8,4.0),(2.8,12.8,17.7))
         else:
-            pose(hero,d*.60,'hands_on_head',face='shock')
-            camera(S,(0,-3.5,4),(0,14,10.5),50,(0,-4,4.7),(0,12.5,9.6))
+            hero.move(d*.30,d*.16,{'root.yaw':0},ease='smooth')
+            pose(hero,d*.38,'hands_on_head',face='sad')
+            camera(S,(-1.5,-5.3,4.3),(-1.5,10.4,6.8),50,(-1.5,-5.3,4.3),(-1.5,9.8,6.6))
     elif key in ('neighbours_reject','shutters_close'):
-        hero.key(0,{'root.x':0,'root.y':5,'root.yaw':180})
-        W.walk(hero,0,0,0,gait='walk')
-        crowd=villagers(S,[(-6,-4,0),(5,-4,0)],face='worried')
+        hero.key(0,{'root.x':3.69,'root.y':1.5,'root.z':0,'root.yaw':180})
+        walk_for(hero,0,3.69,-2.5,d*.55,gait='walk',stop=True)
+        crowd=villagers(S,[(-5.9,-4.8,.9),(5.5,-4.8,0)],face='worried')
         for a in crowd:
-            pose(a,.1,'arms_crossed');W.walk(a,.45,a.value('root.x',0),-7,gait='scurry')
+            pose(a,.1,'arms_crossed')
+            if a.name.endswith('_0'):walk_for(a,.45,-6.75,-7.5,max(.25,d-.45),gait='scurry',stop=True)
+            else:a.show(d*.65,False)
+        if key=='shutters_close':
+            for a in crowd:a.show(0,False)
         S.action(lambda t:{'shutter_open':1-smooth((t-.18)/max(.1,d-.22))})
         if key=='neighbours_reject':
-            close_camera(S,[hero]+crowd,az=-20,el=10,size=.58,top=.18,amount=.07)
+            camera(S,(1,-4.6,4.2),(9,15,7.3),50,(1,-4.6,4.2),(8.5,14.4,7.1))
         else:
-            camera(S,(0,-5,5),(1,6,6.8),50,(0,-5,5),(1,4.4,6.3))
+            camera(S,(3.69,-6.2,8.3),(-.5,17.0,8.5),50,(3.69,-6.2,8.3),(-.4,16.6,8.4))
     elif key=='hero_tears':
-        hero.face(0,'teary');pose(hero,0,{'head.nod':8,'arms.raise':2})
-        close_camera(S,hero,az=0,el=4,size=.92,top=.19,amount=.08)
+        hero.key(0,{'root.x':3.69,'root.y':-1.8,'root.z':0})
+        hero.face(0,'sad');pose(hero,0,{'head.nod':8,'arms.raise':2})
+        close_camera(S,hero,az=0,el=4,size=.68,top=.18,amount=.045)
     else:raise ValueError(key)
 
 def make_grocery(S):
     d=S.duration
-    hero=S.person('hero',loc=(-1,4.3,0),yaw=-135)
-    keeper=S.person('keeper',role='shopkeeper',avatar='principal',loc=(3.9,-.2,0),yaw=24,face='worried')
+    hero=S.person('hero',loc=(3.55,4.4,0),yaw=-171)
+    keeper=S.person('keeper',role='shopkeeper',avatar='principal',loc=(3.9,-.2,0),yaw=12,face='angry')
     pose(keeper,0,{'rarm.swing':92,'rarm.twist':-28,'head.nod':6})
     pose(keeper,d*.30,{'head.turn':-18,'rarm.swing':112},face='angry')
-    pose(keeper,d*.68,{'rarm.swing':48,'larm.swing':35,'torso.pitch':8},dur=.10)
+    pose(keeper,d*.68,{'rarm.swing':84,'larm.swing':35,'torso.pitch':8},face='angry',dur=.10)
     pose(hero,d*.2,'shrug',face='worried')
     S.prop('bottle','bottle',lambda t:held('bottle','keeper','Right Arm',offset=(0,0,-1.05),rot=(-90,0,0)))
-    S.prop('counter_bottle','bottle',lambda t:world('counter_bottle',(3.9,1.5,3.15),scale=(.65,.65,.65)))
-    cam=camera(S,(3.2,-.1,3.9),(-2.2,10.8,7.1),48,(3.4,-.1,4.1),(-1.5,9.9,6.8))
-    C.punch(cam,min(.64,d*.5),amount=.15,frames=4,anchor=(.5,.40))
+    S.prop('counter_bottle','bottle',lambda t:world('counter_bottle',(2.6,1.6,3.15),scale=(1.05,1.05,1.05)))
+    cam=camera(S,(4.3,.3,3.8),(.4,8.2,8.1),52,(4.3,.3,3.9),(.6,7.7,7.9))
+    C.punch(cam,min(.64,d*.5),amount=.07,frames=4,anchor=(.5,.40))
 
 def make_school(S):
     key=S.spec['action'];d=S.duration
-    hero=S.person('hero',loc=(0,0,.2),face='worried');seated(hero)
-    pose(hero,0,{'arms.swing':45,'head.nod':10})
+    in_class=S.spec['set']=='classroom'
+    hero=S.person('hero',loc=(0,0,.2 if in_class else 0),face='worried')
+    if in_class:
+        seated(hero);pose(hero,0,{'arms.swing':60,'head.nod':10},face='worried')
+    else:pose(hero,0,{'arms.swing':5},face='worried')
     if key in ('classroom_high','bullies_laugh'):
-        bullies=[S.person(f'bully_{i}',role='pupil',avatar=av,loc=p,face='grin')
-                 for i,(av,p) in enumerate(zip(('kai','milo','ben'),[(-2.9,-2.5,0),(0,-3.6,0),(2.9,-2.5,0)]))]
+        specs=[('kai','pupil_denim',(-2.9,-2.5,.004)),('pizza_guy','pupil_redcap',(0,-3.6,.004)),('ben','pupil_blond',(2.9,-2.5,.004))]
+        bullies=[S.person(f'bully_{i}',role=role,avatar=av,loc=p,face='grin') for i,(av,role,p) in enumerate(specs)]
         for i,a in enumerate(bullies):
+            if key=='bullies_laugh' and i==1:continue
             pose(a,.07+i*.08,'point',face='grin')
-            pose(a,d*.45+i*.04,{'torso.pitch':15,'head.nod':-8,'arms.swing':55,'arms.raise':22},face='joy')
-            pose(a,d*.75,{'torso.pitch':-8,'arms.swing':130,'arms.raise':-20},dur=.12)
+            pose(a,d*.45+i*.04,{'torso.pitch':10,'head.nod':-5,'arms.swing':58,'arms.raise':14},face='grin')
+            pose(a,d*.75,{'torso.pitch':-4,'arms.swing':95,'arms.raise':8},face='grin',dur=.12)
         if key=='classroom_high':
-            hero.face(.4,'worried');pose(hero,.55,{'torso.pitch':20,'head.nod':25,'head.turn':-8,'arms.swing':90})
+            pose(hero,0,{'torso.pitch':20,'head.nod':15,'head.turn':-8,'arms.swing':90},face='worried')
             for i,(a,release) in enumerate(zip(bullies,(.35,1.10,1.65))):
-                pose(a,max(0,release-.20),{'rarm.swing':152,'rarm.twist':-36,'torso.twist':-13},dur=.10)
-                pose(a,release-.04,{'rarm.swing':91,'rarm.twist':8,'torso.twist':8},dur=.08)
+                pose(a,max(0,release-.20),{'rarm.swing':152,'rarm.twist':-36,'torso.twist':-13},face='grin',dur=.10)
+                pose(a,release-.04,{'rarm.swing':91,'rarm.twist':8,'torso.twist':8},face='grin',dur=.08)
                 end=(-.9+i*.9,1.6,3.12)
                 def boat(t,i=i,a=a,release=release,end=end):
-                    if t<release:
-                        return held(f'boat_{i}',a.name,'Right Arm',offset=(0,0,-1),rot=(0,0,90),scale=(.65,.65,.65))
-                    start=part_anchor(a,release)
-                    u=clamp((t-release)/.5);p=mix(start,end,u);p[2]+=2.0*math.sin(math.pi*u)
+                    if t<release:return held(f'boat_{i}',a.name,'Right Arm',offset=(0,0,-1),rot=(0,0,90),scale=(.65,.65,.65))
+                    start=part_anchor(a,release);u=clamp((t-release)/.5);p=mix(start,end,u);p[2]+=2.0*math.sin(math.pi*u)
                     return world(f'boat_{i}',p,(0,-22*math.sin(math.pi*u),90+20*u),scale=(.65,.65,.65))
-                S.prop(f'boat_{i}','paperboat',boat)
-                a.event(release,'paper_boat_release',prop=f'boat_{i}')
-            camera(S,(0,-1.3,3.4),(0,14.5,11.8),50,(0,-1.3,3.4),(0,13.9,11.5))
+                S.prop(f'boat_{i}','paperboat',boat);a.event(release,'paper_boat_release',prop=f'boat_{i}')
+            camera(S,(0,-.9,3.3),(0,11.8,10.2),50,(0,-.9,3.3),(0,11.5,10.0))
         else:
-            hero.show(0,False)
-            close_camera(S,bullies,az=0,el=9,size=.61,top=.18,amount=.08)
+            hero.show(0,False);lead=bullies[1]
+            lead.key(0,{'root.y':3.8,'root.yaw':0})
+            bullies[0].key(0,{'root.y':1.2});bullies[2].key(0,{'root.y':1.2})
+            pose(lead,0,{'rarm.swing':78,'rarm.twist':-20,'larm.swing':4,'head.nod':2},face='sus')
+            pose(lead,d*.55,{'rarm.swing':87,'rarm.twist':-16,'larm.swing':9,'head.turn':-7},face='sus')
+            camera(S,(0,3.8,3.0),(-.4,12.9,4.7),50,(0,3.8,3.0),(-.38,12.6,4.64))
     elif key=='friend_turns':
-        friend=S.person('friend',role='citizen',avatar='ben',loc=(4,.5,.2));seated(friend)
-        pose(friend,0,{'head.turn':-32,'arms.swing':45})
-        friend.move(.25,.14,{'root.yaw':-55,'head.turn':0},ease='out')
-        pose(hero,.32,{'rarm.swing':80,'rarm.twist':-22,'head.turn':-32},face='worried')
-        close_camera(S,[friend,hero],az=-28,el=9,size=.62,top=.2,amount=.09)
+        friend=S.person('friend',role='pupil_greencap',avatar='pizza_guy',loc=(4,.5,.2),face='sus');seated(friend)
+        pose(friend,0,{'head.turn':-25,'arms.swing':65},face='sus')
+        friend.move(.25,.16,{'root.yaw':-45,'head.turn':0},ease='out')
+        pose(hero,.32,{'rarm.swing':75,'rarm.twist':-12,'larm.swing':45,'head.turn':-25},face='worried')
+        camera(S,(2.3,.3,3.6),(13.2,9.8,6.8),50,(2.3,.3,3.6),(12.95,9.6,6.72))
     elif key in ('desk_exile','teacher_orders'):
-        teacher=S.person('teacher',loc=(-3.5,1.5,0),yaw=-26)
+        teacher=S.person('teacher',loc=(0,0,0),yaw=0,face='sus')
         if key=='desk_exile':
-            hero.key(0,{'root.y':-6})
-            hero.move(0,d,{'root.y':0},ease='linear')
-            teacher.key(0,{'root.y':-4.5,'root.yaw':0})
-            walk_for(teacher,0,-3.5,1.5,d,gait='carry')
-            S.action(lambda t:{'corridor_desk_dy':-6+6*clamp(t/d)})
-            pose(teacher,0,{'arms.swing':80,'torso.pitch':15,'head.nod':4})
-            pose(teacher,d*.55,{'rarm.swing':105,'larm.swing':35,'torso.pitch':0},face='talk')
-            camera(S,(0,-2.3,3),(9,17,11),50,(0,-1,3),(7.5,15,9.7))
+            teacher.key(0,{'root.y':-6})
+            hero.key(0,{'root.x':-3.8,'root.y':-8,'root.yaw':0})
+            walk_for(teacher,0,0,0,d,gait='carry')
+            walk_for(hero,0,-3.8,-2,d,gait='walk')
+            # The same sampled native root drives both desk and teacher. This
+            # eliminates the mismatched linear desk/accelerating walk contact.
+            S.action(lambda t:{'corridor_desk_dy':teacher.world(t)['loc'][1]})
+            pose(teacher,0,{'arms.swing':68,'arms.twist':3,'head.nod':3},face='sus')
+            teacher.key(0,{'arms.swing':68,'arms.twist':3,'head.nod':3})
+            teacher.nospring(['larm.swing','rarm.swing','larm.twist','rarm.twist'],0,d)
+            camera(S,(-1,-3.3,3.6),(-1,15.0,5.4),50,(-1,-1,3.6),(-1,15.6,5.4))
         else:
-            teacher.key(0,{'root.yaw':20})
-            pose(teacher,0,{'larm.swing':55,'larm.twist':20,'rarm.swing':65,'rarm.twist':20},face='angry')
-            pose(teacher,d*.55,{'rarm.swing':78,'head.turn':-7},face='angry',dur=.12)
-            camera(S,(-3.5,1.5,4.2),(-8.3,10.5,3.4),50,(-3.5,1.5,4.2),(-8.1,10.1,3.4))
+            teacher.key(0,{'root.x':-1.5,'root.y':1.3,'root.yaw':5})
+            hero.key(0,{'root.x':-3.9,'root.y':-1.8})
+            pose(teacher,0,{'arms.swing':70,'arms.twist':5,'head.turn':-10},face='sus')
+            pose(teacher,d*.55,{'rarm.swing':82,'larm.swing':63,'rarm.twist':5,'head.turn':-14},face='sus',dur=.12)
+            camera(S,(-1.5,1.3,3.8),(-3.2,11.5,4.5),50,(-1.5,1.3,3.8),(-3.16,11.25,4.48))
     elif key in ('friends_doubt','friends_disbelieve'):
-        friends=[S.person(f'friend_{i}',role='pupil',avatar=av,loc=p,face='worried')
-                 for i,(av,p) in enumerate(zip(('ben','kai','milo'),[(-4,1,0),(4,1,0),(-1,-4,0)]))]
+        hero.key(0,{'root.x':0,'root.y':2.1,'root.z':0,'root.yaw':0,'legs.swing':0})
+        specs=[('kai','pupil_denim',(3,-1.1,0)),('ben','pupil_blond',(-3,-1.1,0)),('pizza_guy','pupil_greencap',(1.6,-3.8,0))]
+        friends=[S.person(f'friend_{i}',role=role,avatar=av,loc=p,face='sus') for i,(av,role,p) in enumerate(specs)]
         for i,a in enumerate(friends):
-            pose(a,.08*i,'arms_crossed',face='sus')
-            pose(a,d*.50,{'head.turn':-20 if i%2 else 20,'head.nod':-4})
-        pose(hero,.1,'shrug',face='talk')
-        close_camera(S,[hero]+friends[:2],az=18 if key=='friends_doubt' else -22,el=12,size=.60,top=.20,amount=.07)
+            pose(a,0,{'arms.swing':3,'arms.raise':3,'head.nod':-3},face='sus')
+            pose(a,d*.55,{'arms.swing':4,'head.turn':-12 if i%2 else 12,'head.nod':-2},face='sus')
+        if key=='friends_doubt':
+            pose(hero,0,{'arms.swing':42,'arms.raise':18,'head.turn':-10},face='worried')
+            pose(hero,d*.55,{'arms.swing':63,'arms.twist':12,'head.turn':0},face='worried')
+        else:
+            pose(hero,0,{'arms.swing':0,'arms.raise':3,'head.turn':0},face='worried')
+        camera(S,(0,.0,3.6),(-.7,16.0,6.6 if key=='friends_doubt' else 7.4),50,(0,.0,3.6),(-.68,15.7,6.55 if key=='friends_doubt' else 7.32))
     elif key=='hero_defends':
-        pose(hero,0,{'arms.swing':90,'arms.twist':14,'head.nod':-8},face='worried')
-        pose(hero,d*.30,{'arms.swing':118,'arms.raise':15,'head.tilt':9},face='talk')
-        pose(hero,d*.68,{'rarm.swing':150,'larm.swing':60,'head.turn':10},dur=.10)
-        close_camera(S,hero,az=0,el=6,size=.85,top=.20,amount=.10)
+        hero.key(0,{'root.y':1.5,'root.z':0,'legs.swing':0})
+        pose(hero,0,{'arms.swing':77,'arms.twist':33,'head.nod':-4,'head.turn':-5},face='sus')
+        pose(hero,d*.40,{'arms.swing':84,'arms.twist':29,'head.nod':-4,'head.turn':2},face='sus',dur=.10)
+        pose(hero,d*.76,{'rarm.swing':91,'rarm.twist':12,'larm.swing':76,'larm.twist':30,'head.turn':-5},face='sus',dur=.10)
+        camera(S,(0,1.5,4.4),(0,8.5,4.9),50,(0,1.5,4.4),(0,8.3,4.86))
     else:raise ValueError(key)
+
 
 def make_pool(S):
     # Source gag: a guarded boy stands on grass beyond a small raised pool.
@@ -473,24 +527,28 @@ def make_home(S):
     mom=S.person('mom',loc=(-3.5,.2,.2));seated(mom)
     dad=S.person('dad',loc=(3.5,.2,.2));seated(dad)
     for a in [hero,mom,dad]:alive(a,d)
+    if key in ('breakfast_start','breakfast_ots','breakfast_overhead','breakfast_alarm'):
+        mom.show(0,False);dad.show(0,False)
     pose(hero,0,{'arms.swing':53,'head.nod':15})
     if key=='breakfast_start':
         # World-to-hands switch occurs only after the lifting arms meet the paper.
-        pose(hero,.48,{'arms.swing':80,'arms.twist':10,'head.nod':8},dur=.22)
+        pose(hero,.80,{'arms.swing':80,'arms.twist':10,'head.nod':8},dur=.22)
         def lift_paper(t):
-            if t<.48:return world('paper',(0,1.8,3.18),(90,0,0))
-            if t<.78:
-                u=smooth((t-.48)/.30)
+            if t<.80:return world('paper',(0,1.8,3.18),(90,0,0))
+            if t<1.10:
+                u=smooth((t-.80)/.30)
                 return world('paper',mix((0,1.8,3.18),hand_anchor(hero,t,(0,.25,.85)),u),(90-35*u,0,0))
             return held('paper','hero',offset=(0,.25,.85),rot=(55,0,0))
         S.prop('paper','newspaper',lift_paper,
                texture='news_hero_headline.png',size=[3.4,2.5])
-        S.cam=anim.Camera(tx=0,ty=.5,tz=3.2,dist=17,az=0,el=5,fov=50)
-        S.cam.move(0,d,dist=16.2)
+        camera(S,(0,.6,3.9),(0,8.4,5.2),50,(0,.6,3.9),(0,8.1,5.15))
     elif key=='breakfast_parents':
-        pose(mom,.12,'hands_on_head',face='shock');pose(dad,.22,'shrug',face='worried')
+        mom.key(0,{'root.x':-.8});dad.key(0,{'root.x':2.6})
+        hero.key(0,{'root.x':-2.8,'root.y':6.0,'root.yaw':180})
+        pose(mom,.12,{'arms.swing':22,'head.turn':-20},face='neutral')
+        pose(dad,.22,{'arms.swing':12,'head.nod':4},face='neutral')
         hero.face(0,'worried');paper(S,hero,offset=(0,.25,.85),rot=(55,0,0))
-        close_camera(S,[mom,dad],size=.70,el=6,amount=.05)
+        camera(S,(1.4,.5,3.5),(1.6,10.7,5.4),46,(1.4,.5,3.5),(1.6,10.3,5.35))
     else:
         reader=mom if key=='traffic_reader' else hero
         if reader is mom:hero.show(0,False);dad.show(0,False)
@@ -501,15 +559,21 @@ def make_home(S):
             reader.face(0,'neutral')
             S.prop('paper','newspaper',lambda t:held('paper',reader.name,offset=(0,.25,.1),rot=(55,0,0)),
                    texture=tex,size=[2.3,2.8])
-        else:paper(S,reader,tex,offset=(0,.25,.85),rot=(55,0,0))
+        else:
+            # These two inserts see the opposite edge of the same held leaf.
+            # Rotate the page in its own plane, leaving its contact plane intact.
+            insert=key in ('breakfast_overhead','breakfast_ots')
+            page_rot=(90,0,180) if insert else (55,0,0)
+            page_height=.1 if insert else -.05 if key=='breakfast_alarm' else .85
+            paper(S,reader,tex,offset=(0,.25,page_height),rot=page_rot)
         if key=='breakfast_overhead':
-            S.cam=anim.Camera(tx=0,ty=1.7,tz=3.2,dist=8.0,az=180,el=85,fov=46)
-            S.cam.move(0,d,dist=6.5,ty=1.8)
+            S.cam=anim.Camera(tx=0,ty=1.8,tz=3.4,dist=10.4,az=180,el=85,fov=46)
+            S.cam.move(0,d,dist=10.0,ty=1.8)
         elif key=='breakfast_ots':
-            close_camera(S,reader,az=145,el=42,size=.78,top=.17,amount=.10)
+            camera(S,(0,1.8,3.7),(-4.8,-4.8,12.2),42,(0,1.8,3.7),(-4.6,-4.6,11.9))
         elif key=='breakfast_alarm':
             reader.face(.12,'shock');pose(reader,.18,{'head.nod':-6,'head.turn':-16,'torso.pitch':-5},dur=.12)
-            close_camera(S,reader,az=-35,el=10,size=.88,amount=.12)
+            camera(S,(0,.6,4.2),(5.5,6.5,6.4),48,(0,.6,4.2),(5.2,6.2,6.3))
         elif key=='traffic_reader':
             camera(S,(-3.5,1.1,3.7),(-6.6,5.4,6.3),45,(-3.5,1.1,3.7),(-6.5,5.25,6.2))
         else:close_camera(S,reader,az=0,el=12,size=.57,top=.20,amount=.07)
@@ -519,70 +583,99 @@ def make_home(S):
 
 def make_newsroom(S):
     key=S.spec['action'];d=S.duration
-    editor=S.person('editor',loc=(4,0,.2),yaw=0);seated(editor)
-    hero=S.person('hero',loc=(-1.7,3,0),yaw=-118,face='worried')
-    pose(editor,0,{'rarm.swing':72,'rarm.twist':24,'larm.swing':12,'head.turn':38})
-    alive(editor,d,1.6)
-    S.prop('cup','cup',lambda t:world('cup',part_anchor(editor,t,offset_world=(0,.55,-.12)),
-                                    (0,0,0),scale=(.75,.75,.9)))
+    editor=S.person('editor',loc=(-3,0,.2),yaw=0,face='neutral');seated(editor)
+    hero=S.person('hero',loc=(.2,3.8,.123),yaw=140,face='worried')
+    pose(editor,0,{'rarm.swing':10,'larm.swing':10,'head.turn':-34},face='neutral')
+    alive(editor,d,.45)
+    # Cup exists in the hand only while drinking. Later editor cuts use the
+    # actual static cup resting on the tea table; no invisible hand anchor.
+    if key in ('newsroom_wide','editor_sips'):
+        pose(editor,0,{'rarm.swing':68,'rarm.twist':6,'rarm.raise':2,'larm.swing':10,'head.turn':-58},face='neutral')
+        def cup_track(t):
+            p=part_anchor(editor,t,local=(0,.28,-.72),offset_world=(0,0,.17))
+            tilt=-10*math.sin(math.pi*clamp((t-d*.48)/(d*.32))) if key=='editor_sips' else 0
+            return world('cup',p,(tilt,0,0),scale=(.62,.62,.75))
+        S.prop('cup','cup',cup_track)
     S.action(lambda t:{'press_spin_deg':(S.spec['in']/FPS+t)*125,
                        'press_paper_feed':.35*((t*1.25)%1)})
-    if key in ('hero_plead','hero_kneel','hero_kneel_side'):
-        if key!='hero_plead':
-            hero._r01_leg_pose=-90
-            hero.key(0,{'root.ground':0,'root.z':-1.5,'lleg.swing':-90,'rleg.swing':-90,'torso.pitch':0})
+    if key in ('hero_plead','hero_kneel','hero_kneel_side','hero_explains'):
+        hero.key(0,{'root.x':-1.0,'root.y':6.5,'root.yaw':180})
+        # Palms stay together ahead of the chest. The former shrug/raised-arm
+        # poses changed pleading into surprise and hid the intended gesture.
+        kneeling=key in ('hero_kneel','hero_kneel_side')
+        turn=(50 if key=='hero_kneel_side' else -25) if kneeling else -10
+        plea={'arms.swing':79,'arms.twist':47,'arms.raise':2,'head.nod':-17 if kneeling else -10,'head.turn':turn}
+        pose(hero,0,plea,face='worried')
+        pose(hero,d*.55,dict(plea,**{'arms.swing':86,'head.nod':-17 if kneeling else -14}),face='worried',dur=.12)
+        if kneeling:
+            hero._r01_leg_pose=-92
+            # A three-degree leg spread removes coplanar torso/leg side faces;
+            # the solved root preserves knee contact with the .123-high floor.
+            kneel_z=-1.3518214235664938
+            hero.key(0,dict(plea,**{'root.ground':0,'root.z':kneel_z,'legs.swing':-92,'legs.raise':3,'torso.pitch':0}))
+            hero.nospring(['root.z','lleg.swing','rleg.swing'],0,d)
             if key=='hero_kneel':
-                hero.key(0,{'root.z':0,'legs.swing':0})
-                hero.move(.08,.22,{'root.z':-1.5,'legs.swing':-90,'torso.pitch':9},ease='in')
-        pose(hero,0,{'arms.swing':68,'arms.twist':28,'head.nod':-8},face='worried')
-        pose(hero,d*.30,{'arms.swing':111,'arms.twist':20,'torso.pitch':15,'head.nod':-16},dur=.12)
-        pose(hero,d*.68,{'rarm.swing':135,'larm.swing':70,'head.tilt':8},face='talk',dur=.12)
-        if key=='hero_kneel':hero.key(0,{'legs.swing':0});hero.key(.29,{'legs.swing':-90})
-        if key=='hero_plead':camera(S,(-1.7,3,3),(8,-2.7,9.5),50,(-1.7,3,3.2),(7.4,-2.4,9.1))
-        else:camera(S,(-1.7,3,1.9),(3.0,8.0,5.6),50,(-1.7,3,2.0),(2.6,7.6,5.3))
+                hero.key(0,{'root.z':.123,'legs.swing':0})
+                hero.move(.04,.17,{'root.z':kneel_z,'legs.swing':-92},ease='in')
+            pos=(8.5,.5,8.0) if key=='hero_kneel_side' else (-10.5,.5,6.2)
+            end=(8.32,.62,7.88) if key=='hero_kneel_side' else (-10.32,.62,6.1)
+            camera(S,(-1,6.5,1.8),pos,42,(-1,6.5,1.8),end)
+        elif key=='hero_plead':
+            camera(S,(-1,6.5,2.7),(-3.0,-3.5,8.5),50,(-1,6.5,2.7),(-2.95,-3.25,8.35))
+        else:
+            editor.show(0,False)
+            hero.key(0,{'head.turn':-25})
+            hero.key(d*.55,{'head.turn':-25})
+            camera(S,(-1,6.5,4.1),(-7.5,.5,6.7),48,(-1,6.5,4.1),(-7.37,.62,6.65))
     elif key=='newsroom_wide':
-        W.walk(hero,0,-.4,1.8,gait='walk')
-        close_camera(S,[hero,editor,{'pos':(-5,-2,0),'size':(8,6,11)}],az=-24,el=15,size='group',amount=.06)
+        hero.key(0,{'root.x':.1,'root.y':5.2,'root.yaw':180})
+        W.walk(hero,0,.1,3.8,gait='walk')
+        camera(S,(.25,-.3,6.5),(.25,23.8,13.8),50,(.25,-.3,6.5),(.25,23.3,13.65))
     elif key=='hero_at_press':
-        hero.key(0,{'root.x':-1,'root.y':4,'root.yaw':135})
-        pose(hero,0,{'head.nod':-20,'arms.raise':8})
-        camera(S,(-4.8,-2,6.4),(-.1,10.0,6.0),50,(-4.8,-2,6.8),(-.2,8.5,6.3))
-    elif key=='hero_explains':
-        pose(hero,0,'shrug',face='talk');pose(hero,d*.4,'point',face='worried')
-        pose(hero,d*.75,{'arms.swing':94,'arms.twist':20,'head.tilt':6},dur=.10)
-        close_camera(S,hero,az=-105,el=5,size=.71,top=.20,amount=.08)
+        hero.key(0,{'root.x':3.5,'root.y':4.8,'root.yaw':180})
+        pose(hero,0,{'head.nod':-15,'arms.raise':4,'arms.swing':5},face='neutral')
+        camera(S,(3.5,-.3,5.2),(3.5,15.0,6.0),50,(3.5,-.3,5.2),(3.5,14.7,5.98))
     elif key=='press_gears':
         hero.show(0,False);editor.show(0,False)
-        camera(S,(-5,-.1,6.0),(-9.4,9.5,8.4),46,(-5,-.1,6.0),(-8.6,7.7,7.9))
+        camera(S,(6.3,.0,5.2),(9.5,9.8,6.8),44,(6.3,.0,5.2),(9.3,9.4,6.7))
     elif key=='press_output':
         hero.show(0,False);editor.show(0,False)
         def delivered_paper(t):
-            u=clamp(t/max(1/FPS,d-1/FPS))
-            drop=smooth((u-.55)/.45)
-            return world('fresh_paper',(-5,3.2+3.5*u,2.60-1.08*drop),(-90,0,180))
-        S.prop('fresh_paper','newspaper',delivered_paper,
-               texture='news_opening.png',size=[3.0,3.8])
-        camera(S,(-5,5.4,1.2),(-4,12.1,13.3),48,(-5,5.4,1.2),(-4,11.9,13.0))
+            u=clamp(t/max(1/FPS,d-1/FPS));drop=smooth((u-.55)/.45)
+            return world('fresh_paper',(3.5,3.2+3.5*u,2.60-1.08*drop),(-90,0,180))
+        S.prop('fresh_paper','newspaper',delivered_paper,texture='news_opening.png',size=[3.0,3.8])
+        camera(S,(3.5,5.4,1.2),(4.5,12.1,13.3),48,(3.5,5.4,1.2),(4.5,11.9,13.0))
     elif key in ('editor_record','editor_points'):
+        hero.show(0,False)
         if key=='editor_points':
-            pose(editor,0,{'larm.swing':144,'larm.raise':-20,'rarm.swing':72,'head.turn':-30},face='talk')
-            pose(editor,d*.5,{'head.turn':0,'larm.swing':95},dur=.10)
-        else:pose(editor,.2,'shrug',face='talk')
-        camera(S,(1.8,-1.5,5.0),(0.5,16,7.3),50,(1.8,-1.5,5.0),(0.9,14.8,7.1))
-    else:
-        if key!='editor_sips':pose(editor,.25,{'rarm.swing':110,'rarm.twist':30,'head.nod':4},face='talk')
-        pose(hero,.3,'shrug',face='worried')
-        if key=='editor_sips':
-            pose(editor,0,{'rarm.swing':110,'rarm.twist':30,'head.nod':4,'head.turn':-75})
-            editor.face(0,'neutral')
-            pose(editor,d*.4,{'rarm.swing':75,'head.nod':-3,'head.turn':-75},face='neutral',dur=.15)
-        elif key=='editor_final':
-            pose(editor,.18,{'larm.swing':87,'larm.twist':-30,'head.turn':-9},face='smug')
-        if key=='editor_sips':
-            camera(S,(2.8,-.3,2.9),(10,7,5.4),50,(2.8,-.3,2.9),(9.8,6.8,5.3))
+            pose(editor,0,{'larm.swing':128,'larm.raise':-22,'rarm.swing':10,'head.turn':-22},face='neutral')
+            pose(editor,d*.52,{'larm.swing':128,'larm.raise':-22,'rarm.swing':10,'head.turn':0},face='neutral',dur=.10)
         else:
-            close_camera(S,editor,az=32 if key=='editor_side' else -12 if key=='editor_final' else 8,
-                         el=9,size=.78,amount=.07)
+            pose(editor,0,{'arms.swing':12,'arms.raise':36,'head.turn':0},face='neutral')
+            pose(editor,d*.6,{'arms.swing':22,'arms.raise':32,'head.nod':-3,'head.turn':0},face='neutral',dur=.12)
+        if key=='editor_record':
+            editor.key(0,{'head.turn':-20})
+            camera(S,(-3.4,-.2,3.7),(.4,11.3,5.7),50,(-3.4,-.2,3.7),(.3,11.05,5.65))
+        else:
+            camera(S,(-3.35,-.2,3.6),(-3.35,11.5,5.7),50,(-3.35,-.2,3.6),(-3.35,11.25,5.65))
+    elif key=='editor_sips':
+        hero.show(0,False)
+        pose(editor,d*.52,{'rarm.swing':91,'rarm.twist':6,'rarm.raise':2,'larm.swing':10,'head.nod':3,'head.turn':-58},face='neutral',dur=.16)
+        pose(editor,d*.83,{'rarm.swing':68,'rarm.twist':6,'rarm.raise':2,'larm.swing':10,'head.turn':-58},face='neutral',dur=.18)
+        camera(S,(-2.8,0,3.2),(-3.4,10.4,5.2),50,(-2.8,0,3.2),(-3.4,10.2,5.16))
+    elif key in ('editor_side','editor_front','editor_final'):
+        hero.show(0,False)
+        if key=='editor_front':
+            pose(editor,0,{'arms.swing':12,'head.turn':0,'head.nod':-2},face='neutral')
+            pose(editor,d*.6,{'arms.swing':16,'head.turn':-3,'head.nod':0},face='neutral',dur=.1)
+            camera(S,(-3,0,3.5),(-3,8.7,4.9),48,(-3,0,3.5),(-3,8.5,4.86))
+        else:
+            pose(editor,0,{'arms.swing':10,'head.turn':-48,'head.nod':0},face='neutral')
+            editor.move(d*.25,d*.18,{'head.turn':-36},ease='smooth')
+            editor.move(d*.6,d*.18,{'head.turn':-52},ease='smooth')
+            camera(S,(-2.8,0,3.25),(-3.6,9.6,5.1),48,(-2.8,0,3.25),(-3.6,9.35,5.05))
+    else:raise ValueError(key)
+
 
 def make_busroad(S):
     key=S.spec['action'];d=S.duration
@@ -609,11 +702,11 @@ def make_busroad(S):
     elif key in ('bus_depart','bus_break'):
         hero.show(0,False);driver.show(0,False)
         if key=='bus_depart':
-            bus_track=lambda t:world('bus',(0,-12+22*smooth(t/d),0))
-            camera(S,(0,4,4),(20,32,11),49,(0,8,4),(19,34,10.6))
+            bus_track=lambda t:world('bus',(0,7-17*smooth(t/d),0),(0,0,180))
+            camera(S,(4,10,3.7),(14,43,3.0),49,(4,7,3.7),(14,43,3.0))
         else:
             bus_track=lambda t:world('bus',(0,4+1.2*smooth(t/.25),0))
-            camera(S,(0,5,3.8),(26,34,12),50,(0,5.2,3.8),(25,32.5,11.6))
+            camera(S,(0,5,3.8),(-16,31,7.5),50,(0,5.2,3.8),(-15.5,30,7.3))
         S.action(lambda t:{'bus_wheel_deg':t*280 if key=='bus_depart' else min(t,.25)*100,
                            'smoke':0 if key=='bus_depart' else .5})
     elif key=='driver_engine':
@@ -625,10 +718,10 @@ def make_busroad(S):
         close_camera(S,driver,az=50,el=13,size=.68,top=.20,amount=.08)
     elif key=='driver_defeat':
         hero.show(0,False);driver.key(0,{'root.yaw':0,'root.x':0,'root.y':10})
-        pose(driver,.1,'hands_on_head',face='worried')
-        pose(driver,d*.56,'shrug',face='sad')
+        pose(driver,.05,'shrug',face='sad')
+        pose(driver,d*.46,{'arms.swing':18,'head.nod':10,'head.tilt':-6},face='sad')
         S.action(lambda t:{'bus_hood_open_deg':-58})
-        close_camera(S,driver,az=0,el=4,size=.72,top=.20,amount=.08)
+        close_camera(S,driver,az=0,el=4,size=.60,top=.23,amount=.05)
     elif key in ('passengers_push','push_return'):
         hero.show(0,False);driver.show(0,False)
         crowd=villagers(S,[(-2.2,-10.2,0),(0,-10.3,0),(2.2,-10.2,0),(-4.5,-9,0),(4.5,-9,0)])
@@ -638,14 +731,14 @@ def make_busroad(S):
             a.layer(lambda actor,t:{'torso.pitch':12,'head.nod':-8})
         leader=crowd[1]
         bus_track=lambda t:world('bus',(0,leader.value('root.y',t)+10.3,0))
-        if key=='passengers_push':camera(S,(0,-7.2,3.3),(13,-27,9),50,(0,-4.5,3.2),(12,-24,8.8))
-        else:camera(S,(0,-4,3.5),(22,-41,13),50,(0,-1,3.5),(20,-38,12.5))
+        if key=='passengers_push':camera(S,(0,-7.2,3.3),(10,-27,6.5),50,(0,-4.5,3.2),(9.5,-24,6.3))
+        else:camera(S,(0,-4,3.5),(10,-40,7.5),50,(0,-1,3.5),(9.5,-37,7.2))
         S.action(lambda t:{'bus_wheel_deg':t*42})
     elif key=='bus_blame':
         driver.show(0,False);hero.key(0,{'root.x':6,'root.y':2,'root.yaw':0})
         crowd=villagers(S,[(2,0,0),(9,-1,0),(5,-3,0)],face='angry')
         for i,a in enumerate(crowd):pose(a,.15+i*.08,'point',face='angry')
-        pose(hero,.1,'shrug',face='worried');pose(hero,d*.5,{'head.nod':14,'arms.swing':10},face='sad')
+        pose(hero,.1,'shrug',face='worried');pose(hero,d*.42,{'head.nod':10,'head.turn':-35,'arms.swing':10},face='sad')
         close_camera(S,hero,az=-15,el=5,size=.71,top=.19,amount=.08)
     else:raise ValueError(key)
     S.prop('bus','bus',bus_track)
@@ -666,32 +759,33 @@ def make_townhall(S):
     if key in ('mayor_wide','mayor_declare','festival_banner','mayor_bans'):
         crowd=villagers(S,[(-5,8,0),(-1.5,10,0),(3,8,0),(6.5,11,0)],yaw=180)
         if key=='mayor_wide':
-            camera(S,(0,-1,5),(8,27,10),50,(0,-1,5),(7,25,9.5))
+            camera(S,(0,-2,5.7),(2,23,8.6),50,(0,-2,5.7),(1.8,22,8.3))
         elif key=='festival_banner':
             pose(mayor,.2,'both_arms_up',face='talk')
-            camera(S,(0,-5,10),(0,29,14),50,(0,-5,11),(0,27,14))
+            camera(S,(0,-8,10.5),(0,21,11.6),50,(0,-8,10.5),(0,20,11.5))
         else:
             if key=='mayor_bans':pose(mayor,.1,'point',face='angry')
-            close_camera(S,mayor,az=0,el=4,size=.65,top=.18,amount=.07)
+            camera(S,(0,-1.8,5.4),(0,13.5,7.2),50,(0,-1.8,5.4),(0,13,7.1))
     else:
         mayor.show(0,False)
         hero=S.person('hero',loc=(0,7.0,0),face='worried')
-        crowd=villagers(S,[(-5,1,0),(0,.5,0),(5,1,0),(-3,-3,1),(3,-3,1)],face='happy')
+        crowd=villagers(S,[(-5,1,2),(0,1.2,2),(5,1,2),(-3,-3,2),(3,-3,2)],face='happy')
         if key=='hero_excluded':
+            for a in crowd:a.key(0,{'root.yaw':180})
             pose(hero,.12,'hands_on_head',face='shock')
             close_camera(S,hero,az=0,el=3,size=.65,top=.20,amount=.10)
         elif key=='crowd_applaud':
             for i,a in enumerate(crowd):clap(a,.03,d,i*.02)
-            hero.face(.2,'teary');pose(hero,.3,{'head.nod':12,'arms.raise':2})
-            close_camera(S,[hero]+crowd[:3],az=0,el=6,size=.65,top=.18,amount=.08)
+            hero.face(.2,'sad');pose(hero,.3,{'head.nod':12,'arms.raise':2})
+            camera(S,(1,3,5.4),(1,23.5,8.7),50,(1,3,5.4),(1,22.5,8.5))
         elif key=='crowd_shout':
             hero.show(0,False)
             for i,a in enumerate(crowd):
                 pose(a,.04*i,'point',face='angry');pose(a,d*.45,'both_arms_up',face='talk')
-            close_camera(S,crowd[:3],az=0,el=6,size=.67,top=.20,amount=.12)
+            camera(S,(0,0,5.3),(0,21,8.6),50,(0,0,5.3),(0,19.7,8.3))
         elif key=='hero_isolated':
-            hero.face(0,'teary');pose(hero,0,{'head.nod':8,'arms.raise':2})
-            close_camera(S,hero,az=0,el=5,size=.92,top=.19,amount=.10)
+            hero.face(0,'sad');pose(hero,0,{'head.nod':8,'arms.raise':2})
+            close_camera(S,hero,az=0,el=5,size=.72,top=.15,amount=.06)
         else:raise ValueError(key)
 
 FESTIVAL_CROWD=[(-2,-42,0),(-6,-44,0),(2.5,-45,0),(7,-46,0),
@@ -699,10 +793,17 @@ FESTIVAL_CROWD=[(-2,-42,0),(-6,-44,0),(2.5,-45,0),(7,-46,0),
 
 def festival_people(S,panic=False,thank=False):
     result=[]
-    for i,p in enumerate(FESTIVAL_CROWD):
+    # The close panic beat is the same compact group visible in the fire wide.
+    # A front subject and three staggered neighbours read as a trapped crowd,
+    # rather than a tidy horizontal row across an empty plaza.
+    marks=([(0,-48,0),(-2.65,-44.7,0),(2.65,-44.5,0),(.1,-42.8,0),
+            (-8.5,-39.5,0),(8.5,-40,0),(-16,-38,0),(17,-38,0)] if panic else FESTIVAL_CROWD)
+    if thank:
+        marks=[(-7.5+3*i,-42,0) for i in range(6)]+[(-7.5+3*i,-46.2,0) for i in range(6)]
+    for i,p in enumerate(marks):
         name='leader' if i==0 else 'baker' if i==1 else f'visitor_{i}'
         role='leader' if i==0 else 'baker' if i==1 else 'citizen'
-        av=None if i<2 else ('mom','ben','fogg','lunchlady','skye','gary')[i-2]
+        av=None if i<2 else ('mom','ben','fogg','lunchlady','skye','gary')[(i-2)%6]
         a=S.person(name,role=role,avatar=av,loc=p,yaw=180,face='terror' if panic else None)
         alive(a,S.duration,1.0)
         if panic:
@@ -711,6 +812,13 @@ def festival_people(S,panic=False,thank=False):
         elif thank:
             a.key(0,{'root.yaw':0,'head.nod':-27})
             A.wave(a,.12+(i%3)*.08,n=2,face='happy')
+        elif i in (3,6):
+            # Reused helium-balloon mesh includes its string; the string end is
+            # evaluated at the real hand, so it never floats away from its owner.
+            ident=f'festival_balloon_{i}'
+            S.prop(ident,'balloon',lambda t,a=a,ident=ident:world(
+                ident,part_anchor(a,t,'Left Arm',(0,0,-1))),
+                color='#e6bd28' if i==3 else '#d94949')
         result.append(a)
     return result
 
@@ -734,10 +842,16 @@ def make_festival(S):
                 for i,a in enumerate(crowd):
                     p=FESTIVAL_CROWD[i]
                     walk_for(a,0,p[0]+(1 if i%2 else -1)*2.2,p[1]+2.5,d,gait='walk')
-            camera(S,(0,-32,4),(27,-78,53),49,(0,-32,4),(23,-73,48))
+            if key=='fire_aerial':
+                camera(S,(0,-42,3),(0,-86,45),57,(0,-42,3),(.5,-84,44))
+            else:
+                camera(S,(0,-32,4),(27,-78,53),49,(0,-32,4),(23,-73,48))
         else:
-            hero=S.person('hero',loc=(12,-7,18),yaw=0)
+            # Native walking can reset root.z while turning. Author the gait
+            # at zero, then add the crest elevation exactly once as a layer.
+            hero=S.person('hero',loc=(12,-7,0),yaw=0)
             walk_for(hero,0,8,-1,d,gait='walk')
+            hero.layer(lambda a,t:{'root.z':18.05})
             camera(S,(0,5,17),(47,-32,43),50,(0,7,17),(43,-29,40))
     elif key in ('dam_climb_lower','dam_climb_upper'):
         if key=='dam_climb_lower':start=(12,-20,5);end=(12,-13,12)
@@ -745,53 +859,65 @@ def make_festival(S):
         hero=S.person('hero',loc=start,yaw=0)
         hero.key(0,{'root.ground':0})
         walk_for(hero,0,end[0],end[1],d,gait='run' if key=='dam_climb_lower' else 'walk')
-        hero.layer(lambda a,t,z0=start[2],y0=start[1]:{'root.z':a._raw('root.y',t)-y0})
+        hero.layer(lambda a,t,z0=start[2],y0=start[1]:{'root.z':a._raw('root.y',t)-y0+.35})
         if key=='dam_climb_lower':
-            camera(S,(12,-16,11),(22,-26,18),49,(12,-12,15),(22,-22,22))
+            cam=camera(S,(12,-20,8.1),(22,-28,16.1),49)
+            cam.layer(lambda t:{'ty':hero._raw('root.y',t)+20,
+                                'tz':hero._raw('root.y',t)+20})
         else:
             camera(S,(12,-8,20),(21,-13,29),48,(12.5,-6.5,20),(21.5,-11.5,28))
     elif key=='hero_crest':
-        hero=S.person('hero',loc=(2,4.5,18),yaw=130)
-        walk_for(hero,0,1.4,2.2,d,gait='walk')
-        close_camera(S,hero,az=180,el=5,size=.62,top=.20,amount=.06)
+        hero=S.person('hero',loc=(-5.2,4.5,0),yaw=170)
+        walk_for(hero,0,-5.5,2.2,d,gait='walk')
+        hero.layer(lambda a,t:{'root.z':18.05})
+        camera(S,(-5.3,3.6,21.1),(-5.3,-10.2,23.5),48,
+                 (-5.5,2.6,21.1),(-5.5,-10.4,23.2))
     elif key in ('valley_view','binoculars'):
-        hero=S.person('hero',loc=(1.4,2.2,18),yaw=180)
-        S.prop('ground_pack','backpack',lambda t:world('ground_pack',(4.1,2.5,18),(0,0,140)))
+        hero=S.person('hero',loc=(-5.5,2.2,18),yaw=180)
+        S.prop('ground_pack','backpack',lambda t:world('ground_pack',(-2.8,2.5,18),(0,0,140)))
         if key=='valley_view':
+            festival_people(S)
             pose(hero,.15,{'head.nod':8,'arms.raise':5})
             hero.move(d*.35,.22,{'head.turn':-18,'torso.twist':-6})
-            camera(S,(0,-25,12),(0,16,31),50,(0,-27,12),(1.2,15,30.4))
+            camera(S,(-5.5,-32,3),(-5.5,9.5,29.4),56,(-5.5,-32,3),(-5.5,9,29.0))
         else:
             pose(hero,0,{'arms.swing':65,'arms.twist':16,'head.nod':4})
             pose(hero,.18,{'arms.swing':140,'arms.twist':30,'head.nod':-2},dur=.16)
-            S.prop('binoculars','binoculars',lambda t:held('binoculars','hero',offset=(0,.15,-.3),rot=(0,0,0)))
+            S.prop('binoculars','binoculars',lambda t:held('binoculars','hero',offset=(0,.15,-.25),rot=(0,0,0),scale=(.68,.68,.68)))
             close_camera(S,hero,az=180,el=10,size=.65,top=.20,amount=.09)
     elif key=='pie_stall':
-        baker=S.person('baker',loc=(20,-30.5,0),yaw=180)
+        baker=S.person('baker',loc=(18.1,-31.3,0),yaw=180)
         pose(baker,.12,{'arms.swing':70,'arms.raise':25,'head.nod':-4},face='happy')
         pose(baker,d*.55,{'rarm.swing':105,'larm.swing':50,'head.turn':14},dur=.10)
-        visitor=S.person('visitor',role='citizen',avatar='mom',loc=(24,-37,0),yaw=15)
+        visitor=S.person('visitor',role='citizen',avatar='mom',loc=(24,-36.7,0),yaw=15)
         pose(visitor,.28,'wave',face='happy')
-        S.prop('giant_pie','pie',lambda t:world('giant_pie',(20,-33.0,3.25),scale=(2.2,2.2,1.1)))
-        camera(S,(20,-32.4,4.4),(25,-47,8.1),48,(20,-32.4,4.6),(24.3,-45,7.8))
+        S.prop('giant_pie','pie',lambda t:world('giant_pie',(21.2,-33.0,3.25),scale=(2.0,2.0,.85)))
+        # Stand beyond the neighbouring yellow canopy; the previous lens was
+        # above that roof and its lower half was a solid occluding yellow slab.
+        camera(S,(20.0,-32.4,3.8),(16.5,-44.3,8.9),58,
+                 (20.0,-32.4,3.8),(16.5,-44.0,8.8))
     elif key=='stilt_clown':
         clown=S.person('stilt_performer',loc=(-4,-40,5),yaw=180)
         pose(clown,0,{'arms.raise':58,'arms.swing':23,'head.tilt':7},face='happy')
         clown.move(.15,d*.4,{'torso.roll':7,'head.tilt':-8,'rarm.swing':155},ease='smooth')
         clown.move(d*.58,d*.3,{'torso.roll':-5,'head.tilt':8,'larm.swing':150,'rarm.swing':35},ease='smooth')
-        villagers(S,[(-9,-43,0),(3,-43,0)],gesture='wave',yaw=180)
-        S.prop('background_elephant','elephant',lambda t:world('background_elephant',(8,-38,0),(0,0,90)))
+        watchers=villagers(S,[(-7.8,-40,0),(0,-42,0)],gesture='wave',yaw=180)
+        S.prop('stilt_balloon','balloon',lambda t:world('stilt_balloon',
+            part_anchor(watchers[1],t,'Left Arm',(0,0,-1))),color='#e1bd27')
+        S.prop('background_elephant','elephant',lambda t:world('background_elephant',(2,-33,0),(0,0,90)))
         camera(S,(-4,-40,5.6),(5,-55,9.5),50,(-4,-40,5.6),(4.4,-53.9,9.3))
     elif key=='elephant_rider':
         S.prop('elephant','elephant',lambda t:world('elephant',(0,-40,0),(0,0,90),scale=(1,1,1+.006*math.sin(t*2))))
-        rider=S.person('rider',role='citizen',avatar='ben',loc=(.3,-40,5),yaw=180)
-        seated(rider);rider.key(0,{'root.z':5})
+        rider=S.person('rider',role='citizen',avatar='ben',loc=(.3,-40,6.65),yaw=270)
+        seated(rider);rider.key(0,{'root.z':6.65,'legs.raise':22,'head.turn':-50})
         A.wave(rider,.1,n=3,face='happy')
         rider.layer(lambda a,t:{'root.z':.035*math.sin(t*2)})
-        guide=S.person('guide',role='citizen',avatar='dad',loc=(5,-41,0),yaw=180)
+        guide=S.person('guide',role='citizen',avatar='dad',loc=(7.5,-43.5,0),yaw=180)
         pose(guide,.1,'wave',face='happy')
-        camera(S,(0,-40,5.0),(14,-61,12),50,(0,-40,5.2),(12.8,-59,11.6))
-    elif key=='juggler':
+        camera(S,(1.5,-40,5.6),(17,-66,14),52,(1.5,-40,5.6),(16,-64.5,13.6))
+    elif key in ('juggler','torch_curtain'):
+        is_curtain=key=='torch_curtain'
+        phase_offset=(3927-3832)/FPS if is_curtain else 0
         clown=S.person('clown',loc=(-19,-30,2),yaw=180)
         pose(clown,0,{'arms.swing':98,'arms.twist':-18,'head.nod':-9},face='happy')
         for k in range(int(d/.23)+1):
@@ -800,25 +926,40 @@ def make_festival(S):
                           'head.tilt':-8 if k%2 else 8,'torso.roll':-3 if k%2 else 3},dur=.10)
         for j in range(3):
             def torch(t,j=j):
-                u=(t*1.25+j/3)%1
-                p=(-20.7+3.4*u,-30.8,5.2+3.4*math.sin(math.pi*u))
-                r=(0,360*u,0)
-                if j==0 and t>d-.4:
-                    v=clamp((t-(d-.4))/.4);p=mix(p,(-27,-27,2.1),v);r=(0,90*v,15*v)
+                u=((t+phase_offset)*1.25+j/3)%1
+                angle=math.tau*u+math.radians(j*50)
+                # Trajectory follows the centre of the rotating torch, keeping
+                # three silhouettes separated above the face rather than piling
+                # all of the flames across the clown's hat.
+                p=(-21.6+5.2*u-1.05*math.sin(angle),-30.8,
+                   6.0+3.75*math.sin(math.pi*u)-1.05*math.cos(angle))
+                r=(0,math.degrees(angle),0)
+                if is_curtain and j==0:
+                    start_u=(phase_offset*1.25)%1
+                    angle0=math.tau*start_u
+                    start=(-21.6+5.2*start_u-1.05*math.sin(angle0),-30.8,
+                           6.0+3.75*math.sin(math.pi*start_u)-1.05*math.cos(angle0))
+                    contact=(-14.8,-27.55,6.4)
+                    v=clamp(t/1.10);p=mix(start,contact,v);p[2]+=3.6*math.sin(math.pi*v)
+                    r=(0,360*start_u+(70-360*start_u)*v,0)
+                    if t>1.10:
+                        fall=smooth((t-1.10)/max(.1,d-1.10))
+                        p=mix(contact,(-14.8,-27.55,2.1),fall);r=(0,70+20*fall,0)
                 return world(f'torch_{j}',p,r)
             S.prop(f'torch_{j}','torch',torch)
-        pose(clown,d-.25,'hands_on_head',face='shock',dur=.1)
-        cam=camera(S,(-19,-30,5.7),(-19,-46,7.2),49,(-19,-30,5.7),(-18.6,-44.8,7.0))
-        # The source has a brief same-stage pull around f3891. This remains one
-        # authored shot with a native camera move, not an invented hard cut.
-        cam.move(1.85,.12,dist=cam.ch['dist'].sample(1.85)*1.10,tz=5.7)
-    elif key=='torch_curtain':
-        S.prop('fallen_torch','torch',lambda t:world('fallen_torch',(-27,-27,2.1),(0,90,15)))
-        S.action(lambda t:{'stage_fire':.15+.55*smooth(t/d),'smoke':.20*smooth(t/d)})
-        camera(S,(-27,-27,4.1),(-25,-36,5.5),48,(-27,-27,4.6),(-25.5,-34.8,5.6))
+        if is_curtain:
+            pose(clown,1.00,'hands_on_head',face='shock',dur=.12)
+            S.action(lambda t:{'stage_fire':.7*smooth((t-1.10)/max(.1,d-1.10)),
+                               'smoke':.22*smooth((t-1.10)/max(.1,d-1.10))})
+            camera(S,(-18.3,-28.8,6.9),(-18.3,-48,8.7),49,
+                     (-18.2,-28.6,6.7),(-18.1,-46.8,8.5))
+        else:
+            cam=camera(S,(-19,-30,6.6),(-19,-48,7.6),49,(-19,-30,6.6),(-18.6,-46.8,7.4))
+            # Same-stage short pull recorded inside this production unit.
+            cam.move(1.85,.12,dist=cam.ch['dist'].sample(1.85)*1.06,tz=6.6)
     elif key=='crowd_trapped':
         crowd=festival_people(S,panic=True)
-        close_camera(S,crowd[:3],az=180,el=6,size=.70,top=.18,amount=.10)
+        camera(S,(0,-45.4,3.2),(0,-63,6.6),39,(0,-45.4,3.3),(0,-61.6,6.3))
     elif key in ('hero_alarm','hero_looks_down','dam_reveal'):
         hero=S.person('hero',loc=(1.4,2.2,18),yaw=180,face='shock')
         S.prop('ground_pack','backpack',lambda t:world('ground_pack',(4.1,2.5,18),(0,0,140)))
@@ -828,34 +969,47 @@ def make_festival(S):
         elif key=='hero_looks_down':
             pose(hero,0,{'torso.pitch':28,'head.nod':38,'arms.swing':35})
             pose(hero,d*.5,{'torso.pitch':44,'head.nod':34},dur=.14)
-            camera(S,(1.4,-2,12),(1.4,9,31),48,(1.4,-4,9),(1.4,8.4,29))
+            camera(S,(1.4,-6,12),(1.4,4,32),48,(1.4,-6.5,11.5),(1.4,3.9,31.6))
         else:
             pose(hero,0,{'head.nod':18,'arms.raise':12})
-            camera(S,(1.4,1,18),(0,-23,23),48,(0,1,13),(2,-37,23))
+            camera(S,(4.08,-1.1,8.7),(5.7,-8.7,10.0),42,
+                     (4.08,-1.1,8.2),(5.4,-7.2,9.1))
     elif key=='wall_gate':
-        camera(S,(0,-1,10),(5,-23,12),48,(0,-1,10),(4,-20,11.7))
+        hero=S.person('hero',loc=(1.4,2.2,18),yaw=0)
+        pose(hero,0,{'head.nod':12,'arms.swing':18})
+        camera(S,(0,2,12),(8,-34,10),60,(0,2,12),(7.5,-32.5,10.3))
     elif key=='wet_look_up':
         crowd=festival_people(S)
         for i,a in enumerate(crowd):
             a.key(0,{'root.yaw':0,'head.nod':22,'arms.raise':3})
-            pose(a,.08+(i%3)*.035,{'head.nod':-31,'arms.swing':10},face='shock',dur=.14)
+            pose(a,.08+(i%3)*.035,{'head.nod':-27,'arms.swing':10},face='shock',dur=.14)
         hero=S.person('hero',loc=(1.4,2.2,18),yaw=180)
-        camera(S,(-3,-40,5.2),(-3,-58,9),50,(-2,-38,7.5),(-2,-55,10))
+        # Eyeline reverse: camera lies on the line from the crowd to the hero,
+        # so lifted faces are visible instead of the backs of their hair.
+        camera(S,(-2,-43,3.8),(-2,-31.5,8.7),50,(-2,-43,3.8),(-2,-32.2,8.4))
     elif key=='wet_newspaper':
-        S.prop('paper','newspaper',lambda t:world('paper',(0,-40,.31),(90,0,-12)),
-               texture='news_hero_headline.png',size=[4.0,5.3])
-        camera(S,(0,-40,.32),(1.1,-39.8,9.8),45,(0,-40,.32),(.8,-39.85,8.9))
+        # The main surge still occupies y=-40. The washed page rests beyond
+        # that connected volume, on the shallow wet paving downstream.
+        S.prop('paper','newspaper',lambda t:world('paper',(0,-55,.32),(90,0,-12)),
+               texture='news_hero_headline.png',size=[5.3,4.0])
+        cam=camera(S,(0,-55,.32),(.12,-54.45,14.7),45,
+                   (0,-55,.32),(.10,-54.5,14.0))
+        cam.key(0,sy=.12)
     elif key in ('hero_relief','hero_end'):
-        hero=S.person('hero',loc=(1.4,2.2,18),yaw=180)
-        pose(hero,0,{'arms.raise':6,'head.nod':5})
-        pose(hero,d*.22,'shrug',face='talk',dur=.10)
-        pose(hero,d*.58,{'arms.swing':16,'arms.raise':6,'head.tilt':7,'head.nod':-3},face='happy',dur=.12)
-        close_camera(S,hero,az=180,el=6,size=.66 if key=='hero_relief' else .89,top=.20,amount=.08)
+        hero=S.person('hero',loc=(-5.5,2.2,18),yaw=0,face='happy')
+        if key=='hero_relief':
+            pose(hero,0,'hands_on_head',face='happy')
+            pose(hero,d*.65,{'arms.swing':35,'arms.raise':8,'head.nod':-2},face='happy',dur=.15)
+        else:
+            pose(hero,0,'both_arms_up',face='happy')
+            pose(hero,d*.38,{'head.tilt':5,'torso.roll':2,'head.nod':-3},face='happy',dur=.12)
+        camera(S,(-5.5,2.2,21.0),(-5.5,13.8,24.3),48,
+                 (-5.5,2.2,21.0),(-5.5,13.0,24.0))
     elif key=='crowd_thanks':
         crowd=festival_people(S,thank=True)
-        hero=S.person('hero',loc=(1.4,2.2,18),yaw=180)
+        hero=S.person('hero',loc=(-5.5,2.2,18),yaw=180)
         pose(hero,0,'wave',face='happy')
-        camera(S,(0,-32,3),(2,15,31),50,(0,-33,3),(3,14.5,30))
+        camera(S,(0,-44,2.5),(-5.5,1.0,30),43,(0,-44,2.5),(-5.1,.5,29.4))
     else:raise ValueError(key)
 
 # Source frame boundaries chosen from the already inspected cut-pair contact
@@ -1088,7 +1242,7 @@ def write_manifest(path=None):
              count_qualification='118 production edit units. This is not a claim of 118 independently verified source camera shots; three proofs have18 adjacent-frame-confirmed source edits, other units use visually reviewed scene-detector pairs with the uncertainty below.',
              source_project_status='Only exported reference frames are available. Physical camera travel versus digital reframing, original lenses, 3D assets and engine cannot be uniquely recovered.',
              inspection_scope='Previously inspected41 content blocks,11 cut-pair sheets and3 proof motion strips. Only7 ambiguous remaining candidate boundaries were additionally decoded at n-1/n/n+1. No full realtime playback or audio audition claimed by this authoring task.',
-             reconstruction_status='Repair V2 bakes. Preview images require actual rendered visual review and user acceptance before any final film is authorized.',
+             reconstruction_status='Repaired preview bakes. Preview images require actual rendered visual review and user acceptance before any final film is authorized.',
              excluded_detector_events=[{'source_frame':n,'reason':why} for n,why in excluded],
              render_units=units,shots=edits,
              structural_validation={'coverage_exact':True,'no_gaps_or_overlap':True,'all_numbers_finite':True,

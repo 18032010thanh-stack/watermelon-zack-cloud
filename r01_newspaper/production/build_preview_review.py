@@ -55,7 +55,7 @@ def main():
                            'action':unit.get('action',shot.get('set_id',shot['id'])),
                            'kind':'primary_edit_unit'})
         # These supplementary stills resolve concrete support/transition risks.
-        extra={'F1855':[1,length], 'F0831':[1,length], 'F2419':[1,length],
+        extra={'F1855':[1,length], 'F0831':[1,length], 'F2419':[1,length], 'F1521':[length],
                'baker':[55,67,79], 'climax':[106,124,150,192,225]}.get(key,[])
         for frame in extra:
             if frame not in frames:
@@ -73,6 +73,8 @@ def main():
     config={'task_id':'r01_repaired_preview_'+a.revision,'phase':'repaired_image_review',
             'fps':30,'resolution':'1080x1920','samples':24,'quality':'preview','dof':0,'blur':0,
             'assemble':False,'final_video_authorized':False,'keep_frames':True,'shots_per_batch':8,
+            'batch_strategy':'balanced_stills','parallel_batches':12,
+            'retry_completed_still_on_teardown_error':True,
             'scope_note':'User approved repairs through preview images. Final video requires a later explicit acceptance of these images.',
             'review_manifest':'production/preview_review_manifest.json','jobs':jobs}
     a.out.write_text(json.dumps(config,ensure_ascii=False,indent=2)+'\n')

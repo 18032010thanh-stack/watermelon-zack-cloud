@@ -106,3 +106,16 @@ Các run canary cũ được giữ để truy vết nhưng không phải mọi �
 - `opening.json`: `0aec2c82c62510eb647bf812e824efe62bb2770fb5a3069b6328e2e05517ebd7`
 - `baker.json`: `fc97140da0b11316f8f94ce81b081e7734ff4c370eeed0ce04e1553312d6d8d2`
 - `climax.json`: `2ce09d0392e1b9fda26f6bd52cd9362e33ecd99d791e5eb9381912f46f045621`
+
+
+## 9. Native QA và sửa festival/climax sau commit bb4825d8
+
+Đã mở và đối chiếu 34 ảnh native ở batch 11–13 với đúng frame nguồn. Có 24 ảnh bị chặn trong vòng đầu (22 edit unit chính và 2 ảnh kiểm tiếp xúc), không coi các ảnh này là đạt. Báo cáo gốc được giữ tại `audit_20261211/native_review_v2/qa/proof_batch11.json`, `proof_batch12.json`, `proof_batch13.json`.
+
+Phần sửa gồm cao độ bước đi trên đập; camera theo chân người leo; clown và ba đuốc có mặt xuyên qua nhịp cháy rèm; vị trí rider/voi; pie asset thật; nhóm người bị lửa bao quanh; tiếp xúc tay với van; góc nước chảy chéo; chuyển vật liệu khô–ướt; mặt người ngẩng lên; tờ báo trôi nằm đúng mặt nước và cảnh kết biểu cảm vui. Stage có nếp rèm, ván sàn và bậc; nhánh wash kết thúc tại điểm cháy rèm `(−13.7,−27.6,2.1)`. Dây cờ hiện ở z15.8 và z18.0. Các số cũ ở mục 4 là lịch sử trước lượt native này.
+
+Canary F3567 v3 bị loại vì cộng cao độ hai lần. Bản v9 khởi tạo gait ở z0, cộng 18.05 đúng một lần và đã mở ảnh kiểm. F3507 có toàn 60 frame trong z18.050–18.175; F3567 có toàn 33 frame trong z17.975–18.168. Mã nguồn tác giả không thay đổi.
+
+Đã freeze phần sở hữu để root rebake/rerender 23 job festival và toàn bộ `review_climax`. Registry, SHA256, ảnh canary được chọn và khác biệt bố cục ở `audit_20261211/native_review_v2/qa/festival_native_repair_status.json`. Local Blender4.3.2/360×640/8 samples chỉ là bằng chứng sửa lỗi, không thay kiểm native Blender5.0.1/1080×1920. Các production bake/config/manifest chưa bị agent này ghi lại; hash mục 8 vẫn là phiên bản trước vòng native, không phải hash bake sắp phát hành.
+
+Khác biệt phải kê khai: F4462 dùng reverse eyeline để thấy mặt ngẩng; VAL06 dùng góc chéo và rèm che một phần biển hậu cảnh; F3567 dùng crest có lan can phía trước thay khoảng chân đá mở của nguồn. Không tuyên bố pixel-identical. Chưa chứng nhận motion/final và chưa được phép xuất video final.

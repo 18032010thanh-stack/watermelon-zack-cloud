@@ -105,19 +105,35 @@ def pool(scene,data):
     lo,hi=mesh_bounds(tub);diameter=hi.x-lo.x
     tub.scale.x=13/diameter;tub.scale.y=8.6/(hi.y-lo.y);tub.location.y=-1.8
     tub.name='pool_imported_wooden_basin'
+    # Re-form the acquired stave/hoop/water meshes together.  A superellipse
+    # preserves their joints while giving the source's straight sides and
+    # rounded corners; the prop remains the imported basin, not a new box.
+    bpy.context.view_layer.update()
+    for ob in tub.children_recursive:
+        if ob.type!='MESH':continue
+        ob.data=ob.data.copy();to_world=ob.matrix_world.copy();to_local=to_world.inverted()
+        for v in ob.data.vertices:
+            p=to_world@v.co;xx=p.x/6.5;yy=(p.y+1.8)/4.3
+            rr=math.hypot(xx,yy)
+            if rr>1e-6:
+                c,s=xx/rr,yy/rr;fac=(abs(c)**6+abs(s)**6)**(-1/6)
+                p.x=xx*fac*6.5;p.y=-1.8+yy*fac*4.3
+            v.co=to_local@p
+        ob.data.update()
     water=None
     for o in tub.children_recursive:
         if o.type=='MESH' and 'Water' in o.name:
             water=o
             o.data=o.data.copy();o.data.materials.clear()
-            ma=R.noise('pool_calm_water','#128d84','#4dbfa8',.55,.16,.24)
+            ma=R.noise('pool_calm_water','#008a92','#15b6ad',.55,.12,.12)
             nt=ma.node_tree;geo=nt.nodes.new('ShaderNodeNewGeometry')
             for node in nt.nodes:
                 if node.type=='TEX_NOISE':
-                    nt.links.new(geo.outputs['Position'],node.inputs['Vector']);node.inputs['Scale'].default_value=3.0;node.inputs['Detail'].default_value=3
-                if node.type=='BUMP':node.inputs['Distance'].default_value=.09
-            bs=ma.node_tree.nodes.get('Principled BSDF');bs.inputs['Metallic'].default_value=.12
-            bs.inputs['Coat Weight'].default_value=.35
+                    nt.links.new(geo.outputs['Position'],node.inputs['Vector']);node.inputs['Scale'].default_value=.85;node.inputs['Detail'].default_value=2
+                if node.type=='BUMP':node.inputs['Distance'].default_value=.035
+            bs=ma.node_tree.nodes.get('Principled BSDF');bs.inputs['Metallic'].default_value=0
+            bs.inputs['Coat Weight'].default_value=.32;bs.inputs['IOR'].default_value=1.333
+            bs.inputs['Transmission Weight'].default_value=.22
             o.data.materials.append(ma)
     if water is None:raise RuntimeError('Acquired wooden tub has no actual water surface')
     bpy.context.view_layer.update();wl,wh=mesh_bounds(water);waterline=(wl.z+wh.z)/2
@@ -132,6 +148,7 @@ def pool(scene,data):
         ob.data.materials.clear()
         ob.data.materials.append(R.wood('pool_light_timber','#b9a276','#e6d8ad'))
         ob.data.materials.append(R.wood('pool_dark_rim','#855831','#b2834c'))
+        ob.data.materials.append(R.material('pool_inner_liner','#d6eee5',.32))
         uv=ob.data.uv_layers.active
         for poly in ob.data.polygons:
             is_hoop=False
@@ -141,14 +158,32 @@ def pool(scene,data):
                 is_hoop=max(c)-min(c)<.08
             world_center=ob.matrix_world@poly.center
             poly.material_index=1 if is_hoop or world_center.z>waterline-.12 else 0
+            world_normal=(ob.matrix_world.to_3x3().inverted().transposed()@poly.normal).normalized()
+            radial=Vector((world_center.x,world_center.y+1.8,0))
+            if world_normal.dot(radial)<-.15 and world_center.z>waterline-.65:
+                poly.material_index=2
     # Actual CreativeTrio duck, kept as an authored object rather than rebuilt primitives.
     duck=asset('rubber_duck_creativetrio.glb',2.8);duck.name='pool_imported_rubber_duck'
     duck.location=(-2.3,-.3,waterline-.18);duck.rotation_euler.z=math.radians(175)
     duck_glasses(duck)
     duck['waterline_base']=duck.location.z
     # Three visual depth planes: near lawn/flower border, neighbourhood, then hills.
-    for x,y,h,yaw,col in [(-24,-78,12.5,8,'#80a1b3'),(2,-81,14,0,'#9baead'),(25,-85,11.5,-8,'#c0a2a5')]:
+    for x,y,h,yaw,col in [(-28,-86,11.5,18,'#80a1b3'),(2,-81,14,20,'#d1cba5'),(29,-91,10.5,-22,'#c0a2a5')]:
         town_house((x,y,0),h,yaw,col)
+    # Tile the acquired author Bush meshes directly on the actual hill surface.
+    # This low foliage fills the visible slopes without raising tree trunks off
+    # the ground or leaving the skyline as a row of isolated lollipops.
+    hills=[(-75,4,38,26,26),(-37,-14,38,29,33),(0,0,40,25,26),(36,-8,42,28,36),(80,7,38,30,24)]
+    for row in range(6):
+        for i in range(31):
+            x=(i-15)*6.3+(row%2)*3.15;y=-128-row*7.2
+            surf=max(0,max(-3+rz*1.10*math.sqrt(max(0,1-((x-cx*1.10)/(rx*1.10))**2-((y-(-155+cy*1.10))/(ry*1.10))**2)) for cx,cy,rx,ry,rz in hills))
+            bush=R.place('5003870763',(x,y,surf-.6),scale=.90+.09*((i+row)%4),yaw=(i*31+row*17)%360)
+            for ob in bush.children_recursive:
+                if ob.type=='MESH':
+                    ob.data=ob.data.copy();ob.data.materials.clear();ob.data.materials.append(R.noise('pool_forest_foliage','#28643a','#64923a',3.3,.96,.12))
+    tub.rotation_euler.z=math.radians(12)
+    tub.scale.x*=.76;tub.location.x=-1.6
     R.box('pool_neighbourhood_road',(0,-35,-.035),(150,7,.11),S.asphalt_mat('pool_road'),bevel=0)
     for y in (-30.7,-39.3):R.box('pool_sidewalk',(0,y,-.01),(150,1.3,.08),R.paving('pool_walk'),bevel=0)
     summer_pine((13,-18,0),.59)
@@ -176,7 +211,8 @@ def home_front(scene,data):
     for y in (14.85,15.15):R.box('home_double_centerline',(0,y,.041),(160,.07,.018),R.material('home_road_mark','#e8d58e'),bevel=0)
     for y in (8.9,21.2):R.box('home_sidewalk',(0,y,-.015),(160,2.5,.12),R.paving('home_sidewalk'),bevel=0)
     # Fence sections leave an intentional pedestrian entrance on the right.
-    fence_line(-1.1,(-24,-12,0,12,24) if sandbags else (-19,-7,19),.63)
+    fence_xs=(-24,-12,0,12,24) if sandbags else (-25,-15,19)
+    fence_line(-1.1,fence_xs,.63)
     for i,(x,y) in enumerate([(-19,-9),(20,-12),(-32,26),(33,25),(-55,28),(54,27)]):R.tree(x,y,scale=1.3+(i%2)*.2,seed=910+i)
     for x in (-20,20):R.place('9053621191',(x,-3.5,0),scale=.65)
     for x,y,s,yaw,main in [(-32,53,.65,180,False),(35,55,.65,180,False),(-65,65,.58,170,True),(65,66,.6,190,True)]:native_house((x,y,0),s,yaw,main)
@@ -202,11 +238,11 @@ def home_front(scene,data):
         inv=ob.matrix_world.inverted();hit,point,normal,idx=ob.ray_cast(inv@ray,(inv.to_3x3()@direction).normalized())
         if hit:hits.append((ob.matrix_world@point).y)
     surf_y=max(hits) if hits else home_y+8.5*.9
-    accusation=label('KẺ HỦY DIỆT\nTHỊ TRẤN',(-1.5,surf_y+.018,5.2),.58,'#8f1f20')
+    accusation=label('KẺ HỦY DIỆT\nTHỊ TRẤN',(-1.5,surf_y+.025,5.4),1.02,'#8f1f20')
     # Preserve the story's shutter animation using the already approved shutter
     # components, anchored to the actual native window (no facade overlay).
     shutters=[]
-    wy=home_y+8.501*.9+.08
+    wy=home_y+8.501*.9+.38
     for side in (-1,1):
         hinge=R.empty('home_shutter_hinge',(3.69+side*2.61,wy,5.4));hinge['shutter_side']=side
         R.box('home_shutter',(side*1.30,0,0),(2.6,.18,3.5),R.wood('home_shutter_wood','#4b6751','#789773'),parent=hinge)
@@ -214,7 +250,7 @@ def home_front(scene,data):
         shutters.append(hinge)
     door=R.empty('home_native_door_handle',(-6.75,home_y+8.5*.9,3.1))
     for j,(dy,h) in enumerate(((1.1,.9),(2.2,.45))):
-        R.box('home_door_step',(-6.75,home_y+8.5*.9+dy,h/2),(5.0,1.2,h),R.paving('home_entry_step'))
+        R.box('home_door_step',(-7.7,home_y+8.5*.9+dy,h/2),(10.0,1.2,h),R.paving('home_entry_step'))
     return {'home_door':door,'accusation':accusation,'home_shutters':shutters,'native_home':home}
 
 
@@ -291,7 +327,17 @@ def add_street_depth():
         R.place('14355085874',(x,-3,0),scale=.6)
 
 
-def add_busroad_depth():
+def add_busroad_depth(dry=False):
+    if dry:
+        land=R.box('dry_bus_outer_land',(0,0,-.7),(360,440,.4),R.noise('dry_bus_land','#c8b992','#e7dfbc',.4,.98,.035),bevel=0)
+        for i,(x,y,rz) in enumerate([(-74,142,22),(-28,161,15),(37,157,25),(84,153,18),(-67,-150,21),(47,-158,26)]):
+            R.sphere('dry_bus_distant_hill',(x,y,-4),(42,34,rz),R.noise('dry_rock','#8f9583','#b4b69d',2,.98,.10),sub=2)
+        for side in (-1,1):
+            for j,y in enumerate(range(-75,90,22)):
+                R.box('rural_boundary_post',(side*18,y,4),(.65,.65,8),R.wood('rural_post','#805632','#b0824d'),bevel=.04)
+                if j%3==0:
+                    bush=R.place('5003870763',(side*27,y+9,0),scale=.38,yaw=j*31)
+        return
     g=ground('bus_outer_land',(360,400));g.location.z=-.5
     landscape('bus_hills',(0,190),1.3)
     landscape('bus_hills_reverse',(0,-185),1.2)
@@ -303,6 +349,54 @@ def add_busroad_depth():
         R.place('15077974482',((-1 if i%2 else 1)*15.5,y,0),scale=.58)
 
 
+def long_street(scene,data):
+    """Open longitudinal road for front crowd and rear procession cameras."""
+    ground('long_street_land',(350,420))
+    R.box('long_street_road',(0,5,-.035),(22,230,.12),S.asphalt_mat('long_street_road'),bevel=0)
+    for x in (-.16,.16):R.box('long_street_centerline',(x,5,.03),(.09,230,.018),R.material('long_street_yellow','#edd568'),bevel=0)
+    for side in (-1,1):
+        R.box('long_street_sidewalk',(side*13.5,5,.01),(4.8,230,.18),R.paving('long_street_walk'),bevel=0)
+        for j,y in enumerate((-85,-49,-13,23,59,95)):
+            town_house((side*(24.5+(j%2)*1.5),y,0),17.5+(j%3),90*side,['#b99580','#a3b4ab','#aca3bb'][j%3])
+        for j,y in enumerate((-72,-35,7,44,81)):
+            R.tree(side*17.2,y,scale=.84+(j%2)*.12,seed=1600+20*side+j)
+            R.place('15077974482',(side*12.8,y+8,0),scale=.47)
+            if j%2==0:R.place('14874085291',(side*15.1,y+12,0),scale=.65,yaw=side*90)
+    landscape('long_street_hills_front',(0,167),1.1)
+    landscape('long_street_hills_back',(0,-164),1.1)
+    town_house((0,105,0),20,180,'#ad8c75')
+    town_house((0,-112,0),20,0,'#a28a82')
+    # Fill camera-facing hill slopes with actual author foliage, not a flat
+    # green end-wall at the road's vanishing point.
+    for side in (-1,1):
+        for row in range(3):
+            y=side*(125+row*8)
+            for i in range(19):
+                x=(i-9)*8.2+(row%2)*3.1
+                off=167 if side>0 else -164
+                z=max(0,max(-3+rz*1.1*math.sqrt(max(0,1-((x-cx*1.1)/(rx*1.1))**2-((y-(off+cy*1.1))/(ry*1.1))**2)) for cx,cy,rx,ry,rz in [(-75,4,38,26,26),(-37,-14,38,29,33),(0,0,40,25,26),(36,-8,42,28,36),(80,7,38,30,24)]))-.3
+                bush=R.place('5003870763',(x,y,z),scale=.85+.12*((i+row)%3),yaw=i*23)
+    return {}
+
+
+def community_plaza(scene,data):
+    from full_sets import asset
+    ground('plaza_lawn',(240,240),(0,-45))
+    R.box('plaza_stone',(0,-2,-.01),(48,32,.2),R.paving('plaza_stone'))
+    R.box('plaza_road',(0,17,-.025),(130,10,.12),S.asphalt_mat('plaza_road'))
+    for y in (16.8,17.1):R.box('plaza_road_line',(0,y,.04),(130,.08,.02),R.material('plaza_line','#e7d997'))
+    fountain=asset('fountain.glb',9.0);fountain.location=(0,-8.5,.08)
+    for side in (-1,1):
+        town_house((side*39,-34,0),18.5,side*12,'#b9a79f' if side<0 else '#9eafb8')
+        for j,(x,y) in enumerate(((11,-17),(20,-24),(27,-8))):
+            R.tree(side*x,y,scale=1.05+j*.15,seed=1750+side*10+j)
+        R.place('14874085291',(side*11,-5,0),scale=.8)
+        R.place('15077974482',(side*14,4,0),scale=.55)
+        R.place('9053621191',(side*11,-11,0),scale=.65)
+    landscape('plaza_hills',(0,-108),1.0)
+    return {'plaza_fountain':fountain}
+
+
 def townhall(scene,data):
     from full_sets import label
     ground('townhall_lawn',(220,220),(0,-36))
@@ -311,15 +405,21 @@ def townhall(scene,data):
     # the removed slab used to cover a tiny house and pretend to be town hall.
     civic=town_house((0,-23,0),25,0,'#c4bda3')
     for x,y,s in [(-42,-36,.75),(43,-39,.8)]:native_house((x,y,0),s,0)
-    label('TÒA THỊ CHÍNH',(0,-15.62,10.4),1.25,'#433a2c')
-    # An asset-based civic canopy/landing supplies actual depth behind the speaker.
+    label('TÒA THỊ CHÍNH',(0,-15.58,11.2),1.05,'#433a2c')
+    R.box('festival_notice_back',(0,-15.52,15.4),(13.0,.18,4.3),R.material('festival_notice_red','#9d1826'),bevel=.06)
+    label('LỄ HỘI THỊ TRẤN\nNGÀY MAI',(0,-15.38,15.5),1.15,'#fff1d2')
+    # A continuous architectural landing physically supports both the speaker
+    # and lectern at z2; the old separate rear steps left them floating.
+    stone=R.noise('civic_stone','#b1b29f','#d1cfba',4,.9,.08)
+    R.box('civic_landing',(0,-2.55,1.03),(22,8.9,1.94),stone)
     for i in range(4):
-        h=(4-i)*.3
-        R.box('civic_step',(0,-5.8+i,h/2),(22,1.25,h),R.noise('civic_stone','#b1b29f','#d1cfba',4,.9,.08))
-    podium=R.box('podium',(0,-.5,2.8),(3.5,2.1,2.4),R.wood('podiumwood','#68442b','#8b663b'))
+        top=(4-i)*.4
+        R.box('civic_step',(0,2.4+i,(top+.06)/2),(22,1.25,top-.06),stone)
+    podium=R.box('podium',(0,-.5,3.0),(3.5,2.1,2.0),R.wood('podiumwood','#68442b','#8b663b'))
     R.box('podium_top',(0,-.5,4.05),(4,2.5,.22),R.material('podiumtop','#a77e48'),rot=(8,0,0))
     import proplib
-    mic=proplib.build('microphone');mic.location=(0,-.5,4.2);mic.scale=(.8,)*3
+    mic=proplib.build('microphone');mic.location=(-1.0,-.85,4.18);mic.scale=(.29,)*3
+    mic.rotation_euler.x=math.radians(16)
     for i,x in enumerate((-25,25)):
         R.tree(x,-5,scale=1.6,seed=600+i);R.place('15077974482',(x*.8,0,0),scale=.55)
         R.place('1353190583',(x,-1,0),scale=.8)
@@ -390,4 +490,139 @@ def style_mom(rig,actor_name):
         color='#427b36' if pname=='Torso' else '#eac974' if 'Arm' in pname else '#704b3a'
         ma=sleeve_material('mom_'+pname,'#427b36') if 'Arm' in pname else R.material('mom_'+pname,color,.8)
         ob.data.materials.clear();ob.data.materials.append(ma)
+    R.STATE['actor_additions'][actor_name]=[o for o in bpy.data.objects if o not in before]
+
+
+def set_head_skin(rig,color):
+    for ma in rig['parts']['Head'].data.materials:
+        if ma.use_nodes:
+            for node in ma.node_tree.nodes:
+                if node.bl_idname=='ShaderNodeMix':node.inputs[6].default_value=S.hexcol(color)
+
+
+def remove_native_accessories(rig,keep=()):
+    for ob in list(rig['collection'].objects):
+        if ob.type=='MESH' and ob not in rig['parts'].values() and not any(k.lower() in ob.name.lower() for k in keep):
+            bpy.data.objects.remove(ob,do_unlink=True)
+
+
+def attach_native_accessory(rig,avatar,contains,color=None,name=None):
+    import rbx_import
+    folder=R.STATE['author_root']/'assets/avatars_classic'/avatar
+    d=json.loads((folder/'avatar.json').read_text());a=next(a for a in d['accessories'] if contains.lower() in a['name'].lower())
+    ma=rbx_import.accessory_material('reused_'+str(a['id'])+'_'+str(color),str(folder/a['texture']) if a['texture'] else None,a['tint'])
+    if color:
+        ma=ma.copy();nt=ma.node_tree;tex=next((n for n in nt.nodes if n.type=='TEX_IMAGE'),None)
+        bs=nt.nodes.get('Principled BSDF')
+        if tex:
+            bw=nt.nodes.new('ShaderNodeRGBToBW');nt.links.new(tex.outputs['Color'],bw.inputs[0])
+            ramp=nt.nodes.new('ShaderNodeValToRGB');base=S.hexcol(color)
+            ramp.color_ramp.elements[0].color=tuple(v*.34 for v in base[:3])+(1,)
+            ramp.color_ramp.elements[1].position=.75;ramp.color_ramp.elements[1].color=tuple(min(1,v*1.15) for v in base[:3])+(1,)
+            nt.links.new(bw.outputs[0],ramp.inputs[0]);nt.links.new(ramp.outputs['Color'],bs.inputs['Base Color'])
+        else:bs.inputs['Base Color'].default_value=S.hexcol(color)
+    ob=rbx_import.make_mesh(name or 'reused_'+a['name'],a,ma,rig['collection']);ob.parent=rig['parts']['Head']
+    return ob
+
+
+def style_editor_head(rig,actor_name):
+    before=set(bpy.data.objects);remove_native_accessories(rig,keep=('round glasses',))
+    # Use the acquired, connected native short hair mesh. Pal Hair is made of
+    # separated broad strips and reads as dangling paper when recolored silver.
+    hair=attach_native_accessory(rig,'teacher','Horn.002Accessory','#a7aaa8','editor_reused_swept_hair')
+    hair.data=hair.data.copy()
+    for v in hair.data.vertices:
+        if v.co.z>.30:v.co.z=.30+(v.co.z-.30)*.55
+    hair.location=(0,-.10,.12)
+    moustache=attach_native_accessory(rig,'principal','GrayOfficerStache','#deded7','editor_reused_officer_moustache')
+    moustache.location.z=-.20
+    set_head_skin(rig,'#f4cb54')
+    R.STATE['actor_additions'].setdefault(actor_name,[]).extend(o for o in bpy.data.objects if o not in before)
+
+
+def style_teacher_head(rig,actor_name):
+    before=set(bpy.data.objects);remove_native_accessories(rig,keep=('round glasses',))
+    hair=attach_native_accessory(rig,'mom','Hair Bun','#704329','teacher_reused_neat_bun')
+    hair.data=hair.data.copy();hair.location.y=-.12
+    # Lift only hanging front strands so the existing bun does not cover eyes.
+    for v in hair.data.vertices:
+        if v.co.y>.15 and v.co.z<.20:v.co.z=.20+(v.co.z-.20)*.30
+    set_head_skin(rig,'#f4cb54')
+    R.STATE['actor_additions'].setdefault(actor_name,[]).extend(o for o in bpy.data.objects if o not in before)
+
+
+def style_leader_details(rig,actor_name):
+    before=set(bpy.data.objects);remove_native_accessories(rig)
+    hair=attach_native_accessory(rig,'teacher','Horn.002Accessory','#989b9c','mayor_reused_silver_hair')
+    hair.data=hair.data.copy()
+    for v in hair.data.vertices:
+        if v.co.z>.35:v.co.z=.35+(v.co.z-.35)*.72
+    hair.location=(0,-.07,.10)
+    set_head_skin(rig,'#eddbaf')
+    torso=rig['parts']['Torso'];black=R.material('mayor_black_tuxedo','#171b22');cream=R.material('mayor_tuxedo_shirt','#efe3c8')
+    R.mesh('mayor_black_lapels',[(-.9,.55,1),(-.4,.56,1),(0,.57,-.35),(-.6,.56,-.8),(.9,.55,1),(.4,.56,1),(.6,.56,-.8)],[(0,1,2,3),(4,6,2,5)],black,parent=torso)
+    R.mesh('mayor_cream_shirt',[(-.36,.58,.95),(.36,.58,.95),(0,.58,-.32)],[(0,1,2)],cream,parent=torso)
+    for side in (-1,1):R.mesh('mayor_bow_tie',[(0,.61,.78),(side*.26,.61,.95),(side*.26,.61,.64)],[(0,1,2)],black,parent=torso)
+    R.STATE['actor_additions'].setdefault(actor_name,[]).extend(o for o in bpy.data.objects if o not in before)
+
+
+def uniform_material(name,part,cloth,reflective=False):
+    ma=sleeve_material(name,cloth,skin='#edc75d') if 'Arm' in part else R.material(name,cloth,.82)
+    if not reflective:return ma
+    nt=ma.node_tree;bs=nt.nodes.get('Principled BSDF');tc=nt.nodes.new('ShaderNodeTexCoord');sp=nt.nodes.new('ShaderNodeSeparateXYZ');nt.links.new(tc.outputs['Generated'],sp.inputs[0])
+    bands=nt.nodes.new('ShaderNodeValToRGB');cr=bands.color_ramp;cr.interpolation='CONSTANT'
+    cr.elements[0].position=0;cr.elements[0].color=S.hexcol(cloth);cr.elements[1].position=1;cr.elements[1].color=S.hexcol(cloth)
+    for v,c in ((.18,'#c4ea27'),(.22,'#e9e8d8'),(.25,'#c4ea27'),(.29,cloth),(.56,'#c4ea27'),(.60,'#e9e8d8'),(.63,'#c4ea27'),(.67,cloth)):
+        cr.elements.new(v).color=S.hexcol(c)
+    nt.links.new(sp.outputs['Z'],bands.inputs[0]);nt.links.new(bands.outputs['Color'],bs.inputs['Base Color'])
+    return ma
+
+
+def style_service_worker(rig,actor_name,role):
+    before=set(bpy.data.objects);remove_native_accessories(rig);set_head_skin(rig,'#edc75d')
+    parts=rig['parts'];head=parts['Head']
+    for pname,ob in parts.items():
+        if pname=='Head':continue
+        cloth='#9b895b' if role=='firefighter' else '#e4e9e5' if 'Leg' not in pname else '#24345e'
+        ob.data.materials.clear();ob.data.materials.append(uniform_material(role+'_'+pname,pname,cloth,role=='firefighter'))
+    if role=='firefighter':
+        from full_sets import asset
+        temp=asset('fireman_benmitchell.glb',5)
+        keep=next(o for o in temp.children_recursive if o.type=='MESH' and o.name.split('.')[0]=='Part' and o.name.split('.')[1]=='7')
+        bpy.context.view_layer.update();lo,hi=mesh_bounds(keep);world=keep.matrix_world.copy();mid=Vector(((lo.x+hi.x)/2,(lo.y+hi.y)/2,lo.z));fac=2.3/(hi.x-lo.x)
+        keep.data=keep.data.copy()
+        for v in keep.data.vertices:
+            p=(world@v.co-mid)*fac;p.z*=.78;v.co=p
+        doomed=[o for o in temp.children_recursive if o is not keep]
+        keep.parent=head;keep.matrix_parent_inverse.identity();keep.location=(0,-.10,.47);keep.rotation_euler=(0,0,math.pi);keep.scale=(1,1,1)
+        keep.data.materials.clear();keep.data.materials.append(R.material('firefighter_acquired_helmet_red','#c51d2f',.5))
+        for ob in doomed:bpy.data.objects.remove(ob,do_unlink=True)
+        bpy.data.objects.remove(temp,do_unlink=True)
+    else:
+        cap=attach_native_accessory(rig,'pizza_guy','Red Cap','#273d69','driver_reused_blue_cap')
+        tie=R.material('driver_tie','#1d2b3f')
+        R.mesh('driver_shirt_tie',[(0,.56,.82),(-.16,.56,.65),(0,.56,-.75),(.16,.56,.65)],[(0,1,2,3)],tie,parent=parts['Torso'])
+    R.STATE['actor_additions'][actor_name]=[o for o in bpy.data.objects if o not in before]
+
+
+def style_pupil(rig,actor_name,role):
+    before=set(bpy.data.objects);parts=rig['parts']
+    if role in ('pupil_redcap','pupil_greencap'):
+        remove_native_accessories(rig,keep=('Red Cap',))
+        for ob in rig['collection'].objects:
+            if ob.type=='MESH' and ob not in parts.values():
+                ob.data=ob.data.copy();ob.data.materials.clear();ob.data.materials.append(R.material(role+'_cap','#171b23' if role=='pupil_redcap' else '#347647'))
+    elif role=='pupil_blond':
+        for ob in rig['collection'].objects:
+            if ob.type=='MESH' and ob not in parts.values():
+                ob.data=ob.data.copy();ob.data.materials.clear();ob.data.materials.append(R.material('pupil_blond_hair','#d5ae52'))
+    for pname,ob in parts.items():
+        if pname=='Head':continue
+        cloth='#bd252e' if role in ('pupil_redcap','pupil_greencap') else '#263e58' if role=='pupil_denim' else '#886245'
+        if 'Leg' in pname:cloth='#18212b' if role=='pupil_redcap' else '#294366'
+        ob.data.materials.clear();ob.data.materials.append(sleeve_material(role+'_'+pname,cloth) if 'Arm' in pname else R.material(role+'_'+pname,cloth,.8))
+    if role=='pupil_denim':
+        R.mesh('denim_white_tshirt',[(-.38,.54,1),(.38,.54,1),(.32,.55,-1),(-.32,.55,-1)],[(0,1,2,3)],R.material('denim_white','#e8e6d5'),parent=parts['Torso'])
+    if role=='pupil_blond':
+        for z in (-.65,-.15,.35,.85):R.box('pupil_shirt_stripe',(0,.555,z),(1.95,.018,.10),R.material('pupil_brown_stripe','#d7bd88'),parent=parts['Torso'],bevel=0)
     R.STATE['actor_additions'][actor_name]=[o for o in bpy.data.objects if o not in before]

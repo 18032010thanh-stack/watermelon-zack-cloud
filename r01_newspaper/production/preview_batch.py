@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -19,6 +20,20 @@ def batch_groups(config):
     if not 1<=size<=12:
         raise ValueError('shots_per_batch must be between1and12')
     jobs=config['jobs']
+    if config.get('batch_strategy')=='balanced_stills':
+        # Place long proof scopes first, then fill the lightest batch. This
+        # prevents the multi-frame climax from waiting behind single stills.
+        count=min(int(config.get('parallel_batches',12)),len(jobs))
+        if not 1<=count<=12:raise ValueError('parallel_batches must be between1and12')
+        groups=[{'id':f'preview_{i+1:02d}','jobs':[],'weight':0.0} for i in range(count)]
+        order={j['id']:i for i,j in enumerate(jobs)}
+        for job in sorted(jobs,key=lambda j:(-(1.5+len(j['frame_list'])),order[j['id']])):
+            group=min(groups,key=lambda g:(g['weight'],g['id']))
+            group['jobs'].append(job['id']);group['weight']+=1.5+len(job['frame_list'])
+        for group in groups:
+            group.pop('weight')
+        assert sorted(j for g in groups for j in g['jobs'])==sorted(j['id'] for j in jobs)
+        return groups
     return [{'id':f'preview_{i//size+1:02d}', 'jobs':[j['id'] for j in jobs[i:i+size]]}
             for i in range(0,len(jobs),size)]
 
@@ -44,10 +59,25 @@ def main():
     out=Path(a.out).resolve();out.mkdir(parents=True,exist_ok=True)
     results=[]
     for job in batch['jobs']:
-        code=subprocess.call([sys.executable,str(ROOT/'production/render_job.py'),
+        command=[sys.executable,str(ROOT/'production/render_job.py'),
              '--config',str(Path(a.config).resolve()),'--job',job,'--author-root',a.author_root,
-             '--out',str(out/job)])
-        results.append({'job':job,'exit_code':code})
+             '--out',str(out/job)]
+        code=subprocess.call(command);attempts=[code]
+        log=out/job/'render.log'
+        log_text=log.read_text(errors='replace') if log.exists() else ''
+        if (code and config.get('retry_completed_still_on_teardown_error')
+                and 'R01_RENDER_COMPLETE' in log_text
+                and ('Segmentation fault' in log_text or 'SIGSEGV' in log_text)):
+            # A complete image scope can still crash during Blender teardown.
+            # Preserve its diagnostics and retry this job once from clean files;
+            # never synthesize a success receipt for the failed process.
+            failure=out/'failed_attempts'/job;failure.mkdir(parents=True,exist_ok=True)
+            shutil.copy2(log,failure/'render.log')
+            for receipt in (out/job/'frames').glob('*.json*'):
+                shutil.copy2(receipt,failure/receipt.name)
+            shutil.rmtree(out/job)
+            code=subprocess.call(command);attempts.append(code)
+        results.append({'job':job,'exit_code':code,'attempt_exit_codes':attempts})
         (out/'batch_receipt.json').write_text(json.dumps({'batch':batch['id'],'results':results,
              'preview_only':True,'final_video_authorized':False},indent=2)+'\n')
     if any(r['exit_code'] for r in results):raise SystemExit(1)

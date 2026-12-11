@@ -11,7 +11,7 @@
       "bytes": 47644,
       "downloaded": "2026-12-11",
       "visual_checked": true,
-      "modifications": "Rescale basin proportions; recolor timber and hoop material; use native water surface"
+      "modifications": "Deform acquired stave/hoop/water meshes together into rounded rectangle, normalize dimensions; cream wood/dark hoop/inner liner materials; native water shading. No replacement primitive basin."
     },
     {
       "file": "assets/rubber_duck_creativetrio.glb",
@@ -38,6 +38,45 @@
       "downloaded": "2026-12-11",
       "visual_checked": true,
       "modifications": "Normalize dimensions; pastel wall material variants; topology unchanged"
+    },
+    {
+      "file": "assets/pie_kenney.glb",
+      "title": "Pie",
+      "creator": "Kenney",
+      "source_url": "https://poly.pizza/m/GylOxuD0DB",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sha256": "aba5030818b33350a14a4028894764e1bbe3048c15cc5974672d546ae4d720a8",
+      "bytes": 19036,
+      "downloaded": "2026-12-11",
+      "visual_checked": true,
+      "modifications": "Uniform scale; retained actual pie and plate; no procedural replacement."
+    },
+    {
+      "file": "assets/balloon_google.glb",
+      "title": "Balloon",
+      "creator": "Poly by Google",
+      "source_url": "https://poly.pizza/m/d1gDDhM7pTf",
+      "license": "CC-BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "sha256": "2dd7c3223db524ff2210c4a7e325720b218508d145ae17ad28d549dd31cbbabe",
+      "bytes": 29196,
+      "downloaded": "2026-12-11",
+      "visual_checked": true,
+      "modifications": "Normalize height including original string; recolor balloon; translate with carriers."
+    },
+    {
+      "file": "assets/fireman_benmitchell.glb",
+      "title": "Fireman",
+      "creator": "Ben Mitchell",
+      "source_url": "https://poly.pizza/m/ewkkzyp5fmt",
+      "license": "CC-BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "sha256": "cf6097ef617467b1ae7f13fe4ea3c70c93bd3b772dbaea963e081a064f41c8ae",
+      "bytes": 557848,
+      "downloaded": "2026-12-11",
+      "visual_checked": true,
+      "modifications": "Extract original Part.7 helmet mesh; discard vehicle/figure, scale to native character head, recolor red."
     }
   ],
   "rejected": [
@@ -46,6 +85,33 @@
       "creator": "hat_my_guy",
       "source_url": "https://poly.pizza/m/8DnpFRLldK",
       "reason": "Visual inspection shows pink flamingo ring, not required yellow duck. Excluded from production."
+    }
+  ],
+  "author_reuse_modifications": [
+    {
+      "source": "assets/models/9680600452/model.npz",
+      "part": "school bus",
+      "adapter_change": "Remove twenty-four faces of two stray tilted pale cuboids in bonnet by geometric/color identification after Blender validation; retain actual body/hood/black bumper/lights/wheels; original file unchanged."
+    },
+    {
+      "source": "assets/avatars_classic/teacher/avatar.json",
+      "part": "Horn.002Accessory",
+      "adapter_change": "Reused connected native hair for editor/mayor; silver tint preserves source texture; modest tip compression; original avatar unchanged."
+    },
+    {
+      "source": "assets/avatars_classic/principal/avatar.json",
+      "part": "GrayOfficerStache",
+      "adapter_change": "Reused moustache for editor/shopkeeper, color and attachment offset only."
+    },
+    {
+      "source": "assets/avatars_classic/mom/avatar.json",
+      "part": "Two-Tone Clipped Messy Hair Bun",
+      "adapter_change": "Mom red tint; teacher brown tint/front strand adjustment. Existing topology retained."
+    },
+    {
+      "source": "assets/avatars_classic/pizza_guy/avatar.json",
+      "part": "Red Cap",
+      "adapter_change": "Reused cap for driver and pupil variants; recolor only, not rebuilt."
     }
   ]
 }

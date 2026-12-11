@@ -49,13 +49,23 @@ def main():
     p.add_argument('--head',required=True,help='Expected frozen commit')
     p.add_argument('--config',type=Path,default=ROOT/'production/preview_review_config.json')
     p.add_argument('--manifest',type=Path,default=ROOT/'production/preview_review_manifest.json')
+    p.add_argument('--overrides',type=Path,help='Explicit per-job replacement commit and bake digest')
+    p.add_argument('--visual-review',type=Path,help='Image-by-image visual review records, separate from receipt validation')
     p.add_argument('--partial',action='store_true')
     a=p.parse_args();cfg=json.loads(a.config.read_text());mf=json.loads(a.manifest.read_text())
     assert not cfg.get('assemble') and not cfg.get('final_video_authorized')
-    jobs={j['id']:j for j in cfg['jobs']};receipts={};files={}
+    jobs={j['id']:dict(j) for j in cfg['jobs']};receipts={};files={}
+    revisions=json.loads(a.overrides.read_text()).get('jobs',{}) if a.overrides else {}
+    assert not (set(revisions)-set(jobs)), 'Replacement contains an unknown job'
+    heads={jid:a.head for jid in jobs}
+    for jid,revision in revisions.items():
+        assert len(revision['expected_commit'])==40 and len(revision['bake_sha256'])==64
+        heads[jid]=revision['expected_commit']
+        jobs[jid]['bake_sha256']=revision['bake_sha256']
+    visual=json.loads(a.visual_review.read_text()).get('images',{}) if a.visual_review else {}
     for path in a.input.rglob('receipt.json'):
         r=json.loads(path.read_text());jid=r['job']['id']
-        if jid not in jobs or r.get('repo_head')!=a.head:continue
+        if jid not in jobs or r.get('repo_head')!=heads[jid]:continue
         expected=jobs[jid]
         assert r['job']['bake_sha256']==expected['bake_sha256'],jid
         assert r['frames']==expected['frame_list'],jid
@@ -80,10 +90,13 @@ def main():
         if k not in files:continue
         name=f"{row['id']}_s{row['source_frame']:04d}.png"
         dest=raw/name;shutil.copy2(files[k],dest)
-        info=dict(row,file='PNG_GOC/'+name,sha256=sha(dest),commit=a.head,
+        check=visual.get(row['id'],{})
+        info=dict(row,file='PNG_GOC/'+name,sha256=sha(dest),commit=heads[row['job']],
                   render_identity=receipts[row['job']]['render_identity'],
                   image_size=cfg['resolution'],quality_preset=cfg['quality'],samples=cfg['samples'],
-                  human_visual_status='REQUIRES_IMAGE_REVIEW')
+                  visual_review_status=check.get('status','REQUIRES_IMAGE_REVIEW'),
+                  visual_review_notes=check.get('notes',[]),
+                  user_quality_approval=False)
         rows.append(info)
         label=FOCUS_LABELS[row['baseline_preview_number']-1] if row['baseline_preview_number'] else SET_LABELS.get(row['set'],row['set'])
         item=(dest,row['id']+f" | {row['source_time_s']:.2f}s",label)
@@ -94,12 +107,13 @@ def main():
     for i in range(0,len(focus),6):
         items=[(p,f'{n:02d} | '+title,sub) for n,(p,title,sub) in focus[i:i+6]]
         sheet(items,a.out/f'R01_PREVIEW_SUA_{i//6+1:02d}.jpg',cols=3,cellw=360)
-    report={'config':cfg,'expected_commit':a.head,'received_jobs':len(receipts),'missing_jobs':missing,
+    report={'config':cfg,'initial_commit':a.head,'expected_commits':sorted(set(heads.values())),
+            'replacement_jobs':revisions,'received_jobs':len(receipts),'missing_jobs':missing,
             'received_images':len(rows),'final_video_authorized':False,
             'status':'TECHNICAL_RECEIPTS_VERIFIED; VISUAL_REVIEW_SEPARATE','images':rows}
     (a.out/'PREVIEW_MANIFEST.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
     with (a.out/'DANH_MUC_ANH.csv').open('w',newline='',encoding='utf-8-sig') as f:
-        w=csv.DictWriter(f,fieldnames=['id','source_frame','source_time_s','set','action','kind','baseline_preview_number','file','sha256','commit','image_size','human_visual_status'])
+        w=csv.DictWriter(f,fieldnames=['id','source_frame','source_time_s','set','action','kind','baseline_preview_number','file','sha256','commit','image_size','visual_review_status'])
         w.writeheader();w.writerows({k:r[k] for k in w.fieldnames} for r in rows)
     print(json.dumps({k:report[k] for k in ['received_jobs','received_images','missing_jobs','final_video_authorized']}))
 

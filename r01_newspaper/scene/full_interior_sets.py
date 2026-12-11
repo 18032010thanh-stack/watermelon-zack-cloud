@@ -4,7 +4,7 @@ Factories add geometry to the provided Blender scene and return named object han
 They do not initialize R.STATE, change actor animation, or edit the three proof sets/bakes.
 Coordinate contract: +Y is the principal camera side. Room rear walls are at negative Y.
 Home table top=3.1, seated actor feet-base=.2, seat target=2.2.
-Newsroom press center=(-5,-2,0); editor=(4,0,.2), tea-table=(4,3), hero=(-1.7,3,0).
+Newsroom press center=(3.5,-2,0); editor=(-3,0,.2), tea-table=(-6.1,1.45), hero=(.2,3.8,.123).
 Classroom/corridor hero desk root=(0,.8,0), yaw180, hero=(0,0,.2).
 """
 from pathlib import Path
@@ -272,10 +272,13 @@ def home_room(scene,data,origin=(0,0,0)):
     b=_capture()
     R.box('home_back_lower',(0,-7.25,1.5),(24,.5,3),wall)
     R.box('home_back_upper',(0,-7.25,10.1),(24,.5,2.4),wall)
-    for x,width in [(-10.75,2.5),(4.75,14.5)]:R.box('home_back_pier',(x,-7.25,6),(width,.5,6),wall)
-    _window_back('home_picture_window',-6,-7.0,3.1,7,5.8,wood)
-    R.box('home_window_ledge',(-6,-6.7,3.0),(7.7,.8,.25),wood)
-    for x in [-10.0,-2.0]:R.box('home_curtain',(x,-6.65,6.0),(.8,.25,6.0),R.material('full_home_curtain','#bd512f',.9),bevel=.06)
+    wide_window=dressing.startswith('breakfast_') or dressing=='opening_breakfast'
+    window_x,window_w=(0,15) if wide_window else (-6,7)
+    left_width=window_x-window_w/2+12;right_width=12-window_x-window_w/2
+    for x,width in [(-12+left_width/2,left_width),(12-right_width/2,right_width)]:R.box('home_back_pier',(x,-7.25,6),(width,.5,6),wall)
+    _window_back('home_picture_window',window_x,-7.0,3.1,window_w,5.8,wood)
+    R.box('home_window_ledge',(window_x,-6.7,3.0),(window_w+.7,.8,.25),wood)
+    for x in [window_x-window_w/2-.5,window_x+window_w/2+.5]:R.box('home_curtain',(x,-6.65,6.0),(.8,.25,6.0),R.material('full_home_curtain','#e1d1a7' if wide_window else '#bd512f',.9),bevel=.06)
     rear=[o for o in bpy.data.objects if o not in b];S.cutaway(rear,(0,-7,0),(0,1,0))
     for side in [-1,1]:
         x=side*12
@@ -315,12 +318,20 @@ def home_room(scene,data,origin=(0,0,0)):
             if name=='hero':handles['breakfast_cup']=cup
             if dressing=='traffic_reader' and name=='mom':setting.location=(3.3,.15,0)
         handles['breakfast_paper_table']=_flat_page('breakfast_paper_table','news_hero_headline.png',(0,2.25,3.19),3.8,3.05)
+        if dressing=='breakfast_parents':
+            chairs[0].location=(-2.8,6.5,.123);chairs[0].rotation_euler.z=0
+            chairs[1].location.x=-.8;chairs[2].location.x=2.6
+            handles['breakfast_setting_mom'].location.x+=2.7
+            handles['breakfast_setting_dad'].location.x-=.9
+            handles['breakfast_setting_hero'].location.x-=3.1
     handles['newspaper_stack']=_paper_stack('home_newspaper_stack',(8.6,-3.4,2.95),2.2,1.7,4)
     side_table=_glb('home_side_table','table_creativetrio.glb',(8.6,-3.4,.123),2.827,width=4.2,depth=3.1)
     shelf=_asset('home_bookshelf',BOOKSHELF,(-9.5,-4.9,.123),scale=.7,yaw=180)
     # Exterior depth visible through the window.
-    R.box('home_garden_grass',(0,-16,-.18),(31,18,.2),R.noise('full_home_grass','#526c30','#8a984e',5,.95,.12))
+    R.box('home_garden_grass',(0,-55,-.18),(160,110,.2),R.noise('full_home_grass','#526c30','#8a984e',5,.95,.12))
+    R.sphere('home_garden_hill',(0,-68,-4),(64,28,25),R.material('home_hill_green','#608143',.96),sub=3)
     for i,(x,y,s) in enumerate([(-9,-13,1.0),(-3,-16,1.3),(5,-14,1.1),(10,-19,1.6)]):R.tree(x,y,scale=s,seed=310+i)
+    for i,x in enumerate(range(-28,29,7)):R.tree(x,-32-(i%3)*4,scale=1.5+(i%3)*.16,seed=320+i)
     R.fill_light((-5,5,10),(-2,1,3.8),850,7)
     R.fill_light((-4,-5,9),(0,2,3.5),500,6)
     return _translate_set(_tag_new('home_room',before,handles,{'table_center':[0,2.5,0],'table_top_z':3.1,'window_y':-7,'hero':[0,0,.2],'mom':[-3.5,.2,.2],'dad':[3.5,.2,.2],'seat_target_z':2.2,'camera_side':'+Y','paper_table_handle':'breakfast_paper_table; hide when actor-held paper is shown'}),origin,cut_start)
@@ -358,7 +369,8 @@ def newsroom_exterior(scene,data):
     R.sphere('newsroom_door_handle',(4.1,.28,3.2),(.13,.13,.13),R.material('full_brass','#b1914b',.3),door)
     handles['door']=door
     # Ground-level sign near z10 as agreed; roof plaque supplies the large readable establishing landmark.
-    handles['sign_fifty_years']=R.sign('sign_fifty_years_exterior.png',(0,-5.66,10.2),3.6,4.8,yaw=180)
+    R.box('news_claim_sign_backing',(0,-5.27,10.2),(3.72,.12,4.92),stone,bevel=.02)
+    handles['sign_fifty_years']=R.sign('sign_fifty_years_exterior.png',(0,-5.19,10.2),3.6,4.8,yaw=180)
     R.box('news_roof_sign_support',(0,-6.0,22.6),(15,.35,4.3),stone)
     handles['newsroom_sign']=R.sign('sign_newsroom.png',(0,-5.76,22.6),14.5,7.9,yaw=180)
     for i,(x,y) in enumerate([(-20,-7),(20,-8),(-25,-14),(25,-15)]):R.tree(x,y,scale=1.4,seed=420+i)
@@ -366,23 +378,31 @@ def newsroom_exterior(scene,data):
     _asset('news_street_lamp','15077974482',(17.5,-2.8,0),scale=.55)
     handles['newspaper_stack']=_paper_stack('news_door_paper_bundle',(4,-4.4,0),2.8,2.0,10)
     R.fill_light((3,12,21),(0,-5,10),2400,16)
-    return _tag_new('newsroom_exterior',before,handles,{'facade_y':-6,'hero':[0,1,0],'claim_sign':[0,-5.66,10.2],'camera_side':'+Y','door_hinge':[-2.4,-5.67,0],'door_rotation_channel':'absolute rotation_euler.z in radians from door_open_deg'})
+    return _tag_new('newsroom_exterior',before,handles,{'facade_y':-6,'hero':[0,1,0],'claim_sign':[0,-5.19,10.2],'camera_side':'+Y','door_hinge':[-2.4,-5.67,0],'door_rotation_channel':'absolute rotation_euler.z in radians from door_open_deg'})
 
 
 def _gear(name,loc,radius,teeth,parent,metal):
     root=R.empty(name,loc,parent)
-    R.cyl(name+'_disc',(0,0,0),radius*.77,.34,metal,parent=root,rot=(90,0,0),vertices=48)
-    R.torus(name+'_rim',(0,0,0),radius*.78,.13,metal,parent=root,rot=(90,0,0))
+    # The source mechanism uses open spoked wheels. The previous filled disc
+    # hid the mechanics behind it and read as a decorative plastic gear.
+    n=48;verts=[];faces=[]
+    for y,r in [(-.18,radius*.88),(-.18,radius*.66),(.18,radius*.88),(.18,radius*.66)]:
+        verts.extend([(math.sin(i*math.tau/n)*r,y,math.cos(i*math.tau/n)*r) for i in range(n)])
+    for i in range(n):
+        j=(i+1)%n
+        faces.extend([(i,j,n+j,n+i),(2*n+i,3*n+i,3*n+j,2*n+j),
+                      (i,2*n+i,2*n+j,j),(n+i,n+j,3*n+j,3*n+i)])
+    R.mesh(name+'_open_rim',verts,faces,metal,parent=root)
+    for i in range(6):
+        a=i*math.tau/6
+        ob=R.box(name+'_spoke',(math.sin(a)*radius*.42,0,math.cos(a)*radius*.42),
+                 (radius*.12,.32,radius*.64),metal,bevel=.012,parent=root)
+        ob.rotation_euler[1]=a
     for i in range(teeth):
         a=i*math.tau/teeth
         ob=R.box(name+'_tooth',(math.sin(a)*radius,0,math.cos(a)*radius),(radius*.23,.5,radius*.30),metal,bevel=.035,parent=root)
         ob.rotation_euler[1]=a
     R.cyl(name+'_hub',(0,.30,0),radius*.18,.54,metal,parent=root,rot=(90,0,0),vertices=20)
-    # Dark inset sectors make rotation readable, not an untextured disk that appears stationary.
-    dark=R.material('full_press_gear_insets','#4a3525',.5)
-    for i in range(5):
-        a=i*math.tau/5
-        R.cyl(name+'_inset',(math.sin(a)*radius*.42,.186,math.cos(a)*radius*.42),radius*.11,.015,dark,parent=root,rot=(90,0,0),vertices=12)
     return root
 
 
@@ -397,99 +417,129 @@ def _roller(name,loc,radius,length,parent,material):
 
 def newsroom_interior(scene,data):
     before=_capture();handles={}
-    wall=R.brick('full_news_inside','#9b6038','#b5824c','#d0a56e',.78)
-    beam=_grain_wood('news_beams','#513724','#805638')
-    _plank_floor('pressroom_floor',(0,1),(30,26),'#704227','#a1683e')
+    # The camera now looks +Y -> -Y at a source-aligned arrangement: press
+    # world +X / editor world -X. This places press left and editor right.
+    wall=_grain_wood('news_inside_cladding','#875431','#bd824c',coords='Generated')
+    beam=_grain_wood('news_beams_native_review','#382719','#65452e')
+    roofwood=_grain_wood('news_roof_wood','#3b2418','#6e4228',coords='Generated')
+    _plank_floor('pressroom_floor',(0,9),(38,42),'#80502e','#b57944')
     def back_dress():
-        for x in [-12,-6,0,6,12]:R.box('pressroom_back_post',(x,-7.64,8),(.35,.6,16),beam)
-        for z in [.25,5.3,10.7,15.6]:R.box('pressroom_back_rail',(0,-7.62,z),(28,.38,.3),beam)
-    _wall('pressroom_back',(0,-8.15,8),(28,.3,16),wall,(0,-8,0),(0,1,0),back_dress)
+        # Broad horizontal timber panels rather than the old dense brick grid.
+        for z in [1.4,2.8,4.2,5.6,7,8.4,9.8,11.2,12.6,14,15.4,16.8]:
+            R.box('pressroom_cladding_seam',(0,-9.70,z),(36,.035,.035),beam,bevel=0)
+        for x in [-17.7,-10.5,0,10.5,17.7]:R.box('pressroom_back_post',(x,-9.65,8.7),(.42,.48,17.4),beam)
+        R.box('pressroom_back_tie',(0,-9.56,12.1),(36,.5,.4),beam)
+    _wall('pressroom_back',(0,-10,9.2),(36.8,.5,18.4),wall,(0,-9.75,0),(0,1,0),back_dress)
     for side in [-1,1]:
-        def side_dress(side=side):
-            for y in [-6,1,8]:R.box('pressroom_side_post',(side*13.73,y,8),(.4,.4,16),beam)
-        _wall('pressroom_side',(side*14,1,8),(.35,18,16),wall,(side*14,0,0),(-side,0,0),side_dress)
-    _wall('pressroom_front',(0,10.3,8),(28,.3,16),wall,(0,10,0),(0,-1,0))
-    _room_ceiling('pressroom_ceiling',(0,1,16.2),(28,18,.4),beam)
-    bronze=_metal('press_bronze','#b2844d',.36);steel=_metal('press_steel','#a7aaa2',.30);iron=_metal('press_iron','#3a4142',.44)
-    press=R.empty('press_root',(-5,-2,0));handles['press_root']=press
+        x=side*18
+        def side_dress(side=side,x=x):
+            for z in [1.4,2.8,4.2,5.6,7,8.4,9.8,11.2,12.6]:R.box('pressroom_side_seam',(x-side*.33,10,z),(.035,40,.035),beam,bevel=0)
+            for y in [-9.7,0,10,20,29.7]:R.box('pressroom_side_post',(x-side*.31,y,6.5),(.5,.4,13),beam)
+        _wall('pressroom_side',(x,10,6.5),(.6,40.6,13),wall,(x-side*.3,0,0),(-side,0,0),side_dress)
+    _wall('pressroom_front',(0,30.2,9.2),(36.8,.6,18.4),wall,(0,30,0),(0,-1,0))
+    # Roof extends beyond every working camera, so an interior cut never sees
+    # sky past an undersized roof or through 0.2-unit corner gaps.
+    roof_before=_capture()
+    for side in [-1,1]:
+        R.mesh('pressroom_pitched_roof',[(0,-10.5,17.8),(side*18.5,-10.5,12.8),(side*18.5,31,12.8),(0,31,17.8)],[(0,1,2,3)],roofwood)
+    for y in [-8,0,8,16,24]:
+        for side in [-1,1]:
+            beam_ob=R.box('pressroom_roof_rafter',(side*9.1,y,15.25),(18.9,.32,.32),beam,bevel=.02)
+            beam_ob.rotation_euler.y=side*math.atan2(5,18.5)
+    # Reuse the native author's architectural fluorescent panel construction
+    # (sets_school.school_hall); its supports reach the actual pitched roof.
+    lamps=K.Batch('pressroom_native_ceiling_panels')
+    housing=K.mat('pressroom_lamp_housing','#8a8172',.58)
+    luminous=K.emit_mat('pressroom_lamp_panel','#fff3d8',1.15)
+    for x in [-5.0,5.0]:
+        lamps.box((x,1.0,14.4),(5.8,1.4,.16),luminous)
+        lamps.box((x,1.0,14.57),(6.05,1.65,.18),housing)
+        for dx in [-2.4,2.4]:
+            xx=x+dx;top=17.8-abs(xx)*5/18.5
+            lamps.box((xx,1.0,(top+14.66)/2),(.065,.065,top-14.66),housing)
+    lamps.build(shadows=False)
+    S.cutaway([o for o in bpy.data.objects if o not in roof_before],(0,0,17.9),(0,0,-1))
+    bronze=_metal('press_bronze','#aa7a3f',.38);steel=_metal('press_steel','#ab8e73',.40);iron=_metal('press_iron','#342e28',.46)
+    press=R.empty('press_root',(3.5,-2,0));handles['press_root']=press
     R.box('press_foundation',(0,0,.35),(9.2,5.6,.7),iron,parent=press)
     for x in [-3.9,3.9]:
-        R.box('press_main_column',(x,0,5.7),(.75,1.3,10.8),bronze,parent=press)
-        R.box('press_column_foot',(x,0,.92),(1.4,2.4,.5),steel,parent=press)
-        R.box('press_column_cap',(x,0,10.8),(1.4,2.3,.5),steel,parent=press)
+        R.box('press_main_column',(x,0,5.7),(.65,1.15,10.8),bronze,parent=press)
+        R.box('press_column_foot',(x,0,.92),(1.2,2.1,.5),steel,parent=press)
+        R.box('press_column_cap',(x,0,10.8),(1.3,2.0,.45),steel,parent=press)
         for z in [1.6,3.4,5.2,7,8.8,10.1]:
-            for yy in [-.72,.72]:R.sphere('press_rivet',(x,yy,z),(.12,.10,.12),steel,press,sub=1)
-    R.box('press_crossbeam',(0,0,10.9),(9.1,3.3,.55),bronze,parent=press)
-    R.cyl('press_vertical_piston',(0,-1.12,6.1),1.05,5.9,steel,parent=press,vertices=48)
-    for z in [3.3,8.7]:R.cyl('press_piston_collar',(0,-1.12,z),1.23,.35,bronze,parent=press,vertices=40)
-    for z in [3.9,7.9]:
-        for i in range(8):
-            a=i*math.tau/8;R.sphere('piston_fastener',(math.sin(a)*1.08,-1.12+math.cos(a)*1.08,z),(.11,.11,.11),bronze,press,sub=1)
+            for yy in [-.65,.65]:R.sphere('press_rivet',(x,yy,z),(.10,.09,.10),steel,press,sub=1)
+    R.box('press_crossbeam',(0,-.25,11.25),(9.1,1.3,.48),iron,parent=press)
+    # Three riveted printing cylinders restore the mechanical mass in the
+    # reference. They sit in front of the narrow feed web, not behind it.
+    for i,(x,z,h,r) in enumerate([(-2.2,9.0,3.8,1.02),(0,9.1,4.4,1.08),(2.2,8.7,3.6,.92)]):
+        R.cyl('press_vertical_piston_'+str(i),(x,.15,z),r,h,steel,parent=press,vertices=48)
+        for zz in [z-h/2,z+h/2]:R.cyl('press_piston_collar',(x,.15,zz),r*1.12,.32,iron,parent=press,vertices=40)
+        for zz in [z-h*.32,z+h*.32]:
+            for j in range(10):
+                a=j*math.tau/10;R.sphere('piston_fastener',(x+math.sin(a)*r*.99,.15+math.cos(a)*r*.99,zz),(.085,.085,.085),bronze,press,sub=1)
     rollers=[_roller('press_roller_1',(0,.45,5.2),.72,6.3,press,steel),_roller('press_roller_2',(0,.32,3.8),.64,6.3,press,iron)]
-    feed_roll=_roller('press_feed_roll',(0,.18,9.4),1.14,5.5,press,R.material('full_paper_roll','#e6ddc5',.88))
-    gears=[_gear('press_gear_1',(-3.0,1.98,4.55),1.95,16,press,bronze),_gear('press_gear_2',(-1.85,1.98,7.25),1.03,12,press,bronze),_gear('press_gear_3',(2.75,1.98,5.5),1.33,14,press,bronze)]
+    feed_roll=_roller('press_feed_roll',(0,-1.55,12.55),.82,3.4,press,R.material('full_paper_roll','#efe5ce',.88))
+    gears=[_gear('press_gear_1',(3.0,1.98,4.55),1.95,16,press,bronze),_gear('press_gear_2',(1.85,1.98,7.25),1.03,12,press,bronze),_gear('press_gear_3',(-2.75,1.98,5.5),1.33,14,press,bronze)]
     for i,o in enumerate(rollers,1):handles['press_roller_'+str(i)]=o
     for i,o in enumerate(gears,1):handles['press_gear_'+str(i)]=o
     handles['press_rollers']=rollers+[feed_roll];handles['press_gears']=gears;handles['press_feed_roll']=feed_roll
-    # Bent paper web through the rollers, plus a separately animated printed output leaf.
     verts=[]
-    for y,z in [(.18,10.54),(1.32,9.4),(1.32,6.0),(1.19,5.2),(.98,3.8),(2.45,2.53),(4.05,2.53)]:verts.extend([(-1.55,y,z),(1.55,y,z)])
-    web=R.mesh('press_paper_web',verts,[(i,i+1,i+3,i+2) for i in range(0,len(verts)-2,2)],R.material('full_press_web','#d9d2bf',.92),parent=press)
+    for y,z in [(-1.55,13.37),(-.72,12.55),(-.65,8.0),(-.65,6.0),(1.19,5.2),(.98,3.8),(2.45,2.53),(4.05,2.53)]:verts.extend([(-1.55,y,z),(1.55,y,z)])
+    web=R.mesh('press_paper_web',verts,[(i,i+1,i+3,i+2) for i in range(0,len(verts)-2,2)],R.material('full_press_web','#e9dfc6',.92),parent=press)
     handles['press_paper_web']=web
     output=_flat_page('press_paper_exit','news_opening.png',(0,3.45,2.56),3.0,3.8,yaw=180,parent=press)
     handles['press_paper_exit']=output;handles['press_paper']=output
     if any(p.get('id')=='fresh_paper' for p in data.get('r01',{}).get('props',[])):R.hide_tree(output,True)
-    handles['printed_stack']=_paper_stack('press_printed_stack',(-5,6.7,.123),3.0,3.8,16)
+    handles['printed_stack']=_paper_stack('press_printed_stack',(3.5,6.7,.123),3.0,3.8,16)
     handles['printed_stack'].rotation_euler.z=math.pi
     R.box('press_output_tray',(0,3.2,2.36),(5.3,3.3,.2),iron,parent=press)
     for x in [-2.5,2.5]:R.box('press_output_leg',(x,4,1.2),(.25,.25,2.3),iron,parent=press)
-    R.box('press_motor_housing',(2.7,-1.8,2.1),(1.8,1.7,2.8),iron,parent=press)
+    ivory=R.material('press_motor_ivory','#d5d1bd',.55)
+    R.box('press_motor_housing',(3.0,-.5,2.1),(1.7,1.7,2.8),ivory,parent=press)
     R.curve('press_motor_pipe',[(3,-1.9,3.6),(3,-2.3,5.5),(.9,-2.3,5.5)],.11,bronze,parent=press)
-    R.box('press_control_panel',(3.9,1.85,7),(1.25,.32,2.6),iron,parent=press)
+    R.box('press_control_panel',(-4.15,.1,5.8),(1.05,.32,2.4),ivory,parent=press)
     lights=[]
-    for i,(color,strength) in enumerate([('#c65c37',.15),('#d6ab3b',.2),('#75bb75',.8)]):
+    for i,(color,strength) in enumerate([('#c65c37',.15),('#d6ab3b',.2),('#75bb75',.6)]):
         ma=R.material('full_motor_lamp_'+str(i),color,.32,emit=strength)
-        lamp=R.sphere('press_motor_light_'+str(i),(3.9,2.07,7.8-i*.72),(.21,.11,.21),ma,press,sub=2);lights.append(lamp)
+        lamp=R.sphere('press_motor_light_'+str(i),(-4.15,.32,6.5-i*.65),(.18,.10,.18),ma,press,sub=2);lights.append(lamp)
     handles['press_motor_lights']=lights;handles['motor_light']=lights[-1]
-    # Editor and tea reuse the credited furniture and mug models from EP01.
-    handles['editor_chair']=acquired_asset('rocking_chair_creativetrio.glb',4.977,'editor_rocking_chair',(4,-.35,.123),yaw=180,width=3.5,depth=4.7)
-    handles['tea_table']=_glb('editor_tea_table','table_creativetrio.glb',(1.05,1.8,.123),2.3,width=2.6,depth=2.5)
-    handles['teacup']=teacup_asset('editor_teacup',(1.05,1.8,2.46),.65)
+    handles['editor_chair']=acquired_asset('rocking_chair_creativetrio.glb',4.977,'editor_rocking_chair',(-3,-.35,.123),yaw=180,width=3.5,depth=4.7)
+    handles['tea_table']=_glb('editor_tea_table','table_creativetrio.glb',(-6.1,1.45,.123),2.3,width=2.3,depth=2.3)
+    handles['teacup']=teacup_asset('editor_teacup',(-6.1,1.45,2.46),.49)
     tablewood=_grain_wood('editor_table','#674328','#9b7046',coords='Generated')
     for ob in _all_children(handles['tea_table']):
         if ob.type=='MESH':ob.data=ob.data.copy();ob.data.materials.clear();ob.data.materials.append(tablewood)
-    if any(p.get('kind')=='cup' for p in data.get('r01',{}).get('props',[])):
-        R.hide_tree(handles['teacup'],True)
-    handles['newspaper_stack']=_paper_stack('editor_newspaper_stack',(2.1,2.8,0),2.5,1.9,11)
-    spare=_paper_stack('press_spare_stack',(-9,3.2,.123),2.7,3.4,14);spare.rotation_euler.z=math.pi
-    _asset('pressroom_bookshelf',BOOKSHELF,(10.9,-5.3,0),scale=.82,yaw=180)
-    # The mounted placard sits in front of the timber rails/posts rather than behind them.
-    R.box('press_record_sign_backing',(6.1,-7.31,7.0),(4.7,.08,6.3),R.material('full_sign_board','#c7b78d',.8),bevel=.02)
-    handles['sign_fifty_years']=R.sign('sign_fifty_years.png',(6.1,-7.24,7.0),4.5,6.1,yaw=180)
-    handles['editor_seat_mark']=R.empty('editor_seat_mark',(4,0,2.2))
-    R.fill_light((0,7,13),(-2,0,5),850,8)
-    R.fill_light((-9,2,12),(-5,-1,5),650,6)
-    R.fill_light((8,3,10),(4,0,4),420,5)
-    return _tag_new('newsroom_interior',before,handles,{'press_center':[-5,-2,0],'press_height':11.2,'editor':[4,0,.2],'editor_seat_z':2.2,'tea_table':[4,3,2.3],'hero_stand':[-1.7,3,0],'hero_kneel':[-.5,2,0],'camera_side':'+Y','press_spin_axis':'gears.rotation_euler.y; rollers.rotation_euler.x','paper_feed_axis':'press_paper_exit.location.y, local to press_root; baseline3.45'})
+    if any(p.get('kind')=='cup' for p in data.get('r01',{}).get('props',[])):R.hide_tree(handles['teacup'],True)
+    handles['newspaper_stack']=_paper_stack('editor_newspaper_stack',(-.7,2.8,.123),2.3,1.9,11)
+    handles['newspaper_stack'].rotation_euler.z=math.pi
+    spare=_paper_stack('press_spare_stack',(8.5,3.2,.123),2.7,3.4,14);spare.rotation_euler.z=math.pi
+    _asset('pressroom_bookshelf',BOOKSHELF,(-13.8,-7.3,0),scale=.82,yaw=180)
+    R.box('press_record_sign_backing',(-4.6,-9.28,6.6),(3.1,.12,4.3),R.material('full_sign_board','#e0c98c',.8),bevel=.02)
+    handles['sign_fifty_years']=R.sign('sign_fifty_years.png',(-4.6,-9.20,6.6),2.95,4.15,yaw=180)
+    handles['editor_seat_mark']=R.empty('editor_seat_mark',(-3,0,2.2))
+    R.fill_light((0,7,12),(0,0,5),1050,7)
+    R.fill_light((8,2,11),(4,-1,6),750,5)
+    R.fill_light((-7,3,9),(-3,0,4),720,4)
+    return _tag_new('newsroom_interior',before,handles,{'press_center':[3.5,-2,0],'press_height':13.37,'editor':[-3,0,.2],'editor_seat_z':2.2,'tea_table':[-6.1,1.45,2.46],'hero_stand':[.2,3.8,.123],'hero_dialogue':[-1,6.5,.123],'hero_kneel':[-1,6.5,-1.3518214235664938],'camera_side':'+Y','press_spin_axis':'gears.rotation_euler.y; rollers.rotation_euler.x','paper_feed_axis':'press_paper_exit.location.y, local to press_root; baseline3.45'})
 
 
 def _paper_boat(name,loc):
     root=R.empty(name,loc);ma=R.material('full_folded_paper','#efe9d8',.9)
-    verts=[(-.8,0,0),(.8,0,0),(-.5,-.3,.22),(.5,-.3,.22),(-.5,.3,.22),(.5,.3,.22),(0,0,.82)]
+    verts=[(-.8,0,0),(.8,0,0),(-.5,-.3,.22),(.5,-.3,.22),(-.5,.3,.22),(.5,.3,.22),(0,0,.38)]
     R.mesh(name+'_fold',verts,[(0,1,3,2),(1,0,4,5),(0,2,6,4),(1,5,6,3),(2,3,6),(4,6,5)],ma,parent=root)
     return root
 
 
 def classroom(scene,data):
     before=_capture();handles={}
-    floor=_grain_wood('class_parquet','#593a2b','#885237')
+    floor=_grain_wood('class_parquet','#70422f','#a46948')
     cream=R.noise('full_class_wall','#d5c1a1','#e9d6b7',4,.92,.05)
     timber=_grain_wood('class_panels','#633d27','#8e5e3d')
     trim=R.material('full_class_trim','#eadcc5',.7)
     R.box('class_floor',(0,-5,-.16),(25,34,.3),floor)
     # Alternate small slat directions to read as the reference's wooden parquet, not stone tiles.
     rng=random.Random(73014)
-    palettes=[('#573726','#82553b'),('#62422c','#946448'),('#5b3825','#8b5b3c'),('#67432e','#996d4d')]
+    palettes=[('#6d3c29','#a16b49'),('#75452f','#aa7150'),('#70402b','#a36a48'),('#784934','#ad7957')]
     meshes=[([],[]) for _ in palettes]
     block=3.0;slat=block/4;gap=.026
     for ix in range(8):
@@ -517,13 +567,28 @@ def classroom(scene,data):
             for y in [-14,-7,0,6]:R.box('class_side_stile',(x-side*.42,y,1.9),(.1,.12,3.8),trim,bevel=.01)
             if side==-1:
                 for y in [-11,-2,6]:
-                    sky=R.material('full_class_window','#c7d8c0',.6,emit=.1)
-                    R.box('class_side_window',(x+.25,y,7),(.12,6.3,4.9),sky)
                     for yy in [y-3.2,y,y+3.2]:R.box('class_window_frame',(x+.35,yy,7),(.18,.12,5.2),trim,bevel=.01)
                     for yy in [y-3.7,y+3.7]:R.box('class_red_curtain',(x+.5,yy,7),(.28,.65,5.5),R.material('full_class_curtain','#9d2e2f',.9),bevel=.06)
                     for z in [4.5,9.5]:R.box('class_window_sill',(x+.4,y,z),(.4,6.8,.14),trim,bevel=.01)
-        _wall('class_side',(x,-5,6),(.4,28,12),cream,(x,0,0),(-side,0,0),dressing)
-    _room_ceiling('class_ceiling',(0,-5,12.2),(24,28,.35),trim)
+        if side==1:
+            _wall('class_side',(x,-5,6),(.4,28,12),cream,(x,0,0),(-side,0,0),dressing)
+        else:
+            # Actual window apertures replace the opaque green rectangles.
+            win_before=_capture()
+            R.box('class_window_wall_lower',(x,-5,2.25),(.4,28,4.5),cream)
+            R.box('class_window_wall_upper',(x,-5,10.75),(.4,28,2.5),cream)
+            for lo,hi in [(-19,-14.2),(-7.8,-5.2),(1.2,2.8)]:
+                R.box('class_window_wall_pier',(x,(lo+hi)/2,7),(.4,hi-lo,5),cream)
+            dressing()
+            S.cutaway([o for o in bpy.data.objects if o not in win_before],(x,0,0),(1,0,0))
+    _room_ceiling('class_ceiling',(0,-5,12.1),(40,44,.4),trim)
+    # Native reusable foliage supplies real parallax through the windows.
+    R.box('class_window_ground',(-80,-5,-.15),(135.5,180,.25),R.material('class_window_grass','#80a14e',.95))
+    hills=R.noise('class_window_hills','#54713a','#7c9754',2,.95,.10)
+    for i,(xx,yy,sx,sy,sz) in enumerate([(-80,-20,30,45,18),(-115,25,32,40,23),(-90,-55,35,38,20)]):
+        R.sphere('class_window_hill_'+str(i),(xx,yy,-3),(sx,sy,sz),hills,sub=2)
+    for i,(xx,yy,sc) in enumerate([(-21,-14,1.5),(-26,-5,1.7),(-20,8,1.3),(-36,15,2.2),(-38,-20,2.0),(-49,-10,2.1),(-56,24,2.4),(-58,-37,2.1),(-42,40,2.0)]):
+        R.tree(xx,yy,scale=sc,seed=817+i)
     handles['hero_desk']=_school_desk('classroom_hero_desk',(0,.8,0))
     desks=[]
     for y in [-5,-10,-15]:
@@ -537,10 +602,18 @@ def classroom(scene,data):
         R.box('class_noticeboard_frame',(x,-18.77,7.1),(3.5,.12,3.8),timber,bevel=.015)
         R.box('class_noticeboard',(x,-18.69,7.1),(3.25,.03,3.55),R.material('full_class_poster_'+str(i),c,.9),bevel=.005)
     handles['paper_boats']=[_paper_boat('paper_boat_'+str(i),(x,2.2,3.05)) for i,x in enumerate([-.7,0,.7])]
+    action=data.get('r01',{}).get('source_action')
+    if action=='friend_turns':
+        handles['paper_boats'][0].location=(4,2.2,3.05)
+        for boat in handles['paper_boats'][1:]:R.hide_tree(boat,True)
+    elif action=='bullies_laugh':
+        for boat in handles['paper_boats']:R.hide_tree(boat,True)
     if any(p.get('kind')=='paperboat' for p in data.get('r01',{}).get('props',[])):
         for boat in handles['paper_boats']:R.hide_tree(boat,True)
-    R.fill_light((1,4,11),(0,-3,3.6),900,9)
-    R.fill_light((-10,-3,9),(0,-4,4),600,6)
+    R.fill_light((1,4,11),(0,-3,3.6),1100,8)
+    R.fill_light((-10,-3,9),(0,-4,4),850,6)
+    for ob in bpy.data.objects:
+        if ob not in before and ob.type=='LIGHT':ob.data.color=(1.0,.92,.80)
     return _tag_new('classroom',before,handles,{'hero':[0,0,.2],'hero_desk_root':[0,.8,0],'desk_yaw_deg':180,'bully_marks':[[-4,-3,0],[0,-3,0],[4,-3,0]],'bestfriend':[4,.5,0],'back_rows_y':[-5,-10,-15],'camera_side':'+Y','paper_boats':'Three custom folded newspaper props; root runtime owns their world/held animation.'})
 
 
@@ -558,9 +631,11 @@ def corridor(scene,data):
         group['p']=tuple(transform@Vector(group['p']))
         group['n']=tuple(transform.to_3x3()@Vector(group['n']))
     # Recolor copies by slot so the architecture is recognizably the warm hallway in the source.
-    floor=R.noise('full_corridor_floor','#b9ac8d','#d4c7a5',5,.82,.09)
+    floor=R.noise('full_corridor_floor','#bda678','#e0cc9f',7,.82,.09)
     plaster=R.noise('full_corridor_plaster','#b7ae98','#d3c6ab',3,.85,.04)
-    locker=R.material('full_corridor_locker','#2a3b53',.6)
+    locker=R.material('full_corridor_locker','#214375',.6)
+    ceiling=R.noise('corridor_ceiling_warm','#c7bea2','#e1d5b8',38,.9,.025)
+    grid=R.material('repair_corridor_grid','#aaa38e',.78)
     door=R.material('full_corridor_door','#306859',.55)
     for o in native_objects:
         if o.type!='MESH':continue
@@ -569,6 +644,9 @@ def corridor(scene,data):
             name=slot.material.name
             if name.startswith('hall_floor'):slot.material=floor
             elif name.startswith(('wall_lower_s','wall_lower_n')):slot.material=plaster
+            elif name.startswith(('wall_upper','end_wall')):slot.material=R.material('corridor_upper_warm','#e1d4b4',.85)
+            elif name=='ceiling':slot.material=ceiling
+            elif name=='grid':slot.material=grid
             elif name.startswith(('locker_s','locker_n')) and 'dark' not in name:slot.material=locker
             elif name.startswith('end_door'):slot.material=door
             elif name.startswith('end_window'):
@@ -577,12 +655,14 @@ def corridor(scene,data):
                 slot.material=R.material('repair_corridor_door_glass','#96aba9',.6,emit=.05)
     # Complete the native longitudinal ceiling grid with cross rails. These are
     # building finish members, while all locker and furniture meshes remain native.
-    ceiling_before=_capture();grid=R.material('repair_corridor_grid','#9b9d95',.78)
+    ceiling_before=_capture()
     for y in range(-108,21,3):R.box('corridor_ceiling_crossrail',(0,y,11.96),(18,.08,.045),grid,bevel=0)
     for x in range(-9,10,3):R.box('corridor_ceiling_longrail',(x,-44,11.94),(.08,128,.045),grid,bevel=0)
     S.cutaway([o for o in bpy.data.objects if o not in ceiling_before],(0,0,12),(0,0,-1))
     handles['corridor_architecture']=root
-    handles['corridor_desk']=_school_desk('corridor_isolated_desk',(0,.8,0))
+    action=data.get('r01',{}).get('source_action')
+    desk_loc=(-5.5,.8,0) if action in ('friends_doubt','friends_disbelieve','hero_defends') else (0,.8,0)
+    handles['corridor_desk']=_school_desk('corridor_isolated_desk',desk_loc)
     handles['hero_desk']=handles['corridor_desk']
     # A readable school notice board close enough to break the long wall rhythm.
     R.box('corridor_noticeboard_frame',(-7.25,-10,6.1),(.2,5.3,4.3),R.material('full_corridor_notice_trim','#695139'))
@@ -590,5 +670,7 @@ def corridor(scene,data):
     for i in range(5):
         y=-11.8+i*.85;R.box('corridor_notice_paper',(-7.03,y,6.2+(i%2)*.45),(.025,.65,1.3),R.material('full_corridor_paper_'+str(i),['#e7d9aa','#cddbd6','#d9c5b8','#eadcbf','#c9d2b3'][i]),bevel=.005)
     handles['paper_boats']=[]
-    R.fill_light((0,4,10),(0,-3,3.8),350,8)
+    R.fill_light((0,4,10),(0,-3,3.8),550,8)
+    for ob in bpy.data.objects:
+        if ob not in before and ob.type=='LIGHT':ob.data.color=(1.0,.94,.84)
     return _tag_new('corridor',before,handles,{'hero':[0,0,.2],'hero_desk_root':[0,.8,0],'teacher':[-3.5,1.5,0],'distant_students_y':[-10,-16],'rear_end_door_y':-108,'hallway_axis':'Y','native_reuse':'sets_school.school_hall, rotated+90deg aboutZ andtranslatedY-44; cutaway planes transformed with geometry. Long axis now recedes behind the teacher, not behind the camera.','camera_side':'+Y'})

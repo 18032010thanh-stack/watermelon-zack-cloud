@@ -196,7 +196,7 @@ def build():
     # The native airborne topple reaches its pose before physical ground contact.
     for event in baker.events:
         if event.get('name')=='impact':event['t']=77/30
-    baker.move(2.95,.18,{'torso.pitch':80,'head.nod':-40,'head.tilt':-8,
+    baker.move(2.95,.18,{'torso.pitch':88,'head.nod':-5,'head.tilt':-8,
                           'larm.raise':103,'rarm.raise':101,'legs.swing':-12},ease='out')
     baker.move(3.62,.35,{'torso.pitch':69,'head.nod':-50,'head.tilt':-7,
                          'lleg.swing':-21,'rleg.swing':-21,'larm.raise':101,'rarm.raise':98,
@@ -233,10 +233,10 @@ def build():
     C.shake(fallcam,2.12,2.57,amp=.014,vamp=.011,seed=17)
     aftermath=S.cut(88/30,tx=-.5,ty=7.2,tz=1.5,dist=12.5,az=-24,el=24,fov=50)
     aftermath.move(88/30,25/30,dist=11.9,az=-20,tz=1.6)
-    C.shot(S,114/30,[hero,baker],size=.62,height='chest',az=0,world_az=True,el=6,fov=48,
-           width=.98,move='push',amount=.045,drift=.035,pose_t=4.05)
-    C.shot(S,171/30,hero,size=.88,height='chest',az=0,world_az=True,el=3,fov=50,
-           top_y=.21,move='push',amount=.04,drift=.035,pose_t=5.75)
+    reaction=S.cut(114/30,tx=1.0,ty=6.5,tz=3.2,dist=11.8,az=0,el=8,fov=48)
+    reaction.move(114/30,56/30,dist=11.4)
+    hero_close=S.cut(171/30,tx=3,ty=6.5,tz=4.6,dist=5.7,az=0,el=3,fov=50)
+    hero_close.move(171/30,20/30,dist=5.5)
     return S
 
 
