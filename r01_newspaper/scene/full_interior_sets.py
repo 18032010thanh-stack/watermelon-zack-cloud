@@ -416,6 +416,57 @@ def _roller(name,loc,radius,length,parent,material):
     return root
 
 
+def newsroom_rocker_low_arms(root,drop=1.0):
+    """Lower only the acquired rocker's two rails and matching front posts.
+
+    Components are recovered through UV-split vertices without changing their
+    topology. The seat, back, rockers, footprint and original GLB stay intact.
+    This same derivative is used in every newsroom cut for chair continuity.
+    """
+    if root.get('r01_rocker_arm_drop')==drop:return root
+    if 'r01_rocker_arm_drop' in root:raise ValueError('Reimport rocker before changing its derivative fit')
+    bpy.context.view_layer.update();changed=[]
+    for ob in _all_children(root):
+        if ob.type!='MESH':continue
+        ob.data=ob.data.copy();mesh=ob.data
+        points=[ob.matrix_world@v.co for v in mesh.vertices]
+        parent=list(range(len(points)))
+        def find(i):
+            while parent[i]!=i:parent[i]=parent[parent[i]];i=parent[i]
+            return i
+        def union(a,b):parent[find(a)]=find(b)
+        coincident={}
+        for i,p in enumerate(points):
+            k=tuple(round(x,5) for x in p)
+            if k in coincident:union(i,coincident[k])
+            else:coincident[k]=i
+        for poly in mesh.polygons:
+            for j in poly.vertices[1:]:union(poly.vertices[0],j)
+        groups={}
+        for i in range(len(points)):groups.setdefault(find(i),[]).append(i)
+        inverse=ob.matrix_world.inverted()
+        for ids in groups.values():
+            lo=Vector(tuple(min(points[i][k] for i in ids) for k in range(3)))
+            hi=Vector(tuple(max(points[i][k] for i in ids) for k in range(3)))
+            span=hi-lo;kind=None
+            if 3.0<lo.z<3.1 and 3.5<hi.z<3.6 and .5<span.x<.65 and 2.6<span.y<2.9:kind='arm_rail'
+            elif .6<lo.z<.7 and 3.4<hi.z<3.5 and .15<span.x<.25 and .5<span.y<.65:kind='front_post'
+            if kind is None:continue
+            for i in ids:
+                p=points[i].copy()
+                p.z-=drop if kind=='arm_rail' else drop*(p.z-lo.z)/(hi.z-lo.z)
+                mesh.vertices[i].co=inverse@p
+            changed.append({'part':kind,'vertices':len(ids),'before_min':list(lo),'before_max':list(hi),'drop':drop})
+        mesh.update()
+    if sorted(x['part'] for x in changed)!=['arm_rail','arm_rail','front_post','front_post']:
+        raise ValueError('Expected exactly two imported rocker rails and two front posts')
+    root['r01_derivative']='Original imported chair: rails translated down; front posts shortened from their fixed lower ends.'
+    root['r01_derivative_parts']=json.dumps(changed,sort_keys=True)
+    root['r01_derivative_credit']='r01_newspaper/assets/NEWSROOM_CHAIR_DERIVATIVE.md'
+    root['r01_rocker_arm_drop']=drop
+    return root
+
+
 def newsroom_interior(scene,data):
     before=_capture();handles={}
     # The camera now looks +Y -> -Y at a source-aligned arrangement: press
@@ -504,7 +555,7 @@ def newsroom_interior(scene,data):
         ma=R.material('full_motor_lamp_'+str(i),color,.32,emit=strength)
         lamp=R.sphere('press_motor_light_'+str(i),(-4.15,.32,6.5-i*.65),(.18,.10,.18),ma,press,sub=2);lights.append(lamp)
     handles['press_motor_lights']=lights;handles['motor_light']=lights[-1]
-    handles['editor_chair']=acquired_asset('rocking_chair_creativetrio.glb',4.977,'editor_rocking_chair',(-3,-.35,.123),yaw=180,width=3.5,depth=4.7)
+    handles['editor_chair']=newsroom_rocker_low_arms(acquired_asset('rocking_chair_creativetrio.glb',4.977,'editor_rocking_chair',(-3,-.35,.123),yaw=180,width=3.5,depth=4.7))
     handles['tea_table']=_glb('editor_tea_table','table_creativetrio.glb',(-6.1,1.45,.123),2.3,width=2.3,depth=2.3)
     handles['teacup']=teacup_asset('editor_teacup',(-6.1,1.45,2.46),.49)
     tablewood=_grain_wood('editor_table','#674328','#9b7046',coords='Generated')

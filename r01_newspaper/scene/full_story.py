@@ -608,14 +608,23 @@ def make_home(S):
 def make_newsroom(S):
     key=S.spec['action'];d=S.duration
     editor=S.person('editor',loc=(-3,0,.2),yaw=0,face='neutral');seated(editor)
+    # Seat surface reaches z2.3725. At the former root z.2 the rotated
+    # thighs reached z1.67 and sank through it; this root seats their underside.
+    editor.key(0,{'root.z':.92})
     hero=S.person('hero',loc=(.2,3.8,.123),yaw=140,face='worried')
-    pose(editor,0,{'rarm.swing':10,'larm.swing':10,'head.turn':-34},face='neutral')
+    if key!='editor_sips':pose(editor,0,{'rarm.swing':10,'larm.swing':10,'head.turn':-34},face='neutral')
     alive(editor,d,.45)
     # The frontal reply also holds the cup: source2310-2357 lowers it from
     # chest to lap. Other reply/record cuts leave the actual cup on the table.
     if key in ('newsroom_wide','editor_sips','editor_front'):
         if key!='editor_front':
-            pose(editor,0,{'rarm.swing':68,'rarm.twist':6,'rarm.raise':2,'larm.swing':10,'head.turn':-58},face='neutral')
+            cup_pose={'rarm.swing':68,'rarm.twist':6,'rarm.raise':2,'larm.swing':10,'head.turn':-58}
+            if key=='editor_sips':
+                # The imported rocker has its own wider fit for this cut.
+                # Keep the cup low on the palm and both hands above the seat.
+                cup_pose.update({'rarm.twist':45,'rarm.raise':-10,'larm.swing':48})
+                editor.key(0,cup_pose)
+            else:pose(editor,0,cup_pose,face='neutral')
         def cup_track(t):
             p=part_anchor(editor,t,local=(0,.28,-.72),offset_world=(0,0,.17))
             tilt=-10*math.sin(math.pi*clamp((t-d*.48)/(d*.32))) if key=='editor_sips' else 0
@@ -689,8 +698,9 @@ def make_newsroom(S):
             camera(S,(-3.35,-.2,3.6),(-3.35,11.5,5.7),50,(-3.35,-.2,3.6),(-3.35,11.25,5.65))
     elif key=='editor_sips':
         hero.show(0,False)
-        pose(editor,d*.52,{'rarm.swing':91,'rarm.twist':6,'rarm.raise':2,'larm.swing':10,'head.nod':3,'head.turn':-58},face='neutral',dur=.16)
-        pose(editor,d*.83,{'rarm.swing':68,'rarm.twist':6,'rarm.raise':2,'larm.swing':10,'head.turn':-58},face='neutral',dur=.18)
+        pose(editor,d*.52,{'rarm.swing':91,'rarm.twist':45,'rarm.raise':-10,'larm.swing':48,'head.nod':3,'head.turn':-58},face='neutral',dur=.16)
+        pose(editor,d*.83,{'rarm.swing':68,'rarm.twist':45,'rarm.raise':-10,'larm.swing':48,'head.turn':-58},face='neutral',dur=.18)
+        editor.nospring(['rarm.swing','rarm.twist','rarm.raise'],0,d)
         # Look diagonally across the rocker so the actual press sits behind
         # the editor, as in the source; the record plaque stays outside this cut.
         camera(S,(-3,-.4,3.35),(1.5,7.2,4.8),50,(-3,-.4,3.35),(1.43,7.06,4.78))
