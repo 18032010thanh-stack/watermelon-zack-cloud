@@ -3,7 +3,7 @@
   "branch": "ep01-gravity-chat",
   "head": "8dfdfe8e545475cb00c528cf160d9d9ea5b83c19",
   "tree": "ef495673ffa107c9a1805bcdf137a98b22723f87",
-  "phase": "production",
+  "phase": "completed",
   "pipeline_generation": 2,
   "run_id": 48631770348,
   "run_url": "https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48631770348",
@@ -23,10 +23,10 @@
   },
   "expected_bake_sha256": "7ce30512c4fcf0e902b2ac494649bc885ae180a0d154fa1a45e39f6e91e6e9d3",
   "superseded_run": 48620448896,
-  "final_video_status": "PENDING_TWO_RECOVERED_PARTS_ASSEMBLY_AND_FINAL_REVIEW",
+  "final_video_status": "DELIVERED_WITH_DOCUMENTED_REVIEW_SCOPE",
   "run_attempt": 2,
-  "status": "IN_PROGRESS_NATIVE_FAILED_JOB_RECOVERY",
-  "successful_parts": 38,
+  "status": "COMPLETED_DELIVERED",
+  "successful_parts": 40,
   "recovery_parts": [
     "part_02",
     "part_24"
@@ -35,5 +35,56 @@
     149606685271,
     149606685592
   ],
-  "recovery_record": "production_recovery.json"
+  "recovery_record": "production_recovery.json",
+  "assembly_job_id": 149631668677,
+  "assembly_completed_at_utc": "2026-12-11T00:25:04Z",
+  "workflow_status": "COMPLETE_AFTER_FINAL_VIDEO_REVIEW",
+  "release_receipt": "release_receipt.json",
+  "deliverables": [
+    {
+      "file_name": "EP01_Gravity_Village_VI.mp4",
+      "library_file_id": "libfile_2db6c0df642081919ace636de181bdd8",
+      "file_id": "file_00000000e80c82069fa90bd9552fc2de",
+      "version": 0,
+      "bytes": 29844206,
+      "url": "https://chatgpt.com/library?file_id=libfile_2db6c0df642081919ace636de181bdd8&account_id=e3409c54-81bb-463b-a5a1-440d487e3a3a",
+      "sha256": "d79b1aa4750d49cfb01bc5614766c0b03003fd445ef66dd4c060bfa006f34e45"
+    },
+    {
+      "file_name": "EP01_clean.mp4",
+      "library_file_id": "libfile_e239bfb453e48191a26a64e83aaba74f",
+      "file_id": "file_00000000d37882069a7cf7252f00caf2",
+      "version": 0,
+      "bytes": 30647826,
+      "url": "https://chatgpt.com/library?file_id=libfile_e239bfb453e48191a26a64e83aaba74f&account_id=e3409c54-81bb-463b-a5a1-440d487e3a3a",
+      "sha256": "4e229aa5b7a72bd50a19e4e0bf60d7cfc8512c17048187ee4e13d21e6e9274fb"
+    },
+    {
+      "file_name": "EP01_WORKFLOW.zip",
+      "library_file_id": "libfile_ca73edd690788191a091f534c87da40d",
+      "file_id": "file_000000007a188211b94d43c5516c75af",
+      "version": 0,
+      "bytes": 26334848,
+      "url": "https://chatgpt.com/library?file_id=libfile_ca73edd690788191a091f534c87da40d&account_id=e3409c54-81bb-463b-a5a1-440d487e3a3a",
+      "sha256": "c96b1256ebab5e7ee5183e237d541666bea843bdc1da9eba6d077be34f2e3516",
+      "members": 39
+    },
+    {
+      "file_name": "EP01_WORKFLOW.md",
+      "library_file_id": "libfile_5a9f1b27cf30819197fa455d99c13fe4",
+      "file_id": "file_0000000001c88206946f71cd93cb9b62",
+      "version": 0,
+      "bytes": 44643,
+      "url": "https://chatgpt.com/library?file_id=libfile_5a9f1b27cf30819197fa455d99c13fe4&account_id=e3409c54-81bb-463b-a5a1-440d487e3a3a"
+    },
+    {
+      "file_name": "EP01_QA_REPORT.md",
+      "library_file_id": "libfile_7f916933be108191bfe1dc6b6d1c2c7e",
+      "file_id": "file_00000000a9088206b0c9359079631e3c",
+      "version": 0,
+      "bytes": 5912,
+      "url": "https://chatgpt.com/library?file_id=libfile_7f916933be108191bfe1dc6b6d1c2c7e&account_id=e3409c54-81bb-463b-a5a1-440d487e3a3a"
+    }
+  ],
+  "next_story_started": false
 }

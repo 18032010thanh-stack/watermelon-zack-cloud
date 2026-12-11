@@ -23,32 +23,39 @@
     {
       "part": "part_02",
       "job_id": 149606685271,
-      "started_at_utc": "2026-12-10T23:35:45Z"
+      "started_at_utc": "2026-12-10T23:35:45Z",
+      "conclusion": "success",
+      "completed_at_utc": "2026-12-11T00:22:54Z",
+      "artifact_id": 16471019210,
+      "sha256": "f8a81bf37d59b3d7c91feed10eb846680420f5e352c2031880413db798a8b9ff"
     },
     {
       "part": "part_24",
       "job_id": 149606685592,
-      "started_at_utc": "2026-12-10T23:35:46Z"
+      "started_at_utc": "2026-12-10T23:35:46Z",
+      "conclusion": "success",
+      "completed_at_utc": "2026-12-11T00:18:42Z",
+      "artifact_id": 16471787830,
+      "sha256": "67e80579fef2133454891c1b19f7cd521f38081ce5b5c79d69e5d86d8a1d8a2a"
     }
   ],
-  "observed_at_utc": "2026-12-10T23:40:37Z",
-  "observed_state": "Both recovered jobs passed installation and are rendering.",
-  "missing_frames": 114,
-  "missing_picture_seconds": 4.75,
+  "observed_at_utc": "2026-12-11T00:30:54.609105+00:00",
+  "observed_state": "Both recovered jobs, automatic assembly and final technical/sampled visual review succeeded. Recovery work is complete.",
+  "missing_frames": 0,
+  "missing_picture_seconds": 0,
   "monitoring_gap": "The foreground monitor was lost on environment reconnect. Attempt1 had ended before the session was resumed around23:34UTC; recovery was not dispatched immediately after failure. This delay was disclosed to the user.",
   "ready_parts_qa": {
-    "technical_pass": 38,
+    "technical_pass": 40,
     "story_report": "render_outputs/production_g2/production_review_story.json",
     "asset_report": "render_outputs/production_g2/production_review_assets.json",
     "new_material_visual_findings": []
   },
-  "pending": [
-    "part02 and part24 receipts/decode/visual review",
-    "assembly and final artifact",
-    "final combined media QA",
-    "release then proven-workflow packaging"
-  ],
   "audio_listening_review": false,
   "subtitle_face_occlusion_checks": false,
-  "checkpoint_written_at_utc": "2026-12-10T23:41:58.014148+00:00"
+  "checkpoint_written_at_utc": "2026-12-10T23:41:58.014148+00:00",
+  "assembly_job_id": 149631668677,
+  "recovery_status": "COMPLETE",
+  "final_artifact_id": 16472153686,
+  "assembly_completed_at_utc": "2026-12-11T00:25:04Z",
+  "pending_recovery_steps": []
 }

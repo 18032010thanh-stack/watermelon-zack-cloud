@@ -1,0 +1,12 @@
+{
+  "workflow_archive": "/workspace/scratch/834abbe30a30/EP01_BUILD/EP01_WORKFLOW.zip",
+  "bytes": 26334848,
+  "sha256": "c96b1256ebab5e7ee5183e237d541666bea843bdc1da9eba6d077be34f2e3516",
+  "members": 39,
+  "crc": "PASS",
+  "manifest_file_checksums": "PASS",
+  "status": "DELIVERED",
+  "library_file_id": "libfile_ca73edd690788191a091f534c87da40d",
+  "file_id": "file_000000007a188211b94d43c5516c75af",
+  "version": 0
+}

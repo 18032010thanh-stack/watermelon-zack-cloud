@@ -1,31 +1,29 @@
-# EP01 — 38 verified parts, two recovery renders running
+# EP01 — video và workflow đã hoàn tất
 
-Latest user scope: complete the95-second EP01 using TTS, fix actual quality defects, then package the proven workflow. Only afterward may another story begin. Use existing house/prop assets, the original author source and GitHub Render Control V10. No Modern City. Add subtitles after picture/audio assembly; no per-frame subtitle face-occlusion checks. “tiếp”, “.” and equivalents authorize beneficial continuation within this project.
+EP01 — Ngôi làng có trọng lực đảo ngược đã được render, ghép TTS/âm thanh/phụ đề, kiểm tra theo phạm vi ghi nhận và bàn giao. Workflow được chốt sau final review; EP02 chưa bắt đầu.
 
-## Current source and gate result
+## Tệp đã bàn giao
 
-The corrected scene has passed its scoped actual-image/motion checks. Gary’s native seated-leg channels are explicitly retained during the two torso gestures; the kite and tether now appear from the S02 cut at10seconds. All source assets, voice recordings, audio timing and other animation channels remain as approved. Full bake SHA256:7ce30512c4fcf0e902b2ac494649bc885ae180a0d154fa1a45e39f6e91e6e9d3.
+- [EP01_Gravity_Village_VI.mp4](https://chatgpt.com/library?file_id=libfile_2db6c0df642081919ace636de181bdd8&account_id=e3409c54-81bb-463b-a5a1-440d487e3a3a) — bản có phụ đề, 95 giây, 1920×1080, 24 fps.
+- [EP01_clean.mp4](https://chatgpt.com/library?file_id=libfile_e239bfb453e48191a26a64e83aaba74f&account_id=e3409c54-81bb-463b-a5a1-440d487e3a3a) — cùng hình và âm thanh, chưa burn phụ đề.
+- [EP01_WORKFLOW.zip](https://chatgpt.com/library?file_id=libfile_ca73edd690788191a091f534c87da40d&account_id=e3409c54-81bb-463b-a5a1-440d487e3a3a) — 39 tệp gồm hướng dẫn, QA/bằng chứng, manifest, SRT và credit.
+- [EP01_WORKFLOW.md](https://chatgpt.com/library?file_id=libfile_5a9f1b27cf30819197fa455d99c13fe4&account_id=e3409c54-81bb-463b-a5a1-440d487e3a3a) — hướng dẫn có nguồn GitHub được pin và cách tái sử dụng.
+- [EP01_QA_REPORT.md](https://chatgpt.com/library?file_id=libfile_7f916933be108191bfe1dc6b6d1c2c7e&account_id=e3409c54-81bb-463b-a5a1-440d487e3a3a) — kết quả kiểm và giới hạn thực tế.
 
-Gary gate: run48628933232, actual1080p FINAL16 stills401/941/1489/1632/1674 and the16-frame kick clip1624–1639 passed scoped review. Kite entry gate: run48630512397, artifact16448731616, actual1080p FINAL16 stills241/293/294 passed; the former mid-shot visibility pop is gone. The corrected kite bake has identical frame data to the accepted Gary gate at all reviewed Gary frames. Earlier rope-entry and kite-orientation corrections remain in place. Detailed evidence is in quality_findings.json and the two scene impact reports.
+Release receipt: release_receipt.json. Hoàn tất bàn giao lúc 07:34:56 ngày 11/12/2026, giờ Việt Nam.
 
-## Full production
+## Bằng chứng sản xuất
 
-Generation2 was dispatched at2026-12-10 19:44:49UTC (11 December2026 02:44:49 Asia/Bangkok), run48631770348, render commit8dfdfe8e545475cb00c528cf160d9d9ea5b83c19. Attempt1 ended with38 successful render parts and two setup failures before Blender (part02/24). Both failed during the8-minute runtime installation step while downloading/installing APT packages. Native failed-job recovery was accepted; attempt2 jobs149606685271/149606685592 started at23:35:45/46UTC (11December06:35:45/46 Asia/Bangkok). At23:40:37UTC both had passed runtime setup and were rendering. The38 successful parts are preserved. Exact live status may change; check the current run. Settings:1920x1080,24fps,95seconds,2280frames in40 contiguous57-frame jobs, max20 parallel standard public runners. Original author EEVEE FINAL lighting with16samples. The expected full bake is checked before each expensive render. Ubuntu24.04 is pinned; a strict logged APT index update runs before the unchanged V10 runtime adapter. V10 VERIFY_SOURCE passes. Workflow concurrency is back to cancel-in-progress:false.
+Run G2: https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48631770348 — attempt 2 success. Render HEAD 8dfdfe8e545475cb00c528cf160d9d9ea5b83c19; bake 7ce30512c4fcf0e902b2ac494649bc885ae180a0d154fa1a45e39f6e91e6e9d3. Assembly job 149631668677 success lúc 00:25:04 UTC ngày 11/12/2026. Final artifact 16472153686, ep01-final-2.
 
-Previous run48620448896 is superseded and cancelled after confirmed picture defects. Do not rerun its invalid source. Its original full MP4 parts05/10/17 fail the corrected target comparison; other available outputs are partial diagnostics. No original complete shard is approved for direct reuse. Generation2 uses the established single-source40-part assembly. Source assets and audio are reused unchanged.
+Đủ 40/40 clip nguồn đã được kiểm receipt/head/bake/source, checksum/CRC và giải mã đầy đủ. 38 artifact attempt 1 giữ nguyên; chỉ bổ sung hai đoạn 02/24 từ attempt 2 sau lỗi cài runtime vượt timeout 8 phút trước Blender. Cả hai recovery và bốn điểm nối 57→58, 114→115, 1311→1312, 1368→1369 đã PASS. Không dùng lại bản G1 có lỗi đã bị thay thế.
 
-## Current review and recovery
+Hai MP4 cuối đúng 95 giây / 2.280 frame / 1080p24, audio AAC 48 kHz; full decode mỗi tệp thành công. Root đã xem 14 ảnh từ MP4 có phụ đề, cùng các ảnh/chuỗi frame nguồn đã ghi nhận; không thấy vấn đề hình ảnh mới có tính chất chặn trong phạm vi đó. Phụ đề 31 cue hiển thị tiếng Việt rõ trong mẫu đã xem. AAC đo −18,39 LUFS / true peak −1,60 dBTP.
 
-All38 available G2 parts passed artifact size/SHA/ZIP CRC, pinned receipt/source/bake,57-frame1080p24 FINAL16 metadata and complete MP4 decode checks. Actual representative proof frames and decoded sequences were viewed across the opening, kite entry, Gary seating, Bo/Dad grips, pull, chair landing, second-bell picture cut, hat, next-day ties and cup callback. No new concrete visual defects were found within the recorded review scope. This does not claim continuous whole-film playback or audio audition. Reports are render_outputs/production_g2/production_review_story.json and production_review_assets.json.
+Không phát xem liên tục toàn phim hoặc nghe audio trực tiếp. ASR nguồn nhận đủ 14 phần, một khác biệt S10 chưa xác nhận là lỗi TTS. Đây là giới hạn đã nêu trong báo cáo; không có tuyên bố không lỗi tuyệt đối. Không kiểm che mặt bằng phụ đề theo từng frame.
 
-The monitor was interrupted on environment reconnect. Attempt1 had finished before the session resumed around23:34UTC, so recovery was delayed; the user has been told. See production_recovery.json for exact job IDs and scope. The remaining114frames represent4.75seconds of picture, followed by assembly and final review. Final video and proven workflow are not yet complete.
+## Phạm vi đã chốt để tiếp nhận lại
 
-## Preserved audio and source
+Thực hiện trực tiếp trong ChatGPT Chat; code tác giả và V10 giữ nguyên. Mặc định dùng asset nhà có sẵn, chỉ tự dựng nhà khi truyện đòi hỏi đặc biệt. Nội thất/bàn ghế/đạo cụ dùng asset nguồn. Không Modern City mặc định, không lặp nghiên cứu hoặc làm lại tài nguyên đã duyệt. Giọng TTS; phụ đề thêm sau hình và âm thanh.
 
-Audio: exact95-second mix,14 TTS narration sections, action sounds/ambience and31 subtitle cues. Decode, duration, levels, text completeness and Vietnamese font coverage checked. One bounded local ASR pass found all14 sections; one S10 recognition difference remains unconfirmed, with no confirmed TTS defect. No claim of listening-based pronunciation review.
-
-Voice source cache is at ep01_gravity/audio/EP01_VOICE_SOURCE.zip, SHA25664de1b311a9dc0fbee3cdcf4efa924a09280e77a0186bb3e4ecf86a8fd368134. It includes14 raw MP3 segments,14 clean WAV segments, isolated narration WAV, script, voice parameters and measured timing. The original source cache commit is4aee9985e730e4f10727fb5805420afc7b4d4c9d.
-
-## Continue
-
-Monitor raw jobs/artifacts APIs with per_page=100, retrieve completed outputs immediately, and inspect actual representative motion. Assemble only matching verified output with exact coverage1–2280. Add audio, then subtitles. Review the full resulting video before declaring it complete or packaging the reusable workflow. No EP02 has been initiated; final video and workflow remain pending.
+EP01 đã đóng. Khi tiếp nhận, đọc bộ Master V3 theo thứ tự người dùng đã chỉ định rồi dùng workflow/release receipt hiện hành; các trạng thái pending trong receipt lịch sử thuộc thời điểm trước final review. Không render lại phim đã hoàn tất chỉ vì đọc thấy checkpoint cũ. Tài nguyên, cache TTS và code được dẫn về đúng commit trong workflow. Câu chuyện tiếp theo chưa được triển khai.

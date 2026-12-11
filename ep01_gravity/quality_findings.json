@@ -111,8 +111,8 @@
     }
   ],
   "not_reviewed": [
-    "complete final video",
-    "final audio listening"
+    "continuous real-time whole-film playback",
+    "audio listening"
   ],
   "subtitle_policy": "postproduction only; no per-frame face occlusion checks",
   "followup_review": {
@@ -328,17 +328,31 @@
       "engine": "author"
     },
     "bake_sha256": "7ce30512c4fcf0e902b2ac494649bc885ae180a0d154fa1a45e39f6e91e6e9d3",
-    "status": "38_PARTS_PASSED_TWO_RECOVERED_JOBS_RENDERING",
+    "status": "COMPLETED_DELIVERED",
     "run_id": 48631770348,
     "head": "8dfdfe8e545475cb00c528cf160d9d9ea5b83c19",
     "created_at_utc": "2026-12-10T19:44:49Z",
     "run_url": "https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48631770348",
     "run_attempt": 2,
-    "technical_parts_passed": 38,
+    "technical_parts_passed": 40,
     "recovery_record": "production_recovery.json",
     "production_reviews": [
       "render_outputs/production_g2/production_review_story.json",
       "render_outputs/production_g2/production_review_assets.json"
-    ]
+    ],
+    "final_artifact_id": 16472153686
+  },
+  "final_review": {
+    "status": "PASS_TECHNICAL_AND_REVIEWED_VISUAL_SCOPE",
+    "reviewed_at_utc": "2026-12-11T00:29:04.264404+00:00",
+    "source_parts_verified": 40,
+    "final_source_frames": 2280,
+    "final_images_viewed": 14,
+    "audio_auditioned": false,
+    "aac_lufs": -18.39,
+    "aac_true_peak_dbtp": -1.6,
+    "new_material_visual_findings": [],
+    "report_library_file_id": "libfile_7f916933be108191bfe1dc6b6d1c2c7e",
+    "workflow_archive_library_file_id": "libfile_ca73edd690788191a091f534c87da40d"
   }
 }
