@@ -1,0 +1,649 @@
+{
+  "schema": "EP01_G2_NATIVE_STATIC_SEQUENCE_REVIEW_V1",
+  "review_id": "G2_R05_FALL_NATIVE_VISUAL",
+  "review_date": "2026-12-11",
+  "reviewer": "assistant /root/motion",
+  "scope": {
+    "repair_source_range": [
+      947,
+      974
+    ],
+    "boundary_source_frames": [
+      946,
+      974
+    ],
+    "available_repair_frames": 27,
+    "selected_no_fx_frames": [
+      946,
+      947,
+      948,
+      949,
+      950,
+      951,
+      952,
+      953,
+      955,
+      956,
+      957,
+      959,
+      960,
+      961,
+      964,
+      967,
+      970,
+      972,
+      973,
+      974
+    ],
+    "selected_beauty_frames": [
+      946,
+      951,
+      956,
+      960,
+      964,
+      970,
+      973,
+      974
+    ],
+    "selected_source_frame_count": 20,
+    "selected_image_count": 28
+  },
+  "provenance": {
+    "repair_artifact_id": "16545082636",
+    "repair_head_sha": "6d41c2da624a76dee710dff9dd92cf18d8e6b01c",
+    "repair_run_id": "48827700580",
+    "motion_sha256": "437cf366fc94d4ea31faf32a10632bc25b4e454ab0f9580545b62e45508f9c6f",
+    "boundary_artifacts": {
+      "946": "16542268859",
+      "974": "16543708357"
+    },
+    "boundary_head_sha": "51b6b75683fa1501f59279b54744524bbeb52a54",
+    "profile": {
+      "width": 540,
+      "height": 960,
+      "fps": 30,
+      "samples": 16,
+      "blender_version": "5.0.1",
+      "render_engine": "BLENDER_CYCLES_CPU",
+      "paired_no_fx": true
+    },
+    "artifact_metadata": {
+      "16545082636": {
+        "directory": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636",
+        "head_sha": "6d41c2da624a76dee710dff9dd92cf18d8e6b01c",
+        "run_id": "48827700580",
+        "request_id": "g2-r05-repair-pairs",
+        "shard_id": "g2fix-03",
+        "receipt_sha256": "17cb67f4e9898e51840115fc45e8c394ca333a2a5320b5bfc0436fa442435c7b",
+        "manifest_sha256": "9aadd717087230acea7d1fd05c7816594686b3479231bfbec6a7f6f31d438269",
+        "render_dependency_hashes": {
+          "assemble.py": "0820aee6cc662529f5f3d8b4efe65bf911bf301ad82858a0e2f867804071c4cf",
+          "authoring_render.py": "298834a71e98b3a8fbcf97e9f782040d6eda2a8ccc335d62e671e0710e883ccc",
+          "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+          "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+          "build_audio.py": "407c88701d69dcc3b3a315a50e24f739d225e2e3490aa6a65638bf08b9fb71ae",
+          "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+          "ci_contract.py": "19451116a71da2ee8c59b84f70f5c52027502ad2c5c1b20857dda3f57a56bb22",
+          "ci_plan.py": "c39423819b77ad265d6cfdb8230c022686fc87f1de63fc4ff7d84af13417b471",
+          "ci_run.py": "997a7dc5c2729a6f7a3c2b9b4606bf92f79271bf4199b9f17713dd56433bc70c",
+          "collect_verified_frames.py": "fd18d8e56a58aad36d25ee2ae23e855e78e71a2e6a28e855486943189ee5d29d",
+          "ep01_contract.py": "8875560d62a83200d25ff68f508e2b9c2a88728540ae9882412f153ddb2a287e",
+          "ep01_motion.py": "437cf366fc94d4ea31faf32a10632bc25b4e454ab0f9580545b62e45508f9c6f",
+          "ep01_props.py": "7d49f54008cae7c05201622883dac7c06130827232a293a91de61e23f9933ead",
+          "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+          "merge_scoped_preview.py": "f6b34c83b4e2158d30587d915fd1ed6d4c1d6ed7b34c03bed0fe27648232e39e",
+          "ops/render-control-v10/VERIFY_SOURCE.py": "1ae592b9ad554438d5158db57897618edfd43f5c3b15012646ee9cb22b167f7b",
+          "ops/render-control-v10/vendor/tools/render-control/artifact_manager.py": "5184ea12565bf24e99f005d37bc8e6230a4821bdbe2f4bcf2e09161b360ba5b6",
+          "ops/render-control-v10/vendor/tools/render-control/notify.py": "8c46d0c062ce58c16c571fd732ec4db42193e66de5fdb222c9fe1789f0551d05",
+          "ops/render-control-v10/vendor/tools/render-control/recovery_plan.py": "859b4320d3ef716b23e986fbb65d30b47f3ff0abdeece67ac287d16ac95d5a64",
+          "ops/render-control-v10/vendor/tools/render-control/status.py": "4f6b35c694811da2933fc927d78f9990eaf027628438d6c62a9f5ce3b9c8d470",
+          "qa/prove_r05_repair_scope.py": "37f4ecbf658c27f5c72191bc8687e15929a656c868413d59f7e75b7e1e35ac1f",
+          "qa/test_merge_scoped_preview.py": "9fc90d03aaf6445442c688e69ccbe39300536a2716918e28e34f71a43d882e8e",
+          "render.py": "74089e66bc723a81863717451e51be1b3b46922d39725778e207cbbc8a307b6b",
+          "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+          "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365"
+        }
+      },
+      "16542268859": {
+        "directory": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16542268859",
+        "head_sha": "51b6b75683fa1501f59279b54744524bbeb52a54",
+        "run_id": "48823365040",
+        "request_id": "g2-r04-motion-pairs",
+        "shard_id": "g2-13",
+        "receipt_sha256": "68e8029e87299caded0c3d214f8ed4076a1229a6fd82f94e8940a2d66e72d8a9",
+        "manifest_sha256": "bed34eb4ff724e225525b25bf4650cb3735e952abc93e9640a57aa5b7cc2c126",
+        "render_dependency_hashes": {
+          "assemble.py": "b2393b4d4b212595044e3eed70eaf02f7894aa60f31b09e9497d5e55daad79d4",
+          "authoring_render.py": "298834a71e98b3a8fbcf97e9f782040d6eda2a8ccc335d62e671e0710e883ccc",
+          "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+          "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+          "build_audio.py": "407c88701d69dcc3b3a315a50e24f739d225e2e3490aa6a65638bf08b9fb71ae",
+          "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+          "ci_contract.py": "19451116a71da2ee8c59b84f70f5c52027502ad2c5c1b20857dda3f57a56bb22",
+          "ci_plan.py": "c39423819b77ad265d6cfdb8230c022686fc87f1de63fc4ff7d84af13417b471",
+          "ci_run.py": "997a7dc5c2729a6f7a3c2b9b4606bf92f79271bf4199b9f17713dd56433bc70c",
+          "ep01_contract.py": "493e8037cbfe354727bcb90104be246789c6178f37c78a5b2e64a462c3b81461",
+          "ep01_motion.py": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
+          "ep01_props.py": "63488d0e655b772c35b8af1d07939a56eaf5dca3ee3482e8fcc6d13b1ec759bd",
+          "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+          "ops/render-control-v10/VERIFY_SOURCE.py": "1ae592b9ad554438d5158db57897618edfd43f5c3b15012646ee9cb22b167f7b",
+          "ops/render-control-v10/vendor/tools/render-control/artifact_manager.py": "5184ea12565bf24e99f005d37bc8e6230a4821bdbe2f4bcf2e09161b360ba5b6",
+          "ops/render-control-v10/vendor/tools/render-control/notify.py": "8c46d0c062ce58c16c571fd732ec4db42193e66de5fdb222c9fe1789f0551d05",
+          "ops/render-control-v10/vendor/tools/render-control/recovery_plan.py": "859b4320d3ef716b23e986fbb65d30b47f3ff0abdeece67ac287d16ac95d5a64",
+          "ops/render-control-v10/vendor/tools/render-control/status.py": "4f6b35c694811da2933fc927d78f9990eaf027628438d6c62a9f5ce3b9c8d470",
+          "render.py": "74089e66bc723a81863717451e51be1b3b46922d39725778e207cbbc8a307b6b",
+          "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+          "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365"
+        }
+      },
+      "16543708357": {
+        "directory": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16543708357",
+        "head_sha": "51b6b75683fa1501f59279b54744524bbeb52a54",
+        "run_id": "48823365040",
+        "request_id": "g2-r04-motion-pairs",
+        "shard_id": "g2-14",
+        "receipt_sha256": "f21583dd82193273e4ec5280425d8e48d7e132cfd2e58394ea85f1fbe7804a49",
+        "manifest_sha256": "995c24a57214bf1776666f6eeb53c7b671fa75d7956416fd29192ac6db935914",
+        "render_dependency_hashes": {
+          "assemble.py": "b2393b4d4b212595044e3eed70eaf02f7894aa60f31b09e9497d5e55daad79d4",
+          "authoring_render.py": "298834a71e98b3a8fbcf97e9f782040d6eda2a8ccc335d62e671e0710e883ccc",
+          "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+          "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+          "build_audio.py": "407c88701d69dcc3b3a315a50e24f739d225e2e3490aa6a65638bf08b9fb71ae",
+          "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+          "ci_contract.py": "19451116a71da2ee8c59b84f70f5c52027502ad2c5c1b20857dda3f57a56bb22",
+          "ci_plan.py": "c39423819b77ad265d6cfdb8230c022686fc87f1de63fc4ff7d84af13417b471",
+          "ci_run.py": "997a7dc5c2729a6f7a3c2b9b4606bf92f79271bf4199b9f17713dd56433bc70c",
+          "ep01_contract.py": "493e8037cbfe354727bcb90104be246789c6178f37c78a5b2e64a462c3b81461",
+          "ep01_motion.py": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
+          "ep01_props.py": "63488d0e655b772c35b8af1d07939a56eaf5dca3ee3482e8fcc6d13b1ec759bd",
+          "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+          "ops/render-control-v10/VERIFY_SOURCE.py": "1ae592b9ad554438d5158db57897618edfd43f5c3b15012646ee9cb22b167f7b",
+          "ops/render-control-v10/vendor/tools/render-control/artifact_manager.py": "5184ea12565bf24e99f005d37bc8e6230a4821bdbe2f4bcf2e09161b360ba5b6",
+          "ops/render-control-v10/vendor/tools/render-control/notify.py": "8c46d0c062ce58c16c571fd732ec4db42193e66de5fdb222c9fe1789f0551d05",
+          "ops/render-control-v10/vendor/tools/render-control/recovery_plan.py": "859b4320d3ef716b23e986fbb65d30b47f3ff0abdeece67ac287d16ac95d5a64",
+          "ops/render-control-v10/vendor/tools/render-control/status.py": "4f6b35c694811da2933fc927d78f9990eaf027628438d6c62a9f5ce3b9c8d470",
+          "render.py": "74089e66bc723a81863717451e51be1b3b46922d39725778e207cbbc8a307b6b",
+          "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+          "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365"
+        }
+      }
+    },
+    "receipt_status": "TECHNICAL_PASS",
+    "selected_png_sha256_and_full_decode": "PASS",
+    "v10_archive_validation": "Parent previously verified ZIPs; this review verifies selected PNG hashes against their extracted manifests and records receipt/manifest hashes. It does not independently repeat V10 transport validation."
+  },
+  "method": {
+    "native_rendered_pixels": true,
+    "method_description": "Viewed actual Blender PNGs directly and in five contact boards. Crops are pasted at1:1 pixel scale, with labels added outside the crop. Inspected selected phases and both old/new boundaries; no optical interpolation, generated imagery, or PIL scene reconstruction used.",
+    "contact_sheet_crop_xyxy": [
+      210,
+      240,
+      490,
+      680
+    ],
+    "full_frame_views": [
+      {
+        "frame": 960,
+        "mode": "no_fx"
+      },
+      {
+        "frame": 974,
+        "mode": "beauty"
+      }
+    ],
+    "not_performed": [
+      "continuous 1x video playback",
+      "continuous slow-motion playback",
+      "auditory SFX/music assessment",
+      "visual review of all27 repair frames",
+      "mobile-device display review"
+    ]
+  },
+  "phase_observations": [
+    {
+      "phase": "impact and recoil boundary",
+      "frames": [
+        946,
+        947,
+        948
+      ],
+      "result": "PASS",
+      "observation": "The r04 contact frame joins the r05 recoil without a visible body, stair, prop, or palette jump in sampled images. Clock rebound stays visibly separate from the head after contact."
+    },
+    {
+      "phase": "arrested-body comic beat",
+      "frames": [
+        949,
+        950,
+        951,
+        952
+      ],
+      "result": "PASS",
+      "observation": "Purple retains the arrested pose while the clock continues its independent rebound/rotation. This is a visible body hold, not a frozen whole scene. Normal-speed comic timing remains untested."
+    },
+    {
+      "phase": "topple and stair landing",
+      "frames": [
+        953,
+        955,
+        956,
+        957,
+        959,
+        960,
+        961
+      ],
+      "result": "PASS",
+      "observation": "The torso rotates away from the upright gait, knees fold/lift, and the actor reaches a clearly sideways fallen pose at F960 with hip/boot/palm support readable against the stair. The clock remains above and separated. Beauty stars remain small and do not obscure the support area."
+    },
+    {
+      "phase": "supported recovery",
+      "frames": [
+        961,
+        964,
+        967,
+        970,
+        972,
+        973
+      ],
+      "result": "PASS",
+      "observation": "The fallen body compresses and then rises through distinct intermediate poses. The actor returns to a standing position with visible stair footing; no sampled one-frame reset to the gait is apparent."
+    },
+    {
+      "phase": "exit boundary",
+      "frames": [
+        972,
+        973,
+        974
+      ],
+      "result": "PASS",
+      "observation": "The final r05 pose connects to the r04 F974 continuation with matching character construction, stance progression, stair geometry and clock continuation. No visible splice is present in the sampled boundary stills."
+    }
+  ],
+  "findings": [],
+  "resolved_finding": {
+    "id": "V05",
+    "previous_issue": "After the BONG, purple only crouched and stepped downward; the script-required fall onto the stair was missing.",
+    "status": "RESOLVED_IN_REVIEWED_NATIVE_STILLS",
+    "evidence_frames": [
+      956,
+      959,
+      960,
+      961,
+      964,
+      967
+    ],
+    "limits": "This resolves the previously missing visual action in the sampled native stills. Normal-speed weight, comic rhythm and auditory synchronization still require playback/perception."
+  },
+  "result": {
+    "static_native_visual_review": "PASS",
+    "new_blocker_or_major_found": false,
+    "new_minor_found": false,
+    "motion_playback_1x": "NOT_TESTED",
+    "audio_listening": "NOT_TESTED",
+    "g2_overall": "NOT_TESTED",
+    "full_final_authorization": "NOT_GRANTED_BY_THIS_REVIEW"
+  },
+  "reviewed_pngs": [
+    {
+      "frame": 946,
+      "mode": "beauty",
+      "artifact_id": "16542268859",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16542268859/frame_000946.png",
+      "sha256": "73488d9e81e6ee090a8140e3a8d6860e5d4daddb3b08f06d3ac225acdbbab3c3",
+      "bytes": 295279,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 946,
+      "mode": "no_fx",
+      "artifact_id": "16542268859",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16542268859/no_fx/frame_000946.png",
+      "sha256": "b0c2e0425723afe1492486bb76b69bc9342ee94686f94bea9ff86447ba7370b4",
+      "bytes": 293339,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 947,
+      "mode": "no_fx",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/no_fx/frame_000947.png",
+      "sha256": "98b348864098dbde353468c7e3f5544f7554b10f37bbc52bc33ec1e9afa0cb9d",
+      "bytes": 293472,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 948,
+      "mode": "no_fx",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/no_fx/frame_000948.png",
+      "sha256": "12a2673fbda334395c5fff5ea8a09bc69659180cfd46b654b9214e37be2e465b",
+      "bytes": 293339,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 949,
+      "mode": "no_fx",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/no_fx/frame_000949.png",
+      "sha256": "d724b1ab0ea208a6878e5ebac42b61e99de8fe41206f56a4c8e562ec74a2fd39",
+      "bytes": 293671,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 950,
+      "mode": "no_fx",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/no_fx/frame_000950.png",
+      "sha256": "54e9b1b218f84fa83eb6c010007cbfc714338fdd2bb882d50ffad7895e50c90a",
+      "bytes": 293452,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 951,
+      "mode": "beauty",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/frame_000951.png",
+      "sha256": "3b3020e0c5db8ca309a1a2762a474e1e089843e604580edfb892fe0c7e1372f6",
+      "bytes": 296977,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 951,
+      "mode": "no_fx",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/no_fx/frame_000951.png",
+      "sha256": "a8394d912999a9b91660447b80d408704625f4cffaa96f2462cee4f467b34748",
+      "bytes": 294478,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 952,
+      "mode": "no_fx",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/no_fx/frame_000952.png",
+      "sha256": "b94c5aa98479693bf710698e4735d43f45d2f580590f31c5167dbcf9c1ad0cc2",
+      "bytes": 294134,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 953,
+      "mode": "no_fx",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/no_fx/frame_000953.png",
+      "sha256": "b612fc741ecc6faf518435a12f1a5f4eece6f0383dc24a76b1dac874284b768d",
+      "bytes": 294696,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 955,
+      "mode": "no_fx",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/no_fx/frame_000955.png",
+      "sha256": "49f8c02b1bfcf53827950742baf3d87ee4ebdc7864608e3c7a1875502c2e855f",
+      "bytes": 295186,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 956,
+      "mode": "beauty",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/frame_000956.png",
+      "sha256": "5ecfbc777b92934ac33d93aa1d1183701b4089b7a28dd71ce2207c07786010d9",
+      "bytes": 296118,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 956,
+      "mode": "no_fx",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/no_fx/frame_000956.png",
+      "sha256": "c07eed340384e7957d304b6738e7365af4e42f7a99a15cb0b7604242ccb6f1ff",
+      "bytes": 294214,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 957,
+      "mode": "no_fx",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/no_fx/frame_000957.png",
+      "sha256": "f50ef9604c22f448126b53879d519301eaa73fbcb39ac8d2b474d5a5afcd8143",
+      "bytes": 294767,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 959,
+      "mode": "no_fx",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/no_fx/frame_000959.png",
+      "sha256": "e7e8a069ef33b85975b5c5097375c0b9bce150316763fa0c8986d4d592817e6e",
+      "bytes": 294487,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 960,
+      "mode": "beauty",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/frame_000960.png",
+      "sha256": "3f83531a4d9248c208379359640d2364943c95a1da4146378f0a3f0bcfa51e86",
+      "bytes": 296578,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 960,
+      "mode": "no_fx",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/no_fx/frame_000960.png",
+      "sha256": "9cbd55844f51ae69c532a3593f6d9eb0dc5163889a2ebd326882666540604d84",
+      "bytes": 294555,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 961,
+      "mode": "no_fx",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/no_fx/frame_000961.png",
+      "sha256": "c55f7258b587a042ff21b8a8b8c5b638e59e0527efdef45b3d4cec3bce2e3ca0",
+      "bytes": 294518,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 964,
+      "mode": "beauty",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/frame_000964.png",
+      "sha256": "5ca978127a38da8bebeafdffb86a7f1910da423da9e8a5b92121fc826b1c51df",
+      "bytes": 297107,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 964,
+      "mode": "no_fx",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/no_fx/frame_000964.png",
+      "sha256": "c499cb09f285ff5d2c372d99e698550d907d74e5adfcacd1899ec5619606faf8",
+      "bytes": 295272,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 967,
+      "mode": "no_fx",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/no_fx/frame_000967.png",
+      "sha256": "50a6d599a60f9b42588c63fffff406c03dced4fe1b64d3788ea986308bc1350d",
+      "bytes": 294731,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 970,
+      "mode": "beauty",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/frame_000970.png",
+      "sha256": "3012dfb5c03d3c7ebd49e70fe6a6909d79c16adb0892f99d657a627881b64dee",
+      "bytes": 298607,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 970,
+      "mode": "no_fx",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/no_fx/frame_000970.png",
+      "sha256": "a4f58177b5fe5e63504c85cc5d7e71a3ea211d2f0dc41197b00c32ec996543fe",
+      "bytes": 296725,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 972,
+      "mode": "no_fx",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/no_fx/frame_000972.png",
+      "sha256": "7522e9d0761a6da1727181a685f6d8502bb0e9da303bfb0d93a002a37ad0a66f",
+      "bytes": 295868,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 973,
+      "mode": "beauty",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/frame_000973.png",
+      "sha256": "feaad6f626316d711bda3b35039f69f1e4253a0e0e7af22d08b11fb994a67251",
+      "bytes": 297363,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 973,
+      "mode": "no_fx",
+      "artifact_id": "16545082636",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545082636/no_fx/frame_000973.png",
+      "sha256": "1be479ba17e657b5ba1b731681592dd38899ea0f5f59dec8b052f8371c584746",
+      "bytes": 295820,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 974,
+      "mode": "beauty",
+      "artifact_id": "16543708357",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16543708357/frame_000974.png",
+      "sha256": "f8bce29b07ed6a1ad51caf5112c4a2b02f8856536d07daecd23e8014e46258ab",
+      "bytes": 298159,
+      "decoded_size": [
+        540,
+        960
+      ]
+    },
+    {
+      "frame": 974,
+      "mode": "no_fx",
+      "artifact_id": "16543708357",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16543708357/no_fx/frame_000974.png",
+      "sha256": "0876d6b4381aaf58471b1c9317c312e1d74278713050d16b0e94c6fa18d3cb83",
+      "bytes": 296540,
+      "decoded_size": [
+        540,
+        960
+      ]
+    }
+  ],
+  "evidence_boards": [
+    {
+      "file": "qa/G2_R05_FALL_NATIVE_BOARDS/01_recoil_hold.png",
+      "sha256": "24b6949028b1a49c32bd1c5557c2811259501d467f92004dde3ed5d9dacc7c11"
+    },
+    {
+      "file": "qa/G2_R05_FALL_NATIVE_BOARDS/02_fall_landing_rise.png",
+      "sha256": "664fcbdb3de69721b62c1316be5e23d0355de017c8872385e1d276f5ff9cc819"
+    },
+    {
+      "file": "qa/G2_R05_FALL_NATIVE_BOARDS/03_exit_boundary.png",
+      "sha256": "a363db7bb0b1cf92bb4f63661077e1cd37a27c9054afc297370094ff8af07d31"
+    },
+    {
+      "file": "qa/G2_R05_FALL_NATIVE_BOARDS/04_paired_hold_landing.png",
+      "sha256": "dc91c1ea302e9cacfcbf849b0f06b7f92e4407a50031d199976167e788917970"
+    },
+    {
+      "file": "qa/G2_R05_FALL_NATIVE_BOARDS/05_paired_recovery_boundary.png",
+      "sha256": "b241c762ba512516838e26fdb07f29037a3509973aa900dd6a7db159a37a75f9"
+    }
+  ],
+  "source_changes_performed": false,
+  "independent_issue_outside_scope": "Parent-reported chain visibility cutoff near783 is outside this fall review and is being handled separately in r06; this report does not close that issue."
+}

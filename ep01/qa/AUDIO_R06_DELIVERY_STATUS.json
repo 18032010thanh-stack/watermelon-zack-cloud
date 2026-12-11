@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "episode_id": "EP01_DISCIPLINE_MOTIVATION",
+  "revision": "r06",
+  "checked_at_bangkok": "2026-12-11T23:50:24+07:00",
+  "status": "TECHNICAL_AUDIO_READY_PERCEPTUAL_REVIEW_NOT_TESTED_MUSIC_RELEASE_BLOCKED",
+  "audio_generation_revision": "r05",
+  "measurement_revision": "r05",
+  "waveforms_modified": false,
+  "r06_change_scope": "Chain/obstacle visibility lifetimes only; audio events, actors, foot-contact/grounded states and all motion contacts are unchanged.",
+  "identity_checks": {
+    "audio_generation_revision": "r05",
+    "revalidated_for_revision": "r06",
+    "motion_r05_sha256": "437cf366fc94d4ea31faf32a10632bc25b4e454ab0f9580545b62e45508f9c6f",
+    "motion_r06_sha256": "2c93d83c584557dc21276e7f95fc9eaa8d85064a045b7bb9936354946df9fafe",
+    "all_1107_actor_pose_foot_contact_states_equal": true,
+    "all_1107_motion_contact_lists_equal": true,
+    "mismatched_frames": [],
+    "actor_state_stream_sha256": "41676ae62dcec202587d5d0a5d19ea9e3d39c2cb2185122ca3eb3cc3d5a9736b",
+    "contact_stream_sha256": "04c6c127761019deceb8737ae6337e63de4215ba9a2dd28691e9cefed81b79cc",
+    "shared_events_equal": true,
+    "shared_event_count": 21,
+    "current_contract_sha256": "47d74d149c7c502349971c924973a107a20de9f4d02ffca25095e3fe370ad319",
+    "waveform_hashes_unchanged": {
+      "SFX_ONLY.wav": "54137b3050f11f1e292da98f5754eb98d4dbf5698b3505adf9eed5a441ce2810",
+      "PRIVATE_SOURCE_REFERENCE_PLUS_SFX.wav": "2dc45a737a798e0b6349ca1170bc3097b45de4f62592327fd49d7719816ff100",
+      "PRIVATE_MUSIC_REFERENCE_NOT_CLEAN.wav": "b9431d185b15a798221ce7a8c0fc9a2695432615fd8c17e5379887d8a85bc4ef"
+    },
+    "cue_sha256_unchanged": "5ba17eac76b75e1e8be40de4eba00aeebff4e27639abec338bed482ebeb9ff34",
+    "footsteps": 86,
+    "cues": 162,
+    "bong_frame": 946,
+    "body_landing_frame": 960,
+    "recovery_steps": [
+      967,
+      971
+    ],
+    "actual_listening": "NOT_TESTED",
+    "audio_release": "AUDIO_RELEASE_BLOCKED",
+    "waveforms_modified": false
+  },
+  "unchanged_measurements": {
+    "SFX_ONLY.wav": {
+      "sha256": "54137b3050f11f1e292da98f5754eb98d4dbf5698b3505adf9eed5a441ce2810",
+      "sample_frames": 1771200,
+      "sample_rate": 48000,
+      "channels": 2,
+      "sample_width_bytes": 2,
+      "duration_s": 36.9,
+      "frame_count_at_30fps": 1107.0,
+      "sample_peak_dbfs": -5.979874,
+      "peak_4x_dbtp": -5.974347,
+      "clipped_samples": 0
+    },
+    "PRIVATE_SOURCE_REFERENCE_PLUS_SFX.wav": {
+      "sha256": "2dc45a737a798e0b6349ca1170bc3097b45de4f62592327fd49d7719816ff100",
+      "sample_frames": 1771200,
+      "sample_rate": 48000,
+      "channels": 2,
+      "sample_width_bytes": 2,
+      "duration_s": 36.9,
+      "frame_count_at_30fps": 1107.0,
+      "sample_peak_dbfs": -5.490529,
+      "peak_4x_dbtp": -5.48211,
+      "clipped_samples": 0
+    }
+  },
+  "measurement_basis": {
+    "file": "qa/AUDIO_R05_DELIVERY_STATUS.json",
+    "sha256": "c5517fbae6efce5879916366357b245b2ef2d7c0af92bf4d8136cb5ed9a67864",
+    "method": "Existing r05 PCM/FFmpeg measurements retained because current WAV hashes match exactly; no invented new listening or peak measurement."
+  },
+  "music": {
+    "attribution": "X-COOL (Super Slowed Instrumental) — tienanh109",
+    "provenance_file": "audio/MUSIC_PROVENANCE.json",
+    "provenance_sha256": "09ab8fa87b98d67bf2a23340734bcc4f3e82578c9352dff48cca2004381d3e26",
+    "private_composite_generation_revision": "r05",
+    "clean_file": null,
+    "exact_recording_waveform_match": "NOT_VERIFIED",
+    "clean_recording_edit_start_s": null,
+    "source_mix_edit_start_s": 0,
+    "rights": "UNVERIFIED",
+    "release_gate": "AUDIO_RELEASE_BLOCKED"
+  },
+  "readiness": {
+    "g3_audio_assembly_input": "TECHNICAL_PASS",
+    "actual_listening": "NOT_TESTED",
+    "contact_with_sound_review": "NOT_TESTED",
+    "continuous_full_1x_audiovisual_review": "NOT_TESTED",
+    "full_muted_narrative_review": "NOT_TESTED",
+    "g2_g3_g5_pass_inferred": false
+  }
+}

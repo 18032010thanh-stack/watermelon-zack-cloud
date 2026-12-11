@@ -607,7 +607,7 @@ def scene_state(frame,stage):
         break_point=_screen(_world(release_actors['discipline']['pose']['far_hand'],s720),stage)
         chain_b=_screen(_world(release_actors['motivation']['pose']['far_ankle'],s720),stage)
     props['chain']={'id':'tension_chain','a':chain_a,'b':chain_b,'break_point':break_point,
-                    'release_a':chain_a,'release_b':chain_b,'points':[chain_a,break_point,chain_b],'visible':540<=f<783,'opacity':smooth((f-540)/18),
+                    'release_a':chain_a,'release_b':chain_b,'points':[chain_a,break_point,chain_b],'visible':540<=f<798,'opacity':smooth((f-540)/18),
                     'impact_frame':720,'attach_frame':560,'age':max(0,f-720),'broken':f>=720,
                     'tension':keys(f,[(540,0),(560,.5),(590,.85),(680,.91),(719,1),(720,0)],True),
                     'source':d['far_hand']}
@@ -628,7 +628,7 @@ def scene_state(frame,stage):
             vx,vy=velocities[idx]
             center=add(origin,(vx*age,vy*age+.32*age*age))
         obstacles.append({'id':'obstacle_'+str(idx+1),'kind':kind,'center':_screen(center,stage),
-                          'visible':hit-22<=f<hit+42,'rotation':age*(.06+.03*idx),
+                          'visible':hit-22<=f<hit+63,'rotation':age*(.06+.03*idx),
                           'opacity':smooth((f-(hit-22))/4),'impact_frame':hit,'age':age,'impact_origin':_screen(_world(point,hs),stage)})
     props['obstacles']=obstacles
     contacts=[]

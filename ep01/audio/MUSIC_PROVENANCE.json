@@ -64,19 +64,20 @@
     "sources_used": "Primary artist upload and music-service catalogue pages; no pirate downloads or copyright-free claim pages used.",
     "actions": "Read only; created this provenance record. No messages, purchases, downloads or core-audio modifications."
   },
-  "existing_sfx_unchanged_sha256": "e7fcb9adf542b88c0cead535b5447dbb61b5cc6e74c04dcf385723eb28e09152",
   "delivery_revalidation": {
-    "revision": "r04",
-    "checked_at_bangkok": "2026-12-11T23:31:20+07:00",
-    "sfx_sha256": "e7fcb9adf542b88c0cead535b5447dbb61b5cc6e74c04dcf385723eb28e09152",
-    "private_composite_sha256": "f72154ecd464d82587443d81ab9f7fda86e19e618cf9a51db989c0d3c187a2b5",
-    "private_composite_generation_revision": "r03",
-    "private_composite_status": "UNCHANGED_REVALIDATED_FOR_R04_TIMELINE_INTERNAL_ONLY",
+    "revision": "r06",
+    "checked_at_bangkok": "2026-12-11T23:50:24+07:00",
+    "sfx_sha256": "54137b3050f11f1e292da98f5754eb98d4dbf5698b3505adf9eed5a441ce2810",
+    "private_composite_sha256": "2dc45a737a798e0b6349ca1170bc3097b45de4f62592327fd49d7719816ff100",
+    "private_composite_generation_revision": "r05",
+    "private_composite_status": "UNCHANGED_R05_COMPOSITE_REVALIDATED_FOR_R06_INTERNAL_ONLY",
+    "private_music_reference_unchanged_sha256": "b9431d185b15a798221ce7a8c0fc9a2695432615fd8c17e5379887d8a85bc4ef",
     "source_mix_edit_start_s": 0,
     "identified_clean_recording_edit_start_s": null,
     "exact_recording_waveform_match": "NOT_VERIFIED",
     "reuse_rights": "UNVERIFIED",
     "listening_status": "NOT_TESTED",
-    "note": "Attribution is identified; no clean master was acquired and no official-recording waveform/offset or reuse-license verification was performed. Existing WAVs were not modified."
-  }
+    "note": "Metadata-only r06 update. The r05 WAVs, source excerpt, gain, duck and tempo are byte-identical. All1107 actor/contact states and21 shared events match frozen r05. Attribution still does not establish a clean master, exact official-recording waveform/offset or reuse license."
+  },
+  "sfx_at_original_attribution_check_sha256": "e7fcb9adf542b88c0cead535b5447dbb61b5cc6e74c04dcf385723eb28e09152"
 }

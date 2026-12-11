@@ -2,7 +2,7 @@
   "schema_version": 3,
   "status": "IMPLEMENTED_UNDER_REVIEW",
   "episode_id": "EP01_DISCIPLINE_MOTIVATION",
-  "revision": "r05",
+  "revision": "r06",
   "user_idea": "Execute the supplied final EP01 script with all Master V3 rules.",
   "theme": "Discipline supports motivation",
   "message_one_sentence": "Motivation starts; discipline continues and helps motivation recover.",
@@ -620,7 +620,12 @@
       ],
       "pivots": "per-part local",
       "contact_anchors": "shared state.props/contact positions",
-      "state": "absolute-frame spawn/readable/contact/release/exit"
+      "state": "absolute-frame spawn/readable/contact/release/exit",
+      "active_frames": [
+        540,
+        798
+      ],
+      "first_zero_command_frame": 798
     },
     {
       "id": "shadow",
@@ -635,34 +640,52 @@
       "state": "absolute-frame spawn/readable/contact/release/exit"
     },
     {
-      "id": "obstacle0",
+      "id": "obstacle_1",
+      "step_lane": "Resolved deterministically by scene_state at frame",
+      "parts": [
+        "wood"
+      ],
+      "pivots": "per-part local",
+      "contact_anchors": "shared state.props/contact positions",
+      "state": "absolute-frame spawn/readable/contact/release/exit",
+      "impact_frame": 285,
+      "active_frames": [
+        263,
+        348
+      ],
+      "first_zero_command_frame": 335
+    },
+    {
+      "id": "obstacle_2",
       "step_lane": "Resolved deterministically by scene_state at frame",
       "parts": [
         "stone"
       ],
       "pivots": "per-part local",
       "contact_anchors": "shared state.props/contact positions",
-      "state": "absolute-frame spawn/readable/contact/release/exit"
+      "state": "absolute-frame spawn/readable/contact/release/exit",
+      "impact_frame": 310,
+      "active_frames": [
+        288,
+        373
+      ],
+      "first_zero_command_frame": 348
     },
     {
-      "id": "obstacle1",
+      "id": "obstacle_3",
       "step_lane": "Resolved deterministically by scene_state at frame",
       "parts": [
-        "block"
+        "metal"
       ],
       "pivots": "per-part local",
       "contact_anchors": "shared state.props/contact positions",
-      "state": "absolute-frame spawn/readable/contact/release/exit"
-    },
-    {
-      "id": "obstacle2",
-      "step_lane": "Resolved deterministically by scene_state at frame",
-      "parts": [
-        "can"
+      "state": "absolute-frame spawn/readable/contact/release/exit",
+      "impact_frame": 338,
+      "active_frames": [
+        316,
+        401
       ],
-      "pivots": "per-part local",
-      "contact_anchors": "shared state.props/contact positions",
-      "state": "absolute-frame spawn/readable/contact/release/exit"
+      "first_zero_command_frame": 401
     }
   ],
   "beats": [
@@ -818,9 +841,9 @@
         "npc2"
       ],
       "prop_ids": [
-        "obstacle0",
-        "obstacle1",
-        "obstacle2"
+        "obstacle_1",
+        "obstacle_2",
+        "obstacle_3"
       ],
       "events": [
         {
@@ -828,7 +851,7 @@
           "frame": 285,
           "contact_id": "npc_parry",
           "owner": "hero",
-          "target_id": "obstacle0",
+          "target_id": "obstacle_1",
           "anchor": {
             "space": "world_unzoomed",
             "source": "scene_state.contacts.npc_parry"
@@ -839,7 +862,7 @@
           "frame": 310,
           "contact_id": "npc_dodge",
           "owner": "hero",
-          "target_id": "obstacle1",
+          "target_id": "obstacle_2",
           "anchor": {
             "space": "world_unzoomed",
             "source": "scene_state.contacts.npc_dodge"
@@ -850,7 +873,7 @@
           "frame": 338,
           "contact_id": "npc_kick",
           "owner": "hero",
-          "target_id": "obstacle2",
+          "target_id": "obstacle_3",
           "anchor": {
             "space": "world_unzoomed",
             "source": "scene_state.contacts.npc_kick"

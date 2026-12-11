@@ -363,8 +363,15 @@ def motion_steps(cues):
     previous=motion.scene_state(0,stage_class(0,progress=motion.root_progress(0)))['actors']
     previous_hit={actor:-999 for actor,_,_,_ in cast}
     jump_start=jump_landing=None
+    gag_landing=next(q for q in cues if q['id']=='distraction_gag_fall')
+    gag_landing_contact=None
+    recovery_steps=[]
     for frame in range(1,FRAME_COUNT):
-        actors=motion.scene_state(frame,stage_class(frame,progress=motion.root_progress(frame)))['actors']
+        state=motion.scene_state(frame,stage_class(frame,progress=motion.root_progress(frame)))
+        actors=state['actors']
+        if frame==gag_landing['frame']:
+            gag_landing_contact=next((q for q in state.get('contacts',[]) if
+                q.get('id')==gag_landing['event_or_contact_id'] and q.get('frame')==frame and q.get('gap',1e9)<=3),None)
         if frame<75:
             if previous['motivation']['grounded'] and not actors['motivation']['grounded']:
                 jump_start=frame-1
@@ -375,7 +382,9 @@ def motion_steps(cues):
             prior=previous[actor]
             if not current.get('grounded',True) or current.get('opacity',1)<.18:
                 continue
-            if current['progress']<prior['progress']:
+            recovery=(actor=='distraction' and gag_landing_contact is not None and
+                      gag_landing['frame']<frame<=gag_landing['frame']+13)
+            if current['progress']<prior['progress'] and not recovery:
                 continue
             before={q['side']:q for q in prior.get('foot_contacts',[])}
             for foot in current.get('foot_contacts',[]):
@@ -385,6 +394,8 @@ def motion_steps(cues):
                     # A full-body landing has one stronger explicit cue.
                     if actor=='motivation' and frame<75 and (jump_landing and abs(frame-jump_landing)<4):
                         continue
+                    if actor=='distraction' and frame==gag_landing['frame']:
+                        continue  # The shared full-body landing cue already covers this contact.
                     gain=base_gain
                     if actor=='motivation' and 360<=frame<450:
                         gain-=3*(frame-360)/90
@@ -395,14 +406,20 @@ def motion_steps(cues):
                         'foot':{'side':foot['side'],'step':foot['step'],'lane':foot['lane']}})
                     count+=1
                     previous_hit[actor]=frame
+                    if recovery:
+                        cues[-1]['note']='Derived from a supported recovery replant; backward root progress is intentional'
+                        recovery_steps.append(frame)
         previous=actors
     for cue in cues:
         if cue['id']=='race_jump_takeoff' and jump_start is not None:cue['frame']=jump_start
         if cue['id']=='race_jump_air' and jump_start is not None:cue['frame']=jump_start+2
         if cue['id']=='race_landing' and jump_landing is not None:cue['frame']=jump_landing
     return {"status":"SYNCED_TO_FOOT_CONTACT_STATES", "count":count,
-            "method":"Grounded foot transitions swing/airborne to stance, only visible and forward-moving actors; actual jump landing",
+            "method":"Visible grounded swing/airborne-to-stance transitions during forward gait or verified supported recovery; full-body landing replaces simultaneous footstep",
             "opening_jump":{"takeoff_frame":jump_start,"landing_frame":jump_landing},
+            "clock_fall_landing":{"frame":gag_landing['frame'],"event_or_contact_id":gag_landing['event_or_contact_id'],
+                "contact_gap_px":gag_landing_contact.get('gap') if gag_landing_contact else None,
+                "body_hit_replaces_simultaneous_footstep":True,"recovery_footstep_frames":recovery_steps},
             "stage_source_sha256":sha(ROOT/"ep01_stage.py"),
             "motion_source_sha256":hashlib.sha256(motion_source).hexdigest()}
 
@@ -540,9 +557,11 @@ def run(args):
         files.append(music_path)
         stats["PRIVATE_MUSIC_REFERENCE_NOT_CLEAN"]=audio_stats(music*private_gain)
         source_ref={"file_name":ref.name,"sha256":sha(ref),"edit_start_s":0,"duration_s":DURATION,
+                    "generation_revision":args.revision,
                     "gain_db":-7.0,"clean_music":False,"tempo_changed":False,"time_stretch":False,
                     "private_only":True,"publication_rights":"UNVERIFIED",
-                    "legacy_sfx_presence":"POSSIBLE_NOT_LISTENED","music_identity":"UNVERIFIED",
+                    "legacy_sfx_presence":"POSSIBLE_NOT_LISTENED","music_identity":"ATTRIBUTION_IDENTIFIED_EXACT_AUDIO_MATCH_UNVERIFIED",
+                    "music_provenance_file":"audio/MUSIC_PROVENANCE.json","clean_recording_edit_start_s":None,
                     "gag_duck":{"contact_frame":bong_frame,"attack_ms":20,"hold_ms":140,"release_ms":180,"depth_db":6},
                     "additional_mix_attenuation_db":round(20*math.log10(private_gain),4)}
     receipt={"episode_id":"EP01_DISCIPLINE_MOTIVATION","revision":args.revision,
@@ -558,7 +577,7 @@ def run(args):
              "files":[{"file":p.name,"bytes":p.stat().st_size,"sha256":sha(p),
                        "public_safe_no_third_party_samples":not p.name.startswith('PRIVATE_')} for p in files],
              "limitations":["No available tool performs real audio listening; waveform and codec checks do not establish listening pass.",
-                            "Supplied source is a private mixed reference with unknown song identity, uncleared music rights and possible old story SFX.",
+                            "Source-video music attribution is documented in MUSIC_PROVENANCE.json; exact clean recording, edit offset and reuse rights remain unverified, with possible old story SFX.",
                             "Private composite is for internal cue comparison only; it is not a release-ready music mix.",
                             "Footstep sync is numerical and must be reviewed against actual motion playback."]}
     (dest/"AUDIO_QA.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n")
@@ -573,7 +592,7 @@ def run(args):
         "48 kHz stereo, exactly 36.9 s / 1,771,200 samples for each full stem and mix.\n"
         "SFX_ONLY.wav includes original procedural effects; no music.\n"
         "PRIVATE_ files contain supplied source audio: internal cue comparison only. Never upload them to public GitHub.\n"
-        "They are not clean music stems. Original song title and publication rights remain unverified.\n"
+        "They are not clean music stems. See MUSIC_PROVENANCE.json for identified attribution; exact audio match, clean recording offset and publication rights remain unverified.\n"
         "BONG is synthesized metallic resonance at F946 (unless event override changes it), with decay.\n"
         "No real listening or picture-plus-sound playback review has occurred: NOT_TESTED.\n"
         "This package is not release approved. See AUDIO_QA.json for measured technical values.\n"

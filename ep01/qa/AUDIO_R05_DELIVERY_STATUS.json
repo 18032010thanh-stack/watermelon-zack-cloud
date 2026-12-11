@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "episode_id": "EP01_DISCIPLINE_MOTIVATION",
+  "revision": "r05",
+  "checked_at_bangkok": "2026-12-11T23:43:22+07:00",
+  "status": "TECHNICAL_AUDIO_READY_PERCEPTUAL_REVIEW_NOT_TESTED_MUSIC_RELEASE_BLOCKED",
+  "change_reason": "Native clock-fall correction introduced real supported recovery foot placements. The old forward-progress-only filter omitted these backward-progress replants.",
+  "change_scope": {
+    "motion_sha256": "437cf366fc94d4ea31faf32a10632bc25b4e454ab0f9580545b62e45508f9c6f",
+    "audited_window_inclusive": [
+      940,
+      975
+    ],
+    "added_footsteps": [
+      967,
+      971
+    ],
+    "added_footstep_gain_db": -29,
+    "full_body_landing_frame": 960,
+    "landing_event_or_contact_id": "clock_distraction_fall",
+    "declared_motion_landing_gap_px": 0.0,
+    "no_distraction_footstep_at_body_landing": true,
+    "all_160_existing_cues_timing_gain_pan_assets_unchanged": true,
+    "new_cue_count": 162,
+    "new_footstep_count": 86,
+    "waveforms_actually_rebuilt": true
+  },
+  "measurements": {
+    "SFX_ONLY.wav": {
+      "sha256": "54137b3050f11f1e292da98f5754eb98d4dbf5698b3505adf9eed5a441ce2810",
+      "prior_r04_sha256": "e7fcb9adf542b88c0cead535b5447dbb61b5cc6e74c04dcf385723eb28e09152",
+      "sample_frames": 1771200,
+      "sample_rate": 48000,
+      "channels": 2,
+      "sample_width_bytes": 2,
+      "duration_s": 36.9,
+      "frame_count_at_30fps": 1107.0,
+      "sample_peak_dbfs": -5.979874,
+      "peak_4x_dbtp": -5.974347,
+      "clipped_samples": 0,
+      "changed_sample_frames": 12298,
+      "changes_only_within_added_footstep_assets": true,
+      "changed_sample_bounds_inclusive": [
+        1547201,
+        1559816
+      ],
+      "ffmpeg_ebur128_summary": "Integrated loudness:\n    I:         -29.1 LUFS\n    Threshold: -39.9 LUFS\n\n  Loudness range:\n    LRA:        13.9 LU\n    Threshold: -49.8 LUFS\n    LRA low:   -36.9 LUFS\n    LRA high:  -23.0 LUFS\n\n  True peak:\n    Peak:       -6.0 dBFS"
+    },
+    "PRIVATE_SOURCE_REFERENCE_PLUS_SFX.wav": {
+      "sha256": "2dc45a737a798e0b6349ca1170bc3097b45de4f62592327fd49d7719816ff100",
+      "prior_r04_sha256": "f72154ecd464d82587443d81ab9f7fda86e19e618cf9a51db989c0d3c187a2b5",
+      "sample_frames": 1771200,
+      "sample_rate": 48000,
+      "channels": 2,
+      "sample_width_bytes": 2,
+      "duration_s": 36.9,
+      "frame_count_at_30fps": 1107.0,
+      "sample_peak_dbfs": -5.490529,
+      "peak_4x_dbtp": -5.48211,
+      "clipped_samples": 0,
+      "changed_sample_frames": 12283,
+      "changes_only_within_added_footstep_assets": true,
+      "changed_sample_bounds_inclusive": [
+        1547201,
+        1559830
+      ],
+      "ffmpeg_ebur128_summary": "Integrated loudness:\n    I:         -19.0 LUFS\n    Threshold: -29.1 LUFS\n\n  Loudness range:\n    LRA:         5.8 LU\n    Threshold: -38.9 LUFS\n    LRA low:   -23.2 LUFS\n    LRA high:  -17.4 LUFS\n\n  True peak:\n    Peak:       -5.5 dBFS"
+    }
+  },
+  "cue_file": {
+    "file": "audio/AUDIO_CUES.json",
+    "sha256": "5ba17eac76b75e1e8be40de4eba00aeebff4e27639abec338bed482ebeb9ff34",
+    "primary_shared_events": 21,
+    "primary_nominal_start_error_samples": 0
+  },
+  "bong": {
+    "frame": 946,
+    "event_or_contact_id": "clock_hit",
+    "start_sample": 1513600,
+    "duration_s": 1.62,
+    "asset_sha256_unchanged": "2f24657e1115b872b81878191e22e505232e9c416b79bce62f43b4de8a27465a",
+    "tail_truncated": false,
+    "listening_acceptance": "NOT_TESTED"
+  },
+  "music": {
+    "provenance_file": "audio/MUSIC_PROVENANCE.json",
+    "provenance_sha256": "dedb9d922e17f1d1a92d13be6bd3a99a5fbe781077f7ff87d64556b4b2f7e08b",
+    "attribution": "X-COOL (Super Slowed Instrumental) — tienanh109",
+    "catalogue_candidate": "X-COOL! (Instrumental - Super Slowed) — tienanh109 / HDN / hailong140; 2026 TAZ8 Records",
+    "private_composite_generation_revision": "r05",
+    "private_only": true,
+    "source_mix_sha256": "81b031e6decc9b4a61a36e51f7762551606bdf5c55aafd940ca39824418013a9",
+    "processed_private_music_reference_unchanged_sha256": "b9431d185b15a798221ce7a8c0fc9a2695432615fd8c17e5379887d8a85bc4ef",
+    "source_mix_edit_start_s": 0,
+    "time_stretch": false,
+    "clean_file": null,
+    "exact_recording_match": "NOT_VERIFIED",
+    "clean_recording_edit_start_s": null,
+    "rights": "UNVERIFIED",
+    "release_gate": "AUDIO_RELEASE_BLOCKED",
+    "legacy_sfx_presence": "POSSIBLE_NOT_LISTENED"
+  },
+  "readiness": {
+    "g3_audio_assembly_input": "TECHNICAL_PASS",
+    "actual_contact_with_sound_review": "NOT_TESTED",
+    "full_uninterrupted_1x_audiovisual_review": "NOT_TESTED",
+    "full_muted_narrative_review": "NOT_TESTED",
+    "g2_g3_g5_pass_inferred": false,
+    "note": "Waveform and numeric contact checks do not establish perceived sync, material character, masking, comedy timing or quality approval."
+  },
+  "source_identities": {
+    "ep01_motion.py": "437cf366fc94d4ea31faf32a10632bc25b4e454ab0f9580545b62e45508f9c6f",
+    "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+    "ep01_contract.py": "8875560d62a83200d25ff68f508e2b9c2a88728540ae9882412f153ddb2a287e",
+    "build_audio.py": "f84927e4cb471442fc58b612076c40c38bc178f3067ab7e9a13a7da61ab7768e"
+  },
+  "historical_status": "qa/AUDIO_R04_DELIVERY_STATUS.json describes the prior r04 waveforms; this report supersedes it for current delivery."
+}

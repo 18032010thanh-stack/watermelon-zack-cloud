@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Merge the explicit r04 reuse selection with strictly verified r05 beauty frames.
+"""Merge pinned historical selections with strictly verified current beauty frames.
 
 Example:
   python merge_scoped_preview.py --old-source ../ep01_frozen_r04 \
     --old-collection verified_g2_r04_profile --old-expected qa/R05_REUSE_OLD_FRAMES.json \
     --current-source . --current-collection verified_r05 --output verified_g3_r05
 
+For r06 also require --current-revision r06 --intermediate-source ../ep01_frozen_r05
+--intermediate-collection verified_g2_r05 --intermediate-expected <r05-whitelist.json>.
 The current collection option may be repeated for disjoint repair/G3 collections.
-Its exact union must be the complement of old-expected in 0..1106. No overlap,
+Its exact union must complement both historical whitelists in 0..1106. No overlap,
 fallback, changed old frame, no-FX input, or perceptual approval is accepted.
 Original artifacts/receipts are revalidated with the unchanged strict collector.
 Scope is recomputed in isolated workers over byte-frozen source copies, never
@@ -41,6 +43,10 @@ PROFILE = {"width": 540, "height": 960, "fps": 30, "samples": 16, "seed": 411201
            "reference_pixels_used": False, "source_frame_mapping": "blender=source+1", "no_fx": False}
 OLD_HEAD = "51b6b75683fa1501f59279b54744524bbeb52a54"
 OLD_RUN = 48823365040
+HISTORICAL = {
+    "r04": (OLD_HEAD, OLD_RUN, "g2-r04-motion-pairs"),
+    "r05": ("6d41c2da624a76dee710dff9dd92cf18d8e6b01c", 48827700580, "g2-r05-repair-pairs"),
+}
 FONT = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
 
 
@@ -85,7 +91,7 @@ def backend_check(old, current, old_hashes, current_hashes):
     require(signature(old, "render.py") == signature(current, "render.py"),
             "Native render adapter/runtime setup changed outside captured canvas assembly")
     require(signature(old, "ep01_contract.py") == signature(current, "ep01_contract.py"),
-            "Episode contract changed beyond the r04 to r05 revision label")
+            "Episode contract changed beyond the revision label")
 
 
 def snapshot_worker(root, frames_path, output):
@@ -146,7 +152,11 @@ def scope_check(old, current, old_hashes, current_hashes, frames):
     return a, b
 
 
-def verify_collection(directory, hashes, constants, old=False):
+def verify_collection(directory, hashes, constants, old=False, historical_revision=None):
+    historical_revision = historical_revision or ("r04" if old else None)
+    require(historical_revision is None or historical_revision in HISTORICAL, "Unsupported historical revision")
+    if historical_revision:
+        require(constants["REVISION"] == historical_revision, "Historical package revision mismatch")
     raw, record = C.json_bytes(directory / "merged_receipt.json")
     require(record.get("schema") == "ep01.verified-frame-collection.v1" and
             record.get("status") == "TECHNICAL_PASS" and record.get("mode") == "beauty",
@@ -188,9 +198,10 @@ def verify_collection(directory, hashes, constants, old=False):
                 continue
             require(frame not in rows, "Duplicate frame across original artifacts")
             require(claimed[frame] == dict(row, decode="PASS"), "Collected frame differs from authenticated original receipt")
-            if old:
-                require(row["head_sha"] == OLD_HEAD and row["run_id"] == OLD_RUN and
-                        row["request_id"] == "g2-r04-motion-pairs", "Old input is not the original r04 G2 run")
+            if historical_revision:
+                head, run, request = HISTORICAL[historical_revision]
+                require((row["head_sha"], row["run_id"], row["request_id"]) == (head, run, request),
+                        f"Historical input is not the pinned {historical_revision} G2 run")
             rows[frame] = {**row, "original_source_file": row["source_file"],
                            "source_file": str(directory / row["file"]),
                            "collection_receipt_sha256": C.digest(raw), "collection_directory": str(directory)}
@@ -210,13 +221,23 @@ def verify_collection(directory, hashes, constants, old=False):
     return {r["frame"]: r for r in verified}, tracked
 
 
-def select_frames(old_rows, current_groups, old_expected):
+def select_frames(old_rows, current_groups, old_expected, *, intermediate_rows=None,
+                  intermediate_expected=None, current_revision="r05"):
+    require(current_revision in {"r05", "r06"}, "Unsupported current revision")
+    require((current_revision == "r06" and intermediate_rows is not None and intermediate_expected is not None) or
+            (current_revision == "r05" and intermediate_rows is None and intermediate_expected is None),
+            "r06 requires the intermediate source; r05 must remain a two-source merge")
     require(set(old_expected) <= set(old_rows), "Old expected frames absent from old collection")
     selected = {f: dict(old_rows[f], provenance_revision="r04", reuse="RECOMPUTED_IDENTICAL_CANVAS_INPUTS") for f in old_expected}
+    if intermediate_rows is not None:
+        require(set(intermediate_expected) <= set(intermediate_rows), "Intermediate expected frames absent from collection")
+        for frame in intermediate_expected:
+            require(frame not in selected, f"Duplicate/overlapping historical selected frame {frame}")
+            selected[frame] = dict(intermediate_rows[frame], provenance_revision="r05", reuse="RECOMPUTED_IDENTICAL_CANVAS_INPUTS")
     for group in current_groups:
         for frame, row in group.items():
             require(frame not in selected, f"Duplicate/overlapping selected frame {frame}; old whitelist cannot be overridden")
-            selected[frame] = dict(row, provenance_revision="r05", reuse="CURRENT_SOURCE")
+            selected[frame] = dict(row, provenance_revision=current_revision, reuse="CURRENT_SOURCE")
     require(set(selected) == set(range(1107)), "Exact 0..1106 coverage failed; missing=" + str(sorted(set(range(1107)) - set(selected))))
     return selected
 
@@ -224,27 +245,50 @@ def select_frames(old_rows, current_groups, old_expected):
 def merge(args):
     output = args.output.resolve()
     require(not output.exists(), f"Output already exists: {output}")
-    old, current = args.old_source.resolve(), args.current_source.resolve()
-    old_hashes, old_constants = package(old, "r04")
-    current_hashes, current_constants = package(current, "r05")
-    frozen_raw, frozen = C.json_bytes(old / "FROZEN_SOURCE.json")
-    require(frozen.get("head_sha") == OLD_HEAD and frozen.get("render_dependencies") == old_hashes,
-            "Frozen r04 source catalogue differs from actual ten module bytes")
-    selection_raw, selection = C.json_bytes(args.old_expected.resolve())
-    selected_old = C.frame_list(selection, "old-expected", 1107)
-    old_rows, tracked = verify_collection(args.old_collection.resolve(), old_hashes, old_constants, old=True)
-    tracked.update({old / "FROZEN_SOURCE.json": C.digest(frozen_raw), args.old_expected.resolve(): C.digest(selection_raw)})
-    snapshots = scope_check(old, current, old_hashes, current_hashes, selected_old)
+    revision = getattr(args, "current_revision", "r05")
+    intermediate = [getattr(args, "intermediate_" + key, None) for key in ("source", "collection", "expected")]
+    require(revision in {"r05", "r06"} and
+            ((revision == "r06" and all(intermediate)) or (revision == "r05" and not any(intermediate))),
+            "r06 requires all three intermediate inputs; r05 does not accept intermediate inputs")
+    current = args.current_source.resolve()
+    current_hashes, current_constants = package(current, revision)
+    packages, tracked, historical = {revision: (current, current_hashes)}, {}, {}
+    def history(label, source_path, collection_path, expected_path):
+        source = source_path.resolve()
+        hashes, constants = package(source, label)
+        frozen_raw, frozen = C.json_bytes(source / "FROZEN_SOURCE.json")
+        require(frozen.get("head_sha") == HISTORICAL[label][0] and frozen.get("render_dependencies") == hashes,
+                f"Frozen {label} catalogue differs from actual ten module bytes")
+        selection_raw, selection = C.json_bytes(expected_path.resolve())
+        expected = C.frame_list(selection, label + " expected", 1107)
+        rows, files = verify_collection(collection_path.resolve(), hashes, constants, historical_revision=label)
+        require(set(expected) <= set(rows), f"Expected {label} frames absent from its verified collection")
+        snapshots = scope_check(source, current, hashes, current_hashes, expected)
+        packages[label] = (source, hashes)
+        tracked.update(files)
+        tracked.update({source / "FROZEN_SOURCE.json": C.digest(frozen_raw), expected_path.resolve(): C.digest(selection_raw)})
+        return {"rows": rows, "expected": expected, "snapshots": snapshots}
+    historical["r04"] = history("r04", args.old_source, args.old_collection, args.old_expected)
+    if revision == "r06":
+        historical["r05"] = history("r05", *intermediate)
+    snapshots = historical["r04"]["snapshots"]
+    require(all(h["snapshots"][0]["font_sha256"] == snapshots[0]["font_sha256"] for h in historical.values()),
+            "Font changed between historical scope comparisons")
     groups = []
     for path in args.current_collection:
         rows, files = verify_collection(path.resolve(), current_hashes, current_constants)
         groups.append(rows)
         tracked.update(files)
-    selected = select_frames(old_rows, groups, selected_old)
-    for p in [args.old_collection, *args.current_collection]:
+    selected_old = historical["r04"]["expected"]
+    inter = historical.get("r05", {})
+    selected = select_frames(historical["r04"]["rows"], groups, selected_old,
+                             intermediate_rows=inter.get("rows"), intermediate_expected=inter.get("expected"),
+                             current_revision=revision)
+    inputs = [args.old_collection, *args.current_collection] + ([intermediate[1]] if revision == "r06" else [])
+    for p in inputs:
         require(not output.is_relative_to(p.resolve()), "Output must be outside input collections")
-    require(package(old, "r04")[0] == old_hashes and package(current, "r05")[0] == current_hashes,
-            "Source dependencies changed during merge")
+    stable = lambda: all(package(source, label)[0] == hashes for label, (source, hashes) in packages.items())
+    require(stable(), "Source dependencies changed during merge")
     require(all(C.file_digest(p) == h for p, h in tracked.items()), "Input receipt/archive changed during merge")
     output.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=".scope-merge-", dir=output.parent))
@@ -257,24 +301,28 @@ def merge(args):
             os.link(src, dst, follow_symlinks=False)
             require(fingerprint(dst.stat()) == row["_fingerprint"] and C.file_digest(dst) == row["sha256"],
                     "Output hardlink does not preserve verified PNG")
-        require(package(old, "r04")[0] == old_hashes and package(current, "r05")[0] == current_hashes,
-                "Sources changed before publication of merge receipt")
-        scope_rows = {r["frame"]: r for r in snapshots[0]["frames"]}
+        require(stable(), "Sources changed before publication of merge receipt")
+        scope_rows = {r["frame"]: dict(r, historical_revision=label, compared_to_revision=revision)
+                      for label, h in historical.items() for r in h["snapshots"][0]["frames"]}
+        snapshot_files = {"scope_old": snapshots[0], "scope_current": snapshots[1]}
+        if revision == "r06":
+            snapshot_files.update(scope_intermediate=inter["snapshots"][0], scope_current_for_intermediate=inter["snapshots"][1])
         receipt = {"schema": "ep01.scoped-preview-merge.v1", "status": "TECHNICAL_PASS",
                    "quality_approval": "NOT_ASSERTED", "playback_status": "NOT_TESTED", "media_decode": "PASS",
-                   "task_id": current_constants["TASK_ID"], "revision": "r05", "mode": "beauty",
+                   "task_id": current_constants["TASK_ID"], "revision": revision, "mode": "beauty",
                    "visual_profile": PROFILE, "frame_count": 1107, "expected_frames": list(range(1107)),
                    "missing_frames": [], "duplicate_frames": [], "old_expected_frames": selected_old,
-                   "render_dependencies": {"r04": old_hashes, "r05": current_hashes},
+                   "intermediate_expected_frames": inter.get("expected", []),
+                   "render_dependencies": {label: hashes for label, (_, hashes) in packages.items()},
                    "scope_method": "Recomputed fresh -I -B subprocesses over exact source-byte copies; canonical hashes of ordered commands, native label avoidance and every other Canvas instance attribute. Identical native backend and contract except revision label required.",
-                   "scope_snapshots": {"old": digest(snapshots[0]), "current": digest(snapshots[1])},
+                   "scope_snapshots": {label.removeprefix("scope_"): digest(value) for label, value in snapshot_files.items()},
                    "font_scope_sha256": snapshots[0]["font_sha256"],
                    "script_sha256": C.file_digest(Path(__file__).resolve()),
                    "strict_collector_sha256": C.file_digest(HERE / "collect_verified_frames.py"),
                    "created_at": dt.datetime.now(dt.timezone.utc).isoformat(),
                    "frames": [{**{k: v for k, v in selected[f].items() if not k.startswith("_")},
                                **({"recomputed_scope": scope_rows[f]} if f in scope_rows else {})} for f in range(1107)]}
-        for label, value in [("scope_old", snapshots[0]), ("scope_current", snapshots[1]), ("merged_receipt", receipt)]:
+        for label, value in list(snapshot_files.items()) + [("merged_receipt", receipt)]:
             (staging / (label + ".json")).write_text(json.dumps(value, indent=2) + "\n")
         require(not output.exists(), "Output appeared during merge")
         staging.rename(output)
@@ -287,8 +335,9 @@ def merge(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--snapshot-worker", nargs=3, type=Path, help=argparse.SUPPRESS)
-    for name in ("old-source", "old-collection", "old-expected", "current-source", "output"):
+    for name in ("old-source", "old-collection", "old-expected", "intermediate-source", "intermediate-collection", "intermediate-expected", "current-source", "output"):
         parser.add_argument("--" + name, type=Path)
+    parser.add_argument("--current-revision", choices=("r05", "r06"), default="r05")
     parser.add_argument("--current-collection", type=Path, action="append")
     args = parser.parse_args()
     try:
@@ -301,7 +350,9 @@ def main():
         print(json.dumps({"status": "REJECTED", "reason": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2
     print(json.dumps({"status": result["status"], "frame_count": result["frame_count"],
-                      "reused_r04_frames": len(result["old_expected_frames"]), "receipt": str(args.output.resolve() / "merged_receipt.json")}))
+                      "reused_r04_frames": len(result["old_expected_frames"]),
+                      "reused_r05_frames": len(result["intermediate_expected_frames"]),
+                      "receipt": str(args.output.resolve() / "merged_receipt.json")}))
     return 0
 
 

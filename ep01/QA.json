@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "episode_id": "EP01_DISCIPLINE_MOTIVATION",
-  "revision": "r05",
-  "stage": "G2_R05_REPAIR_RETEST_DISPATCH",
+  "revision": "r06",
+  "stage": "G3_REVIEW_MEDIA_COMPLETION_WITH_R06_EXIT_REPAIR",
   "status_values": [
     "PASS",
     "FAIL",
@@ -271,7 +271,11 @@
       "observed": "Actual G2 beauty/no-FX: solid shadow forearm persists through869 then disappears870; palm shell also retired abruptly.",
       "module": "ep01_props.py",
       "fix": "Continuous forearm retract/thin/fade and palm shrink/fade; rerender changed scope.",
-      "status": "FIX_IMPLEMENTED_PENDING_NATIVE_RETEST"
+      "status": "RESOLVED",
+      "retest_evidence": [
+        "qa/G1_R05_SHADOW_RETEST.json",
+        "qa/R05_REPAIR_SCOPE_SUMMARY.json"
+      ]
     },
     {
       "id": "V05",
@@ -283,7 +287,41 @@
       "observed": "Actual post-BONG sequence only bends/steps down; lacks scripted comic hold and fall onto stair before final attack.",
       "module": "ep01_motion.py",
       "fix": "Keep hit946/clock flight fixed; author bounded antagonist recoil/hold/fall/recovery.",
-      "status": "FIX_IMPLEMENTED_PENDING_NATIVE_RETEST"
+      "status": "RESOLVED",
+      "retest_evidence": [
+        "qa/G1_R05_FALL_RETEST.json",
+        "qa/R05_REPAIR_SCOPE_SUMMARY.json"
+      ]
+    },
+    {
+      "id": "V06",
+      "severity_BLOCKER_MAJOR_MINOR": "MAJOR",
+      "frame_range": [
+        783,
+        798
+      ],
+      "observed": "Actual Blender F782→783: chain tail and three falling links disappear before leaving the frame.",
+      "module": "ep01_motion.py visibility bounds",
+      "status": "FIX_IMPLEMENTED_PENDING_NATIVE_RETEST",
+      "evidence": [
+        "qa/G2_R05_CHAIN_EXIT.jpg"
+      ],
+      "fix": "Extend visibility without modifying fall trajectories until all geometry is outside render viewport."
+    },
+    {
+      "id": "V07",
+      "severity_BLOCKER_MAJOR_MINOR": "MAJOR",
+      "frame_range": [
+        327,
+        401
+      ],
+      "observed": "Command/camera audit: wood remains in viewport326 then cuts327; metal remains in viewport379 then cuts380.",
+      "module": "ep01_motion.py visibility bounds",
+      "status": "FIX_IMPLEMENTED_PENDING_NATIVE_RETEST",
+      "evidence": [
+        "qa/OBSTACLE_EXIT_CULL_SCOPE_R05.json"
+      ],
+      "fix": "Extend visibility without modifying fall trajectories until all geometry is outside render viewport."
     }
   ],
   "issue_fields": [
@@ -299,10 +337,10 @@
   ],
   "approved_by": null,
   "approval_scope": null,
-  "next_action": "Render117paired repair/complete-shadow frames; inspect6native stillpairs; reconcile all1107render input scopes; then render388missingpreview frames. Native final guard remains closed.",
+  "next_action": "Render403 current540p frames with paired noFX; inspect chain/obstacle exits; merge602 r04+102 r05+403 r06 exactframes with recomputed scoped identity. Assemble full1107frame/36.9s review video and verify. Listening/continuous1x remainNOT_TESTED; nativefinalclosed.",
   "review_authority": "AI_SELF_REVIEW_IF_FULL_TASK",
   "task_scope": "full_production",
-  "reviewed_revision": "r04",
+  "reviewed_revision": "r05",
   "review_rounds": [
     {
       "round_number": 0,
@@ -393,6 +431,6 @@
   ],
   "user_approval_status": "NOT_REQUESTED",
   "publication_authorization": false,
-  "motion_source_sha256": "437cf366fc94d4ea31faf32a10632bc25b4e454ab0f9580545b62e45508f9c6f",
-  "source_change_summary": "r05: continuous shadow retreat/dissolve after836; antagonist comic hold/fall947..972 with landing960. Contract changes only revision. Exact whole-episode scoped reuse proof is being computed."
+  "motion_source_sha256": "2c93d83c584557dc21276e7f95fc9eaa8d85064a045b7bb9936354946df9fafe",
+  "source_change_summary": "Keep falling chain/wood/metal visible until they exit the viewport; trajectories, poses, events and audio timing unchanged."
 }

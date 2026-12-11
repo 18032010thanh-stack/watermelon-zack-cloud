@@ -1,36 +1,46 @@
 {
-  "revision": "r03",
-  "motion_sha256": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
+  "revision": "r06",
+  "motion_sha256": "2c93d83c584557dc21276e7f95fc9eaa8d85064a045b7bb9936354946df9fafe",
+  "build_audio_sha256": "f84927e4cb471442fc58b612076c40c38bc178f3067ab7e9a13a7da61ab7768e",
+  "checked_at_bangkok": "2026-12-11T23:43:22+07:00",
   "listening_status": "NOT_TESTED",
+  "picture_sync_review": "NOT_TESTED",
+  "scope": "Unchanged r05 WAVs revalidated for r06. Prior actual waveform measurements remain applicable by exact SHA256 equality; no resynthesis or new listening occurred.",
   "SFX_ONLY.wav": {
-    "sha256": "e7fcb9adf542b88c0cead535b5447dbb61b5cc6e74c04dcf385723eb28e09152",
+    "sha256": "54137b3050f11f1e292da98f5754eb98d4dbf5698b3505adf9eed5a441ce2810",
+    "prior_r04_sha256": "e7fcb9adf542b88c0cead535b5447dbb61b5cc6e74c04dcf385723eb28e09152",
     "ffmpeg_ebur128_summary": "Integrated loudness:\n    I:         -29.1 LUFS\n    Threshold: -39.9 LUFS\n\n  Loudness range:\n    LRA:        13.9 LU\n    Threshold: -49.8 LUFS\n    LRA low:   -36.9 LUFS\n    LRA high:  -23.0 LUFS\n\n  True peak:\n    Peak:       -6.0 dBFS",
     "wav": {
       "frames": 1771200,
       "sample_rate": 48000,
       "channels": 2,
       "sample_width_bytes": 2
-    }
+    },
+    "peak_4x_dbtp": -5.974347,
+    "clipped_samples": 0,
+    "changes_only_within_added_footstep_assets": true,
+    "changed_sample_bounds_inclusive": [
+      1547201,
+      1559816
+    ]
   },
   "PRIVATE_SOURCE_REFERENCE_PLUS_SFX.wav": {
-    "sha256": "f72154ecd464d82587443d81ab9f7fda86e19e618cf9a51db989c0d3c187a2b5",
+    "sha256": "2dc45a737a798e0b6349ca1170bc3097b45de4f62592327fd49d7719816ff100",
+    "prior_r04_sha256": "f72154ecd464d82587443d81ab9f7fda86e19e618cf9a51db989c0d3c187a2b5",
     "ffmpeg_ebur128_summary": "Integrated loudness:\n    I:         -19.0 LUFS\n    Threshold: -29.1 LUFS\n\n  Loudness range:\n    LRA:         5.8 LU\n    Threshold: -38.9 LUFS\n    LRA low:   -23.2 LUFS\n    LRA high:  -17.4 LUFS\n\n  True peak:\n    Peak:       -5.5 dBFS",
     "wav": {
       "frames": 1771200,
       "sample_rate": 48000,
       "channels": 2,
       "sample_width_bytes": 2
-    }
-  },
-  "CLOCK_GAG_SFX_REVIEW.wav": {
-    "sha256": "e709933f7b0b5ed3bf129bee223bed6a2fa683c31c4b17aa6a1de5d4e1293899",
-    "ffmpeg_ebur128_summary": "Integrated loudness:\n    I:         -21.9 LUFS\n    Threshold: -33.0 LUFS\n\n  Loudness range:\n    LRA:         6.2 LU\n    Threshold: -44.2 LUFS\n    LRA low:   -29.3 LUFS\n    LRA high:  -23.1 LUFS\n\n  True peak:\n    Peak:       -6.0 dBFS",
-    "wav": {
-      "frames": 192000,
-      "sample_rate": 48000,
-      "channels": 2,
-      "sample_width_bytes": 2
-    }
+    },
+    "peak_4x_dbtp": -5.48211,
+    "clipped_samples": 0,
+    "changes_only_within_added_footstep_assets": true,
+    "changed_sample_bounds_inclusive": [
+      1547201,
+      1559830
+    ]
   },
   "primary_contact_sample_alignment": [
     {
@@ -202,5 +212,39 @@
       "frame_alignment_error": 0.0
     }
   ],
-  "metadata_revision_note": "Episode metadata advanced to r03; waveform hashes verified unchanged from the previous technical measurement."
+  "supported_recovery": {
+    "body_landing": {
+      "frame": 960,
+      "event_or_contact_id": "clock_distraction_fall",
+      "contact_gap_px": 0.0,
+      "body_hit_replaces_simultaneous_footstep": true,
+      "recovery_footstep_frames": [
+        967,
+        971
+      ]
+    },
+    "added_cues": [
+      {
+        "id": "step_distraction_0967",
+        "frame": 967,
+        "event_or_contact_id": "distraction_near_step_29",
+        "actual_start_sample": 1547200,
+        "duration_s": 0.13,
+        "asset_sha256": "d029ccf805be17c70bdd09b02745ce3265883d14ed7029a2be8ad082ac2d1922"
+      },
+      {
+        "id": "step_distraction_0971",
+        "frame": 971,
+        "event_or_contact_id": "distraction_far_step_29",
+        "actual_start_sample": 1553600,
+        "duration_s": 0.13,
+        "asset_sha256": "d029ccf805be17c70bdd09b02745ce3265883d14ed7029a2be8ad082ac2d1922"
+      }
+    ]
+  },
+  "audio_generation_revision": "r05",
+  "measurement_revision": "r05",
+  "generated_from_motion_sha256": "437cf366fc94d4ea31faf32a10632bc25b4e454ab0f9580545b62e45508f9c6f",
+  "revalidated_at_bangkok": "2026-12-11T23:50:24+07:00",
+  "r06_revalidation_file": "qa/AUDIO_R06_DELIVERY_STATUS.json"
 }

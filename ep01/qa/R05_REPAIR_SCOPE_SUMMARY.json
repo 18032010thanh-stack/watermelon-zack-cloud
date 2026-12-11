@@ -1,0 +1,371 @@
+{
+  "schema_version": 1,
+  "assessment": "R04_TO_REPAIRED_FULL_EPISODE_PRIMITIVE_SCOPE",
+  "created_utc": "2026-12-11T16:45:17.073656+00:00",
+  "old_head_sha": "51b6b75683fa1501f59279b54744524bbeb52a54",
+  "old_revision": "r04",
+  "repaired_revision_at_evaluation": "r05",
+  "frame_count": 1107,
+  "comparison_pairs": 2214,
+  "mode_count": 2,
+  "native_profile": {
+    "width": 540,
+    "height": 960,
+    "fps": 30,
+    "samples": 16,
+    "seed": 411201,
+    "render_engine": "BLENDER_CYCLES_CPU",
+    "blender_version": "5.0.1",
+    "frame_mapping": "blender=source+1",
+    "threads": 4,
+    "font_path": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "font_sha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e"
+  },
+  "method": "Separate fresh Python workers import each complete package. Evaluate assemble_canvas on every source frame in both beauty and no_fx. Canonical JSON (sorted keys, compact separators, finite numbers) hashes ordered Canvas.commands, label avoidance boxes, camera and identical native profile. Actual scene state hashes retained for diagnostic comparison.",
+  "sources_stable_during_evaluation": true,
+  "old_worker_reused_after_rechecking_frozen_source_and_profile": true,
+  "dependencies": [
+    {
+      "file": "canvas.py",
+      "r04_sha256": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+      "repaired_sha256": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+      "byte_identical": true
+    },
+    {
+      "file": "stage.py",
+      "r04_sha256": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365",
+      "repaired_sha256": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365",
+      "byte_identical": true
+    },
+    {
+      "file": "base_motion.py",
+      "r04_sha256": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+      "repaired_sha256": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+      "byte_identical": true
+    },
+    {
+      "file": "base_props.py",
+      "r04_sha256": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+      "repaired_sha256": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+      "byte_identical": true
+    },
+    {
+      "file": "renderer_base.py",
+      "r04_sha256": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+      "repaired_sha256": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+      "byte_identical": true
+    },
+    {
+      "file": "ep01_contract.py",
+      "r04_sha256": "493e8037cbfe354727bcb90104be246789c6178f37c78a5b2e64a462c3b81461",
+      "repaired_sha256": "8875560d62a83200d25ff68f508e2b9c2a88728540ae9882412f153ddb2a287e",
+      "byte_identical": false
+    },
+    {
+      "file": "ep01_stage.py",
+      "r04_sha256": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+      "repaired_sha256": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+      "byte_identical": true
+    },
+    {
+      "file": "ep01_motion.py",
+      "r04_sha256": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
+      "repaired_sha256": "437cf366fc94d4ea31faf32a10632bc25b4e454ab0f9580545b62e45508f9c6f",
+      "byte_identical": false
+    },
+    {
+      "file": "ep01_props.py",
+      "r04_sha256": "63488d0e655b772c35b8af1d07939a56eaf5dca3ee3482e8fcc6d13b1ec759bd",
+      "repaired_sha256": "7d49f54008cae7c05201622883dac7c06130827232a293a91de61e23f9933ead",
+      "byte_identical": false
+    },
+    {
+      "file": "render.py",
+      "r04_sha256": "74089e66bc723a81863717451e51be1b3b46922d39725778e207cbbc8a307b6b",
+      "repaired_sha256": "74089e66bc723a81863717451e51be1b3b46922d39725778e207cbbc8a307b6b",
+      "byte_identical": true
+    }
+  ],
+  "contract_metadata_exception": {
+    "normalized_contract_byte_equal": true,
+    "old_revision": "r04",
+    "new_revision": "r05",
+    "only_revision_assignment_allowed": true
+  },
+  "changed_frames_by_mode": {
+    "beauty": [
+      837,
+      838,
+      839,
+      840,
+      841,
+      842,
+      843,
+      844,
+      845,
+      846,
+      847,
+      848,
+      849,
+      850,
+      851,
+      852,
+      853,
+      854,
+      855,
+      856,
+      857,
+      858,
+      859,
+      860,
+      861,
+      862,
+      863,
+      864,
+      865,
+      866,
+      867,
+      868,
+      869,
+      947,
+      948,
+      949,
+      950,
+      951,
+      952,
+      953,
+      954,
+      955,
+      956,
+      957,
+      958,
+      959,
+      960,
+      961,
+      962,
+      963,
+      964,
+      965,
+      966,
+      967,
+      968,
+      969,
+      970,
+      971,
+      972
+    ],
+    "no_fx": [
+      837,
+      838,
+      839,
+      840,
+      841,
+      842,
+      843,
+      844,
+      845,
+      846,
+      847,
+      848,
+      849,
+      850,
+      851,
+      852,
+      853,
+      854,
+      855,
+      856,
+      857,
+      858,
+      859,
+      860,
+      861,
+      862,
+      863,
+      864,
+      865,
+      866,
+      867,
+      868,
+      869,
+      947,
+      948,
+      949,
+      950,
+      951,
+      952,
+      953,
+      954,
+      955,
+      956,
+      957,
+      958,
+      959,
+      960,
+      961,
+      962,
+      963,
+      964,
+      965,
+      966,
+      967,
+      968,
+      969,
+      970,
+      971,
+      972
+    ]
+  },
+  "changed_ranges_by_mode_end_exclusive": {
+    "beauty": [
+      [
+        837,
+        870
+      ],
+      [
+        947,
+        973
+      ]
+    ],
+    "no_fx": [
+      [
+        837,
+        870
+      ],
+      [
+        947,
+        973
+      ]
+    ]
+  },
+  "changed_frames_union": [
+    837,
+    838,
+    839,
+    840,
+    841,
+    842,
+    843,
+    844,
+    845,
+    846,
+    847,
+    848,
+    849,
+    850,
+    851,
+    852,
+    853,
+    854,
+    855,
+    856,
+    857,
+    858,
+    859,
+    860,
+    861,
+    862,
+    863,
+    864,
+    865,
+    866,
+    867,
+    868,
+    869,
+    947,
+    948,
+    949,
+    950,
+    951,
+    952,
+    953,
+    954,
+    955,
+    956,
+    957,
+    958,
+    959,
+    960,
+    961,
+    962,
+    963,
+    964,
+    965,
+    966,
+    967,
+    968,
+    969,
+    970,
+    971,
+    972
+  ],
+  "changed_ranges_union_end_exclusive": [
+    [
+      837,
+      870
+    ],
+    [
+      947,
+      973
+    ]
+  ],
+  "unchanged_ranges_both_modes_end_exclusive": [
+    [
+      0,
+      837
+    ],
+    [
+      870,
+      947
+    ],
+    [
+      973,
+      1107
+    ]
+  ],
+  "unchanged_aggregates": {
+    "beauty": {
+      "unchanged_frame_count": 1048,
+      "r04_unchanged_primitive_hash_manifest_sha256": "11d88602f9c6213cb398c285ecc3035d496c4b88c35c81216bf075057e0645e8",
+      "repaired_unchanged_primitive_hash_manifest_sha256": "11d88602f9c6213cb398c285ecc3035d496c4b88c35c81216bf075057e0645e8",
+      "r04_unchanged_native_input_hash_manifest_sha256": "31713178b6302774521a902fdbc5c2676b89df6c457548c0d5c73d7ee1332e39",
+      "repaired_unchanged_native_input_hash_manifest_sha256": "31713178b6302774521a902fdbc5c2676b89df6c457548c0d5c73d7ee1332e39"
+    },
+    "no_fx": {
+      "unchanged_frame_count": 1048,
+      "r04_unchanged_primitive_hash_manifest_sha256": "3d2518e415b04ac515cd4f5ce81bced15ffa84595d5c0c5d810b7da8847061ac",
+      "repaired_unchanged_primitive_hash_manifest_sha256": "3d2518e415b04ac515cd4f5ce81bced15ffa84595d5c0c5d810b7da8847061ac",
+      "r04_unchanged_native_input_hash_manifest_sha256": "8601116c7ca290816c2140514caf9d9aed64a17c86a3192855f3db094c43ca22",
+      "repaired_unchanged_native_input_hash_manifest_sha256": "8601116c7ca290816c2140514caf9d9aed64a17c86a3192855f3db094c43ca22"
+    }
+  },
+  "worker_receipts": {
+    "old": {
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/R05_SCOPE_OLD_COMMAND_HASHES.json",
+      "sha256": "4c20c1b3986f626c5aa7e02e1e33d66f136cd9d37a459a219443fd394b930bee"
+    },
+    "repaired": {
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/R05_SCOPE_NEW_COMMAND_HASHES.json",
+      "sha256": "fa5a1a39c83cd9c5ba6093ba1f932cec6020271993202e41e937b41fabcf682a"
+    }
+  },
+  "comparison_script": {
+    "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/prove_r05_repair_scope.py",
+    "sha256": "37f4ecbf658c27f5c72191bc8687e15929a656c868413d59f7e75b7e1e35ac1f"
+  },
+  "reuse_policy": {
+    "conditional": true,
+    "conditions": [
+      "Original PNGs must pass their original r04 manifest, artifact and frozen-source receipt verification.",
+      "Reuse only frames whose actual native inputs are equal in the required mode.",
+      "Native renderer, Blender runtime, font bytes, seed, resolution and samples must match the original required profile.",
+      "Changed frames require new native rendering and separate visual review."
+    ],
+    "not_claimed": [
+      "No pixel-equality claim between unrendered new images and original images.",
+      "No playback or audio listening approval.",
+      "No G2/G3 gate approval from primitive hashes."
+    ]
+  },
+  "full_report_sha256": "cda278d184729fb5edcc66b6cbac35b6bafd875770b11384d540627a0488dc9b"
+}

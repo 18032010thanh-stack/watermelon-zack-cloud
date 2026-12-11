@@ -1,0 +1,76 @@
+{
+  "status": "PASS_NEW_THREE_SOURCE_CHECKS",
+  "helper_sha256": "450de14c315098cfce2e13d920e0d4b19add93e6d6c46f329688e945fb3086e5",
+  "frozen_r05_hashes": {
+    "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+    "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+    "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+    "ep01_contract.py": "8875560d62a83200d25ff68f508e2b9c2a88728540ae9882412f153ddb2a287e",
+    "ep01_motion.py": "437cf366fc94d4ea31faf32a10632bc25b4e454ab0f9580545b62e45508f9c6f",
+    "ep01_props.py": "7d49f54008cae7c05201622883dac7c06130827232a293a91de61e23f9933ead",
+    "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+    "render.py": "74089e66bc723a81863717451e51be1b3b46922d39725778e207cbbc8a307b6b",
+    "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+    "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365"
+  },
+  "current_r06_hashes": {
+    "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+    "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+    "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+    "ep01_contract.py": "47d74d149c7c502349971c924973a107a20de9f4d02ffca25095e3fe370ad319",
+    "ep01_motion.py": "2c93d83c584557dc21276e7f95fc9eaa8d85064a045b7bb9936354946df9fafe",
+    "ep01_props.py": "7d49f54008cae7c05201622883dac7c06130827232a293a91de61e23f9933ead",
+    "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+    "render.py": "74089e66bc723a81863717451e51be1b3b46922d39725778e207cbbc8a307b6b",
+    "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+    "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365"
+  },
+  "checks": [
+    {
+      "test": "three_source_disjoint_exact_coverage_only",
+      "status": "PASS",
+      "media_approval": false
+    },
+    {
+      "test": "old_intermediate_overlap",
+      "status": "PASS_EXPECTED_REJECTION",
+      "reason": "Duplicate/overlapping historical selected frame 0"
+    },
+    {
+      "test": "current_overrides_intermediate",
+      "status": "PASS_EXPECTED_REJECTION",
+      "reason": "Duplicate/overlapping selected frame 602; old whitelist cannot be overridden"
+    },
+    {
+      "test": "r06_missing_intermediate",
+      "status": "PASS_EXPECTED_REJECTION",
+      "reason": "r06 requires the intermediate source; r05 must remain a two-source merge"
+    },
+    {
+      "test": "frozen_r05_mislabeled_r06",
+      "status": "PASS_EXPECTED_REJECTION",
+      "reason": "Unexpected episode contract"
+    },
+    {
+      "test": "legacy_r05_two_source_coverage_signature",
+      "status": "PASS",
+      "media_approval": false
+    },
+    {
+      "test": "actual_unchanged_intermediate_scope",
+      "status": "PASS",
+      "frames": [
+        782,
+        800
+      ]
+    },
+    {
+      "test": "actual_changed_intermediate_frame783",
+      "status": "PASS_EXPECTED_REJECTION",
+      "reason": "Old-selected frames changed actual canvas inputs: [783]"
+    }
+  ],
+  "original_media_or_sources_modified": false,
+  "full_merge": "NOT_RUN",
+  "quality_approval": "NOT_ASSERTED"
+}

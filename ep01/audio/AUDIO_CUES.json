@@ -3678,6 +3678,34 @@
     "asset_sha256": "fdf614ead5c231450a9d3ca441247e517fb3efdb5b6539a10924be35b954e3d2"
   },
   {
+    "id": "step_distraction_0967",
+    "frame": 967,
+    "event_or_contact_id": "distraction_near_step_29",
+    "stem": "FOLEY",
+    "asset": "step_dull",
+    "gain_db": -29,
+    "pan": 0.55,
+    "offset_ms": 0,
+    "note": "Derived from a supported recovery replant; backward root progress is intentional",
+    "foot": {
+      "side": "near",
+      "step": 29,
+      "lane": 0.35
+    },
+    "file": "audio/sfx_assets/step_dull.wav",
+    "duration_s": 0.13,
+    "source_rights": "ORIGINAL_PROCEDURAL_SYNTHESIS_SEE_AUDIO_QA",
+    "status": "SYNTHESIZED_NOT_LISTENED",
+    "fade": {
+      "attack_in_asset": true,
+      "tail_in_asset": true
+    },
+    "actual_start_sample": 1547200,
+    "target_frame_sample": 1547200,
+    "onset_offset_samples": 1,
+    "asset_sha256": "d029ccf805be17c70bdd09b02745ce3265883d14ed7029a2be8ad082ac2d1922"
+  },
+  {
     "id": "step_discipline_0971",
     "frame": 971,
     "event_or_contact_id": "discipline_far_step_25",
@@ -3704,6 +3732,34 @@
     "target_frame_sample": 1553600,
     "onset_offset_samples": 1,
     "asset_sha256": "7f8d0112056105a72373599315fdd683d1033e59efc2aea85035013a6408d804"
+  },
+  {
+    "id": "step_distraction_0971",
+    "frame": 971,
+    "event_or_contact_id": "distraction_far_step_29",
+    "stem": "FOLEY",
+    "asset": "step_dull",
+    "gain_db": -29,
+    "pan": 0.55,
+    "offset_ms": 0,
+    "note": "Derived from a supported recovery replant; backward root progress is intentional",
+    "foot": {
+      "side": "far",
+      "step": 29,
+      "lane": 0.7459954921111946
+    },
+    "file": "audio/sfx_assets/step_dull.wav",
+    "duration_s": 0.13,
+    "source_rights": "ORIGINAL_PROCEDURAL_SYNTHESIS_SEE_AUDIO_QA",
+    "status": "SYNTHESIZED_NOT_LISTENED",
+    "fade": {
+      "attack_in_asset": true,
+      "tail_in_asset": true
+    },
+    "actual_start_sample": 1553600,
+    "target_frame_sample": 1553600,
+    "onset_offset_samples": 1,
+    "asset_sha256": "d029ccf805be17c70bdd09b02745ce3265883d14ed7029a2be8ad082ac2d1922"
   },
   {
     "id": "distraction_last_swing",

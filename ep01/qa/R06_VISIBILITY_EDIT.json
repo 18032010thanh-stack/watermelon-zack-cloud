@@ -1,0 +1,19 @@
+{
+  "revision": "r06",
+  "prior_source": "ep01_frozen_r05",
+  "changes": [
+    {
+      "old": "'visible':540<=f<783",
+      "new": "'visible':540<=f<798"
+    },
+    {
+      "old": "'visible':hit-22<=f<hit+42",
+      "new": "'visible':hit-22<=f<hit+63"
+    }
+  ],
+  "old_motion_sha256": "437cf366fc94d4ea31faf32a10632bc25b4e454ab0f9580545b62e45508f9c6f",
+  "new_motion_sha256": "2c93d83c584557dc21276e7f95fc9eaa8d85064a045b7bb9936354946df9fafe",
+  "other_motion_bytes_unchanged": true,
+  "contract_revision_only": true,
+  "reason": "Keep falling chain/wood/metal visible until they exit the viewport; trajectories, poses, events and audio timing unchanged."
+}

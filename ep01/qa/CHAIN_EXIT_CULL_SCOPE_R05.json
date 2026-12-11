@@ -1,0 +1,3156 @@
+{
+  "schema_version": 1,
+  "assessment": "CHAIN_EXIT_VISIBILITY_EXTENSION_MEASUREMENT",
+  "created_utc": "2026-12-11T16:45:59.031948+00:00",
+  "source_revision": "r05",
+  "sources_unchanged": {
+    "ep01_props.py": "7d49f54008cae7c05201622883dac7c06130827232a293a91de61e23f9933ead",
+    "ep01_motion.py": "437cf366fc94d4ea31faf32a10632bc25b4e454ab0f9580545b62e45508f9c6f",
+    "ep01_contract.py": "8875560d62a83200d25ff68f508e2b9c2a88728540ae9882412f153ddb2a287e",
+    "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+    "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+    "render.py": "74089e66bc723a81863717451e51be1b3b46922d39725778e207cbbc8a307b6b"
+  },
+  "source_files_edited": false,
+  "original_visibility_end_exclusive": 783,
+  "method": "For each frame780..1106, build the actual stage/camera and unchanged scene_state, then directly invoke existing draw_chain in a fresh Canvas to bypass only the visible flag in memory. No trajectory, opacity, geometry, frame contract or source file is modified. Compare emitted command lists in beauty/no_fx and count conservative line-width-expanded primitive bounds against1080x1920 viewport. Canvas also applies its normal culling margin.",
+  "tested_interval": [
+    780,
+    1107
+  ],
+  "end_exclusive": true,
+  "first_frame_with_no_viewport_intersecting_chain_primitive_bounds_and_no_later_reentry": 797,
+  "first_frame_with_zero_emitted_chain_commands_and_no_later_reentry": 798,
+  "recommended_visibility_end_exclusive": 798,
+  "recommended_source_repair": "Extend only the existing chain visible predicate end from783 to the measured first-zero-emission frame. Preserve trajectory and all prior frames.",
+  "predicted_newly_visible_frame_interval": [
+    783,
+    798
+  ],
+  "modes_equal_for_all_tested_frames": true,
+  "rows": [
+    {
+      "frame": 780,
+      "original_state_visible": true,
+      "emitted_commands": 63,
+      "actual_viewport_bbox_intersections": 60,
+      "emitted_bounds": [
+        25.659766651542075,
+        1600.2252650500413,
+        382.43218089383794,
+        1957.3835581730732
+      ],
+      "onscreen_intersection_command_bounds": [
+        34.7915614228418,
+        1600.2252650500413,
+        382.43218089383794,
+        1942.253687960284
+      ],
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 781,
+      "original_state_visible": true,
+      "emitted_commands": 60,
+      "actual_viewport_bbox_intersections": 56,
+      "emitted_bounds": [
+        33.15177289875082,
+        1617.164622944254,
+        383.34674793020446,
+        1960.0512391435288
+      ],
+      "onscreen_intersection_command_bounds": [
+        33.15177289875082,
+        1617.164622944254,
+        383.34674793020446,
+        1945.4918604611573
+      ],
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 782,
+      "original_state_visible": true,
+      "emitted_commands": 57,
+      "actual_viewport_bbox_intersections": 53,
+      "emitted_bounds": [
+        29.01436924364078,
+        1634.6914431240752,
+        384.0396616726863,
+        1959.3723768058185
+      ],
+      "onscreen_intersection_command_bounds": [
+        29.01436924364078,
+        1634.6914431240752,
+        384.0396616726863,
+        1945.0109305553035
+      ],
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 783,
+      "original_state_visible": false,
+      "emitted_commands": 54,
+      "actual_viewport_bbox_intersections": 48,
+      "emitted_bounds": [
+        24.87750758668355,
+        1651.122695767936,
+        384.678846075373,
+        1963.0433226567875
+      ],
+      "onscreen_intersection_command_bounds": [
+        24.87750758668355,
+        1651.122695767936,
+        384.678846075373,
+        1933.3799072556048
+      ],
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 784,
+      "original_state_visible": false,
+      "emitted_commands": 49,
+      "actual_viewport_bbox_intersections": 45,
+      "emitted_bounds": [
+        20.97299572350999,
+        1667.8300586165071,
+        385.36733759881196,
+        1966.0849009731155
+      ],
+      "onscreen_intersection_command_bounds": [
+        20.97299572350999,
+        1667.8300586165071,
+        385.36733759881196,
+        1936.1141735438487
+      ],
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 785,
+      "original_state_visible": false,
+      "emitted_commands": 45,
+      "actual_viewport_bbox_intersections": 42,
+      "emitted_bounds": [
+        17.332928154144046,
+        1685.1957502254377,
+        386.4592557620974,
+        1953.008277406703
+      ],
+      "onscreen_intersection_command_bounds": [
+        17.332928154144046,
+        1685.1957502254377,
+        386.4592557620974,
+        1938.0321164148395
+      ],
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 786,
+      "original_state_visible": false,
+      "emitted_commands": 42,
+      "actual_viewport_bbox_intersections": 36,
+      "emitted_bounds": [
+        13.855803237191315,
+        1703.2377796469789,
+        388.59636402128984,
+        1956.3582896670773
+      ],
+      "onscreen_intersection_command_bounds": [
+        13.855803237191315,
+        1703.2377796469789,
+        388.59636402128984,
+        1941.7940969235267
+      ],
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 787,
+      "original_state_visible": false,
+      "emitted_commands": 36,
+      "actual_viewport_bbox_intersections": 26,
+      "emitted_bounds": [
+        10.678714203318442,
+        1721.9659368763707,
+        391.7816829795875,
+        1960.2838360554645
+      ],
+      "onscreen_intersection_command_bounds": [
+        10.678714203318442,
+        1721.9659368763707,
+        391.7816829795875,
+        1944.9961005281496
+      ],
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 788,
+      "original_state_visible": false,
+      "emitted_commands": 30,
+      "actual_viewport_bbox_intersections": 23,
+      "emitted_bounds": [
+        7.82174041227228,
+        1741.381929808055,
+        395.3885539088688,
+        1963.938617547177
+      ],
+      "onscreen_intersection_command_bounds": [
+        7.82174041227228,
+        1741.381929808055,
+        395.3885539088688,
+        1946.2000866304334
+      ],
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 789,
+      "original_state_visible": false,
+      "emitted_commands": 22,
+      "actual_viewport_bbox_intersections": 18,
+      "emitted_bounds": [
+        5.286775368602125,
+        1761.410216195231,
+        399.0600071844157,
+        1966.5002349268025
+      ],
+      "onscreen_intersection_command_bounds": [
+        5.286775368602125,
+        1761.410216195231,
+        399.0600071844157,
+        1936.3110473555225
+      ],
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 790,
+      "original_state_visible": false,
+      "emitted_commands": 18,
+      "actual_viewport_bbox_intersections": 12,
+      "emitted_bounds": [
+        3.0664765682010797,
+        1782.0442793613895,
+        402.7056126515645,
+        1957.084530402445
+      ],
+      "onscreen_intersection_command_bounds": [
+        3.0664765682010797,
+        1782.0442793613895,
+        402.7056126515645,
+        1940.9130524165005
+      ],
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 791,
+      "original_state_visible": false,
+      "emitted_commands": 12,
+      "actual_viewport_bbox_intersections": 9,
+      "emitted_bounds": [
+        1.144470876016491,
+        1803.3339112174556,
+        406.16341519622614,
+        1961.088809349633
+      ],
+      "onscreen_intersection_command_bounds": [
+        1.144470876016491,
+        1803.3339112174556,
+        406.16341519622614,
+        1945.2017417839688
+      ],
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 792,
+      "original_state_visible": false,
+      "emitted_commands": 8,
+      "actual_viewport_bbox_intersections": 6,
+      "emitted_bounds": [
+        -0.6370168280772979,
+        1823.458634567206,
+        409.43595616078983,
+        1965.430610921418
+      ],
+      "onscreen_intersection_command_bounds": [
+        -0.6370168280772979,
+        1823.458634567206,
+        409.43595616078983,
+        1843.6627511628967
+      ],
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 793,
+      "original_state_visible": false,
+      "emitted_commands": 6,
+      "actual_viewport_bbox_intersections": 6,
+      "emitted_bounds": [
+        -2.1752331612354494,
+        1843.070524205978,
+        412.57852714899497,
+        1865.7786968241683
+      ],
+      "onscreen_intersection_command_bounds": [
+        -2.1752331612354494,
+        1843.070524205978,
+        412.57852714899497,
+        1865.7786968241683
+      ],
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 794,
+      "original_state_visible": false,
+      "emitted_commands": 6,
+      "actual_viewport_bbox_intersections": 6,
+      "emitted_bounds": [
+        -3.5052301472676124,
+        1863.4014160009604,
+        415.47130716752304,
+        1888.1218817327722
+      ],
+      "onscreen_intersection_command_bounds": [
+        -3.5052301472676124,
+        1863.4014160009604,
+        415.47130716752304,
+        1888.1218817327722
+      ],
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 795,
+      "original_state_visible": false,
+      "emitted_commands": 6,
+      "actual_viewport_bbox_intersections": 6,
+      "emitted_bounds": [
+        -4.843037073454941,
+        1884.406986736684,
+        418.1081847861535,
+        1910.7778122265938
+      ],
+      "onscreen_intersection_command_bounds": [
+        -4.843037073454941,
+        1884.406986736684,
+        418.1081847861535,
+        1910.7778122265938
+      ],
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 796,
+      "original_state_visible": false,
+      "emitted_commands": 6,
+      "actual_viewport_bbox_intersections": 6,
+      "emitted_bounds": [
+        -6.244397485934293,
+        1906.0629421392168,
+        420.44762441416924,
+        1933.5682489452772
+      ],
+      "onscreen_intersection_command_bounds": [
+        -6.244397485934293,
+        1906.0629421392168,
+        420.44762441416924,
+        1933.5682489452772
+      ],
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 797,
+      "original_state_visible": false,
+      "emitted_commands": 6,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": [
+        -8.146657418759723,
+        1928.3117262397898,
+        422.45404904838125,
+        1956.3170672217777
+      ],
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 798,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 799,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 800,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 801,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 802,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 803,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 804,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 805,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 806,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 807,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 808,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 809,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 810,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 811,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 812,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 813,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 814,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 815,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 816,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 817,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 818,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 819,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 820,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 821,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 822,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 823,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 824,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 825,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 826,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 827,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 828,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 829,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 830,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 831,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 832,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 833,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 834,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 835,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 836,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 837,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 838,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 839,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 840,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 841,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 842,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 843,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 844,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 845,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 846,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 847,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 848,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 849,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 850,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 851,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 852,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 853,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 854,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 855,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 856,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 857,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 858,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 859,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 860,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 861,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 862,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 863,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 864,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 865,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 866,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 867,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 868,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 869,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 870,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 871,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 872,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 873,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 874,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 875,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 876,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 877,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 878,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 879,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 880,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 881,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 882,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 883,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 884,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 885,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 886,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 887,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 888,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 889,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 890,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 891,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 892,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 893,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 894,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 895,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 896,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 897,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 898,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 899,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 900,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 901,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 902,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 903,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 904,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 905,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 906,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 907,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 908,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 909,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 910,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 911,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 912,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 913,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 914,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 915,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 916,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 917,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 918,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 919,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 920,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 921,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 922,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 923,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 924,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 925,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 926,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 927,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 928,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 929,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 930,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 931,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 932,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 933,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 934,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 935,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 936,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 937,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 938,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 939,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 940,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 941,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 942,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 943,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 944,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 945,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 946,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 947,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 948,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 949,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 950,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 951,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 952,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 953,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 954,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 955,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 956,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 957,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 958,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 959,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 960,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 961,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 962,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 963,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 964,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 965,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 966,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 967,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 968,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 969,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 970,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 971,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 972,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 973,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 974,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 975,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 976,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 977,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 978,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 979,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 980,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 981,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 982,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 983,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 984,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 985,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 986,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 987,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 988,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 989,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 990,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 991,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 992,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 993,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 994,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 995,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 996,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 997,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 998,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 999,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1000,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1001,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1002,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1003,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1004,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1005,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1006,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1007,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1008,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1009,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1010,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1011,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1012,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1013,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1014,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1015,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1016,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1017,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1018,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1019,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1020,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1021,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1022,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1023,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1024,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1025,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1026,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1027,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1028,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1029,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1030,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1031,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1032,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1033,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1034,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1035,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1036,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1037,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1038,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1039,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1040,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1041,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1042,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1043,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1044,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1045,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1046,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1047,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1048,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1049,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1050,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1051,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1052,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1053,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1054,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1055,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1056,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1057,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1058,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1059,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1060,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1061,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1062,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1063,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1064,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1065,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1066,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1067,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1068,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1069,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1070,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1071,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1072,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1073,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1074,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1075,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1076,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1077,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1078,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1079,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1080,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1081,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1082,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1083,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1084,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1085,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1086,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1087,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1088,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1089,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1090,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1091,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1092,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1093,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1094,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1095,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1096,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1097,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1098,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1099,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1100,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1101,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1102,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1103,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1104,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1105,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    },
+    {
+      "frame": 1106,
+      "original_state_visible": false,
+      "emitted_commands": 0,
+      "actual_viewport_bbox_intersections": 0,
+      "emitted_bounds": null,
+      "onscreen_intersection_command_bounds": null,
+      "beauty_no_fx_commands_equal": true
+    }
+  ],
+  "limitations": [
+    "This is geometry/culling measurement, not actual native retest of the extension.",
+    "No new source edits have been performed.",
+    "Playback and audio remain NOT_TESTED."
+  ]
+}
