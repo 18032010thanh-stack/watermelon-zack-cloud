@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "request_id": "weights-blender-r04-motion-repairs",
+  "request_id": "weights-blender-r05-cuff-walk-and-art-repairs",
   "engine": "CYCLES",
   "fps": 30,
   "resolution": [
@@ -13,15 +13,7 @@
   "source_video_as_render_input": false,
   "tasks": [
     {
-      "id": "opening-motion-r04",
-      "shot": "opening",
-      "range": [
-        195,
-        262
-      ]
-    },
-    {
-      "id": "walk-motion-r04",
+      "id": "walk-recovery-r05",
       "shot": "walk",
       "range": [
         903,
@@ -29,47 +21,24 @@
       ]
     },
     {
-      "id": "fire-a-motion-r04",
-      "shot": "fire",
+      "id": "cuff-motion-r05",
+      "shot": "cuff",
       "range": [
-        7980,
-        8021
+        308,
+        387
       ]
     },
     {
-      "id": "fire-b-motion-r04",
-      "shot": "fire",
-      "range": [
-        8021,
-        8076
+      "id": "opening-profile-r05",
+      "shot": "opening",
+      "frames": [
+        195,
+        225,
+        261
       ]
     },
     {
-      "id": "fire-c-motion-r04",
-      "shot": "fire",
-      "range": [
-        8076,
-        8133
-      ]
-    },
-    {
-      "id": "fire-d-motion-r04",
-      "shot": "fire",
-      "range": [
-        8133,
-        8155
-      ]
-    },
-    {
-      "id": "fire-e-motion-r04",
-      "shot": "fire",
-      "range": [
-        8155,
-        8190
-      ]
-    },
-    {
-      "id": "train-stills-r04",
+      "id": "train-geometry-r05",
       "shot": "train",
       "frames": [
         18060,
@@ -77,10 +46,16 @@
         18135,
         18157,
         18159,
-        18180,
         18227
+      ]
+    },
+    {
+      "id": "train-wheel-blur-r05",
+      "shot": "train",
+      "frames": [
+        18180
       ]
     }
   ],
-  "scope_note": "Motion checks for ready opening/walk/fire plus train stills; cuff pose repair continues in the next request. Full film incomplete and visual approval false."
+  "scope_note": "Recover the unrendered R04 walk with improved academy artwork; continuous cuff motion; new opening head; train rolling wheels and native shutter checks. All visual approvals remain false; full film is incomplete."
 }

@@ -23,8 +23,8 @@ def palette():
         'copper':'#8ba89b','copper_dark':'#708f85','track':'#953f38','track_dark':'#873932',
         'track_mark':'#e7d9c7','ground':'#7b8871','grass':'#779c51','grass_light':'#8dad63',
         'bark':'#918475','bark_dark':'#786b61','leaf_dark':'#7c9968','leaf':'#95af78','leaf_light':'#a9bb8c',
-        'train':'#3c4650','train_alt':'#424c4e','train_dark':'#2e3743','train_rib':'#50575a',
-        'train_rust':'#65584b','wheel':'#292e3a','steel':'#646b70','ballast':'#706f70',
+        'train':'#4c5854','train_alt':'#596252','train_dark':'#31354d','train_rib':'#414656',
+        'train_rust':'#725c58','wheel':'#292e3a','steel':'#646b70','ballast':'#706f70',
         'board':'#dec58a','board_inner':'#d4bc81','board_grid':'#9d8b64','board_text':'#6b654c',
         'blue':'#354d75','blue_light':'#7893b2','gold':'#c1a76b','flag':'#d8cda9','flag_white':'#dedfd4',
         'water_edge':'#adb7bc','house_wood':'#8b6045','house_wood_dark':'#614d3c','soil':'#9c8768',
@@ -55,33 +55,55 @@ def _sky(coll,parent,colors=('#d6d5c8','#8799b2')):
 def _window(batch,lines,p,x,y,z,w=1.05,h=1.7):
     batch.box((x,y,z),(w+.22,.12,h+.20),p['cream_shade'])
     batch.box((x,y-.075,z),(w,.045,h),p['glass'])
-    batch.box((x-w*.35,y-.105,z+.05),(w*.15,.014,h-.05),p['glass_light'])
+    panes=[material('AcademyWindowPane'+str(i),c) for i,c in enumerate(('#768a9c','#859bac','#6d859a','#8ba3b1'))]
+    for col in range(2):
+        for row in range(3):
+            xx=x+(col-.5)*w*.5;zz=z+(row-1)*h/3
+            batch.box((xx,y-.102,zz),(w*.5-.045,.018,h/3-.045),panes[(col+row+int(x*10))%4])
+    batch.poly([(x-w*.35,y-.115,z-h*.46),(x-w*.25,y-.115,z-h*.46),
+                (x-w*.08,y-.115,z+h*.46),(x-w*.18,y-.115,z+h*.46)],p['glass_light'])
     for xx in (x-w/2,x,x+w/2):batch.box((xx,y-.12,z),(.035,.03,h),p['cream'])
-    for zz in (z-h/2,z,z+h/2):batch.box((x,y-.12,zz),(w,.03,.035),p['cream'])
+    for zz in (z-h/2,z-h/6,z+h/6,z+h/2):batch.box((x,y-.12,zz),(w,.03,.035),p['cream'])
     batch.box((x,y-.10,z-h/2-.12),(w+.32,.32,.09),p['cream'])
+    batch.box((x,y-.10,z+h/2+.11),(w+.30,.19,.095),p['cream'])
+    batch.poly([(x-.085,y-.205,z+h/2+.03),(x+.085,y-.205,z+h/2+.03),
+                (x+.12,y-.205,z+h/2+.23),(x-.12,y-.205,z+h/2+.23)],p['cream_shade'])
     lines.add([(x-w/2-.12,y-.02,z-h/2-.10),(x-w/2-.12,y-.02,z+h/2+.10),(x+w/2+.12,y-.02,z+h/2+.10)],p['cream'],.014)
 
 
 def _school(batch,lines,p,coll,parent):
     yf=45.;xl=4.;xr=28.;wall=9.2;back=54.
     batch.box(((xl+xr)/2,(yf+back)/2,wall/2),(xr-xl,back-yf,wall),p['brick'],p['brick_side'],p['brick_light'])
-    for z in (.25,2.9,5.9,9.12):
+    for z in (.25,3.36,6.16,9.12):
         batch.box((16,yf-.15,z),(24.4,.32,.11 if z<9 else .22),p['cream'],p['cream_shade'])
         batch.box((xl-.11,49.5,z),(.22,9.3,.11 if z<9 else .22),p['cream_shade'])
-    for x in (4,11.2,22.7,27.9):batch.box((x,yf-.10,4.55),(.16,.18,8.95),p['cream_shade'])
+    for i in range(64):
+        x=xl+.12+i*.377
+        batch.box((x,yf-.26,8.985),(.185,.25,.12),p['cream'])
+    # Reference F975: the broad left wing has five tall windows; the
+    # central-gable wing has smaller upper windows and a door under its clock.
+    for x in (4.98,16.81,27.9):
+        batch.box((x,yf-.14,4.55),(.35,.28,8.95),p['cream'])
+        for zz in (.44,3.36,6.16,8.90):batch.box((x,yf-.20,zz),(.52,.34,.24),p['cream_shade'])
     # Fine horizontal masonry courses are built as shallow geometry.
     for i in range(1,38):
         z=i*.24
         lines.add([(xl+.1,yf-.008,z),(xr-.1,yf-.008,z)],p['brick_mortar'],.006)
-    for row,z in enumerate((1.50,4.40,7.42)):
-        for j,x in enumerate((5.8,8.4,11.0,13.6,16.2,18.8,21.4,24.0,26.6)):
-            if row==0 and 14<x<17:continue
-            _window(batch,lines,p,x,yf-.15,z,1.00 if row==2 else 1.12,1.70 if row==2 else 1.85)
+    for row,z in enumerate((2.31,5.10,7.81)):
+        for x in (7.04,9.26,11.42,13.64,15.80):
+            _window(batch,lines,p,x,yf-.15,z,1.02 if row==2 else 1.12,1.58 if row==2 else 1.80)
+    for x in (18.39,20.30,24.43,26.36):
+        _window(batch,lines,p,x,yf-.15,7.81,.70,1.26)
+        _window(batch,lines,p,x,yf-.15,5.10,.92,1.70)
+        _window(batch,lines,p,x,yf-.15,2.31,1.14,1.76)
     # Main entry and small staircase, visible behind the race apparatus.
-    batch.box((15.7,yf-.22,1.1),(1.9,.28,2.2),p['cream_shade'])
-    batch.box((15.7,yf-.39,1.05),(1.6,.09,2.05),p['blue'])
-    batch.box((15.7,yf-.46,1.1),(.045,.035,2.10),p['cream'])
-    for i in range(3):batch.box((15.7,yf-.65-i*.25,.075+i*.06),(2.8,.35,.15+i*.12),p['cream_shade'])
+    entry=22.34
+    batch.box((entry,yf-.22,1.45),(2.10,.28,2.9),p['cream_shade'])
+    batch.box((entry,yf-.39,1.40),(1.85,.09,2.8),p['blue'])
+    batch.box((entry,yf-.46,1.40),(.045,.035,2.80),p['cream'])
+    for i in range(3):batch.box((entry,yf-.65-i*.25,.075+i*.06),(2.8,.35,.15+i*.12),p['cream_shade'])
+    batch.box((entry,yf-.2,6.57),(.82,.16,.61),p['cream_shade'])
+    batch.box((entry,yf-.3,6.57),(.61,.06,.43),p['glass_dark'])
     # Hipped grey roof, red central gable, white fascia and copper cupola.
     z=wall+.12
     batch.poly([(xl-.3,yf-.4,z),(xr+.3,yf-.4,z),(xr-1.4,49.5,12.2),(xl+1.4,49.5,12.2)],p['roof'])
@@ -91,25 +113,35 @@ def _school(batch,lines,p,coll,parent):
         t=a/10
         yy=yf-.4+(49.5-yf+.4)*t;zz=z+(12.2-z)*t
         lines.add([(xl-.3+1.7*t,yy,zz+.01),(xr+.3-1.7*t,yy,zz+.01)],p['roof_line'],.008)
-    g=20.75;gy=yf-.44
-    batch.poly([(g-6.4,gy,9.23),(g,gy,12.15),(g+6.4,gy,9.23)],p['cream'])
-    batch.poly([(g-5.75,gy-.035,9.43),(g,gy-.035,11.86),(g+5.75,gy-.035,9.43)],p['brick_light'])
-    lines.add([(g-6.4,gy-.07,9.23),(g,gy-.07,12.15),(g+6.4,gy-.07,9.23)],p['cream'],.047)
-    batch.cylinder((g,gy-.07,10.22),(g,gy-.14,10.22),.57,p['cream_shade'],32)
-    batch.cylinder((g,gy-.15,10.22),(g,gy-.18,10.22),.43,p['cream'],32)
+    # F975 measured apex x1743 and clock center x1740,y169. The cupola
+    # intentionally stands left of the gable apex, as in the source drawing.
+    g=22.50;gy=yf-.44;clock_x=22.34;clock_z=10.36
+    batch.poly([(g-6.15,gy,9.23),(g,gy,12.15),(g+6.15,gy,9.23)],p['cream'])
+    batch.poly([(g-5.53,gy-.035,9.43),(g,gy-.035,11.86),(g+5.53,gy-.035,9.43)],p['brick_light'])
+    lines.add([(g-6.15,gy-.07,9.23),(g,gy-.07,12.15),(g+6.15,gy-.07,9.23)],p['cream'],.047)
+    batch.cylinder((clock_x,gy-.07,clock_z),(clock_x,gy-.14,clock_z),.63,p['cream_shade'],40)
+    batch.cylinder((clock_x,gy-.15,clock_z),(clock_x,gy-.18,clock_z),.49,p['cream'],40)
     # Traditional dormers on the left roof wing.
-    for x in (6.4,12.5):
-        yy=46.6;zz=10.15
-        batch.box((x,yy,zz),(1.15,1.2,1.45),p['cream_shade'])
-        batch.box((x,yy-.63,zz),(.68,.06,1.0),p['glass_dark'])
-        batch.poly([(x-.72,yy-.74,zz+.74),(x,yy-.74,zz+1.37),(x+.72,yy-.74,zz+.74)],p['cream'])
-        batch.poly([(x-.78,yy-.8,zz+.77),(x,yy-.8,zz+1.4),(x,yy+.75,zz+1.40),(x-.78,yy+.75,zz+.77)],p['roof_shade'])
-        batch.poly([(x,yy-.8,zz+1.4),(x+.78,yy-.8,zz+.77),(x+.78,yy+.75,zz+.77),(x,yy+.75,zz+1.4)],p['roof'])
-    for x in (5.9,28.):
-        batch.box((x,49.8,12.35),(.70,.90,2.7),p['brick_light'],p['brick_side'])
-        batch.box((x,49.8,13.72),(.92,1.08,.17),p['cream_shade'])
+    dormer_glass=material('AcademyDormerGlass','#707e83')
+    for x in (9.32,13.74):
+        yy=46.6;zz=10.33
+        batch.box((x,yy,zz),(1.0,1.2,1.25),p['cream_shade'])
+        batch.box((x,yy-.63,zz),(.68,.06,.90),dormer_glass)
+        batch.poly([(x-.72,yy-.74,zz+.64),(x,yy-.74,zz+1.00),(x+.72,yy-.74,zz+.64)],p['cream'])
+        batch.poly([(x-.78,yy-.8,zz+.67),(x,yy-.8,zz+1.03),(x,yy+.75,zz+1.03),(x-.78,yy+.75,zz+.67)],p['roof_shade'])
+        batch.poly([(x,yy-.8,zz+1.03),(x+.78,yy-.8,zz+.67),(x+.78,yy+.75,zz+.67),(x,yy+.75,zz+1.03)],p['roof'])
+    for x in (7.15,15.85,28.20):
+        batch.box((x,49.8,12.0),(.70,.90,1.7),p['brick_light'],p['brick_side'])
+        batch.box((x,49.8,12.92),(.92,1.08,.17),p['cream_shade'])
     dx,dy=22.15,49.1
     batch.cylinder((dx,dy,12.15),(dx,dy,14.55),.91,p['cream_shade'],16)
+    arch=material('AcademyCupolaWindowInterior','#69616c')
+    for j in range(10):
+        a=(j+.5)*math.tau/10;radial=Vector((math.cos(a),math.sin(a),0));tangent=Vector((-math.sin(a),math.cos(a),0))
+        center=Vector((dx,dy,0))+radial*.928
+        uv=[(-.245,12.55),(.245,12.55),(.245,13.86)]
+        uv += [(.245*math.cos(k*math.pi/12),13.86+.245*math.sin(k*math.pi/12)) for k in range(1,13)]
+        batch.poly([tuple(center+tangent*u+Vector((0,0,z))) for u,z in uv],arch)
     for j in range(10):
         a=j*math.tau/10
         x=dx+.91*math.cos(a);y=dy+.91*math.sin(a)
@@ -119,15 +151,21 @@ def _school(batch,lines,p,coll,parent):
         aa=k*math.pi/14;bb=(k+1)*math.pi/14
         for j in range(20):
             a=j*math.tau/20;b=(j+1)*math.tau/20
-            batch.poly([(dx+1.12*math.cos(t)*math.cos(v),dy+1.12*math.cos(t)*math.sin(v),14.15+1.15*math.sin(t)) for t,v in ((aa,a),(aa,b),(bb,b),(bb,a))],p['copper'] if j<10 else p['copper_dark'])
+            batch.poly([(dx+1.18*math.cos(t)*math.cos(v),dy+1.18*math.cos(t)*math.sin(v),14.15+1.30*math.sin(t)) for t,v in ((aa,a),(aa,b),(bb,b),(bb,a))],p['copper'] if j<10 else p['copper_dark'])
+    dome_ink=material('AcademyCupolaTileLines','#7c8c86')
     for j in range(10):
         a=j*math.tau/10
-        lines.add([(dx+1.13*math.cos(k*math.pi/28)*math.cos(a),dy+1.13*math.cos(k*math.pi/28)*math.sin(a),14.15+1.16*math.sin(k*math.pi/28)) for k in range(15)],p['copper_dark'],.014)
+        lines.add([(dx+1.19*math.cos(k*math.pi/28)*math.cos(a),dy+1.19*math.cos(k*math.pi/28)*math.sin(a),14.15+1.31*math.sin(k*math.pi/28)) for k in range(15)],dome_ink,.016)
+    for a in (math.pi*.12,math.pi*.24,math.pi*.36):
+        lines.add([(dx+1.19*math.cos(a)*math.cos(j*math.tau/40),dy+1.19*math.cos(a)*math.sin(j*math.tau/40),14.15+1.31*math.sin(a)) for j in range(40)],dome_ink,.014,True)
     batch.cylinder((dx,dy,15.2),(dx,dy,16.35),.025,p['ink_soft'],8)
 
 
 def _railway(batch,lines,p):
     cx=-10.60;start=-4.;length=16.5
+    rng=random.Random(975044)
+    grime=[material('RailwayPigmentStain'+str(i),c) for i,c in enumerate(('#5b5d4e','#62534f','#46504c','#6b6057'))]
+    panel_ink=material('RailwayPanelInk','#34354c')
     batch.box((cx,40,.035),(5.6,95,.07),p['ballast'])
     for y in range(-8,90):batch.box((cx,y,.12),(3.6,.17,.14),p['train_rust'])
     for x in (cx-1.12,cx+1.12):batch.box((x,40,.24),(.10,96,.16),p['steel'])
@@ -148,8 +186,21 @@ def _railway(batch,lines,p):
             # Narrow weathering marks use deliberate geometry, not textures.
             if j%3==1:
                 lines.add([(inner+.074,yy-.33,2.88),(inner+.075,yy-.38,2.38),(inner+.074,yy-.31,2.09)],p['train_rust'],.011)
+            for q in range(6):
+                cy=yy+rng.uniform(-.78,.78);top=rng.uniform(2.35,2.94);low=top-rng.uniform(.32,1.42);width=rng.uniform(.008,.032)
+                left=[];right=[]
+                for k in range(9):
+                    z=top+(low-top)*k/8;drift=.028*math.sin(k*1.3+j+q);ww=width*(.60+.45*math.sin(k*1.8+q))
+                    left.append((inner+.073,cy+drift-ww,z));right.append((inner+.073,cy+drift+ww,z))
+                batch.poly(left+list(reversed(right)),grime[(j+q)%4])
+            for q in range(9):
+                cy=yy+rng.uniform(-.80,.80);z=rng.uniform(1.18,2.88);ww=rng.uniform(.008,.031);hh=rng.uniform(.014,.075)
+                batch.poly([(inner+.074,cy-ww,z),(inner+.074,cy-ww*.4,z+hh),(inner+.074,cy+ww,z+hh*.65),(inner+.074,cy+ww*.6,z-hh*.15)],grime[(w+j+q)%4])
         batch.box((inner+.08,(y0+y1)/2,3.05),(.20,length+.10,.11),p['train_rib'])
-        lines.add([(inner+.19,y0,1.0),(inner+.19,y0,3.05),(inner+.19,y1,3.05),(inner+.19,y1,1.0)],p['ink_soft'],.013)
+        lines.add([(inner+.19,y0,1.0),(inner+.19,y0,3.05),(inner+.19,y1,3.05),(inner+.19,y1,1.0)],panel_ink,.023)
+        for j in range(8):
+            yy=y0+j*length/8
+            lines.add([(inner+.20,yy,1.02),(inner+.20,yy,3.04)],panel_ink,.018)
         for yy in (y0+2.,y0+3.25,y1-3.25,y1-2.):
             for xx in (cx-1.53,cx+1.53):
                 batch.cylinder((xx-.13,yy,.52),(xx+.13,yy,.52),.46,p['wheel'],18,p['train_dark'])
@@ -157,10 +208,38 @@ def _railway(batch,lines,p):
         batch.cylinder((cx,y1,.84),(cx,y1+.7,.84),.13,p['train_dark'],8)
     # Source's near white shield insignia, made from geometry on inner side.
     x=cx+1.74;yc=27.0;zc=2.0
-    badge=[(x,yc-.45,zc+.68),(x,yc,zc+.95),(x,yc+.45,zc+.68),(x,yc+.42,zc-.45),(x,yc,zc-.81),(x,yc-.42,zc-.45)]
-    batch.poly(badge,p['cream']);lines.add(badge,p['ink'],.023,True)
-    lines.add([(x+.015,yc-.18,zc+.5),(x+.015,yc-.18,zc+.15),(x+.015,yc,zc+.4),(x+.015,yc+.17,zc+.15),(x+.015,yc+.17,zc+.5)],p['blue'],.023)
-    lines.add([(x+.015,yc-.15,zc-.05),(x+.015,yc+.16,zc-.35),(x+.015,yc+.15,zc+.03),(x+.015,yc-.15,zc-.31)],p['brick_light'],.023)
+    paper=material('RailwayPlaquePaper','#d1d0dc')
+    batch.poly([(x-.005,yc-1.55,zc+.98),(x-.005,yc+1.55,zc+.98),(x-.005,yc+1.55,zc-.98),(x-.005,yc-1.55,zc-.98)],paper)
+    badge=[(x,yc-.99,zc+.68),(x,yc,zc+.95),(x,yc+.99,zc+.68),(x,yc+.93,zc-.45),(x,yc,zc-.81),(x,yc-.93,zc-.45)]
+    batch.poly(badge,paper);lines.add(badge,p['ink'],.045,True)
+    lines.add([(x+.015,yc-.48,zc+.28),(x+.015,yc-.48,zc+.65),(x+.015,yc,zc+.39),(x+.015,yc+.45,zc+.65),(x+.015,yc+.45,zc+.28)],panel_ink,.031)
+    red=material('RailwayCrestRed','#ad6052')
+    for side in (-1,1):
+        lines.add([(x+.015,yc+side*.54,zc+.13),(x+.015,yc+side*.27,zc-.07),(x+.015,yc+side*.52,zc-.28)],red,.031)
+        lines.add([(x+.015,yc+side*.66,zc+.10),(x+.015,yc+side*.60,zc-.12),(x+.015,yc+side*.66,zc-.29)],red,.022)
+    lines.add([(x+.018,yc,zc+.13),(x+.018,yc,zc-.31)],p['blue'],.034)
+    for zz in (zc+.14,zc-.32):lines.add([(x+.018,yc-.15,zz),(x+.018,yc+.15,zz)],p['blue'],.024)
+    oval=[(x+.016,yc+.26*math.cos(k*math.tau/20),zc-.56+.19*math.sin(k*math.tau/20)) for k in range(20)]
+    lines.add(oval,panel_ink,.025,True)
+
+
+def _academy_station_steps(batch,lines):
+    """The receding blue-grey stepped wall visible above the left train."""
+    wall=material('AcademyStationBlueWall','#77839a')
+    side=material('AcademyStationBlueShade','#69758d')
+    cap=material('AcademyStationStepCap','#b2957f')
+    caplight=material('AcademyStationStepEdge','#c5af99')
+    chalk=material('AcademyStationOldPaint','#98a0ac')
+    x=-16.5
+    for i in range(11):
+        y=23+i*1.25;h=6.90-i*.16
+        batch.box((x-.36,y+.625,h/2),(.72,1.25,h),wall,side)
+        batch.box((x-.12,y+.625,h+.065),(1.22,1.25,.13),cap,caplight)
+        lines.add([(x+.505,y,h+.13),(x+.505,y+1.25,h+.13)],caplight,.013)
+        if i%2:
+            for j in range(3):
+                yy=y+.20+j*.29;z=h-.42-(j%2)*.13
+                lines.add([(x+.01,yy,z),(x+.01,yy+.13,z-.015),(x+.01,yy+.24,z+.018)],chalk,.009)
 
 
 def _tree(batch,p,x,y,h=7,scale=1,seed=0):
@@ -193,6 +272,122 @@ def _tree(batch,p,x,y,h=7,scale=1,seed=0):
         radius=rng.uniform(.17,.40)*scale
         mat=foliage[j%len(foliage)]
         batch.ellipsoid((xx,yy,zz),(radius,radius*.35,radius*.65),[mat],9,4)
+
+
+def _closed_contour(points,steps=5):
+    """Sample an authored closed contour without converting it to a circle."""
+    pts=[Vector(p) for p in points];out=[]
+    for i,b in enumerate(pts):
+        a=pts[(i-1)%len(pts)];c=pts[(i+1)%len(pts)];d=pts[(i+2)%len(pts)]
+        for j in range(steps):
+            t=j/steps
+            out.append(tuple(.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t)))
+    return out
+
+
+def _academy_tree(batch,lines,p,x,y,h=7,scale=1,seed=0,canopy_shift=0):
+    """F975 foliage: layered contour meshes, retaining the real trunk footprint."""
+    rng=random.Random(seed);far=y>60
+    colors=('#aabda0','#b6c7a6','#9fb694','#c1cdae') if far else ('#8ca579','#9db680','#7b9c73','#abbd88')
+    leaf=[material('AcademyLeafLayer'+('Far' if far else 'Near')+str(i),c) for i,c in enumerate(colors)]
+    contour=material('AcademyFoliageContourFar' if far else 'AcademyFoliageContour','#a0b194' if far else '#7a8d6b')
+    branch=material('AcademyBranchContour','#82786f')
+    batch.cylinder((x,y,0),(x+.1,y,h*.68),.23*scale,p['bark'],9,p['bark_dark'])
+    for sx,sy,sz in [(-1.6,-.1,.80),(1.55,.10,.84),(.1,.75,.92)]:
+        batch.cylinder((x,y,h*.39),(x+sx*scale,y+sy*scale,h*sz),.125*scale,p['bark'],7,p['bark_dark'])
+        lines.add([(x-.04,y-.15,h*.40),(x+sx*scale*.54,y-.17,h*(.40+sz)*.5),
+                   (x+sx*scale,y+sy*scale-.12,h*sz)],branch,.012*scale)
+    outline=[(-2.51,-.42),(-2.54,.03),(-2.39,.39),(-2.17,.59),(-2.11,.93),(-1.83,1.20),
+             (-1.46,1.24),(-1.19,1.44),(-.85,1.45),(-.53,1.34),(-.20,1.42),(.14,1.27),
+             (.49,1.31),(.83,1.11),(1.13,1.15),(1.45,.88),(1.52,.60),(1.84,.55),
+             (2.10,.31),(2.22,-.03),(2.13,-.32),(1.92,-.57),(1.59,-.69),(1.25,-.88),
+             (.84,-.84),(.54,-1.00),(.17,-.96),(-.21,-1.03),(-.55,-.90),(-.96,-1.02),
+             (-1.24,-.81),(-1.64,-.86),(-1.88,-.68),(-2.21,-.71)]
+    outline=[(u+rng.uniform(-.055,.055),v+rng.uniform(-.045,.045)) for u,v in outline]
+    outline=_closed_contour(outline,4)
+    cx=x-.28*scale;cz=h*.75+canopy_shift;front=y-1.15*scale
+    def point(u,v,depth=0):return (cx+u*scale,front-depth,cz+v*scale)
+    face=[point(u,v) for u,v in outline];back=[(xx,yy+.09*scale,zz) for xx,yy,zz in face]
+    batch.poly(face,leaf[0]);batch.poly(list(reversed(back)),leaf[2])
+    for j in range(len(face)):batch.poly([face[j],back[j],back[(j+1)%len(face)],face[(j+1)%len(face)]],leaf[2])
+    lines.add(face,contour,.010*scale,True)
+    # Broad hand-placed lobes have different contours and depths. Their internal
+    # line breaks make a canopy, instead of a row of identical shaded spheres.
+    lobes=[(-1.78,.14,.61,.58,1),(-1.28,.67,.64,.55,1),(-.66,.87,.64,.46,1),
+           (.03,.70,.69,.56,1),(.74,.51,.67,.62,0),(1.44,.05,.57,.52,1),
+           (-1.70,-.48,.56,.34,2),(-.95,-.47,.73,.39,0),(-.12,-.53,.78,.43,2),(.81,-.40,.68,.36,0)]
+    for k,(lx,lz,rx,rz,color) in enumerate(lobes):
+        raw=[]
+        for j in range(13):
+            a=j*math.tau/13;r=.94+.13*math.sin(j*2.2+k)+rng.uniform(-.045,.045)
+            raw.append((lx+math.cos(a)*rx*r,lz+math.sin(a)*rz*r))
+        pts=[point(u,v,.025+k*.002) for u,v in _closed_contour(raw,3)]
+        batch.poly(pts,leaf[color])
+        if k%2:lines.add(pts[8:26],contour,.0075*scale)
+    # Small grouped marks sit inside the canopy, with deliberately uneven gaps.
+    for k in range(190 if not far else 90):
+        u=rng.uniform(-2.10,1.80);v=rng.uniform(-.70,1.05)
+        if (u/2.2)**2+((v-.1)/1.10)**2>.95:continue
+        if math.sin(u*5.2+v*8.4)<-.55:continue
+        rr=rng.uniform(.025,.070);depth=.065+(k%5)*.001
+        raw=[(u-rr,v),(u-rr*.3,v+rr*.62),(u+rr*.2,v+rr*.78),(u+rr,v+rr*.1),(u+rr*.54,v-rr*.3),(u-rr*.35,v-rr*.4)]
+        batch.poly([point(a,b,depth) for a,b in raw],leaf[3 if k%4 else 2])
+
+
+def _academy_clouds(coll,parent):
+    """Low-contrast authored sky contours at distant depth; no image plates."""
+    b=Batch('ENV.AcademyPaintedCloudContours',coll,parent)
+    pitch=math.atan2(-.13,9.2);cp=math.cos(pitch);sp=math.sin(pitch)
+    def xyz(px,py,y):
+        dx=(px-960)/(1920*35/36);dz=(540-py)/(1920*35/36)
+        t=(y+9.2)/(cp-dz*sp)
+        return (dx*t,y,.5+(sp+dz*cp)*t)
+    shapes=[
+      ([(0,-30),(336,-25),(296,6),(355,21),(288,35),(335,52),(184,70),(115,55),(-50,58)],'#9aa8ba'),
+      ([(751,-22),(1083,-23),(1180,14),(1141,29),(1012,35),(953,49),(815,34),(725,30),(781,16)],'#a1adbe'),
+      ([(1425,-20),(1960,-20),(1950,56),(1800,51),(1744,68),(1562,55),(1465,42),(1375,22)],'#96a5b9'),
+      ([(1200,57),(1400,48),(1581,60),(1530,87),(1397,103),(1308,106),(1186,87),(1101,101),(1079,82),(1155,73)],'#97a0af'),
+      ([(54,122),(181,119),(270,105),(345,109),(399,119),(383,134),(290,142),(211,149),(102,140)],'#a6afbf'),
+      ([(420,88),(529,78),(662,86),(695,96),(639,110),(548,112),(488,102),(394,102)],'#b3bcc8'),
+      ([(898,124),(1042,113),(1166,121),(1222,133),(1185,145),(1074,146),(1001,139),(876,138)],'#b8c0ca'),
+      ([(30,188),(186,179),(342,188),(460,181),(559,191),(535,203),(345,207),(236,200),(72,207)],'#c7cbd0'),
+      ([(561,159),(697,149),(855,159),(950,154),(1024,164),(971,177),(797,179),(699,172),(561,176)],'#c7cbd0'),
+      ([(600,156),(960,140),(1170,153),(1315,176),(1255,191),(1050,209),(870,214),(720,204),(540,198)],'#d1d0ce')]
+    def cloud_paint(name,color,alpha):
+        m=bpy.data.materials.new(name);m.use_nodes=True;n=m.node_tree.nodes;n.clear();l=m.node_tree.links
+        out=n.new('ShaderNodeOutputMaterial');e=n.new('ShaderNodeEmission');e.inputs[0].default_value=(*rgb(color),1)
+        transparent=n.new('ShaderNodeBsdfTransparent');mix=n.new('ShaderNodeMixShader');mix.inputs[0].default_value=alpha
+        geo=n.new('ShaderNodeNewGeometry');mapping=n.new('ShaderNodeVectorMath');mapping.operation='MULTIPLY';mapping.inputs[1].default_value=(.22,.04,.90)
+        l.new(geo.outputs['Position'],mapping.inputs[0]);noise=n.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=1.;noise.inputs['Detail'].default_value=2.3;noise.inputs['Roughness'].default_value=.64
+        l.new(mapping.outputs[0],noise.inputs['Vector']);mask=n.new('ShaderNodeValToRGB')
+        mask.color_ramp.elements[0].position=.24;mask.color_ramp.elements[0].color=(.24,.24,.24,1)
+        mask.color_ramp.elements[1].position=.75;mask.color_ramp.elements[1].color=(1,1,1,1)
+        l.new(noise.outputs['Fac'],mask.inputs[0]);strength=n.new('ShaderNodeMath');strength.operation='MULTIPLY';strength.inputs[1].default_value=alpha
+        l.new(mask.outputs[0],strength.inputs[0]);l.new(strength.outputs[0],mix.inputs[0])
+        l.new(transparent.outputs[0],mix.inputs[1]);l.new(e.outputs[0],mix.inputs[2]);l.new(mix.outputs[0],out.inputs[0]);return m
+    for i,(points,color) in enumerate(shapes):
+        curve=_closed_contour(points,3)
+        cx=sum(x for x,y in curve)/len(curve);cy=sum(y for x,y in curve)/len(curve)
+        for k,(sx,sy,alpha) in enumerate(((1.012,1.14,.12),(1.006,1.07,.20),(1,1,.65))):
+            mat=cloud_paint('AcademyCloudPaint%02d.%d'%(i,k),color,alpha)
+            b.poly([xyz(cx+(x-cx)*sx,cy+(y-cy)*sy,180+i*.4-k*.02) for x,y in curve],mat)
+    return b.finish()
+
+
+def _academy_surface_paint(p):
+    """Subtle native pigment variation on the metal panels and brick facade."""
+    for key in ('train','train_alt','train_rib','brick','brick_side','brick_light','roof'):
+        mat=p[key];n=mat.node_tree.nodes;l=mat.node_tree.links
+        em=next((x for x in n if x.type=='EMISSION'),None)
+        if em is None:continue
+        geo=n.new('ShaderNodeNewGeometry');mapping=n.new('ShaderNodeVectorMath');mapping.operation='MULTIPLY'
+        mapping.inputs[1].default_value=(1,6,.35) if key.startswith('train') else (3,3,4)
+        l.new(geo.outputs['Position'],mapping.inputs[0]);noise=n.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=2.7;noise.inputs['Detail'].default_value=3.5
+        l.new(mapping.outputs[0],noise.inputs['Vector']);r=n.new('ShaderNodeValToRGB')
+        r.color_ramp.elements[0].position=.15;r.color_ramp.elements[0].color=(.70,.74,.82,1)
+        r.color_ramp.elements[1].position=.85;r.color_ramp.elements[1].color=(1.10,1.06,.98,1)
+        l.new(noise.outputs['Fac'],r.inputs[0]);mix=n.new('ShaderNodeMixRGB');mix.blend_type='MULTIPLY';mix.inputs[0].default_value=.55 if key.startswith('train') else .24
+        mix.inputs[1].default_value=em.inputs[0].default_value;l.new(r.outputs[0],mix.inputs[2]);l.new(mix.outputs[0],em.inputs[0])
 
 
 def _flags(batch,lines,p):
@@ -351,11 +546,16 @@ def _track(batch,lines,p,coll,parent):
 
 def build_academy_track(collection_name='Academy',detail='final'):
     coll=collection(collection_name);root=empty('ENV.Academy.Root',coll);p=palette()
+    for key,color in {'brick':'#9c6a70','brick_side':'#866371','brick_light':'#a26c70',
+                      'cream':'#d2c9c0','cream_shade':'#b9acaa','brick_mortar':'#936d73','bark':'#9c968f','bark_dark':'#8f8983',
+                      'train':'#46504e','train_alt':'#50574e','copper':'#9eb1a0','copper_dark':'#8ea295'}.items():
+        p[key]=material('Academy'+key,color)
     b=Batch('ENV.Academy.Structures',coll,root);lines=Lines('ENV.Academy.Ink',coll,root)
-    _sky(coll,root);_track(b,lines,p,coll,root);_school(b,lines,p,coll,root);_railway(b,lines,p)
+    _sky(coll,root,('#dadbd1','#99aabd'));_academy_clouds(coll,root);_academy_surface_paint(p)
+    _track(b,lines,p,coll,root);_school(b,lines,p,coll,root);_railway(b,lines,p);_academy_station_steps(b,lines)
     _scoreboard(b,lines,p,coll,root);_flags(b,lines,p)
-    for j,(x,y,h,s) in enumerate(((-3,42,6.4,1.10),(1.8,44,6.5,1.12),(-6.5,55,6.2,1.0),(0,64,6.2,1.0),(7,67,6.4,1.0),(-9,72,6.0,1.1),(3,83,6.0,1.0),(31,40,8,1.8))):
-        _tree(b,p,x,y,h,s,5190+j)
+    for j,(x,y,h,s) in enumerate(((-3,42,6.4,1.10),(1.8,44,6.5,1.12),(-6.5,55,6.2,1.0),(0,64,6.2,1.0),(7,67,6.4,1.0),(-9,72,6.0,1.1),(3,83,6.0,1.0),(31,40,8,1.8),(-16.5,55,6.5,1.1),(-10.6,57,6.5,1.0))):
+        _academy_tree(b,lines,p,x,y,h,s,5190+j,canopy_shift=-.60 if j==0 else .18 if j==1 else 0)
     structures=b.finish();ink=lines.finish()
     cam=camera('ENV.Camera.F975',(0,-9.2,.50),(0,0,.37),35,coll)
     return {'root':root,'collection':coll,'camera':cam,'structures':structures,'ink':ink,

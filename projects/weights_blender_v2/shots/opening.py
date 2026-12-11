@@ -16,6 +16,7 @@ sys.path.insert(0,str(BASE));sys.path.insert(0,str(BASE/'assets'))
 from assets.characters import build_hero,pose_hero,bake_pose,finalize_bake,_face_y,_children
 from assets.rivals import build_giant,pose_giant
 from assets import rig_helpers as H
+from assets import opening_giant_profile
 from assets.environment_helpers import Batch,Lines,material as EMat,collection,camera,look_at,rgb
 from assets.environments import palette,_sky,_school,_railway,_tree,_scoreboard
 
@@ -220,13 +221,16 @@ def build_scene():
     for side in ('left','right'):
         giant['arms'][side]['object'].data.materials[0]=armshade
         giant['shoulders'][side].data.materials[0]=armshade
-    bar=_bar_geometry();fx=_fx_geometry();env=_stadium();cam=camera('C00.SourceMatchedCamera',(0,-5.2,1.82),(0,0,1.82),43.2)
+    bar=_bar_geometry();fx=_fx_geometry();cam=camera('C00.SourceMatchedCamera',(0,-5.2,1.82),(0,0,1.82),43.2)
     cam.data.clip_start=.04;cam.data.clip_end=800;cam.data.sensor_fit='HORIZONTAL';cam.data.dof.use_dof=True;cam.data.dof.focus_distance=5.4;cam.data.dof.aperture_fstop=5.0
     bpy.context.scene.camera=cam
     flash=_build_flash(cam)
-    ctx={'environment':env,'hero':hero,'giant':giant,'bar':bar,'fx':fx,'camera':cam,'flash':flash,'pose_cache':{},'metadata':{},'baked_frames':[]}
+    ctx={'environment':None,'hero':hero,'giant':giant,'bar':bar,'fx':fx,'camera':cam,'flash':flash,'pose_cache':{},'metadata':{},'baked_frames':[]}
     ctx['transform_objects']=[cam,bar['root'],*bar['plates'],*_children(fx['root']),flash['object']]
-    evaluate(ctx,225);return ctx
+    evaluate(ctx,225)
+    ctx['giant_profile']=opening_giant_profile.build_giant_opening_profile(giant,cam)
+    giant['objects']=_children(giant['root'])
+    evaluate(ctx,225);ctx['environment']=_stadium();bpy.context.view_layer.update();return ctx
 
 
 def _local(point,root,yaw,scale=1.):
@@ -354,7 +358,11 @@ def evaluate(ctx,source_frame):
     bpy.context.scene.view_settings.exposure=0
     ctx['flash']['strength'].default_value=_flash_strength(f);H.set_visible(ctx['flash']['object'],f<202)
     ctx['metadata']={'source_frame':f,'subshot':'side_impact','hand_bar_contacts':{'left':tuple(far),'right':tuple(near)},'bar_contact':tuple(contact),'plate_release_frames':[211,213,215,217,201,203,205,207]}
-    bpy.context.view_layer.update();return ctx['metadata']
+    bpy.context.view_layer.update()
+    if ctx.get('giant_profile'):
+        opening_giant_profile.evaluate(ctx['giant_profile'],f)
+        bpy.context.view_layer.update()
+    return ctx['metadata']
 
 
 def bake(ctx,blender_frame):
@@ -376,7 +384,8 @@ def bake(ctx,blender_frame):
         'bar_handles':[(tuple(p.handle_left),tuple(p.handle_right)) for p in ctx['bar']['bar'].data.splines[0].bezier_points],
         'lens':ctx['camera'].data.lens,'fstop':ctx['camera'].data.dof.aperture_fstop,
         'focus_distance':ctx['camera'].data.dof.focus_distance,'exposure':bpy.context.scene.view_settings.exposure,
-        'flash_strength':ctx['flash']['strength'].default_value}
+        'flash_strength':ctx['flash']['strength'].default_value,
+        'profile_weights':ctx['giant_profile']['weights'] if ctx.get('giant_profile') else None}
     ctx['baked_frames'].append(frame-1)
     return {'source_frame':frame-1,'rigs':2,'actual_grip_contacts':2}
 
@@ -400,6 +409,7 @@ def finalize(ctx):
             setattr(camera.dof,path,state[key]);camera.dof.keyframe_insert(data_path=path,frame=frame)
         bpy.context.scene.view_settings.exposure=state['exposure'];bpy.context.scene.view_settings.keyframe_insert(data_path='exposure',frame=frame)
         ctx['flash']['strength'].default_value=state['flash_strength'];ctx['flash']['strength'].keyframe_insert(data_path='default_value',frame=frame)
+        if state.get('profile_weights') is not None:opening_giant_profile.keyframe(ctx['giant_profile'],state['profile_weights'],frame)
     finalize_bake(ctx['hero']);finalize_bake(ctx['giant'])
     for action in bpy.data.actions:
         curves=getattr(action,'fcurves',[])

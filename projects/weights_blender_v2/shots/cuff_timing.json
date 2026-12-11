@@ -20,10 +20,11 @@
     "unsupported_frame_behavior": "ValueError: separate scenes required",
     "image_textures": [],
     "ai_images_used": false,
-    "geometry": "Thick hinged mesh cuff, extruded label geometry, independently posed 3D hands, physical stadium and track, deterministic mesh dust",
+    "geometry": "Thick hinged mesh cuff; extruded 1000 LB; two 3D hands with volumetric palm loft; real curved track and shared-mesh stadium crowd; deterministic geometry wear/dust",
     "bake": "bake(context, blender_frame); call after evaluate; source_frame+1",
     "finalize": "finalize(context); call after all procedural renders, then save .blend",
-    "shape_key_baking": "28 deforming mesh objects; object transforms/visibility; skin/metal/letter color ramps; camera lens and DOF parameters"
+    "shape_key_baking": "30 deforming mesh objects including palm and ink; object transforms/visibility/colors; skin/metal/letter color ramps and frontal fill; camera lens and DOF",
+    "revision": "R05 close-up candidate: source-conformed transfer poses and volumetric palm"
   },
   "cuts": [
     {
@@ -131,6 +132,14 @@
     },
     {
       "frames": [
+        379,
+        382
+      ],
+      "event": "Wrist withdraws; fingers remain inside cuff at F380, palm wraps numbered face at F381; unlabelled half is held from F382",
+      "evidence": "Exact adjacent source frames379,380,381,382 inspected; dedicated 3D poses and coupled cuff orientation fitted"
+    },
+    {
+      "frames": [
         387,
         513
       ],
@@ -190,43 +199,59 @@
     "hand_anatomy": "Five fingers per hand; continuous fingertip ends; independent palm articulation; helper fingers wrap latch, then withdraw before cuff opens",
     "metal": "Dark grey-blue thick curved band; beveled edge; blue interior; raised 1000 LB; brown rust flakes and sparse scoring",
     "camera": "Perspective close-up with diagonal upper-left forearm to lower-right wrist; later wrist rotation while camera widens; source framing needs independent visual comparison",
-    "background": "Green grass, red track with pale diagonal border; distant soft stadium crowd and blue/cream equipment visible as camera lifts",
+    "background": "Geometry stadium, crowd, blue/cream equipment, grass and curved near track corner; source background fidelity remains unapproved",
     "style": "Dark purple contour, stepped lavender/white hand shading and softened background; geometry, not image planes"
   },
   "qa": {
     "round_1_technical": {
       "status": "LOCAL_PREFLIGHT_PASS",
-      "runtime": "Blender 4.3.2 local Cycles CPU; production 5.0.1 GitHub render remains required",
+      "runtime": "Blender4.3.2 local Cycles CPU; this revision still requires actual GitHub Blender5.0.1 render",
       "tests": [
-        "Scene builds and 4 keyframes render",
-        "79 consecutive frames rendered in local preflight (earlier pose revision)",
-        "No external image textures",
-        "Four authored frames survive save/reopen .blend: vertex max error 5.96e-8; camera/material error 0"
+        "79 consecutive source frames308..386 rendered; each PNG CRC and full inflate verified",
+        "Saved/reopened all79 baked poses; six checks308/350/378/380/382/386 compare all visible deform meshes, their matrices, colors, camera, material color and visibility",
+        "Maximum mesh coordinate error2.384185791015625e-7; mesh/camera matrix, material/object colors0; visibility mismatches0",
+        "Fresh independent Blender processes replayed308 and386 from .blend without generator/evaluate; decoded RGB EXACT_MATCH at both (max0,mean0)",
+        "Comparison MP4 decodes79 frames at30/1fps,1280x360"
+      ],
+      "evidence": [
+        "work/cuff_conform/bake_loft_all.json",
+        "work/cuff_conform/native_loft_comparison.json",
+        "work/cuff_conform/loft_frame_verification.json",
+        "work/cuff_conform/loft_video_verification.json"
       ]
     },
     "round_2_visual": {
-      "status": "NEEDS_REVIEW",
+      "status": "FAIL_REQUIRES_SOURCE_MATCH_REFINEMENT",
       "findings": [
-        "Replaced flat typography with extruded chamfered block glyphs, dark sidewalls and plinths",
-        "Replaced wearing-hand palm sphere with a tapered metacarpal mesh",
-        "Added four-control-point curled phalanges; latch contacts use both plate and end pins",
-        "Corrected rear hinge direction to avoid obscuring label at F378",
-        "F386 yaw/tilt selected from actual 9+6 angle renders",
-        "Remaining: label visibility on upper half differs from source F386; stadium background detail/blur differ; final hand silhouette still needs source review"
+        "Improved final cuff orientation: unlabelled rear half held above while numbered front half swings down",
+        "F380 fingers are inside the cuff; F381 palm wraps numbered face; F382 transfer uses separate source-conformed pose",
+        "Main palm is a rounded volumetric loft with corrected face winding, connected thumb and surface-constrained late fingertips",
+        "Background track is now a physical curved stadium corner; rear wear, latch receiver and inner steel gradient are geometry/procedural materials",
+        "Remaining: exact hand anatomy/outline and helper latch placement, source metal/font nuances, F378 and intermediate source silhouette, photographic stadium/background density and camera framing",
+        "These renders are development evidence, not a final or identical match"
       ]
     },
     "round_3_motion": {
-      "status": "RERENDER_AFTER_POSE_REFINEMENT",
+      "status": "LOCAL_79_FRAME_SEQUENCE_VERIFIED_SOURCE_MATCH_PENDING",
       "required": [
         "Compare all79 close-up frames at 30fps",
         "No fingertip teleport or cuff penetration",
         "Latch-contact point stability before release",
         "Cuff ring clears wrist and retained grip touches rim",
         "No cut timing drift"
-      ]
+      ],
+      "rendered_source_frames": [
+        308,
+        387
+      ],
+      "frame_count": 79,
+      "source_timing_approved": false,
+      "review_contact_sheet": "work/cuff_conform/cuff_loft_transfer_contacts.jpg",
+      "review_comparison_video": "work/cuff_conform/cuff_loft_source_comparison.mp4"
     },
     "approval": false,
-    "full_C01_coverage": false
+    "full_C01_coverage": false,
+    "frozen_R03_code_sha256": "9d9a35198bab5c6642c069efd0357517772f9cd1d19edb2bb8082b549c702254"
   },
   "references": [
     {
@@ -390,6 +415,37 @@
       "work/cuff_conform/cuff_F386_angle_sweep.jpg",
       "work/cuff_conform/cuff_F386_refined_sweep.jpg"
     ],
-    "status": "candidate; exact match not approved"
+    "status": "historical sweep; superseded by projected source-landmark pose fits in R05 candidate"
+  },
+  "projected_landmark_fits": {
+    "note": "Residuals are against manual pixel annotations; they do not certify whole-image fidelity",
+    "386": {
+      "root_euler_degrees": [
+        71.3843,
+        10.0374,
+        137.6655
+      ],
+      "scale": 0.813004,
+      "front_open_degrees": 72,
+      "manual_annotation_max_residual_fullres_px": 3.627083
+    },
+    "380": {
+      "root_euler_degrees": [
+        -42.95,
+        -30.619,
+        32.8877
+      ],
+      "rear_open_degrees": -63.1905,
+      "manual_six_landmark_rms_fullres_px": 27.45944
+    },
+    "381": {
+      "root_euler_degrees": [
+        -41.201,
+        -28.5923,
+        11.5515
+      ],
+      "rear_open_degrees": -62.0216,
+      "manual_six_landmark_rms_fullres_px": 24.02035
+    }
   }
 }

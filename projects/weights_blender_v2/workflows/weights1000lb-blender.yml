@@ -45,7 +45,7 @@ jobs:
   render:
     needs: plan
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       max-parallel: ${{ fromJSON(needs.plan.outputs.max_parallel) }}
@@ -69,11 +69,11 @@ jobs:
           path: ~/.cache/bo-blender-5.0.1
           key: bo-blender-5.0.1-linux-x64-official-archive-v1
       - name: Install and verify Blender 5.0.1
-        timeout-minutes: 8
+        timeout-minutes: 20
         env:
           GH_TOKEN: ${{ github.token }}
           RC1_BLENDER_ARTIFACT_ID: '0'
-        run: bash "$PROJECT/pipeline/vendor/render_control_v10/runtime/setup-blender.sh"
+        run: bash "$PROJECT/pipeline/setup_runtime.sh" '${{ matrix.id }}'
       - name: Render current geometry and verify frame coverage
         timeout-minutes: 45
         run: >-

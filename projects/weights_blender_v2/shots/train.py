@@ -65,29 +65,36 @@ def _crowd(coll,parent):
 def _railway(coll,parent):
     b=Batch('Sleepers ballast and rail fasteners',coll,parent)
     ballast=material('Rail gravel','#5c5c72');stone=[material('Ballast facet '+str(i),c) for i,c in enumerate(('#777383','#58576d','#98908f','#6b687c'))]
+    n=ballast.node_tree.nodes;l=ballast.node_tree.links
+    coord=n.new('ShaderNodeTexCoord');vor=n.new('ShaderNodeTexVoronoi');vor.voronoi_dimensions='2D';vor.feature='DISTANCE_TO_EDGE';vor.inputs['Scale'].default_value=32
+    l.new(coord.outputs['Object'],vor.inputs['Vector'])
+    ramp=n.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].position=.018;ramp.color_ramp.elements[0].color=(*rgb('#4b485a'),1)
+    ramp.color_ramp.elements[1].position=.11;ramp.color_ramp.elements[1].color=(*rgb('#817a7e'),1)
+    l.new(vor.outputs['Distance'],ramp.inputs[0]);em=next(v for v in n if v.bl_idname=='ShaderNodeEmission');l.new(ramp.outputs[0],em.inputs['Color'])
     sleeper=material('Sleeper wood','#745e4b');sleeperedge=material('Sleeper end','#9b7e5c')
     rail=material('Rail polished strip','#dad5d9');raildark=material('Rail web','#5c596c');bolt=material('Rail bolts','#393f59')
-    b.box((0,30,-.09),(7,90,.16),ballast)
-    for i in range(-18,100):
+    b.box((0,0,-.09),(120,360,.16),ballast)
+    for i in range(-220,221):
         y=i*.72
         b.box((0,y,.018),(2.7,.28,.10),sleeper,sleeperedge)
         for x in (-.72,.72):
             b.box((x,y,.095),(.36,.29,.06),raildark)
             for dx in (-.13,.13):b.box((x+dx,y,.148),(.075,.075,.07),bolt)
     for x in (-.72,.72):
-        b.box((x,30,.11),(.07,90,.22),raildark)
-        b.box((x,30,.215),(.11,90,.035),rail)
+        b.box((x,0,.11),(.07,320,.22),raildark)
+        b.box((x,0,.215),(.11,320,.035),rail)
     rng=random.Random(18060)
-    for j in range(3500):
+    for j in range(900):
         x=rng.uniform(-3.3,3.3);y=rng.uniform(-12,70)
         if abs(x)<1.35 and abs(y/.72-round(y/.72))<.22:continue
-        r=rng.uniform(.025,.08);b.ellipsoid((x,y,r*.45),(r,r*.7,r*.65),[stone[j%4]],5,2)
+        r=rng.uniform(.014,.038);b.ellipsoid((x,y,r*.45),(r,r*.7,r*.65),[stone[j%4]],7,3)
     return b.finish()
 
 def _wagons(coll,parent):
     p=palette();root=empty('Movable train consist',coll,parent)
+    wheels=[]
     b=Batch('Freight wagon steel body panels',coll,root);lines=Lines('Freight seams',coll,root)
-    for w in range(5):
+    for w in range(12):
         y=2.10+w*7.70;end=y+7.15
         b.box((0,(y+end)/2,.60),(2.50,7.15,.27),p['train_dark'])
         for x in (-1.21,1.21):
@@ -104,18 +111,37 @@ def _wagons(coll,parent):
             for x in (-.94,.94):
                 b.cylinder((x,yy-.12,.96),(x,yy-.36,.96),.08,p['steel'],10)
                 b.cylinder((x,yy-.34,.96),(x,yy-.41,.96),.25,p['wheel'],18,p['train_rib'])
-        for yy in (y+1.25,y+2.,end-1.25,end-2.):
-            for x in (-1.15,1.15):
-                b.cylinder((x-.10,yy,.53),(x+.10,yy,.53),.33,p['wheel'],20,p['train_dark'])
-                b.cylinder((x-.115,yy,.53),(x+.115,yy,.53),.12,p['steel'],10)
+        for yy in (y+.70,end-.70):
+            b.cylinder((-.72,yy,.1025),(.72,yy,.1025),.055,p['train_dark'],12)
+            for x in (-.72,.72):
+                wheel=empty(f'Rolling wheel {w} {yy:.2f} {x:+.2f}',coll,root)
+                wheel.location=(x,yy,.7025);wheels.append(wheel)
+                wb=Batch('Spoked rail wheel',coll,wheel)
+                # A ring with a recessed centre and six slim spokes.  The tread
+                # centres sit on the actual rail gauge, not the wagon corners.
+                for k in range(48):
+                    a=k*math.tau/48;aa=(k+1)*math.tau/48
+                    for xx in (-.065,.065):
+                        wb.poly([(xx,.47*math.sin(a),.47*math.cos(a)),(xx,.47*math.sin(aa),.47*math.cos(aa)),(xx,.405*math.sin(aa),.405*math.cos(aa)),(xx,.405*math.sin(a),.405*math.cos(a))],p['train_dark'])
+                    wb.poly([(-.065,.47*math.sin(a),.47*math.cos(a)),(.065,.47*math.sin(a),.47*math.cos(a)),(.065,.47*math.sin(aa),.47*math.cos(aa)),(-.065,.47*math.sin(aa),.47*math.cos(aa))],p['wheel'])
+                wb.cylinder((-.05,0,0),(.05,0,0),.397,p['wheel'],48)
+                wb.cylinder((-.075,0,0),(.075,0,0),.068,p['train_rib'],16)
                 for k in range(6):
                     a=k*math.tau/6
-                    b.cylinder((x*1.10,yy,.53),(x*1.10,yy+math.sin(a)*.27,.53+math.cos(a)*.27),.025,p['train_rib'],6)
+                    for xx in (-.071,.071):
+                        wb.cylinder((xx,.055*math.sin(a),.055*math.cos(a)),(xx,.414*math.sin(a),.414*math.cos(a)),.009,p['train_rib'],6)
+                wb.finish()
+            # Small axle housing and vertical spring assembly, visible in the
+            # source under the green body panels.
+            for x in (-1.12,1.12):
+                b.box((x,yy,.68),(.16,.35,.22),p['train_dark'])
+                b.box((x*1.04,yy,.79),(.07,.24,.17),material('Axle red spring','#aa6650'))
         # Streaks and rust are small mesh patches on the actual steel panels.
         for j in range(18):
             yy=y+.2+(j*.393)%6.8;zz=.96+(j*.371)%1.90
-            b.poly([(1.294,yy,zz),(1.296,yy+.13,zz+.04),(1.296,yy+.20,zz-.16),(1.294,yy+.08,zz-.23)],p['train_rust'])
-    b.finish();lines.finish();return root
+            for sign in (-1,1):
+                b.poly([(sign*1.294,yy,zz),(sign*1.296,yy+.13,zz+.04),(sign*1.296,yy+.20,zz-.16),(sign*1.294,yy+.08,zz-.23)],p['train_rust'])
+    body=b.finish();body.location.z=.60;lines.finish();return root,wheels
 
 def _harness(hero):
     parent=hero['body'];brown=H.material('Pull harness worn leather','#926545','#694b3f');steel=H.material('Harness silver buckle','#c5c6ce','#606473')
@@ -137,10 +163,10 @@ def build_scene():
         if node.bl_idname=='ShaderNodeValToRGB' and abs(node.color_ramp.elements[0].position-.43)<1e-4:
             node.color_ramp.elements[1].color=(0,0,0,1)
     ground=Batch('Training stadium ground',coll,root)
-    ground.box((10,30,-.12),(27,100,.18),material('Dry track red','#a44d47'))
-    ground.box((17,30,-.01),(12,100,.07),material('Stadium green','#75a43e'))
-    for x in (4.,5.5,7,8.5,10):ground.box((x,30,.035),(.055,100,.008),material('Dry track lines','#e8dfcc'))
-    ground.finish();_railway(coll,root);_crowd(coll,root)
+    ground.box((10,0,-.12),(27,360,.18),material('Dry track red','#a44d47'))
+    ground.box((17,0,-.01),(12,360,.07),material('Stadium green','#75a43e'))
+    for x in (4.,5.5,7,8.5,10):ground.box((x,0,.035),(.055,360,.008),material('Dry track lines','#e8dfcc'))
+    ground.finish();_railway(coll,root);crowd=_crowd(coll,root)
     # Separate field for reaction cuts: podium, tiled cream wall and cloud mass.
     field=Batch('Giant podium and stadium wall',coll,root)
     cream=material('Stadium wall cream','#d5c8b2');line=material('Wall block joints','#b5aa99');gold=material('Podium top yellow','#edc72f');blue=material('Podium blue','#275590')
@@ -154,7 +180,7 @@ def build_scene():
     build_reaction_cloud(coll,root)
     schoolroot=empty('School far right',coll,root);schoolroot.scale=(.65,.65,.65);schoolroot.location=(7.,-8.,0)
     sb=Batch('School distant',coll,schoolroot);sl=Lines('School distant lines',coll,schoolroot);_school(sb,sl,p,coll,schoolroot);sb.finish();sl.finish()
-    train=_wagons(coll,root)
+    train,wheels=_wagons(coll,root)
     hero=build_hero('Rail pull hero');_harness(hero)
     profile=H.empty('Rail pull profile facial drawing',hero['head_control'])
     ink=H.material('Profile face ink','#171724')
@@ -176,7 +202,7 @@ def build_scene():
     cam.data.sensor_width=36;cam.data.sensor_fit='HORIZONTAL';cam.data.clip_start=.025;cam.data.clip_end=1000
     from shots.train_reaction_set import build as build_reaction_set
     reaction_set=build_reaction_set(coll)
-    ctx={'camera':cam,'root':root,'reaction_set':reaction_set,'school':schoolroot,'train':train,'hero':hero,'giant':giant,'profile_face':profile,'chain':chain,'supported_ranges':SUPPORTED_RANGES,'bake_frames':[]}
+    ctx={'camera':cam,'root':root,'reaction_set':reaction_set,'school':schoolroot,'crowd':crowd,'train':train,'wheels':wheels,'hero':hero,'giant':giant,'profile_face':profile,'chain':chain,'supported_ranges':SUPPORTED_RANGES,'bake_frames':[]}
     evaluate(ctx,18060);return ctx
 
 def _chain(ctx,a,b,sag):
@@ -200,6 +226,11 @@ def evaluate(ctx,source_frame):
     f=source_frame
     if not any(a<=f<b for a,b in SUPPORTED_RANGES):raise ValueError('Train reaction cut not authored for frame '+str(f))
     hero=ctx['hero'];cam=ctx['camera'];train=ctx['train']
+    # No shutter samples cross a source edit. Neighbour frames are baked for
+    # each requested interior frame so the native file reproduces the blur.
+    bpy.context.scene.render.use_motion_blur=True
+    bpy.context.scene.render.motion_blur_shutter=.28 if 18160<=f<=18226 else 0.
+    ctx['crowd'].scale.x=-1 if 18159<=f<18228 else 1
     for obj in hero['objects']:obj.hide_render=hero['base_visibility'][obj.name]
     pose_hero(hero,dict(root=(0,0,.10),mouth='closed',left_hand=(.275,-.01,.732),right_hand=(-.275,-.01,.732)))
     # The standing/profile drawing uses straight short legs, unlike the crouched
@@ -245,24 +276,28 @@ def evaluate(ctx,source_frame):
     elif 18159<=f<18228:
         for obj in hero['objects']:obj.hide_render=True
         for link in ctx['chain']:H.set_visible(link,False)
-        train.location.y=-.09-.66*(f-18159)
+        elapsed=f-18159
+        distance=1.52*elapsed*elapsed/12 if elapsed<6 else 1.52*(elapsed-3)
+        train.location.y=-.09-distance
         # The source camera stands on the opposite side of the rail from the
         # first prototype, then pans after the passing wagons near the cut end.
         turn=ease((f-18206)/21)
-        target=Vector((-.90,6.5,1.10)).lerp(Vector((.20,-7.5,1.15)),turn)
-        aim(cam,(-1.82,-.50,.31),target,28)
+        target=Vector((1.25,7.48,2.55)).lerp(Vector((.20,-7.5,1.15)),turn)
+        aim(cam,(-3.00,-1.66,.55),target,26.12)
     elif 18240<=f<18251:
         lean=math.radians(22);hero['root'].rotation_euler.x=lean
         hero['root'].location.y=-.04*(f-18240)
         aim(cam,(2.0,-3.2,.46),(0,-.05,.60),53)
         train.location.y=-.12*(f-18240)
     bpy.context.view_layer.update()
+    for wheel in ctx['wheels']:
+        wheel.rotation_euler.x=-train.location.y/.47
     skin=hero['features']['head'].data.materials[0]
     for node in skin.node_tree.nodes:
         if node.bl_idname=='ShaderNodeVectorMath' and node.operation=='DOT_PRODUCT':
             node.inputs[1].default_value=Vector((.80,-.35,.9) if profile_shot else (-.55,-.8,1.)).normalized()
     a=hero['root'].matrix_world@Vector((0,.17,1.14))
-    b=train.matrix_world@Vector((0,1.72,.96))
+    b=train.matrix_world@Vector((0,1.72,1.56))
     _chain(ctx,a,b,.90 if lean==0 else .90-.65*min(1,lean/math.radians(28)))
     bpy.context.view_layer.update()
     return {'frame':f,'lean_degrees':math.degrees(lean),'visual_approved':False}
@@ -270,7 +305,7 @@ def evaluate(ctx,source_frame):
 def bake(ctx,blender_frame):
     bake_pose(ctx['hero'],blender_frame)
     bake_pose(ctx['giant'],blender_frame)
-    objects=[ctx['train'],ctx['camera'],ctx['school'],*ctx['chain']]
+    objects=[ctx['train'],ctx['camera'],ctx['school'],ctx['crowd'],*ctx['wheels'],*ctx['chain']]
     for link in ctx['chain']:objects.extend(link.children_recursive)
     for obj in objects:
         for field in ('location','rotation_euler','rotation_quaternion','scale','hide_render'):
@@ -278,6 +313,7 @@ def bake(ctx,blender_frame):
     for root in (ctx['root'],ctx['reaction_set']):
         for obj in (root,*root.children_recursive):obj.keyframe_insert(data_path='hide_render',frame=blender_frame)
     ctx['camera'].data.keyframe_insert(data_path='lens',frame=blender_frame)
+    bpy.context.scene.render.keyframe_insert(data_path='motion_blur_shutter',frame=blender_frame)
     skin=ctx['hero']['features']['head'].data.materials[0]
     for node in skin.node_tree.nodes:
         if node.bl_idname=='ShaderNodeVectorMath' and node.operation=='DOT_PRODUCT':node.inputs[1].keyframe_insert(data_path='default_value',frame=blender_frame)
@@ -286,3 +322,10 @@ def bake(ctx,blender_frame):
 def finalize(ctx):
     finalize_bake(ctx['hero'])
     finalize_bake(ctx['giant'])
+
+def bake_frame_selection(frames):
+    selected=set(frames)
+    for f in frames:
+        if 18160<=f<=18226:
+            selected.update((f-1,f+1))
+    return sorted(selected)

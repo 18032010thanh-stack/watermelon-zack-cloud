@@ -216,6 +216,8 @@ def run_task(project, request_path, task_id):
     files["production_request.json"] = sha(request_path)
     files["pipeline/run_request.py"] = sha(Path(__file__))
     files["pipeline/native_replay.py"] = sha(project/"pipeline/native_replay.py")
+    files["pipeline/setup_runtime.sh"] = sha(project/"pipeline/setup_runtime.sh")
+    files["pipeline/configure_apt_mirror.py"] = sha(project/"pipeline/configure_apt_mirror.py")
     files["pipeline/vendor/render_control_v10/SOURCE_LOCK.json"] = sha(project/"pipeline/vendor/render_control_v10/SOURCE_LOCK.json")
     gh_keys = ("GITHUB_REPOSITORY", "GITHUB_REF", "GITHUB_SHA", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "GITHUB_JOB", "RUNNER_OS", "RUNNER_ARCH", "ImageOS", "ImageVersion")
     environment = {"recorded_at": now(), "blender": version, "python": platform.python_version(),

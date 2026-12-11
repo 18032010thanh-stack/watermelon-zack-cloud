@@ -210,7 +210,7 @@ def main():
         evaluate=lambda frame:module.evaluate(ctx,frame)
         bake=lambda frame:module.bake(ctx,frame)
         finalize=lambda:module.finalize(ctx)
-        bake_frames=frames
+        bake_frames=module.bake_frame_selection(frames) if hasattr(module,'bake_frame_selection') else frames
     scene.camera=camera
     scene.frame_start=min(bake_frames)+1
     scene.frame_end=max(bake_frames)+1

@@ -158,6 +158,31 @@ Exact decoded matches are labelled `EXACT_MATCH`. These checks cover two
 boundary frames, not all intermediate poses, physical contact or source
 visual fidelity; those remain separate QA obligations.
 
+## Setup recovery after the observed R04 mirror timeout
+
+R04 walk job `150120918113` timed out during dependency downloads from
+`azure.archive.ubuntu.com`, before Blender rendering started. The project
+wrapper `setup_runtime.sh` now selects Ubuntu's primary archive on the
+ephemeral runner and then invokes the original V10 setup unchanged. The
+workflow allows 20 minutes for setup and 75 minutes for the full job; rendering
+still has its separate 45-minute limit.
+
+`configure_apt_mirror.py` changes the runner's mirror list, or only the exact
+Azure URI on images using a direct source entry. It preserves repository
+pockets, signing keys and APT verification. V10 source-lock verification and
+the pinned official Blender archive SHA256 still run. Setup logs and the
+mirror-change receipt are written into the task output before dependency
+installation, so a subsequent setup failure also leaves downloadable evidence.
+
+This is a recovery for the measured failure, not a claim that every mirror is
+always fast. The next actual GitHub run must establish setup success. Do not
+rerun active R04 jobs or completed media; only the failed walk task, with its
+117-frame source range `[903,1020)`, is included in the recovery request.
+
+Primary references: [GitHub runner APT configuration](https://github.com/actions/runner-images/blob/main/images/ubuntu/scripts/build/configure-apt.sh),
+[Ubuntu package configuration](https://ubuntu.com/server/docs/how-to/software/package-management/),
+and [Ubuntu archive verification](https://documentation.ubuntu.com/security/software-integrity/archive-verification/).
+
 ## Recovered prior work
 
 Read-only snapshot `existing_source/C02.py` comes from commit
