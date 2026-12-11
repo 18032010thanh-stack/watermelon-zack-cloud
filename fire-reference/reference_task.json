@@ -1,7 +1,7 @@
 {
   "task_id": "fire-reference-20261211",
-  "mode": "red_review",
-  "revision": 8,
+  "mode": "full",
+  "revision": 9,
   "fps": 60,
   "duration_s": 48.5,
   "frame_count": 2910,
@@ -16,12 +16,18 @@
     "motivation"
   ],
   "proof_frames": [
-    524,
+    0,
+    180,
     534,
     542,
-    1758,
+    720,
+    930,
+    1365,
+    1620,
     1778,
-    1878
+    2040,
+    2388,
+    2909
   ],
   "engine": "BLENDER_EEVEE",
   "taa_samples": 16,
@@ -40,16 +46,106 @@
   ],
   "sequences": [
     {
-      "start": 498,
-      "end": 570,
+      "start": 0,
+      "end": 145,
       "stride": 1
     },
     {
-      "start": 1614,
-      "end": 1908,
+      "start": 145,
+      "end": 291,
+      "stride": 1
+    },
+    {
+      "start": 291,
+      "end": 436,
+      "stride": 1
+    },
+    {
+      "start": 436,
+      "end": 582,
+      "stride": 1
+    },
+    {
+      "start": 582,
+      "end": 727,
+      "stride": 1
+    },
+    {
+      "start": 727,
+      "end": 873,
+      "stride": 1
+    },
+    {
+      "start": 873,
+      "end": 1018,
+      "stride": 1
+    },
+    {
+      "start": 1018,
+      "end": 1164,
+      "stride": 1
+    },
+    {
+      "start": 1164,
+      "end": 1309,
+      "stride": 1
+    },
+    {
+      "start": 1309,
+      "end": 1455,
+      "stride": 1
+    },
+    {
+      "start": 1455,
+      "end": 1600,
+      "stride": 1
+    },
+    {
+      "start": 1600,
+      "end": 1746,
+      "stride": 1
+    },
+    {
+      "start": 1746,
+      "end": 1891,
+      "stride": 1
+    },
+    {
+      "start": 1891,
+      "end": 2037,
+      "stride": 1
+    },
+    {
+      "start": 2037,
+      "end": 2182,
+      "stride": 1
+    },
+    {
+      "start": 2182,
+      "end": 2328,
+      "stride": 1
+    },
+    {
+      "start": 2328,
+      "end": 2473,
+      "stride": 1
+    },
+    {
+      "start": 2473,
+      "end": 2619,
+      "stride": 1
+    },
+    {
+      "start": 2619,
+      "end": 2764,
+      "stride": 1
+    },
+    {
+      "start": 2764,
+      "end": 2910,
       "stride": 1
     }
   ],
-  "correction_scope": "Red body/shoulder ram near9s and the return-to-barrier scene beginning27s; reference-keyed short reviews first",
+  "correction_scope": "Full continuous R9: all Red motion, scene/camera, global atmosphere and crowd/effort fixes; full four-lane render, not a patch",
   "base_visual_sha256": "ae3f8d0c53308c578b9488037a59b3bd8106d6df12dcb8fdd10226f7a607d325"
 }

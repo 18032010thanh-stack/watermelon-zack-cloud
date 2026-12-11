@@ -161,7 +161,12 @@ class StickFigure:
             if pose['id']=='hero':
                 h=p['head'];_stroke(vertices,faces,[(h[0]+.035,h[1]+.085),(h[0]+.064,h[1]-.025)],.019,y-.016)
                 s=p['shoulder'];_stroke(vertices,faces,[(s[0]-.025,s[1]+.035),(s[0]+.055,s[1]-.012)],.018,y-.016)
-        self._set('injury',vertices,faces,'EA302A')
+        if pose.get('damage_marks'):
+            h=p['head'];r=head_radius
+            _stroke(vertices,faces,[(h[0]-.35*r,h[1]+.35*r),(h[0]+.12*r,h[1]+.04*r)],.012,y-.018)
+            hand=p['hand_r']
+            _stroke(vertices,faces,[hand,(hand[0]+.035,hand[1]+.025)],.010,y-.018)
+        self._set('injury',vertices,faces,'531F25' if pose.get('damage_marks') else 'EA302A')
 
     def remove(self):
         for obj in self.objects.values():

@@ -146,11 +146,11 @@ def standing(x,t=0,facing=1,stance=.24,lean=0,hip_z=.90):
         p['hand_'+side]=hand;p['elbow_'+side]=ik(shoulder,hand,.34,.34,-facing)
     return p
 
-def run(x,t,speed=2.0,facing=1,phase=0.,load=False,energy=1.,cycle=None):
+def run(x,t,speed=2.0,facing=1,phase=0.,load=False,energy=1.,cycle=None,period_override=None):
     cadence=2.25 if not load else 1.95
     cadence*=.75+.25*energy
-    period=1./cadence
-    cyc=(t*cadence+phase if cycle is None else cycle)%1.
+    period=period_override if period_override else 1./cadence
+    cyc=(t/period+phase if cycle is None else cycle)%1.
     bob=.035*math.cos(4*math.pi*cyc)
     hip=(x,.72+bob)
     shoulder=(x+facing*(.19 if not load else .09),1.41+bob)
@@ -321,6 +321,12 @@ def _npc_runs(t,cam,lane,until=15.):
     for i,(offset,speed) in enumerate([(-4.42,2.05),(-3.08,2.28),(-1.96,2.16),(2.77,2.02),(4.33,2.19)]):
         x=offset+speed*t
         gait_speed=speed
+        if lane in (0,3):
+            dt=max(0.,t-2.0)
+            direction=-1 if i<3 and lane==0 else 1
+            distance=.24*dt*dt if dt<3 else 1.44*dt-2.16
+            x+=direction*distance
+            gait_speed=max(.7,speed+direction*.48*min(dt,3.))
         if lane==2:
             # The hero overtakes the left group while the front group pulls
             # ahead; no camera-following gray crowd persists into the rescue.
@@ -521,7 +527,7 @@ def _red_second_motion(t,with_ghosts=True):
         ghosts = _red_afterimages(_red_second_motion, frame, age, p, -1)
     return p,cam,event,ghosts
 
-def _obsession(t):
+def _obsession_r8(t):
     color=COLORS['obsession'];mania=685/60<=t<2452/60;events={};facing=1
     ghosts=[];burst_outline=False;ram_style=False
     if t<2.5:
@@ -722,10 +728,13 @@ def _motivation(t):
     elif t<36.7:
         x=12.12
         # Slowly changing attempts: reach/brace, strain, exhaustion, renewed effort.
-        effort=.025*math.sin(t*3.1)+.010*math.sin(t*7.7)
+        efforts=[(18.6,19.8,21.3),(21.6,22.6,24.0),(24.5,25.5,27.2),
+                 (27.5,28.4,29.5),(30.1,31.2,32.6)]
+        push=max((ramp(t,a,b)*(1-ramp(t,b,c)) for a,b,c in efforts),default=0.)
         fatigue=ramp(t,20,32)
-        hip_z=.33-.06*fatigue+effort+.50*lift
-        p=standing(x,t,stance=.52,lean=.36-.14*lift,hip_z=hip_z)
+        effort=.012*math.sin(t*7.7)+.17*push
+        hip_z=.30-.07*fatigue+effort+.50*lift
+        p=standing(x,t,stance=.52,lean=.40-.20*push-.14*lift,hip_z=hip_z)
         # The left slab edge is an explicit common target for both hands.
         edge=(slab_x-.90*math.cos(slab_angle),slab_z-.90*math.sin(slab_angle))
         edge2=add(edge,(.15*math.cos(slab_angle),.15*math.sin(slab_angle)))
@@ -797,10 +806,15 @@ def _motivation(t):
                       'color':COLORS['motivation'],'flash':2034<=round(t*60)<=2092,
                       'flash_alpha':1. if 2034<=round(t*60)<=2092 else 1-ramp(t,2093/60,2114/60) if 2093<=round(t*60)<=2114 else 0.}}
 
+def _obsession(t):
+    import sys
+    import red_r9
+    return red_r9.evaluate(t, _obsession_r8, sys.modules[__name__])
+
 _EVALUATORS={'madness':_madness,'obsession':_obsession,'discipline':_discipline,'motivation':_motivation}
 _TRANSITIONS={
  'madness':((15.25,.18),(16.25,.15),(21.75,.22),(40.75,.24)),
- 'obsession':((2.5,.28),(5.,.20),(12.6,.22),(1483/60,.35),(26.5,.24),(28.2,.23),(2452/60,.22)),
+ 'obsession':(),
  'discipline':((17.5,.22),(19.8,.20),(21.25,.12),(24.30,.28),(25.5,.23),(27.75,.28),(44.,.35),(46.2,.20)),
  'motivation':((3.2,.15),(16.6,.12),(18.6,.30),(36.7,.45),(38.6,.22)),
 }

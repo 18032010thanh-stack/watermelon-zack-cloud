@@ -211,7 +211,7 @@ def _stone_fragment(name,width,height,index):
     outline=[(-.50,-.24),(-.31,-.50),(.24+jitter,-.46),(.49,-.18),
              (.44,.28),(.14-jitter,.50),(-.32,.43),(-.51,.12)]
     points=[(x*width,z*height) for x,z in outline]
-    tones=['70685B','655D54','807566','5D574E','746D61','8A7C67']
+    tones=['65605A','57514B','746E66','4A4742','605A53','82796B']
     base=_hex(tones[index%len(tones)])
     border=polygon(name+'_outline',points,emission('stone_outline',_hex('352A21')),y=-.13)
     border.parent=root
@@ -233,12 +233,20 @@ def _stone_fragment(name,width,height,index):
 
 def _pile(name):
     root = _empty(name)
-    pieces = [(-.56,.18,.65,.35,-.10),(.35,.20,.75,.39,.18),
-              (-.26,.48,.85,.53,.19),(.51,.64,.62,.50,-.24),
-              (-.48,.91,.70,.61,-.19),(.08,1.15,.78,.48,.30),
-              (.51,1.43,.65,.55,-.28),(-.32,1.50,.72,.55,-.18),
-              (-.52,1.96,.65,.53,.28),(.17,2.05,.79,.58,-.15),
-              (.48,2.48,.71,.52,-.21),(-.24,2.58,.82,.48,.12)]
+    if name=='first_pile':
+        pieces=[(-.43,.15,.76,.25,.15),(.35,.21,.84,.27,-.12),
+                (-.22,.63,.85,.30,.15),(.38,.76,.68,.31,-.28),
+                (-.21,1.18,.79,.35,-.08),(.40,1.34,.58,.33,.31),
+                (-.15,1.77,.65,.32,-.31),(.47,1.92,.53,.29,-.17),
+                (-.12,2.30,.68,.32,.22),(.31,2.66,.70,.33,-.28)]
+    else:
+        pieces=[(-.77,.13,.55,.31,.26),(.55,.15,.49,.31,-.28),
+                (-.37,.43,.55,.42,-.25),(.22,.55,.51,.34,.38),
+                (.52,.78,.45,.34,.22),(-.49,.98,.67,.44,-.23),
+                (.10,1.10,.52,.40,.30),(.43,1.34,.49,.37,-.18),
+                (-.29,1.53,.69,.41,-.32),(.28,1.78,.60,.38,.23),
+                (-.30,2.03,.62,.40,.23),(.32,2.28,.66,.44,-.24),
+                (-.16,2.59,.58,.38,.12),(.48,2.78,.59,.35,-.25)]
     for i,(x,z,w,h,a) in enumerate(pieces):
         piece = _stone_fragment(name+'_stone_'+str(i),w,h,i)
         piece.parent = root
@@ -249,7 +257,7 @@ def _pile(name):
             piece.scale.x=1.30
     # Short brick courses embedded within the collapsed wall, preserving the
     # source's mixture of concrete and red masonry instead of uniform bars.
-    for i,(x,z,a) in enumerate([(-.24,.25,.12),(-.16,.88,-.22),(.24,1.57,.13),(-.29,2.24,-.16)]):
+    for i,(x,z,a) in enumerate([(-.24,.25,.12),(-.16,.88,-.22),(.24,1.57,.13),(-.29,2.24,-.16),(.18,2.51,.24),(-.52,.54,-.31),(.35,1.12,.28)]):
         group=_empty(name+'_brick_course_'+str(i));group.parent=root
         group.location=(x,.11,z);group.rotation_euler[1]=-a
         group['fragment_half_height']=.1
@@ -257,7 +265,7 @@ def _pile(name):
         for j in range(3):
             bx=(j-1)*.25
             brick=rectangle(name+'_brick_'+str(i)+'_'+str(j),bx,0,.235,.17,
-                            emission('masonry_'+str(j%2),_hex('925631' if j%2 else 'A16A40')),y=-.14)
+                            emission('masonry_'+str(j%2),_hex('82462E' if j%2 else '985A3A')),y=-.14)
             brick.parent=group
             rim=rectangle(name+'_mortar_'+str(i)+'_'+str(j),bx,.08,.235,.012,
                           emission('mortar',_hex('BB9771')),y=-.16)
@@ -302,6 +310,52 @@ def _fire(name,x,z,size,phase):
     return {'root':root,'children':children,'phase':phase,'base':(x,z),'size':size}
 
 
+
+def masonry_surface(name, brick=False):
+    """World-space tiled/brick architecture, not substitute furniture."""
+    mat=emission(name,_hex('3E352E'));nodes=mat.node_tree.nodes
+    if nodes.get('R9WallGrid'):return mat
+    links=mat.node_tree.links
+    geo=nodes.new('ShaderNodeNewGeometry');xyz=nodes.new('ShaderNodeSeparateXYZ');xy=nodes.new('ShaderNodeCombineXYZ')
+    links.new(geo.outputs['Position'],xyz.inputs[0])
+    links.new(xyz.outputs['X'],xy.inputs['X']);links.new(xyz.outputs['Z'],xy.inputs['Y'])
+    tex=nodes.new('ShaderNodeTexBrick');tex.name='R9WallGrid';links.new(xy.outputs[0],tex.inputs['Vector'])
+    tex.inputs['Scale'].default_value=1.
+    tex.inputs['Brick Width'].default_value=.53 if brick else .67
+    tex.inputs['Row Height'].default_value=.21 if brick else .40
+    tex.inputs['Mortar Size'].default_value=.008 if brick else .004
+    tex.inputs['Mortar Smooth'].default_value=.004
+    tex.offset=.5 if brick else 0.;tex.offset_frequency=2
+    palette=('5A3C2A','493126','382A22') if brick else ('423B33','37332D','2D2A25')
+    for key,col in zip(('Color1','Color2','Mortar'),palette):
+        tex.inputs[key].default_value=tuple(_linear(v) for v in _hex(col))+(1.,)
+    noise=nodes.new('ShaderNodeTexNoise');links.new(geo.outputs['Position'],noise.inputs['Vector'])
+    noise.inputs['Scale'].default_value=3.8;noise.inputs['Detail'].default_value=2.
+    mix=nodes.new('ShaderNodeMixRGB');mix.blend_type='MULTIPLY';mix.inputs[0].default_value=.24
+    links.new(tex.outputs['Color'],mix.inputs[1]);links.new(noise.outputs['Fac'],mix.inputs[2])
+    links.new(mix.outputs[0],next(n for n in nodes if n.type=='EMISSION').inputs['Color'])
+    return mat
+
+def atmosphere_material(name,color,opacity):
+    """Localized radial haze and warm glow behind actors and furniture."""
+    mat=emission(name,_hex(color));nodes=mat.node_tree.nodes
+    if nodes.get('R9Atmosphere'):return mat
+    links=mat.node_tree.links;emit=next(n for n in nodes if n.type=='EMISSION')
+    output=next(n for n in nodes if n.type=='OUTPUT_MATERIAL')
+    uv=nodes.new('ShaderNodeTexCoord');sep=nodes.new('ShaderNodeSeparateXYZ');links.new(uv.outputs['Generated'],sep.inputs[0])
+    xy=nodes.new('ShaderNodeCombineXYZ')
+    links.new(sep.outputs['X'],xy.inputs['X']);links.new(sep.outputs['Z'],xy.inputs['Y'])
+    dist=nodes.new('ShaderNodeVectorMath');dist.operation='DISTANCE'
+    links.new(xy.outputs[0],dist.inputs[0]);dist.inputs[1].default_value=(.5,.5,0.)
+    fall=nodes.new('ShaderNodeMapRange');fall.clamp=True
+    fall.inputs['From Min'].default_value=0.;fall.inputs['From Max'].default_value=.50
+    fall.inputs['To Min'].default_value=opacity;fall.inputs['To Max'].default_value=0.
+    links.new(dist.outputs['Value'],fall.inputs['Value'])
+    transparent=nodes.new('ShaderNodeBsdfTransparent');blend=nodes.new('ShaderNodeMixShader');blend.name='R9Atmosphere'
+    links.new(fall.outputs[0],blend.inputs[0]);links.new(transparent.outputs[0],blend.inputs[1]);links.new(emit.outputs[0],blend.inputs[2])
+    links.new(blend.outputs[0],output.inputs['Surface']);mat.surface_render_method='BLENDED'
+    return mat
+
 def build_environment(lane_id, config=None):
     """Build reusable scene once; root renderer owns camera and image settings."""
     lane = str(lane_id).lower()
@@ -310,8 +364,8 @@ def build_environment(lane_id, config=None):
     config = config or {}
     exit_x = LANES[lane]
     env={'lane':lane,'props':{},'fires':[],'embers':[],'impact_chips':[],'exit_x':exit_x}
-    wall=vertical_grade('wall',[(0.,'3E2D23'),(.32,'432F24'),(.65,'432F24'),(1.,'241913')])
-    low=vertical_grade('lowwall',[(0.,'32241C'),(.45,'372A21'),(1.,'3C2C22')],0.,.85)
+    wall=vertical_grade('wall',[(0.,'332C26'),(.32,'3C342D'),(.65,'3C332C'),(1.,'211E1A')])
+    low=vertical_grade('lowwall',[(0.,'272420'),(.45,'302B25'),(1.,'3B342C')],0.,.85)
     dark=emission('windowframe',_hex('231712'))
     glass=vertical_grade('windowglass',[(0.,'49373D'),(.55,'453641'),(1.,'342936')],.9,2.25)
     trim=emission('trim',_hex('69513A'))
@@ -320,6 +374,17 @@ def build_environment(lane_id, config=None):
     rectangle('hallwall',(exit_x-12)/2,1.65,exit_x+12,3.3,wall,y=2)
     rectangle('wainscot',(exit_x-12)/2,.42,exit_x+12,.84,low,y=1.9)
     rectangle('wall_molding',(exit_x-12)/2,.84,exit_x+12,.022,trim,y=1.85)
+    tiled=masonry_surface('r9_tile',False);brick=masonry_surface('r9_brick',True)
+    for i in range(math.ceil((exit_x+10)/5.4)):
+        x=-7.3+i*5.4
+        if x-2.7>=exit_x-.8:continue
+        lo=x-2.7;hi=min(x+2.7,exit_x-.8)
+        if lane=='motivation' and 7.4<x<18.7:continue
+        material=brick if i%3==2 else tiled
+        if lane=='obsession' and lo<10.6 and hi>3.8:material=tiled
+        rectangle('r9_wall_bay_'+str(i),(lo+hi)/2,2.04,hi-lo,2.52,material,y=1.96)
+        rectangle('r9_column_'+str(i),lo,1.63,.12,3.26,emission('r9_column',_hex('29221D')),y=1.82)
+    rectangle('r9_ceiling_shadow',(exit_x-12)/2,3.14,exit_x+12,.30,emission('r9_top',_hex('211B17')),y=1.76)
     for i in range(16):
         z=-.025-i*.067
         k=max(0,1-i/15)
@@ -332,6 +397,8 @@ def build_environment(lane_id, config=None):
         # The bench/rescue/beam bay in the reference has a plain wall, not the
         # repeating window bay of the opening run.
         if lane=='motivation' and 9.<x<21.:continue
+        if lane=='obsession' and (3.6<x<11.2 or x>exit_x-4.0):continue
+        if i%4==3:continue
         rectangle('window_frame_'+str(i),x,1.55,1.6,1.27,dark,y=1.8)
         rectangle('window_pane_'+str(i),x,1.55,1.43,1.12,glass,y=1.77)
         rectangle('window_mullion_v_'+str(i),x,1.55,.035,1.12,trim,y=1.74)
@@ -362,7 +429,7 @@ def build_environment(lane_id, config=None):
                   if child.type=='MESH' for vertex in child.data.vertices]
         if vertices:
             min_x=min(v.x for v in vertices);max_x=max(v.x for v in vertices)
-            if max_x>exit_x-.92 or (lane=='motivation' and min_x<10.1 and max_x>7.6):
+            if max_x>exit_x-.92 or (lane=='motivation' and min_x<10.1 and max_x>7.6) or (lane=='obsession' and ((min_x<10.8 and max_x>3.6) or max_x>exit_x-2.7)):
                 _visible(root,False)
     if lane=='motivation':
         bench=import_asset('benchCushionLow','rest_bench',x=8.955,height=.49,tint='6B4A2E',y=.5)
@@ -398,6 +465,7 @@ def build_environment(lane_id, config=None):
     elif lane=='obsession':
         env['props']['pile_first']=_pile('first_pile')
         env['props']['pile_second']=_pile('second_pile')
+        env['props']['ignored_slab']=_architecture_slab('ignored_slab',1.6,.32,'67625D')
         for i in range(8):
             chip=_stone_fragment('impact_chip_'+str(i),.035+(i%3)*.015,.035+(i%2)*.02,i)
             env['impact_chips'].append(chip)
@@ -425,6 +493,21 @@ def build_environment(lane_id, config=None):
         # source-derived safe bay free of a floor fire under the seated feet.
         if lane=='motivation' and 8.28<=x<=9.63:continue
         if x<exit_x-1.0:env['fires'].append(_fire('flame_'+str(i),x,z,s,i*1.93))
+    # Fire positions correspond to actual imported furniture elevations.
+    for n in range(1,math.ceil(exit_x/6.4)):
+        x=1.05+n*6.4
+        if x>exit_x-3.5:continue
+        if lane=='obsession' and 3.6<x<11.2:continue
+        if lane=='motivation' and 7.4<x<18.7:continue
+        if n%3!=1:env['fires'].append(_fire('r9_table_fire_'+str(n),x,.59,.52,n*1.6))
+        if n%2==0 and x+2.14<exit_x-3.2:
+            env['fires'].append(_fire('r9_cabinet_fire_'+str(n),x+2.14,1.16,.47,n*2.2))
+    glow=atmosphere_material('r9_warm_glow','C47D41',.20)
+    haze=atmosphere_material('r9_haze','201D1B',.17)
+    for i,fire in enumerate(env['fires']):
+        x,z=fire['base'];s=fire['size']
+        rectangle('r9_glow_'+str(i),x,z+.58,2.3*s+1.,1.8*s+1.,glow,y=1.35)
+        rectangle('r9_smoke_'+str(i),x+.13,z+1.30,1.8*s+1.,2.2*s+1.1,haze,y=1.30)
     embermat=emission('ember',_hex('E9B88A'))
     for i in range(60):
         ob=rectangle('ember_'+str(i),0,0,.018,.018,embermat,y=-.08)
@@ -433,8 +516,8 @@ def build_environment(lane_id, config=None):
     # actor and action rubble remain visible. Build shader links once so the
     # absolute-time update can fade back without replacing materials.
     env['mania_background_nodes']=[]
-    if lane=='obsession':
-        retained=('env_stone','env_crack','env_masonry','env_mortar')
+    if lane in ('obsession','motivation'):
+        retained=('env_stone','env_crack','env_masonry','env_mortar','env_slab','env_beam')
         for mat in bpy.data.materials:
             if not mat.name.startswith('env_') or mat.name.startswith(retained):continue
             if not mat.use_nodes:continue
@@ -463,7 +546,10 @@ def update_environment(env, pose, t):
     """Update every dynamic transform from absolute time; safe for shards."""
     frame=round(t*60)
     white=frame in (685,686)
-    if white or 687<=frame<=743:blend=1.
+    if env['lane']=='motivation':
+        white=2034<=frame<2115
+        blend=1. if 2034<=frame<=2092 else max(0.,(2115-frame)/23.) if 2093<=frame<2115 else 0.
+    elif white or 687<=frame<=743:blend=1.
     elif 744<=frame<768:
         u=(frame-743)/25.
         visibility=(u*u*(3.-2.*u))**2
@@ -505,7 +591,8 @@ def update_environment(env, pose, t):
                 half_h=child.get('fragment_half_height',.2)
                 resting_z=abs(math.sin(turn))*half_w+abs(math.cos(turn))*half_h+.015*(i%3)
                 child.location.x=child['_rest_x']+(1 if i%2 else -1)*amount*(.45+i*.08)
-                child.location.z=child['_rest_z']*(1-amount)+resting_z*amount+.21*math.sin(math.pi*amount)
+                child.location.z=child['_rest_z']*(1-amount)+resting_z*amount+(.65+.10*(i%4))*math.sin(math.pi*amount)
+                if key=='pile_first':child.location.x+=amount*(.35+.045*i)
                 child.rotation_euler[1]=turn
     impact=pose.get('events',{}).get('ram',{})
     active=impact.get('active',False) and 'point' in impact

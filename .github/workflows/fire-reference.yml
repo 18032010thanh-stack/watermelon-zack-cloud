@@ -42,7 +42,7 @@ jobs:
           assert c['task_id']=='fire-reference-20261211'
           assert c['mode'] in ('stills','review','preview','full','patch','red_review')
           assert c['frame_count']==2910 and c['fps']==60
-          f=c['proof_frames'];assert f and len(f)<=6 and all(type(x)is int and 0<=x<2910 for x in f)
+          f=c['proof_frames'];assert f and len(f)<=12 and all(type(x)is int and 0<=x<2910 for x in f)
           if c['mode']=='full':
               end=0
               for s in c['sequences']:
@@ -70,6 +70,9 @@ jobs:
               out.write('sequences='+json.dumps(c.get('sequences',[]),separators=(',',':'))+'\n')
           PY
 
+      - name: Validate continuous R9 states
+        if: steps.plan.outputs.revision == '9'
+        run: python3 fire-reference/fire/validate_r9.py
       - name: Bake shared deterministic motion snapshot
         if: steps.plan.outputs.mode != 'stills'
         run: python3 fire-reference/fire/bake_fire.py --output fire-reference/output/bake
@@ -122,12 +125,12 @@ jobs:
 
   proof:
     needs: plan
-    if: needs.plan.outputs.mode == 'stills' || needs.plan.outputs.mode == 'review'
+    if: needs.plan.outputs.mode == 'stills' || needs.plan.outputs.mode == 'review' || needs.plan.outputs.mode == 'full'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 6
       matrix:
         frame: ${{ fromJSON(needs.plan.outputs.frames) }}
     env:
@@ -173,13 +176,13 @@ jobs:
           python3 fire-reference/v10/vendor/tools/render-control/status.py --repo "$GITHUB_REPOSITORY" --run "$GITHUB_RUN_ID" --json /tmp/fire-status.json
 
   sequence:
-    needs: plan
-    if: needs.plan.outputs.mode != 'stills' && needs.plan.outputs.mode != 'red_review'
+    needs: [plan, proof]
+    if: always() && needs.plan.result == 'success' && (needs.proof.result == 'success' || needs.proof.result == 'skipped') && needs.plan.outputs.mode != 'stills' && needs.plan.outputs.mode != 'red_review'
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ needs.plan.outputs.mode == 'full' && 90 || 25 }}
     strategy:
       fail-fast: false
-      max-parallel: ${{ needs.plan.outputs.mode == 'full' && 16 || 4 }}
+      max-parallel: ${{ needs.plan.outputs.mode == 'full' && 20 || 4 }}
       matrix:
         segment: ${{ fromJSON(needs.plan.outputs.sequences) }}
     env:

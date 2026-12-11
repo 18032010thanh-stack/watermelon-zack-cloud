@@ -1,3 +1,7 @@
+# R9 active revision — R8 rejected for fidelity
+
+User authorized a detailed plan and continuous remake. All Red frames and changed environments must be rendered anew from one revision, not patched into R6. R9 uses measured head observations plus source-keyed pose templates; see R9_RECONSTRUCTION_SPEC.md. User quality approval remains false. Full sequence starts only after preflight and proof jobs succeed. Reference video and audio stay local.
+
 # Active correction — Red impacts, revision7
 
 The user rejected the weak/mismatched Red action near9s and the return-to-barrier scene near27s. Source frames show full-body/shoulder-driven rams, not generic straight jabs. See RED_IMPACT_FIX.md for measured evidence, implementation, limits and exact review intervals. R7 is preparing scoped GitHub reviews and has not yet been visually validated. Preserve R6 as the base; user quality approval remains false.
