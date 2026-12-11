@@ -132,10 +132,10 @@ def _harness(hero):
 
 def build_scene():
     coll=collection('TRAIN_C04');root=empty('Railway set root',coll)
-    p=palette();sky=_sky(coll,root,('#e5e6ce','#2479bf'))
+    p=palette();sky=_sky(coll,root,('#62a7d5','#277cb9'))
     for node in sky.data.materials[0].node_tree.nodes:
-        if node.bl_idname=='ShaderNodeValToRGB' and node.color_ramp.elements[0].position==.43:
-            node.color_ramp.elements[1].color=(.025,.025,.025,1)
+        if node.bl_idname=='ShaderNodeValToRGB' and abs(node.color_ramp.elements[0].position-.43)<1e-4:
+            node.color_ramp.elements[1].color=(0,0,0,1)
     ground=Batch('Training stadium ground',coll,root)
     ground.box((10,30,-.12),(27,100,.18),material('Dry track red','#a44d47'))
     ground.box((17,30,-.01),(12,100,.07),material('Stadium green','#75a43e'))
@@ -149,10 +149,9 @@ def build_scene():
     field.box((13,22,1.70),(39,.25,3.4),cream)
     for z in (.3,.8,1.3,1.8,2.3,2.8,3.3):field.box((13,21.86,z),(39,.012,.014),line)
     for x in range(-5,33):field.box((x,21.85,1.7),(.012,.012,3.4),line)
-    cloudwhite=material('Train white cumulus','#f4f5ed');cloudshade=material('Train cloud underside','#bbcede')
-    for i,(x,y,z,s) in enumerate(((0,44,13,3.8),(3,44,15,3.5),(7,44,14.2,3),(10,44,13,2.2),(-3,44,12,2),(22,55,17,4.4))):
-        field.ellipsoid((x,y,z-4),(s,s*.70,s*.63),[cloudwhite,cloudshade,cloudwhite],20,10)
     field.finish()
+    from shots.cloud_curves import build_reaction_cloud
+    build_reaction_cloud(coll,root)
     schoolroot=empty('School far right',coll,root);schoolroot.scale=(.65,.65,.65);schoolroot.location=(7.,-8.,0)
     sb=Batch('School distant',coll,schoolroot);sl=Lines('School distant lines',coll,schoolroot);_school(sb,sl,p,coll,schoolroot);sb.finish();sl.finish()
     train=_wagons(coll,root)
@@ -175,7 +174,9 @@ def build_scene():
         chain.append(link)
     cam=bpy.data.objects.new('Train matched camera',bpy.data.cameras.new('Train matched camera'));bpy.context.scene.collection.objects.link(cam)
     cam.data.sensor_width=36;cam.data.sensor_fit='HORIZONTAL';cam.data.clip_start=.025;cam.data.clip_end=1000
-    ctx={'camera':cam,'root':root,'school':schoolroot,'train':train,'hero':hero,'giant':giant,'profile_face':profile,'chain':chain,'supported_ranges':SUPPORTED_RANGES,'bake_frames':[]}
+    from shots.train_reaction_set import build as build_reaction_set
+    reaction_set=build_reaction_set(coll)
+    ctx={'camera':cam,'root':root,'reaction_set':reaction_set,'school':schoolroot,'train':train,'hero':hero,'giant':giant,'profile_face':profile,'chain':chain,'supported_ranges':SUPPORTED_RANGES,'bake_frames':[]}
     evaluate(ctx,18060);return ctx
 
 def _chain(ctx,a,b,sag):
@@ -215,8 +216,14 @@ def evaluate(ctx,source_frame):
     for link in ctx['chain']:H.set_visible(link,True)
     lean=0.;train.location=(0,0,0)
     reaction=(18105<=f<18136 or 18228<=f<18240)
+    H.set_visible(ctx['root'],not reaction)
+    H.set_visible(ctx['reaction_set'],reaction)
     for obj in ctx['giant']['objects']:obj.hide_render=ctx['giant']['base_visibility'][obj.name]
-    pose_giant(ctx['giant'],dict(root=(13,5,.70),left_foot=(.32,0,0),right_foot=(-.32,0,0),mouth_width=1.65 if f>=18131 else .85,mouth_open=3.0 if f>=18131 else .2))
+    pose_giant(ctx['giant'],dict(root=(13,5,.70),left_foot=(.32,0,0),right_foot=(-.32,0,0),
+        expression='laugh' if f>=18131 else 'neutral',laugh_width=1.10,laugh_open=1.0,
+        hair_height=.50 if reaction else 1.0,head_scale=(.88,1.,1.10),head_offset=(0,0,-.025),
+        body_profile='train_front' if reaction and (f>=18128) else None,
+        mouth_width=.85,mouth_open=.2))
     ctx['school'].location=(-12,20,0) if reaction else (7,-8,0)
     if not reaction:
         for obj in ctx['giant']['objects']:obj.hide_render=True
@@ -228,7 +235,7 @@ def evaluate(ctx,source_frame):
         for link in ctx['chain']:H.set_visible(link,False)
         u=ease((f-18105)/30) if f<18136 else 1.
         z=.90+u*2.20
-        aim(cam,(13,.60,z),(13,5,z),50)
+        aim(cam,(12.90,.60,z),(12.90,5,z),50)
     elif 18136<=f<18159:
         u=ease((f-18141)/16);lean=math.radians(28)*u
         hero['root'].location.y=.37*u;hero['root'].rotation_euler.x=lean
@@ -238,8 +245,12 @@ def evaluate(ctx,source_frame):
     elif 18159<=f<18228:
         for obj in hero['objects']:obj.hide_render=True
         for link in ctx['chain']:H.set_visible(link,False)
-        train.location.y=-.09-.49*(f-18159)
-        aim(cam,(1.82,-.50,.31),(.90,6.5,1.10),28)
+        train.location.y=-.09-.66*(f-18159)
+        # The source camera stands on the opposite side of the rail from the
+        # first prototype, then pans after the passing wagons near the cut end.
+        turn=ease((f-18206)/21)
+        target=Vector((-.90,6.5,1.10)).lerp(Vector((.20,-7.5,1.15)),turn)
+        aim(cam,(-1.82,-.50,.31),target,28)
     elif 18240<=f<18251:
         lean=math.radians(22);hero['root'].rotation_euler.x=lean
         hero['root'].location.y=-.04*(f-18240)
@@ -264,6 +275,8 @@ def bake(ctx,blender_frame):
     for obj in objects:
         for field in ('location','rotation_euler','rotation_quaternion','scale','hide_render'):
             obj.keyframe_insert(data_path=field,frame=blender_frame)
+    for root in (ctx['root'],ctx['reaction_set']):
+        for obj in (root,*root.children_recursive):obj.keyframe_insert(data_path='hide_render',frame=blender_frame)
     ctx['camera'].data.keyframe_insert(data_path='lens',frame=blender_frame)
     skin=ctx['hero']['features']['head'].data.materials[0]
     for node in skin.node_tree.nodes:

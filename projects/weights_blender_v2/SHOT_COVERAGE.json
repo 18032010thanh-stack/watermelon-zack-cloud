@@ -1,0 +1,72 @@
+{
+  "source_frames": 26754,
+  "fps": 30,
+  "implemented_module_ranges": [
+    {
+      "shot": "opening",
+      "start": 195,
+      "end_exclusive": 262,
+      "frame_count": 67,
+      "state": "IMPLEMENTED_WITH_OPEN_VISUAL_FAILURES"
+    },
+    {
+      "shot": "cuff",
+      "start": 308,
+      "end_exclusive": 387,
+      "frame_count": 79,
+      "state": "IMPLEMENTED_WITH_OPEN_VISUAL_FAILURES"
+    },
+    {
+      "shot": "walk",
+      "start": 903,
+      "end_exclusive": 1020,
+      "frame_count": 117,
+      "state": "IMPLEMENTED_WITH_OPEN_VISUAL_FAILURES"
+    },
+    {
+      "shot": "fire",
+      "start": 7980,
+      "end_exclusive": 8190,
+      "frame_count": 210,
+      "state": "IMPLEMENTED_WITH_OPEN_VISUAL_FAILURES"
+    },
+    {
+      "shot": "train",
+      "start": 18058,
+      "end_exclusive": 18267,
+      "frame_count": 209,
+      "state": "IMPLEMENTED_WITH_OPEN_VISUAL_FAILURES"
+    }
+  ],
+  "implemented_frames": 682,
+  "implemented_seconds": 22.733333333333334,
+  "not_authored_ranges": [
+    [
+      0,
+      195
+    ],
+    [
+      262,
+      308
+    ],
+    [
+      387,
+      903
+    ],
+    [
+      1020,
+      7980
+    ],
+    [
+      8190,
+      18058
+    ],
+    [
+      18267,
+      26754
+    ]
+  ],
+  "visually_approved_frames": 0,
+  "full_film_complete": false,
+  "note": "An implemented module range is a procedural scene candidate, not reference-equivalent finished animation. R02/R03 actual render evidence is tracked separately."
+}

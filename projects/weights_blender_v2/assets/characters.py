@@ -246,16 +246,22 @@ def pose_hero(rig,pose):
 
 def build_passer(name='Passer'):
     m=mats();m['person_skin']=material('Passer warm skin','#ebd2bc','#c5a696')
+    m['navy']=material('Passer tracksuit blue','#294c83','#20385f')
+    m['navy_light']=material('Passer blue fold accents','#456b9c')
     cream=material('Passer cream piping','#ded8c6');hairmat=material('Passer brown hair','#715441','#4c3b34')
     root=empty(name);body=empty(name+' torso control',root)
     profile('Blue tracksuit jacket',[(-.22,1.62),(-.12,1.69),(.12,1.69),(.22,1.62),(.225,1.42),(.18,1.10),(.02,1.08),(0,1.13),(-.02,1.08),(-.18,1.10),(-.225,1.42)],.22,m['navy'],body,.012,.004)
-    patch('Cream shirt insert',[(-.107,-.122,1.66),(.107,-.122,1.66),(.048,-.125,1.47),
-          (.033,-.125,1.12),(-.033,-.125,1.12),(-.048,-.125,1.47)],cream,body)
-    patch('Chest badge',[(.145,-.124,1.542),(.167,-.124,1.520),(.145,-.124,1.497),(.123,-.124,1.520)],cream,body)
-    patch('Badge red diamond',[(.145,-.127,1.535),(.159,-.127,1.520),(.145,-.127,1.505),(.131,-.127,1.520)],material('Club badge red','#a15b50'),body)
+    patch('Cream shirt insert',[(-.183,-.126,1.659),(-.065,-.126,1.705),(.065,-.126,1.705),(.183,-.126,1.659),
+          (.090,-.130,1.558),(.045,-.131,1.493),(.036,-.131,1.245),(-.036,-.131,1.245),
+          (-.045,-.131,1.493),(-.090,-.130,1.558)],cream,body)
+    ellipse('Passer round club badge',.145,-.134,1.520,.019,.024,cream,body,.0015)
+    patch('Badge orange shield',[(.145,-.137,1.539),(.159,-.137,1.525),(.145,-.137,1.518)],material('Club badge orange','#d57a3f'),body)
+    patch('Badge blue shield',[(.130,-.138,1.522),(.145,-.138,1.518),(.148,-.138,1.503),(.136,-.138,1.507)],m['navy_light'],body)
+    stroke('Badge fine divider',[(.145,-.139,1.537),(.143,-.139,1.508)],m['ink'],body,.001)
     for side in (-1,1):
         stroke('Jacket shoulder piping',[(side*.105,-.114,1.675),(side*.190,-.11,1.635),(side*.226,-.089,1.57)],cream,body,.009)
-        stroke('Jacket opening',[(side*.107,-.129,1.66),(side*.086,-.13,1.38),(side*.055,-.13,1.11)],m['navy_light'],body,.005)
+        stroke('Jacket opening',[(side*.183,-.132,1.659),(side*.090,-.134,1.558),(side*.045,-.135,1.493),(side*.040,-.135,1.105)],m['ink'],body,.0025)
+        stroke('Jacket tailored waist seam',[(side*.192,-.118,1.43),(side*.167,-.123,1.29),(side*.180,-.118,1.12)],m['navy_light'],body,.003)
     sphere('Passer neck',(0,0,1.731),(.065,.062,.096),m['person_skin'],body,.003)
     head=empty(name+' head control',body,(0,0,1.867))
     sphere('Passer human face',(0,0,0),(.115,.092,.156),m['person_skin'],head,.004,32,24)
@@ -268,12 +274,13 @@ def build_passer(name='Passer'):
     stroke('Passer small mouth',[(-.022,-.088,-.071),(0,-.094,-.074),(.020,-.088,-.071)],material('Passer lip','#9a6660'),head,.0025)
     hair=profile('Passer swept brown hairstyle',[(-.113,.031),(-.122,.082),(-.097,.139),(-.043,.166),(.029,.167),(.091,.135),(.120,.084),(.112,.021),(.089,.071),(.065,.105),(-.069,.104),(-.092,.052)],.179,hairmat,head,.011,.003)
     stroke('Hair highlight',[(-.084,-.102,.121),(-.025,-.106,.142),(.038,-.103,.139),(.083,-.097,.117)],material('Hair edge light','#b19070'),head,.004)
-    rig={'kind':'passer','root':root,'body':body,'head_control':head,'arms':{},'legs':{},'hands':{},'feet':{},'joint_positions':{},'pose_cache':{},'height':2.04}
+    rig={'kind':'passer','root':root,'body':body,'head_control':head,'arms':{},'legs':{},'hands':{},'feet':{},'piping':{},'joint_positions':{},'pose_cache':{},'height':2.04}
     for side,label in ((1,'left'),(-1,'right')):
         rig['arms'][label]=tube(name+' '+label+' jacket sleeve',root,m['navy'],(.068,.054,.043),.004)
         rig['legs'][label]=tube(name+' '+label+' trouser leg',root,m['navy'],(.072,.061,.047),.0035)
         rig['hands'][label]=_hand(root,name+' '+label+' hand',m,'person_skin')
         rig['feet'][label]=_shoe(root,name+' '+label+' shoe',m,.155,.265)
+        rig['piping'][label]={part:_limb_piping(name+' '+label+' '+part+' cream piping',root,rig[part][label],cream) for part in ('arms','legs')}
     cup=empty(name+' white cup with blue stripe',root)
     bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=.045,depth=.105,location=(0,0,0))
     ob=bpy.context.object;ob.name='Actual ceramic cup';ob.parent=cup;ob.data.materials.append(cream);shell(ob,.0025)
@@ -281,6 +288,7 @@ def build_passer(name='Passer'):
     ob=bpy.context.object;ob.name='Cup blue stripe';ob.parent=cup;ob.data.materials.append(m['navy_light'])
     stroke('Cup upper rim',[(.046*math.cos(a*math.tau/32),.046*math.sin(a*math.tau/32),.053) for a in range(32)],m['ink'],cup,.002,True)
     rig['cup']=cup;rig['deform_meshes']=[ob for entry in list(rig['arms'].values())+list(rig['legs'].values()) for ob in (entry['object'],entry['ink']) if ob]
+    rig['deform_meshes'] += [ob for entry in rig['piping'].values() for ob in entry.values()]
     rig['objects']=_children(root);pose_passer(rig,{})
     return rig
 
@@ -290,15 +298,36 @@ def pose_passer(rig,pose):
         foot=Vector(pose.get(label+'_foot',(side*.105,0,0)));ankle=foot+Vector((0,.02,.11))
         hip=Vector((side*.10,0,1.10+bob));knee=two_bone(hip,ankle,.54,.54,(side*.12,-.6,.6))
         update_tube(rig['legs'][label],hip,knee,ankle)
+        _update_limb_piping(rig['piping'][label]['legs'],rig['legs'][label],(side*.94,-.35,0),.008)
         rig['feet'][label].location=foot;rig['feet'][label].rotation_euler.x=pose.get(label+'_foot_roll',0)
         shoulder=Vector((side*.229,0,1.606+bob))
         default=(.08,-.155,1.27+bob) if side==1 else (-.05,-.18,1.455+bob)
         wrist=Vector(pose.get(label+'_hand',default));elbow=two_bone(shoulder,wrist,.30,.29,(side*.35,-.10,1.33+bob))
         update_tube(rig['arms'][label],shoulder,elbow,wrist)
+        _update_limb_piping(rig['piping'][label]['arms'],rig['arms'][label],(side*.94,-.35,0),.007)
         rig['hands'][label].location=wrist;orient_z(rig['hands'][label],elbow-wrist)
         rig['joint_positions'][label]={'hip':tuple(hip),'knee':tuple(knee),'ankle':tuple(ankle),'shoulder':tuple(shoulder),'elbow':tuple(elbow),'wrist':tuple(wrist),'sole':tuple(foot)}
     rig['cup'].location=Vector(rig['joint_positions']['right']['wrist'])+Vector((.048,-.075,.025))
     return rig
+
+
+def _limb_piping(name,parent,limb,mat):
+    n=limb['count'];obj=mesh_object(name,[(0,0,0)]*(n*2),[(j*2,j*2+1,j*2+3,j*2+2) for j in range(n-1)],mat,parent)
+    return obj
+
+
+def _update_limb_piping(obj,limb,direction,width):
+    n=limb['count'];around=limb['around'];source=limb['object'].data.vertices;centers=[]
+    for j in range(n):centers.append(sum((source[j*around+i].co for i in range(around)),Vector((0,0,0)))/around)
+    desired=Vector(direction)
+    for j,center in enumerate(centers):
+        tangent=(centers[min(n-1,j+1)]-centers[max(0,j-1)]).normalized()
+        radial=desired-tangent*desired.dot(tangent)
+        if radial.length<1e-6:radial=Vector((0,-1,0))
+        radial.normalize();across=tangent.cross(radial).normalized()
+        radius=(source[j*around].co-center).length+.005
+        for k,side in enumerate((-1,1)):obj.data.vertices[j*2+k].co=center+radial*radius+across*(side*width*.5)
+    obj.data.update()
 
 def bake_pose(rig,frame):
     """Record a pose; call finalize_bake only AFTER procedural rendering is done.

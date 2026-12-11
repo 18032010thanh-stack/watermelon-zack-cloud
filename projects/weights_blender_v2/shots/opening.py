@@ -107,6 +107,11 @@ def _hero_opening_details(rig):
     # Face has no blush or sweat in this scene.
     for obj in rig['objects']:
         if obj.name.startswith(('Tired eyebrow','Pink cheek','Sweat drop')):H.set_visible(obj,False)
+        if obj.name.startswith('Single curl'):
+            for spline in obj.data.splines:
+                for bp in spline.bezier_points:
+                    bp.co.x=-.020+(bp.co.x-.014)*1.95;bp.co.z=.294+(bp.co.z-.294)*1.40
+                    bp.handle_left_type='AUTO';bp.handle_right_type='AUTO'
     for side in (-1,1):
         pts=[]
         for x,z in ((side*.070,.068),(side*.115,.094),(side*.162,.119)):
@@ -132,7 +137,7 @@ def _hero_opening_details(rig):
 
 
 def _plate(name,parent,radius=.435,thickness=.065):
-    root=H.empty(name,parent);mat=H.material('Barbell worn blue iron','#565a75','#363c56');edge=H.material('Barbell pale edge','#8b91a6');ink=H.material('Barbell dark grooves','#34394e')
+    root=H.empty(name,parent);mat=H.material('Barbell worn blue iron','#75758a','#4e516a');edge=H.material('Barbell pale edge','#b0afbe');ink=H.material('Barbell dark grooves','#50516b')
     n=64;cross=[(-thickness*.50,.045),(-thickness*.50,radius*.83),(-thickness*.42,radius*.96),(-thickness*.26,radius),(thickness*.26,radius),(thickness*.42,radius*.96),(thickness*.50,radius*.83),(thickness*.50,.045)]
     verts=[(x,r*math.cos(i*math.tau/n),r*math.sin(i*math.tau/n)) for x,r in cross for i in range(n)];faces=[]
     for j in range(len(cross)):
@@ -167,16 +172,60 @@ def _fx_geometry():
     for i in range(22):
         ob=H.box('C00.FlyingIronChip'+str(i),(0,0,0),(.015,.009,.020),H.material('Flying metal debris','#4c4c66'),root,.001,.001)
         items.append({'object':ob,'seed':rng.random()*math.tau,'speed':Vector((rng.uniform(-2.1,2.1),rng.uniform(-1,1),rng.uniform(.1,2))),'delay':rng.uniform(0,.18)})
-    return {'root':root,'items':items}
+    wind=[];cream=H.material('C00 wind streak cream','#f3edd6')
+    for i in range(23):
+        ob=H.stroke('C00.Authored wind line '+str(i),[(-.50,0,0),(0,0,.004),(.50,0,0)],cream,root,.0009+(i%4)*.0004)
+        wind.append(ob)
+    dust=[];dustmat=H.material('C00 impact dust clouds','#e9ddbb','#b6a7bd')
+    for i in range(19):
+        group=H.empty('C00 background dust cluster '+str(i),root)
+        for j in range(5):
+            H.sphere('C00 modeled dust lobe',(j*.26-.52,0,.08*math.sin(j*1.6)),(.28,.16,.18+rng.random()*.10),dustmat,group,0,14,8)
+        dust.append(group)
+    cloth=H.empty('C00 flying gold shirt fragment',root)
+    shape=[(-.54,-.28),(-.50,-.08),(-.32,.12),(-.08,.28),(.18,.44),(.21,.65),(.33,.63),
+           (.37,.48),(.51,.50),(.50,.33),(.65,.31),(.61,.13),(.39,-.02),(.16,-.09),(-.04,-.25),(-.21,-.45),(-.43,-.41)]
+    H.profile('C00 real torn tank cloth',shape,.008,H.material('C00 gold cloth flying','#e6b84f'),cloth,.010,.004)
+    H.patch('C00 flying cloth broad crease',[(-.39,-.011,-.27),(-.17,-.011,-.07),(.15,-.011,.15),(.34,-.011,.44),(.48,-.011,.43),(.36,-.011,.13),(.06,-.011,-.06),(-.17,-.011,-.35)],H.material('C00 flying cloth shadow','#ac7d33'),cloth)
+    H.stroke('C00 flying cloth fold',[(-.35,-.014,-.23),(-.18,-.014,-.10),(.01,-.014,.02)],H.material('C00 flying cloth crease','#82542a'),cloth,.002)
+    ribbons=[];ribbonmats=[H.material('C00 blue cloth debris','#224c8d','#15375b'),cream,H.material('C00 gold cloth debris','#d6ae48')]
+    for i in range(16):
+        points=[(-.022,-.24),(.012,-.15),(-.012,-.04),(.034,.07),(.008,.22),(.025,.26),(.054,.08),(.010,-.04),(.035,-.16),(.001,-.25)]
+        ob=H.profile('C00 true cloth ribbon '+str(i),points,.004,ribbonmats[i%3],root,.003,.001)
+        ribbons.append(ob)
+    return {'root':root,'items':items,'wind':wind,'dust':dust,'cloth':cloth,'ribbons':ribbons}
+
+
+def _build_flash(cam):
+    """A camera-only optical wash made from shaders, not a raster image."""
+    mat=bpy.data.materials.new('C00 impact warm optical wash');mat.use_nodes=True
+    n=mat.node_tree.nodes;n.clear();l=mat.node_tree.links
+    out=n.new('ShaderNodeOutputMaterial');clear=n.new('ShaderNodeBsdfTransparent');em=n.new('ShaderNodeEmission')
+    em.inputs['Color'].default_value=H.rgba('#f4ecce');mixnode=n.new('ShaderNodeMixShader');mixnode.name='Source flash strength'
+    l.new(clear.outputs[0],mixnode.inputs[1]);l.new(em.outputs[0],mixnode.inputs[2]);l.new(mixnode.outputs[0],out.inputs[0])
+    obj=H.mesh_object('C00 camera optical flash',[(-.12,-.08,-.20),(.12,-.08,-.20),(.12,.08,-.20),(-.12,.08,-.20)],[(0,1,2,3)],mat,cam)
+    for attr in ('visible_shadow','visible_diffuse','visible_glossy','visible_transmission','visible_volume_scatter'):
+        if hasattr(obj,attr):setattr(obj,attr,False)
+    return {'object':obj,'strength':mixnode.inputs[0]}
+
+
+def _flash_strength(f):return .38*(1-smooth((f-195)/7.))
 
 
 def build_scene():
-    env=_stadium();hero=build_hero('C00.Hero');_hero_opening_details(hero);giant=build_giant('C00.Giant')
-    bar=_bar_geometry();fx=_fx_geometry();cam=camera('C00.SourceMatchedCamera',(0,-5.2,1.82),(0,0,1.82),43.2)
+    # Build operator-based character meshes before the large crowd mesh exists;
+    # repeated dependency-graph updates otherwise revisit the entire stadium.
+    hero=build_hero('C00.Hero');_hero_opening_details(hero);giant=build_giant('C00.Giant')
+    armshade=H.material('Opening giant source arm colors','#bf8c77','#9c6e6c')
+    for side in ('left','right'):
+        giant['arms'][side]['object'].data.materials[0]=armshade
+        giant['shoulders'][side].data.materials[0]=armshade
+    bar=_bar_geometry();fx=_fx_geometry();env=_stadium();cam=camera('C00.SourceMatchedCamera',(0,-5.2,1.82),(0,0,1.82),43.2)
     cam.data.clip_start=.04;cam.data.clip_end=800;cam.data.sensor_fit='HORIZONTAL';cam.data.dof.use_dof=True;cam.data.dof.focus_distance=5.4;cam.data.dof.aperture_fstop=5.0
     bpy.context.scene.camera=cam
-    ctx={'environment':env,'hero':hero,'giant':giant,'bar':bar,'fx':fx,'camera':cam,'pose_cache':{},'metadata':{},'baked_frames':[]}
-    ctx['transform_objects']=[cam,bar['root'],*bar['plates'],*[i['object'] for i in fx['items']]]
+    flash=_build_flash(cam)
+    ctx={'environment':env,'hero':hero,'giant':giant,'bar':bar,'fx':fx,'camera':cam,'flash':flash,'pose_cache':{},'metadata':{},'baked_frames':[]}
+    ctx['transform_objects']=[cam,bar['root'],*bar['plates'],*_children(fx['root']),flash['object']]
     evaluate(ctx,225);return ctx
 
 
@@ -197,45 +246,114 @@ def _set_bar_points(bar,points):
     bar['points']=[tuple(p) for p in points]
 
 
+def _impact_state(f):
+    advance=smooth((f-195)/17.);bend=smooth((f-199)/27.)
+    groot=(mix(-1.045,-.70,advance),mix(-.18,0,advance),0)
+    gyaw=mix(1.38,1.00,advance)
+    near=Vector((mix(-.50,-.40,advance),-.37,mix(1.61,1.79,advance)))
+    far=Vector((-.05,-.27,mix(1.61,1.75,advance)))
+    lefttip=Vector((mix(-1.24,-1.07,advance),mix(1.70,-.25,advance),mix(1.56,1.98,advance)))
+    contact=Vector((.785,.205,1.570))
+    bendtip=Vector((1.10,.08,mix(1.57,1.58,bend)))
+    end=Vector((mix(2.30,.72,bend),mix(2.75,-.06,bend),mix(1.47,1.095,bend)))
+    return groot,gyaw,[lefttip,near,far,contact,bendtip,end]
+
+
+def _screen_point(cam,x,y,radius_pixels):
+    focal=1920*cam.data.lens/cam.data.sensor_width;distance=.435*focal/radius_pixels
+    q=cam.rotation_euler.to_quaternion();right=q@Vector((1,0,0));up=q@Vector((0,1,0));forward=q@Vector((0,0,-1))
+    return Vector(cam.location)+forward*distance+right*((x-960)*distance/focal)+up*((540-y)*distance/focal)
+
+
+def _sample_world_track(keys,frame):
+    if frame<=keys[0][0]:return Vector(keys[0][1])
+    if frame>=keys[-1][0]:return Vector(keys[-1][1])
+    for i,((fa,a),(fb,b)) in enumerate(zip(keys,keys[1:])):
+        if fa<=frame<=fb:
+            pa=Vector(a);pb=Vector(b);prev=keys[max(0,i-1)];nxt=keys[min(len(keys)-1,i+2)]
+            ma=(pb-Vector(prev[1]))/(fb-prev[0]);mb=(Vector(nxt[1])-pa)/(nxt[0]-fa)
+            u=(frame-fa)/(fb-fa);u2=u*u;u3=u2*u;dt=fb-fa
+            return (2*u3-3*u2+1)*pa+(u3-2*u2+u)*dt*ma+(-2*u3+3*u2)*pb+(u3-u2)*dt*mb
+
+
+_PLATE_TRACKS=[
+    [(225,430,450,195),(240,525,95,110),(261,660,735,65)],
+    [(225,210,390,215),(240,-370,250,240),(261,-1200,600,280)],
+    [(225,-100,380,230),(240,-800,100,260),(261,-1300,-500,300)],
+    [(225,-400,520,250),(240,-1100,900,280),(261,-1700,1800,310)],
+    [(210,1470,745,175),(225,1230,830,210),(240,1300,1450,250),(261,1600,2300,290)],
+    [(210,1600,850,205),(225,1940,600,320),(240,2700,650,360),(261,4000,850,450)],
+    [(210,1780,1050,210),(225,1680,1200,310),(240,1950,2100,390),(261,2500,3400,460)],
+    [(210,2000,780,200),(225,2220,800,270),(240,3200,1000,340),(261,4500,1200,430)],
+]
+_PLATE_NORMALS=[(.92,-.36,.10),(.87,-.20,-.44),(.80,-.43,.40),(.80,-.30,.51),
+                (.10,-.55,.83),(.50,-.82,.30),(.10,-.50,.86),(.72,-.60,.35)]
+
+
 def evaluate(ctx,source_frame):
     f=int(source_frame)
     if not any(a<=f<b for a,b in SUPPORTED_RANGES):raise ValueError(f'Opening subshot frame {f} is not implemented; ranges={SUPPORTED_RANGES}')
     # Source F195–261: a held steel bar deforms against the motionless hero.
-    t=(f-195)/30.;bend=smooth((f-199)/27.);groot=(-.70,0,0);gyaw=1.00;hroot=(.91,.30,0);hscale=1.22
-    pose_hero(ctx['hero'],{'root':hroot,'scale':hscale,'yaw':-.90,'head_yaw':-.05,'mouth':'closed','left_hand':(.29,-.02,.74),'right_hand':(-.29,-.02,.74),'hip_bob':0,'leg_lengths':(.24,.24),'left_foot':(.14,.03,0),'right_foot':(-.14,-.02,0)})
+    t=(f-195)/30.;groot,gyaw,points=_impact_state(f);hroot=(.91,.30,-.022);hscale=1.22
+    cam=ctx['camera'];cam.location=(mix(.02,.03,clamp(t/2)),mix(-5.16,-5.34,clamp(t/2)),1.82);look_at(cam,(.02,0,1.82));cam.data.lens=43.2
+    pose_hero(ctx['hero'],{'root':hroot,'scale':hscale,'yaw':-.65,'head_yaw':-.05,'mouth':'closed','left_hand':(.29,-.02,.74),'right_hand':(-.29,-.02,.74),'hip_bob':0,'leg_lengths':(.24,.24),'left_foot':(.14,.03,0),'right_foot':(-.14,-.02,0)})
     # Plate and hand trajectories are independent, but grip anchors are shared exactly with bar knots.
-    contact=Vector((.785,.205,1.570));near=Vector((-.40,-.37,1.79));far=Vector((-.05,-.27,1.75));lefttip=Vector((-1.65,-.45,1.99))
-    bendtip=Vector((1.18,.08,mix(1.67,1.58,bend)));end=Vector((mix(2.25,.92,bend),mix(.20,-.06,bend),mix(1.60,.88,bend)))
-    points=[lefttip,near,far,contact,bendtip,end];_set_bar_points(ctx['bar'],points)
+    lefttip,near,far,contact,bendtip,end=points;_set_bar_points(ctx['bar'],points)
     tangent=far-near
     right,rr=_grip(groot,gyaw,near,tangent,(-.98,-.4,1.47))
     left,lr=_grip(groot,gyaw,far,tangent,(-.28,.18,1.56))
-    pose_giant(ctx['giant'],{'root':groot,'yaw':gyaw,'left_hand':left,'right_hand':right,'hand_mode':'grip','wrapped_wrists':True,
+    pose_giant(ctx['giant'],{'root':groot,'yaw':gyaw,'left_hand':left,'right_hand':right,'hand_mode':'fist','wrapped_wrists':True,
         'left_elbow_pole':_local((-.34,.13,1.48),groot,gyaw),'right_elbow_pole':_local((-.98,-.4,1.47),groot,gyaw),
-        'left_foot':(.25,-.02,0),'right_foot':(-.23,.05,0),'mouth':'clenched','mouth_open':.55,'head_yaw':.05,'hip_bob':-.025})
+        'left_foot':(.25,-.02,0),'right_foot':(-.23,.05,0),'expression':'laugh' if f>=206 else 'closed',
+        'laugh_open':.85,'laugh_width':.90,'mouth_open':.12,'head_yaw':.05,'hip_bob':mix(.02,-.025,smooth((f-195)/17.))})
     for label,rot in (('left',lr),('right',rr)):ctx['giant']['hands'][label]['root'].rotation_quaternion=rot
     for i,plate in enumerate(ctx['bar']['plates']):
         leftside=i<4;j=i%4;origin=lefttip if leftside else end;axis=(near-lefttip).normalized() if leftside else (end-bendtip).normalized()
-        release=204+j*3+(0 if leftside else 2);dt=max(0,(f-release)/30.)
+        plate.scale=(1,1,1)
+        release=(211+j*2) if leftside else (201+j*2);dt=max(0,(f-release)/30.)
         if f<release:
             plate.location=origin+axis*((j-1.5)*.073);plate.rotation_mode='QUATERNION';plate.rotation_quaternion=axis.to_track_quat('X','Z')
         else:
-            rb=smooth((release-199)/27.)
-            release_tip=Vector((mix(2.25,.92,rb),mix(.20,-.06,rb),mix(1.60,.88,rb)))
-            release_bend=Vector((1.18,.08,mix(1.67,1.58,rb)))
-            start=Vector((-1.65,-.45,1.99)) if leftside else release_tip
-            axis=(near-lefttip).normalized() if leftside else (release_tip-release_bend).normalized()
-            vel=Vector(((-.70-j*.40) if leftside else (1.50+j*.36),-.4-j*.16,2.50+j*.34))
-            plate.location=start+axis*((j-1.5)*.073)+vel*dt+Vector((0,0,-1.5*dt*dt))
-            plate.rotation_mode='QUATERNION';plate.rotation_quaternion=Quaternion(Vector((.4,1.5+j*.4,1.1+j*.3)).normalized(),dt*(1.8+j*.3)) @ axis.to_track_quat('X','Z')
+            release_points=_impact_state(release)[2];start=release_points[0] if leftside else release_points[-1]
+            axis=(release_points[1]-release_points[0]).normalized() if leftside else (release_points[-1]-release_points[-2]).normalized()
+            start=start+axis*((j-1.5)*.073)
+            keys=[(release,start)]+[(fr,_screen_point(cam,x,y,r)) for fr,x,y,r in _PLATE_TRACKS[i] if fr>release]
+            plate.location=_sample_world_track(keys,f)
+            startrot=axis.to_track_quat('X','Z');endrot=Vector(_PLATE_NORMALS[i]).normalized().to_track_quat('X','Z')
+            plate.rotation_mode='QUATERNION';plate.rotation_quaternion=startrot.slerp(endrot,smooth((f-release)/9.)) @ Quaternion((1,0,0),dt*(1.6+j*.4))
+            if leftside:
+                # Drawn source discs cross in front of the arm; retain their
+                # measured silhouette while separating their actual depth.
+                forward=cam.rotation_euler.to_quaternion()@Vector((0,0,-1))
+                depth=(plate.location-Vector(cam.location)).dot(forward)
+                front_weight=smooth((f-release)/6.)*(1-smooth((f-226)/14.))
+                ratio=mix(1,min(1,4.0/max(.1,depth)),front_weight)
+                plate.location=Vector(cam.location)+(plate.location-Vector(cam.location))*ratio
+                plate.scale=(ratio,)*3
         H.set_visible(plate,True)
     for i,item in enumerate(ctx['fx']['items']):
         age=max(0,t-item['delay']);on=f>=198 and age<1.9;ob=item['object'];H.set_visible(ob,on)
         origin=near if i%2 else contact
         ob.location=origin+item['speed']*age+Vector((.03*math.sin(age*16+item['seed']),0,-.35*age*age))
         ob.rotation_euler=(age*(i%7),age*(i%5),age*(i%3));s=max(.25,1-age*.33);ob.scale=(s,)*3
-    cam=ctx['camera'];cam.location=(mix(.02,.03,clamp(t/2)),mix(-5.16,-5.34,clamp(t/2)),1.82);look_at(cam,(.02,0,1.82));cam.data.lens=43.2
-    ctx['metadata']={'source_frame':f,'subshot':'side_impact','hand_bar_contacts':{'left':tuple(far),'right':tuple(near)},'bar_contact':tuple(contact),'plate_release_frames':[204,207,210,213,206,209,212,215]}
+    for i,ob in enumerate(ctx['fx']['wind']):
+        age=(f-227)/30.;H.set_visible(ob,f>=227)
+        ob.location=(-2.6+((i*.397+age*2.1)%5.6),-.50-(i%4)*.13,.50+(i%13)*.105)
+        ob.rotation_euler=(0,-.025-.018*(i%3),0);ob.scale=(.40+(i%7)*.17,1,1)
+    for i,ob in enumerate(ctx['fx']['dust']):
+        grow=smooth((f-225-i*.35)/12.);H.set_visible(ob,f>=225+i*.35)
+        ob.location=(-9+i*1.0+(t-1.)*.11*(i%3-1),12.3,.34+grow*.15)
+        ob.scale=(grow*(1.2+(i%3)*.2),grow,grow*(1.3+(i%4)*.15))
+    for i,ob in enumerate(ctx['fx']['ribbons']):
+        age=max(0,(f-232-i%6)/30.);H.set_visible(ob,f>=232+i%6)
+        ob.location=Vector((.35,-.15,1.3))+Vector(((i%5-2)*1.18,-.2-(i%4)*.15,.75+(i%3)*.65))*age+Vector((0,0,-1.2*age*age))
+        ob.rotation_euler=(age*(.3+i%4),age*(1+i%3),age*(i%5-2)*.5);ob.scale=(.55+(i%4)*.2,1,.65+(i%5)*.18)
+    cloth=ctx['fx']['cloth'];H.set_visible(cloth,f>=254)
+    cloth.location=_screen_point(cam,mix(2210,1190,smooth((f-253)/8.)),mix(760,1010,smooth((f-253)/8.)),265)
+    cloth.rotation_euler=(.08*math.sin(t*5),-.13*math.sin(t*4),.09*math.sin(t*3));cloth.scale=(.72,1,.72)
+    bpy.context.scene.view_settings.exposure=0
+    ctx['flash']['strength'].default_value=_flash_strength(f);H.set_visible(ctx['flash']['object'],f<202)
+    ctx['metadata']={'source_frame':f,'subshot':'side_impact','hand_bar_contacts':{'left':tuple(far),'right':tuple(near)},'bar_contact':tuple(contact),'plate_release_frames':[211,213,215,217,201,203,205,207]}
     bpy.context.view_layer.update();return ctx['metadata']
 
 
@@ -255,8 +373,10 @@ def bake(ctx,blender_frame):
         'scale':tuple(o.scale),'hide_render':o.hide_render,'hide_viewport':o.hide_viewport} for name,o in objects.items()}
     ctx.setdefault('bake_cache',{})[frame]={'objects':transforms,
         'bar':[tuple(p.co) for p in ctx['bar']['bar'].data.splines[0].bezier_points],
+        'bar_handles':[(tuple(p.handle_left),tuple(p.handle_right)) for p in ctx['bar']['bar'].data.splines[0].bezier_points],
         'lens':ctx['camera'].data.lens,'fstop':ctx['camera'].data.dof.aperture_fstop,
-        'focus_distance':ctx['camera'].data.dof.focus_distance}
+        'focus_distance':ctx['camera'].data.dof.focus_distance,'exposure':bpy.context.scene.view_settings.exposure,
+        'flash_strength':ctx['flash']['strength'].default_value}
     ctx['baked_frames'].append(frame-1)
     return {'source_frame':frame-1,'rigs':2,'actual_grip_contacts':2}
 
@@ -269,11 +389,17 @@ def finalize(ctx):
             obj.rotation_mode=values['rotation_mode']
             for path in ('location','rotation_euler','rotation_quaternion','scale','hide_render','hide_viewport'):
                 setattr(obj,path,values[path]);obj.keyframe_insert(data_path=path,frame=frame)
-        for bp,co in zip(ctx['bar']['bar'].data.splines[0].bezier_points,state['bar']):
-            bp.co=co;bp.keyframe_insert(data_path='co',frame=frame)
+        for bp,co,(left,right) in zip(ctx['bar']['bar'].data.splines[0].bezier_points,state['bar'],state['bar_handles']):
+            # Animated AUTO handles are not recalculated from keyed coordinates
+            # on every native replay frame. Freeze and key the evaluated handles.
+            bp.handle_left_type='FREE';bp.handle_right_type='FREE';bp.co=co
+            bp.handle_left=left;bp.handle_right=right
+            for path in ('co','handle_left','handle_right'):bp.keyframe_insert(data_path=path,frame=frame)
         camera=ctx['camera'].data;camera.lens=state['lens'];camera.keyframe_insert(data_path='lens',frame=frame)
         for path,key in (('aperture_fstop','fstop'),('focus_distance','focus_distance')):
             setattr(camera.dof,path,state[key]);camera.dof.keyframe_insert(data_path=path,frame=frame)
+        bpy.context.scene.view_settings.exposure=state['exposure'];bpy.context.scene.view_settings.keyframe_insert(data_path='exposure',frame=frame)
+        ctx['flash']['strength'].default_value=state['flash_strength'];ctx['flash']['strength'].keyframe_insert(data_path='default_value',frame=frame)
     finalize_bake(ctx['hero']);finalize_bake(ctx['giant'])
     for action in bpy.data.actions:
         curves=getattr(action,'fcurves',[])
@@ -286,7 +412,7 @@ def finalize(ctx):
 
 def _opening_tank(rig):
     """A rounded cloth volume avoids an extruded silhouette in the profile shot."""
-    body=rig['body'];gold=H.material('Opening curved yellow cloth','#dbaa3b','#aa7d32');ink=H.material('Opening tank edge','#272232')
+    body=rig['body'];gold=H.material('Opening curved yellow cloth','#e1b951','#b79951');ink=H.material('Opening tank edge','#272232')
     for obj in rig['objects']:
         if obj.name.startswith(('Yellow tank top','Neck shadow','Tank lit panel','Tank lower fold','White upper chest','Collarbone')):H.set_visible(obj,False)
     H.sphere('Opening clavicle volume',(0,0,1.195),(.235,.119,.115),H.material('Opening chest porcelain','#f8f5fc','#c3b6d8'),body,.004,36,24)
@@ -318,4 +444,4 @@ def _opening_tank(rig):
     border=[(-.150,1.145),(-.105,1.119),(-.05,1.107),(0,1.105),(.05,1.107),(.105,1.119),(.15,1.145),(.115,1.080),(.06,1.034),(0,1.022),(-.06,1.034),(-.115,1.080)]
     def loc(x,z):return (x,-.143*math.sqrt(max(.05,1-(x/.219)**2))-.004,z)
     v=[loc(0,1.077)]+[loc(x,z) for x,z in border];f=[(0,i+1,(i+1)%len(border)+1) for i in range(len(border))]
-    H.mesh_object('Opening soft neckline cloth shadow',v,f,H.material('Opening cloth neck shadow','#aa7c2d'),body)
+    H.mesh_object('Opening soft neckline cloth shadow',v,f,H.material('Opening cloth neck shadow','#b2924c'),body)

@@ -133,6 +133,31 @@ For failures, inspect the actual job log first. Use original
 transient failures qualify for retry. Code, assets, quality, permissions,
 checksum and out-of-memory failures need a concrete fix before another run.
 
+## Native scene replay gate
+
+Every motion range reopens `scene.blend` in two fresh Blender processes and
+renders its first and last source frame. A still task replays only its last
+requested frame. `native_replay.py` only selects the saved timeline frame and
+renders; it never imports `main.py`, calls a shot's `evaluate()`, or repairs the
+scene. This catches animation that existed only in the generator's memory.
+
+The output includes the native PNGs, process logs, frame receipts and
+`native_replay/comparison.json`. RGB8 comparison reports maximum and mean
+absolute channel errors, changed pixel count, and the fraction of pixels with
+any channel error greater than 8. A frame passes only when mean error is at
+most 0.02/255 and that affected fraction is at most 0.10%. Any failing boundary
+frame fails the task. The failed-task artifact preserves the entire output,
+including the scene, preview and native comparison, for diagnosis.
+
+Maximum error alone is not a gate: a measured opening F225 native replay with
+exact object transforms and bar control positions had mean 0.008706959,
+maximum 90, and 0.05067274% of pixels above 8 at sparse edges. Its receipt
+therefore says `TOLERATED_SPARSE_DIFFERENCE`, with `pixel_identical: false`.
+An actual different opening pose used as a negative control fails this gate.
+Exact decoded matches are labelled `EXACT_MATCH`. These checks cover two
+boundary frames, not all intermediate poses, physical contact or source
+visual fidelity; those remain separate QA obligations.
+
 ## Recovered prior work
 
 Read-only snapshot `existing_source/C02.py` comes from commit

@@ -112,6 +112,10 @@ def build_giant(name='Giant'):
     stroke('Steel belt buckle',[(.045,-.307,1.350),(.122,-.308,1.355),(.145,-.308,1.330),(.116,-.309,1.300),(.041,-.308,1.304),(.026,-.308,1.325)],material('Buckle steel','#b7b6ba'),body,.008,True)
     head=empty(name+' head control',body,(0,-.005,2.465));rig['head_control']=head
     face=_human_face(head,'Giant',skin,.173,.145,.217,'#655c55');rig['features']=face
+    sphere('Giant red back hair',(0,.075,.065),(.177,.084,.180),redhair,head,.002,32,22)
+    for side in (-1,1):
+        temple=patch('Giant red temple hair',[(side*.140,-.090,.180),(side*.180,-.020,.160),(side*.175,-.025,-.015),(side*.153,-.060,.013),(side*.147,-.085,.110)],redhair,head)
+        mod=temple.modifiers.new('Temple hair depth','SOLIDIFY');mod.thickness=.006
     hair=profile('Red squared flattop hair',[(-.165,.096),(-.183,.215),(-.173,.405),(-.135,.423),(-.10,.414),(-.06,.426),(-.02,.416),(.02,.427),(.06,.416),(.10,.425),(.145,.414),(.177,.395),(.173,.123),(.137,.101),(.093,.145),(.026,.140),(-.043,.164),(-.102,.147)],.273,redhair,head,.010,.004)
     for v in hair.data.vertices:
         if v.co.z>.16:v.co.z=.16+(v.co.z-.16)*.62
@@ -120,7 +124,7 @@ def build_giant(name='Giant'):
         for v in child.data.vertices:
             if v.co.z>.16:v.co.z=.16+(v.co.z-.16)*.62
         child.data.update()
-    stroke('Warm flattop edge',[(x,y,.16+(z-.16)*.62) for x,y,z in [(-.169,-.147,.401),(-.10,-.147,.410),(0,-.147,.413),(.10,-.147,.409),(.168,-.140,.390)]],cream,head,.005)
+    stroke('Warm flattop edge',[(x,y,.16+(z-.16)*.62) for x,y,z in [(-.169,-.147,.401),(-.10,-.147,.410),(0,-.147,.413),(.10,-.147,.409),(.168,-.140,.390)]],material('Red flattop subtle edge','#a85440'),head,.0025)
     for i in range(13):
         x=-.15+i*.025
         stroke('Red hair vertical grain',[(x,-.144,.270),(x+.003,-.145,.307)],material('Red hair narrow light','#aa5340'),head,.0013)
@@ -153,12 +157,16 @@ def build_giant(name='Giant'):
         detail=empty(name+' '+label+' arm definition',root)
         stroke('Giant bicep groove',[(-.055,-.172,.15),(-.025,-.182,.06),(-.037,-.177,-.055)],material('Giant muscle line','#a36b55'),detail,.0026)
         rig['muscle_detail'][label]=detail
+    _add_giant_expressions(rig)
     _add_giant_night(rig,skin,gold)
+    _add_giant_front_profile(rig)
     _finish(rig);pose_giant(rig,{});return rig
 
 def pose_giant(rig,pose):
     _pose_root(rig,pose);bob=pose.get('hip_bob',0);rig['body'].location.z=bob
     rig['head_control'].rotation_euler=(pose.get('head_pitch',0),pose.get('head_tilt',0),pose.get('head_yaw',0))
+    rig['head_control'].location=Vector((0,-.005,2.465))+Vector(pose.get('head_offset',(0,0,0)))
+    rig['head_control'].scale=pose.get('head_scale',(1,1,1))
     for side,label in ((1,'left'),(-1,'right')):
         foot=Vector(pose.get(label+'_foot',(side*.205,0,0)));ankle=foot+Vector((0,.025,.155))
         hip=Vector((side*.198,.020,1.247+bob));knee=two_bone(hip,ankle,.60,.58,(side*.225,-.60,.69))
@@ -176,8 +184,10 @@ def pose_giant(rig,pose):
         set_visible(rig['wraps'][label],pose.get('wrapped_wrists',False))
         detail=rig['muscle_detail'][label];detail.location=(shoulder+elbow)*.5;orient_z(detail,shoulder-elbow)
         rig['joint_positions'][label]={'hip':tuple(hip),'knee':tuple(knee),'ankle':tuple(ankle),'shoulder':tuple(shoulder),'elbow':tuple(elbow),'wrist':tuple(wrist),'sole':tuple(foot)}
+    rig['features']['hair_control'].scale.z=pose.get('hair_height',1.0)
     _pose_human_expression(rig,pose,.5)
     _pose_giant_night(rig,pose)
+    _pose_giant_front_profile(rig,pose)
     return rig
 
 def _stitched_patch(parent,name,width,height,color):
@@ -386,7 +396,7 @@ def _pose_giant_night(rig,pose):
 # The remaining athletes have distinct source proportions and garment silhouettes.
 _ATHLETES={
  'tall':{'height':2.93,'hip':1.365,'shoulder':2.378,'head':2.683,'head_r':(.132,.122,.220),'sw':.183,'hw':.110,'leg':(.685,.630),'arm':(.590,.560),'skin':'#d0c5b6','skin_shadow':'#9993a2','arm_r':(.050,.041,.028),'leg_r':(.052,.044,.028),'hand_scale':.82},
- 'thrower':{'height':2.615,'hip':1.205,'shoulder':2.135,'head':2.404,'head_r':(.146,.137,.194),'sw':.255,'hw':.145,'leg':(.570,.530),'arm':(.490,.470),'skin':'#81533c','skin_shadow':'#563a38','arm_r':(.102,.074,.043),'leg_r':(.126,.095,.064),'hand_scale':.92},
+ 'thrower':{'height':2.615,'hip':1.205,'shoulder':2.135,'head':2.404,'head_r':(.130,.137,.216),'sw':.255,'hw':.145,'leg':(.570,.530),'arm':(.490,.470),'skin':'#81533c','skin_shadow':'#563a38','arm_r':(.102,.074,.043),'leg_r':(.126,.095,.064),'hand_scale':.92},
  'sprinter':{'height':2.62,'hip':1.185,'shoulder':2.055,'head':2.328,'head_r':(.144,.135,.188),'sw':.206,'hw':.119,'leg':(.560,.530),'arm':(.460,.440),'skin':'#e7c4a2','skin_shadow':'#b28f8f','arm_r':(.069,.056,.036),'leg_r':(.076,.062,.044),'hand_scale':.83},
 }
 
@@ -401,10 +411,28 @@ def _sport_shoe(parent,name,width,length,base,accent):
     return root
 
 
-def _hair_cap(parent,name,rx,ry,rz,color):
+def _thrower_night_foot(parent,name):
+    """Source F7980: beige bare-foot form and green instep/heel bands."""
+    root=empty(name,parent);skin=material('Thrower night bare beige feet','#d5ae79','#9b775f')
+    green=material('Thrower night green foot bands','#326f4b','#24533e')
+    outline=[(-.198,.024),(-.180,.060),(-.061,.112),(-.039,.211),(.058,.211),(.081,.055),(.069,.024)]
+    n=len(outline);verts=[(x,y,z) for x in (-.071,.071) for y,z in outline]
+    faces=[tuple(reversed(range(n))),tuple(range(n,n*2))]+[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]
+    foot=mesh_object(name+' continuous bare foot',verts,faces,skin,root)
+    bevel=foot.modifiers.new('Foot softened contour','BEVEL');bevel.width=.010;bevel.segments=3
+    bpy.context.view_layer.objects.active=foot;bpy.ops.object.modifier_apply(modifier=bevel.name);shell(foot,.0025)
+    stroke(name+' green instep strap',[(-.075,-.095,.027),(-.075,-.095,.093),(0,-.095,.095),(.075,-.095,.093),(.075,-.095,.027)],green,root,.008)
+    for side in (-1,1):
+        stroke(name+' green heel strip',[(side*.072,.064,.030),(side*.072,.064,.128),(side*.062,.057,.191)],green,root,.006)
+        for j in range(3):
+            stroke(name+' ankle fold',[(side*.074,-.033+j*.021,.169),(side*.075,-.018+j*.020,.143)],material('Thrower foot fine crease','#8c6954'),root,.0015)
+    return root
+
+
+def _hair_cap(parent,name,rx,ry,rz,color,end_angle=1.18):
     count=40;rings=9;verts=[];faces=[]
     for j in range(rings):
-        angle=.10+(1.18-.10)*j/(rings-1)
+        angle=.10+(end_angle-.10)*j/(rings-1)
         for i in range(count):
             u=math.tau*i/count
             verts.append((rx*math.sin(angle)*math.cos(u),ry*math.sin(angle)*math.sin(u),rz*math.cos(angle)))
@@ -416,6 +444,25 @@ def _hair_cap(parent,name,rx,ry,rz,color):
     return obj
 
 
+def _thrower_jaw_hair(parent,rx,ry,rz,mat):
+    """Curved short sideburns follow the source jaw, without a texture mask."""
+    levels=[(.150,.84),(.105,.87),(.045,.90),(-.025,.88),(-.090,.81),(-.145,.65),(-.188,.42),(-.214,.05)]
+    for side in (-1,1):
+        verts=[];faces=[];sub=6
+        for z,inner in levels:
+            s=math.sqrt(max(.003,1-(z/rz)**2))
+            for k in range(sub):
+                a=.06+(math.acos(inner)-.06)*k/(sub-1)
+                verts.append((side*(rx+.003)*s*math.cos(a),-(ry+.003)*s*math.sin(a),z))
+        for j in range(len(levels)-1):
+            for k in range(sub-1):
+                a=j*sub+k;faces.append((a,a+1,a+sub+1,a+sub))
+        obj=mesh_object('Thrower curved temple and jaw hair '+str(side),verts,faces,mat,parent)
+        for poly in obj.data.polygons:poly.use_smooth=True
+        mod=obj.modifiers.new('Short sideburn volume','SOLIDIFY');mod.thickness=.004
+        stroke('Thrower sideburn inner edge '+str(side),[verts[j*sub+sub-1] for j in range(len(levels))],mat,parent,.002)
+
+
 def _build_athlete(kind,name):
     cfg=_ATHLETES[kind];root=empty(name);body=empty(name+' body control',root)
     skin=material(name+' skin',cfg['skin'],cfg['skin_shadow']);ink=material('Human fine ink',INK)
@@ -425,7 +472,7 @@ def _build_athlete(kind,name):
     torso_r=.17 if kind=='tall' else .245 if kind=='thrower' else .19
     torso_depth=.115 if kind=='tall' else .158 if kind=='thrower' else .126
     sphere(name+' torso anatomy',(0,.015,(hip+sh)*.5),(torso_r,torso_depth,(sh-hip)*.56),skin,body,.004,32,24)
-    sphere(name+' neck',(0,.012,sh+.105),(.052 if kind=='tall' else .082,.060 if kind=='tall' else .078,.175),skin,body,.003,26,18)
+    rig['neck']=sphere(name+' neck',(0,.012,sh+.105),(.052 if kind=='tall' else .082,.060 if kind=='tall' else .078,.175),skin,body,.003,26,18)
     head=empty(name+' head control',body,(0,-.008,hz));rig['head_control']=head
     features=_human_face(head,name,skin,rx,ry,rz,'#46636d' if kind=='sprinter' else '#453c35');rig['features']=features
     features['mouth'].scale=(.85,1,.25)
@@ -453,7 +500,25 @@ def _build_athlete(kind,name):
         shoe=material('Tall muted running shoe','#747988','#484d62');shoeaccent=material('Tall pale shoe trim','#c8c9b8')
     elif kind=='thrower':
         hair=material('Thrower closely cropped hair','#392c27','#262227')
-        _hair_cap(head,'Thrower close cropped cap',rx+.003,ry+.003,rz+.006,hair)
+        _hair_cap(head,'Thrower close cropped cap',rx+.003,ry+.003,rz+.006,hair,1.02)
+        _thrower_jaw_hair(head,rx,ry,rz,hair)
+        # The source has a long jaw and relaxed half-closed eyelids.
+        for obj in list(head.children):
+            if obj.name.startswith((name+' almond eye',name+' iris',name+' pupil',name+' upper eyelid',name+' lower eyelid')):
+                if obj.type=='MESH':
+                    for v in obj.data.vertices:v.co.z=.034+(v.co.z-.034)*.58
+                    obj.data.update()
+                elif obj.type=='CURVE':
+                    for spline in obj.data.splines:
+                        for bp in spline.bezier_points:
+                            bp.co.z=.034+(bp.co.z-.034)*.58
+                            bp.handle_left.z=.034+(bp.handle_left.z-.034)*.58
+                            bp.handle_right.z=.034+(bp.handle_right.z-.034)*.58
+        stroke('Thrower long nose shadow',[(-.012,-.142,.051),(-.015,-.173,-.025),(-.027,-.158,-.054)],hair,head,.0026)
+        stroke('Thrower nose lower edge',[(-.027,-.158,-.054),(-.003,-.166,-.062),(.020,-.156,-.053)],material('Thrower nose contour','#4f302b'),head,.0018)
+        features['closed_lips']=empty('Thrower relaxed closed lips',head)
+        stroke('Thrower upper lip crease',[(-.037,-.132,-.112),(-.010,-.141,-.118),(.016,-.140,-.113),(.039,-.131,-.103)],material('Thrower lip line','#4b2f2c'),features['closed_lips'],.0021)
+        stroke('Thrower lower lip',[(-.023,-.136,-.130),(0,-.143,-.133),(.024,-.135,-.126)],material('Thrower lower lip light','#a57557'),features['closed_lips'],.0014)
         daymat=material('Thrower cream asymmetrical vest','#e1deca','#aaa8b5');pant=material('Thrower green trousers','#2c6c49','#204a3d')
         # Exactly one shoulder strap. The opposite shoulder is exposed in the source.
         garment=[(-.225,sh-.165),(-.105,sh-.118),(.055,sh+.062),(.197,sh+.059),(.253,sh-.005),(.219,hip+.005),(.126,hip-.053),(-.165,hip-.042),(-.222,hip+.08)]
@@ -514,12 +579,19 @@ def _build_athlete(kind,name):
         rig['hands'][label]=_hand(root,name+' '+label+' hand',skin,cfg['hand_scale'])
         if side<0:rig['hands'][label]['root'].scale.x*=-1
         rig['feet'][label]=_sport_shoe(root,name+' '+label+' trainer',.15 if kind=='tall' else .176,.28 if kind=='tall' else .30,shoe,shoeaccent)
-        if kind=='thrower':rig['socks'][label]=_cloth_band(root,name+' '+label+' white sock',.067,.13,material('Thrower white socks','#d8d6c7'))
+        if kind=='thrower':
+            rig['socks'][label]=_cloth_band(root,name+' '+label+' white sock',.067,.13,material('Thrower white socks','#d8d6c7'))
+            rig.setdefault('night_feet',{})[label]=_thrower_night_foot(root,name+' '+label+' source night foot')
     _finish(rig);pose_athlete(rig,{});return rig
 
 
 def pose_athlete(rig,pose):
     cfg=rig['config'];kind=rig['kind'];_pose_root(rig,pose);bob=pose.get('hip_bob',0);rig['body'].location.z=bob
+    neck_length=pose.get('neck_length',0)
+    rig['head_control'].location=Vector((0,-.008,cfg['head']+neck_length))+Vector(pose.get('head_offset',(0,0,0)))
+    rig['head_control'].scale=pose.get('head_scale',(1,1,1))
+    rig['neck'].location.z=cfg['shoulder']+.105+neck_length*.5
+    rig['neck'].scale.z=1+neck_length/.35
     rig['head_control'].rotation_euler=(pose.get('head_pitch',0),pose.get('head_tilt',0),pose.get('head_yaw',0))
     _pose_human_expression(rig,pose,.25)
     night=bool(pose.get('night_costume',False));set_visible(rig['night_body'],night);set_visible(rig['day'],not night)
@@ -529,7 +601,11 @@ def pose_athlete(rig,pose):
         update_tube(rig['legs'][label],hip,knee,ankle);rig['feet'][label].location=foot;rig['feet'][label].rotation_euler.x=pose.get(label+'_foot_roll',0)
         if kind=='tall':
             _follow_tube_segment(rig['shorts'][label],rig['legs'][label],.56)
-        if label in rig['socks']:rig['socks'][label].location=foot+Vector((0,.012,.157))
+        if label in rig['socks']:
+            rig['socks'][label].location=foot+Vector((0,.012,.157));set_visible(rig['socks'][label],not night)
+        if label in rig.get('night_feet',{}):
+            nf=rig['night_feet'][label];nf.location=foot;nf.rotation_euler.x=pose.get(label+'_foot_roll',0)
+            set_visible(nf,night);set_visible(rig['feet'][label],not night)
         shoulder=Vector((side*cfg['sw'],0,cfg['shoulder']+bob))
         wrist=Vector(pose.get(label+'_hand',(side*(cfg['sw']+.055),-.030,cfg['hip']-(.14 if kind=='tall' else .02)+bob)))
         elbow=two_bone(shoulder,wrist,*cfg['arm'],pose.get(label+'_elbow_pole',(side*(cfg['sw']+.14),-.09,(cfg['hip']+cfg['shoulder'])*.5+bob)))
@@ -576,10 +652,29 @@ def _follow_tube_segment(garment,anatomy,end_fraction):
 
 
 def _pose_human_expression(rig,pose,default_open=.4):
-    f=rig['features'];mode=pose.get('mouth','talk')
+    f=rig['features'];mode=pose.get('expression',pose.get('mouth','talk'))
+    f.setdefault('mouth_rest_location',tuple(f['mouth'].location))
+    f['mouth'].location=Vector(f['mouth_rest_location'])+Vector(pose.get('mouth_offset',(0,0,0)))
+    if 'clenched' in f:
+        f.setdefault('clenched_rest_location',tuple(f['clenched'].location))
+        f['clenched'].location=Vector(f['clenched_rest_location'])+Vector(pose.get('mouth_offset',(0,0,0)))
+    happy=mode in ('grin','laugh') and 'happy_eyes' in f
+    if 'happy_eyes' in f:
+        set_visible(f['happy_eyes'],happy);set_visible(f['laugh_mouth'],happy)
+        for obj in f['normal_eye_objects']+f['normal_brows']:set_visible(obj,not happy)
+        for obj in f.get('normal_nose_objects',[]):set_visible(obj,not happy)
+    if 'closed_lips' in f:
+        set_visible(f['closed_lips'],mode=='closed');set_visible(f['mouth'],mode!='closed')
     width=pose.get('mouth_width',.5 if mode=='O' else .85)
     height=pose.get('mouth_open',1.5 if mode=='O' else .12 if mode=='closed' else default_open)
-    f['mouth'].scale.x=width;f['mouth'].scale.z=height
+    f['mouth'].scale=(width,1,height)
+    if 'laugh_mouth' in f:
+        f['laugh_mouth'].scale=(pose.get('laugh_width',1.0),1,pose.get('laugh_open',.45 if mode=='grin' else 1.0))
+    if happy:
+        set_visible(f['mouth'],False)
+        if 'clenched' in f:set_visible(f['clenched'],False)
+        set_visible(f['laugh_tongue'],mode=='laugh')
+        return
     if 'clenched' in f:
         set_visible(f['mouth'],mode!='clenched');set_visible(f['clenched'],mode=='clenched')
     set_visible(f['teeth'],pose.get('show_teeth',mode not in ('O','closed')))
@@ -619,3 +714,140 @@ def _clenched_human_mouth(parent,location):
     for x in (-.054,-.0405,-.027,-.0135,0,.0135,.027,.0405,.054):
         h=.021*math.sqrt(max(.05,1-(x/.069)**2));stroke('Human tooth separation',[(x,-.006,-h),(x,-.006,h)],material('Tooth subtle edge','#8b7b78'),root,.001)
     set_visible(root,False);return root
+
+
+def _add_giant_expressions(rig):
+    """Source F18135: narrowed smiling eyes, lifted cheeks and a broad open laugh."""
+    head=rig['head_control'];f=rig['features'];ink=material('Giant expression ink','#37232c')
+    f['normal_eye_objects']=[o for o in head.children if o.name.startswith(('Giant almond eye','Giant iris','Giant pupil','Giant upper eyelid','Giant lower eyelid'))]
+    f['normal_brows']=[o for o in head.children if o.name.startswith('Giant thick red brow')]
+    f['normal_nose_objects']=[o for o in head.children if o.name.startswith(('Giant nose bridge','Giant nostril'))]
+    eyes=empty('Giant smile and laugh eye rig',head,(0,0,.043));f['happy_eyes']=eyes
+    white=material('Giant warm eye whites','#e7dbca');red=material('Giant smiling brow red','#78372c');crease=material('Giant raised cheek crease','#986551')
+    for side in (-1,1):
+        x=side*.069;y=-.149
+        patch('Giant narrow smiling eye',[(x-.031,y,.027),(x-.015,y-.002,.036),(x+.009,y-.002,.038),(x+.031,y,.030),(x+.018,y-.001,.024),(x-.014,y-.001,.023)],white,eyes)
+        ellipse('Giant smiling iris',x,y-.004,.028,.009,.005,material('Giant iris warm gray','#5a5752'),eyes)
+        ellipse('Giant smiling pupil',x,y-.006,.029,.004,.0035,ink,eyes)
+        stroke('Giant smiling heavy upper eyelid',[(x-.032,y-.007,.028),(x-.014,y-.008,.037),(x+.012,y-.008,.038),(x+.032,y-.006,.030)],ink,eyes,.0032)
+        stroke('Giant raised smiling lower lid',[(x-.027,y-.007,.021),(x,y-.009,.020),(x+.026,y-.006,.024)],crease,eyes,.0018)
+        stroke('Giant relaxed smile brow',[(side*.029,-.149,.045),(side*.069,-.152,.056),(side*.112,-.136,.044)],red,eyes,.0065)
+        for k in range(2):
+            xx=side*(.113+k*.008)
+            stroke('Giant smile outer eye crease',[(xx,-.130+k*.002,.024-k*.008),(xx+side*.012,-.123+k*.002,.020-k*.010)],crease,eyes,.0015)
+        stroke('Giant raised cheek smile crease',[(side*.100,-.139,.005),(side*.110,-.131,-.015),(side*.099,-.134,-.027)],crease,eyes,.0017)
+    for original in f['normal_nose_objects']:
+        nose=original.copy();nose.data=original.data.copy();bpy.context.collection.objects.link(nose)
+        nose.name='Giant laughing '+original.name.lower();nose.parent=eyes
+        nose.scale.z=.75;nose.location.z=-.008
+    stroke('Giant laugh nose side crease',[(-.012,-.163,.012),(-.014,-.186,-.036),(-.024,-.174,-.057)],crease,eyes,.0018)
+    stroke('Giant laugh nose underside',[(-.024,-.174,-.057),(0,-.185,-.065),(.025,-.173,-.057)],crease,eyes,.0016)
+    mouth=empty('Giant broad laugh mouth rig',head,(0,-.174,-.070));f['laugh_mouth']=mouth
+    border=[(-.079,.034),(-.052,.047),(0,.051),(.052,.047),(.079,.034),(.084,.014),(.077,-.019),(.055,-.046),(0,-.058),(-.055,-.046),(-.077,-.019),(-.084,.014)]
+    profile('Giant laugh open mouth cavity',border,.010,material('Giant laugh cavity','#321a27'),mouth,.005,.002)
+    tooth=[(-.072,-.008,.029),(-.047,-.008,.039),(0,-.008,.041),(.047,-.008,.039),(.072,-.008,.029),(.066,-.009,.013),(.04,-.009,.009),(0,-.009,.007),(-.04,-.009,.009),(-.066,-.009,.013)]
+    patch('Giant curved laugh upper teeth',tooth,material('Giant laugh tooth ivory','#eee3ce'),mouth)
+    for x in (-.057,-.043,-.029,-.014,0,.014,.029,.043,.057):
+        top=.041-.012*(abs(x)/.072)**2;bottom=.007+.008*(abs(x)/.072)**2
+        stroke('Giant laugh tooth separation',[(x,-.010,bottom),(x,-.010,top)],material('Giant fine tooth creases','#887977'),mouth,.0009)
+    f['laugh_tongue']=ellipse('Giant laugh pink tongue',0,-.011,-.042,.036,.010,material('Giant laugh tongue','#b27783'),mouth)
+    stroke('Giant warm lower laugh lip',[(-.065,-.011,-.027),(-.037,-.012,-.049),(0,-.013,-.053),(.037,-.012,-.049),(.065,-.011,-.027)],material('Giant lower laugh lip','#a66562'),mouth,.0022)
+    set_visible(eyes,False);set_visible(mouth,False)
+    hair=empty('Giant flattop height control',head,(0,0,.16));f['hair_control']=hair
+    for obj in list(head.children):
+        if obj==hair:continue
+        if obj.name.startswith(('Red squared flattop hair','Warm flattop edge','Red hair vertical grain')):
+            obj.parent=hair;obj.location.z-=.16
+
+
+def _reaction_point(x,y,depth=-.245):
+    # Manual vector drawing from source F18135 at 960x540. The nominal train
+    # camera is 50mm at y=.60; the giant root is y=5,z=.70, camera z=3.10.
+    # Coordinates become editable local Blender geometry, never an image plate.
+    pixels_per_unit=(960*50/36)/(4.4+depth)
+    return ((x-510)/pixels_per_unit,depth,2.4+(270-y)/pixels_per_unit)
+
+
+def _reaction_poly(name,points,mat,parent,depth=-.245,outline=True,smooth=True):
+    pts=points
+    if smooth:
+        pts=[];n=len(points)
+        for i in range(n):
+            p0,p1,p2,p3=(Vector(points[(i+k)%n]) for k in (-1,0,1,2))
+            for j in range(5):
+                t=j/5
+                v=.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t)
+                pts.append(tuple(v))
+    coords=[_reaction_point(x,y,depth) for x,y in pts]
+    obj=mesh_object(name,coords,[tuple(range(len(coords)))],mat,parent)
+    mod=obj.modifiers.new('Authored contour depth','SOLIDIFY');mod.thickness=.001;mod.offset=-1
+    if outline:stroke(name+' source ink',[_reaction_point(x,y,depth-.002) for x,y in points],material('Reaction profile ink','#251f2b'),parent,.0038,True)
+    return obj
+
+
+def _reaction_line(name,points,mat,parent,width=.0022,depth=-.270):
+    return stroke(name,[_reaction_point(x,y,depth) for x,y in points],mat,parent,width)
+
+
+def _add_giant_front_profile(rig):
+    """Fixed front-angle torso drawing for the train reaction close-up.
+
+    The volume rig remains the default for opening and free-camera shots.
+    This source-specific variant uses small-depth meshes and Bezier ink so the
+    hand-drawn silhouette is retained instead of forcing inflated round muscles.
+    """
+    root=empty('Giant F18135 source front torso',rig['body']);rig['front_profile']=root
+    skin=material('Reaction profile warm skin','#dfaa83');shade=material('Reaction profile skin shadow','#aa7770')
+    blue=material('Reaction profile cobalt cloth','#294b8e');darkblue=material('Reaction profile cloth shade','#20396b')
+    line=material('Reaction profile anatomy ink','#5b3d3f');clothline=material('Reaction profile cloth ink','#203159')
+    silhouette=[(295,650),(299,540),(310,500),(320,459),(332,416),(344,378),(355,350),
+        (370,334),(386,328),(400,330),(422,340),(439,324),(451,307),(461,290),
+        (468,313),(486,322),(510,326),(535,322),(550,312),(558,289),(569,316),
+        (589,340),(607,333),(623,330),(640,336),(654,348),(666,369),(678,403),
+        (688,440),(701,482),(711,525),(723,650)]
+    _reaction_poly('Giant traced shoulder neck and arms',silhouette,skin,root)
+    _reaction_poly('Giant source right arm shadow',[(584,345),(580,368),(590,397),(607,425),(619,451),
+        (634,489),(647,516),(652,550),(669,650),(702,650),(677,531),(660,479),
+        (644,440),(631,416),(619,401),(610,379),(606,357)],shade,root,-.249,False)
+    _reaction_poly('Giant source left inner arm shadow',[(422,384),(432,406),(422,436),(410,466),
+        (400,499),(390,540),(372,599),(387,611),(413,541),(430,490),(447,436),(439,406)],shade,root,-.250,False)
+    _reaction_poly('Giant source neck left plane',[(461,293),(466,314),(481,327),(492,338),(476,329),
+        (459,318),(452,310)],shade,root,-.251,False)
+    _reaction_poly('Giant source neck right plane',[(555,299),(549,316),(535,330),(524,340),
+        (548,328),(560,317)],shade,root,-.251,False)
+    shirt=[(421,338),(448,311),(463,306),(458,337),(458,369),(468,404),(489,426),
+        (506,431),(524,422),(543,391),(552,358),(556,321),(556,306),(575,326),
+        (591,339),(583,374),(581,407),(590,442),(610,489),(620,548),(634,650),
+        (382,650),(397,548),(405,502),(425,449),(435,407),(434,377)]
+    _reaction_poly('Giant traced source U neckline singlet',shirt,blue,root,-.255)
+    _reaction_poly('Giant narrow right singlet shade',[(579,373),(577,411),(588,448),(607,493),
+        (617,550),(629,650),(616,650),(603,552),(594,499),(577,449),(570,410)],darkblue,root,-.259,False)
+    _reaction_line('Giant source left deltoid groove',[(365,386),(370,406),(380,420),(392,424),(404,419),(414,404)],line,root,.0020)
+    _reaction_line('Giant source right deltoid groove',[(650,387),(644,409),(634,424),(624,427),(611,419)],line,root,.0020)
+    _reaction_line('Giant source left forearm crease',[(332,474),(340,480),(345,480)],line,root,.0015)
+    _reaction_line('Giant source left elbow crease',[(328,497),(335,500),(339,507)],line,root,.0014)
+    _reaction_line('Giant source collarbone left',[(461,344),(485,350),(505,351)],line,root,.0022)
+    _reaction_line('Giant source collarbone right',[(513,351),(535,346),(558,344)],line,root,.0020)
+    _reaction_line('Giant source sternum',[(509,370),(510,395),(509,416)],line,root,.0021)
+    _reaction_line('Giant source neck center',[(503,324),(507,335),(509,340)],line,root,.0018)
+    _reaction_line('Giant source left singlet fold',[(443,467),(458,475),(478,476)],clothline,root,.0021)
+    _reaction_line('Giant source right singlet fold',[(532,475),(546,477),(568,468)],clothline,root,.0021)
+    prefixes=('Giant tapered torso','Giant pectoral','Pectoral lower edge','Deep U cobalt singlet','Singlet side trim','Blue chest fold')
+    rig['front_profile_volume_roots']=[o for o in rig['body'].children if o.name.startswith(prefixes)]
+    root['source']='F018135 manual contour geometry';root['bitmap_used']=False
+    set_visible(root,False)
+
+
+def _pose_giant_front_profile(rig,pose):
+    on=pose.get('body_profile')=='train_front' and not pose.get('night_costume',False)
+    set_visible(rig['front_profile'],on)
+    rig['front_profile'].scale.x=pose.get('front_profile_width',1.0)
+    rig['front_profile'].location.z=pose.get('front_profile_offset_z',0)
+    for obj in rig['front_profile_volume_roots']:set_visible(obj,not on)
+    if on:
+        for label in ('left','right'):
+            for group in ('arms','shoulders','muscle_detail'):_visibility(rig[group][label],False)
+            for group in ('wraps','gold_bands'):set_visible(rig[group][label],False)
+            set_visible(rig['hands'][label]['root'],False)
+    else:
+        for label in ('left','right'):set_visible(rig['gold_bands'][label],True)

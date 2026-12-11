@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "request_id": "weights-blender-r03-multiscene-stills",
+  "request_id": "weights-blender-r04-motion-repairs",
   "engine": "CYCLES",
   "fps": 30,
   "resolution": [
-    1920,
-    1080
+    960,
+    540
   ],
   "samples": 16,
   "max_parallel": 4,
@@ -13,50 +13,74 @@
   "source_video_as_render_input": false,
   "tasks": [
     {
-      "id": "walk-still-r03",
+      "id": "opening-motion-r04",
+      "shot": "opening",
+      "range": [
+        195,
+        262
+      ]
+    },
+    {
+      "id": "walk-motion-r04",
       "shot": "walk",
-      "frames": [
-        975
+      "range": [
+        903,
+        1020
       ]
     },
     {
-      "id": "cuff-stills-r03",
-      "shot": "cuff",
-      "frames": [
-        324,
-        362,
-        378,
-        386
-      ]
-    },
-    {
-      "id": "fire-stills-r03",
+      "id": "fire-a-motion-r04",
       "shot": "fire",
-      "frames": [
-        8100,
-        8132,
-        8175
+      "range": [
+        7980,
+        8021
       ]
     },
     {
-      "id": "train-stills-r03",
+      "id": "fire-b-motion-r04",
+      "shot": "fire",
+      "range": [
+        8021,
+        8076
+      ]
+    },
+    {
+      "id": "fire-c-motion-r04",
+      "shot": "fire",
+      "range": [
+        8076,
+        8133
+      ]
+    },
+    {
+      "id": "fire-d-motion-r04",
+      "shot": "fire",
+      "range": [
+        8133,
+        8155
+      ]
+    },
+    {
+      "id": "fire-e-motion-r04",
+      "shot": "fire",
+      "range": [
+        8155,
+        8190
+      ]
+    },
+    {
+      "id": "train-stills-r04",
       "shot": "train",
       "frames": [
         18060,
         18105,
         18135,
         18157,
-        18180
-      ]
-    },
-    {
-      "id": "opening-stills-r03",
-      "shot": "opening",
-      "frames": [
-        195,
-        225,
-        261
+        18159,
+        18180,
+        18227
       ]
     }
-  ]
+  ],
+  "scope_note": "Motion checks for ready opening/walk/fire plus train stills; cuff pose repair continues in the next request. Full film incomplete and visual approval false."
 }

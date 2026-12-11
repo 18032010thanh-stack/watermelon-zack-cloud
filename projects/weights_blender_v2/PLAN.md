@@ -36,6 +36,11 @@ verified V10 setup and useful source palette/landmarks, not its quality status.
 3. Use authored toon materials, geometric/curve linework and controlled colors.
    No generated image assets. Use CPU Cycles until a different backend has been
    proven with this scene and the available runner; no GPU availability assumed.
+   For fixed camera drawings, use editable shallow-depth meshes and filled
+   Bezier curves when they preserve the illustrated source silhouette better
+   than round volumes. The train reaction torso, cloud and stadium background
+   now use this method. They contain no source image planes or baked source
+   video. Free-camera shots retain the volume rigs and spatial environments.
 4. Drive poses by absolute source frame. Bake transforms/visibility into the
    delivered .blend. Keep per-shot camera and independent prop ownership.
 5. Render hash-identified frames through GitHub. Store PNG sequences and scene
@@ -96,3 +101,27 @@ Final delivery requires actual media, GitHub run/commit/artifact identities,
 verified downloads, source-frame coverage and all three review results.
 Unfinished geometry, an output hash or a successful workflow is not a completed
 reference-matched film. Open visual failures must remain explicit.
+
+## Actual checkpoint after R03
+
+- R01 run 48809711071: three 1080p walk stills; technically successful, visual FAIL.
+- R02 run 48812753610: all117 frames of `[903,1020)` rendered on GitHub at1080p.
+  All six media/receipt ZIPs were verified and ingested with the original V10
+  tool. The English clip is3.9s/117 frames and fully decodes. Source comparison
+  still fails hand/cup poses, artwork detail, water shapes and gait appearance.
+- R03 run 48817614472: sixteen1080p stills across walk, cuff, fire, train and
+  opening. All ten artifacts verified and ingested. No scene has visual approval.
+- Local repairs after R03 include hand/arm phase and cuff-facing direction in
+  the walk, cuff hinge/palm geometry, fire hip roof and actor timing, opening
+  giant translation and plate trajectories, train camera direction and a
+  source-contour reaction drawing. These changes are not present in R03 media.
+- EEVEE feasibility run48821693833 uses actual frozen R03 geometry and the
+  same pinned Blender runtime. This is a bounded renderer check, not a production
+  engine switch. The walk output runs on Mesa llvmpipe; reflection softness
+  differs from Cycles, so production remains Cycles pending evidence.
+- Next R04: complete authored motion windows at960x540, then selected1080p
+  image gates. A fresh-process native replay of the last requested frame checks
+  whether the saved `.blend` reproduces the procedural output without importing
+  the generator. Numerical tolerance and any nonidentical pixels are recorded.
+- The remaining chapters of the891.8s source are not authored. No full-film
+  assembly or full-film third QA round has been completed.

@@ -1,8 +1,7 @@
-"""C03 house/tree fire: authored Blender geometry, source-indexed deformation.
+"""C03 five-shot sequence: authored Blender sets, actors and flame deformation.
 
-Supported environment-only source ranges: [8076,8133), [8155,8190).
-Other parts of the original 266–273 s window contain four acting villains and
-are deliberately not replaced with repeated fire footage.
+Source [7980,8190), five measured cuts. Actor rigs are built lazily when A/B/D
+is first requested. Meshes, props, camera, focus and shaders are editable keys.
 """
 from __future__ import annotations
 import math
@@ -14,12 +13,15 @@ from assets.environments import build_cottage_courtyard
 from assets.environment_helpers import Batch, Lines, material, rgb, camera, look_at
 
 FPS=30
-SUPPORTED_RANGES=((8076,8133),(8155,8190))
+SUPPORTED_RANGES=((7980,8190),)
+ENVIRONMENT_RANGES=((8076,8133),(8155,8190))
+ACTOR_RANGES=((7980,8021),(8021,8076),(8133,8155))
 CONFORM={
     'source_start_frame':7980,'source_end_exclusive':8190,'fps':30,
     'cuts':[8021,8076,8133,8155],
     'supported_ranges':[list(r) for r in SUPPORTED_RANGES],
-    'unbuilt_actor_ranges':[[7980,8021],[8021,8076],[8133,8155]],
+    'actor_ranges':[list(r) for r in ACTOR_RANGES],
+    'unbuilt_actor_ranges':[],
     'notes':'Exact adjacent-frame cut review; 7994–8000 and8166–8174 changes are motion, not extra cuts.'
 }
 
@@ -43,6 +45,11 @@ def _drop_env_parts(env):
                 bad=[f for f in bm.faces if f.material_index in ids]
                 bmesh.ops.delete(bm,geom=bad,context='FACES');bm.to_mesh(obj.data);bm.free();obj.data.update()
                 removed.append((obj.name,len(bad)))
+            bamboo_ids={i for i,m in enumerate(obj.data.materials) if m and m.name.startswith('ENV.Bamboo')}
+            if bamboo_ids:
+                bm=bmesh.new();bm.from_mesh(obj.data)
+                bad=[f for f in bm.faces if f.material_index in bamboo_ids and f.calc_center_median().x>6.9]
+                bmesh.ops.delete(bm,geom=bad,context='FACES');bm.to_mesh(obj.data);bm.free();obj.data.update()
         elif obj.type=='CURVE':
             if any(m and m.name.startswith(('ENV.Monolith','ENV.ink_soft')) for m in obj.data.materials):obj.hide_render=True
     return removed
@@ -57,8 +64,8 @@ def _night_palette(env):
             if 'HandAuthoredOvercastSky' in mat.name:
                 for node in mat.node_tree.nodes:
                     if node.type=='VALTORGB' and len(node.color_ramp.elements)==2 and node.color_ramp.elements[1].position>.6:
-                        node.color_ramp.elements[0].color=(*rgb('#26365b'),1)
-                        node.color_ramp.elements[1].color=(*rgb('#101538'),1)
+                        node.color_ramp.elements[0].color=(*rgb('#3c5184'),1)
+                        node.color_ramp.elements[1].color=(*rgb('#1e2852'),1)
                     if node.type=='MIX_RGB':node.inputs[2].default_value=(*rgb('#44537a'),1)
                 continue
             for node in mat.node_tree.nodes:
@@ -71,7 +78,10 @@ def _night_palette(env):
                 if 'MossyThatch' in mat.name:node.inputs['Color'].default_value=(*rgb('#565243'),1)
                 if 'RoofMoss' in mat.name:node.inputs['Color'].default_value=(*rgb('#454d3e'),1)
                 if 'CottageTimber' in mat.name:node.inputs['Color'].default_value=(*rgb('#3e253d' if 'Shadow' in mat.name else '#57364c'),1)
-                if any(s in mat.name for s in ('Cottage','Shoji','Thatch','RoofMoss')):
+                if 'CottageStackedWood' in mat.name:node.inputs['Color'].default_value=(*rgb(('#5f5260','#695867','#514958','#706071')[int(mat.name[-2:])%4] if mat.name[-2:].isdigit() else '#5f5260'),1)
+                if 'CottageSplitWoodEnd' in mat.name:node.inputs['Color'].default_value=(*rgb('#706475'),1)
+                if 'CottageSplitWoodGrain' in mat.name:node.inputs['Color'].default_value=(*rgb('#3c354a'),1)
+                if any(s in mat.name for s in ('Cottage','Shoji','Thatch','RoofMoss')) and not any(s in mat.name for s in ('CottageStackedWood','CottageSplitWood')):
                     nodes=mat.node_tree.nodes;links=mat.node_tree.links
                     geo=nodes.new('ShaderNodeNewGeometry')
                     dist=nodes.new('ShaderNodeVectorMath');dist.operation='DISTANCE';dist.inputs[1].default_value=(3.2,7.0,3.0)
@@ -116,8 +126,9 @@ def _tapered_branch(batch,path,radius,mat,shade):
 
 def _tree(coll):
     b=Batch('FIRE.BareTree',coll);lines=Lines('FIRE.BarkAndTwigs',coll)
-    bark=material('FireTreeBark','#34203f');edge=material('FireTreeLitEdge','#634052')
-    dark=material('FireTreeShadow','#21192f');bud=material('NightCherryBud','#775175')
+    bark=material('FireTreeBark','#49415e');edge=material('FireTreeLitEdge','#6b5771')
+    dark=material('FireTreeShadow','#322a48');groove=material('FireTreeBarkGroove','#332b46')
+    bud=material('NightCherryBud','#775175')
     paths=[
         [(5.3,5.5,0),(5.05,5.4,1.8),(5.6,5.5,3.0),(5.1,5.6,4.6),(5.8,5.9,6.1),(5.4,6.2,8.1)],
         [(5.4,5.5,2.8),(4.0,5.5,3.9),(2.8,5.3,4.7),(.7,5.4,5.4),(-1.3,5.5,6.3)],
@@ -130,9 +141,30 @@ def _tree(coll):
     rng=random.Random(30311)
     twigs=[]
     for i,path in enumerate(paths):
-        _tapered_branch(b,path,.36 if i==0 else .20,bark,dark)
+        trunk_radius=.53 if i==0 else .285
+        _tapered_branch(b,path,trunk_radius,bark,dark)
+        # Raised and incised bark follows the curved branch surface. It remains
+        # coherent through the reverse camera instead of becoming a painted card.
+        pts=_catmull(path,12)
+        for strand in range(19 if i==0 else 11):
+            a0=strand*math.tau/(19 if i==0 else 11)
+            curve=[]
+            for k,p in enumerate(pts):
+                t=k/max(1,len(pts)-1)
+                tangent=(pts[min(k+1,len(pts)-1)]-pts[max(0,k-1)]).normalized()
+                u=tangent.cross(Vector((0,1,0))).normalized();v=tangent.cross(u).normalized()
+                angle=a0+.13*math.sin(t*18+i+strand*.8)+.045*math.sin(t*43+strand)
+                rad=trunk_radius*(1-.78*t)+.006
+                curve.append(tuple(p+rad*(math.cos(angle)*u+math.sin(angle)*v)))
+            # Small gaps and forks break the regular longitudinal striping.
+            start=(strand*3)%5;end=len(curve)-((strand+i)%4)
+            lines.add(curve[start:end],groove if strand%3 else edge,.009 if i==0 else .006)
+            if strand%3==0 and end-start>12:
+                k=start+int((end-start)*.58)
+                fork=[Vector(curve[k+j])+Vector((.018*j,-.003*j,.006*j)) for j in range(min(6,end-k))]
+                lines.add([tuple(p) for p in fork],groove,.005)
         for j,(a,c) in enumerate(zip(path,path[1:])):
-            radius=(.31 if i==0 else .16)*(1-j/(len(path)+1)*.72)
+            radius=(.49 if i==0 else .25)*(1-j/(len(path)+1)*.72)
             aa=Vector(a);cc=Vector(c)
             lit=[tuple(aa+Vector((-.03,-radius*.8,0))),tuple(cc+Vector((-.02,-radius*.8,0)))]
             lines.add(lit,edge,.018)
@@ -155,6 +187,29 @@ def _tree(coll):
     return paths
 
 
+def _courtyard_detail(coll):
+    rng=random.Random(303712);b=Batch('FIRE.CourtyardPetalsAndGrasses',coll)
+    petals=[material('NightPetal%02d'%i,c) for i,c in enumerate(('#86657f','#a47a97','#70576e','#b58b9d','#785c78'))]
+    ground=[material('NightGroundPatch%02d'%i,c) for i,c in enumerate(('#53415b','#65576a','#73576d','#7b687c'))]
+    grass=[material('NightGrass%02d'%i,c) for i,c in enumerate(('#575f58','#74745d','#444a49'))]
+    for i in range(2100):
+        x=rng.uniform(-10,15);y=rng.uniform(-4,11);r=rng.uniform(.025,.10)
+        a=rng.uniform(-math.pi,math.pi);u=Vector((math.cos(a),math.sin(a),0))*r;v=Vector((-math.sin(a),math.cos(a),0))*r*.53
+        p=Vector((x,y,.026+rng.uniform(0,.004)))
+        b.poly([tuple(p-u),tuple(p+v+u*.12),tuple(p+u),tuple(p-v*.7)],petals[i%len(petals)])
+    for i in range(850):
+        x=rng.uniform(-10,15);y=rng.uniform(-4,11);w=rng.uniform(.10,.50);h=rng.uniform(.012,.06)
+        b.poly([(x-w,y,.014),(x-.2*w,y+h,.014),(x+w,y+.5*h,.014),(x+.1*w,y-h,.014)],ground[i%len(ground)])
+    for i in range(120):
+        x=rng.uniform(-8,14);y=rng.uniform(3,13)
+        if -7.5<x<2.4 and y>7.3:continue
+        for k in range(4):
+            h=rng.uniform(.06,.24);dx=rng.uniform(-.11,.11);a=rng.uniform(0,math.tau)
+            w=.022;ox=k*.026
+            b.poly([(x+ox-w,y,.03),(x+ox+w,y,.03),(x+ox+dx,y+.02,h),(x+ox+dx*.3,y+.01,h*.60)],grass[(i+k)%3])
+    b.finish()
+
+
 def _forest_and_roof(coll,env):
     """Geometry detail: bamboo depth, leaves, curved straw and grain strokes."""
     rng=random.Random(303400);b=Batch('FIRE.ForestAndThatchDetail',coll);lines=Lines('FIRE.PaintedDetailCurves',coll)
@@ -162,7 +217,7 @@ def _forest_and_roof(coll,env):
     leaf=[material('NightBambooLeaf%02d'%i,c) for i,c in enumerate(('#41455b','#555b66','#657068','#3f4659'))]
     nodes=material('NightBambooNodes','#737780')
     for i in range(420):
-        x=rng.uniform(-30,19);y=rng.uniform(16,42);h=rng.uniform(13,22);r=rng.uniform(.035,.085);bend=rng.uniform(-1.3,1.3)
+        x=rng.uniform(-30,6.6);y=rng.uniform(16,42);h=rng.uniform(13,22);r=rng.uniform(.035,.085);bend=rng.uniform(-1.3,1.3)
         b.cylinder((x,y,-.5),(x+bend,y,h),r,stalk[i%5],7)
         for k in range(1,int(h/.65)):
             z=k*.65;xx=x+bend*z/h
@@ -177,7 +232,9 @@ def _forest_and_roof(coll,env):
                 b.poly([(lx,y+dy,lz),(lx+side*.09,y+dy,lz+flip*.28),(lx+side*.22,y+dy,lz+flip*.42),(lx+side*.18,y+dy,lz+flip*.12)],leaf[(i+j)%4])
     thatch=[material('FireThatch%02d'%i,c) for i,c in enumerate(('#696449','#777050','#5c6046','#84805a','#64694b'))]
     straw=material('FireStrawFine','#8b775e');shadow=material('FireStrawShadow','#493e46')
-    def roof_z(x,t):return 6.2-2.05*t+.18*t**5+.09*math.sin(x*1.35+1)*t**3+.018*math.sin(x*13+t*11)
+    def roof_z(x,t):
+        u=max(t,0,(-4.1-x)/4.1,(x+.9)/4.1)
+        return 6.2-2.05*u+.18*u**5+.09*math.sin(x*1.35+1)*u**3+.018*math.sin(x*13+t*11)
     for obj in env['collection'].objects:
         if obj.type=='CURVE' and any(m and 'ThatchStraw' in m.name for m in obj.data.materials):obj.hide_render=True
     for sy in (-1,1):
@@ -195,8 +252,8 @@ def _forest_and_roof(coll,env):
             x=-8.2+j*11.4/340;z=roof_z(x,1)
             lines.add([(x,11+sy*4.08,z),(x+.02*math.sin(j),11+sy*4.15,z-.18),(x+.06*math.sin(j),11+sy*4.20,z-rng.uniform(.25,.48))],straw if j%4 else shadow,.007)
     wood=material('FireRidgeTimber','#453044');edge=material('FireRidgeTimberEdge','#795044')
-    b.cylinder((-7.8,11,6.38),(3,11,6.38),.10,wood,10,edge)
-    for x in (-7.0,-5.1,-3.2,-1.3,.6,2.5):
+    b.cylinder((-4.25,11,6.38),(-.75,11,6.38),.10,wood,10,edge)
+    for x in (-3.8,-2.55,-1.25):
         b.cylinder((x,10.65,6.12),(x,11.25,6.75),.07,wood,8,edge)
         b.cylinder((x,11.4,6.12),(x,10.75,6.75),.06,wood,8,edge)
     paper=material('NightLanternPaper','#c8c1cf')
@@ -373,9 +430,9 @@ def _smoke_material():
     out=n.new('ShaderNodeOutputMaterial');em=n.new('ShaderNodeEmission');geo=n.new('ShaderNodeNewGeometry')
     dot=n.new('ShaderNodeVectorMath');dot.operation='DOT_PRODUCT';l.new(geo.outputs['Normal'],dot.inputs[0]);l.new(geo.outputs['Incoming'],dot.inputs[1])
     absn=n.new('ShaderNodeMath');absn.operation='ABSOLUTE';l.new(dot.outputs['Value'],absn.inputs[0])
-    ramp=n.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].position=.05;ramp.color_ramp.elements[0].color=(*rgb('#b26740'),1)
-    ramp.color_ramp.elements[1].position=.80;ramp.color_ramp.elements[1].color=(*rgb('#382844'),1)
-    mid=ramp.color_ramp.elements.new(.32);mid.color=(*rgb('#674052'),1)
+    ramp=n.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].position=.05;ramp.color_ramp.elements[0].color=(*rgb('#d28049'),1)
+    ramp.color_ramp.elements[1].position=.80;ramp.color_ramp.elements[1].color=(*rgb('#3e2c49'),1)
+    mid=ramp.color_ramp.elements.new(.32);mid.color=(*rgb('#875464'),1)
     l.new(absn.outputs[0],ramp.inputs[0]);l.new(ramp.outputs['Color'],em.inputs[0])
     alpha=n.new('ShaderNodeMapRange');alpha.inputs['From Min'].default_value=.04;alpha.inputs['From Max'].default_value=.42;alpha.clamp=True
     l.new(absn.outputs[0],alpha.inputs['Value']);transparent=n.new('ShaderNodeBsdfTransparent');mix=n.new('ShaderNodeMixShader')
@@ -387,7 +444,7 @@ def build_scene():
     env=build_cottage_courtyard(collection_name='C03.Cottage',state='burning')
     removed=_drop_env_parts(env);glow_nodes=_night_palette(env)
     coll=bpy.data.collections.new('C03.FireFX');bpy.context.scene.collection.children.link(coll)
-    _tree(coll);occluder=_foreground_stone(coll);_forest_and_roof(coll,env);roof_glow=_roof_fireglow(coll)
+    _tree(coll);_courtyard_detail(coll);occluder=_foreground_stone(coll);_forest_and_roof(coll,env);roof_glow=_roof_fireglow(coll)
     flame_colors=[material('FireOuterOrange','#ef471b'),material('FireMiddleGold','#ffb844'),material('FireInnerCream','#fff8be')]
     emitters=[
         (3.0,7.9,.7,.55,1.2,.35,'pile'),(3.4,7.7,1.1,.6,1.6,.5,'pile'),(3.8,7.5,1.5,.55,1.3,.5,'pile'),
@@ -430,7 +487,7 @@ def build_scene():
         obj=bpy.data.objects.new(data.name,data);coll.objects.link(obj);obj.location=pos;lights.append((obj,power))
     cam=camera('C03.Camera',(7,-6,3),(2,8,4),40,coll);cam.data.clip_end=1000
     ctx=dict(camera=cam,environment=env,collection=coll,flames=flames,smoke=smoke,sparks=sparks,lights=lights,
-             supported_ranges=SUPPORTED_RANGES,conform=CONFORM,removed_environment_parts=removed,baked=False,glow_nodes=glow_nodes,roof_glow_nodes=roof_glow,occluder=occluder)
+             supported_ranges=SUPPORTED_RANGES,conform=CONFORM,removed_environment_parts=removed,baked=False,glow_nodes=glow_nodes,roof_glow_nodes=roof_glow,occluder=occluder,actors=None)
     _paint_grain([env['collection'],coll])
     bpy.context.scene.camera=cam
     evaluate(ctx,8100)
@@ -440,9 +497,17 @@ def build_scene():
 def evaluate(ctx,source_frame):
     f=float(source_frame)
     if not any(a<=f<b for a,b in SUPPORTED_RANGES):
-        raise ValueError('C03 fire environment supports [8076,8133) and[8155,8190); actor shots are not substituted')
+        raise ValueError('C03 source range is [7980,8190)')
+    from . import fire_actors
+    actor_frame=any(a<=f<b for a,b in ACTOR_RANGES)
+    if actor_frame and ctx.get('actors') is None:
+        ctx['actors']=fire_actors.build(ctx)
+        fire_actors.key_prior_environment_frames(ctx['actors'],sorted(ctx.get('baked_frames',set())),ctx.get('pre_actor_static_states',{}))
     if ctx.get('baked') or int(f) in ctx.get('baked_frames',set()):
-        bpy.context.scene.frame_set(int(f)+1,subframe=f-int(f));return
+        bpy.context.scene.frame_set(int(f)+1,subframe=f-int(f))
+        if ctx.get('actors') and not ctx['actors'].get('finalized'):fire_actors.evaluate(ctx,ctx['actors'],f)
+        return
+    if ctx.get('actors'):fire_actors.restore_environment(ctx['actors'])
     t=(f-7980)/FPS
     e=f>=8155
     growth=1.0 if e else smooth((f-8123)/5)
@@ -485,6 +550,7 @@ def evaluate(ctx,source_frame):
         # The initial shot settles from a whip; camera motion is real geometry parallax.
         rise=smooth((f-8100)/10)
         look_at(cam,(lerp(2.35,2.0,smooth((f-8076)/6))+.6*rise,8,lerp(4.45,5.55,rise)))
+    if ctx.get('actors'):fire_actors.evaluate(ctx,ctx['actors'],f)
     bpy.context.view_layer.update()
 
 
@@ -494,6 +560,12 @@ def bake(ctx,blender_frame):
     if not any(a<=f<b for a,b in SUPPORTED_RANGES):raise ValueError('Unsupported fire frame in bake')
     frames=ctx.setdefault('baked_frames',set())
     if f in frames:return
+    if ctx.get('actors') is None:
+        # A job may bake C/E before it ever needs the rigs. Preserve each static
+        # state so a later lazy actor build cannot overwrite earlier cut visibility.
+        objs=[*ctx['environment']['collection'].objects,*ctx['collection'].objects]
+        ctx.setdefault('pre_actor_static_states',{})[f]={obj.name:{'location':tuple(obj.location),'scale':tuple(obj.scale),'hide_render':obj.hide_render}
+            for obj in objs if obj.type not in ('CAMERA','LIGHT') and not obj.name.startswith(('FIRE.Flame.','FIRE.Smoke.','FIRE.Spark.'))}
     for item in ctx['flames']:
         obj=item['object']
         if not obj.data.shape_keys:obj.shape_key_add(name='Basis',from_mix=False)
@@ -510,6 +582,10 @@ def bake(ctx,blender_frame):
     for obj,power in ctx['lights']:obj.data.keyframe_insert('energy',frame=frame)
     for name in ('location','rotation_euler'):ctx['camera'].keyframe_insert(name,frame=frame)
     ctx['camera'].data.keyframe_insert('lens',frame=frame)
+    for name in ('use_dof','focus_distance','aperture_fstop'):ctx['camera'].data.dof.keyframe_insert(name,frame=frame)
+    if ctx.get('actors'):
+        from . import fire_actors
+        fire_actors.bake(ctx['actors'],frame)
     frames.add(f)
     return {'source_frame':f,'blender_frame':frame,'image_sequences_used':False}
 
@@ -531,8 +607,12 @@ def finalize(ctx):
                 for curve in _action_curves(keys.animation_data.action):
                     for point in curve.keyframe_points:point.interpolation='LINEAR'
         ctx['baked']=True
-    return {'shot':'C03_FIRE_ENVIRONMENT','supported_ranges':[list(r) for r in SUPPORTED_RANGES],
+    actor_receipt=None
+    if ctx.get('actors'):
+        from . import fire_actors
+        actor_receipt=fire_actors.finalize(ctx['actors'])
+    return {'shot':'C03_FIVE_SHOT_SEQUENCE' if ctx.get('actors') else 'C03_FIRE_ENVIRONMENT','supported_ranges':[list(r) for r in SUPPORTED_RANGES],
             'conform':CONFORM,'flame_objects':len(ctx['flames']),'smoke_objects':len(ctx['smoke']),
             'spark_objects':len(ctx['sparks']),'no_ai_images':True,'image_textures_used':False,
-            'baked':ctx.get('baked',False),'baked_source_frames':sorted(ctx.get('baked_frames',set())),'visual_approved':False,
-            'remaining':'Actor shots and their night-costume acting are separate inputs.'}
+            'baked':ctx.get('baked',False),'baked_source_frames':sorted(ctx.get('baked_frames',set())),'actors':actor_receipt,'visual_approved':False,
+            'remaining':'Visual matching of all five shots and temporal rendered comparison remain open.'}

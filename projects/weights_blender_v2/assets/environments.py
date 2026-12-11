@@ -502,14 +502,24 @@ def build_cottage_courtyard(collection_name='Cottage',state='intact'):
             b.box((x,8.39,z+.04),(.54,.39,.025),bookcover)
         # Thick moss-and-straw hipped roof with an authored curved eave profile.
         roof_x0,roof_x1=-8.2,3.2;ridge_y=11.;ridge_z=6.2
+        ridge_x0,ridge_x1=-4.1,-.9
+        def cottage_roof_z(x,t):
+            hip=max(0,(ridge_x0-x)/4.1,(x-ridge_x1)/4.1)
+            u=max(t,hip)
+            return ridge_z-2.05*u+.18*u**5
         for sy in (-1,1):
-            for j in range(16):
-                t0=j/16;t1=(j+1)/16
-                y0=ridge_y+sy*t0*4.1;y1=ridge_y+sy*t1*4.1
-                z0=ridge_z-2.05*t0+.18*t0**5;z1=ridge_z-2.05*t1+.18*t1**5
-                b.poly([(roof_x0,y0,z0),(roof_x1,y0,z0),(roof_x1,y1,z1),(roof_x0,y1,z1)],thatch if j%4 else moss)
+            for i in range(38):
+                x0=roof_x0+(roof_x1-roof_x0)*i/38;x1=roof_x0+(roof_x1-roof_x0)*(i+1)/38
+                for j in range(16):
+                    t0=j/16;t1=(j+1)/16
+                    y0=ridge_y+sy*t0*4.1;y1=ridge_y+sy*t1*4.1
+                    b.poly([(x0,y0,cottage_roof_z(x0,t0)),(x1,y0,cottage_roof_z(x1,t0)),
+                            (x1,y1,cottage_roof_z(x1,t1)),(x0,y1,cottage_roof_z(x0,t1))],thatch if (i+j)%5 else moss)
         for xx in (roof_x0,roof_x1):
-            b.poly([(xx,ridge_y-4.1,4.33),(xx,ridge_y,6.2),(xx,ridge_y+4.1,4.33)],moss)
+            b.box((xx,ridge_y,4.20),(.28,8.25,.32),moss)
+            for j in range(80):
+                yy=ridge_y-4.1+j*8.2/80
+                lines.add([(xx,yy,4.26),(xx+(-.10 if xx<0 else .10),yy+.03,3.91+rng.uniform(-.09,.07))],straw,.008)
         for sy in (-1,1):
             ey=ridge_y+sy*4.1
             b.box((cx,ey,4.20),(11.5,.28,.32),moss)
@@ -523,7 +533,8 @@ def build_cottage_courtyard(collection_name='Cottage',state='intact'):
                 lines.add([(x,ey-.04*sy,4.22),(x+rng.uniform(-.05,.05),ey+.13*sy,4.02-drop)],straw,.010)
             for i in range(34):
                 x=roof_x0+i*.345
-                lines.add([(x,ey,4.32),(x,ridge_y+sy*1.7,5.35),(x,ridge_y,6.23)],straw,.012)
+                rx=max(ridge_x0,min(ridge_x1,x));mx=x*.42+rx*.58
+                lines.add([(x,ey,4.32),(mx,ridge_y+sy*1.7,cottage_roof_z(mx,1.7/4.1)+.03),(rx,ridge_y,6.23)],straw,.012)
         # Lantern: real ribbed vessel with emissive paper, not an image card.
         lx,ly,lz=1.3,fy-.6,3.30
         lines.add([(lx,ly,4.15),(lx,ly,3.70)],timberdark,.013)
@@ -541,14 +552,35 @@ def build_cottage_courtyard(collection_name='Cottage',state='intact'):
             u=(j-10)/10
             lines.add([(1.45,fy-.61,2.9),(1.45+u*.05,fy-.62,2.5),(1.45+u*.26,fy-.62,1.74+.04*math.cos(j))],reeds,.010)
         for zz in (2.56,2.66):lines.add([(1.38,fy-.64,zz),(1.52,fy-.64,zz)],timberdark,.018)
-        # Stacked firewood at the right-side wall, cut rings facing the courtyard.
-        for row in range(8):
+        # Split logs run across the side wall, exposing their long grain to the
+        # courtyard. Irregular polygon ends replace the conspicuous round rings
+        # of the early block-in; source logs are split, offset and tightly stacked.
+        logend=material('CottageSplitWoodEnd','#aa8d77')
+        logedge=material('CottageSplitWoodGrain','#56424a')
+        logmats=[material('CottageStackedWood%02d'%i,c) for i,c in enumerate(('#785a56','#82675d','#695153','#917269'))]
+        for row in range(11):
             for j in range(6):
-                x=2.7+j*.29+(row%2)*.12;z=.22+row*.28
-                b.cylinder((x,8.5,z),(x,11.5,z),.135,timber,10,timberdark)
-                b.cylinder((x,8.48,z),(x,8.49,z),.116,straw,10)
-                path=[(x+.08*math.cos(k*math.tau/10),8.465,z+.08*math.sin(k*math.tau/10)) for k in range(10)]
-                lines.add(path,timberdark,.010,True)
+                yy=8.50+j*.245+(row%2)*.10;zz=.19+row*.205
+                xa=2.58+rng.uniform(-.10,.08);xb=4.66+rng.uniform(-.14,.20)
+                ry=rng.uniform(.105,.124);rz=rng.uniform(.082,.103)
+                ring=[(yy+ry*math.cos(k*math.tau/7)*(1+rng.uniform(-.12,.12)),
+                       zz+rz*math.sin(k*math.tau/7)*(1+rng.uniform(-.13,.13))) for k in range(7)]
+                # One side is a flat split rather than a regular circular trunk.
+                ring[1]=(ring[1][0],zz+rz*.62);ring[2]=(ring[2][0],zz+rz*.62)
+                b.poly([(xa,y,z) for y,z in reversed(ring)],logend)
+                b.poly([(xb,y,z) for y,z in ring],logend)
+                for k in range(7):
+                    y0,z0=ring[k];y1,z1=ring[(k+1)%7]
+                    b.poly([(xa,y0,z0),(xb,y0,z0),(xb,y1,z1),(xa,y1,z1)],logmats[(row+j+k)%4])
+                if j==0:
+                    for k in range(2):
+                        z=zz+(k-.5)*rz*.72
+                        lines.add([(xa+.06,yy-ry-.008,z),(xa+.65,yy-ry-.011,z+.015),
+                                   (xb-.07,yy-ry-.008,z-.008)],logedge,.006)
+                # Short split cracks are seen on the end face; no concentric disc.
+                lines.add([(xb+.004,yy-ry*.65,zz+rz*.36),(xb+.004,yy,zz-rz*.08),
+                           (xb+.004,yy+ry*.41,zz-rz*.35)],logedge,.007)
+        b.box((4.82,8.34,1.16),(.085,.12,2.33),timberdark)
         # Petal geometry and grasses remain separate from the characters.
         petal=material('FallenPetal','#c38c9e')
         for i in range(100):

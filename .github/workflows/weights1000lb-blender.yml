@@ -111,10 +111,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: weights-blender-failed-${{ matrix.id }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
-          path: |
-            projects/weights_blender_v2/output/${{ matrix.id }}/environment.json
-            projects/weights_blender_v2/output/${{ matrix.id }}/render.log
-            projects/weights_blender_v2/output/${{ matrix.id }}/encode.log
-            projects/weights_blender_v2/output/${{ matrix.id }}/blender_receipt.json
+          path: projects/weights_blender_v2/output/${{ matrix.id }}/
+          compression-level: 0
           retention-days: 7
           if-no-files-found: warn

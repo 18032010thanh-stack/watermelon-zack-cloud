@@ -99,17 +99,22 @@ def pose_scene(frame,hero,passer,camera,pose_hero,pose_passer):
         for obj in rig_objects(rig):
             obj.hide_render=rig['base_visibility'][obj.name]
     phase=(frame-900)*math.tau/20
+    left_lift=max(0.,-math.cos(phase))
+    right_lift=max(0.,math.cos(phase))
     pose_hero(hero,dict(root=hero_root(frame),hip_bob=.025-.008*math.cos(phase*2),
         left_foot=foot_target(frame,'left',hero_root),
         right_foot=foot_target(frame,'right',hero_root),
-        left_hand=(.30,-.065-.035*math.cos(phase),.90-.09*math.cos(phase)),
-        right_hand=(-.30,-.035+.025*math.cos(phase),.79+.01*math.cos(phase)),
-        head_tilt=.014*math.sin(phase/2),mouth='tense' if frame>=981 else 'O',blink=0.0))
+        left_hand=(.30,-.04-.16*left_lift,.79+.24*left_lift),
+        right_hand=(-.30,-.04-.16*right_lift,.79+.24*right_lift),
+        left_elbow_pole=(.30,-.45+.55*left_lift,.98-.06*left_lift),
+        right_elbow_pole=(-.30,-.45+.55*right_lift,.98-.06*right_lift),
+        head_tilt=.014*math.sin(phase/2),mouth='O' if 968<=frame<985 else 'tense',blink=0.0))
     phase2=(frame-930)*math.tau/15
     pose_passer(passer,dict(root=passer_root(frame),scale=1.2,hip_bob=.012*math.sin(phase2*2),
         left_foot=foot_target(frame,'left',passer_root,cycle=15,stance=.21,stride=.48,lift=.19,scale=1.2),
         right_foot=foot_target(frame,'right',passer_root,cycle=15,stance=.21,stride=.48,lift=.19,scale=1.2),
-        left_hand=(.06,-.16,1.10+.01*math.sin(phase2)),mouth='closed',blink=0.0))
+        left_hand=(.02,-.15,1.20+.01*math.sin(phase2)),
+        right_hand=(-.07,-.18,1.37+.005*math.sin(phase2)),mouth='closed',blink=0.0))
     if frame<932 or frame>1006:
         for obj in rig_objects(passer):
             obj.hide_render=True

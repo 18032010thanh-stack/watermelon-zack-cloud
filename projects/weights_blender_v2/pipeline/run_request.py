@@ -145,6 +145,55 @@ def run_logged(command, log):
         raise subprocess.CalledProcessError(code, command)
 
 
+def compare_native_png(reference, replay, expected_size):
+    """Compare decoded RGB bytes, with no Pillow or image-generation dependency."""
+    records = [png_record(p, expected_size) for p in (reference, replay)]
+    buffers = []
+    for path in (reference, replay):
+        raw = subprocess.check_output([
+            "ffmpeg", "-v", "error", "-i", str(path), "-frames:v", "1",
+            "-f", "rawvideo", "-pix_fmt", "rgb24", "-",
+        ])
+        if len(raw) != expected_size[0]*expected_size[1]*3:
+            raise RuntimeError("Native comparison decoded an unexpected pixel count")
+        buffers.append(raw)
+    differences = bytearray(abs(a-b) for a, b in zip(*buffers))
+    maximum = max(differences)
+    mean = sum(differences)/len(differences)
+    pixel_count = len(differences)//3
+    channel_triplets = (differences[0::3], differences[1::3], differences[2::3])
+    changed_pixels = sum(bool(a or b or c) for a,b,c in zip(*channel_triplets))
+    pixels_over_8 = sum(a > 8 or b > 8 or c > 8 for a,b,c in zip(*channel_triplets))
+    over_8_percent = 100*pixels_over_8/pixel_count
+    # A verified opening F225 replay had exact transforms/bar controls but
+    # max=90 at sparse antialiased edges: mean=.008706959, 636/921600 pixels
+    # changed. Therefore max alone is diagnostic, not an acceptance gate.
+    # Both average error and affected image area remain tightly bounded.
+    passed = mean <= .02 and over_8_percent <= .10
+    return {
+        "status": "PASS" if passed else "FAIL",
+        "reference": records[0], "replay": records[1],
+        "comparison_space": "decoded RGB 8-bit channel values",
+        "max_abs_error_8bit": maximum,
+        "mean_abs_error_8bit": mean,
+        "pixel_identical": maximum == 0,
+        "comparison_result": ("EXACT_MATCH" if maximum == 0 else
+                              "TOLERATED_SPARSE_DIFFERENCE" if passed else "FAIL"),
+        "changed_pixels": changed_pixels,
+        "total_pixels": pixel_count,
+        "pixels_with_channel_error_over_8": pixels_over_8,
+        "pixels_with_channel_error_over_8_percent": over_8_percent,
+        "changed_channel_percent": 100*sum(d != 0 for d in differences)/len(differences),
+        "channels_over_8_percent": 100*sum(d > 8 for d in differences)/len(differences),
+        "limits": {"mean_abs_error_8bit": .02,
+                   "pixels_with_channel_error_over_8_percent": .10,
+                   "max_abs_error_8bit": "reported, not gated independently"},
+        "tolerance_basis": "Sparse edge differences observed in a native opening replay with exact transform and bar-control checks; this is not a pixel-identical claim",
+        "scope": "One requested boundary frame; does not certify every baked frame or visual fidelity",
+        "visual_approved": False,
+    }
+
+
 def run_task(project, request_path, task_id):
     request = load_request(request_path)
     task = next((t for t in request["tasks"] if t["id"] == task_id), None)
@@ -166,6 +215,7 @@ def run_task(project, request_path, task_id):
     files["main.py"] = sha(project/"main.py")
     files["production_request.json"] = sha(request_path)
     files["pipeline/run_request.py"] = sha(Path(__file__))
+    files["pipeline/native_replay.py"] = sha(project/"pipeline/native_replay.py")
     files["pipeline/vendor/render_control_v10/SOURCE_LOCK.json"] = sha(project/"pipeline/vendor/render_control_v10/SOURCE_LOCK.json")
     gh_keys = ("GITHUB_REPOSITORY", "GITHUB_REF", "GITHUB_SHA", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "GITHUB_JOB", "RUNNER_OS", "RUNNER_ARCH", "ImageOS", "ImageVersion")
     environment = {"recorded_at": now(), "blender": version, "python": platform.python_version(),
@@ -203,6 +253,32 @@ def run_task(project, request_path, task_id):
             raise RuntimeError(f"Renderer receipt mismatch for {key}")
     if renderer.get("external_image_files") != []:
         raise RuntimeError("This geometry-only request expects no external image texture files")
+    native_dir = out/"native_replay"
+    native_dir.mkdir(exist_ok=True)
+    native_frames = list(dict.fromkeys([frames[0], frames[-1]])) if "range" in task else [frames[-1]]
+    native_start = time.monotonic()
+    native_checks = []
+    for native_frame in native_frames:
+        native_png = native_dir/f"F{native_frame:06d}_native.png"
+        native_receipt = native_dir/f"F{native_frame:06d}_receipt.json"
+        frame_start = time.monotonic()
+        run_logged([
+            "blender", "--background", "--disable-autoexec", out/"scene.blend",
+            "--python-exit-code", "1", "-t", "4", "--python", project/"pipeline/native_replay.py",
+            "--", "--source-frame", str(native_frame), "--output", native_png,
+            "--receipt", native_receipt,
+        ], native_dir/f"F{native_frame:06d}_render.log")
+        check = compare_native_png(out/"frames"/f"F{native_frame:06d}.png", native_png, request["resolution"])
+        check.update({"source_frame": native_frame, "blender_frame": native_frame+1,
+                      "fresh_process": True, "render_wall_seconds": time.monotonic()-frame_start,
+                      "render_receipt_sha256": sha(native_receipt)})
+        native_checks.append(check)
+    native = {"status": "PASS" if all(c["status"] == "PASS" for c in native_checks) else "FAIL",
+              "source_frames": native_frames, "checks": native_checks,
+              "render_wall_seconds": time.monotonic()-native_start,
+              "scope": "First and last frame for a motion range; last frame for a still task. Intermediate frames and visual fidelity require separate review",
+              "visual_approved": False}
+    write(native_dir/"comparison.json", native)
     contiguous = frames == list(range(frames[0], frames[-1]+1))
     video_record = None
     if contiguous and len(frames) > 1:
@@ -220,14 +296,16 @@ def run_task(project, request_path, task_id):
                         "decoded_frame_count":int(probe["nb_read_frames"]), "fps":probe["avg_frame_rate"], "decode_pass":True}
     result = {"schema_version":1, "request_id":request["request_id"], "task_id":task_id, "shot":task["shot"],
               "recorded_at":now(), "source_frames":frames, "fps":30, "resolution":request["resolution"],
-              "technical_validation":"PASS", "render_wall_seconds":elapsed, "rendered_count":len(frames),
+              "technical_validation":native["status"], "render_wall_seconds":elapsed, "rendered_count":len(frames),
               "blender":version, "engine":request["engine"], "inputs":files, "frames":image_records,
               "scene_sha256":sha(out/"scene.blend"), "renderer_receipt_sha256":sha(render_receipt),
-              "video":video_record, "ai_images_used":False, "source_audio_included":False,
+              "video":video_record, "native_replay":native, "ai_images_used":False, "source_audio_included":False,
               "qa":{"round_1_reference_visual":"PENDING", "round_2_motion_contact":"PENDING",
                     "round_3_assembly_english_audio":"PENDING"}, "visual_approved":False, "full_film_complete":False}
     write(out/"task_receipt.json", result)
-    print(json.dumps({"task":task_id, "frames":len(frames), "technical_validation":"PASS", "visual_approved":False}))
+    print(json.dumps({"task":task_id, "frames":len(frames), "technical_validation":native["status"], "visual_approved":False}))
+    if native["status"] != "PASS":
+        raise RuntimeError("Saved .blend boundary-frame replay differs from the procedural render; see native_replay/comparison.json")
 
 
 def main():
