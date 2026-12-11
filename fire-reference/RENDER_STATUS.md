@@ -2,6 +2,20 @@
 
 Cập nhật: 11/12/2026, UTC+7.
 
+## Hiện tại — R6 đã hoàn tất render và ghép trên GitHub
+
+Run [48749720515](https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48749720515) kết thúc thành công lúc **16:04:53 ngày11/12/2026 (UTC+7)**. Commit render/assembly: `cf1764453e5cb12c94ad446f119b2c1df5e4cc31`.
+
+Master thật: **1080×1920,60fps,2910frame,48,5giây**. Đã tải artifact16503431582, kiểm API SHA-256,ZIP CRC, metadata và decode toàn bộ. V10 artifact_manager đã ingest. SHA-256 MP4 visual: `ae3f8d0c53308c578b9488037a59b3bd8106d6df12dcb8fdd10226f7a607d325`.
+
+Kiểm thời gian trình bày:2910PTS, đầu0,cuối2909000,bước1000tick,timebase1/60000; không thiếu/trùng timestamp. 15MP4 R5 được giữ nguyên hash. Chỉ shard1274..1456 được mã hóa lại, với24PNG R6 thay vào khoảng1274..1298. Receipt cuối ghi riêng provenance R5/R6 và lần mã hóa thêm của158frame giữ lại trong shard bị sửa.
+
+QA actual R6 đóng lỗi chân Madness bật trước slab tại21,30s. F1277→1278 giữ lớp che; F1290→1291 không còn xuyên bê tông; đầu/thân/tay liên tục. Discipline nhả đòn bẩy F1456..1470 cũng đã xem và đạt continuity. Chưa có người dùng duyệt độ giống/chất lượng toàn phim.
+
+48PNG và16clip R5 cùng3PNG/1clip R6 đã đưa ngay vào chat khi nhận. Bản audio dùng track từ video tham chiếu người dùng cung cấp, trim0..48,5s; thao tác mux cuối giữ nguyên bitstream hình GitHub. Không dùng nội dung ROBLOX_CHAT_MASTER_V3 hoặc code tác giả chưa được cung cấp. Chưa đóng gói quy trình phim mới.
+
+## Lịch sử triển khai
+
 ## Đã có ảnh production thật
 
 - Repo: `18032010thanh-stack/watermelon-zack-cloud`.

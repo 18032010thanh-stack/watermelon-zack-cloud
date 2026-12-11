@@ -155,3 +155,13 @@ The next actual clip, `R05_FIRE_001456_001638_60fps.mp4`, resolves the release-b
 F1457–1459 retain the crouched pose. The hero then rises and begins the jump/run transition through successive intermediate poses; the hands leave the lever, the lever stays on the floor, and the victim remains outside the lowered slab. There is no visible pose teleport at F1458 or at the shard splice. Approximate lane-local head center moves from (358,176) at F1458–1459 to (409,92) at F1470; the largest adjacent displacement is 6 px horizontally and 10 px vertically, with a progressive acceleration/deceleration sequence rather than an isolated jump.
 
 The rise/jump is brisk, about 0.2 seconds, which gives it a light physical feel. This is a smaller movement-quality limitation, not an incorrect rescue outcome or a new material continuity defect. **Discipline release passes this targeted check; no additional correction is requested for this segment.** The separately confirmed Madness foot-depth pop is still a distinct finding until a corrected actual render is received. This targeted pass is not a declaration that the full video is user-approved or an exact source match.
+
+### R6 actual patch: Madness depth correction passes the targeted check
+
+Actual GitHub render: run `48749720515`, attempt `1`, commit `cf1764453e5cb12c94ad446f119b2c1df5e4cc31`. Source PNGs inspected directly from `output/fire-r6-sequence-1274-1298-1/raw_patch_frames/`: F1277, F1278, F1290 and F1291. The manifest identifies the 24-frame interval [1274,1298); its hashes and the accompanying 60 fps preview decode were verified separately by the GitHub pipeline/root receiver.
+
+- **F1277→F1278:** the injured shin remains occluded by the concrete. The previously observed sudden appearance on the slab's front face is gone.
+- **F1290→F1291:** head, torso and hands remain continuous. The red injury segment becomes visible to the right of the slab, roughly 25–30 px beyond its right edge, rather than through the concrete face.
+- There is a small change in visibility of the red segment where the two legs overlap as their depth ordering changes. This is a residual occlusion detail, not a pose jump or a new material story/contact defect. No further render is requested for this point.
+
+**The specific R5 Madness depth-pop finding is closed by actual R6 images.** This is a narrowly scoped correction pass, not user quality approval of the full video. Production code was not changed during this review.
