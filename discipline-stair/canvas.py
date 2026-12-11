@@ -28,7 +28,22 @@ class Canvas:
             c,s=math.cos(self.roll),math.sin(self.roll);x,y=c*x-s*y,s*x+c*y
         return (x+self.cx+self.dx,y+self.cy+self.dy)
     def emit(self,kind,layer=0,opacity=1,**kw):
-        if opacity>0.0005:self.commands.append(dict(kind=kind,layer=float(layer),opacity=min(1,float(opacity)),**kw))
+        if opacity<=0.0005:return
+        # Conservative image-plane culling; positions are already projected.
+        # Off-screen world geometry cannot affect this emission-only scene.
+        margin=20.0+float(kw.get('width',0))*0.5
+        if kind in ('poly','line'):
+            pts=kw['points']
+            if not pts:return
+            xs,ys=zip(*pts)
+            if max(xs)<-margin or min(xs)>W+margin or max(ys)<-margin or min(ys)>H+margin:return
+        elif kind=='glow':
+            r=kw['radius']+margin;x,y=kw['x'],kw['y']
+            if x+r<0 or x-r>W or y+r<0 or y-r>H:return
+        elif kind=='text':
+            r=max(kw['size']*len(kw['text'])*1.5,kw['size']*2)+margin;x,y=kw['x'],kw['y']
+            if x+r<0 or x-r>W or y+r<0 or y-r>H:return
+        self.commands.append(dict(kind=kind,layer=float(layer),opacity=min(1,float(opacity)),**kw))
     def polygon(self,points,fill,stroke=None,width=1,layer=0,opacity=1):
         p=[self.point(q) for q in points]
         self.emit('poly',layer,opacity,points=p,color=fill)
@@ -50,11 +65,9 @@ class Canvas:
         x,y=self.point((x,y));sz=size*self.zoom if world else size
         self.emit('text',layer,opacity,x=x,y=y,text=str(text),size=sz,color=color,anchor=anchor,stroke=stroke,stroke_width=stroke_width,angle=angle)
     def glow(self,x,y,radius,color,intensity=.3,layer=0):
-        # Gaussian-like nested alpha shells. Stable, shallow transparent stack.
-        for i in range(8,0,-1):
-            r=radius*i/8
-            alpha=min(.24,intensity*.16*(1-i/10))
-            self.circle(x,y,r,color,layer=layer+i*.0001,opacity=alpha)
+        # Production uses a continuous analytic falloff in one transparent plane.
+        x,y=self.point((x,y))
+        self.emit('glow',layer,min(.95,intensity),x=x,y=y,radius=radius*self.zoom,color=color)
     def rect(self,x,y,w,h,fill,stroke=None,width=1,layer=0,opacity=1):
         self.polygon([(x,y),(x+w,y),(x+w,y+h),(x,y+h)],fill,stroke,width,layer,opacity)
     def overlay(self,color,opacity,layer=10000):
@@ -99,6 +112,13 @@ def raster_debug(canvas,path,width=540,supersample=2):
             pts=[(x*scale,y*scale) for x,y in cmd['points']];wid=max(1,round(cmd['width']*scale));d.line(pts,fill=color,width=wid,joint='curve')
             rr=wid/2
             for x,y in pts:d.ellipse((x-rr,y-rr,x+rr,y+rr),fill=color)
+        elif cmd['kind']=='glow':
+            # Diagnostic approximation; the production shader is continuous.
+            for j in range(24,0,-1):
+                rr=cmd['radius']*j/24*scale
+                a=round(cmd['opacity']*255*.09*(1-j/26))
+                cc=color[:3]+(a,)
+                d.ellipse((cmd['x']*scale-rr,cmd['y']*scale-rr,cmd['x']*scale+rr,cmd['y']*scale+rr),fill=cc)
         elif cmd['kind']=='text':
             sz=max(1,round(cmd['size']*scale));font=fonts.setdefault(sz,ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',sz))
             anchor={'center':'mm','left':'lm','right':'rm'}.get(cmd['anchor'],'mm')

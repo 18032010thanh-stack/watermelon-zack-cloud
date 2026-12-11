@@ -572,45 +572,52 @@ def _ring(c,x,y,r,color,width,layer,opacity,flatten=1):
     c.line(points,color,width,layer,opacity)
 
 def _impact_burst(canvas,x,y,age,event_frame,kind):
-    """Three-frame contact flash with a short, faint outgoing ring tail."""
-    if age<0 or age>7:return
-    purple=kind in {"breakout","grapple"}
-    color="#CE91F2" if purple else "#FFF2BB"
-    power=1.3 if kind in {"clock","throw","breakout"} else 1
-    if kind=="grapple":power=.64
-    if age<=3:
-        alpha=[1,.84,.48,.18][int(age)]
-        radius=(78+age*42)*power
-        canvas.glow(x,y,75*power+age*16,color,.75*alpha,119)
-        # Thin long spikes with uneven lengths, rooted at the actual contact.
-        for i in range(9):
-            theta=i*2*math.pi/9+.12+noise(event_frame+i)*.18
-            reach=radius*(.63+.48*noise(i+event_frame*2))
-            inner=(7+noise(i+23)*8)*power
-            half=.018+noise(i+5)*.016
-            pts=[(x+inner*math.cos(theta-half),y+inner*math.sin(theta-half)),
-                 (x+reach*math.cos(theta),y+reach*math.sin(theta)),
-                 (x+inner*math.cos(theta+half),y+inner*math.sin(theta+half))]
-            canvas.polygon(pts,color,layer=120+i*.001,opacity=alpha*.78)
-            canvas.line([(x+reach*.15*math.cos(theta),y+reach*.15*math.sin(theta)),
-                         (x+reach*.86*math.cos(theta),y+reach*.86*math.sin(theta))],
-                        "#FFFEF0",1.5*power,121+i*.001,alpha*.78)
-        # Dense core stays local, rather than hiding the entire pose.
-        star(canvas,x,y,17*power,"#FFFBE8",122,alpha)
-        canvas.circle(x,y,7*power,"#FFFDF2",layer=123,opacity=alpha*.9)
-        _ring(canvas,x,y,(20+age*16)*power,color,2,122,alpha*.70)
-        _ring(canvas,x,y,(28+age*17)*power,color,1,122.1,alpha*.25)
-    elif age<=7:
-        alpha=(8-age)/5*.20
-        _ring(canvas,x,y,(35+age*18)*power,color,1.3,120,alpha)
-    if age>0:
-        for i in range(7):
-            theta=i*math.pi*.31+.3+noise(i+event_frame)*.4
-            radius=(11+age*(8+noise(i+70)*12))*power
+    """Source-shaped rounded rays: three bright frames, three faint tail frames."""
+    if age<0 or age>=6:return
+    spirit=(kind in {"breakout","grapple"} or 530<=event_frame<=672)
+    halo="#DCC9EA" if spirit else "#FFF0B7"
+    power={"clock":1.60,"throw":1.22,"breakout":1.17,"grapple":.72}.get(kind,1.0)
+    # At the F576 camera scale, these local 8-10px bars become the source's
+    # roughly 10-13px screen strokes.  Detached long bars are the actual motif;
+    # thin triangles meeting at the center produced the wrong wire-star look.
+    if age<3:
+        alpha=[1.0,.87,.34][int(age)]
+        expansion=[1.0,1.08,1.15][int(age)]
+        radius=87*power*expansion
+        canvas.glow(x,y,65*power+age*9,halo,.76*alpha,119)
+        angles=(-2.99,-2.60,-1.79,-1.09,-.53,.34,.86,1.47,2.28)
+        lengths=(.76,1.00,.94,.97,1.12,1.25,1.22,1.22,.86)
+        for i,(theta,mult) in enumerate(zip(angles,lengths)):
+            theta+=.035*math.sin(event_frame*.19+i*1.7)
+            reach=radius*mult
+            start=reach*(.37+.055*noise(i+event_frame))
+            width=(8.2+1.4*noise(i+event_frame+3))*power
+            a=(x+start*math.cos(theta),y+start*math.sin(theta))
+            b=(x+reach*math.cos(theta),y+reach*math.sin(theta))
+            # Soft cream fringe plus one displaced translucent prior ray give
+            # the source's glow/afterimage while preserving solid rounded cores.
+            canvas.line([a,b],halo,width+6.5*power,120+i*.001,alpha*.20)
+            lag=6.5*power
+            lag_a=(a[0]-math.cos(theta)*lag,a[1]-math.sin(theta)*lag)
+            lag_b=(b[0]+math.cos(theta)*lag,b[1]+math.sin(theta)*lag)
+            canvas.line([lag_a,lag_b],"#C8CAC2",width+1.5,120.1+i*.001,alpha*.28)
+            canvas.line([a,b],"#FFFEF2",width,121+i*.001,alpha)
+        star(canvas,x,y,13*power,"#FFFDF0",122,alpha)
+        canvas.circle(x,y,7*power,"#FFFFFF",layer=123,opacity=alpha)
+        _ring(canvas,x,y,(23+age*7)*power,halo,1.2,122,alpha*.18)
+    else:
+        # The reference does not hold a large bright wheel on screen.
+        tail=(6-age)/3
+        canvas.glow(x,y,65*power+age*5,halo,.13*tail,119)
+        _ring(canvas,x,y,(49+age*13)*power,halo,1.1,120,tail*.075)
+    if 0<age<5:
+        for i in range(5):
+            theta=i*math.pi*.41+.3+noise(i+event_frame)*.25
+            radius=(13+age*(10+noise(i+70)*9))*power
             px=x+radius*math.cos(theta)
             py=y+radius*math.sin(theta)+.5*age*age
-            star(canvas,px,py,(2.3+noise(i+31)*2)*power,color,124,
-                 clamp((8-age)/7)*.6)
+            star(canvas,px,py,(1.8+noise(i+31))*power,halo,124,
+                 clamp((5-age)/4)*.28)
 
 def draw_effects(canvas,frame,stage,anchors):
     """FX pass placed after actors, using motion-owned immutable contact anchors."""

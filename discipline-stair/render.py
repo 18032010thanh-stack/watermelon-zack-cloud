@@ -40,7 +40,7 @@ class BlenderCanvas:
         self.font=None
         for path in ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf','/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf']:
             if os.path.exists(path):self.font=bpy.data.fonts.load(path);break
-        self.objects=[];self.materials=[];self.curves=[];self.meshes=[]
+        self.objects=[];self.materials=[];self.curves=[];self.meshes=[];self.material_pool={}
     def clear(self):
         bpy=self.bpy
         for x in self.objects:bpy.data.objects.remove(x,do_unlink=True)
@@ -53,6 +53,8 @@ class BlenderCanvas:
         def material(color,opacity):
             col=rgb(color);key=tuple(round(q,6) for q in col)+(round(opacity,5),)
             if key in cache:return cache[key]
+            if key in self.material_pool:
+                cache[key]=len(mats);mats.append(self.material_pool[key]);return cache[key]
             m=bpy.data.materials.new('Ink_%03d'%len(mats));m.use_nodes=True
             ns=m.node_tree.nodes;ns.clear();out=ns.new('ShaderNodeOutputMaterial');em=ns.new('ShaderNodeEmission')
             em.inputs['Color'].default_value=(*[srgb_to_linear(c) for c in col],1);em.inputs['Strength'].default_value=1
@@ -60,7 +62,28 @@ class BlenderCanvas:
                 tr=ns.new('ShaderNodeBsdfTransparent');mix=ns.new('ShaderNodeMixShader');mix.inputs[0].default_value=opacity
                 m.node_tree.links.new(tr.outputs[0],mix.inputs[1]);m.node_tree.links.new(em.outputs[0],mix.inputs[2]);m.node_tree.links.new(mix.outputs[0],out.inputs['Surface'])
             else:m.node_tree.links.new(em.outputs[0],out.inputs['Surface'])
-            cache[key]=len(mats);mats.append(m);self.materials.append(m);return cache[key]
+            cache[key]=len(mats);mats.append(m);self.material_pool[key]=m;return cache[key]
+        def glow_material(cmd,z):
+            # Smooth radial alpha, sampled from the actual image-plane position.
+            # No concentric polygon bands and no external texture dependency.
+            m=bpy.data.materials.new('SoftGlow');m.use_nodes=True
+            ns=m.node_tree.nodes;ns.clear();lk=m.node_tree.links
+            out=ns.new('ShaderNodeOutputMaterial');em=ns.new('ShaderNodeEmission')
+            em.inputs['Color'].default_value=(*[srgb_to_linear(v) for v in rgb(cmd['color'])],1)
+            em.inputs['Strength'].default_value=1
+            tr=ns.new('ShaderNodeBsdfTransparent');mx=ns.new('ShaderNodeMixShader')
+            pos=ns.new('ShaderNodeNewGeometry');dist=ns.new('ShaderNodeVectorMath');dist.operation='DISTANCE'
+            dist.inputs[1].default_value=((cmd['x']-540)*.01,(960-cmd['y'])*.01,z)
+            lk.new(pos.outputs['Position'],dist.inputs[0])
+            div=ns.new('ShaderNodeMath');div.operation='DIVIDE';div.inputs[1].default_value=max(.001,cmd['radius']*.01)
+            lk.new(dist.outputs['Value'],div.inputs[0])
+            sq=ns.new('ShaderNodeMath');sq.operation='MULTIPLY';lk.new(div.outputs[0],sq.inputs[0]);lk.new(div.outputs[0],sq.inputs[1])
+            neg=ns.new('ShaderNodeMath');neg.operation='MULTIPLY';neg.inputs[1].default_value=-4;lk.new(sq.outputs[0],neg.inputs[0])
+            exp=ns.new('ShaderNodeMath');exp.operation='EXPONENT';lk.new(neg.outputs[0],exp.inputs[0])
+            cut=ns.new('ShaderNodeMath');cut.operation='SUBTRACT';cut.inputs[1].default_value=math.exp(-4);cut.use_clamp=True;lk.new(exp.outputs[0],cut.inputs[0])
+            gain=ns.new('ShaderNodeMath');gain.operation='MULTIPLY';gain.inputs[1].default_value=cmd['opacity']/(1-math.exp(-4));lk.new(cut.outputs[0],gain.inputs[0])
+            lk.new(gain.outputs[0],mx.inputs[0]);lk.new(tr.outputs[0],mx.inputs[1]);lk.new(em.outputs[0],mx.inputs[2]);lk.new(mx.outputs[0],out.inputs['Surface'])
+            mats.append(m);self.materials.append(m);return len(mats)-1
         def poly(pts,z,mat):
             if len(pts)<3:return
             idx=len(verts);verts.extend(((x-540)*.01,(960-y)*.01,z) for x,y in pts)
@@ -71,7 +94,10 @@ class BlenderCanvas:
             poly([(x+math.cos(i*2*math.pi/n)*r,y+math.sin(i*2*math.pi/n)*r) for i in range(n)],z,mat)
         for rank,(_,cmd) in enumerate(canvas.sorted()):
             z=rank*.0002;mat=material(cmd['color'],cmd['opacity'])
-            if cmd['kind']=='poly':poly(cmd['points'],z,mat)
+            if cmd['kind']=='glow':
+                x,y,r=cmd['x'],cmd['y'],cmd['radius'];gm=glow_material(cmd,z)
+                poly([(x-r,y-r),(x+r,y-r),(x+r,y+r),(x-r,y+r)],z,gm)
+            elif cmd['kind']=='poly':poly(cmd['points'],z,mat)
             elif cmd['kind']=='line':
                 p=cmd['points'];r=cmd['width']/2
                 for a,b in zip(p,p[1:]):
@@ -114,7 +140,9 @@ def assemble_canvas(frame):
     anchors=draw_characters(c,frame,stage)
     draw_props(c,frame,stage,anchors)
     draw_effects(c,frame,stage,anchors)
-    if frame>=1090:c.overlay('#000000',min(.985,(frame-1090)/17))
+    if frame>=1090:
+        fade=min(1.0,max(0.0,(frame-1090)/16));fade=fade*fade*(3-2*fade)
+        c.overlay('#000000',fade)
     return c,anchors
 
 

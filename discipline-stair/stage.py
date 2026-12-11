@@ -14,7 +14,7 @@ import random
 
 WIDTH = 1080
 HEIGHT = 1920
-WORLD_TOP_STEP = 43
+WORLD_TOP_STEP = 46
 
 
 def _mix(a, b, t):
@@ -51,7 +51,7 @@ def _smooth_keys(frame, keys):
 DEFAULT_PROGRESS = (
     (0, 0.0), (96, 5.5), (174, 9.7), (366, 18.8), (432, 20.0),
     (522, 24.0), (684, 25.5), (786, 29.6), (858, 32.6),
-    (948, 35.8), (1050, 40.0), (1092, 43.0), (1106, 43.45),
+    (948, 35.8), (1050, 40.1111), (1080, 43.6429), (1092, 44.5), (1106, 45.25),
 )
 
 
@@ -68,6 +68,14 @@ class Stage:
             _linear_keys(self.frame, DEFAULT_PROGRESS)
             if progress is None else float(progress)
         )
+        # The final source shot looks down into deeper treads/landing while
+        # pulling back.  Fit the back/front projection independently; leave
+        # contact targets in the established world-step coordinate system.
+        z = self.camera()["zoom"]
+        back_amount = _smooth_keys(self.frame, ((960, 0.0), (1000, 1.0), (1106, 1.0)))
+        front_amount = _smooth_keys(self.frame, ((1044, 0.0), (1080, 1.0), (1106, 1.0)))
+        self._projection_back_lift = 80.0 * back_amount / z
+        self._projection_front_offset = (32.0 * front_amount / z, -17.0 * front_amount / z)
 
     def set_progress(self, progress):
         self.progress = float(progress)
@@ -106,59 +114,78 @@ class Stage:
         fr = (next_fl[0], next_fl[1] + 42.0 - r * 0.10)
         return (bl, br, fr, fl)
 
-    @staticmethod
-    def _back_corner(r):
+    def _back_corner(self, r):
         return (
             214.4848 + 62.9961 * r - 0.179443 * r * r,
-            1228.3073 - 36.7422 * r + 0.082690 * r * r,
+            1228.3073 - 36.7422 * r + 0.082690 * r * r - self._projection_back_lift,
         )
 
-    @staticmethod
-    def _front_corner(r):
+    def _front_corner(self, r):
         return (
-            249.2 + 77.566667 * r - 0.277778 * r * r,
-            1375.8286 - 47.380952 * r + 0.174603 * r * r,
+            249.2 + 77.566667 * r - 0.277778 * r * r + self._projection_front_offset[0],
+            1375.8286 - 47.380952 * r + 0.174603 * r * r + self._projection_front_offset[1],
         )
 
     def camera(self, frame=None):
-        """Suggested camera profile; caller may fit/override its offsets.
+        """Source-fitted screen camera for the current authored pose rig.
 
-        It is deliberately not applied in draw(): applying twice would make
-        planted feet drift.  Text labels should be drawn after this transform.
+        These shot keys are image-space compensation, not recovered original
+        camera metadata. White-head centroids/diameters were measured from the
+        supplied MP4; flash/occlusion keys were inspected separately. This fit
+        is intentionally sparse and interpolated rather than following noisy
+        component detections frame by frame. Labels retain fixed pixel size.
         """
         f = self.frame if frame is None else int(frame)
-        z = _smooth_keys(f, (
-            (0, 1.0), (245, 1.0), (275, 1.16), (310, 1.43),
-            (332, 1.50), (354, 1.08), (370, 1.0),
-            (535, 1.0), (572, 1.28), (598, 1.72),
-            (620, 1.46), (658, 1.20), (684, 1.0),
-            (968, 1.0), (995, 1.32), (1024, 1.67),
-            (1050, 1.0), (1080, 0.74), (1106, 0.72),
-        ))
-        dx = _smooth_keys(f, (
-            (0, 0.0), (245, 0.0), (310, 250.0), (332, 265.0),
-            (366, 0.0), (535, 0.0), (600, 130.0), (660, 40.0),
-            (684, 0.0), (968, 0.0), (1024, 160.0), (1050, 0.0),
-            (1080, 45.0), (1106, 40.0),
-        ))
-        dy = _smooth_keys(f, (
-            (0, 0.0), (535, 0.0), (600, -35.0), (684, 0.0),
-            (968, 0.0), (1024, -20.0), (1050, 0.0),
-            (1080, 35.0), (1106, 35.0),
-        ))
-        shake_x = 0.0
-        shake_y = 0.0
-        for hit, strength in ((78, 5), (149, 6), (422, 5), (484, 5),
-                              (600, 9), (645, 7), (748, 6), (834, 5),
-                              (903, 5), (1027, 8)):
-            d = f - hit
-            if 0 <= d < 7:
-                a = strength * (1.0 - d / 7.0)
-                shake_x += a * math.sin(2.6 * d + 0.8)
-                shake_y += a * 0.6 * math.sin(3.5 * d + 1.7)
+        keys = (
+            (0, 1.0, 5.3918, -0.0252),
+            (30, 1.048, 33.2102, 4.8649),
+            (60, 1.105, 59.8543, 9.5675),
+            (90, 1.143, 76.3527, 11.0534),
+            (120, 1.143, 42.8355, 24.4221),
+            (180, 1.124, 16.7751, 30.5724),
+            (210, 1.181, 170.0476, 44.4192),
+            (240, 1.2, 261.0745, 65.6274),
+            (270, 1.16, 74.2432, 66.1915),
+            (300, 1.6, 423.7358, -0.3223),
+            (330, 1.867, 394.9998, 119.2472),
+            (360, 1.01, 214.1782, 4.6124),
+            (390, 1.105, 82.928, 18.0611),
+            (420, 1.333, 244.8803, 87.8599),
+            (450, 1.2, 132.8612, 68.4132),
+            (480, 1.314, 106.4356, 58.418),
+            (510, 0.99, 65.0637, 46.5996),
+            (540, 1.429, 223.7723, 34.0164),
+            (570, 1.524, 320.8138, 115.2178),
+            (576, 1.6, 132.4851, 83.3279),
+            (600, 1.9, 371.3645, 31.9437),
+            (630, 1.314, 228.4506, 58.0904),
+            (690, 1.01, 0.2842, 71.5102),
+            (720, 1.257, 92.7931, 60.3827),
+            (736, 1.24, 139.1648, 66.4515),
+            (750, 1.238, 17.4383, 45.8767),
+            (780, 1.105, 52.5279, 73.0362),
+            (810, 1.18, 155.6676, 77.3784),
+            (840, 1.219, 88.5463, 82.0184),
+            (870, 1.01, 52.6685, 57.5211),
+            (900, 1.048, 51.5365, 79.245),
+            (930, 1.05, 74.796, 57.3003),
+            (960, 1.124, 88.5151, 64.4241),
+            (990, 1.543, 245.3839, 149.3071),
+            (1021, 1.8, 160.736, 236.1274),
+            (1044, 0.9520, 318.6505, -22.5249),
+            (1050, 0.9140, 204.3514, -20.7310),
+            (1060, 0.8950, 80.0192, 9.9614),
+            (1070, 0.8000, 36.0503, 10.3885),
+            (1080, 0.7800, 22.7441, 17.3939),
+            (1092, 0.7800, 22.7853, 20.6103),
+            (1106, 0.7800, 22.7853, 20.6103),
+        )
+        z = _smooth_keys(f, [(k[0], k[1]) for k in keys])
+        dx = _smooth_keys(f, [(k[0], k[2]) for k in keys])
+        dy = _smooth_keys(f, [(k[0], k[3]) for k in keys])
         return {
             "zoom": z, "cx": 540.0, "cy": 1160.0,
-            "dx": dx, "dy": dy, "shake_x": shake_x, "shake_y": shake_y,
+            "dx": dx, "dy": dy, "shake_x": 0.0, "shake_y": 0.0,
         }
 
     def _draw_background(self, canvas):
@@ -240,8 +267,9 @@ class Stage:
             a = self.tread(self.world_top_step)[3]
             return a[1] - 0.0625 * (x - a[0])
         # Inverse of the monotonic front-edge projection in this image range.
-        discriminant = 77.566667 ** 2 - 4.0 * 0.277778 * (x - 249.2)
-        rel = 2.0 * (x - 249.2) / (77.566667 + math.sqrt(max(1, discriminant)))
+        projected_x = x - self._projection_front_offset[0]
+        discriminant = 77.566667 ** 2 - 4.0 * 0.277778 * (projected_x - 249.2)
+        rel = 2.0 * (projected_x - 249.2) / (77.566667 + math.sqrt(max(1, discriminant)))
         k = math.floor(rel + self.progress)
         _, _, b, a = self.tread(k)
         t = (x - a[0]) / max(1.0, b[0] - a[0])
@@ -370,7 +398,7 @@ class Stage:
         center_x = bl[0] + 500
         bottom_y = fl[1] - 26
         canvas.glow(center_x, bottom_y - 60, 430, "#ede7d8",
-                    intensity=0.11 * fade, layer=-29)
+                    intensity=0.045 * fade, layer=-29)
         for shift, width, alpha, col in (
             (-245, 185, 0.055, "#d6d2c8"), (-100, 245, 0.085, "#d6d0c2"),
             (60, 180, 0.115, "#e4dcc9"), (185, 150, 0.070, "#d0c8ba"),
@@ -380,9 +408,9 @@ class Stage:
                             (x + width * 0.6, -1000),
                             (x + width * 0.82, bottom_y),
                             (x - width * 0.86, bottom_y + 22)],
-                           col, opacity=alpha * fade, layer=-27)
+                           col, opacity=alpha * fade * 0.34, layer=-27)
         canvas.ellipse(center_x, bottom_y - 3, 360, 35, "#d7d4d3",
-                       opacity=0.13 * fade, layer=-26)
+                       opacity=0.055 * fade, layer=-26)
 
     def draw(self, canvas):
         """Draw the stage.  Characters, effects and labels belong to caller."""

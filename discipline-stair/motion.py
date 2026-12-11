@@ -105,13 +105,18 @@ def rotate(p, angle, pivot=(0,0)):
     return (pivot[0]+c*x-s*y,pivot[1]+s*x+c*y)
 
 
-def root_progress(frame):
-    """World travel; caller should pass this as Stage(frame, progress=...)."""
+def _root_progress_base(frame):
+    """Base world travel in staircase steps."""
     if frame<=_PROGRESS[0][0]: return _PROGRESS[0][1]
     for (fa,pa),(fb,pb) in zip(_PROGRESS,_PROGRESS[1:]):
         if frame<=fb:
             return lerp(pa,pb,(frame-fa)/(fb-fa))
     return _PROGRESS[-1][1]
+
+
+def root_progress(frame):
+    """World travel, including the source-matched final landing approach."""
+    return _root_progress_base(frame)+1.5*smooth((frame-1044)/36)
 
 
 def scalar_keys(frame, keys):
@@ -195,7 +200,9 @@ def gait_pose(frame,stage,offset=0.0,scale=1.0,lean=0.0):
     moving_side='near' if k%2==0 else 'far'
     moving_knee=p[moving_side+'_knee']
     straight=mix(hip,p[moving_side+'_ankle'],.51)
-    p[moving_side+'_knee']=mix(straight,moving_knee,math.sin(math.pi*swing))
+    p[moving_side+'_knee']=mix(straight,moving_knee,smooth(swing*3))
+    planted_side='far' if moving_side=='near' else 'near'
+    p[planted_side+'_knee']=mix(p[planted_side+'_knee'],mix(hip,p[planted_side+'_ankle'],.51),smooth((u-.65)/.35))
     c=math.cos(math.pi*q)
     nh=add(shoulder,(-8+44*c,108+16*c))
     fh=add(shoulder,(-8-44*c,108-16*c))
@@ -277,10 +284,19 @@ def _hero_pose(frame,stage):
     if 222<=frame<=346:
         w=smooth((frame-222)/36)*(1-smooth((frame-337)/9))
         b=deepcopy(p)
-        b['shoulder']=add(b['shoulder'],(39,-5));b['head']=add(b['head'],(46,-8))
-        b['neck']=add(b['neck'],(40,-5))
-        set_arm(b,'near',add(b['shoulder'],(125,-8)),-1)
-        set_arm(b,'far',add(b['shoulder'],(-94,23)),1)
+        b['head']=add(b['head'],(46,-8))
+        # Screen-matched F300: upright torso under the head, raised lead knee,
+        # open forward arm, rear arm stretched into the brown-haired grip.
+        b['hip']=add(b['head'],(-7,149))
+        b['shoulder']=add(b['head'],(2,53));b['neck']=add(b['head'],(0,27))
+        set_arm(b,'near',add(b['head'],(114,25)),-1,add(b['head'],(57,58)))
+        set_arm(b,'far',add(b['head'],(-100,118)),1,
+                add(b['head'],(-48,83)))
+        lead=gait_pose(frame,stage,offset=1.15)
+        for side in ('near','far'):
+            contact=lead[side+'_foot']
+            if side=='far':contact=add(contact,(5.4,22.2))
+            set_foot(b,side,contact,1)
         p=blend_pose(p,b,w)
     if 334<=frame<=351:
         w=envelope(frame,334,342,351)
@@ -304,8 +320,16 @@ def _hero_pose(frame,stage):
         set_arm(b,'far',add(b['shoulder'],(-32,79)),1)
         p=blend_pose(p,b,envelope(frame,548,558,567))
     if 570<=frame<=586:
-        target=add(p['head'],(152,-22))
-        b=action_pose(p,target,'upper')
+        # The actual uppercut uses the FAR grey arm, while the white near arm
+        # stays bent against the torso. Preserve the established head anchor.
+        b=action_pose(p,add(p['head'],(152,-22)),'upper')
+        h=b['head'];b['hip']=add(h,(11,160));b['shoulder']=add(h,(3,55));b['neck']=add(h,(0,28))
+        set_arm(b,'far',add(h,(122,-84)),-1,add(h,(69,-25)))
+        set_arm(b,'near',add(h,(36,119)),1,add(h,(-18,78)))
+        back=math.ceil(root_progress(576))
+        set_foot(b,'near',stage.foot(back,lane=.7),1)
+        set_foot(b,'far',stage.foot(back+1,lane=.6),1)
+        b['near_knee']=mix(b['hip'],b['near_ankle'],.52)
         p=blend_pose(p,b,envelope(frame,570,576,586))
     if 590<=frame<=621:
         w=smooth((frame-590)/6)*(1-smooth((frame-617)/4))
@@ -359,6 +383,17 @@ def _hero_pose(frame,stage):
         set_arm(b,'near',hand,-1)
         set_arm(b,'far',add(b['shoulder'],(-67,70)),1)
         p=blend_pose(p,b,w)
+    if 1008<=frame<=1034:
+        w=envelope(frame,1008,1021,1034)
+        b=deepcopy(p);h=b['head']
+        b['hip']=add(h,(21,151));b['shoulder']=add(h,(0,55));b['neck']=add(h,(0,28))
+        back=math.ceil(root_progress(1021))
+        set_foot(b,'far',stage.foot(back,lane=.5),1)
+        set_foot(b,'near',stage.foot(back+1,lane=.6),1)
+        b['far_knee']=mix(b['hip'],b['far_ankle'],.51)
+        b['near_knee']=add(b['hip'],(49,56))
+        set_arm(b,'far',add(h,(-37,88)),1,add(h,(-50,78)))
+        p=blend_pose(p,b,w)
     return p
 
 
@@ -372,7 +407,9 @@ def _distraction_pose(frame,stage,hero):
     q=root_progress(frame)+8.0;u=q-math.floor(q)
     moving='near' if math.floor(q)%2==0 else 'far'
     swing=smooth(clamp((u-.12)/.76))
-    p[moving+'_knee']=mix(mix(p['hip'],p[moving+'_ankle'],.51),p[moving+'_knee'],math.sin(math.pi*swing))
+    p[moving+'_knee']=mix(mix(p['hip'],p[moving+'_ankle'],.51),p[moving+'_knee'],smooth(swing*3))
+    planted='far' if moving=='near' else 'near'
+    p[planted+'_knee']=mix(p[planted+'_knee'],mix(p['hip'],p[planted+'_ankle'],.51),smooth((u-.65)/.35))
     # The antagonist looks downhill, with both forearms held out in front.
     set_arm(p,'near',add(p['head'],(-65,107)),1,
             add(p['head'],(-7,115)))
@@ -402,7 +439,7 @@ def _distraction_pose(frame,stage,hero):
         dx=scalar_keys(frame,[(942,566),(950,500),(958,425),(976,190),
                               (987,101),(1008,104),(1021,68),(1030,132),(1041,-80),(1056,-590)])
         dy=scalar_keys(frame,[(942,-312),(950,65),(958,121),(976,42),
-                              (987,-39),(1008,-65),(1021,-116),(1030,42),(1041,221),(1056,800)])
+                              (987,-39),(1008,-65),(1021,-88),(1030,42),(1041,221),(1056,800)])
         target=add(hero['head'],(dx,dy))
         p=move_pose(p,sub(target,p['head']))
         if 978<=frame<=1003:
@@ -411,17 +448,88 @@ def _distraction_pose(frame,stage,hero):
                 foot=add(p['hip'],(-90,127+dyfoot))
                 set_foot(p,side,foot,-1)
                 p[side+'_knee']=add(p['hip'],(-88,42+dyfoot))
+        if 1006<=frame<=1033:
+            w=envelope(frame,1006,1021,1033)
+            b=deepcopy(p);h=b['head']
+            b['hip']=add(h,(-43,150));b['shoulder']=add(h,(-17,59));b['neck']=add(h,(-10,29))
+            set_foot(b,'near',add(h,(-129,305)),-1)
+            set_foot(b,'far',add(h,(-118,285)),-1)
+            b['near_knee']=mix(b['hip'],b['near_ankle'],.53)
+            b['far_knee']=mix(b['hip'],b['far_ankle'],.53)
+            p=blend_pose(p,b,w)
         if 984<=frame<=1024:
             # Both hands respond to Discipline's gripping wrist.
             h=hero['near_hand']
             set_arm(p,'near',add(h,(9,3)),1)
             set_arm(p,'far',add(h,(-13,-7)),1)
+    if 1021<frame<1058:
+        head_target=p['head']
+        seed,_=_distraction_pose(1021,stage,_hero_pose(1021,stage))
+        grip=add(seed['shoulder'],(4,-4))
+        set_arm(seed,'near',add(grip,(6,0)),1)
+        set_arm(seed,'far',add(grip,(-11,-8)),1)
+        turn=scalar_keys(frame,[(1021,0),(1023,0),(1026,28),(1030,84),
+                                (1035,122),(1041,145),(1056,225)])
+        p=rotate_pose(seed,turn,seed['head'])
+        p=move_pose(p,sub(head_target,p['head']))
     return p,power
+
+
+# Joint traces measured from source F300.  Coordinates are source-screen pixels
+# and converted about each head at the established 1.60 camera zoom.  These
+# are authored dragging poses, not elongated walking rigs.
+_NPC_TRACE=[
+ dict(head=(314,963),neck=(342,1003),shoulder=(360,1032),hip=(438,1162),
+      near_elbow=(440,1050),near_hand=(526,1006),far_elbow=(383,1105),far_hand=(427,1154),
+      near_knee=(548,1239),near_ankle=(535,1398),near_foot=(543,1405),near_toe=(551,1427),
+      far_knee=(457,1280),far_ankle=(447,1409),far_foot=(455,1416),far_toe=(468,1435)),
+ dict(head=(183,1084),neck=(226,1126),shoulder=(241,1148),hip=(310,1287),
+      near_elbow=(326,1155),near_hand=(427,1155),far_elbow=(325,1135),far_hand=(421,1136),
+      near_knee=(428,1296),near_ankle=(366,1390),near_foot=(359,1400),near_toe=(351,1410),
+      far_knee=(334,1360),far_ankle=(326,1455),far_foot=(334,1462),far_toe=(355,1481)),
+ dict(head=(555,742),neck=(571,794),shoulder=(584,830),hip=(620,975),
+      near_elbow=(617,875),near_hand=(659,885),far_elbow=(600,900),far_hand=(644,934),
+      near_knee=(690,1010),near_ankle=(707,1104),near_foot=(715,1111),near_toe=(729,1112),
+      far_knee=(655,1074),far_ankle=(673,1228),far_foot=(681,1235),far_toe=(700,1232)),
+ dict(head=(637,1050),neck=(635,1110),shoulder=(626,1139),hip=(571,1296),
+      near_elbow=(653,1200),near_hand=(672,1244),far_elbow=(642,1238),far_hand=(644,1269),
+      near_knee=(518,1422),near_ankle=(399,1461),near_foot=(407,1468),near_toe=(415,1491),
+      far_knee=(445,1412),far_ankle=(378,1450),far_foot=(386,1457),far_toe=(390,1490)),
+]
+
+def _npc_drag_pose(index,head,hero,frame):
+    tr=_NPC_TRACE[index];origin=tr['head']
+    p={k:add(head,mul(sub(v,origin),1/1.6)) for k,v in tr.items()}
+    # Small resisted motion preserves the compact bent knees, without a walk
+    # cycle moving suspended feet hundreds of pixels below the cluster.
+    sway=(math.sin((frame-300)*.19+index)-math.sin(index))*2.0
+    for key in ('near_knee','far_knee'):
+        p[key]=add(p[key],(sway,sway*.4))
+    if index==0:
+        set_arm(p,'near',hero['far_hand'],-1,p['near_elbow'])
+    elif index==1:
+        # The blonde holds the brown visitor's hip/hand, not Discipline's hip.
+        set_arm(p,'near',add(hero['head'],((-167.3)*.9375,221.3*.9375)),-1,p['near_elbow'])
+    elif index==2:
+        set_arm(p,'near',add(hero['shoulder'],(-6,-4)),-1,p['near_elbow'])
+    else:
+        # Orange visitor wraps the lower grey leg, not the raised white knee.
+        grip=mix(hero['far_knee'],hero['far_ankle'],.65)
+        set_arm(p,'near',grip,-1,p['near_elbow'])
+        set_arm(p,'far',add(grip,(-13,18)),1,p['far_elbow'])
+    return p
 
 
 def _npc_pose(frame,stage,hero,index):
     starts=[174,210,239,250]
     if frame<starts[index] or frame>369:return None
+    if frame>=343:
+        released=_npc_pose(342,stage,_hero_pose(342,stage),index)
+        if released is None:return None
+        p,opacity,_=released;u=(frame-343)/24
+        p=rotate_pose(p,[-100,-155,110,-125][index]*u,p['hip'])
+        p=move_pose(p,(-260*u-75*index*u,100*u+620*u*u))
+        return p,opacity*(1-smooth((frame-360)/9)),0.0
     # Appearance first takes place at distinct world positions. The first two
     # arrive on stairs, the latter two drop into the developing tangle.
     spawn=starts[index]
@@ -433,102 +541,103 @@ def _npc_pose(frame,stage,hero,index):
     if index==2:p=move_pose(p,(0,-220*(1-smooth((frame-spawn)/12))))
     if index==3:p=move_pose(p,(0,-90*(1-smooth((frame-spawn)/10))))
     # Deliberately distinct silhouettes around the principal character.
-    head_offsets=[(-137,12),(-208,94),(-8,-114),(-43,123)]
-    drag=gait_pose(frame,stage,offset=[-2.0,-3.0,.2,-.7][index],scale=[.96,.88,.98,.90][index])
-    drag=move_pose(drag,sub(add(hero['head'],head_offsets[index]),drag['head']))
-    # The lower orange-haired figure is dragged with both legs stretched back.
-    if index==3:
-        set_foot(drag,'near',add(drag['hip'],(-142,135)),-1)
-        set_foot(drag,'far',add(drag['hip'],(-118,148)),-1)
-        drag['near_knee']=add(drag['hip'],(-83,93))
-        drag['far_knee']=add(drag['hip'],(-59,101))
-    elif index in (0,1):
-        set_foot(drag,'near',add(drag['hip'],(-82,151)),1)
-        set_foot(drag,'far',add(drag['hip'],(-14,156)),1)
-    grip=[hero['far_hand'],add(hero['hip'],(-11,24)),
-          add(hero['shoulder'],(-6,-4)),add(hero['near_knee'],(-3,5))][index]
-    set_arm(drag,'near',grip,-1)
-    set_arm(drag,'far',add(grip,(-20,18)),1)
+    head_offsets=[(-243,93),(-330,174),(-84,-53),(-27,151)]
+    head=add(hero['head'],mul(head_offsets[index],.9375))
+    drag=_npc_drag_pose(index,head,hero,frame)
     grabstart=[219,231,247,252][index]
     grab=smooth((frame-grabstart)/max(5,258-grabstart))
     p=blend_pose(p,drag,grab)
     opacity=smooth((frame-spawn)/5)
-    if frame>=343:
-        u=(frame-343)/24
-        # Release is explicit. No grip is subsequently evaluated.
-        angle=[-100,-155,110,-125][index]*u
-        p=rotate_pose(p,angle,p['hip'])
-        p=move_pose(p,(-260*u-75*index*u,100*u+620*u*u))
-        opacity*=1-smooth((frame-360)/9)
     return p,opacity,grab
+
+
+def _enemy_idle(frame,stage,which):
+    offset=(scalar_keys(frame,[(520,3.05),(534,2.5),(540,2.3),(552,2.7),
+                              (558,3.05),(570,3.45),(576,3.68),(589,3.05)])
+            if which=='FEAR' else 4.55)
+    p=gait_pose(frame,stage,offset=offset,scale=1.03)
+    set_arm(p,'near',add(p['head'],(-72,97)),1)
+    set_arm(p,'far',add(p['head'],(-108,74)),1)
+    p['near_knee']=mix(p['hip'],p['near_ankle'],.51)
+    p['far_knee']=mix(mix(p['hip'],p['far_ankle'],.51),p['far_knee'],.55)
+    return p
+
+
+def _doubt_grapple(frame,stage):
+    hero=_hero_pose(frame,stage);p=_enemy_idle(frame,stage,'DOUBT')
+    b=move_pose(p,sub(add(hero['head'],(-43,-10)),p['head']))
+    set_arm(b,'near',add(hero['shoulder'],(8,22)),1)
+    set_arm(b,'far',add(hero['neck'],(20,16)),1)
+    return blend_pose(p,b,smooth((frame-584)/9))
+
+
+def _doubt_flip(frame,stage):
+    p=_doubt_grapple(623,stage);u=smooth((frame-623)/15)
+    p=rotate_pose(p,-180*u,p['hip'])
+    return move_pose(p,(145*u,-145*math.sin(math.pi*u)))
+
+
+def _doubt_floor(stage):
+    h=_hero_pose(638,stage);p=gait_pose(638,stage,offset=2.3)
+    p=rotate_pose(p,89,p['hip'])
+    return move_pose(p,sub(add(h['head'],(77,186)),p['head']))
+
+
+def _doubt_up(frame,stage):
+    h=_hero_pose(frame,stage);p=_enemy_idle(frame,stage,'DOUBT')
+    p=move_pose(p,sub(add(h['head'],(73,31)),p['head']))
+    set_arm(p,'near',add(h['shoulder'],(21,9)),1)
+    set_arm(p,'far',add(h['neck'],(17,6)),1)
+    return p
 
 
 def _enemy_pose(frame,stage,hero,which):
     if frame<520 or frame>692:return None
-    offset=3.05 if which=='FEAR' else 5.55
-    p=gait_pose(frame,stage,offset=offset,scale=1.03)
-    set_arm(p,'near',add(p['head'],(-72,97)),1)
-    set_arm(p,'far',add(p['head'],(-108,74)),1)
     opacity=smooth((frame-520)/7)
-    if which=='FEAR':
-        if 528<=frame<=543:
-            b=deepcopy(p)
-            b['head']=add(b['head'],(-33,14));b['shoulder']=add(b['shoulder'],(-23,8))
-            set_arm(b,'near',add(hero['head'],(55,85)),1)
-            p=blend_pose(p,b,envelope(frame,528,534,543))
-        if 551<=frame<=567:
-            b=rotate_pose(p,-16,p['hip'])
-            p=blend_pose(p,b,envelope(frame,551,558,567))
-        if 574<=frame<=620:
-            u=clamp((frame-576)/34)
-            p=rotate_pose(p, -53*smooth(u),p['hip'])
-            p=move_pose(p,(180*u,-210*math.sin(math.pi*min(1,u*.9))))
-            opacity*=1-smooth((frame-602)/11)
-        if 619<=frame<=643:
-            opacity=smooth((frame-619)/4)
-            u=smooth((frame-620)/16)
-            p=rotate_pose(p,lerp(-30,10,u),p['hip'])
-            p=move_pose(p,(110*(1-u),-280*(1-u)))
-            if 625<=frame<=636:
-                v=envelope(frame,625,631,636)
-                p=rotate_pose(p,-125*v,p['hip'])
-                p=move_pose(p,(-160*v,-55*v))
-        if 649<=frame<=674:
-            u=smooth((frame-654)/17)
-            p=rotate_pose(p,-65*u,p['hip'])
-            p=move_pose(p,(260*u,-155*math.sin(math.pi*u*.7)))
-            opacity*=1-smooth((frame-667)/7)
-        if frame>674:opacity=0
-    else:
-        if 584<=frame<=623:
-            target=add(hero['head'],(-43,-10))
-            b=move_pose(p,sub(target,p['head']))
-            set_arm(b,'near',add(hero['shoulder'],(8,22)),1)
-            set_arm(b,'far',add(hero['neck'],(20,16)),1)
-            p=blend_pose(p,b,smooth((frame-584)/9))
-        if 623<=frame<=643:
-            u=smooth((frame-623)/12)
-            b=move_pose(p,sub(add(hero['head'],(-37,-31)),p['head']))
-            b=rotate_pose(b,-180*u,b['hip'])
-            b=move_pose(b,(145*u,-145*math.sin(math.pi*u)))
-            p=b
-        if 638<=frame<=665:
-            b=gait_pose(frame,stage,offset=2.3)
-            b=rotate_pose(b,89,b['hip'])
-            target=add(hero['head'],(77,186))
-            b=move_pose(b,sub(target,b['head']))
-            if frame<645:p=blend_pose(p,b,smooth((frame-638)/7))
-            else:p=b
-        if 662<=frame<=676:
-            target=add(hero['head'],(73,31))
-            b=gait_pose(frame,stage,offset=2.0)
-            b=move_pose(b,sub(target,b['head']))
-            p=blend_pose(p,b,smooth((frame-662)/7))
-        if frame>=674:
-            u=(frame-674)/15
+    if which=='DOUBT':
+        if frame<584:p=_enemy_idle(frame,stage,which)
+        elif frame<623:p=_doubt_grapple(frame,stage)
+        elif frame<638:p=_doubt_flip(frame,stage)
+        elif frame<645:p=blend_pose(_doubt_flip(638,stage),_doubt_floor(stage),smooth((frame-638)/7))
+        elif frame<662:p=_doubt_floor(stage)
+        elif frame<674:p=blend_pose(_doubt_floor(stage),_doubt_up(frame,stage),smooth((frame-662)/9))
+        else:
+            # Frozen event pose, never a fresh standing/walking base at F677.
+            p=_doubt_up(674,stage);u=(frame-674)/15
             p=rotate_pose(p,92*u,p['hip'])
             p=move_pose(p,(-160*u,130*u+340*u*u))
             opacity*=1-smooth((frame-684)/8)
+        return p,opacity
+    p=_enemy_idle(frame,stage,which)
+    if 528<=frame<=543:
+        b=deepcopy(p)
+        b['head']=add(b['head'],(-33,14));b['shoulder']=add(b['shoulder'],(-23,8))
+        set_arm(b,'near',add(hero['head'],(55,85)),1)
+        p=blend_pose(p,b,envelope(frame,528,534,543))
+    if 551<=frame<=567:
+        p=blend_pose(p,rotate_pose(p,-16,p['hip']),envelope(frame,551,558,567))
+    if 576<=frame<619:
+        p=_enemy_idle(576,stage,'FEAR');u=clamp((frame-576)/34)
+        p=rotate_pose(p,-53*smooth(u),p['hip'])
+        p=move_pose(p,(180*u,-210*math.sin(math.pi*min(1,u*.9))))
+        opacity*=1-smooth((frame-602)/11)
+    elif 619<=frame<=636:
+        # The return starts from its own above-frame pose. It never stacks on
+        # the outbound flight for two frames and then snaps at F621.
+        p=_enemy_idle(636,stage,'FEAR');u=smooth((frame-619)/17)
+        p=rotate_pose(p,-30*(1-u),p['hip'])
+        p=move_pose(p,(110*(1-u),-280*(1-u)))
+        opacity=smooth((frame-619)/4)
+        if 625<=frame<=636:
+            v=envelope(frame,625,631,636)
+            p=rotate_pose(p,-125*v,p['hip'])
+            p=move_pose(p,(-160*v,-55*v))
+    if frame>=654:
+        p=_enemy_idle(654,stage,'FEAR');u=smooth((frame-654)/17)
+        p=rotate_pose(p,-65*u,p['hip'])
+        p=move_pose(p,(260*u,-155*math.sin(math.pi*u*.7)))
+        opacity*=1-smooth((frame-667)/7)
+    if frame>674:opacity=0
     return p,opacity
 
 
@@ -539,7 +648,7 @@ def _stroke(canvas,pts,fill,outline,inner,layer,opacity):
 
 
 def _draw_actor(canvas,p,style='hero',layer=70,opacity=1,label=None,
-                shirt=None,hair=None,hair_style=0,scale=1):
+                shirt=None,hair=None,hair_style=0,scale=1,pants=None):
     if opacity<=.002:return
     if style=='hero':
         fill='#f9faff';far='#b7bcc8';outline='#03050a';body_width=21
@@ -561,7 +670,7 @@ def _draw_actor(canvas,p,style='hero',layer=70,opacity=1,label=None,
             fill,outline,body_width*.69,layer+2.1,opacity)
     # Clothing belongs to the stylized NPCs only; their faces remain featureless.
     if style=='npc':
-        canvas.line([p['hip'],mix(p['hip'],p['shoulder'],.62)],'#1b1d26',
+        canvas.line([p['hip'],mix(p['hip'],p['shoulder'],.62)],pants or '#1b1d26',
                     body_width+1,layer=layer+3.5,opacity=opacity)
         if shirt:
             canvas.line([mix(p['hip'],p['shoulder'],.59),p['shoulder']],shirt,
@@ -569,7 +678,7 @@ def _draw_actor(canvas,p,style='hero',layer=70,opacity=1,label=None,
         # Black trousers keep the distinct bent and dragged silhouettes.
         for which in ('far','near'):
             canvas.line([p['hip'],p[which+'_knee'],p[which+'_ankle']],
-                        '#1c1d26' if which=='near' else '#14151e',body_width-1,
+                        (pants or '#1c1d26') if which=='near' else (pants or '#14151e'),body_width-1,
                         layer=layer+3.7,opacity=opacity)
     hr=(28 if style!='spirit' else 29)*scale
     hx,hy=p['head']
@@ -666,8 +775,9 @@ def draw_characters(canvas,frame,stage):
              ('#8541bc','#171722',2),('#e5bc2e','#b86137',3)]
     for i,p,op,grab in npcs:
         shirt,hair,hs=palette[i]
-        _draw_actor(canvas,p,'npc',layer=50+i*1.5,opacity=op,
-                    shirt=shirt,hair=hair,hair_style=hs,scale=[.96,.88,.98,.90][i])
+        _draw_actor(canvas,p,'npc',layer=79 if i==3 else 50+i*1.5,opacity=op,
+                    shirt=shirt,hair=hair,hair_style=hs,scale=[.96,.88,.98,.90][i],
+                    pants=['#28344b','#191b21','#526c87','#1f1e25'][i])
 
     hide_distraction=522<=frame<=679
     distraction_alpha=(1-smooth((frame-1045)/12)) if frame>=1045 else 1.0
@@ -677,7 +787,7 @@ def draw_characters(canvas,frame,stage):
                 h=_hero_pose(frame-delay,stage)
                 old,_=_distraction_pose(frame-delay,stage,h)
                 _draw_actor(canvas,old,'distraction',layer=58,opacity=op*distraction_alpha)
-        _draw_actor(canvas,distraction,'distraction',layer=60,
+        _draw_actor(canvas,distraction,'distraction',layer=80 if 1008<=frame<=1034 else 60,
                     opacity=distraction_alpha,label='DISTRACTION')
 
     enemies={}
@@ -721,6 +831,7 @@ def draw_characters(canvas,frame,stage):
                 old_distraction,_=_distraction_pose(941,stage,_hero_pose(941,stage))
                 where=old_distraction['head']
             elif event['contact']=='foot':where=at_hit['near_foot']
+            elif event['frame']==576:where=at_hit['far_hand']
             else:where=at_hit['near_hand']
             impacts.append(dict(event,age=age,position=where,point=where))
     result={

@@ -1,29 +1,36 @@
 {
   "schema_version": 1,
   "task_id": "discipline-stair-20261211",
-  "request_id": "stills-p01-v001",
-  "stage": "stills",
+  "request_id": "motion-p02-v002",
+  "stage": "motion",
   "reference_sha256": "60daf1dc799d2a551fc5537a9dcc15e79a811c395009470425843bf305fa5605",
-  "width": 1080,
-  "height": 1920,
+  "width": 540,
+  "height": 960,
   "fps": 30,
   "frame_count": 1107,
-  "samples": 8,
+  "samples": 16,
   "seed": 20261211,
-  "max_parallel": 1,
+  "max_parallel": 4,
   "matrix": [
     {
-      "id": "look-p01",
-      "frames": [
-        0,
-        86,
-        150,
-        300,
-        576,
-        736,
-        1021,
-        1080
-      ]
+      "id": "gait",
+      "start": 10,
+      "end_exclusive": 55
+    },
+    {
+      "id": "pulling",
+      "start": 300,
+      "end_exclusive": 345
+    },
+    {
+      "id": "fight",
+      "start": 594,
+      "end_exclusive": 639
+    },
+    {
+      "id": "throw",
+      "start": 1008,
+      "end_exclusive": 1053
     }
   ]
 }
