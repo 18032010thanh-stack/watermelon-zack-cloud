@@ -3,15 +3,15 @@
   "stage": "still",
   "repository": "18032010thanh-stack/watermelon-zack-cloud",
   "branch": "r01-newspaper-final-v8",
-  "created_at": "2026-12-11T15:46:04.527237+00:00",
+  "created_at": "2026-12-11T16:22:53.979160+00:00",
   "execution_authorized": true,
-  "authorization_basis": "Current user request on 2026-12-11 explicitly authorizes Blender reconstruction, GitHub rendering through the final video, and three visual/motion/full-cut review passes.",
+  "authorization_basis": "The user explicitly requested Blender reconstruction, GitHub rendering through the complete final video and repeated review. This request renders only the next actual native still review; it does not certify exact reference fidelity.",
   "config": {
-    "repo_path": "r01_newspaper/production/v8_gate3_config.json",
-    "sha256": "23fa06e082a731d236c1bafdf0c90e342d7fb9d9b929d9677772de23f3458aa3",
-    "bytes": 11846
+    "repo_path": "r01_newspaper/production/v8_gate3b_config.json",
+    "sha256": "a6c6bfe3bff9cc15ae4f8fd25d4f9961ea417b102a9f3413c30ce1cf78ddceb7",
+    "bytes": 9676
   },
-  "render_inputs_sha256": "828df78b47ea0dc067219de53bbaace287fa0461b9c7efa8b19561f40706d5b4",
+  "render_inputs_sha256": "b9d42309efc87436d183683a510ac0390c0929986a5c8ed96ea32ec33d7606b8",
   "author_source": {
     "pin": "709befbdfc002d8065014fffa1e86fe174f5b930",
     "git_head": "709befbdfc002d8065014fffa1e86fe174f5b930",
@@ -20,62 +20,48 @@
     "lock_sha256": "bb4091e48aff67163b67a926a0af104a50e39f0ebe2eada4a92e2ee7fa9eac0b"
   },
   "expected_render_identities": {
-    "gate3_opening": "a1a1703db42ee221b979256af0bf6dd32aa73a8e5f60e9e22caf937954623b4b",
-    "gate3_baker": "be00d3b83bfc0014ebec6fe642d7bb8f330169500d4ece149061f85752f982f3",
-    "gate3_F1546": "37d4e650f845b2b7e76f4ea29297c40655ce89e536c530e2ac480626ed34f038",
-    "gate3_F1620": "7585beb2ebe1b16a4b884b7b62db62764f9299370076184da313e5f9a456a44f",
-    "gate3_F1674": "7fa433f536d81f1b5d528b4d2a32fdcdbc4614b697ca095d8a134b500cf20b37",
-    "gate3_F1855": "b5fe13c74f3fda34e2de98c54dc63821850faf5b218e3c7fcf16b06e8ab65c34",
-    "gate3_F2695": "3d338e8991a4973a50d8f94454daaf48351132f5916fead16bd517cae90cf0c5",
-    "gate3_F2739": "e63d910c40d9838d454026a5809f35a39fcfff93d7bc8f9b7a885b1c66a31251",
-    "gate3_F2779": "4af8eaa3b46fdcffd2e6de81891fa1d69eb199b225d626e6c3ae357cbef3a014",
-    "gate3_F2845": "d35084b76d47b9609134fee8fbfbda730321ebef72a195ca205a6fec52c71e7c",
-    "gate3_F2904": "803419bebb4af6a16304187ffc4bc249ba7d9a19b139e88858ac26957d0f544b",
-    "gate3_F3025": "f733f104f2462963700b8f50217ef7ca09f62cb56eff19dc7b2b2002515db300",
-    "gate3_F3135": "be20d80df505ad5f4ea1ba48512df51449a5383a8899dc0240c6171377577b1e",
-    "gate3_F3228": "d7d26baf9d4a3f94a4fa1d39abc9a3f14851e62bd0beacdbcc0826969b98bcb9",
-    "gate3_F3273": "5f0cf23b6344b5e54041a7e6fd2566ce3439784021f6f741704cd29eb8e1a830",
-    "gate3_F4462": "ca0f84c22af440767bb94c8b0539dc3dcb6861e9b48cc42986471bc2f3b18eed",
-    "gate3_F0282": "17dc28ea7f9ceeed0e383b8de1e13a3621fbb9c90c2f695476460fd00294db46",
-    "gate3_F0322": "6742721b2b59ec4c61afd3ac3bac825d5a30146152ba2613a3e2c898b17bcfb4",
-    "gate3_F3832": "9f9b8cbf0ad5dea0ba3f460143e105615be0d5c85041ddc5157659fd0789869d",
-    "gate3_F3927": "8089fc8205c8378a8ba8b64367cff9d12d5f3bdaf5fd9e5dc5f19719f4a89522",
-    "gate3_F4125": "f12cfdd91bba9fe527227cfd532dff085f812ee0166aa720565154e0d5e3fd7b",
-    "shadow_pool_author_final": "42050e11288a4e6baadb09d9720b53511d9ade781d191de99ada0f6a65b5d6af",
-    "shadow_pool_shadow_budget_1_6": "bd2ce69418536fe6391070d5c2f4e33677dbfbe2acfd83878f76a3e09cff3be7",
-    "shadow_wet_diagnostic": "693301ff61411c1709714afe5768945dea5a96e81a3790c4f3e17e66a51c3d81"
+    "gate3b_opening": "7a2c5a5958bc2370c812d662a8e36bc088c5ab1c1ca72e7288def269c7fd596b",
+    "gate3b_baker": "47c35390ed1c0e4f330af81a5c95c8c0270bfcec662b42230f50bfc7eba77f49",
+    "gate3b_F0282": "fc03fdce2815ed9f3880f2ea9bc780d57823bd48b757c55ce7a2b8e3a09b797d",
+    "gate3b_F0322": "39228d6dcf6ede822c71c212935bb5ecedf06ed72c1148c31d9b096497a40289",
+    "gate3b_F1855": "7ff5db9635acc255928c6abc79400bee35b6a16aebdedd7bd61f2535d3f70e07",
+    "gate3b_F2310": "2612227821c9e4459d23cc066f9aea450a4f0584bb019b14c26676f31383ba36",
+    "gate3b_F2535": "86b7e5381f8aee8bd0b52b9a5ba3bda4289ca71f1bc09ea72f542a0d85d3f161",
+    "gate3b_F3025": "7d9871e9e8f2246c807f232fb966d9efcf0ee44f13f8c0ad920807aca853e831",
+    "gate3b_F3135": "d526ccf09186b3b2247349131621debca19d8fb4a2f53bd658261c2a53fde443",
+    "gate3b_F4462": "38c4a07c6d50210ede479edc6b1f6f96cac0e157f28771b607e23f67d3a72afd",
+    "gate3b_F4125": "ab80cf6cf5951a941fbb163fd4a61cf6571f0398402950a31ae4f649c2111119",
+    "gate3b_climax_0115": "e7b45ff0b868a672a8fc4e6b88f7bc2e1ce5abf27fd1d669db79592d824b4798",
+    "gate3b_climax_0160": "e7b45ff0b868a672a8fc4e6b88f7bc2e1ce5abf27fd1d669db79592d824b4798",
+    "gate3b_climax_0190": "e7b45ff0b868a672a8fc4e6b88f7bc2e1ce5abf27fd1d669db79592d824b4798",
+    "gate3b_climax_0210": "e7b45ff0b868a672a8fc4e6b88f7bc2e1ce5abf27fd1d669db79592d824b4798",
+    "gate3b_F1546": "56de3dcc3f3397e0e417ab1a9194f26fe804373110e63cc9eaf5e66d95fee05d",
+    "gate3b_F2695": "efabb1d19e357424fd71e3a03446a4846afee7af9b517cd4b670a84eec7c9a76"
   },
   "render_profiles": {
-    "gate3_opening": "author_final",
-    "gate3_baker": "author_final",
-    "gate3_F1546": "author_final",
-    "gate3_F1620": "author_final",
-    "gate3_F1674": "author_final",
-    "gate3_F1855": "author_final",
-    "gate3_F2695": "author_final",
-    "gate3_F2739": "author_final",
-    "gate3_F2779": "author_final",
-    "gate3_F2845": "author_final",
-    "gate3_F2904": "author_final",
-    "gate3_F3025": "author_final",
-    "gate3_F3135": "author_final",
-    "gate3_F3228": "author_final",
-    "gate3_F3273": "author_final",
-    "gate3_F4462": "author_final",
-    "gate3_F0282": "author_final",
-    "gate3_F0322": "author_final",
-    "gate3_F3832": "author_final",
-    "gate3_F3927": "author_final",
-    "gate3_F4125": "author_final",
-    "shadow_pool_author_final": "author_final",
-    "shadow_pool_shadow_budget_1_6": "shadow_budget_1_6",
-    "shadow_wet_diagnostic": "shadow_budget_1_6"
+    "gate3b_opening": "shadow_budget_1_6",
+    "gate3b_baker": "shadow_budget_1_6",
+    "gate3b_F0282": "shadow_budget_1_6",
+    "gate3b_F0322": "shadow_budget_1_6",
+    "gate3b_F1855": "shadow_budget_1_6",
+    "gate3b_F2310": "shadow_budget_1_6",
+    "gate3b_F2535": "shadow_budget_1_6",
+    "gate3b_F3025": "shadow_budget_1_6",
+    "gate3b_F3135": "shadow_budget_1_6",
+    "gate3b_F4462": "shadow_budget_1_6",
+    "gate3b_F4125": "shadow_budget_1_6",
+    "gate3b_climax_0115": "shadow_budget_1_6",
+    "gate3b_climax_0160": "shadow_budget_1_6",
+    "gate3b_climax_0190": "shadow_budget_1_6",
+    "gate3b_climax_0210": "shadow_budget_1_6",
+    "gate3b_F1546": "shadow_budget_1_6",
+    "gate3b_F2695": "shadow_budget_1_6"
   },
   "inputs": [
     {
       "repo_path": ".github/workflows/r01-v8-production.yml",
-      "sha256": "3a81926baeecea9a6da4daa171e493f3c150f005e6220440a8ef6fb818e6b9d7",
-      "bytes": 5190
+      "sha256": "5c2fa44090133b31a45dcc6efd558d886c5f54af5eb1277a3e1d66a9f3a0a2ad",
+      "bytes": 5191
     },
     {
       "repo_path": "ep01_gravity/assets/chair_creativetrio.glb",
@@ -639,8 +625,8 @@
     },
     {
       "repo_path": "r01_newspaper/assets/townhall_v8/PROVENANCE.md",
-      "sha256": "90fe813bb3c2b154529c66c96e68878ae09e367e8ea9a3a7cb00e518b357a173",
-      "bytes": 631
+      "sha256": "cb025659c1b9b23036c21ec5657756939c084b3026073a86006d0dfa9262e724",
+      "bytes": 932
     },
     {
       "repo_path": "r01_newspaper/assets/townhall_v8/manifest.json",
@@ -678,14 +664,19 @@
       "bytes": 269239
     },
     {
+      "repo_path": "r01_newspaper/bakes/climax.json",
+      "sha256": "38a38e010044a4429d54abc123d86d7462c3eb055fe323bdc4f4e0989661cfa1",
+      "bytes": 1515473
+    },
+    {
       "repo_path": "r01_newspaper/bakes/opening.json",
-      "sha256": "c710a9d668d19be31480d335adffad77e26fc27cbba6a6183f7ce2d060dd9ce3",
-      "bytes": 683233
+      "sha256": "bb18c6cc73a8217327725ae84f106aef97c3c64c9cedd2ba87e87aa6d98a1e99",
+      "bytes": 686316
     },
     {
       "repo_path": "r01_newspaper/bakes/story/F0282.json",
-      "sha256": "6c309cea8c031f98530747fd5f4ba882004cc39177efaee14a0f3bd720331657",
-      "bytes": 20537
+      "sha256": "72d68d4d823e0481c2926cde733d0e9c8e1ccebb35b1bee70f3ecadb6588cd2b",
+      "bytes": 21583
     },
     {
       "repo_path": "r01_newspaper/bakes/story/F0322.json",
@@ -698,19 +689,19 @@
       "bytes": 137202
     },
     {
-      "repo_path": "r01_newspaper/bakes/story/F1620.json",
-      "sha256": "cb21464c2d98e2a535741aa1f64e0ebf351eed620486201fcfe3761be7d78b6a",
-      "bytes": 70033
-    },
-    {
-      "repo_path": "r01_newspaper/bakes/story/F1674.json",
-      "sha256": "b4473933b08bd3d2434fe1b6862992fdbf8dcb4c6ba0a19eafea1ea0dff95b0d",
-      "bytes": 35000
-    },
-    {
       "repo_path": "r01_newspaper/bakes/story/F1855.json",
       "sha256": "31462e9cac013a08b57a11c0e1e9bb80a624a2830530a38625040721ed5e65b3",
       "bytes": 17075
+    },
+    {
+      "repo_path": "r01_newspaper/bakes/story/F2310.json",
+      "sha256": "52937bba3db36df27f63f37348dfcec067d1d2f98d36c87da00c3348b36bbb85",
+      "bytes": 46963
+    },
+    {
+      "repo_path": "r01_newspaper/bakes/story/F2535.json",
+      "sha256": "4a584a50af9332e3131afbbd4e063f7c099a7d34e9312cdd05cf28988870f4dd",
+      "bytes": 20963
     },
     {
       "repo_path": "r01_newspaper/bakes/story/F2695.json",
@@ -718,54 +709,14 @@
       "bytes": 38751
     },
     {
-      "repo_path": "r01_newspaper/bakes/story/F2739.json",
-      "sha256": "81b23e1699f868b1d13760d84a9ed9d3f11a8dfe3321d1225bbfb38e479033ae",
-      "bytes": 39551
-    },
-    {
-      "repo_path": "r01_newspaper/bakes/story/F2779.json",
-      "sha256": "dec4d2f66e93d40bb6e658e2bf5a036a50b1e5ed109f9e07210cd0d38d7ca232",
-      "bytes": 41797
-    },
-    {
-      "repo_path": "r01_newspaper/bakes/story/F2845.json",
-      "sha256": "acb6d3277e7d2962eb6d2d4182e3deb6bdb5204e329975a2c94ea1ca6ee35c39",
-      "bytes": 42239
-    },
-    {
-      "repo_path": "r01_newspaper/bakes/story/F2904.json",
-      "sha256": "09889e4d9175f63562bc626b8bf6eaad4256a6c115315de62bcedd391e7f1606",
-      "bytes": 80970
-    },
-    {
       "repo_path": "r01_newspaper/bakes/story/F3025.json",
-      "sha256": "cd0cd34e939b86a8ebcd2fab9fd5c41a690f52aa825b9bba01d55d968a99e821",
-      "bytes": 102184
+      "sha256": "b74dc561dc8400839445ed12bb8eda8b85315964d5af73055e3aee496cccdd5c",
+      "bytes": 103263
     },
     {
       "repo_path": "r01_newspaper/bakes/story/F3135.json",
-      "sha256": "5bb0fbb21b06dd485ca9a9a8cf2a3a7cdf73b3aad9cda0453fff96112eb3dd7b",
-      "bytes": 70075
-    },
-    {
-      "repo_path": "r01_newspaper/bakes/story/F3228.json",
-      "sha256": "b11c4d82b83f642cdb314c82e8aacf477ee44b89f69b54dd0203c0fcfc23ee4d",
-      "bytes": 94450
-    },
-    {
-      "repo_path": "r01_newspaper/bakes/story/F3273.json",
-      "sha256": "848d662507d6dbacd495cea71800fd96cc964d34abf7d8c5d9111441fc07c0fc",
-      "bytes": 89561
-    },
-    {
-      "repo_path": "r01_newspaper/bakes/story/F3832.json",
-      "sha256": "627f22cd4859abe589267f29fca9d2e422c437f07a396a4716c5fbe792de643d",
-      "bytes": 95739
-    },
-    {
-      "repo_path": "r01_newspaper/bakes/story/F3927.json",
-      "sha256": "b5009f7767ce7a2a9dcb0fb2cbb830d9e63202e7067f1ad564c264add2a66a92",
-      "bytes": 49311
+      "sha256": "15574ac14e55d61ad2c6d46f74b6f885680f9c7bb50488553fc77bcacc7cb8ff",
+      "bytes": 70819
     },
     {
       "repo_path": "r01_newspaper/bakes/story/F4125.json",
@@ -774,8 +725,8 @@
     },
     {
       "repo_path": "r01_newspaper/bakes/story/F4462.json",
-      "sha256": "25dfef2f24407ff6705123b35c5a416a8d9d69de3551d3209a606fe049ac6e83",
-      "bytes": 95105
+      "sha256": "4b5d4457d33f3093050b0f6652052e7a3a84a5bb589f9691e8095f1e6436bbf7",
+      "bytes": 94944
     },
     {
       "repo_path": "r01_newspaper/graphics/GRAPHICS_REVIEW.png",
@@ -1264,13 +1215,13 @@
     },
     {
       "repo_path": "r01_newspaper/scene/breakfast_repair_v8.py",
-      "sha256": "9638e6cd810aa466ee06b0d9e6090d4803244f60e91b2698f02953db957ebb9b",
-      "bytes": 1176
+      "sha256": "8a306ed3ec5e873b27e43f2a65124381c88ddedd92d0b0efc147818faf5224da",
+      "bytes": 1321
     },
     {
       "repo_path": "r01_newspaper/scene/build_proofs.py",
-      "sha256": "94db7e2102040c531301c315ef90de6b437005e865f018bc5fafa3665fd9a131",
-      "bytes": 8531
+      "sha256": "50a3d9d5436f7cf204732ce959cd504102b021c8c65a0421c5e8ebf0661275a3",
+      "bytes": 8932
     },
     {
       "repo_path": "r01_newspaper/scene/bus_motion_v8.py",
@@ -1283,6 +1234,16 @@
       "bytes": 5970
     },
     {
+      "repo_path": "r01_newspaper/scene/climax_fidelity_v8.py",
+      "sha256": "1c6faf4885496de689c2e81beb9435c27ce94db8d614f1fef1f240231f523f9a",
+      "bytes": 15876
+    },
+    {
+      "repo_path": "r01_newspaper/scene/climax_water_v8.py",
+      "sha256": "5fbe8c5701be06a07136031d112d49b54d1a5a17ce8b0c7b29c50f441ed60a28",
+      "bytes": 11385
+    },
+    {
       "repo_path": "r01_newspaper/scene/dam_reveal_v7.py",
       "sha256": "7378415da1dbb55121d6e877b167581f5d5985b9749adf0579a65728d1f13ce7",
       "bytes": 9420
@@ -1293,9 +1254,14 @@
       "bytes": 5169
     },
     {
+      "repo_path": "r01_newspaper/scene/editor_fidelity_v8.py",
+      "sha256": "c6ee71091ace852210be84787605417a52b557d053a3bb45b730172e1eedb139",
+      "bytes": 5280
+    },
+    {
       "repo_path": "r01_newspaper/scene/festival_fidelity_v8.py",
-      "sha256": "f182c437c5e7b561062f2f2421842967225dc64754877e4a19a945f7a1a6aac6",
-      "bytes": 13338
+      "sha256": "5d50a4736d935a58ccf83143367d6dfbdae28b56a5ddf70dff8c1d85a1614715",
+      "bytes": 13455
     },
     {
       "repo_path": "r01_newspaper/scene/full_interior_sets.py",
@@ -1304,13 +1270,13 @@
     },
     {
       "repo_path": "r01_newspaper/scene/full_sets.py",
-      "sha256": "c9f9047e5e7c1030e1414605d59077fe2d1b55a2e8dcbb14e7fb2eaae6aebaed",
-      "bytes": 35605
+      "sha256": "dd01c3c919f936f0ffd84d021f6028a845e5665567c329d95474e3fdcc502158",
+      "bytes": 35791
     },
     {
       "repo_path": "r01_newspaper/scene/full_story.py",
-      "sha256": "b82cb02fbb7865130769a310565b00a2f9e4a4db91894b09ecd0b55d683f88d3",
-      "bytes": 89407
+      "sha256": "320999ea41a0bceed82e70193d2a83adf251c9bfc24f7f867997adefaab47698",
+      "bytes": 90464
     },
     {
       "repo_path": "r01_newspaper/scene/fx_particles_v7.py",
@@ -1329,23 +1295,23 @@
     },
     {
       "repo_path": "r01_newspaper/scene/lottery_repair_v8.py",
-      "sha256": "329b8cde8e829bae36f5f1f4eb8954b096429fbea257c5b5a38cc3416a5a891e",
-      "bytes": 10383
+      "sha256": "b48cfe5e61dcbe2e1e441497779148f1a3f8e72e7e9c7e780d72323ef07b18c3",
+      "bytes": 11449
     },
     {
       "repo_path": "r01_newspaper/scene/opening_fidelity_v8.py",
-      "sha256": "aae69be56b110ef2121d3c11a75bf5180ca135e7d67584f63e80f249187b2a2a",
-      "bytes": 5394
+      "sha256": "5320db6ebf2bea74766efe4fe3c63940f2edec1d9b0557573aeb7ec8c3e1ab95",
+      "bytes": 6929
     },
     {
       "repo_path": "r01_newspaper/scene/pool_repair_v7.py",
-      "sha256": "9693a4a55ae1e40238f9927beaab6451ac98fafa8e86bca01a9e88e8a7c8506e",
-      "bytes": 11149
+      "sha256": "c46387e21372de3a2f0dd53fd26b554e2f85174a380ceee4c5194a00008241c5",
+      "bytes": 13345
     },
     {
       "repo_path": "r01_newspaper/scene/r01_sets.py",
-      "sha256": "bf4842811b163884e9d4adf201627c91c38776e99af8d4978983d787fd0044f5",
-      "bytes": 32296
+      "sha256": "3aa6451b4eb33b37883d1a25773377f32d07c2259c0fbfc4c333952a1bf43300",
+      "bytes": 32911
     },
     {
       "repo_path": "r01_newspaper/scene/render_r01.py",
@@ -1359,8 +1325,8 @@
     },
     {
       "repo_path": "r01_newspaper/scene/repair_exterior_sets.py",
-      "sha256": "132859b19d30fa587905c56b772f0bd10c628a8fdcfee7fada1142b95de33812",
-      "bytes": 43377
+      "sha256": "ee87826c99710b05eb5dbb3e1c18974785b65febf580105045c4b093dc1d38b9",
+      "bytes": 44820
     },
     {
       "repo_path": "r01_newspaper/scene/side_outlets_v7.py",
@@ -1378,19 +1344,29 @@
       "bytes": 2270
     },
     {
+      "repo_path": "r01_newspaper/scene/surface_detail_v8.py",
+      "sha256": "bd48afcf2ec2b2c743ff2cdf1078b7ad11a3450370fabd8d0e68e22aac09ce6f",
+      "bytes": 4228
+    },
+    {
       "repo_path": "r01_newspaper/scene/ticket_booth_v8.py",
       "sha256": "4867cb10245d3f2288152d6f9a43382bfed06848f58479d02643bda21a5e59b9",
       "bytes": 4750
     },
     {
       "repo_path": "r01_newspaper/scene/townhall_fidelity_v8.py",
-      "sha256": "85d530eb0b1186ed860ed80f88198078a53ef0d8f3512809b40c33af32ede5c1",
-      "bytes": 11045
+      "sha256": "5bed8e889e5b91253878a9b0ee0a7ae1aebc58bd3067e5299227f91480ffee13",
+      "bytes": 12809
     },
     {
       "repo_path": "r01_newspaper/scene/water_surge_v7.py",
       "sha256": "a41aa2c7dc4669a93ba311a56dcec43b54e19ceb269427d0ec9de5806d754052",
       "bytes": 7971
+    },
+    {
+      "repo_path": "r01_newspaper/scene/wet_lookup_v8.py",
+      "sha256": "21c465dd16d7d04e5dce4b8667a617c10b75d2ddc2f7189ba83d7a272623d9a8",
+      "bytes": 8993
     },
     {
       "repo_path": "r01_newspaper/scene/wheel_view_v7.py",
@@ -1400,169 +1376,130 @@
   ],
   "gates": {},
   "dispatch_job_ids": [
-    "gate3_opening",
-    "gate3_baker",
-    "gate3_F1546",
-    "gate3_F1620",
-    "gate3_F1674",
-    "gate3_F1855",
-    "gate3_F2695",
-    "gate3_F2739",
-    "gate3_F2779",
-    "gate3_F2845",
-    "gate3_F2904",
-    "gate3_F3025",
-    "gate3_F3135",
-    "gate3_F3228",
-    "gate3_F3273",
-    "gate3_F4462",
-    "gate3_F0282",
-    "gate3_F0322",
-    "gate3_F3832",
-    "gate3_F3927",
-    "gate3_F4125",
-    "shadow_pool_author_final",
-    "shadow_pool_shadow_budget_1_6",
-    "shadow_wet_diagnostic"
+    "gate3b_opening",
+    "gate3b_baker",
+    "gate3b_F0282",
+    "gate3b_F0322",
+    "gate3b_F1855",
+    "gate3b_F2310",
+    "gate3b_F2535",
+    "gate3b_F3025",
+    "gate3b_F3135",
+    "gate3b_F4462",
+    "gate3b_F4125",
+    "gate3b_climax_0115",
+    "gate3b_climax_0160",
+    "gate3b_climax_0190",
+    "gate3b_climax_0210",
+    "gate3b_F1546",
+    "gate3b_F2695"
   ],
   "batches": [
     {
-      "id": "gate3a_01",
+      "id": "gate3b_01",
       "jobs": [
-        "gate3_opening"
+        "gate3b_opening"
       ]
     },
     {
-      "id": "gate3a_02",
+      "id": "gate3b_02",
       "jobs": [
-        "gate3_baker"
+        "gate3b_baker"
       ]
     },
     {
-      "id": "gate3a_03",
+      "id": "gate3b_03",
       "jobs": [
-        "gate3_F1546"
+        "gate3b_F0282"
       ]
     },
     {
-      "id": "gate3a_04",
+      "id": "gate3b_04",
       "jobs": [
-        "gate3_F1620"
+        "gate3b_F0322"
       ]
     },
     {
-      "id": "gate3a_05",
+      "id": "gate3b_05",
       "jobs": [
-        "gate3_F1674"
+        "gate3b_F1855"
       ]
     },
     {
-      "id": "gate3a_06",
+      "id": "gate3b_06",
       "jobs": [
-        "gate3_F1855"
+        "gate3b_F2310"
       ]
     },
     {
-      "id": "gate3a_07",
+      "id": "gate3b_07",
       "jobs": [
-        "gate3_F2695"
+        "gate3b_F2535"
       ]
     },
     {
-      "id": "gate3a_08",
+      "id": "gate3b_08",
       "jobs": [
-        "gate3_F2739"
+        "gate3b_F3025"
       ]
     },
     {
-      "id": "gate3a_09",
+      "id": "gate3b_09",
       "jobs": [
-        "gate3_F2779"
+        "gate3b_F3135"
       ]
     },
     {
-      "id": "gate3a_10",
+      "id": "gate3b_10",
       "jobs": [
-        "gate3_F2845"
+        "gate3b_F4462"
       ]
     },
     {
-      "id": "gate3a_11",
+      "id": "gate3b_11",
       "jobs": [
-        "gate3_F2904"
+        "gate3b_F4125"
       ]
     },
     {
-      "id": "gate3a_12",
+      "id": "gate3b_12",
       "jobs": [
-        "gate3_F3025"
+        "gate3b_climax_0115"
       ]
     },
     {
-      "id": "gate3a_13",
+      "id": "gate3b_13",
       "jobs": [
-        "gate3_F3135"
+        "gate3b_climax_0160"
       ]
     },
     {
-      "id": "gate3a_14",
+      "id": "gate3b_14",
       "jobs": [
-        "gate3_F3228"
+        "gate3b_climax_0190"
       ]
     },
     {
-      "id": "gate3a_15",
+      "id": "gate3b_15",
       "jobs": [
-        "gate3_F3273"
+        "gate3b_climax_0210"
       ]
     },
     {
-      "id": "gate3a_17",
+      "id": "gate3b_16",
       "jobs": [
-        "gate3_F0282"
+        "gate3b_F1546"
       ]
     },
     {
-      "id": "gate3a_18",
+      "id": "gate3b_17",
       "jobs": [
-        "gate3_F0322"
-      ]
-    },
-    {
-      "id": "gate3a_19",
-      "jobs": [
-        "gate3_F3832"
-      ]
-    },
-    {
-      "id": "gate3a_20",
-      "jobs": [
-        "gate3_F3927"
-      ]
-    },
-    {
-      "id": "gate3a_21",
-      "jobs": [
-        "gate3_F4125"
-      ]
-    },
-    {
-      "id": "shadow_same_worker_pool",
-      "jobs": [
-        "shadow_pool_author_final",
-        "shadow_pool_shadow_budget_1_6"
-      ]
-    },
-    {
-      "id": "shadow_wet_diagnostic",
-      "jobs": [
-        "gate3_F4462",
-        "shadow_wet_diagnostic"
+        "gate3b_F2695"
       ]
     }
   ],
   "max_parallel": 20,
-  "timeout_minutes": 35,
+  "timeout_minutes": 60,
   "assemble": false,
   "visual_status": "NOT_REVIEWED",
   "user_approved": false

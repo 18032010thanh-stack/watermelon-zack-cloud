@@ -239,6 +239,8 @@ def build(R, data):
     _stage_sign(R)
     _particles()
     R.STATE['festival_fidelity_v8'] = True
+    import wet_lookup_v8
+    wet_lookup_v8.build(R,data)
 
 
 def update(R, scene, t, data):
@@ -258,3 +260,5 @@ def update(R, scene, t, data):
                 ob.scale.x *= 1.85; ob.scale.y *= 1.85
         _particles()
         R.STATE['festival_torches_v8'] = True
+    import wet_lookup_v8
+    wet_lookup_v8.update(R,t,data)

@@ -163,8 +163,20 @@ def pool(scene,data):
         ramp.color_ramp.elements[0].position=.25;ramp.color_ramp.elements[0].color=S.hexcol(dark)
         ramp.color_ramp.elements[1].position=.72;ramp.color_ramp.elements[1].color=S.hexcol(light)
         nt.links.new(grain.outputs['Fac'],ramp.inputs[0]);nt.links.new(ramp.outputs[0],bs.inputs['Base Color'])
+        # The reference timber has fine horizontal fibres as well as broad
+        # grain. Preserve the acquired boards and add the missing small relief.
+        fine=nt.nodes.new('ShaderNodeTexNoise');fine.inputs['Scale'].default_value=7.5
+        fine.inputs['Detail'].default_value=3.5;fine.inputs['Roughness'].default_value=.76
+        nt.links.new(stretch.outputs[0],fine.inputs['Vector'])
+        fibers=nt.nodes.new('ShaderNodeValToRGB')
+        fibers.color_ramp.elements[0].position=.25;fibers.color_ramp.elements[0].color=(.44,.44,.44,1)
+        fibers.color_ramp.elements[1].position=.75;fibers.color_ramp.elements[1].color=(1,1,1,1)
+        nt.links.new(fine.outputs['Fac'],fibers.inputs[0])
+        color=nt.nodes.new('ShaderNodeMixRGB');color.blend_type='MULTIPLY';color.inputs[0].default_value=.48
+        nt.links.new(ramp.outputs[0],color.inputs[1]);nt.links.new(fibers.outputs[0],color.inputs[2])
+        nt.links.new(color.outputs[0],bs.inputs['Base Color'])
         bump=nt.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.22;bump.inputs['Distance'].default_value=.022
-        nt.links.new(grain.outputs['Fac'],bump.inputs['Height']);nt.links.new(bump.outputs[0],bs.inputs['Normal'])
+        nt.links.new(fine.outputs['Fac'],bump.inputs['Height']);nt.links.new(bump.outputs[0],bs.inputs['Normal'])
         bs.inputs['Specular IOR Level'].default_value=.24
         return ma
 
@@ -306,7 +318,7 @@ def pool(scene,data):
         ob.data.update()
     glasses=duck_glasses(duck)
     P7.fit_duck(duck,glasses)
-    duck.parent=float_root;duck.location=(-.60,1.35,0);duck.scale=(1,1,1)
+    duck.parent=float_root;duck.location=(-.60,1.35,0);duck.scale=(1.30,1.10,1.08)
     duck.rotation_euler.z=math.radians(175)
     float_root['waterline_base']=float_root.location.z
     # Three visual depth planes: near lawn/flower border, neighbourhood, then hills.
@@ -650,10 +662,11 @@ def style_editor_head(rig,actor_name):
     before=set(bpy.data.objects);remove_native_accessories(rig,keep=('round glasses',))
     # Real catalog combed-hair topology replaces the unrelated spiky mesh.
     from acquired_hair_v8 import attach as attach_combed_hair
-    hair=attach_combed_hair(rig,'editor_acquired_combed_hair','#a7aaa8',height_scale=.88)
-    hair.location=(0,-.035,.035)
+    hair=attach_combed_hair(rig,'editor_acquired_combed_hair','#a7aaa8',height_scale=1.0)
     moustache=attach_native_accessory(rig,'principal','GrayOfficerStache','#deded7','editor_reused_officer_moustache')
-    moustache.location.z=-.20
+    beard=attach_native_accessory(rig,'principal','GrayOfficerStache','#deded7','editor_reused_u_beard')
+    import editor_fidelity_v8
+    editor_fidelity_v8.fit_head_and_vest(R,rig,hair,moustache,beard)
     set_head_skin(rig,'#d8b77a')
     R.STATE['actor_additions'].setdefault(actor_name,[]).extend(o for o in bpy.data.objects if o not in before)
 
@@ -671,11 +684,14 @@ def style_teacher_head(rig,actor_name):
 
 def style_leader_details(rig,actor_name):
     before=set(bpy.data.objects);remove_native_accessories(rig)
-    hair=attach_native_accessory(rig,'teacher','Horn.002Accessory','#c1b7c7','mayor_reused_silver_hair')
-    hair.data=hair.data.copy()
+    from acquired_hair_v8 import attach as attach_combed_hair
+    hair=attach_combed_hair(rig,'mayor_acquired_silver_combed_hair','#aaa8ad',height_scale=.86)
+    # Keep the actual acquired center/combed part and lift only the hanging
+    # front fringe above the large native eye texture; side locks stay intact.
     for v in hair.data.vertices:
-        if v.co.z>.35:v.co.z=.35+(v.co.z-.35)*.72
-    hair.location=(0,-.07,.10)
+        if v.co.y>.20 and v.co.z<.25:v.co.z=.25+(v.co.z-.25)*.24
+    hair.location=(0,-.035,.025)
+    hair['geometry_origin']='Acquired White Combed Hair; original topology/UV; shallow crown and eye-clear front fringe'
     set_head_skin(rig,'#f1e5ce')
     import townhall_fidelity_v8
     townhall_fidelity_v8.leader_costume(rig)

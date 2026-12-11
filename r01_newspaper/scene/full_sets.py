@@ -327,6 +327,9 @@ def crowd_shout_material(rig):
 
 def style_actor(rig, actor_name, data):
     role=data.get('r01',{}).get('cast_roles',{}).get(actor_name)
+    if data.get('r01',{}).get('set_variant')=='townhall' and role=='citizen':
+        import townhall_fidelity_v8
+        if townhall_fidelity_v8.style_crowd(rig,actor_name,data):return
     if actor_name=='seller':
         import ticket_booth_v8
         if ticket_booth_v8.style_seller(R,rig,actor_name,data):return

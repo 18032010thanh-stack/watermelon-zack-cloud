@@ -54,6 +54,8 @@ def _brick(name,c1,c2):
     nt.links.new(noise.outputs['Fac'],bump.inputs['Height'])
     nt.links.new(old.outputs['Normal'],bump.inputs['Normal'])
     nt.links.new(bump.outputs['Normal'],bs.inputs['Normal'])
+    import surface_detail_v8
+    surface_detail_v8.irregular_brick(ma)
     return ma
 
 
@@ -139,6 +141,24 @@ def build(scene,data):
     R.place('1353190583',(-7.3,-4.0,0),scale=.65,yaw=35)
     machine=_import_preserved('machine_adapted.glb','lottery_machine_v8',MACHINE)
     machine.scale.x=.965
+    for ob in machine.children_recursive:
+        if ob.type!='MESH':continue
+        if ob.name.startswith('acquired_gumball_'):
+            for face in ob.data.polygons:face.use_smooth=True
+        for ma in ob.data.materials:
+            if not ma or not ma.use_nodes:continue
+            bs=ma.node_tree.nodes.get('Principled BSDF')
+            if not bs:continue
+            if ma.name.startswith('R01_ball_'):
+                bs.inputs['Roughness'].default_value=.70
+                bs.inputs['Specular IOR Level'].default_value=.16
+            elif ma.name.startswith('R01_acquired_clear_machine_glass'):
+                # Keep the acquired enclosure; its front pane must not read
+                # as a blue-grey veil over the source's opaque colored balls.
+                bs.inputs['Base Color'].default_value=(1,1,1,1)
+                bs.inputs['Alpha'].default_value=.035
+                bs.inputs['Transmission Weight'].default_value=0
+    R.fill_light((3,6,10),(-1,-3,5.5),1100,6)
     sign=_import_preserved('wood_sign_adapted.glb','lottery_wood_sign_v8',SIGN)
     recolor(R,sign,_wood_material())
     # The reference uses a heavy comic face with tall Vietnamese accents.

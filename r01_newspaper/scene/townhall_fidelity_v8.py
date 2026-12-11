@@ -56,6 +56,29 @@ def leader_trim(rig):
         R.sphere('civic_mayor_medal',(x,.61,.30),(.055,.022,.07),gold,torso,sub=1)
 
 
+def style_crowd(rig,name,data):
+    if data.get('r01',{}).get('source_action') not in ('mayor_wide','mayor_declare','festival_banner','mayor_bans'):
+        return False
+    if name not in ('citizen_0','citizen_1','citizen_2','citizen_3'):
+        return False
+    import repair_exterior_sets as E
+    import opening_fidelity_v8 as O
+    index=int(name.rsplit('_',1)[1]);before=set(bpy.data.objects)
+    E.remove_native_accessories(rig)
+    E.attach_native_accessory(rig,'ben','hair','#151719' if index<2 else '#5b3821',name+'_civic_acquired_hair')
+    E.set_head_skin(rig,'#e4ba59')
+    cloth=('#b91524','#f0efea','#e8b927','#dc7027')[index]
+    for part,ob in rig['parts'].items():
+        if part=='Head':continue
+        arm='Arm' in part
+        if 'Leg' in part:ma=R.material(name+'_civic_trousers','#4a352b' if index==0 else '#344351',.84)
+        elif index==0:ma=O.plaid(name+'_civic_'+part,cloth,skin=arm,red=True)
+        else:ma=E.sleeve_material(name+'_civic_'+part,cloth,skin='#e4ba59') if arm else R.material(name+'_civic_'+part,cloth,.82)
+        ob.data=ob.data.copy();ob.data.materials.clear();ob.data.materials.append(ma)
+    R.STATE['actor_additions'].setdefault(name,[]).extend(o for o in bpy.data.objects if o not in before)
+    return True
+
+
 def build(scene, data):
     import repair_exterior_sets as E
     from full_sets import asset, label
@@ -72,6 +95,8 @@ def build(scene, data):
         if n.type=='BUMP':
             n.inputs['Strength'].default_value=.55
             n.inputs['Distance'].default_value=.05
+    import surface_detail_v8
+    surface_detail_v8.irregular_brick(brick)
     trim=R.noise('civic_v8_cream_pilaster','#c4c4b3','#e7e4d8',.18,.82,.025)
     black=R.material('civic_v8_iron','#111419',.44)
     glass=R.material('civic_v8_windows','#727d86',.19)
@@ -132,10 +157,10 @@ def build(scene, data):
         for x in centers:
             for side in (-1,1):R.box('civic_v8_stone_course',(x+side*(door_w/2+(bay-door_w)/4),front+.361,z),((bay-door_w)/2,.014,.035),joint,bevel=0)
     R.box('civic_rear_dais',(0,-4.60,1.03),(22,4.80,1.94),stone)
-    R.box('civic_landing',(0,-.15,.6965),(22,4.10,1.273),stone)
+    R.box('civic_landing',(0,-.15,.6965),(9.2,4.10,1.273),stone)
     for i in range(4):
         h=(4-i)*.2666
-        R.box('civic_step',(0,2.4+i,(h+.06)/2),(22,1.25,h-.06),stone)
+        R.box('civic_step',(0,2.4+i,(h+.06)/2),(9.2,1.25,h-.06),stone)
     podium=asset('townhall_v8/podium.glb',4.8)
     podium.name='civic_acquired_podium_v8';podium.location=(-1.521,-1.599,1.333)
     podium.rotation_euler.z=math.pi;podium.scale.x=1.1253;podium.scale.z=.9027
@@ -147,6 +172,8 @@ def build(scene, data):
         for vertex in ob.data.vertices:
             if vertex.co.z>1.09:vertex.co.z=1.09+(vertex.co.z-1.09)*.52
         ob.data.update()
+        for ma in ob.data.materials:
+            if ma:surface_detail_v8.podium_wood(ma)
     podium['source_url']='https://grab3d.com/models/furniture/podium/'
     podium['license']='CC0-1.0';podium['geometry_origin']='Acquired mesh, original topology/UV; gooseneck height and overall width fitted'
     banner_root=R.empty('civic_v8_banner_animation')
@@ -158,9 +185,15 @@ def build(scene, data):
     banner_objects.append(R.sphere('civic_v8_banner_pin',(.50,front+1.75,17.69),(.18,.10,.18),gold,sub=2))
     title=label('LỄ HỘI THỊ TRẤN\nNGÀY MAI',(.50,front+1.73,15.7),.88,'#fff0b0')
     banner_objects.append(title)
-    font=R.STATE['project_root']/'r01_newspaper/graphics/fonts/LiberationSans-BoldItalic.ttf'
+    font=R.STATE['project_root']/'r01_newspaper/graphics/fonts/Bangers-Regular.ttf'
     if font.exists():title.data.font=bpy.data.fonts.load(str(font),check_existing=True)
-    title.data.space_line=1.1
+    title.data.space_line=1.05
+    bpy.context.view_layer.update()
+    # The original source is condensed comic lettering with a high first-line
+    # accent. Fit the complete text, including those real font contours.
+    xs=[v[0] for v in title.bound_box];ys=[v[1] for v in title.bound_box]
+    title.scale.x=6.95/(max(xs)-min(xs))
+    title.scale.y=2.72/(max(ys)-min(ys))
     for ob in banner_objects:ob.parent=banner_root
     R.STATE['civic_banner_v8']={'root':banner_root,'objects':banner_objects}
     update(R,0,data)

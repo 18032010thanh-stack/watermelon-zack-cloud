@@ -1,0 +1,391 @@
+{
+  "task_id": "r01_v8_fidelity_gate3b",
+  "phase": "still_fidelity_and_shadow_profile_candidate",
+  "draft_status": "FROZEN_CANDIDATE_FOR_NATIVE_STILL_REVIEW",
+  "fps": 30,
+  "resolution": "1080x1920",
+  "samples": 24,
+  "quality": "final",
+  "dof": 0,
+  "blur": 0,
+  "render_profile": "shadow_budget_1_6",
+  "profile_review_status": "CANDIDATE_REQUIRES_THIS_NATIVE_REVIEW_AND_CLEAN_COMPLETION",
+  "assemble": false,
+  "execution_authorized": true,
+  "final_video_authorized": true,
+  "authorization_basis": "The user explicitly requested Blender reconstruction, GitHub rendering through the complete final video and repeated review. This request renders only the next actual native still review; it does not certify exact reference fidelity.",
+  "keep_frames": true,
+  "artifact_keep_proof_frames": true,
+  "visual_status": "NOT_REVIEWED",
+  "user_approved": false,
+  "purpose": "Native still review of corrected lottery, lighting, editorial, civic and climax scenes using the shadow1/6 candidate; source comparison and clean process completion are reviewed separately. Classroom and bus samples are candidate-profile regressions.",
+  "shots_per_batch": 1,
+  "parallel_batches": 20,
+  "batch_strategy": "explicit",
+  "planned_request": {
+    "stage": "still",
+    "max_parallel": 20,
+    "timeout_minutes": 60,
+    "runtime_setup_timeout_minutes": 20,
+    "freeze_performed": false
+  },
+  "jobs": [
+    {
+      "id": "gate3b_opening",
+      "proof": "opening",
+      "bake": "bakes/opening.json",
+      "bake_sha256": "bb18c6cc73a8217327725ae84f106aef97c3c64c9cedd2ba87e87aa6d98a1e99",
+      "frame_list": [
+        31,
+        103
+      ],
+      "proof_frames": [
+        31,
+        103
+      ],
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "corrected_source"
+    },
+    {
+      "id": "gate3b_baker",
+      "proof": "baker",
+      "bake": "bakes/baker.json",
+      "bake_sha256": "702d73e3fa7212b0f4fa0f05bb32ad7e9cc4faf8e93d8e6caad479b6d2e0259d",
+      "frame_list": [
+        96
+      ],
+      "proof_frames": [
+        96
+      ],
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "corrected_source"
+    },
+    {
+      "id": "gate3b_F0282",
+      "proof": "story",
+      "bake": "bakes/story/F0282.json",
+      "bake_sha256": "72d68d4d823e0481c2926cde733d0e9c8e1ccebb35b1bee70f3ecadb6588cd2b",
+      "frame_list": [
+        20
+      ],
+      "proof_frames": [
+        20
+      ],
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "lottery_source_fidelity",
+      "shot_id": "F0282"
+    },
+    {
+      "id": "gate3b_F0322",
+      "proof": "story",
+      "bake": "bakes/story/F0322.json",
+      "bake_sha256": "9a7fd4f8a082c700b8f71473b95c6dbe585dc2b4f75d1ed6e7bb390acdc8d268",
+      "frame_list": [
+        24
+      ],
+      "proof_frames": [
+        24
+      ],
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "lottery_source_fidelity",
+      "shot_id": "F0322"
+    },
+    {
+      "id": "gate3b_F1855",
+      "proof": "story",
+      "bake": "bakes/story/F1855.json",
+      "bake_sha256": "31462e9cac013a08b57a11c0e1e9bb80a624a2830530a38625040721ed5e65b3",
+      "frame_list": [
+        16,
+        33
+      ],
+      "proof_frames": [
+        16,
+        33
+      ],
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "pool_pose_and_profile",
+      "shot_id": "F1855"
+    },
+    {
+      "id": "gate3b_F2310",
+      "proof": "story",
+      "bake": "bakes/story/F2310.json",
+      "bake_sha256": "52937bba3db36df27f63f37348dfcec067d1d2f98d36c87da00c3348b36bbb85",
+      "frame_list": [
+        44
+      ],
+      "proof_frames": [
+        44
+      ],
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "editor_reference_correction",
+      "shot_id": "F2310"
+    },
+    {
+      "id": "gate3b_F2535",
+      "proof": "story",
+      "bake": "bakes/story/F2535.json",
+      "bake_sha256": "4a584a50af9332e3131afbbd4e063f7c099a7d34e9312cdd05cf28988870f4dd",
+      "frame_list": [
+        18
+      ],
+      "proof_frames": [
+        18
+      ],
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "editor_reference_correction",
+      "shot_id": "F2535"
+    },
+    {
+      "id": "gate3b_F3025",
+      "proof": "story",
+      "bake": "bakes/story/F3025.json",
+      "bake_sha256": "b74dc561dc8400839445ed12bb8eda8b85315964d5af73055e3aee496cccdd5c",
+      "frame_list": [
+        16
+      ],
+      "proof_frames": [
+        16
+      ],
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "civic_reference_correction",
+      "shot_id": "F3025"
+    },
+    {
+      "id": "gate3b_F3135",
+      "proof": "story",
+      "bake": "bakes/story/F3135.json",
+      "bake_sha256": "15574ac14e55d61ad2c6d46f74b6f885680f9c7bb50488553fc77bcacc7cb8ff",
+      "frame_list": [
+        26
+      ],
+      "proof_frames": [
+        26
+      ],
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "civic_reference_correction",
+      "shot_id": "F3135"
+    },
+    {
+      "id": "gate3b_F4462",
+      "proof": "story",
+      "bake": "bakes/story/F4462.json",
+      "bake_sha256": "4b5d4457d33f3093050b0f6652052e7a3a84a5bb589f9691e8095f1e6436bbf7",
+      "frame_list": [
+        20
+      ],
+      "proof_frames": [
+        20
+      ],
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "clean_completion_regression_after_shutdown_failure",
+      "shot_id": "F4462"
+    },
+    {
+      "id": "gate3b_F4125",
+      "proof": "story",
+      "bake": "bakes/story/F4125.json",
+      "bake_sha256": "e19bd814ccd3fa5a551cca7e0eff20b10ded6455d31da21fbe4395e1c86e139a",
+      "frame_list": [
+        18
+      ],
+      "proof_frames": [
+        18
+      ],
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "runtime_install_retry_no_prior_frame_rendered",
+      "shot_id": "F4125"
+    },
+    {
+      "id": "gate3b_climax_0115",
+      "proof": "climax",
+      "bake": "bakes/climax.json",
+      "bake_sha256": "38a38e010044a4429d54abc123d86d7462c3eb055fe323bdc4f4e0989661cfa1",
+      "frame_list": [
+        115
+      ],
+      "proof_frames": [
+        115
+      ],
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "climax_outlet_correction"
+    },
+    {
+      "id": "gate3b_climax_0160",
+      "proof": "climax",
+      "bake": "bakes/climax.json",
+      "bake_sha256": "38a38e010044a4429d54abc123d86d7462c3eb055fe323bdc4f4e0989661cfa1",
+      "frame_list": [
+        160
+      ],
+      "proof_frames": [
+        160
+      ],
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "climax_flood_correction"
+    },
+    {
+      "id": "gate3b_climax_0190",
+      "proof": "climax",
+      "bake": "bakes/climax.json",
+      "bake_sha256": "38a38e010044a4429d54abc123d86d7462c3eb055fe323bdc4f4e0989661cfa1",
+      "frame_list": [
+        190
+      ],
+      "proof_frames": [
+        190
+      ],
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "climax_flood_correction"
+    },
+    {
+      "id": "gate3b_climax_0210",
+      "proof": "climax",
+      "bake": "bakes/climax.json",
+      "bake_sha256": "38a38e010044a4429d54abc123d86d7462c3eb055fe323bdc4f4e0989661cfa1",
+      "frame_list": [
+        210
+      ],
+      "proof_frames": [
+        210
+      ],
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "climax_stage_correction"
+    },
+    {
+      "id": "gate3b_F1546",
+      "proof": "story",
+      "bake": "bakes/story/F1546.json",
+      "bake_sha256": "29d0f3b2de1dea4d496c7d2d75334501ad8d5b086aded831ee2df1ad022ddf07",
+      "frame_list": [
+        37
+      ],
+      "proof_frames": [
+        37
+      ],
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "native_profile_regression_not_prior_source_replacement",
+      "shot_id": "F1546"
+    },
+    {
+      "id": "gate3b_F2695",
+      "proof": "story",
+      "bake": "bakes/story/F2695.json",
+      "bake_sha256": "3e3d1a7c9fce0834798e66475d23dfd556aa0e5da1ed9280115c8c2a027ea5b4",
+      "frame_list": [
+        20
+      ],
+      "proof_frames": [
+        20
+      ],
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "native_profile_regression_not_prior_source_replacement",
+      "shot_id": "F2695"
+    }
+  ],
+  "batches": [
+    {
+      "id": "gate3b_01",
+      "jobs": [
+        "gate3b_opening"
+      ]
+    },
+    {
+      "id": "gate3b_02",
+      "jobs": [
+        "gate3b_baker"
+      ]
+    },
+    {
+      "id": "gate3b_03",
+      "jobs": [
+        "gate3b_F0282"
+      ]
+    },
+    {
+      "id": "gate3b_04",
+      "jobs": [
+        "gate3b_F0322"
+      ]
+    },
+    {
+      "id": "gate3b_05",
+      "jobs": [
+        "gate3b_F1855"
+      ]
+    },
+    {
+      "id": "gate3b_06",
+      "jobs": [
+        "gate3b_F2310"
+      ]
+    },
+    {
+      "id": "gate3b_07",
+      "jobs": [
+        "gate3b_F2535"
+      ]
+    },
+    {
+      "id": "gate3b_08",
+      "jobs": [
+        "gate3b_F3025"
+      ]
+    },
+    {
+      "id": "gate3b_09",
+      "jobs": [
+        "gate3b_F3135"
+      ]
+    },
+    {
+      "id": "gate3b_10",
+      "jobs": [
+        "gate3b_F4462"
+      ]
+    },
+    {
+      "id": "gate3b_11",
+      "jobs": [
+        "gate3b_F4125"
+      ]
+    },
+    {
+      "id": "gate3b_12",
+      "jobs": [
+        "gate3b_climax_0115"
+      ]
+    },
+    {
+      "id": "gate3b_13",
+      "jobs": [
+        "gate3b_climax_0160"
+      ]
+    },
+    {
+      "id": "gate3b_14",
+      "jobs": [
+        "gate3b_climax_0190"
+      ]
+    },
+    {
+      "id": "gate3b_15",
+      "jobs": [
+        "gate3b_climax_0210"
+      ]
+    },
+    {
+      "id": "gate3b_16",
+      "jobs": [
+        "gate3b_F1546"
+      ]
+    },
+    {
+      "id": "gate3b_17",
+      "jobs": [
+        "gate3b_F2695"
+      ]
+    }
+  ]
+}

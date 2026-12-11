@@ -126,6 +126,7 @@ def fill_light(loc,target,energy=3500,size=25):
     d.color=(1,.97,.9)
     o=bpy.data.objects.new('r01_soft_fill',d);bpy.context.scene.collection.objects.link(o)
     o.location=loc;o.rotation_euler=(Vector(target)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
+    return o
 
 
 def paving(name='paving',wet=False):
@@ -367,6 +368,8 @@ def build(name,scene,look,data):
         STATE['variant']='festival_dam'
         import festival_fidelity_v8
         festival_fidelity_v8.build(sys.modules[__name__],data)
+        import climax_fidelity_v8
+        climax_fidelity_v8.build(sys.modules[__name__],data)
     else:raise ValueError('Unimplemented R01 set '+name)
     if name=='r01_opening':
         fill_light((10,-12,28),(0,5,2),4500,30)
@@ -377,6 +380,12 @@ def build(name,scene,look,data):
         fill_light((12,-8,40),(0,3,20),4500,25)
         fill_light((0,-45,24),(0,-30,3),3500,30)
     lighting_v8.balance_fills(scene,light_profile)
+    if name=='r01_opening':
+        # The breakfast insert is enclosed at z11.3; the old fill above its
+        # ceiling could not light the faces. This real key sits inside the
+        # room and illuminates the acquired characters and table together.
+        lamp=fill_light((1003.5,5.3,8.1),(1000.0,.2,4.2),1900,5.5)
+        lamp.name='r01_breakfast_interior_key_v8';lamp.data.color=(1.0,.945,.84)
     return dict(night=False,look=look)
 
 
@@ -582,7 +591,7 @@ def update(scene,rigs,data):
         import opening_fidelity_v8
         opening_fidelity_v8.update_paper(f)
         cup=STATE['breakfast_drinking_cup']
-        hand=rigs['breakfast_0']['parts']['Left Arm']
+        hand=rigs['breakfast_0']['parts']['Right Arm']
         import breakfast_repair_v8
         breakfast_repair_v8.update_carton(cup,hand)
     if proof=='baker':
@@ -612,3 +621,5 @@ def update(scene,rigs,data):
         update_climax_state(scene,t,gate_u,flow_u,flood_u,fire,fire,stage_tail)
         import festival_fidelity_v8
         festival_fidelity_v8.update(sys.modules[__name__],scene,t,data)
+        import climax_fidelity_v8
+        climax_fidelity_v8.update(sys.modules[__name__],scene,t,data)

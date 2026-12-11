@@ -279,8 +279,11 @@ def make_street(S):
             mayor.move(.65,.25,{'root.yaw':-145,'head.turn':-8,
                                 'torso.pitch':8,'rarm.swing':26,'larm.swing':18})
             mayor.nospring(['root.x','root.y','root.yaw'],0,d)
-            camera(S,(0,-3.5,5.925),(0,19.0,3.6),50,
-                   (0,-3.5,5.925),(0,18.75,3.60))
+            # Joint fit of the observed board corners, post and machine foot.
+            # A wider lens reproduces the oblique source while keeping the
+            # actual camera above the pavement, unlike the fixed-50deg fit.
+            camera(S,(-.10364,-3.5,6.01305),(2.27944,14.0,1.38408),60.11599,
+                   (-.10364,-3.5,6.01305),(2.252,13.80,1.436))
         else:
             # On the hard cut the child is foreground-left, looking off to
             # screen-left with the screen-left arm already extended sideways.
@@ -733,14 +736,17 @@ def make_newsroom(S):
             pose(editor,.20,tucked,face='neutral',dur=.12)
             pose(editor,.32,dict(tucked,**{'rarm.swing':30}),face='neutral',dur=.25)
             editor.nospring(['rarm.swing','rarm.twist','rarm.raise'],0,d)
-            # Source F2310 is a close seated portrait with head lower in frame,
-            # cropped shoulders and boots near the bottom, not a chair full shot.
-            camera(S,(-3,0,5.15),(-3,7.25,6.50),50,(-3,0,5.15),(-3,7.10,6.47))
+            # Native mesh projection matches the source's low seated view:
+            # hair near y490 and the front boot soles ending near y1820.
+            # Looking upward also avoids the former view down onto the lap.
+            camera(S,(-2.978,0,4.716),(-2.52,7.02,3.80),50.446,(-2.978,0,4.716),(-2.51,6.88,3.81))
         else:
-            pose(editor,0,{'arms.swing':42,'head.turn':-48,'head.nod':0},face='neutral')
-            editor.move(d*.25,d*.18,{'head.turn':-36},ease='smooth')
-            editor.move(d*.6,d*.18,{'head.turn':-52},ease='smooth')
-            camera(S,(-3,-.2,5.2),(-7.4,6.3,6.5),50,(-3,-.2,5.2),(-7.32,6.18,6.47))
+            # The source still shows both lenses. The prior -48-degree head
+            # turn added to the side camera and hid the far eye in profile.
+            pose(editor,0,{'arms.swing':12,'head.turn':-8,'head.nod':0},face='neutral')
+            editor.move(d*.25,d*.18,{'head.turn':-2},ease='smooth')
+            editor.move(d*.6,d*.18,{'head.turn':-12},ease='smooth')
+            camera(S,(-3.063,0,4.943),(-7.72,5.57,3.92),56.742,(-3.063,0,4.943),(-7.638,5.439,3.905))
     else:raise ValueError(key)
     if key in ('editor_side','editor_front','editor_record','editor_final','editor_points'):
         # Source reply shots visibly speak; preserve the authored head action
@@ -847,17 +853,20 @@ def make_townhall(S):
     key=S.spec['action'];d=S.duration
     mayor=S.person('mayor',role='leader',loc=(.25,-3,2),face=None)
     pose(mayor,0,{'rarm.swing':75,'larm.swing':25})
-    pose(mayor,.18,{'rarm.swing':130,'rarm.twist':-22,'head.nod':-5},face='angry' if key=='mayor_bans' else 'talk')
+    pose(mayor,.18,{'rarm.swing':130,'rarm.twist':-22,'head.nod':-5},face='angry' if key=='mayor_bans' else 'happy')
     if key!='festival_banner':pose(mayor,d*.53,{'rarm.swing':100,'larm.swing':97,'arms.raise':10},dur=.12)
     if key in ('mayor_wide','mayor_declare','festival_banner','mayor_bans'):
-        crowd=villagers(S,[(-5,8,0),(-1.5,10,0),(3,8,0),(6.5,11,0)],yaw=180)
+        # The source keeps an open aisle, with two smaller onlookers by the
+        # stairs and two bodies cropped at the nearer edges.
+        crowd=villagers(S,[(5.29,-1.75,.07),(-5.53,-1.29,.07),
+                          (5.22,6.09,.07),(-3.37,8.11,.07)],yaw=180)
         if key=='mayor_wide':
             camera(S,(0,-2,5.3),(2,23,8.6),50,(0,-2,5.3),(1.8,22,8.3))
         elif key=='festival_banner':
             mayor.key(0,{'root.x':-1.1})
             open_arms=A._full('neutral')
             open_arms.update({'arms.raise':87,'arms.swing':0,'arms.twist':0,'head.nod':-4})
-            pose(mayor,.20,open_arms,face='talk',dur=.16)
+            pose(mayor,.20,open_arms,face='happy',dur=.16)
             mayor.nospring(['larm','rarm'],0,d)
             camera(S,(0,-6.7,10.704),(0,10.331,4.618),73.952,(0,-6.7,10.704),(0,10.181,4.598))
         else:
@@ -1186,16 +1195,19 @@ def make_festival(S):
             pose(a,.08+(i%3)*.035,{'head.nod':-27,'arms.swing':10},face='shock',dur=.14)
         # Two citizens frame the bottom of a low upward view. The boy and
         # wheel must remain visible together above the real height of the dam.
-        for a,x,y,yaw in ((crowd[0],-8.50,-20.10,-93.3),
-                          (crowd[1],-6.20,-20.10,86.7)):
+        for a,x,y,yaw,turn in ((crowd[0],-6.10,-25.414,-130,36.7),
+                               (crowd[1],-3.60,-25.414,130,-43.3)):
             a.key(0,{'root.x':x,'root.y':y,'root.yaw':yaw,'head.nod':-8})
-            pose(a,0,{'head.nod':-8,'arms.swing':3,'arms.raise':0},face='shock',dur=.01)
-            pose(a,.10,{'head.nod':-48},face='shock',dur=.22)
+            pose(a,0,{'head.nod':-8,'head.turn':turn,'arms.swing':3,'arms.raise':0},face='shock',dur=.01)
+            pose(a,.10,{'head.nod':-48,'head.turn':turn},face='shock',dur=.22)
             a.nospring(['head'],0,d+.2)
-        hero=S.person('hero',loc=(-7.05,.25,18),yaw=180,face='happy')
-        pose(hero,0,'both_arms_up',face='happy')
-        camera(S,(-7.4,2,8.30),(-7.4,-24.3,6.0),64.4,
-                 (-7.4,2,8.30),(-7.4,-24.15,6.0))
+        # Shot-specific taller crest, re-coursed from existing dam masonry by
+        # wet_lookup_v8. Actors retain scale1; the feet meet its real walkway.
+        hero=S.person('hero',loc=(-4.497,-1.0,35.4),yaw=180,face='happy')
+        hero.key(0,{'root.ground':0});hero.nospring(['root.z'],0,d+.2)
+        pose(hero,0,{'arms.swing':122,'arms.raise':15,'torso.pitch':0,'head.nod':7},face='happy')
+        camera(S,(-4.93,0,17.108),(-4.93,-33.55,4.2),66.528,
+                 (-4.93,0,17.108),(-4.93,-33.41,4.2))
     elif key=='wet_newspaper':
         # The folded page spans z=.08..18, entirely below the shallow surface
         # at z=.29. No panel crosses the water plane and produces blue strips.

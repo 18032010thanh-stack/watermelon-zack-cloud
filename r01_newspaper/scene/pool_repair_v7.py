@@ -115,8 +115,47 @@ def fit_duck(duck, glasses):
         ob.data.update()
         ob['pool_v7_derivative']='CreativeTrio duck: continuous neck/head fit; original faces'
     # Imported Skye sunglasses stay on the head; this is their local fit only.
-    glasses.scale=(1.10,1.10,1.10);glasses.location=(0,-.35,1.12)
+    glasses.scale=(1.10,1.10,1.35);glasses.location=(0,-.35,.912)
+    fit_glasses(glasses)
     duck['pool_v7_fitted']=True
+
+
+def fit_glasses(glasses):
+    """Fit the retained Skye lenses into broad green mirrored sunglasses."""
+    import r01_sets as R
+    import sets as S
+    # The acquired glasses retain all 2,621 original faces and their UVs.
+    # Add only lens camber so the mirror catches a shaped real reflection.
+    for vertex in glasses.data.vertices:
+        x,y,z=vertex.co
+        if y>.45 and z>.65 and abs(x)<.60:
+            dx=(abs(x)-.323)/.245;dz=(z-.832)/.157
+            vertex.co.y+=.065*max(0.0,1-dx*dx-dz*dz)
+    glasses.data.normals_split_custom_set_from_vertices([(0,0,0)]*len(glasses.data.vertices))
+    glasses.data.update()
+    ma=R.material('pool_v8_green_mirrored_glasses','#167eaa',.10)
+    nt=ma.node_tree;bs=nt.nodes['Principled BSDF']
+    tc=nt.nodes.new('ShaderNodeTexCoord');sp=nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(tc.outputs['Object'],sp.inputs[0])
+    def math_node(op,a,b=None):
+        n=nt.nodes.new('ShaderNodeMath');n.operation=op
+        if isinstance(a,(int,float)):n.inputs[0].default_value=a
+        else:nt.links.new(a,n.inputs[0])
+        if b is not None:
+            if isinstance(b,(int,float)):n.inputs[1].default_value=b
+            else:nt.links.new(b,n.inputs[1])
+        return n.outputs[0]
+    xx=math_node('DIVIDE',math_node('SUBTRACT',math_node('ABSOLUTE',sp.outputs['X']),.323),.245)
+    zz=math_node('DIVIDE',math_node('SUBTRACT',sp.outputs['Z'],.832),.157)
+    radius=math_node('ADD',math_node('POWER',math_node('ABSOLUTE',xx),4),math_node('POWER',math_node('ABSOLUTE',zz),4))
+    lens=math_node('LESS_THAN',radius,.54)
+    color=nt.nodes.new('ShaderNodeMixRGB')
+    color.inputs[1].default_value=S.hexcol('#65e714');color.inputs[2].default_value=S.hexcol('#167eaa')
+    nt.links.new(lens,color.inputs[0]);nt.links.new(color.outputs[0],bs.inputs['Base Color'])
+    nt.links.new(math_node('MULTIPLY',lens,.86),bs.inputs['Metallic'])
+    bs.inputs['Coat Weight'].default_value=.65;bs.inputs['Coat Roughness'].default_value=.08
+    glasses.data.materials.clear();glasses.data.materials.append(ma)
+    glasses['geometry_origin']='Skye 13395037201; original topology/UV; convex mirror fit and green frame material'
 
 
 def fit_house(root,height,tint,index):

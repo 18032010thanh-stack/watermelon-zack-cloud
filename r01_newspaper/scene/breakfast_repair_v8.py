@@ -17,6 +17,7 @@ def _asset(filename,name,loc=(0,0,0)):
 def plate(loc):
     root=_asset('breakfast_plate_adapted.glb','opening_acquired_breakfast_plate_v8',loc)
     root.scale=(.56371,)*3
+    root.rotation_euler.z=math.pi
     return root
 
 
@@ -27,8 +28,9 @@ def carton():
 
 
 def update_carton(ob,hand):
-    from mathutils import Vector
-    ob.location=hand.matrix_world@Vector((0,-.03,-.87))
-    # The real carton leans toward the mouth while the blue roof cap remains
-    # on the viewer-facing side. Its form is acquired, never a primitive box.
-    ob.rotation_euler=(math.radians(-15),math.radians(-12),math.radians(-15))
+    from mathutils import Vector,Euler
+    ob.location=hand.matrix_world@Vector((.012731,-.225976,-.832208))
+    # Native XZY right-arm contact, with the actual roof cap facing screen
+    # right. Retain this hand-local orientation through the breathing motion.
+    local=Euler(tuple(math.radians(a)for a in (-126.18665,-10.08408,-9.67331)),'XYZ').to_matrix()
+    ob.rotation_euler=(hand.matrix_world.to_3x3()@local).to_euler('XYZ')

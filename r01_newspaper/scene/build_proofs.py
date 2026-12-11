@@ -31,14 +31,20 @@ def opening(anim):
         a=S.actor('reader_%d'%i,avatar=av,x=x,y=y,yaw=yaw)
         read_pose(a,i*.8);a.show(2,False);readers.append(a.name)
     # The breakfast insert has a separate furnished room, not a re-angle of the street.
-    for i,(x,y,av) in enumerate([(1001.2,.2,'mom'),(999.1,.2,'dad')]):
-        a=S.actor('breakfast_%d'%i,avatar=av,x=x,y=y,yaw=0)
+    for i,(x,y,av) in enumerate([(1001.2,.2,'mom'),(999.4,.2,'dad')]):
+        a=S.actor('breakfast_%d'%i,avatar=av,x=x,y=y,yaw=0 if i==0 else 25)
         read_pose(a,i)
         a.key(0,{'root.ground':0,'root.z':.2,'legs.swing':87,'head.nod':22})
         if i==0:
-            a.key(0,{'larm.swing':95,'larm.raise':-48,'larm.twist':42,
-                     'rarm.swing':35,'head.nod':6})
+            # The raised yellow portion is the native right forearm. Preserve
+            # head/rig proportions; solve the hand in front of the mouth using
+            # the author's XZY limb order, including the reading motion layer.
+            a.key(0,{'larm.swing':20,'larm.raise':0,'larm.twist':0,
+                     'rarm.swing':100.063,'rarm.raise':6.262,'rarm.twist':68.085,
+                     'head.nod':6})
         else:
+            a.key(0,{'root.z':.45,'head.nod':12,
+                     'rarm.swing':52.90570,'rarm.raise':6.65256,'rarm.twist':116.89509})
             readers.append(a.name)
     for i,(x,y,av) in enumerate([(1998.3,0,'teacher'),(2001,.5,'principal'),(2003.7,1,'mom')]):
         a=S.actor('residential_%d'%i,avatar=av,x=x,y=y,yaw=180)
@@ -98,9 +104,8 @@ def climax(anim):
     a.layer(wheel_contact)
     a.move(3.28,.18,{'arms.swing':15,'arms.raise':5,'torso.pitch':0,'head.nod':0})
     # Citizens are staged below the dam, and visibly react after the flood.
-    for i,(x,y,av) in enumerate([(-2,-42,'teacher'),(-5.4,-40.9,'dad'),(1.4,-41.2,'mom'),
-                                (7,-46,'ben'),(-11,-47,'fogg'),(12,-43,'lunchlady'),
-                                (-16,-38,'skye'),(17,-38,'gary')]):
+    from climax_fidelity_v8 import CROWD_MARKS
+    for i,(x,y,av) in enumerate(CROWD_MARKS):
         n='leader' if i==0 else 'wet_citizen_%d'%i
         p=S.actor(n,avatar=av,x=x,y=y,yaw=180)
         p.face(0,'terror');p.key(0,{'arms.raise':30,'head.nod':-10})
@@ -134,6 +139,8 @@ def climax(anim):
               'world_parameters':'estimated reconstruction; controlled mesh water and stylized effects'}
     from wheel_view_v7 import fit_climax_bake
     d=fit_climax_bake(d)
+    from climax_fidelity_v8 import fit_bake as fit_climax_layout_v8
+    d=fit_climax_layout_v8(d)
     return d
 
 

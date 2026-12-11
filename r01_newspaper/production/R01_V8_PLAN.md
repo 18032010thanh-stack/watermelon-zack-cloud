@@ -11,7 +11,7 @@ chờ duyệt ảnh trong tài liệu lịch sử. Không phải xác nhận V7 
 
 Video tham chiếu mới: `Tờ-báo-ngày-mai_001_1080p(1).mp4`, 1080×1920,
 30 fps, 4.646 frame, thời lượng hình 154,866667 giây. Khóa thứ tự cảnh và nhịp
-cắt theo timeline này. Dùng lại âm thanh/phụ đề V7 có mã kiểm toàn vẹn.
+cắt theo timeline này. Khôi phục giọng đọc gốc từ các file TTS của dự án, căn lại nhịp với các cảnh đã sửa và khóa mã kiểm của WAV/phụ đề V8 trước khi ghép; giữ riêng bản gốc để đối chiếu.
 
 ## Những lỗi xác minh trực tiếp
 
