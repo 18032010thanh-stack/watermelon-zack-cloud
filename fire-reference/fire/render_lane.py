@@ -90,7 +90,14 @@ def main():
     assert all(0<=i<2910 for i in frames)
     a.output.mkdir(parents=True,exist_ok=True)
     scene,env,cam,figures=setup_scene(a.lane,samples=a.samples)
-    baked=json.loads((a.bake/(a.lane+'.json')).read_text()) if a.bake else None
+    baked=None
+    if a.bake:
+        manifest=json.loads((a.bake/'manifest.json').read_text())
+        raw=(a.bake/(a.lane+'.json')).read_bytes()
+        assert manifest['fps']==60 and manifest['start']==0 and manifest['end_exclusive']==2910
+        assert hashlib.sha256(raw).hexdigest()==manifest['lanes'][a.lane]['sha256']
+        baked=json.loads(raw)
+        assert len(baked)==2910
     for frame in frames:
         started=time.monotonic()
         pose=baked[frame] if baked is not None else pose_at(a.lane,frame/60)

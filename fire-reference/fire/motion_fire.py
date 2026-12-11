@@ -5,6 +5,9 @@ This is a procedural joint rig with analytic two-link IK, not a claim to
 possess the reference author's animation files. Evaluation is stateless.
 """
 import math
+import json
+from pathlib import Path
+from functools import lru_cache
 
 FPS = 60
 DURATION = 48.5
@@ -13,11 +16,15 @@ COLORS = {'madness':'BCEE09', 'obsession':'FD3F49', 'discipline':'3481FA',
           'motivation':'FDC325', 'npc':'A59DA2', 'purpose':'FFF8E4'}
 JOINTS = ('hip','shoulder','head','elbow_l','hand_l','elbow_r','hand_r',
           'knee_l','foot_l','knee_r','foot_r')
+REFERENCE_RUN_PERIOD = 37/60
+REFERENCE_RUN_DISTANCE = 1.64
+REFERENCE_RUN_SPEED = REFERENCE_RUN_DISTANCE/REFERENCE_RUN_PERIOD
+DISCIPLINE_APPROACH_OFFSET = (REFERENCE_RUN_SPEED-2.)*17.5
 ANCHORS = {
  'madness': {'slab':(30.95,.20), 'exit':55.8},
  'obsession': {'pile_first':(7.2,0), 'pile_second':(49.4,0), 'exit':49.3},
  'discipline': {'slab':(39.08,.22), 'fulcrum':(37.8,.40), 'exit':68.3},
- 'motivation': {'seat':(10.6,.52), 'slab':(13.5,.22), 'beam':(15.6,2.05), 'exit':17.6},
+ 'motivation': {'seat':(8.30,.19), 'slab':(13.5,.22), 'beam':(17.0,2.05+1.4*math.tan(.16)), 'exit':17.6},
 }
 
 def clamp(v, a=0., b=1.): return max(a,min(b,v))
@@ -38,6 +45,87 @@ def ik(start,end,a=.38,b=.38,bend=1):
     s=math.sqrt(max(0.,1-c*c))*bend
     ux,uz=dx/distance,dz/distance
     return (start[0]+a*(ux*c-uz*s),start[1]+a*(uz*c+ux*s))
+
+def _hermite_points(keys,x,zero_ends=False):
+    """C1 interpolation of unevenly spaced observed/reconstructed key points."""
+    if x<=keys[0][0]:return keys[0][1]
+    if x>=keys[-1][0]:return keys[-1][1]
+    i=next(i for i in range(len(keys)-1) if keys[i][0]<=x<keys[i+1][0])
+    xa,a=keys[i];xb,b=keys[i+1];h=xb-xa;u=(x-xa)/h
+    def slope(j):
+        if zero_ends and j in (0,len(keys)-1):return (0.,0.)
+        left=max(0,j-1);right=min(len(keys)-1,j+1)
+        dt=keys[right][0]-keys[left][0]
+        return tuple((keys[right][1][k]-keys[left][1][k])/dt for k in (0,1))
+    ma,mb=slope(i),slope(i+1)
+    h00=2*u**3-3*u**2+1;h10=u**3-2*u*u+u;h01=-2*u**3+3*u*u;h11=u**3-u*u
+    return tuple(h00*a[k]+h10*h*ma[k]+h01*b[k]+h11*h*mb[k] for k in (0,1))
+
+@lru_cache(maxsize=1)
+def _source_run_tracks():
+    path=Path(__file__).resolve().parents[1]/'reference'/'RUN_CYCLE_KEYPOSES.json'
+    data=json.loads(path.read_text(encoding='utf-8'))
+    mapping={'hip':'hip','shoulder':'shoulder','head':'head',
+             'near_elbow':'elbow_r','near_wrist':'hand_r','far_elbow':'elbow_l','far_wrist':'hand_l',
+             'near_knee':'knee_r','near_ankle':'foot_r','far_knee':'knee_l','far_ankle':'foot_l'}
+    tracks={joint:[] for joint in JOINTS}
+    samples=data['keyposes']
+    for key,ours in mapping.items():
+        clear=[]
+        for sample in samples:
+            value=sample['joints_hip_relative_xz_m'][key]
+            if value is not None:
+                clear.append((sample['source_frame_zero_based'],
+                              (sample['estimated_hip_world_dx_from_f0_m']+value[0],
+                               sample['hip_height_m']+value[1])))
+        for sample in samples:
+            f=sample['source_frame_zero_based']
+            value=next((v for ff,v in clear if ff==f),None)
+            # F24 obscured far arm is reconstructed between the clearF20/F30
+            # samples. It is never silently converted to a zero joint.
+            if value is None:value=_hermite_points(clear,f)
+            tracks[ours].append((f,value))
+        first=tracks[ours][0][1]
+        tracks[ours].append((37,(first[0]+REFERENCE_RUN_DISTANCE,first[1])))
+        # Periodic neighbours ensure derivative continuity at cycle closure.
+        before=tracks[ours][-2]
+        after=tracks[ours][1]
+        tracks[ours].insert(0,(before[0]-37,(before[1][0]-REFERENCE_RUN_DISTANCE,before[1][1])))
+        tracks[ours].append((after[0]+37,(after[1][0]+REFERENCE_RUN_DISTANCE,after[1][1])))
+    return tracks
+
+def reference_run(root_x,t):
+    """Source-derived Discipline gait with measured footplant anchors.
+
+    root_x retains the existing scenario coordinates. pose_at applies the
+    shared corridor offset so the actual root travels at the observed speed.
+    No screenshot texture, optical-flow frames, or author asset is used.
+    """
+    phase_frame=(t*60)%37;cycle_index=math.floor(t*60/37)
+    tracks=_source_run_tracks()
+    p={key:_hermite_points(track,phase_frame) for key,track in tracks.items()}
+    if phase_frame<=16:
+        far=(.23,0.)
+    elif phase_frame>=34:
+        far=(1.87,0.)
+    else:
+        far=_hermite_points([(16,(.23,0)),(20,(.41,.22)),(24,(.86,.32)),
+                              (30,(1.58,.25)),(34,(1.87,0))],phase_frame,zero_ends=True)
+    if 18.5<=phase_frame<=31:
+        near=(1.04,0.)
+    else:
+        phase=phase_frame if phase_frame<18.5 else phase_frame-37
+        near=_hermite_points([(-6,(-.60,0)),(0,(-.53,.18)),(5,(-.02,.32)),
+                               (10,(.59,.28)),(15,(1.01,.09)),(18.5,(1.04,0))],phase,zero_ends=True)
+        if phase_frame>31:near=(near[0]+REFERENCE_RUN_DISTANCE,near[1])
+    p['foot_l']=(far[0],max(0.,far[1]));p['foot_r']=(near[0],max(0.,near[1]))
+    # Preserve fixed endpoints and segment lengths instead of freely blending
+    # every knee. Slight drawn limb length variation remains in upper-body data.
+    p['knee_l']=ik(p['hip'],p['foot_l'],.445,.445,1)
+    p['knee_r']=ik(p['hip'],p['foot_r'],.445,.445,1)
+    nominal_travel=REFERENCE_RUN_SPEED*t
+    dx=root_x-.035+cycle_index*REFERENCE_RUN_DISTANCE-nominal_travel
+    return shift(p,dx)
 
 def actor(name,p,color,facing=1,outline=False,depth=-.70,injured=False,**extra):
     result={'id':name,'points':p,'color':color,'far_color':hex_mix(color,'282124',.48),
@@ -154,13 +242,41 @@ def punch(x,t,start=5.,facing=1,power=1.,target=None):
 def carry_pose(carrier,t):
     """Victim torso across shoulders: head behind/left, injured legs forward/right."""
     s=carrier['shoulder']; sway=.025*math.sin(t*math.tau*1.95)
-    return {'hip':(s[0]+.37,s[1]+.02),
+    return {'hip':(s[0]+.35,s[1]-.08),
             'shoulder':(s[0]-.30,s[1]-.19),
             'head':(s[0]-.57,s[1]-.63+sway),
             'elbow_l':(s[0]-.61,s[1]-.89+sway),'hand_l':(s[0]-.57,s[1]-1.06+sway),
             'elbow_r':(s[0]-.44,s[1]-.83+sway),'hand_r':(s[0]-.40,s[1]-.99+sway),
-            'knee_l':(s[0]+.57,s[1]-.24),'foot_l':(s[0]+.57+sway,s[1]-.63),
-            'knee_r':(s[0]+.47,s[1]-.31),'foot_r':(s[0]+.49+sway,s[1]-.70)}
+            'knee_l':(s[0]+.28,s[1]-.32),'foot_l':(s[0]+.30+sway,s[1]-.70),
+            'knee_r':(s[0]+.39,s[1]-.28),'foot_r':(s[0]+.40+sway,s[1]-.65)}
+
+def carry_support(p):
+    """Observed source arm silhouette, with rear tip below head centre."""
+    p=dict(p);s=(p['head'][0],p['shoulder'][1]);p['shoulder']=s
+    p['elbow_l']=add(s,(-.35,.11));p['hand_l']=add(s,(-.12,-.06))
+    p['elbow_r']=add(s,(.08,-.32));p['hand_r']=add(s,(.18,-.02))
+    return p
+
+def motivation_rest(t):
+    x=8.30;breath=.004*math.sin(t*2.5)
+    return {'hip':(x,.19),'shoulder':(x+.05,.92+breath),'head':(x+.06,1.15+breath),
+            'elbow_l':(x-.06,.51),'hand_l':(x+.33,.46),
+            'elbow_r':(x-.03,.49),'hand_r':(x+.30,.45),
+            'knee_l':(x+.37,.39),'foot_l':(x+.69,.035),
+            'knee_r':(x+.40,.34),'foot_r':(x+.75,.015)}
+
+MADNESS_PIN_CAMERA_X=31.11032331434413+122/(1080/5.82)
+def madness_pin_pose(t):
+    # Visible joints measured from F945. The mostly obscured far arm is a
+    # reconstructed brace, explicitly not claimed as an observed landmark.
+    pixels={'head':(703,471),'shoulder':(663,497),'hip':(537,531),
+            'elbow_r':(640,558),'hand_r':(694,575),'elbow_l':(616,552),'hand_l':(666,575),
+            'knee_r':(549,580),'foot_r':(468,574),'knee_l':(495,567),'foot_l':(418,573)}
+    scale=1080/5.82
+    p={k:(MADNESS_PIN_CAMERA_X+(v[0]-540)/scale,(584-v[1])/scale) for k,v in pixels.items()}
+    breath=.008*math.sin((t-15.75)*3.0)
+    for k in ('head','shoulder'):p[k]=add(p[k],(0,breath))
+    return p
 
 def camera(x,width=10.8,z=.82): return {'x':x,'z':z,'width':width}
 def prop(x,z=0.,angle=0.,visible=True,**extra):
@@ -172,41 +288,54 @@ def _npc_runs(t,cam,lane,until=15.):
     actors=[]
     for i,(offset,speed) in enumerate([(-4.42,2.05),(-3.08,2.28),(-1.96,2.16),(2.77,2.02),(4.33,2.19)]):
         x=offset+speed*t
+        gait_speed=speed
+        if lane==2:
+            # The hero overtakes the left group while the front group pulls
+            # ahead; no camera-following gray crowd persists into the rescue.
+            dt=max(0.,t-2);direction=-1 if i<3 else 1
+            distance=.225*dt*dt if dt<2 else .9*(dt-1)
+            x+=direction*distance;gait_speed+=direction*.9*clamp(dt/2)
         if abs(x-cam['x'])<cam['width']*.65:
-            actors.append(actor(f'npc_{lane}_{i}',run(x,t,speed,phase=.17*i+.11*lane),COLORS['npc'],depth=-.65+i*.004))
+            actors.append(actor(f'npc_{lane}_{i}',run(x,t,gait_speed,phase=.17*i+.11*lane),COLORS['npc'],depth=-.65+i*.004))
     return actors
 
 def _madness(t):
-    color=COLORS['madness']; props={};events={};injured=t>=21.3
+    color=COLORS['madness']; props={};events={};injured=t>=15.63
     if t<15.25:
         x=2.05*t;p=run(x,t,2.05,phase=.27)
         jump=.50*math.sin(math.pi*clamp((t-5.60)/.86)) if 5.6<t<6.46 else 0
         p=shift(p,dz=jump)
         cam=camera(x+1.065)
     elif t<16.25:
-        x=31.2625;u=ramp(t,15.25,16.10)
-        p=blend(run(x,15.25,2.05,phase=.27),crawl(32.05,t),u)
-        # Right foot remains pinned throughout the fall.
-        p['foot_r']=(31.51533333333333,.035)
-        cam=camera(mix(x+.8,32.4,ramp(t,15.25,16.10)),mix(10.8,7.2,ramp(t,15.25,16.10)))
+        x=31.2625;u=ramp(t,15.25,15.70)
+        p=blend(run(x,15.25,2.05,phase=.27),madness_pin_pose(t),u)
+        p['foot_l']=mixp(run(x,15.25,2.05,phase=.27)['foot_l'],madness_pin_pose(t)['foot_l'],ramp(t,15.25,15.42))
+        cam=camera(mix(x+1.065,MADNESS_PIN_CAMERA_X,u),mix(10.8,5.82,u),mix(.82,145/(1080/5.82),u))
     elif t<21.75:
-        x=32.05+.22*math.sin((t-16.25)*2.8)
+        x=32.206
         pull=ramp(t,20.75,21.32)
-        p=crawl(x+.45*pull,t)
-        free_foot=p['foot_r']
-        p['foot_r']=mixp((31.51533333333333,.035),free_foot,ramp(t,21.30,21.55))
-        p['knee_r']=ik(p['hip'],p['foot_r'],.44,.44,1)
-        cam=camera(32.5,7.2)
+        p=madness_pin_pose(t)
+        tug=.10*math.sin((t-16.25)*2.8)+.45*pull
+        for key in ('hip','shoulder','head'):p[key]=add(p[key],(tug,0))
+        for side,phase in [('l',0),('r',math.pi)]:
+            p['hand_'+side]=add(p['hand_'+side],(.05*math.sin(t*2.8+phase),0))
+            p['elbow_'+side]=ik(p['shoulder'],p['hand_'+side],.35,.35,-1)
+        p['foot_l']=add(p['foot_l'],(.45*ramp(t,21.30,21.55),0))
+        p['knee_l']=ik(p['hip'],p['foot_l'],.445,.445,1)
+        cam=camera(MADNESS_PIN_CAMERA_X,5.82,145/(1080/5.82))
         events['injury_jerk']=20.95<t<21.50
     elif t<40.75:
-        x=32.50+(56.50-32.50)*clamp((t-21.75)/19.)
+        x=32.65+(56.50-32.65)*clamp((t-21.75)/19.)
         p=crawl(x,t);cam=camera(x+.80,mix(7.2,10.0,ramp(t,21.75,23.0)))
     else:
-        x=56.50
-        p=blend(crawl(x,t),seated(x+.40,t,ground=True),ramp(t,40.75,41.8))
-        cam=camera(x+.65,9.0,z=.93)
-    props['slab']=prop(30.95,mix(3.4,.20,ramp(t,15.25,15.63)),angle=-.06,visible=t>=15.25)
-    hero=actor('hero',p,color,injured=injured,pinned_leg=('r' if 15.25<=t<21.3 else None))
+        x=57.20
+        final={'hip':(x+.62,.13),'shoulder':(x+.08,.54),'head':(x-.05,.79),
+               'elbow_l':(x-.06,.28),'hand_l':(x+.23,.05),'elbow_r':(x,.26),'hand_r':(x+.30,.05),
+               'knee_l':(x+1.04,.15),'foot_l':(x+1.15,.14),
+               'knee_r':(x+1.03,.32),'foot_r':(x+1.32,.035)}
+        p=blend(crawl(56.5,t),final,ramp(t,40.75,41.8));cam=camera(x-.47,9.0,z=.93)
+    props['slab']=prop(30.981,mix(3.4,.20,ramp(t,15.25,15.63)),angle=.06,visible=t>=15.25,scale=(.96/1.8,1.,.34/.4))
+    hero=actor('hero',p,color,injured=injured,injured_leg='l',pinned_leg=('l' if 15.25<=t<21.3 else None))
     rank='2ND' if t>=2413/60 else ''
     return {'actors':_npc_runs(t,cam,0)+[hero],'camera':cam,'props':props,'events':events,
             'labels':{'title':'MADNESS','rank':rank,'saved':None,'color':color}}
@@ -259,13 +388,14 @@ def _discipline(t):
     fulcrum=(37.8,.40);angle=mix(-.45,.20,ramp(t,21.8,22.65))
     angle=mix(angle,-.45,ramp(t,23.75,24.05))
     # Authoritative geometric lever contacts: left grip and right load tip.
-    # Imported bar has .13m thickness: its lower surface rests on the fixed
+    # Measured imported bar has .08m vertical thickness after glTF conversion:
     # fulcrum, and its upper load surface meets the slab underside.
     normal=(-math.sin(angle),math.cos(angle))
-    axis=add(fulcrum,(normal[0]*.065,normal[1]*.065))
+    axis=add(fulcrum,(normal[0]*.04,normal[1]*.04))
     grip=(axis[0]-1.48*math.cos(angle),axis[1]-1.48*math.sin(angle))
     tip_center=(axis[0]+.62*math.cos(angle),axis[1]+.62*math.sin(angle))
-    tip=add(tip_center,(normal[0]*.065,normal[1]*.065))
+    # Actual bevel at the long-axis endpoint measures .0346667m above centre.
+    tip=add(tip_center,(normal[0]*.0346667,normal[1]*.0346667))
     clearance=max(0.,tip[1]-.13)
     # Rotate the slab about its right underside, with the lever load tip
     # lying exactly on the resulting underside line (no floating load).
@@ -278,7 +408,7 @@ def _discipline(t):
            'lever':prop(axis[0],axis[1],angle,visible=True,length=2.1,pivot_fraction=1.48/2.1,
                         grip=grip,load_tip=tip)}
     if t<17.5:
-        x=2*t;p=run(x,t,2,phase=.06);cam=camera(x+.715)
+        x=2*t;p=reference_run(x,t);cam=camera(x+.715)
     elif t<19.8:
         x=mix(35.,36.25,ramp(t,17.5,18.55))
         p=blend(run(x,t,1.0,phase=.06),standing(x,t,stance=.27,lean=.08),ramp(t,17.5,18.55))
@@ -286,7 +416,7 @@ def _discipline(t):
     elif t<21.25:
         x=36.35;u=ramp(t,19.8,20.50);v=ramp(t,20.50,21.25)
         p=standing(x,t,stance=.43,lean=-.10+.20*v,hip_z=.90-.74*u+.69*v)
-        end_center=(37.8-.065*math.sin(-.45)-.43*math.cos(-.45),.40+.065*math.cos(-.45)-.43*math.sin(-.45))
+        end_center=(37.8-.04*math.sin(-.45)-.43*math.cos(-.45),.40+.04*math.cos(-.45)-.43*math.sin(-.45))
         center=mixp((36.95,.075),end_center,v)
         a=-.45*v
         grip=(center[0]-1.05*math.cos(a),center[1]-1.05*math.sin(a))
@@ -301,10 +431,10 @@ def _discipline(t):
         p=hands(p,grip,add(grip,(.20*math.cos(angle),.20*math.sin(angle))),1)
         cam=camera(37.8,9.2)
         events['lever_contacts']={'fulcrum':fulcrum,'axis':axis,'grip':grip,'load_tip':tip,
-                                  'load_tip_center':tip_center,'bar_half_thickness':.065,'clearance':clearance}
+                                  'load_tip_center':tip_center,'bar_half_thickness':.04,'load_tip_upper_normal':.0346667,'clearance':clearance}
     elif t<24.30:
         x=36.45;u=ramp(t,24.05,24.30)
-        start_center=(37.8-.065*math.sin(-.45)-.43*math.cos(-.45),.40+.065*math.cos(-.45)-.43*math.sin(-.45))
+        start_center=(37.8-.04*math.sin(-.45)-.43*math.cos(-.45),.40+.04*math.cos(-.45)-.43*math.sin(-.45))
         center=mixp(start_center,(37.0,.075),u);a=mix(-.45,0.,u)
         grip=(center[0]-1.05*math.cos(a),center[1]-1.05*math.sin(a))
         p=standing(x,t,stance=.42,lean=mix(.12,-.23,u),hip_z=mix(.85,.16,u))
@@ -320,20 +450,22 @@ def _discipline(t):
         x=40.3;u=ramp(t,25.5,26.5);v=ramp(t,26.5,27.75)
         p=standing(x,t,stance=.35,lean=.24,hip_z=.62+.26*v)
         s=p['shoulder']
-        p=hands(p,mixp((x+.28,1.05),(s[0]-.35,s[1]+.15),v),
-                mixp((x+.56,1.12),(s[0]+.48,s[1]-.18),v),-1)
+        p=hands(p,(x+.28,1.05),(x+.56,1.12),-1)
+        support=carry_support(p)
+        for key in ('shoulder','elbow_l','hand_l','elbow_r','hand_r'):p[key]=mixp(p[key],support[key],v)
         cam=camera(40.7,8.4)
     elif t<46.2:
         x=40.3+1.64*(min(t,44.866666667)-27.75)
         x+=1.05*ramp(t,44.866666667,46.2)
         p=run(x,t,1.64,phase=.06,load=True)
         if t>44.866666667:p=blend(p,standing(x,t,stance=.28,lean=.07),ramp(t,44.866666667,46.2))
-        s=p['shoulder'];p=hands(p,(s[0]-.35,s[1]+.15),(s[0]+.48,s[1]-.18),-1)
-        cam=camera(x+.45,9.7 if t<44 else 9.0,z=.90)
+        p=carry_support(p)
+        exit_close=ramp(t,44.0,44.866666667)
+        cam=camera(x+mix(-.335,.45,exit_close),mix(10.8,9.0,exit_close),z=mix(.82,.90,exit_close))
     else:
         x=40.3+1.64*(44.866666667-27.75)+1.05
         p=standing(x,t,stance=.28,lean=.07)
-        s=p['shoulder'];p=hands(p,(s[0]-.35,s[1]+.15),(s[0]+.48,s[1]-.18),-1)
+        p=carry_support(p)
         u=ramp(t,47.3,48.48)
         q={'hip':(x,.40),'shoulder':(x+.04,.98),'head':(x+.07,1.22),
            'knee_l':(x-.02,.06),'foot_l':(x-.49,.035),'knee_r':(x+.44,.42),'foot_r':(x+.14,.04),
@@ -348,7 +480,11 @@ def _discipline(t):
             victim=blend(victim,carry_pose(p,t),ramp(t,26.50,27.75))
         elif 27.75<=t<47.3:victim=carry_pose(p,t)
         elif t>=47.3:
-            final=seated(x+.43,t,ground=True)
+            final=seated(x+.20,t,ground=True)
+            # Victim's torso/head settles behind the kneeling carrier while
+            # the injured leg stays extended toward the right as in the source.
+            final['shoulder']=(x-.14,.83);final['head']=(x-.16,1.06)
+            final['hip']=(x+.22,.20)
             victim=blend(carry_pose(p,t),final,ramp(t,47.3,48.48))
     if t<19.8:props['lever']=prop(36.95,.075,0,True,length=2.1,pivot_fraction=.5)
     elif t>=24.30:props['lever']=prop(37.0,.075,0,True,length=2.1,pivot_fraction=.5)
@@ -366,31 +502,32 @@ def _motivation(t):
     slab_x=14.4-.9*math.cos(slab_angle)-.20*math.sin(slab_angle)
     slab_z=.02-.9*math.sin(slab_angle)+.20*math.cos(slab_angle)
     props={'slab':prop(slab_x,mix(3.0,slab_z,ramp(t,14.8,15.2)),slab_angle,visible=t>=14.8,width=1.8,height=.40),
-           'beam':prop(15.6,mix(3.6,2.05,ramp(t,38.6,39.18)),.16,visible=t>=38.6)}
+           'beam':prop(17.0,mix(3.6,2.05,ramp(t,38.6,39.18))+1.4*math.tan(.16),.16,visible=t>=38.6,width=6.5,height=.35)}
     if t<3.2:
         x=2.1*t;p=run(x,t,2.1,phase=.27,energy=1.1);cam=camera(x+1.025)
     elif t<9.8:
         # Integrated deceleration: same cadence envelope as forward velocity.
-        u=clamp((t-3.2)/6.6);x=6.72+4.12*(1-(1-u)**3.36)
-        speed=4.12*3.36/6.6*(1-u)**2.36
+        u=clamp((t-3.2)/6.6);x=6.72+1.82*(1-(1-u)**7.615384615)
+        speed=1.82*7.615384615/6.6*(1-u)**6.615384615
         dt=t-3.2;cycle=3.2*2.30625+.27+2.25*(1.025*dt-.09375*dt*dt/6.6)
         p=run(x,t,speed,phase=.27,energy=1.1-.75*u,cycle=cycle)
         q=standing(x,t,stance=.22,lean=.30,hip_z=.83)
         p=blend(p,q,ramp(t,7.1,9.3))
-        p=blend(p,seated(10.6,t),ramp(t,9.2,9.8))
-        color=hex_mix(color,COLORS['npc'],ramp(t,5.4,9.8))
-        cam=camera(mix(x+.8,11.7,ramp(t,7.5,9.8)),10.8)
-    elif t<16.2:
-        x=10.6;p=seated(x,t)
+        p=blend(p,motivation_rest(t),ramp(t,9.2,9.8))
+        color=hex_mix(color,'8A8074',ramp(t,5.4,9.8))
+        close=ramp(t,7.5,9.8)
+        cam=camera(mix(x+.8,10.6378,close),mix(10.8,8.2,close),mix(.82,1.025,close))
+    elif t<16.6:
+        x=8.30;p=motivation_rest(t)
         if t>=14.8:
-            p['head']=add(p['head'],(.05*ramp(t,14.8,15.5),.025))
-        color=hex_mix(COLORS['npc'],color,ramp(t,15.1,16.2));cam=camera(11.7,10.8)
+            p['head']=add(p['head'],(.008*ramp(t,15.0,15.5),0))
+        color=hex_mix('8A8074',color,ramp(t,15.65,16.25));cam=camera(10.6378,8.2,1.025)
     elif t<18.6:
-        x=mix(10.6,12.12,ramp(t,16.6,18.6))
-        p=blend(seated(10.6,t),standing(10.6,t),ramp(t,16.2,16.85))
-        p=blend(p,run(x,t,.95,phase=.27,energy=.6),ramp(t,16.85,17.15)*(1-ramp(t,18.1,18.6)))
+        x=mix(8.30,12.12,ramp(t,16.9,18.6))
+        p=blend(motivation_rest(t),standing(8.30,t),ramp(t,16.6,17.1))
+        p=blend(p,run(x,t,2.25,phase=.27,energy=.6),ramp(t,17.1,17.3)*(1-ramp(t,18.1,18.6)))
         if t>18.1:p=blend(p,standing(x,t,stance=.42,lean=.25,hip_z=.67),ramp(t,18.1,18.6))
-        cam=camera(mix(11.7,13.1,ramp(t,16.2,18.6)),mix(10.8,8.7,ramp(t,16.2,18.6)))
+        cam=camera(mix(10.6378,13.1,ramp(t,16.6,18.6)),mix(8.2,8.7,ramp(t,16.6,18.6)),mix(1.025,.88,ramp(t,16.6,18.6)))
     elif t<36.7:
         x=12.12
         # Slowly changing attempts: reach/brace, strain, exhaustion, renewed effort.
@@ -430,6 +567,9 @@ def _motivation(t):
     if 14.8<=t<38.8:
         vx=11.85-.82*ramp(t,34.5,35.75)
         victim=mirror(prone_victim(vx,t),vx)
+        victim['hip']=(vx,.18)
+        victim['shoulder']=(vx-.52,.20)
+        victim['head']=(vx-.76,.26+.004*math.sin(t*2.5))
         if t>=36.25:
             vstand=standing(11.40,t,hip_z=.80)
             victim=blend(victim,vstand,ramp(t,36.25,37.1))
@@ -455,7 +595,7 @@ _TRANSITIONS={
  'madness':((15.25,.18),(16.25,.15),(21.75,.22),(40.75,.24)),
  'obsession':((2.5,.28),(5.,.20),(12.6,.22),(1483/60,.35),(26.5,.24),(28.2,.23),(2452/60,.22)),
  'discipline':((17.5,.22),(19.8,.20),(21.25,.12),(24.30,.28),(25.5,.23),(27.75,.28),(44.,.35),(46.2,.20)),
- 'motivation':((3.2,.15),(16.2,.12),(18.6,.30),(36.7,.45),(38.6,.22)),
+ 'motivation':((3.2,.15),(16.6,.12),(18.6,.30),(36.7,.45),(38.6,.22)),
 }
 # Source-measured first authored key poses, pixels in the original1080x1920.
 # R denotes the bright/near limb; L denotes the darker/far limb.
@@ -487,7 +627,7 @@ def _smooth_transition(lane,t,result):
                     a['points']=blend(old[a['id']]['points'],a['points'],weight)
             result['camera']={k:mix(before['camera'][k],result['camera'][k],weight) for k in ('x','z','width')}
             break
-    if t<.28:
+    if t<.28 and lane!='discipline':
         opening=_EVALUATORS[lane](0)
         cam=opening['camera'];top=250+378*LANES.index(lane)
         base={k:(cam['x']+(v[0]-540)/100,.82+(189-(v[1]-top))/100) for k,v in _OPENING[lane].items()}
@@ -503,6 +643,22 @@ def _smooth_transition(lane,t,result):
                 hero['points'][key]=mixp(base[key],hero['points'][key],ramp(t,.07,.12))
     return result
 
+def _discipline_corridor_shift(result,t):
+    """Keep the whole action station together after the measured faster run."""
+    dx=(REFERENCE_RUN_SPEED-2.)*min(t,17.5)
+    for a in result['actors']:a['points']=shift(a['points'],dx)
+    result['camera']['x']+=dx
+    for state in result['props'].values():
+        state['x']+=dx
+        for key in ('grip','load_tip'):
+            if key in state:state[key]=add(state[key],(dx,0.))
+    for event in result['events'].values():
+        if isinstance(event,dict):
+            for key in ('fulcrum','axis','grip','load_tip','load_tip_center','point'):
+                if key in event:event[key]=add(event[key],(dx,0.))
+    result['corridor_offset_x']=dx
+    return result
+
 def pose_at(lane_id,t):
     """Evaluate the complete lane at seconds t, inclusive first / exclusive end.
     Only output JSON-compatible values; no persistent simulation/scene state."""
@@ -513,7 +669,9 @@ def pose_at(lane_id,t):
     if lane not in LANES:raise ValueError(f'Unknown lane {lane_id!r}')
     t=clamp(float(t),0.,DURATION-1/FPS)
     result=_smooth_transition(lane,t,_EVALUATORS[lane](t))
-    result.update(lane=lane,t=t,frame=round(t*FPS),exit_x=ANCHORS[lane]['exit'])
+    if lane=='discipline':result=_discipline_corridor_shift(result,t)
+    exit_x=ANCHORS[lane]['exit']+(DISCIPLINE_APPROACH_OFFSET if lane=='discipline' else 0.)
+    result.update(lane=lane,t=t,frame=round(t*FPS),exit_x=exit_x)
     return result
 
 if __name__=='__main__':

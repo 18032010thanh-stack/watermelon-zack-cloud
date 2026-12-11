@@ -24,3 +24,12 @@ Sửa import transform, thay tủ bằng asset có sẵn thích hợp hơn; bổ
 ## Kế tiếp
 
 Sau ảnh contact, dùng đoạn chuyển động thật để kiểm tính liên tục và đo tốc độ batch hiện tại. Quyết định phạm vi chia job từ số đo đó. Chưa dispatch toàn bộ phim; chưa đóng gói một quy trình sản xuất phim mới.
+
+
+## R2 — sáu ảnh đã giao
+
+Run [48739625757](https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48739625757), commit `6c26d7fdf3205eec986057b4c89c5f23479bdcde`: cả sáu job ảnh thành công. F0,945,1380,1698,2388,2909 đã tải, kiểm digest/CRC/decode và đưa vào chat khi sẵn. Nhãn và kết quả bốn tuyến đã được kiểm bằng khung cuối; chưa đồng nghĩa duyệt motion.
+
+Ảnh cho thấy còn sai staging/camera của Madness ngã và Motivation ngồi; camera/đạo cụ ngoài cửa; beam ngắn; khe hở thật ở đòn bẩy. Đã đo mesh nhập: lever cao .08m và sâu .13m, thay vì coi .13m là chiều cao. R3 sửa theo mesh thật, không chỉ kiểm tọa độ target.
+
+Chu kỳ chạy nguồn của Discipline có 8 sample đã ghi rõ đo/nội suy, khoảng37frame/0,6167s. Motion R3 áp dụng chu kỳ này và bàn chân trụ được kiểm trong world. Hai đoạn xem thử tiếp theo 0–2s và22–24s ở30fps dùng để đánh giá chạy/đòn bẩy và đo chi phí render batch; bản đủ vẫn dự kiến60fps.

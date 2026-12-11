@@ -33,7 +33,7 @@ jobs:
           import json,os
           c=json.load(open('fire-reference/reference_task.json'))
           assert c['task_id']=='fire-reference-20261211'
-          assert c['mode'] in ('stills','preview','full')
+          assert c['mode'] in ('stills','review','preview','full')
           assert c['frame_count']==2910 and c['fps']==60
           f=c['proof_frames'];assert f and len(f)<=6 and all(type(x)is int and 0<=x<2910 for x in f)
           with open(os.environ['GITHUB_OUTPUT'],'a') as out:
@@ -57,7 +57,7 @@ jobs:
 
   proof:
     needs: plan
-    if: needs.plan.outputs.mode == 'stills'
+    if: needs.plan.outputs.mode == 'stills' || needs.plan.outputs.mode == 'review'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -110,7 +110,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.mode != 'stills'
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: ${{ needs.plan.outputs.mode == 'full' && 90 || 25 }}
     strategy:
       fail-fast: false
       max-parallel: 4
@@ -152,6 +152,15 @@ jobs:
           name: fire-r${{ needs.plan.outputs.revision }}-sequence-${{ matrix.segment.start }}-${{ matrix.segment.end }}-${{ github.run_attempt }}
           path: fire-reference/output/sequence/deliver/
           if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Preserve rendered frames if encoding or a later step fails
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fire-r${{ needs.plan.outputs.revision }}-recovery-${{ matrix.segment.start }}-${{ matrix.segment.end }}-${{ github.run_attempt }}
+          path: fire-reference/output/sequence/
+          if-no-files-found: ignore
           compression-level: 0
           retention-days: 14
       - name: Collect V10 status

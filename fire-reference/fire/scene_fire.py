@@ -10,7 +10,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 ASSETS = Path(__file__).resolve().parents[1] / 'assets' / 'models'
-LANES = {'madness': 55.8, 'obsession': 49.3, 'discipline': 68.3, 'motivation': 17.6}
+LANES = {'madness': 55.8, 'obsession': 49.3, 'discipline': 79.840540541, 'motivation': 24.0}
 
 
 def _linear(c):
@@ -163,7 +163,9 @@ def _duplicate(root, name, x, z=0):
 def _architecture_slab(name, width=1.8, height=.44, color='68625E'):
     """Broken structural concrete with beveled edges and hairline fractures."""
     root = _empty(name)
-    outline = [(-width/2,-height/2),(width/2-.12,-height/2),
+    # Both underside corners are real vertices: the load solver uses the
+    # right underside corner as its ground pivot, not an imaginary bbox point.
+    outline = [(-width/2,-height/2),(width/2,-height/2),
                (width/2,height/2-.06),(width/2-.05,height/2),
                (-width/2+.13,height/2),(-width/2,height/2-.1)]
     ob = polygon(name+'_fragment',outline,emission('slab_'+color,_hex(color)),y=-.15)
@@ -304,6 +306,9 @@ def build_environment(lane_id, config=None):
     for i in range(0,math.ceil(exit_x/4.65)):
         x=2.05+i*4.65
         if x>exit_x-1.1:continue
+        # The bench/rescue/beam bay in the reference has a plain wall, not the
+        # repeating window bay of the opening run.
+        if lane=='motivation' and 9.<x<21.:continue
         rectangle('window_frame_'+str(i),x,1.55,1.6,1.27,dark,y=1.8)
         rectangle('window_pane_'+str(i),x,1.55,1.43,1.12,glass,y=1.77)
         rectangle('window_mullion_v_'+str(i),x,1.55,.035,1.12,trim,y=1.74)
@@ -324,17 +329,46 @@ def build_environment(lane_id, config=None):
         _duplicate(cabinet,'cabinet_'+str(n),x+2.14)
         _duplicate(cabinet,'cabinet_upper_'+str(n),x+2.14,.58)
         if n%2==0:_duplicate(shelves,'shelf_'+str(n),x+4.1)
+    # Respect the actual imported mesh bounds at the doorway. A shelf's
+    # offset within the repeating bay must never leak into the exterior.
+    bpy.context.view_layer.update()
+    for root in list(bpy.context.scene.objects):
+        if root.type!='EMPTY' or not root.name.startswith(('table_','chair_','cabinet_','shelf_')):
+            continue
+        vertices=[child.matrix_world @ vertex.co for child in root.children_recursive
+                  if child.type=='MESH' for vertex in child.data.vertices]
+        if vertices:
+            min_x=min(v.x for v in vertices);max_x=max(v.x for v in vertices)
+            if max_x>exit_x-.92 or (lane=='motivation' and min_x<10.1 and max_x>7.6):
+                _visible(root,False)
+    if lane=='motivation':
+        bench=import_asset('benchCushionLow','rest_bench',x=8.955,height=.49,tint='6B4A2E',y=.5)
+        # Existing backless bench geometry is resized along its length only;
+        # no modeled replacement parts. Seat height stays at the source target.
+        bench.scale.x=1.35/(.420000026*.49/.2)
+        rectangle('rest_bay_pillar_left',7.45,1.55,.13,3.1,emission('restpillar',_hex('30231D')),y=1.8)
+        rectangle('rest_bay_pillar_right',10.0,1.55,.32,3.1,emission('restpillar',_hex('30231D')),y=1.8)
     # Door opening and its jambs remain architectural, label is screen text.
     rectangle('exit_opening',exit_x,1.25,1.5,2.5,emission('dooroutside',_hex('18131D')),y=.9)
     rectangle('exit_jamb',exit_x-.82,1.45,.13,2.9,emission('jamb',_hex('21150F')),y=.5)
     rectangle('exit_lintel',exit_x,2.79,1.8,.15,emission('jamb',_hex('21150F')),y=.5)
+    rectangle('outside_road',exit_x+20,-.30,40,.60,emission('outside_road',_hex('24212A')),y=-.85)
+    rectangle('outside_road_edge',exit_x+20,0.,40,.025,emission('road_edge',_hex('777079')),y=-.91)
+    for i in range(20):
+        rectangle('road_dash_'+str(i),exit_x+.5+i*1.6,-.28,.54,.023,
+                  emission('road_marking',_hex('454049')),y=-.9)
     # Exterior skyline is built architecture, muted so figures remain readable.
     for i,(w,h) in enumerate([(1.8,2.6),(2.3,3.0),(1.4,2.3),(2.2,3.2)]):
         bx=exit_x+2.8+i*2.4
         rectangle('outside_building_'+str(i),bx,h/2,w,h,emission('outsidebuilding',_hex('211F2B')),y=2.2)
-        for r in range(3):
-            rectangle('outside_window_'+str(i)+'_'+str(r),bx,.65+r*.68,w*.6,.22,
-                      emission('outsidewindow',_hex('353043')),y=2.1)
+        for r in range(5):
+            for c in range(5):
+                if (i*5+c*3+r)%7 not in (0,2):continue
+                wx=bx+(c-2)*w/6
+                wz=.35+r*.36
+                rectangle('outside_window_'+str(i)+'_'+str(r)+'_'+str(c),wx,wz,
+                          .022+.004*(c%2),.028+.008*(r%2),
+                          emission('outsidewindow',_hex('88765D')),y=2.1)
     # Dynamic architectural fragments; names mapped in updater for timeline.
     if lane=='madness':
         env['props']['slab']=_architecture_slab('madness_slab',1.8,.4)
@@ -356,13 +390,13 @@ def build_environment(lane_id, config=None):
             env['props']['lever']=import_asset('lever_plank','lever',width=2.1,tint='A38865',origin='center')
     else:
         env['props']['slab']=_architecture_slab('purpose_slab',1.8,.4)
-        env['props']['beam']=_architecture_slab('ceiling_beam',3.7,.35,'534D45')
+        env['props']['beam']=_architecture_slab('ceiling_beam',6.5,.35,'534D45')
     for obj in env['props'].values():_visible(obj,False)
     # Animated stylized flames; absolute-time evaluation, no physics reset.
     positions=[(1.25,.6,.51),(5.2,.0,.68),(9.0,.0,.45),(13.0,.0,.65),(17.4,.0,.52),
                (22.1,.0,.57),(26.0,.0,.63),(30.2,.0,.50),(34.8,.0,.65),
                (39.8,.0,.48),(44.4,.0,.67),(48.0,.0,.54),(52.6,.0,.6),
-               (57.0,.0,.64),(62.0,.0,.56),(66.2,.0,.61)]
+               (57.0,.0,.64),(62.0,.0,.56),(66.2,.0,.61),(71.0,.0,.56),(75.8,.0,.60)]
     for i,(x,z,s) in enumerate(positions):
         if x<exit_x-1.0:env['fires'].append(_fire('flame_'+str(i),x,z,s,i*1.93))
     embermat=emission('ember',_hex('E9B88A'))

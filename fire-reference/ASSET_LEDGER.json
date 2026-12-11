@@ -77,6 +77,21 @@
       "source_path": "Models/GLTF format/table.glb",
       "modifications": "Original GLB bytes unchanged. Scene applies uniform scale, placement, and low contrast material override.",
       "license_file": "assets/KENNEY_FURNITURE_CC0.txt"
+    },
+    {
+      "id": "benchCushionLow",
+      "file": "assets/models/benchCushionLow.glb",
+      "bytes": 10268,
+      "sha256": "d1fac209eae2ea7393beefa4932dacb54d500e8f9932a1b17d2a842527df1b2c",
+      "license": "CC0-1.0",
+      "verified": "Original GLB bytes and source preview checked. Blender 4.3.2 import/evaluation passed without rendering; evaluated world bounds x=8.28..9.63 and z=0..0.49000001 m. GitHub R3 image comparison remains pending.",
+      "author": "Kenney",
+      "source_url": "https://kenney.nl/assets/furniture-kit",
+      "download_url": "https://github.com/WaviestSun/atelier-packs/releases/download/packs-2/kenney_furniture-kit.zip",
+      "pack_sha256": "e67652d0932cee41683f74711c03d3e192a2af9979ef8e6b237711f5482d46b0",
+      "source_path": "Models/GLTF format/benchCushionLow.glb",
+      "modifications": "Original GLB bytes unchanged. Recolor brown, scale height uniformly to 0.49 m, then resize length by 1.312 to 1.35 m for the source bench bay. All geometry remains from the existing backless bench.",
+      "license_file": "assets/KENNEY_FURNITURE_CC0.txt"
     }
   ],
   "scene_generated": {

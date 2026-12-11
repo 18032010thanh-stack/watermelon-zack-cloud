@@ -119,13 +119,15 @@ class StickFigure:
         self._set('head',vertices,faces,'171218' if outline else color)
         vertices=[];faces=[]
         if pose.get('injured',False):
-            a,b=p['knee_r'],p['foot_r']
+            side=pose.get('injured_leg','r')
+            a,b=p['knee_'+side],p['foot_'+side]
             c=(a[0]+.28*(b[0]-a[0]),a[1]+.28*(b[1]-a[1]))
             d=(a[0]+.73*(b[0]-a[0]),a[1]+.73*(b[1]-a[1]))
-            injury_y=.025 if pose.get('pinned_leg') in ('r','both') else y-.014
+            injury_y=.025 if pose.get('pinned_leg') in (side,'both') else y-.014
             _stroke(vertices,faces,[c,d],radius*1.03,injury_y)
             if pose['id']=='hero':
                 h=p['head'];_stroke(vertices,faces,[(h[0]+.035,h[1]+.085),(h[0]+.064,h[1]-.025)],.019,y-.016)
+                s=p['shoulder'];_stroke(vertices,faces,[(s[0]-.025,s[1]+.035),(s[0]+.055,s[1]-.012)],.018,y-.016)
         self._set('injury',vertices,faces,'EA302A')
 
     def remove(self):
