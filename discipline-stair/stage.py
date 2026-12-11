@@ -209,8 +209,8 @@ class Stage:
         while x < 3600:
             width = rng.uniform(70, 215)
             bend = rng.uniform(-28, 28)
-            shade = rng.choice(("#0a0e17", "#10141e", "#151823",
-                                "#0a1017", "#0c111a", "#121720"))
+            shade = rng.choice(("#010711", "#0b111b", "#10151f",
+                                "#020a12", "#040b14", "#0d131d"))
             xx = x + scroll
             canvas.polygon([
                 (xx, -1800), (xx + width, -1800),
@@ -408,7 +408,7 @@ class Stage:
                             (x + width * 0.6, -1000),
                             (x + width * 0.82, bottom_y),
                             (x - width * 0.86, bottom_y + 22)],
-                           col, opacity=alpha * fade * 0.34, layer=-27)
+                           col, opacity=alpha * fade * 0.18, layer=-27)
         canvas.ellipse(center_x, bottom_y - 3, 360, 35, "#d7d4d3",
                        opacity=0.055 * fade, layer=-26)
 

@@ -25,13 +25,13 @@ _PROGRESS = [
 ]
 
 PROP_EVENTS = {
-    'door': dict(spawn=10, impact=85, width=200, hit_height=240, step_offset=1.8),
-    'tv': dict(spawn=101, impact=149, width=260, hit_height=210),
-    'phone': dict(spawn=376, impact=396, width=150, hit_height=170),
-    'burger': dict(spawn=431, impact=480, width=220, hit_height=110),
-    'slot': dict(spawn=683, impact=736, width=180, hit_height=230),
-    'drinks': dict(spawn=773, impact=822, width=200, hit_height=220),
-    'bed': dict(spawn=857, impact=888, width=320, hit_height=130),
+    'door': dict(spawn=10, impact=85, width=183, hit_height=237.6, step_offset=1.8, art_scale=(.915,.99), art_offset=(-38,-5), art_offset_keys=[(30, -38.009, -5.0), (82, -7.026, -7.763)]),
+    'tv': dict(spawn=101, impact=149, width=241.5, hit_height=194, art_scale=(.929,.924), art_offset=(-77,18), art_offset_keys=[(120, -77.172, 17.908), (145, -39.116, 20.666)]),
+    'phone': dict(spawn=376, impact=396, width=129, hit_height=153, art_scale=(.86,.90), art_offset=(31,-47), art_offset_keys=[(390, 30.994, -47.058), (394, 29.344, -46.582)]),
+    'burger': dict(spawn=431, impact=480, width=176, hit_height=95.7, art_scale=(.80,.87), art_offset=(-20.3,-37.5), art_offset_keys=[(450, -20.299, -37.47), (477, 104.928, -56.865)]),
+    'slot': dict(spawn=683, impact=736, width=169.2, hit_height=216.2, art_scale=(.94,.94), art_offset=(155,-56), art_offset_keys=[(720, 33.853, -53.54), (734, 37.697, -62.087), (736, -0.92, -61.293), (750, 170.745, -60.109)]),
+    'drinks': dict(spawn=773, impact=822, width=200, hit_height=220, art_scale=(1,1), art_offset=(-36.4,-33.9), art_offset_keys=[(810, -36.375, -33.902), (820, 10.913, -18.137)]),
+    'bed': dict(spawn=857, impact=888, width=339.2, hit_height=126.1, art_scale=(1.06,.97), art_offset=(1.3,-152.3), art_offset_keys=[(870, 1.298, -152.296), (880, 2.162, -147.6)]),
 }
 
 # impact, kind, prop, contact type, pre-roll, recovery
@@ -218,11 +218,27 @@ def prop_world_step(name):
     return root_progress(PROP_EVENTS[name]['impact'])+PROP_EVENTS[name].get('step_offset',2.6)
 
 
-def prop_contact(name,stage,kind='hand',secondary=False):
-    e=PROP_EVENTS[name];x,y=stage.foot(prop_world_step(name),lane=.5)
+def prop_art_offset(name,frame):
+    e=PROP_EVENTS[name]
+    keys=e.get('art_offset_keys')
+    if not keys:return e.get('art_offset',(0,0))
+    return (scalar_keys(frame,[(f,x) for f,x,y in keys]),
+            scalar_keys(frame,[(f,y) for f,x,y in keys]))
+
+
+def prop_contact(name,stage,kind='hand',secondary=False,frame=None):
+    e=PROP_EVENTS[name]
+    at_frame=stage.frame if frame is None else frame
+    x,y=add(stage.foot(prop_world_step(name),lane=.5),prop_art_offset(name,at_frame))
+    if name=='slot':
+        # Source contacts strike the coin tray below the reels.  These are
+        # source-fitted local points after the cabinet registration offsets.
+        local=(-71,-50) if kind=='foot' else ((-42.7,-99.2) if at_frame<744 else (-70.3,-125.2))
+        return (x+local[0],y+local[1])
     height=e['hit_height']
     if kind=='foot' and name in ('phone','slot'):height-=75
-    if name=='bed' and secondary: height=70
+    if name=='bed' and secondary: height=-7
+    if name=='burger' and secondary: height=0
     return (x-e['width']*.42, y-height)
 
 
@@ -256,7 +272,7 @@ def _hero_pose(frame,stage):
             active=(hit,kind,prop,contact,pre,recovery)
     if active:
         hit,kind,prop,contact,pre,recovery=active
-        target=prop_contact(prop,stage,contact,secondary=(hit==906))
+        target=prop_contact(prop,stage,contact,secondary=(hit in (492,906)),frame=hit)
         strike=action_pose(p,target,kind)
         if frame<hit-2:
             w=smooth((frame-(hit-pre))/max(1,pre-2))
@@ -333,10 +349,15 @@ def _hero_pose(frame,stage):
         p=blend_pose(p,b,envelope(frame,570,576,586))
     if 590<=frame<=621:
         w=smooth((frame-590)/6)*(1-smooth((frame-617)/4))
-        b=deepcopy(p)
-        set_arm(b,'near',add(p['head'],(69,31)),-1)
-        set_arm(b,'far',add(p['head'],(16,64)),1)
-        b['head']=add(b['head'],(7,-5))
+        b=deepcopy(p);h=add(b['head'],(7,-5));b['head']=h
+        b['hip']=add(h,(49,148));b['shoulder']=add(h,(26,50));b['neck']=add(h,(20,33))
+        set_arm(b,'near',add(h,(65,24)),-1,add(h,(38,65)))
+        set_arm(b,'far',add(h,(50,48)),1,add(h,(15,68)))
+        step=root_progress(600)
+        set_foot(b,'near',stage.foot(step+1.5,lane=.85),1)
+        set_foot(b,'far',stage.foot(step+2.8,lane=.9),1)
+        b['near_knee']=mix(b['hip'],b['near_ankle'],.51)
+        b['far_knee']=mix(b['hip'],b['far_ankle'],.53)
         p=blend_pose(p,b,w)
     if 619<=frame<=640:
         w=envelope(frame,619,628,640)
@@ -397,28 +418,74 @@ def _hero_pose(frame,stage):
     return p
 
 
+# Head centroids traced in source normal-controller shots, then inverted through
+# the fitted camera.  Coordinates are unzoomed at the matching source frame.
+# F300/F330 deliberately retain the source's offscreen string controller.
+_CONTROLLER_HEAD_KEYS=[
+    (0,881.54,642.24),(30,833.69,633.41),(60,741.94,696.14),
+    (90,713.79,726.88),(120,674.88,740.56),(150,750.14,700.81),
+    (180,676.32,737.78),(210,616.17,732.89),(240,581.60,761.98),
+    (270,794.96,722.77),(300,881.54,639.5),(330,881.54,640.0),
+    (360,665.57,672.26),(390,665.86,720.13),(420,668.37,637.97),
+    (450,644.28,674.66),(480,823.53,652.83),(510,825.79,583.64),
+    (522,881.54,640.0),(679,915.96,509.99),(690,915.96,509.99),
+    (720,751.78,672.82),(750,884.56,634.25),(780,769.39,609.74),
+    (810,724.18,613.07),(840,868.51,598.05),(870,836.37,588.20),
+    (900,875.37,620.64),(930,914.48,601.62),(942,880.48,642.70),
+]
+
+
+def _controller_fit(frame,stand):
+    tx=scalar_keys(frame,[(f,x) for f,x,y in _CONTROLLER_HEAD_KEYS])
+    ty=scalar_keys(frame,[(f,y) for f,x,y in _CONTROLLER_HEAD_KEYS])
+    # Solve stair travel and lateral tread lane together.  Integer stance feet
+    # are still evaluated by gait_pose in world steps; this is not a screen
+    # clamp that drags both feet horizontally during every camera move.
+    dx=tx-(881.536-80*stand);dy=ty-642.24
+    off=8+(148*dx-36*dy)/10984
+    lane=(42*dx+64*dy)/10984
+    for _ in range(2):
+        q=root_progress(frame)+off
+        bob=-3.84*math.sin(math.pi*(q-math.floor(q)))
+        dy=ty-642.24-bob
+        off=8+(148*dx-36*dy)/10984
+        lane=(42*dx+64*dy)/10984
+    return off,(36*lane,148*lane)
+
+
 def _distraction_pose(frame,stage,hero):
-    p=gait_pose(frame,stage,offset=8.0,scale=.96,lean=40)
+    casts=[(-8,0,17),(89,97,112),(166,171,183),(196,203,216),
+           (228,235,248),(247,254,263),(360,368,383),(415,424,437),
+           (508,516,529),(675,684,697),(757,767,783),(845,853,868),(925,933,942)]
+    power=max([envelope(frame,a,b,c) for a,b,c in casts]+[0])
+    if 933<=frame<942:power=1.0
+    stand=(1-power) if frame<942 and not 258<=frame<=342 else 0.0
+    offset,lane_delta=_controller_fit(frame,stand) if frame<942 else (8.0,(0,0))
+    p=gait_pose(frame,stage,offset=offset,scale=.96,lean=40)
     p['hip']=add(p['hip'],(48,0))
     p['shoulder']=add(p['shoulder'],(18,10))
     p['head']=add(p['head'],(12,7));p['neck']=add(p['neck'],(14,6))
+    if stand:
+        # In the source the relaxed controller is upright, with the support
+        # foot below its head.  The long diagonal body belongs to casting.
+        h=add(p['head'],(-80,0));upright=deepcopy(p)
+        upright['head']=h;upright['neck']=add(h,(-1,28))
+        upright['shoulder']=add(h,(-2,55));upright['hip']=add(h,(-4,151))
+        p=blend_pose(p,upright,stand)
     for side in ('near','far'):
         p[side+'_knee']=leg_knee(p['hip'],p[side+'_ankle'],1)
-    q=root_progress(frame)+8.0;u=q-math.floor(q)
+    q=root_progress(frame)+offset;u=q-math.floor(q)
     moving='near' if math.floor(q)%2==0 else 'far'
     swing=smooth(clamp((u-.12)/.76))
     p[moving+'_knee']=mix(mix(p['hip'],p[moving+'_ankle'],.51),p[moving+'_knee'],smooth(swing*3))
     planted='far' if moving=='near' else 'near'
     p[planted+'_knee']=mix(p[planted+'_knee'],mix(p['hip'],p[planted+'_ankle'],.51),smooth((u-.65)/.35))
+    p=move_pose(p,lane_delta)
     # The antagonist looks downhill, with both forearms held out in front.
     set_arm(p,'near',add(p['head'],(-65,107)),1,
             add(p['head'],(-7,115)))
     set_arm(p,'far',add(p['head'],(-99,84)),1,
             add(p['head'],(-47,111)))
-    casts=[(-8,0,17),(89,97,112),(166,171,183),(196,203,216),
-           (228,235,248),(247,254,263),(360,368,383),(415,424,437),
-           (508,516,529),(675,684,697),(757,767,783),(845,853,868),(925,933,942)]
-    power=max([envelope(frame,a,b,c) for a,b,c in casts]+[0])
     raised=deepcopy(p)
     set_arm(raised,'near',add(p['head'],(26,-56)),1,
             add(p['head'],(28,42)))
@@ -431,14 +498,20 @@ def _distraction_pose(frame,stage,hero):
         set_arm(b,'far',add(p['head'],(-131,44)),1)
         p=blend_pose(p,b,.82+.12*math.sin(frame*.27))
     if frame>=942:
+        # Preserve the actual pre-impact silhouette through the hit; starting
+        # a fresh walking phase here would jump the planted foot at F942.
+        p,_=_distraction_pose(941,stage,_hero_pose(941,stage))
         # Hit, slide down the steps, recover to seated, get grabbed, lifted,
         # rotated and thrown. Head trajectory and angles are matched key poses.
         angle=scalar_keys(frame,[(942,0),(950,46),(958,58),(976,47),
                                  (987,8),(1008,0),(1021,-3),(1030,84),(1041,142),(1056,225)])
         p=rotate_pose(p,angle,p['hip'])
-        dx=scalar_keys(frame,[(942,566),(950,500),(958,425),(976,190),
+        h942=_hero_pose(942,stage)
+        prehit,_=_distraction_pose(941,stage,_hero_pose(941,stage))
+        hit_delta=sub(prehit['head'],h942['head'])
+        dx=scalar_keys(frame,[(942,hit_delta[0]),(950,500),(958,425),(976,190),
                               (987,101),(1008,104),(1021,68),(1030,132),(1041,-80),(1056,-590)])
-        dy=scalar_keys(frame,[(942,-312),(950,65),(958,121),(976,42),
+        dy=scalar_keys(frame,[(942,hit_delta[1]),(950,65),(958,121),(976,42),
                               (987,-39),(1008,-65),(1021,-88),(1030,42),(1041,221),(1056,800)])
         target=add(hero['head'],(dx,dy))
         p=move_pose(p,sub(target,p['head']))
@@ -565,9 +638,13 @@ def _enemy_idle(frame,stage,which):
 
 def _doubt_grapple(frame,stage):
     hero=_hero_pose(frame,stage);p=_enemy_idle(frame,stage,'DOUBT')
-    b=move_pose(p,sub(add(hero['head'],(-43,-10)),p['head']))
-    set_arm(b,'near',add(hero['shoulder'],(8,22)),1)
-    set_arm(b,'far',add(hero['neck'],(20,16)),1)
+    b=move_pose(p,sub(add(hero['head'],(56,24)),p['head']))
+    h=b['head'];b['hip']=add(h,(-37,132));b['shoulder']=add(h,(-8,36));b['neck']=add(h,(-5,25))
+    set_foot(b,'near',add(h,(-65,316)),1)
+    set_foot(b,'far',add(h,(0,279)),1)
+    b['near_knee']=add(h,(-51,208));b['far_knee']=add(h,(-20,187))
+    set_arm(b,'near',add(hero['shoulder'],(-4,15)),1,add(h,(-71,38)))
+    set_arm(b,'far',add(hero['shoulder'],(17,45)),1,add(h,(-40,71)))
     return blend_pose(p,b,smooth((frame-584)/9))
 
 
@@ -617,10 +694,10 @@ def _enemy_pose(frame,stage,hero,which):
     if 551<=frame<=567:
         p=blend_pose(p,rotate_pose(p,-16,p['hip']),envelope(frame,551,558,567))
     if 576<=frame<619:
-        p=_enemy_idle(576,stage,'FEAR');u=clamp((frame-576)/34)
-        p=rotate_pose(p,-53*smooth(u),p['hip'])
-        p=move_pose(p,(180*u,-210*math.sin(math.pi*min(1,u*.9))))
-        opacity*=1-smooth((frame-602)/11)
+        p=_enemy_idle(576,stage,'FEAR');u=clamp((frame-576)/20)
+        p=rotate_pose(p,-65*smooth(u),p['hip'])
+        p=move_pose(p,(300*u,-480*math.sin(math.pi*min(1,u*.75))))
+        opacity*=1-smooth((frame-588)/8)
     elif 619<=frame<=636:
         # The return starts from its own above-frame pose. It never stacks on
         # the outbound flight for two frames and then snaps at F621.
@@ -648,7 +725,7 @@ def _stroke(canvas,pts,fill,outline,inner,layer,opacity):
 
 
 def _draw_actor(canvas,p,style='hero',layer=70,opacity=1,label=None,
-                shirt=None,hair=None,hair_style=0,scale=1,pants=None):
+                shirt=None,hair=None,hair_style=0,scale=1,pants=None,label_offset=(0,-82)):
     if opacity<=.002:return
     if style=='hero':
         fill='#f9faff';far='#b7bcc8';outline='#03050a';body_width=21
@@ -721,23 +798,23 @@ def _draw_actor(canvas,p,style='hero',layer=70,opacity=1,label=None,
                            stroke=outline,width=3,layer=layer+5.4,opacity=opacity)
     if label and opacity>.18:
         # Text primitive must transform its anchor but not its font size.
-        canvas.text(hx,hy-82,label,36,'#fafaff',layer=150,anchor='center',
+        canvas.text(hx+label_offset[0],hy+label_offset[1],label,36,'#fafaff',layer=150,anchor='center',
                     stroke='#03040a',stroke_width=2,opacity=opacity)
 
 
-def _clock_anchor(frame,hero,distraction):
+def _clock_anchor(frame,hero,distraction,stage):
     if frame<918 or frame>979:return None
     if frame<=926:return hero['near_hand'],-16
+    release=_hero_pose(926,stage)['near_hand']
+    prehit,_=_distraction_pose(941,stage,_hero_pose(941,stage))
+    target=prehit['head']
     if frame<=942:
-        t=clamp((frame-927)/15)
-        # A short, forceful arc; endpoints are the same clock, not replacements.
-        start=(400,977)
-        target=distraction['head'] if frame<942 else (881,642)
-        pos=mix(start,target,t)
+        t=clamp((frame-926)/16)
+        pos=mix(release,target,t)
         pos=add(pos,(0,-96*math.sin(math.pi*t)))
         return pos,-16+450*t
     t=(frame-942)/37
-    return (881-670*t,642-120*math.sin(math.pi*t)+790*t*t),434+600*t
+    return add(target,(-670*t,-120*math.sin(math.pi*t)+790*t*t)),434+600*t
 
 
 def _hero_trail_enabled(frame):
@@ -802,12 +879,14 @@ def draw_characters(canvas,frame,stage):
                 if old:_draw_actor(canvas,old[0],'spirit',layer=59,
                                    opacity=ghostop*op)
         _draw_actor(canvas,ep,'spirit',layer=64 if which=='DOUBT' else 62,
-                    opacity=op,label=which)
+                    opacity=op,label=which,
+                    label_offset=(0,-82+16*smooth((frame-584)/8)*(1-smooth((frame-623)/9))) if which=='DOUBT' else (0,-82))
 
     if _hero_trail_enabled(frame):
         for delay,op in [(4,.075),(2,.13)]:
             _draw_actor(canvas,_hero_pose(frame-delay,stage),'hero',layer=68,opacity=op)
-    _draw_actor(canvas,hero,'hero',layer=70,label='DISCIPLINE')
+    _draw_actor(canvas,hero,'hero',layer=70,label='DISCIPLINE',
+                label_offset=(0,-82+14*smooth((frame-584)/8)*(1-smooth((frame-621)/9))))
 
     active_prop=None;contact_point=hero['near_hand']
     active_action=None
@@ -824,7 +903,7 @@ def draw_characters(canvas,frame,stage):
             # already recovering from the hit.
             at_hit=_hero_pose(event['frame'],stage)
             if event.get('prop'):
-                where=prop_contact(event['prop'],stage,event['contact'],secondary=(event['frame']==906))
+                where=prop_contact(event['prop'],stage,event['contact'],secondary=(event['frame'] in (492,906)),frame=event['frame'])
             elif event['contact']=='body':where=add(at_hit['shoulder'],(2,40))
             elif event['contact']=='ground':where=stage.foot(root_progress(event['frame'])+2.1,lane=.5)
             elif event['contact']=='distraction':
@@ -850,7 +929,7 @@ def draw_characters(canvas,frame,stage):
         'npc_poses':[p for _,p,_,_ in npcs],
         'progress':root_progress(frame),
     }
-    clock=_clock_anchor(frame,hero,distraction)
+    clock=_clock_anchor(frame,hero,distraction,stage)
     if clock:
         result['clock'],result['clock_angle']=clock
         result['clock_opacity']=1-smooth((frame-969)/10)

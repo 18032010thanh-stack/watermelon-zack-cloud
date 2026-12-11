@@ -115,6 +115,7 @@ class BlenderCanvas:
                     if self.font:curve.font=self.font
                     ob=bpy.data.objects.new('Label',curve);self.scene.collection.objects.link(ob)
                     ob.location=((cmd['x']-540)*.01,(960-cmd['y'])*.01,z+dz);ob.rotation_euler[2]=-cmd.get('angle',0)
+                    if cmd.get('label',True):ob.scale.y=.84
                     curve.materials.append(mats[mi]);self.objects.append(ob);self.curves.append(curve)
                 if cmd.get('stroke') and cmd.get('stroke_width',0)>0:txt(cmd['stroke'],cmd['stroke_width'],0)
                 txt(cmd['color'],0,.00005)
@@ -136,10 +137,31 @@ def assemble_canvas(frame):
     camera=stage.camera() if callable(getattr(stage,'camera',None)) else getattr(stage,'camera',{})
     c=Canvas(camera)
     stage.draw(c)
+    # Source-like stage falloff is fixed to the image, so a camera close-up
+    # cannot carry the dark base of the wall below the visible frame.
+    from stage import _smooth_keys
+    strength=_smooth_keys(frame,[(0,.04),(245,.08),(300,.64),(342,.64),(366,.10),(522,.10),(576,.50),(600,.66),(642,.58),(684,.08),(968,.08),(990,.4),(1021,.68),(1050,.35),(1080,.35),(1106,.35)])
+    for j in range(60):
+        y=1200+j*12;t=(j+.5)/60;alpha=round(strength*t**1.25*255)/255
+        c.emit('poly',-10,alpha,points=[(-2,y),(1082,y),(1082,y+12.1),(-2,y+12.1)],color='#000208')
     # Explicit per-object layers make draw order independent of call order.
     anchors=draw_characters(c,frame,stage)
     draw_props(c,frame,stage,anchors)
     draw_effects(c,frame,stage,anchors)
+    # Keep names readable during close interactions. Only move a secondary
+    # label when its measured screen-space box overlaps another name.
+    names=[q for q in c.commands if q['kind']=='text' and q['text'] in {'DISCIPLINE','DISTRACTION','FEAR','DOUBT'}]
+    names.sort(key=lambda q:0 if q['text']=='DISCIPLINE' else 1)
+    placed=[]
+    for q in names:
+        half=len(q['text'])*q['size']*.31;origin=q['y']
+        def intersects(y):
+            return any(abs(q['x']-x)<half+w+8 and abs(y-yy)<35 for x,yy,w in placed)
+        if intersects(origin):
+            direction=1 if q['text'] in {'DISTRACTION','DOUBT'} else -1
+            for shift in (42*direction,84*direction,-42*direction,-84*direction):
+                if not intersects(origin+shift):q['y']=origin+shift;break
+        placed.append((q['x'],q['y'],half))
     if frame>=1090:
         fade=min(1.0,max(0.0,(frame-1090)/16));fade=fade*fade*(3-2*fade)
         c.overlay('#000000',fade)

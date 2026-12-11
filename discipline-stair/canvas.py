@@ -63,7 +63,7 @@ class Canvas:
         self.polygon(pts,fill,stroke,width,layer,opacity)
     def text(self,x,y,text,size,color,layer=0,anchor='center',stroke=None,stroke_width=0,opacity=1,world=False,angle=0):
         x,y=self.point((x,y));sz=size*self.zoom if world else size
-        self.emit('text',layer,opacity,x=x,y=y,text=str(text),size=sz,color=color,anchor=anchor,stroke=stroke,stroke_width=stroke_width,angle=angle)
+        self.emit('text',layer,opacity,x=x,y=y,text=str(text),size=sz,color=color,anchor=anchor,stroke=stroke,stroke_width=stroke_width,angle=angle,label=not world)
     def glow(self,x,y,radius,color,intensity=.3,layer=0):
         # Production uses a continuous analytic falloff in one transparent plane.
         x,y=self.point((x,y))

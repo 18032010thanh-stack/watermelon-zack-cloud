@@ -20,6 +20,45 @@ EVENTS = {
     "bed": {"appear":858, "hit":888, "end":947, "width":320},
 }
 
+class PropFitCanvas(TransformCanvas):
+    """Fit authored local silhouettes independently in x/y; keep strokes legible."""
+    def __init__(self,parent,sx=1.0,sy=1.0):
+        super().__init__(parent)
+        self.sx=float(sx);self.sy=float(sy)
+        self.stroke_scale=math.sqrt(self.sx*self.sy)
+    def p(self,p):
+        return (p[0]*self.sx,p[1]*self.sy)
+    def polygon(self,points,fill,stroke=None,width=1,layer=0,opacity=1):
+        self.parent.polygon([self.p(p) for p in points],fill,stroke,
+                            width*self.stroke_scale,layer,opacity)
+    def line(self,points,color,width,layer=0,opacity=1):
+        self.parent.line([self.p(p) for p in points],color,
+                         width*self.stroke_scale,layer,opacity)
+    def ellipse(self,x,y,rx,ry,fill,stroke=None,width=1,layer=0,opacity=1,angle=0):
+        ca,sa=math.cos(angle),math.sin(angle)
+        steps=max(24,min(80,int(max(rx,ry)*1.5)))
+        pts=[]
+        for i in range(steps):
+            a=i*math.tau/steps;u,v=rx*math.cos(a),ry*math.sin(a)
+            pts.append((x+u*ca-v*sa,y+u*sa+v*ca))
+        self.polygon(pts,fill,stroke,width,layer,opacity)
+    def circle(self,x,y,r,fill,stroke=None,width=1,layer=0,opacity=1):
+        self.ellipse(x,y,r,r,fill,stroke,width,layer,opacity)
+    def text(self,x,y,text,size,color,layer=0,anchor='center',stroke=None,stroke_width=0,opacity=1,**kw):
+        x,y=self.p((x,y))
+        self.parent.text(x,y,text,size*self.stroke_scale,color,layer,anchor,
+                         stroke,stroke_width*self.stroke_scale,opacity,
+                         angle=kw.get('angle',0))
+    def glow(self,x,y,radius,color,intensity=.3,layer=0):
+        x,y=self.p((x,y))
+        self.parent.glow(x,y,radius*self.stroke_scale,color,intensity,layer)
+
+def _key_value(frame,keys):
+    if frame<=keys[0][0]:return keys[0][1]
+    for (f0,v0),(f1,v1) in zip(keys,keys[1:]):
+        if frame<=f1:return v0+(v1-v0)*ease((frame-f0)/(f1-f0))
+    return keys[-1][1]
+
 def clamp(x, lo=0.0, hi=1.0):
     return min(hi, max(lo, x))
 
@@ -280,10 +319,10 @@ def draw_slot(c,frame):
     c.polygon([(-66,-140),(68,-141),(68,-114),(-64,-111)],"#441D22",INK,2,.8)
     c.line([(-58,-132),(59,-134)],"#1A151A",7,.9)
     c.rect(-71,-28,151,4,"#DAB344",layer=.9)
-    c.circle(93,-212,6,"#E5C258",INK,1.4,1)
-    outlined_line(c,[(95,-211),(126,-289)],"#B4B8C3",5,.8,1.5)
-    c.circle(128,-299,14,"#D94750",INK,2.4,1)
-    c.ellipse(124,-304,6,7,"#F06A6B",layer=1.1,opacity=.7)
+    c.circle(80,-186,6,"#E5C258",INK,1.4,1)
+    outlined_line(c,[(82,-187),(103,-249)],"#B4B8C3",5,.8,1.5)
+    c.circle(105,-259,14,"#D94750",INK,2.4,1)
+    c.ellipse(101,-264,6,7,"#F06A6B",layer=1.1,opacity=.7)
 
 def coin(c,x,y,r,phase,layer=1,opacity=1):
     rx=max(1.1,r*abs(math.cos(phase)))
@@ -397,23 +436,36 @@ def _root_progress(frame):
     return root_progress(frame)
 
 def prop_origin(stage,name):
-    from motion import prop_world_step
-    return stage.foot(prop_world_step(name))
+    from motion import prop_world_step,prop_art_offset
+    x,y=stage.foot(prop_world_step(name))
+    dx,dy=prop_art_offset(name,stage.frame)
+    return x+dx,y+dy
 
 def draw_props(canvas,frame,stage,anchors):
     """Draw every active prop, including overlaps, and the one persistent clock."""
+    from motion import PROP_EVENTS
     for name,ev in EVENTS.items():
         if not ev["appear"]<=frame<=ev["end"]:continue
         x,y=prop_origin(stage,name)
         age=frame-ev["appear"]
         opacity=ease(age/5)
         dt=frame-ev["hit"]
-        base=TransformCanvas(canvas,x,y,opacity=opacity,layer=PROP_LAYER)
+        fitted=TransformCanvas(canvas,x,y,opacity=opacity,layer=PROP_LAYER)
+        base=PropFitCanvas(fitted,*PROP_EVENTS[name].get('art_scale',(1,1)))
         if age<11:
             canvas.glow(x,y-160,180,"#9D48C1",.18*math.sin(math.pi*clamp(age/11)),PROP_LAYER-2)
+        # The source's lit screens and blue bedding tint the nearby dark
+        # set throughout their hold, not only during the summon flash.
+        if name in {'door','tv','phone','bed'}:
+            last={'door':85,'tv':149,'phone':420,'bed':888}[name]
+            strength=opacity*(1-ease((frame-last)/7))
+            tint={'door':'#A84ECD','tv':'#8068BA','phone':'#658EE2','bed':'#7198D8'}[name]
+            cy=y-180 if name!='bed' else y-65
+            canvas.glow(x+16,cy,215,tint,.10*strength,PROP_LAYER-3)
+            canvas.glow(x+8,y-5,145,tint,.12*strength,PROP_LAYER-2.5)
 
         if name=="door":
-            close=ease((frame-77)/9)
+            close=ease((frame-83)/4)
             fade=1-ease((frame-87)/5)
             if frame>87:
                 fall=frame-87
@@ -424,7 +476,7 @@ def draw_props(canvas,frame,stage,anchors):
 
         elif name=="tv":
             if dt<=0:
-                draw_tv_screen(base)
+                draw_tv_screen(PropFitCanvas(base,.94,1))
                 draw_tv_cabinet(base)
                 draw_gamepad(TransformCanvas(base,64,-104,layer=2))
             else:
@@ -432,7 +484,7 @@ def draw_props(canvas,frame,stage,anchors):
                 t=clamp(dt/35)
                 monitor=TransformCanvas(base,dt*5,-dt*9+.38*dt*dt,
                                          angle=-dt*.031,opacity=1-ease((dt-28)/8))
-                draw_tv_screen(monitor,True)
+                draw_tv_screen(PropFitCanvas(monitor,.94,1),True)
                 cdt=max(0,dt-4)
                 cupboard=TransformCanvas(base,cdt*7,cdt*cdt*.58-cdt*2,
                                           angle=cdt*.041,opacity=1-ease((dt-31)/6))
@@ -478,20 +530,22 @@ def draw_props(canvas,frame,stage,anchors):
                 else:c=TransformCanvas(base,px,py,layer=i*.05)
                 fn(c)
             cupdt=max(0,frame-492)
-            drink=TransformCanvas(base,-54+cupdt*8,-8-cupdt*7+cupdt**2*.5,
+            drink=TransformCanvas(base,-84+cupdt*8,60-cupdt*7+cupdt**2*.5,
                                   angle=cupdt*.09,opacity=1-ease((cupdt-27)/9),layer=2)
-            draw_soda(drink)
-            fries=TransformCanvas(base,-93+max(0,dt)*4,-47-max(0,dt)*5+max(0,dt)**2*.4,
+            draw_soda(PropFitCanvas(drink,1,.94))
+            fries=TransformCanvas(base,-129+max(0,dt)*4,14-max(0,dt)*5+max(0,dt)**2*.4,
                                   angle=-max(0,dt)*.07,opacity=1-ease((dt-30)/14),layer=1)
-            draw_fries(fries)
+            draw_fries(PropFitCanvas(fries,.55,.82))
             if dt>0:
                 debris(base,frame,ev["hit"],(50,-170),["#E5B95D","#67A84B","#D9BF55"],8,.7)
 
         elif name=="slot":
             # The punch releases coins; the later kick topples the whole cabinet.
             launch=max(0,frame-762)
+            recoil=_key_value(frame,((734,0),(736,.17),(742,.035),
+                                     (748,.06),(750,-.08),(756,0),(762,.12)))
             c=TransformCanvas(base,launch*6,-launch*2+launch*launch*.55,
-                              angle=launch*.04+(math.sin(max(0,dt)*1.2)*.008 if 0<dt<12 else 0),
+                              angle=launch*.04+recoil,
                               opacity=1-ease((launch-31)/13))
             draw_slot(c,frame)
             if 0<=dt<=58:
@@ -512,16 +566,16 @@ def draw_props(canvas,frame,stage,anchors):
             table=TransformCanvas(base,tabledt*8,tabledt*tabledt*.7-tabledt*4,
                                   angle=tabledt*.08,opacity=1-ease((tabledt-22)/9))
             draw_table(table)
-            objects=[("bottle",-81,"#AE772D"),("bottle",-49,"#1E6039"),("bottle",8,"#AF752C"),
-                     ("mug",44,None),("mug",80,None)]
+            objects=[("bottle",-85,"#AE772D"),("bottle",-57,"#1E6039"),("bottle",-5,"#AF752C"),
+                     ("mug",24,None),("mug",54,None)]
             for i,(kind,px,col) in enumerate(objects):
                 objdt=max(0,frame-834) if i==0 else elapsed
                 vy=-10-i*1.9
-                obj=TransformCanvas(base,px+objdt*(4+i*2.7),-203+objdt*vy+objdt*objdt*.5,
+                obj=TransformCanvas(base,px+objdt*(4+i*2.7),-188+objdt*vy+objdt*objdt*.5,
                                     angle=objdt*(.08+.025*i)*(-1 if i%2 else 1),
                                     opacity=1-ease((objdt-22)/10),layer=.6+i*.02)
                 if kind=="bottle":draw_bottle(obj,col)
-                else:draw_mug(obj)
+                else:draw_mug(PropFitCanvas(obj,.96,.84))
             if dt>3:debris(base,frame,ev["hit"]+3,(0,-214),["#BE963B","#4B8A58","#D8DCD0"],15)
 
         elif name=="bed":
@@ -531,7 +585,7 @@ def draw_props(canvas,frame,stage,anchors):
                                 angle=-bdt*.043,opacity=1-ease((bdt-38)/14))
             draw_bed(bed)
             cabinet_dt=max(0,frame-906)
-            bedside=TransformCanvas(base,-111+cabinet_dt*11,35-cabinet_dt*2+cabinet_dt*cabinet_dt*.7,
+            bedside=TransformCanvas(base,-68+cabinet_dt*11,67-cabinet_dt*2+cabinet_dt*cabinet_dt*.7,
                                     angle=cabinet_dt*.08,opacity=1-ease((cabinet_dt-26)/12),layer=2)
             draw_bedside(bedside)
             if frame<889:
@@ -549,7 +603,8 @@ def draw_props(canvas,frame,stage,anchors):
             alpha=anchors.get("clock_opacity",1-ease((frame-963)/12))
         else:
             bx,by=prop_origin(stage,"bed")
-            mount=(bx-109,by-155)
+            sx,sy=PROP_EVENTS['bed'].get('art_scale',(1,1))
+            mount=(bx-64.5*sx,by-122*sy)
             if frame<888:
                 x,y=mount;angle=math.sin(frame*.5)*.018;alpha=ease((frame-858)/5)
             elif frame<918:
@@ -574,6 +629,17 @@ def _ring(c,x,y,r,color,width,layer,opacity,flatten=1):
 def _impact_burst(canvas,x,y,age,event_frame,kind):
     """Source-shaped rounded rays: three bright frames, three faint tail frames."""
     if age<0 or age>=6:return
+    if event_frame==600:
+        # This source cue is the long lavender radial flash behind Doubt's
+        # grabbed head, distinct from the compact white uppercut at F576.
+        strength=[1.0,.70,.35,.12,.06,.02][int(age)]
+        canvas.glow(x,y,82+age*6,"#B2A0F1",.32*strength,55)
+        for i,theta in enumerate((-3.02,-2.55,-1.87,-1.29,-.68,-.05,.54,1.08,1.79,2.42)):
+            start=48+age*4;reach=(174+59*noise(i+600))*(1+.03*age)
+            a=(x+start*math.cos(theta),y+start*math.sin(theta))
+            b=(x+reach*math.cos(theta),y+reach*math.sin(theta))
+            canvas.line([a,b],"#B6ADEE",1.7,55.1+i*.001,strength*.86)
+        return
     spirit=(kind in {"breakout","grapple"} or 530<=event_frame<=672)
     halo="#DCC9EA" if spirit else "#FFF0B7"
     power={"clock":1.60,"throw":1.22,"breakout":1.17,"grapple":.72}.get(kind,1.0)
@@ -626,6 +692,8 @@ def draw_effects(canvas,frame,stage,anchors):
         if 0<=age<=7:
             point=event.get("point",event.get("position"))
             if point is not None:
+                if event['frame']==600 and anchors.get('enemy_poses',{}).get('DOUBT'):
+                    point=anchors['enemy_poses']['DOUBT']['head']
                 _impact_burst(canvas,point[0],point[1],age,
                               event["frame"],event.get("kind","punch"))
     # Summoning power lives on the antagonist's hands, not the prop bounding box.
