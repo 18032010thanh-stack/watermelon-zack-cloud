@@ -1,3 +1,7 @@
+# Active R7 Red correction
+
+Source-driven ram poses, impact timing, diagonal beam contact, outward/front-depth chips and close camera are implemented. Two GitHub review intervals are queued for dispatch after scoped code checks. R6 remains the delivered baseline until actual R7 outputs are inspected.
+
 # Fire reference — trạng thái triển khai
 
 Cập nhật: 11/12/2026, UTC+7.

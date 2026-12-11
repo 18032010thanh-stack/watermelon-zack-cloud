@@ -1,3 +1,7 @@
+# Active correction — Red impacts, revision7
+
+The user rejected the weak/mismatched Red action near9s and the return-to-barrier scene near27s. Source frames show full-body/shoulder-driven rams, not generic straight jabs. See RED_IMPACT_FIX.md for measured evidence, implementation, limits and exact review intervals. R7 is preparing scoped GitHub reviews and has not yet been visually validated. Preserve R6 as the base; user quality approval remains false.
+
 # Checkpoint — Fire reference, 11 December 2026
 
 ## Current outcome

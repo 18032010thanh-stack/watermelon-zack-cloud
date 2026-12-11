@@ -22,7 +22,7 @@ REFERENCE_RUN_SPEED = REFERENCE_RUN_DISTANCE/REFERENCE_RUN_PERIOD
 DISCIPLINE_APPROACH_OFFSET = (REFERENCE_RUN_SPEED-2.)*17.5
 ANCHORS = {
  'madness': {'slab':(30.95,.20), 'exit':55.8},
- 'obsession': {'pile_first':(7.2,0), 'pile_second':(49.4,0), 'exit':49.3},
+ 'obsession': {'pile_first':(8.2,0), 'pile_second':(48.93,0), 'exit':49.3},
  'discipline': {'slab':(39.08,.22), 'fulcrum':(37.8,.40), 'exit':68.3},
  'motivation': {'seat':(8.30,.19), 'slab':(13.5,.22), 'beam':(13.475,2.05+2.075*math.tan(.16)), 'exit':17.6},
 }
@@ -378,20 +378,152 @@ def _madness(t):
     return {'actors':_npc_runs(t,cam,0)+[hero],'camera':cam,'props':props,'events':events,
             'labels':{'title':'MADNESS','rank':rank,'saved':None,'color':color}}
 
+@lru_cache(maxsize=1)
+def _red_ram_data():
+    path=Path(__file__).resolve().parents[1]/'reference'/'RED_RAM_KEYPOSES.json'
+    return json.loads(path.read_text(encoding='utf-8'))
+
+def _red_sample(section,frame):
+    """Interpolate traced visible joints, not a generic punching IK target.
+
+    Duplicate observed keys preserve the actual holds. Short drive/recoil
+    intervals use linear timing and long load intervals use ease-in/out.
+    Hidden feet are explicit reconstructed endpoints, never source measurements.
+    """
+    data=_red_ram_data()[section]
+    keys=data['keyposes']
+    if frame<=keys[0]['frame']:return {k:tuple(v) for k,v in keys[0]['points'].items()}
+    if frame>=keys[-1]['frame']:return {k:tuple(v) for k,v in keys[-1]['points'].items()}
+    a,b=next((a,b) for a,b in zip(keys,keys[1:]) if a['frame']<=frame<b['frame'])
+    span=b['frame']-a['frame'];u=(frame-a['frame'])/span
+    if span>8:u=ease(u)
+    return {k:mixp(a['points'][k],b['points'][k],u) for k in JOINTS}
+
+def _red_world(pixel_pose,section):
+    c=_red_ram_data()[section]['camera'];scale=1080/c['width']
+    return {k:(c['x']+(v[0]-540)/scale,c['z']+(189-v[1])/scale)
+            for k,v in pixel_pose.items()}
+
+def _red_first_pixels(frame):
+    # These are distinct source impact episodes; the measured 510..558
+    # action is not silently treated as a seamless 0.8-second loop.
+    bursts=(330,380,450,538)
+    for index,burst in enumerate(bursts):
+        begin=burst-28;end=burst+20
+        if begin<=frame<=end:return _red_sample('first',frame-burst+538),burst
+        if index+1<len(bursts) and end<frame<bursts[index+1]-28:
+            a=_red_sample('first',558);b=_red_sample('first',510)
+            u=ramp(frame,end,bursts[index+1]-28)
+            return blend(a,b,u),burst
+    if frame<302:return _red_sample('first',510),330
+    # The later source hit raises the arms behind the head. Use the observed
+    # overhead silhouette, mirrored toward the first barrier, instead of
+    # repeating the low braced-arm ram for every strike.
+    if frame<=650:
+        source_frame=frame-619+1777
+        pixels=_red_sample('second',source_frame)
+        pixels={k:(573.69-(v[0]-550)*.90,111.82+(v[1]-120)*.90) for k,v in pixels.items()}
+        if frame<582:
+            pixels=blend(_red_sample('first',558),pixels,ramp(frame,558,582))
+        return pixels,619
+    return _red_sample('first',510),619
+
+def _red_first_motion(t,with_ghosts=True):
+    frame=t*60
+    pixels,burst=_red_first_pixels(frame)
+    p=_red_world(pixels,'first')
+    cam=dict(_red_ram_data()['first']['camera'])
+    point=_red_world({'point':(579,150)},'first')['point']
+    age=(frame-burst)/60
+    outline=0<=age<14/60
+    if t>=10.83:
+        # Source shifts to a low charge before the wall breaks at ~11.5s.
+        start=_red_world(_red_first_pixels(650)[0],'first')
+        q=_red_world(_red_sample('first',524),'first')
+        q['head']=add(q['head'],(.18,-.13));q['shoulder']=add(q['shoulder'],(.12,-.14))
+        q['hand_l']=add(q['hip'],(-.43,.29));q['hand_r']=add(q['hip'],(-.48,.21))
+        q['elbow_l']=add(q['shoulder'],(-.35,-.10));q['elbow_r']=add(q['shoulder'],(-.39,-.16))
+        p=blend(start,q,ramp(t,10.83,11.18))
+        drive=ramp(t,11.18,12.6)
+        p=shift(p,drive*(9.0-q['hip'][0]),.12*math.sin(math.pi*drive))
+        cam['x']=mix(cam['x'],9.1,ramp(t,11.55,12.6))
+        cam['width']=mix(cam['width'],10.8,ramp(t,11.75,12.6))
+        outline=t>=685/60
+        burst=690;age=(frame-burst)/60
+    event={'type':'body_ram','facing':1,'point':point,'contact_frame':burst-4 if burst!=690 else 690,
+           'burst_frame':burst,'age_s':age,'active':0<=age<.34,
+           'surface':'diagonal_beam_end','strength':1.0}
+    ghosts=[]
+    if with_ghosts and 0<=age<.27 and t<10.83:
+        for i,lag in enumerate((2,4,6)):
+            gp=_red_first_motion((frame-lag)/60,False)[0]
+            ghosts.append(actor('red_afterimage_'+str(i),gp,COLORS['obsession'],1,outline=True,
+                         depth=-.54-i*.025,opacity=(.20,.13,.075)[i],radius=.035,
+                         outline_inner_ratio=.73,head_inner_ratio=.90,outline_fill='070507',neck_bridge=True))
+    return p,cam,event,outline,ghosts
+
+def _red_second_pixels(frame):
+    # The two observed attacks alternate: overhead windup, then crouched ram.
+    # Their measured first impulses are1777and1873 (96frames apart). Later
+    # cadence is a reconstruction, explicitly recorded in the reference JSON.
+    entries=[]
+    for i in range(13):
+        section='second' if i%2==0 else 'second_low'
+        ref=1777 if i%2==0 else 1873
+        burst=1777+96*i
+        keys=_red_ram_data()[section]['keyposes']
+        begin=burst+keys[0]['frame']-ref;end=burst+keys[-1]['frame']-ref
+        entries.append((begin,end,burst,section,ref))
+    if frame<=entries[0][0]:return _red_sample('second',1740),1777
+    for i,(begin,end,burst,section,ref) in enumerate(entries):
+        if begin<=frame<=end:return _red_sample(section,frame-burst+ref),burst
+        if i+1<len(entries) and end<frame<entries[i+1][0]:
+            next_begin,_,next_burst,next_section,next_ref=entries[i+1]
+            a=_red_sample(section,end-burst+ref)
+            b=_red_sample(next_section,next_begin-next_burst+next_ref)
+            return blend(a,b,ramp(frame,end,next_begin)),burst
+    return _red_sample('second_low',1905),entries[-1][2]
+
+def _red_second_motion(t,with_ghosts=True):
+    frame=t*60;pixels,burst=_red_second_pixels(frame)
+    p=_red_world(pixels,'second')
+    c=_red_ram_data()['second']['camera']
+    zoom=ramp(t,28.5,28.95)
+    cam=camera(mix(49.70,c['x'],zoom),mix(7.5,c['width'],zoom),z=mix(.99,c['z'],zoom))
+    if t<29.0:
+        ready=standing(50.8,t,facing=-1,stance=.35,lean=.06)
+        p=blend(ready,p,ramp(t,28.2,29.0))
+    age=(frame-burst)/60
+    # Source has a small drawn gap at the rough surface; the event follows
+    # the first visible chip impulse rather than inventing a fist collision.
+    point=(49.72,1.47)
+    event={'type':'body_ram','facing':-1,'point':point,'contact_frame':burst,
+           'burst_frame':burst,'age_s':age,'active':0<=age<.34,
+           'surface':'second_rubble_edge','strength':1.0 if t<40.8666667 else .72}
+    ghosts=[]
+    if with_ghosts and 0<=age<.27:
+        for i,lag in enumerate((2,4,6)):
+            gp=_red_second_motion((frame-lag)/60,False)[0]
+            ghosts.append(actor('red_afterimage_'+str(i),gp,COLORS['obsession'],-1,outline=True,
+                         depth=-.54-i*.025,opacity=(.18,.11,.065)[i],radius=.033,
+                         outline_inner_ratio=.73,head_inner_ratio=.90,outline_fill='070507',neck_bridge=True))
+    return p,cam,event,ghosts
+
 def _obsession(t):
     color=COLORS['obsession'];mania=685/60<=t<2452/60;events={};facing=1
+    ghosts=[];burst_outline=False;ram_style=False
     if t<2.5:
         x=2.32*t;p=run(x,t,2.32,phase=.04);cam=camera(x+1.075)
     elif t<5.0:
         x=5.8;p=blend(run(x,2.5,2.32,phase=.04),standing(x,t,stance=.36),ramp(t,2.5,3.15))
         p=hands(p,(x+.21,1.30),(x+.35,1.41),-1)
-        cam=camera(mix(x+.8,6.55,ramp(t,2.5,4)),mix(10.8,7.4,ramp(t,2.5,4)))
+        cam=camera(mix(x+.8,6.55,ramp(t,2.5,4)),mix(10.8,6.8,ramp(t,2.5,4)),z=mix(.82,1.05,ramp(t,3.6,5)))
     elif t<12.6:
-        x=5.8;p,hit=punch(x,t,start=5.,power=1.2 if mania else .75,target=(6.62,1.28))
-        events['punch']=hit;cam=camera(6.55,7.4)
+        p,cam,event,burst_outline,ghosts=_red_first_motion(t)
+        events['ram']=event;ram_style=True
     elif t<24.716666667:
-        u=(t-12.6)/(24.716666667-12.6);x=mix(7.0,50.1,u)
-        p=run(x,t,3.56,phase=.03,energy=1.25);cam=camera(x+.80,10.8)
+        u=(t-12.6)/(24.716666667-12.6);x=mix(9.0,50.1,u)
+        p=run(x,t,3.39,phase=.03,energy=1.25);cam=camera(x+.80,10.8)
     elif t<26.5:
         x=mix(50.1,51.4,ramp(t,24.716666667,25.6))
         p=blend(run(x,t,2,phase=.03),standing(x,t),ramp(t,24.716666667,25.6));cam=camera(50.1,8.4,z=.91)
@@ -400,24 +532,30 @@ def _obsession(t):
         p=blend(standing(x,t),run(x,t,1.3,facing=-1),ramp(t,26.5,26.85)*(1-ramp(t,27.6,28.2)))
         cam=camera(49.70,7.5,z=.99)
     else:
-        facing=-1;x=50.8
-        p,hit=punch(x,t,start=28.2,facing=-1,power=1 if mania else .56,target=(50.02,1.27))
-        events['punch']=hit;cam=camera(49.70,7.5,z=.99)
+        facing=-1;ram_style=True
+        p,cam,event,ghosts=_red_second_motion(t);events['ram']=event
         if t>47.7:
-            q=standing(x,t,facing=-1,stance=.36)
+            x=p['hip'][0];q=standing(x,t,facing=-1,stance=.36)
             q=hands(q,(x-.11,1.86),(x+.10,1.89),-1)
-            p=blend(p,q,ramp(t,47.7,48.25))
+            p=blend(p,q,ramp(t,47.7,48.25));ghosts=[]
     props={
-        'pile_first':prop(7.2,visible=t<13.0,destruction=ramp(t,11.84,12.95)),
-        'pile_second':prop(49.4,visible=t>=25.05,destruction=0.,drop=mix(3.,0.,ramp(t,25.05,25.65))),
+        'pile_first':prop(8.2,visible=t<13.0,destruction=ramp(t,11.5,12.55)),
+        'pile_second':prop(48.93,visible=t>=25.05,destruction=0.,drop=mix(3.,0.,ramp(t,25.05,25.65))),
     }
+    hit=events.get('ram',{})
+    if hit.get('active'):
+        age=hit['age_s'];rebound=math.sin(age*math.pi*12)*math.exp(-age*14)*.035
+        key='pile_first' if facing==1 else 'pile_second'
+        props[key]['impact_dx']=facing*rebound
+        props[key]['impact_turn']=rebound*.13
     if t>=25.0:
-        victim=standing(48.0,t,stance=.24)
-        victim=hands(victim,(48.57,1.22),(48.64,1.40),-1)
+        victim=standing(47.65,t,stance=.24)
+        victim=hands(victim,(48.22,1.22),(48.29,1.40),-1)
         npcs=[actor('trapped_victim',victim,COLORS['npc'],depth=-.65)]
     else:npcs=_npc_runs(t,cam,1,until=2.5)
-    hero=actor('hero',p,color,facing,outline=mania)
-    return {'actors':npcs+[hero],'camera':cam,'props':props,'events':events,
+    style={'radius':.035,'outline_inner_ratio':.73,'head_inner_ratio':.90,'outline_fill':'070507','neck_bridge':True} if ram_style else {}
+    hero=actor('hero',p,color,facing,outline=mania or burst_outline,**style)
+    return {'actors':npcs+ghosts+[hero],'camera':cam,'props':props,'events':events,
             'labels':{'title':'MANIA' if mania else 'OBSESSION','rank':'1ST' if t>=1483/60 else '',
                       'saved':None,'color':color,'flash':685<=round(t*60)<687}}
 

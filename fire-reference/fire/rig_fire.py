@@ -11,9 +11,10 @@ import bpy
 def _linear(v):
     return v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4
 
-def material(hex_color):
+def material(hex_color,opacity=1.):
     value=hex_color.lstrip('#').upper()
-    name='FIRE_stroke_'+value
+    opacity=round(max(0.,min(1.,opacity)),3)
+    name='FIRE_stroke_'+value+(f'_alpha_{opacity:.3f}' if opacity<1 else '')
     mat=bpy.data.materials.get(name)
     if mat:return mat
     mat=bpy.data.materials.new(name);mat.use_nodes=True
@@ -24,7 +25,16 @@ def material(hex_color):
     emit=nodes.new('ShaderNodeEmission')
     emit.inputs['Color'].default_value=(*rgb,1)
     emit.inputs['Strength'].default_value=1.
-    mat.node_tree.links.new(emit.outputs[0],output.inputs['Surface'])
+    if opacity<1:
+        transparent=nodes.new('ShaderNodeBsdfTransparent')
+        mix=nodes.new('ShaderNodeMixShader');mix.inputs[0].default_value=opacity
+        mat.node_tree.links.new(transparent.outputs[0],mix.inputs[1])
+        mat.node_tree.links.new(emit.outputs[0],mix.inputs[2])
+        mat.node_tree.links.new(mix.outputs[0],output.inputs['Surface'])
+        # Sorted alpha is confined to brief Red afterimages. Opaque original
+        # figures keep their original material and geometry paths.
+        mat.surface_render_method='BLENDED'
+    else:mat.node_tree.links.new(emit.outputs[0],output.inputs['Surface'])
     return mat
 
 def _disc(vertices,faces,point,radius,y,segments=16):
@@ -65,7 +75,7 @@ class StickFigure:
         if not vertices:
             obj.hide_render=True;obj.hide_viewport=True;return
         mesh=obj.data;mesh.clear_geometry();mesh.from_pydata(vertices,[],faces);mesh.update()
-        mat=material(color)
+        mat=material(color,getattr(self,'opacity',1.))
         if not mesh.materials:mesh.materials.append(mat)
         else:mesh.materials[0]=mat
         obj.hide_render=False;obj.hide_viewport=False
@@ -82,10 +92,11 @@ class StickFigure:
 
     def update(self,pose):
         if not pose.get('visible',True):self.hide();return
+        self.opacity=pose.get('opacity',1.)
         p=pose['points'];color=pose.get('color',self.color);far=pose.get('far_color',color)
         y=pose.get('depth',self.depth);radius=pose.get('radius',.045)
         head_radius=pose.get('head_radius',.175)
-        near_paths=[[p['hip'],p['shoulder']],
+        near_paths=[([p['hip'],p['shoulder'],p['head']] if pose.get('neck_bridge') else [p['hip'],p['shoulder']]),
                     [p['hip'],p['knee_r'],p['foot_r']],
                     [p['shoulder'],p['elbow_r'],p['hand_r']]]
         far_paths=[[p['hip'],p['knee_l'],p['foot_l']],
@@ -108,15 +119,15 @@ class StickFigure:
         self._set('near',vertices,faces,color)
         vertices=[];faces=[]
         if outline:
-            for path in far_paths+near_paths:_stroke(vertices,faces,path,radius*.48,y-.006)
-        self._set('outline_inner',vertices,faces,'171218')
+            for path in far_paths+near_paths:_stroke(vertices,faces,path,radius*pose.get('outline_inner_ratio',.48),y-.006)
+        self._set('outline_inner',vertices,faces,pose.get('outline_fill','171218'))
         vertices=[];faces=[]
         _disc(vertices,faces,p['head'],head_radius,y-.008,40)
         light_rim='D6CFD0' if color=='A59DA2' else ''.join(f'{round(int(color[i:i+2],16)*.65+255*.35):02X}' for i in (0,2,4))
         self._set('head_border',vertices,faces,color if outline or glow else light_rim)
         vertices=[];faces=[]
-        _disc(vertices,faces,p['head'],head_radius*(.82 if outline else .93),y-.012,40)
-        self._set('head',vertices,faces,'171218' if outline else color)
+        _disc(vertices,faces,p['head'],head_radius*(pose.get('head_inner_ratio',.82) if outline else .93),y-.012,40)
+        self._set('head',vertices,faces,pose.get('outline_fill','171218') if outline else color)
         vertices=[];faces=[]
         if pose.get('injured',False):
             side=pose.get('injured_leg','r')

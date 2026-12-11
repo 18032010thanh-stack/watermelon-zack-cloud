@@ -1,0 +1,1819 @@
+{
+  "source_sha256": "2c9555968d2ade1809fcdf87a536465da8d7b6fed26c1ed34678961d93fd4e58",
+  "fps": 60,
+  "coordinates": "1080x378 Red strip; x original, y full frame minus628",
+  "interpretation": "Body/shoulder-led ram with folded arms; exact contact anatomy is occluded. No original author project/code is available.",
+  "first": {
+    "camera": {
+      "x": 6.55,
+      "z": 1.05,
+      "width": 6.8
+    },
+    "keyposes": [
+      {
+        "frame": 510,
+        "points": {
+          "head": [
+            487.26,
+            161.04
+          ],
+          "shoulder": [
+            460,
+            188
+          ],
+          "hip": [
+            407,
+            280
+          ],
+          "elbow_r": [
+            405,
+            200
+          ],
+          "hand_r": [
+            426,
+            246
+          ],
+          "elbow_l": [
+            403,
+            189
+          ],
+          "hand_l": [
+            438,
+            241
+          ],
+          "knee_r": [
+            467,
+            302
+          ],
+          "foot_r": [
+            446,
+            354
+          ],
+          "knee_l": [
+            409,
+            313
+          ],
+          "foot_l": [
+            407,
+            357
+          ]
+        },
+        "kind": "measured silhouette; hidden feet extrapolated"
+      },
+      {
+        "frame": 522,
+        "points": {
+          "head": [
+            492.87,
+            166.33
+          ],
+          "shoulder": [
+            460,
+            188
+          ],
+          "hip": [
+            407,
+            280
+          ],
+          "elbow_r": [
+            405,
+            200
+          ],
+          "hand_r": [
+            426,
+            246
+          ],
+          "elbow_l": [
+            403,
+            189
+          ],
+          "hand_l": [
+            438,
+            241
+          ],
+          "knee_r": [
+            467,
+            302
+          ],
+          "foot_r": [
+            446,
+            354
+          ],
+          "knee_l": [
+            409,
+            313
+          ],
+          "foot_l": [
+            407,
+            357
+          ]
+        },
+        "kind": "observed slow loading drift; head measuredF522, other joints reconstructed"
+      },
+      {
+        "frame": 524,
+        "points": {
+          "head": [
+            506.42,
+            162.87
+          ],
+          "shoulder": [
+            478,
+            188
+          ],
+          "hip": [
+            419,
+            279
+          ],
+          "elbow_r": [
+            421,
+            200
+          ],
+          "hand_r": [
+            443,
+            241
+          ],
+          "elbow_l": [
+            421,
+            189
+          ],
+          "hand_l": [
+            450,
+            239
+          ],
+          "knee_r": [
+            479,
+            301
+          ],
+          "foot_r": [
+            459,
+            354
+          ],
+          "knee_l": [
+            419,
+            314
+          ],
+          "foot_l": [
+            416,
+            357
+          ]
+        },
+        "kind": "measured silhouette; hidden feet extrapolated"
+      },
+      {
+        "frame": 529,
+        "points": {
+          "head": [
+            564.47,
+            148.58
+          ],
+          "shoulder": [
+            534,
+            176
+          ],
+          "hip": [
+            469,
+            264
+          ],
+          "elbow_r": [
+            480,
+            189
+          ],
+          "hand_r": [
+            516,
+            226
+          ],
+          "elbow_l": [
+            480,
+            181
+          ],
+          "hand_l": [
+            505,
+            216
+          ],
+          "knee_r": [
+            525,
+            294
+          ],
+          "foot_r": [
+            511,
+            351
+          ],
+          "knee_l": [
+            464,
+            321
+          ],
+          "foot_l": [
+            419,
+            338
+          ]
+        },
+        "kind": "measured silhouette; hidden feet extrapolated"
+      },
+      {
+        "frame": 534,
+        "points": {
+          "head": [
+            573.69,
+            111.82
+          ],
+          "shoulder": [
+            579,
+            150
+          ],
+          "hip": [
+            552,
+            258
+          ],
+          "elbow_r": [
+            523,
+            155
+          ],
+          "hand_r": [
+            563,
+            183
+          ],
+          "elbow_l": [
+            522,
+            143
+          ],
+          "hand_l": [
+            551,
+            190
+          ],
+          "knee_r": [
+            611,
+            296
+          ],
+          "foot_r": [
+            589,
+            354
+          ],
+          "knee_l": [
+            527,
+            307
+          ],
+          "foot_l": [
+            490,
+            357
+          ]
+        },
+        "kind": "measured silhouette; hidden feet extrapolated"
+      },
+      {
+        "frame": 537,
+        "points": {
+          "head": [
+            573.69,
+            111.82
+          ],
+          "shoulder": [
+            579,
+            150
+          ],
+          "hip": [
+            552,
+            258
+          ],
+          "elbow_r": [
+            523,
+            155
+          ],
+          "hand_r": [
+            563,
+            183
+          ],
+          "elbow_l": [
+            522,
+            143
+          ],
+          "hand_l": [
+            551,
+            190
+          ],
+          "knee_r": [
+            611,
+            296
+          ],
+          "foot_r": [
+            589,
+            354
+          ],
+          "knee_l": [
+            527,
+            307
+          ],
+          "foot_l": [
+            490,
+            357
+          ]
+        },
+        "kind": "observed 4-frame hold"
+      },
+      {
+        "frame": 538,
+        "points": {
+          "head": [
+            518,
+            103
+          ],
+          "shoulder": [
+            536,
+            142
+          ],
+          "hip": [
+            541,
+            263
+          ],
+          "elbow_r": [
+            481,
+            146
+          ],
+          "hand_r": [
+            499,
+            185
+          ],
+          "elbow_l": [
+            485,
+            170
+          ],
+          "hand_l": [
+            544,
+            166
+          ],
+          "knee_r": [
+            594,
+            296
+          ],
+          "foot_r": [
+            579,
+            355
+          ],
+          "knee_l": [
+            526,
+            319
+          ],
+          "foot_l": [
+            503,
+            359
+          ]
+        },
+        "kind": "measured silhouette; hidden feet extrapolated"
+      },
+      {
+        "frame": 542,
+        "points": {
+          "head": [
+            390,
+            121
+          ],
+          "shoulder": [
+            415,
+            148
+          ],
+          "hip": [
+            477,
+            283
+          ],
+          "elbow_r": [
+            421,
+            208
+          ],
+          "hand_r": [
+            458,
+            171
+          ],
+          "elbow_l": [
+            378,
+            154
+          ],
+          "hand_l": [
+            385,
+            204
+          ],
+          "knee_r": [
+            497,
+            310
+          ],
+          "foot_r": [
+            497,
+            357
+          ],
+          "knee_l": [
+            483,
+            318
+          ],
+          "foot_l": [
+            466,
+            355
+          ]
+        },
+        "kind": "measured silhouette; hidden feet extrapolated"
+      },
+      {
+        "frame": 552,
+        "points": {
+          "head": [
+            434.66,
+            107.74
+          ],
+          "shoulder": [
+            441,
+            143
+          ],
+          "hip": [
+            439,
+            251
+          ],
+          "elbow_r": [
+            413,
+            193
+          ],
+          "hand_r": [
+            465,
+            208
+          ],
+          "elbow_l": [
+            419,
+            181
+          ],
+          "hand_l": [
+            447,
+            211
+          ],
+          "knee_r": [
+            488,
+            294
+          ],
+          "foot_r": [
+            470,
+            353
+          ],
+          "knee_l": [
+            437,
+            321
+          ],
+          "foot_l": [
+            399,
+            352
+          ]
+        },
+        "kind": "measured silhouette; hidden feet extrapolated"
+      },
+      {
+        "frame": 553,
+        "points": {
+          "head": [
+            435,
+            110
+          ],
+          "shoulder": [
+            441.24833997343956,
+            142.99247454625942
+          ],
+          "hip": [
+            439.15427180168217,
+            250.99247454625942
+          ],
+          "elbow_r": [
+            413.2521027003099,
+            192.98871181938912
+          ],
+          "hand_r": [
+            465.240814519699,
+            208.0037627268703
+          ],
+          "elbow_l": [
+            419.26715360779104,
+            181.04891544931385
+          ],
+          "hand_l": [
+            447.25962815405046,
+            211.03010181496236
+          ],
+          "knee_r": [
+            488.12040725984946,
+            294.0037627268703
+          ],
+          "foot_r": [
+            470.14674634794153,
+            353.0
+          ],
+          "knee_l": [
+            437.1843736166445,
+            320.97742363877825
+          ],
+          "foot_l": [
+            399.2220008853475,
+            352.0
+          ]
+        },
+        "kind": "measured recovery head; remaining joints interpolated using measured head timing"
+      },
+      {
+        "frame": 554,
+        "points": {
+          "head": [
+            443.65,
+            111.83
+          ],
+          "shoulder": [
+            447.56640106241696,
+            142.80101814962373
+          ],
+          "hip": [
+            443.07912793271356,
+            250.80101814962373
+          ],
+          "elbow_r": [
+            419.6658919876051,
+            192.70152722443558
+          ],
+          "hand_r": [
+            471.3674192120407,
+            208.09949092518815
+          ],
+          "elbow_l": [
+            426.06385568835765,
+            182.29338202744577
+          ],
+          "hand_l": [
+            453.86487383798135,
+            211.79592740150508
+          ],
+          "knee_r": [
+            491.18370960602033,
+            294.09949092518815
+          ],
+          "foot_r": [
+            473.8801460823373,
+            353.0
+          ],
+          "knee_l": [
+            441.87505533421864,
+            320.40305444887116
+          ],
+          "foot_l": [
+            404.8699645861,
+            352.0
+          ]
+        },
+        "kind": "measured recovery head; remaining joints interpolated using measured head timing"
+      },
+      {
+        "frame": 555,
+        "points": {
+          "head": [
+            451.95,
+            111.38
+          ],
+          "shoulder": [
+            453.62881806108896,
+            142.61730854360337
+          ],
+          "hip": [
+            446.845174856131,
+            250.61730854360337
+          ],
+          "elbow_r": [
+            425.8201637892873,
+            192.42596281540506
+          ],
+          "hand_r": [
+            477.24612660469234,
+            208.1913457281983
+          ],
+          "elbow_l": [
+            432.58554670208053,
+            183.48749446657814
+          ],
+          "hand_l": [
+            460.2028552456839,
+            212.53076582558654
+          ],
+          "knee_r": [
+            494.12306330234617,
+            294.1913457281983
+          ],
+          "foot_r": [
+            477.46248339973437,
+            353.0
+          ],
+          "knee_l": [
+            446.37594068171757,
+            319.8519256308101
+          ],
+          "foot_l": [
+            410.2893979637007,
+            352.0
+          ]
+        },
+        "kind": "measured recovery head; remaining joints interpolated using measured head timing"
+      },
+      {
+        "frame": 556,
+        "points": {
+          "head": [
+            459.27,
+            110.23
+          ],
+          "shoulder": [
+            458.97543160690566,
+            142.4552899513059
+          ],
+          "hip": [
+            450.1665559982293,
+            250.4552899513059
+          ],
+          "elbow_r": [
+            431.2477866312527,
+            192.18293492695884
+          ],
+          "hand_r": [
+            482.4307215582116,
+            208.27235502434706
+          ],
+          "elbow_l": [
+            438.337206728641,
+            184.54061531651172
+          ],
+          "hand_l": [
+            465.79249667994685,
+            213.17884019477646
+          ],
+          "knee_r": [
+            496.71536077910577,
+            294.27235502434706
+          ],
+          "foot_r": [
+            480.62184594953516,
+            353.0
+          ],
+          "knee_l": [
+            450.34539619300574,
+            319.3658698539177
+          ],
+          "foot_l": [
+            415.06894643647627,
+            352.0
+          ]
+        },
+        "kind": "measured recovery head; remaining joints interpolated using measured head timing"
+      },
+      {
+        "frame": 557,
+        "points": {
+          "head": [
+            515.34,
+            103.52
+          ],
+          "shoulder": [
+            499.92961487383803,
+            141.21425409473218
+          ],
+          "hip": [
+            475.6077910579903,
+            249.21425409473218
+          ],
+          "elbow_r": [
+            472.8224878264719,
+            190.32138114209826
+          ],
+          "hand_r": [
+            522.1438689685702,
+            208.89287295263392
+          ],
+          "elbow_l": [
+            482.39397963700753,
+            192.60734838424082
+          ],
+          "hand_l": [
+            508.60823373173974,
+            218.14298362107127
+          ],
+          "knee_r": [
+            516.5719344842851,
+            294.8928729526339
+          ],
+          "foot_r": [
+            504.82204515272247,
+            353.0
+          ],
+          "knee_l": [
+            480.7507746790616,
+            315.6427622841965
+          ],
+          "foot_l": [
+            451.67950420540063,
+            352.0
+          ]
+        },
+        "kind": "measured recovery head; remaining joints interpolated using measured head timing"
+      },
+      {
+        "frame": 558,
+        "points": {
+          "head": [
+            525.02,
+            103.61
+          ],
+          "shoulder": [
+            507,
+            141
+          ],
+          "hip": [
+            480,
+            249
+          ],
+          "elbow_r": [
+            480,
+            190
+          ],
+          "hand_r": [
+            529,
+            209
+          ],
+          "elbow_l": [
+            490,
+            194
+          ],
+          "hand_l": [
+            516,
+            219
+          ],
+          "knee_r": [
+            520,
+            295
+          ],
+          "foot_r": [
+            509,
+            353
+          ],
+          "knee_l": [
+            486,
+            315
+          ],
+          "foot_l": [
+            458,
+            352
+          ]
+        },
+        "kind": "measured silhouette; hidden feet extrapolated"
+      }
+    ],
+    "contact_frame": 534,
+    "burst_frame": 538,
+    "beam_endpoint_pixels": [
+      579,
+      150
+    ]
+  },
+  "second": {
+    "camera": {
+      "x": 49.9,
+      "z": 1.08,
+      "width": 6.1
+    },
+    "keyposes": [
+      {
+        "frame": 1740,
+        "points": {
+          "head": [
+            605,
+            99
+          ],
+          "shoulder": [
+            610,
+            135
+          ],
+          "hip": [
+            617,
+            248
+          ],
+          "elbow_r": [
+            650,
+            140
+          ],
+          "elbow_l": [
+            660,
+            148
+          ],
+          "hand_r": [
+            594,
+            143
+          ],
+          "hand_l": [
+            605,
+            151
+          ],
+          "knee_r": [
+            571,
+            300
+          ],
+          "knee_l": [
+            612,
+            319
+          ],
+          "foot_r": [
+            591,
+            365
+          ],
+          "foot_l": [
+            643,
+            365
+          ]
+        },
+        "kind": "measured visible torso/head; inferred overlapping arms and off-screen feet"
+      },
+      {
+        "frame": 1758,
+        "points": {
+          "head": [
+            679,
+            101
+          ],
+          "shoulder": [
+            657,
+            132
+          ],
+          "hip": [
+            618,
+            249
+          ],
+          "elbow_r": [
+            649,
+            88
+          ],
+          "elbow_l": [
+            661,
+            91
+          ],
+          "hand_r": [
+            638,
+            40
+          ],
+          "hand_l": [
+            650,
+            45
+          ],
+          "knee_r": [
+            573,
+            302
+          ],
+          "knee_l": [
+            613,
+            319
+          ],
+          "foot_r": [
+            593,
+            365
+          ],
+          "foot_l": [
+            644,
+            365
+          ]
+        },
+        "kind": "measured visible torso/head; inferred overlapping arms and off-screen feet"
+      },
+      {
+        "frame": 1770,
+        "points": {
+          "head": [
+            666,
+            105
+          ],
+          "shoulder": [
+            645,
+            133
+          ],
+          "hip": [
+            613,
+            251
+          ],
+          "elbow_r": [
+            640,
+            94
+          ],
+          "elbow_l": [
+            651,
+            98
+          ],
+          "hand_r": [
+            621,
+            61
+          ],
+          "hand_l": [
+            633,
+            65
+          ],
+          "knee_r": [
+            568,
+            302
+          ],
+          "knee_l": [
+            608,
+            319
+          ],
+          "foot_r": [
+            588,
+            365
+          ],
+          "foot_l": [
+            639,
+            365
+          ]
+        },
+        "kind": "measured visible torso/head; inferred overlapping arms and off-screen feet"
+      },
+      {
+        "frame": 1772,
+        "points": {
+          "head": [
+            588,
+            111
+          ],
+          "shoulder": [
+            598,
+            145
+          ],
+          "hip": [
+            617,
+            254
+          ],
+          "elbow_r": [
+            638,
+            116
+          ],
+          "elbow_l": [
+            647,
+            132
+          ],
+          "hand_r": [
+            586,
+            119
+          ],
+          "hand_l": [
+            596,
+            131
+          ],
+          "knee_r": [
+            572,
+            302
+          ],
+          "knee_l": [
+            612,
+            319
+          ],
+          "foot_r": [
+            592,
+            365
+          ],
+          "foot_l": [
+            643,
+            365
+          ]
+        },
+        "kind": "measured visible torso/head; inferred overlapping arms and off-screen feet"
+      },
+      {
+        "frame": 1776,
+        "points": {
+          "head": [
+            588,
+            111
+          ],
+          "shoulder": [
+            598,
+            145
+          ],
+          "hip": [
+            617,
+            254
+          ],
+          "elbow_r": [
+            638,
+            116
+          ],
+          "elbow_l": [
+            647,
+            132
+          ],
+          "hand_r": [
+            586,
+            119
+          ],
+          "hand_l": [
+            596,
+            131
+          ],
+          "knee_r": [
+            572,
+            302
+          ],
+          "knee_l": [
+            612,
+            319
+          ],
+          "foot_r": [
+            592,
+            365
+          ],
+          "foot_l": [
+            643,
+            365
+          ]
+        },
+        "kind": "observed brief approach hold"
+      },
+      {
+        "frame": 1777,
+        "points": {
+          "head": [
+            559,
+            117
+          ],
+          "shoulder": [
+            574,
+            154
+          ],
+          "hip": [
+            599,
+            261
+          ],
+          "elbow_r": [
+            613,
+            117
+          ],
+          "elbow_l": [
+            623,
+            131
+          ],
+          "hand_r": [
+            558,
+            125
+          ],
+          "hand_l": [
+            568,
+            137
+          ],
+          "knee_r": [
+            556.5,
+            302.0
+          ],
+          "knee_l": [
+            601.0,
+            319.5
+          ],
+          "foot_r": [
+            576.5,
+            365.0
+          ],
+          "foot_l": [
+            632.0,
+            365.0
+          ]
+        },
+        "kind": "observed impulse subframe head/torso \u00b13..5px; arms inferred; hidden legs interpolated"
+      },
+      {
+        "frame": 1778,
+        "points": {
+          "head": [
+            550,
+            120
+          ],
+          "shoulder": [
+            565,
+            153
+          ],
+          "hip": [
+            592,
+            258
+          ],
+          "elbow_r": [
+            603,
+            121
+          ],
+          "elbow_l": [
+            613,
+            138
+          ],
+          "hand_r": [
+            549,
+            130
+          ],
+          "hand_l": [
+            557,
+            142
+          ],
+          "knee_r": [
+            541,
+            302
+          ],
+          "knee_l": [
+            590,
+            320
+          ],
+          "foot_r": [
+            561,
+            365
+          ],
+          "foot_l": [
+            621,
+            365
+          ]
+        },
+        "kind": "measured visible torso/head; inferred overlapping arms and off-screen feet"
+      },
+      {
+        "frame": 1782,
+        "points": {
+          "head": [
+            550,
+            120
+          ],
+          "shoulder": [
+            565,
+            153
+          ],
+          "hip": [
+            592,
+            258
+          ],
+          "elbow_r": [
+            603,
+            121
+          ],
+          "elbow_l": [
+            613,
+            138
+          ],
+          "hand_r": [
+            549,
+            130
+          ],
+          "hand_l": [
+            557,
+            142
+          ],
+          "knee_r": [
+            541,
+            302
+          ],
+          "knee_l": [
+            590,
+            320
+          ],
+          "foot_r": [
+            561,
+            365
+          ],
+          "foot_l": [
+            621,
+            365
+          ]
+        },
+        "kind": "observed impact hold"
+      },
+      {
+        "frame": 1784,
+        "points": {
+          "head": [
+            544,
+            128
+          ],
+          "shoulder": [
+            553,
+            170
+          ],
+          "hip": [
+            597,
+            264
+          ],
+          "elbow_r": [
+            548,
+            178
+          ],
+          "elbow_l": [
+            558,
+            191
+          ],
+          "hand_r": [
+            529,
+            156
+          ],
+          "hand_l": [
+            543,
+            164
+          ],
+          "knee_r": [
+            538,
+            306
+          ],
+          "knee_l": [
+            590,
+            324
+          ],
+          "foot_r": [
+            558,
+            365
+          ],
+          "foot_l": [
+            621,
+            365
+          ]
+        },
+        "kind": "measured visible torso/head; inferred overlapping arms and off-screen feet"
+      },
+      {
+        "frame": 1794,
+        "points": {
+          "head": [
+            628,
+            103
+          ],
+          "shoulder": [
+            626,
+            139
+          ],
+          "hip": [
+            637,
+            250
+          ],
+          "elbow_r": [
+            605,
+            191
+          ],
+          "elbow_l": [
+            620,
+            207
+          ],
+          "hand_r": [
+            568,
+            209
+          ],
+          "hand_l": [
+            558,
+            224
+          ],
+          "knee_r": [
+            589,
+            302
+          ],
+          "knee_l": [
+            629,
+            317
+          ],
+          "foot_r": [
+            609,
+            365
+          ],
+          "foot_l": [
+            660,
+            365
+          ]
+        },
+        "kind": "measured visible torso/head; inferred overlapping arms and off-screen feet"
+      },
+      {
+        "frame": 1812,
+        "points": {
+          "head": [
+            660,
+            101
+          ],
+          "shoulder": [
+            665,
+            140
+          ],
+          "hip": [
+            676,
+            251
+          ],
+          "elbow_r": [
+            702,
+            183
+          ],
+          "elbow_l": [
+            709,
+            189
+          ],
+          "hand_r": [
+            646,
+            216
+          ],
+          "hand_l": [
+            655,
+            222
+          ],
+          "knee_r": [
+            638,
+            302
+          ],
+          "knee_l": [
+            675,
+            319
+          ],
+          "foot_r": [
+            658,
+            365
+          ],
+          "foot_l": [
+            706,
+            365
+          ]
+        },
+        "kind": "measured visible torso/head; inferred overlapping arms and off-screen feet"
+      }
+    ],
+    "contact_frame": 1777,
+    "burst_frame": 1777
+  },
+  "measurement_notes": {
+    "first": {
+      "head_solid_error_px": 2,
+      "manual_joint_error_px": [
+        4,
+        8
+      ],
+      "overlapping_far_arm_error_px": [
+        8,
+        14
+      ],
+      "foot_error_px": [
+        10,
+        20
+      ],
+      "arm_labels": "A and B distinguish traced near/far strokes, not verified anatomical left/right. Some B points are inferred from overlapping silhouettes.",
+      "feet": "Visible picture ends around lane y345 due black separator. Coordinates below it are rigging suggestions, not observed ground contacts. Preserve foot planting and joint lengths during 3D conversion.",
+      "interpolation": "Only listed source frames were measured. Intermediate rig poses are authored interpolation, not measured source coordinates."
+    },
+    "second": "manual visual estimates from extracted source frames; normally \u00b13\u20135 px; overlapping arm joints marked inferred",
+    "feet": "Inferred hidden endpoints are rigging choices, not measured floor contacts.",
+    "later_cycles": "First overhead and next low-body impacts are traced. Later alternation follows the observed repeated action pattern, with cadence reconstructed rather than individually tracked."
+  },
+  "second_low": {
+    "camera": {
+      "x": 49.9,
+      "z": 1.08,
+      "width": 6.1
+    },
+    "keyposes": [
+      {
+        "frame": 1854,
+        "points": {
+          "head": [
+            615,
+            166
+          ],
+          "shoulder": [
+            646,
+            198
+          ],
+          "hip": [
+            698,
+            292
+          ],
+          "elbow_r": [
+            699,
+            199
+          ],
+          "hand_r": [
+            690,
+            251
+          ],
+          "knee_r": [
+            636,
+            317
+          ],
+          "foot_r": [
+            654,
+            359
+          ],
+          "elbow_l": [
+            685,
+            221
+          ],
+          "hand_l": [
+            678,
+            259
+          ],
+          "knee_l": [
+            699,
+            326
+          ],
+          "foot_l": [
+            715,
+            357
+          ]
+        },
+        "kind": "measured visible silhouette; overlapping joints and hidden feet inferred"
+      },
+      {
+        "frame": 1867,
+        "points": {
+          "head": [
+            533,
+            135
+          ],
+          "shoulder": [
+            559,
+            169
+          ],
+          "hip": [
+            613,
+            266
+          ],
+          "elbow_r": [
+            615,
+            170
+          ],
+          "hand_r": [
+            575,
+            219
+          ],
+          "knee_r": [
+            553,
+            305
+          ],
+          "foot_r": [
+            565,
+            360
+          ],
+          "elbow_l": [
+            603,
+            187
+          ],
+          "hand_l": [
+            591,
+            218
+          ],
+          "knee_l": [
+            623,
+            330
+          ],
+          "foot_l": [
+            678,
+            355
+          ]
+        },
+        "kind": "measured visible silhouette; overlapping joints and hidden feet inferred"
+      },
+      {
+        "frame": 1870,
+        "points": {
+          "head": [
+            529,
+            104
+          ],
+          "shoulder": [
+            530,
+            146
+          ],
+          "hip": [
+            547,
+            258
+          ],
+          "elbow_r": [
+            582,
+            139
+          ],
+          "hand_r": [
+            535,
+            175
+          ],
+          "knee_r": [
+            491,
+            294
+          ],
+          "foot_r": [
+            522,
+            358
+          ],
+          "elbow_l": [
+            582,
+            154
+          ],
+          "hand_l": [
+            548,
+            185
+          ],
+          "knee_l": [
+            565,
+            316
+          ],
+          "foot_l": [
+            633,
+            357
+          ]
+        },
+        "kind": "observed hold F1870..1872; source dense-frame review"
+      },
+      {
+        "frame": 1872,
+        "points": {
+          "head": [
+            529,
+            104
+          ],
+          "shoulder": [
+            530,
+            146
+          ],
+          "hip": [
+            547,
+            258
+          ],
+          "elbow_r": [
+            582,
+            139
+          ],
+          "hand_r": [
+            535,
+            175
+          ],
+          "knee_r": [
+            491,
+            294
+          ],
+          "foot_r": [
+            522,
+            358
+          ],
+          "elbow_l": [
+            582,
+            154
+          ],
+          "hand_l": [
+            548,
+            185
+          ],
+          "knee_l": [
+            565,
+            316
+          ],
+          "foot_l": [
+            633,
+            357
+          ]
+        },
+        "kind": "measured visible silhouette; overlapping joints and hidden feet inferred"
+      },
+      {
+        "frame": 1873,
+        "points": {
+          "head": [
+            603,
+            106
+          ],
+          "shoulder": [
+            587,
+            145
+          ],
+          "hip": [
+            584,
+            257
+          ],
+          "elbow_r": [
+            600,
+            185
+          ],
+          "hand_r": [
+            574,
+            175
+          ],
+          "knee_r": [
+            507.6666666666667,
+            296.6666666666667
+          ],
+          "foot_r": [
+            535.3333333333334,
+            357.8333333333333
+          ],
+          "elbow_l": [
+            645,
+            147
+          ],
+          "hand_l": [
+            619,
+            194
+          ],
+          "knee_l": [
+            572.1666666666666,
+            316.8333333333333
+          ],
+          "foot_l": [
+            634.8333333333334,
+            357.0
+          ]
+        },
+        "kind": "observed impulse subframe head/torso \u00b13..5px; arms inferred; hidden legs interpolated"
+      },
+      {
+        "frame": 1874,
+        "points": {
+          "head": [
+            651,
+            108
+          ],
+          "shoulder": [
+            628,
+            146
+          ],
+          "hip": [
+            610,
+            254
+          ],
+          "elbow_r": [
+            646,
+            198
+          ],
+          "hand_r": [
+            607,
+            171
+          ],
+          "knee_r": [
+            524.3333333333334,
+            299.33333333333337
+          ],
+          "foot_r": [
+            548.6666666666667,
+            357.66666666666663
+          ],
+          "elbow_l": [
+            684,
+            146
+          ],
+          "hand_l": [
+            662,
+            194
+          ],
+          "knee_l": [
+            579.3333333333333,
+            317.66666666666663
+          ],
+          "foot_l": [
+            636.6666666666667,
+            357.0
+          ]
+        },
+        "kind": "observed impulse subframe head/torso \u00b13..5px; arms inferred; hidden legs interpolated"
+      },
+      {
+        "frame": 1878,
+        "points": {
+          "head": [
+            705,
+            120
+          ],
+          "shoulder": [
+            684,
+            151
+          ],
+          "hip": [
+            626,
+            261
+          ],
+          "elbow_r": [
+            670,
+            207
+          ],
+          "hand_r": [
+            635,
+            172
+          ],
+          "knee_r": [
+            591,
+            310
+          ],
+          "foot_r": [
+            602,
+            357
+          ],
+          "elbow_l": [
+            727,
+            150
+          ],
+          "hand_l": [
+            708,
+            200
+          ],
+          "knee_l": [
+            608,
+            321
+          ],
+          "foot_l": [
+            644,
+            357
+          ]
+        },
+        "kind": "measured visible silhouette; overlapping joints and hidden feet inferred"
+      },
+      {
+        "frame": 1886,
+        "points": {
+          "head": [
+            673,
+            114
+          ],
+          "shoulder": [
+            667,
+            155
+          ],
+          "hip": [
+            663,
+            270
+          ],
+          "elbow_r": [
+            664,
+            208
+          ],
+          "hand_r": [
+            648,
+            220
+          ],
+          "knee_r": [
+            609,
+            315
+          ],
+          "foot_r": [
+            622,
+            358
+          ],
+          "elbow_l": [
+            720,
+            187
+          ],
+          "hand_l": [
+            682,
+            231
+          ],
+          "knee_l": [
+            667,
+            335
+          ],
+          "foot_l": [
+            704,
+            355
+          ]
+        },
+        "kind": "measured visible silhouette; overlapping joints and hidden feet inferred"
+      },
+      {
+        "frame": 1905,
+        "points": {
+          "head": [
+            582,
+            108
+          ],
+          "shoulder": [
+            597,
+            147
+          ],
+          "hip": [
+            621,
+            255
+          ],
+          "elbow_r": [
+            604,
+            197
+          ],
+          "hand_r": [
+            572,
+            211
+          ],
+          "knee_r": [
+            581,
+            306
+          ],
+          "foot_r": [
+            593,
+            358
+          ],
+          "elbow_l": [
+            636,
+            185
+          ],
+          "hand_l": [
+            590,
+            218
+          ],
+          "knee_l": [
+            618,
+            321
+          ],
+          "foot_l": [
+            650,
+            358
+          ]
+        },
+        "kind": "measured visible silhouette; overlapping joints and hidden feet inferred"
+      }
+    ],
+    "contact_window": [
+      1867,
+      1872
+    ],
+    "burst_frame": 1873
+  }
+}

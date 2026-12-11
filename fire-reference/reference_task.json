@@ -1,7 +1,7 @@
 {
   "task_id": "fire-reference-20261211",
-  "mode": "patch",
-  "revision": 6,
+  "mode": "red_review",
+  "revision": 7,
   "fps": 60,
   "duration_s": 48.5,
   "frame_count": 2910,
@@ -16,9 +16,12 @@
     "motivation"
   ],
   "proof_frames": [
-    1277,
-    1278,
-    1291
+    524,
+    534,
+    542,
+    1758,
+    1778,
+    1878
   ],
   "engine": "BLENDER_EEVEE",
   "taa_samples": 16,
@@ -37,9 +40,16 @@
   ],
   "sequences": [
     {
-      "start": 1274,
-      "end": 1298,
+      "start": 498,
+      "end": 570,
+      "stride": 1
+    },
+    {
+      "start": 1692,
+      "end": 1908,
       "stride": 1
     }
-  ]
+  ],
+  "correction_scope": "Red body/shoulder ram near9s and the return-to-barrier scene beginning27s; reference-keyed short reviews first",
+  "base_visual_sha256": "ae3f8d0c53308c578b9488037a59b3bd8106d6df12dcb8fdd10226f7a607d325"
 }

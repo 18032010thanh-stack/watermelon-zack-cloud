@@ -244,6 +244,9 @@ def _pile(name):
         piece.parent = root
         piece.location = (x,.025*(i%3),z)
         piece.rotation_euler[1] = -a
+        if name=='first_pile':
+            piece.location.x*=1.30
+            piece.scale.x=1.30
     # Short brick courses embedded within the collapsed wall, preserving the
     # source's mixture of concrete and red masonry instead of uniform bars.
     for i,(x,z,a) in enumerate([(-.24,.25,.12),(-.16,.88,-.22),(.24,1.57,.13),(-.29,2.24,-.16)]):
@@ -259,6 +262,26 @@ def _pile(name):
             rim=rectangle(name+'_mortar_'+str(i)+'_'+str(j),bx,.08,.235,.012,
                           emission('mortar',_hex('BB9771')),y=-.16)
             rim.parent=group
+    if name=='first_pile':
+        # Architectural wreckage at the actual first ram contact. The source
+        # hits this diagonal beam end, not the upper face of a uniform pile.
+        length=2.65;angle=.55
+        endpoint=(-1.404444444,1.295555556)
+        beam=_empty(name+'_diagonal_beam');beam.parent=root
+        beam.location=(endpoint[0]+length*.5*math.cos(angle),-.03,
+                       endpoint[1]+length*.5*math.sin(angle))
+        beam.rotation_euler[1]=-angle
+        beam['fragment_half_height']=.075
+        beam['fragment_half_width']=length*.5
+        for part,z,height,color,y in [('border',0,.15,'21180F',-.18),
+                                      ('face',0,.108,'65472E',-.195),
+                                      ('edge',.041,.015,'AA8256',-.205),
+                                      ('groove',-.017,.014,'302116',-.21)]:
+            ob=rectangle(name+'_beam_'+part,0,z,length,height,emission('beam_'+part,_hex(color)),y=y)
+            ob.parent=beam
+        cap=rectangle(name+'_beam_end',-length*.5+.022,0,.044,.15,
+                      emission('beam_end',_hex('24180E')),y=-.215)
+        cap.parent=beam
     return root
 
 
@@ -460,9 +483,9 @@ def update_environment(env, pose, t):
         if key=='pile_first' and state.get('destruction',0)>=.999:
             visible=True
         _visible(ob,visible)
-        ob.location=(float(state.get('x',0)),float(state.get('y',-.18)),
+        ob.location=(float(state.get('x',0))+float(state.get('impact_dx',0)),float(state.get('y',-.18)),
                      float(state.get('z',0))+float(state.get('drop',0)))
-        ob.rotation_euler[1]=-float(state.get('angle',0))
+        ob.rotation_euler[1]=-float(state.get('angle',0))-float(state.get('impact_turn',0))
         scale=state.get('scale',1.)
         ob.scale=(scale,scale,scale) if isinstance(scale,(int,float)) else tuple(scale)
         if key=='lever':
@@ -484,20 +507,21 @@ def update_environment(env, pose, t):
                 child.location.x=child['_rest_x']+(1 if i%2 else -1)*amount*(.45+i*.08)
                 child.location.z=child['_rest_z']*(1-amount)+resting_z*amount+.21*math.sin(math.pi*amount)
                 child.rotation_euler[1]=turn
-    punch=pose.get('events',{}).get('punch',{})
-    phase=float(punch.get('phase',0)) if isinstance(punch,dict) else 0.
-    # Emit chips only after fist contact. Absolute phase makes recovery/shards
-    # identical to an uninterrupted timeline without a mutable particle cache.
-    active=isinstance(punch,dict) and .31<=phase<=.75 and 'point' in punch
+    impact=pose.get('events',{}).get('ram',{})
+    active=impact.get('active',False) and 'point' in impact
     for i,chip in enumerate(env['impact_chips']):
         _visible(chip,active)
         if active:
-            age=(phase-.31)/.44
-            x,z=punch['point'];direction=1 if t<24 else -1
-            chip.location=(x+direction*(.04+age*(.13+.065*i)),.015,
-                           z+.04+age*(.15+.06*(i%4))-age*age*.62)
+            age=max(0.,float(impact['age_s']))
+            x,z=impact['point'];direction=-impact['facing']
+            strength=impact.get('strength',1.)
+            # Out of the surface toward the actor, with each root in FRONT
+            # of the rubble (camera is at negativeY). Old chips went inward
+            # and behind the wall, so the impact reaction was invisible.
+            chip.location=(x+direction*(.018+age*(.65+.22*i)*strength),-.42,
+                           z+.025+age*(.55+.24*(i%4))-4.9*age*age)
             chip.rotation_euler[1]=age*(i-3)*1.15
-            s=max(.25,1-age*.75)
+            s=max(.25,1-age*1.9)
             chip.scale=(s,s,s)
     for fire in env['fires']:
         phase=fire['phase']

@@ -86,7 +86,7 @@ def screen_dialogue(lane,t):
     # Screen text reconstructed from observed keyframes, not an audio transcript.
     cues={
       'madness':[(17.0,20.2,'HAHA!'),(23.0,25.1,'HA! Still going!'),(41.9,44.5,'HA! Made it...')],
-      'obsession':[(4.2,6.4,'Nothing will stop me!'),(8.2,10.8,'Out of my way!'),(26.3,28.6,'Wait! I am still here!'),(28.7,31.4,'I will get you out!'),(33.8,36.0,'Come on... BREAK!'),(38.8,40.8,'Not now...'),(41.3,43.0,'Damn it...'),(44.1,47.3,'I cannot stop now!')],
+      'obsession':[(4.2,6.4,'Nothing will stop me!'),(565/60,10.8,'Out of my way!'),(26.3,27.8,"Wait! I'm still here!"),(27.8,28.7,"I'll get you out!"),(33.8,36.0,'Come on... BREAK!'),(38.8,40.8,'Not now...'),(41.3,43.0,'Damn it...'),(44.1,47.3,'I cannot stop now!')],
       'discipline':[(22.1,23.7,'Hold still.'),(41.8,44.5,'Hang on. Almost there.')],
       'motivation':[(0.3,2.8,"Easy! I've got this!"),(5.6,8.5,"I can't do this anymore..."),(15.3,17.4,'Please help me!'),(17.4,19.1,"I've got you!"),(28.0,29.5,'Damn it...'),(30.0,33.0,"I can't leave you here."),(36.4,38.5,'Go! Get out!'),(41.5,44.0,'Keep going!')]
     }
@@ -109,6 +109,12 @@ def lane_overlays(im,lane,frame,state=None):
         im.alpha_composite(veil)
         if frame<=2076: overlay_text(im,'PURPOSE',540,130,70,'#F8D866',3,True)
     d=ImageDraw.Draw(im)
+    if lane=='obsession' and (300<=frame<756 or 1710<=frame<2910):
+        # The reference crops feet below its action strip; these are masks,
+        # not invented visible ground contacts for the hidden endpoints.
+        d.rectangle((0,348 if frame>=1710 else 346,1079,377),fill='#000000')
+        top=round(28*max(0,min(1,(frame-1710)/24))) if frame>=1710 else 0
+        if top:d.rectangle((0,0,1079,top-1),fill='#000000')
     d.ellipse((16,17,30,31),fill=color,outline='#1C140E',width=1)
     if label=='MANIA':
         overlay_text(im,label,36,4,30,'#080307',2,tracking=1.2,outline_color=color)
@@ -127,7 +133,8 @@ def lane_overlays(im,lane,frame,state=None):
         overlay_text(im,f'· {n} SAVED',218,4,29,'#FBEFA6',3)
     dialog=screen_dialogue(lane,t)
     if dialog:
-        overlay_text(im,dialog,570,57,25,'#FFFFFF',3,True)
+        alpha=min(1.,max(0.,(frame-564)/4)) if lane=='obsession' and dialog=='Out of my way!' else 1.
+        overlay_text(im,dialog,570,57,25,'#FFFFFF',3,True,alpha=alpha)
     # Lane separators stay in screen coordinates, without clipping lower-floor motion.
     d=ImageDraw.Draw(im)
     d.line((0,0,1079,0),fill='#77604A',width=2)
@@ -148,6 +155,26 @@ def compose(frame,lane_paths,out,state_paths=None):
     mascot(im,frame/60)
     out=Path(out);out.parent.mkdir(parents=True,exist_ok=True)
     im.convert('RGB').save(out)
+    return out
+
+def replace_lane(frame,base_image_path,new_lane_png,out_path):
+    """Replace Red only in a decoded, provenance-checked R6 canvas.
+
+    No original-reference pixels are used. The caller verifies that every
+    pixel outside this exact strip is unchanged before video encoding.
+    """
+    with Image.open(base_image_path) as src:
+        src.load()
+        if src.size!=(1080,1920):raise ValueError('Wrong R6 canvas size')
+        canvas=src.convert('RGB')
+    with Image.open(new_lane_png) as src:
+        src.load()
+        if src.size!=(1080,378):raise ValueError('Wrong Red render size')
+        strip=src.convert('RGBA')
+    strip=lane_overlays(strip,'obsession',frame)
+    canvas.paste(strip.convert('RGB'),(0,628))
+    out=Path(out_path);out.parent.mkdir(parents=True,exist_ok=True)
+    canvas.save(out)
     return out
 
 def main():
