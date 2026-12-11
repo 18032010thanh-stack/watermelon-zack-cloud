@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 from motion_fire import pose_at
 
@@ -12,7 +13,8 @@ def main():
     p.add_argument('--end',type=int,default=2910)
     a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=True)
-    manifest={'schema':1,'fps':60,'start':a.start,'end_exclusive':a.end,'lanes':{}}
+    manifest={'schema':1,'fps':60,'start':a.start,'end_exclusive':a.end,'lanes':{},
+              'commit':os.environ.get('GITHUB_SHA'),'run_id':os.environ.get('GITHUB_RUN_ID')}
     for lane in ('madness','obsession','discipline','motivation'):
         snapshots=[pose_at(lane,i/60) for i in range(a.start,a.end)]
         content=json.dumps(snapshots,separators=(',',':'),allow_nan=False).encode()

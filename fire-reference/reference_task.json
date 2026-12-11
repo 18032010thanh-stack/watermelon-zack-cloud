@@ -1,7 +1,7 @@
 {
   "task_id": "fire-reference-20261211",
-  "mode": "review",
-  "revision": 4,
+  "mode": "full",
+  "revision": 5,
   "fps": 60,
   "duration_s": 48.5,
   "frame_count": 2910,
@@ -38,14 +38,84 @@
   ],
   "sequences": [
     {
-      "start": 2280,
-      "end": 2400,
-      "stride": 3
+      "start": 0,
+      "end": 182,
+      "stride": 1
     },
     {
-      "start": 2820,
+      "start": 182,
+      "end": 364,
+      "stride": 1
+    },
+    {
+      "start": 364,
+      "end": 546,
+      "stride": 1
+    },
+    {
+      "start": 546,
+      "end": 728,
+      "stride": 1
+    },
+    {
+      "start": 728,
+      "end": 910,
+      "stride": 1
+    },
+    {
+      "start": 910,
+      "end": 1092,
+      "stride": 1
+    },
+    {
+      "start": 1092,
+      "end": 1274,
+      "stride": 1
+    },
+    {
+      "start": 1274,
+      "end": 1456,
+      "stride": 1
+    },
+    {
+      "start": 1456,
+      "end": 1638,
+      "stride": 1
+    },
+    {
+      "start": 1638,
+      "end": 1820,
+      "stride": 1
+    },
+    {
+      "start": 1820,
+      "end": 2002,
+      "stride": 1
+    },
+    {
+      "start": 2002,
+      "end": 2184,
+      "stride": 1
+    },
+    {
+      "start": 2184,
+      "end": 2366,
+      "stride": 1
+    },
+    {
+      "start": 2366,
+      "end": 2548,
+      "stride": 1
+    },
+    {
+      "start": 2548,
+      "end": 2730,
+      "stride": 1
+    },
+    {
+      "start": 2730,
       "end": 2910,
-      "stride": 3
+      "stride": 1
     }
   ]
 }

@@ -37,6 +37,12 @@ def main():
           '--samples',str(a.samples)]+(['--bake',str(a.bake.resolve())] if a.bake else []),check=True)
     for n,frame in enumerate(frames):
         paths={lane:output/'lanes'/lane/f'frame_{frame:06d}.png' for lane in LANES}
+        for lane,png in paths.items():
+            r=json.loads(png.with_suffix('.json').read_text())
+            assert r['lane']==lane and r['source_frame']==frame
+            assert r['commit']==os.environ.get('GITHUB_SHA')
+            assert str(r['run_id'])==str(os.environ.get('GITHUB_RUN_ID'))
+            assert r['sha256']==hashlib.sha256(png.read_bytes()).hexdigest()
         compose(frame,paths,output/'assembled'/f'{n:06d}.png')
     movie=deliver/f'FIRE_{a.start:06d}_{a.end:06d}_{fps}fps.mp4'
     subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-framerate',str(fps),
@@ -44,12 +50,14 @@ def main():
       '-vf','scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p',
       '-c:v','libx264','-preset','fast','-crf','16','-pix_fmt','yuv420p','-r',str(fps),
       '-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-color_range','tv',
+      '-movie_timescale','60000','-video_track_timescale','60000',
       '-movflags','+faststart',str(movie)],check=True)
     probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-count_frames','-show_streams','-show_format','-of','json',str(movie)]))
     video=next(s for s in probe['streams'] if s['codec_type']=='video')
     assert int(video['nb_read_frames'])==len(frames)
     assert (video['width'],video['height'])==(1080,1920)
     assert video['r_frame_rate']==str(fps)+'/1'
+    assert video['avg_frame_rate']==str(fps)+'/1'
     subprocess.run(['ffmpeg','-v','error','-i',str(movie),'-f','null','-'],check=True)
     # Actual exported proof images accompany every clip and are available for chat.
     for n in sorted(set([0,len(frames)//2,len(frames)-1])):

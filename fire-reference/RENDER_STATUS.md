@@ -37,6 +37,22 @@ Bản thử R4 dự kiến kiểm38–40s và47–48,5s ở20fps. Đây là clip
 
 MANIA: white flash F685–686; nền đen F687–743, nền trở lại từF744 đến khoảngF768 (ước lượng cuối±2frame). Chỉ nền/nội thất/lửa nền đổi sáng; nhân vật và đá hành động được giữ. Nhãn có ruột đen và viền đỏ; rank1ST vẫn tô đỏ nhạt. Dữ liệu đo nằm trong `analysis/reference_video/mania_black_end_measurement.json` ở workspace, không đưa frame nguồn lên repo công khai.
 
+## R4 đã có ảnh và clip thực tế
+
+Run [48743599748](https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48743599748), commit `e15f1a99ff1248f93d5c47f4adb29e82e9bbfe64`: bốn ảnh F685/F700/F2388/F2909 và hai clip38–40s,47–48,5s đã tải, kiểm digest/CRC/decode và giao trong chat. Tất cả media review của R4 được giữ; chưa có người dùng duyệt chất lượng.
+
+Ảnh xác nhận nền flash không xóa người/đá, nhãn MANIA đã rỗng viền đỏ, ngọn lửa dưới bench đã bỏ, hero giữ dầm nằm trái slab, đầu nạn nhân lúc hạ ở phía trái carrier. Readback runtime thật tạiF2909: cả bốn lane Blender5.0.1 và16samples, khớp tham số yêu cầu.
+
+QA clip R4 đã chốt: đọc40+30frame, xem6mốc mỗi hành động; không có blocker mới về Purpose lùi/bắt/giữ dầm, NPC qua slab hoặc Discipline hạ người. Đây là kết quả cho hai đoạn thử20fps, không thay thế kiểm bản đủ và không phải người dùng duyệt chất lượng.
+
+## Chuẩn bị bản đủ R5
+
+R5 giữ nguyên hình học/chuyển động đã render ởR4, chia0..2910 thành16dải liên tiếp, mỗi dải182frame trừ dải cuối180frame. Đầu ra60fps/1080×1920. Mỗi PNG được đối chiếu với receipt lane/frame/commit/run/hash trước encode; bake mang cùng commit/run. Ghép dùng timescale60.000 và duration chính xác từng dải, kiểm toàn bộ2910timestamp trình bày.
+
+Phép thử riêng bằng hai video màu đơn tổng hợp (không phải ảnh/video dự án) đã kiểm16dải, B-frame theo presetfast/CRF16:2910frame,48,5s, mỗi bước đúng1000tick ở timebase1/60000. Bộ thử chỉ nằm trong analysis, không giao hoặc dùng làm preview. Bản render đủ vẫn phải được kiểm từ output thật.
+
+Workflow đã loại thay đổi thuần tài liệu khỏi đường kích hoạt render để cập nhật trạng thái sau bàn giao không mở lại batch. Artifact cuối có revision trong tên; assembly chọn output hợp lệ mới nhất cho mỗi dải nếu có recovery, nhưng không trộn commit/run. Chưa đóng gói quy trình cho phim mới.
+
 
 ## R2 — sáu ảnh đã giao
 

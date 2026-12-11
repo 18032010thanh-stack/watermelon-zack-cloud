@@ -98,6 +98,8 @@ def main():
         manifest=json.loads((a.bake/'manifest.json').read_text())
         raw=(a.bake/(a.lane+'.json')).read_bytes()
         assert manifest['fps']==60 and manifest['start']==0 and manifest['end_exclusive']==2910
+        assert manifest['commit']==os.environ.get('GITHUB_SHA')
+        assert str(manifest['run_id'])==str(os.environ.get('GITHUB_RUN_ID'))
         assert hashlib.sha256(raw).hexdigest()==manifest['lanes'][a.lane]['sha256']
         baked=json.loads(raw)
         assert len(baked)==2910

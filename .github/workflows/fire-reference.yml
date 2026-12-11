@@ -3,7 +3,13 @@ name: Fire reference — Blender production
 on:
   push:
     branches: [fire-reference-20261211]
-    paths: ['fire-reference/**', '.github/workflows/fire-reference.yml']
+    paths:
+      - 'fire-reference/fire/**'
+      - 'fire-reference/assets/**'
+      - 'fire-reference/reference/**'
+      - 'fire-reference/reference_task.json'
+      - 'fire-reference/v10/**'
+      - '.github/workflows/fire-reference.yml'
   workflow_dispatch:
 
 permissions:
@@ -36,6 +42,13 @@ jobs:
           assert c['mode'] in ('stills','review','preview','full')
           assert c['frame_count']==2910 and c['fps']==60
           f=c['proof_frames'];assert f and len(f)<=6 and all(type(x)is int and 0<=x<2910 for x in f)
+          if c['mode']=='full':
+              end=0
+              for s in c['sequences']:
+                  assert all(type(s[k])is int for k in ('start','end','stride'))
+                  assert s['stride']==1 and s['start']==end and s['start']<s['end']<=2910
+                  end=s['end']
+              assert end==2910
           with open(os.environ['GITHUB_OUTPUT'],'a') as out:
               out.write('frames='+json.dumps(f,separators=(',',':'))+'\n')
               out.write('revision='+str(int(c['revision']))+'\n')
@@ -186,7 +199,7 @@ jobs:
           python3 fire-reference/fire/assemble_sequences.py --input fire-shards --output fire-reference/output/final
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: fire-reference-visual-master-${{ github.run_attempt }}
+          name: fire-r${{ needs.plan.outputs.revision }}-visual-master-${{ github.run_attempt }}
           path: fire-reference/output/final/
           if-no-files-found: error
           compression-level: 0
