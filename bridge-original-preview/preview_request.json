@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "task_id": "bridge-original-preview-20261211",
+  "request_id": "bridge-preview-p01-v001",
+  "stage": "preview_stills",
+  "allow_full": false,
+  "output_kind": "images",
+  "scene_ids": [0, 1, 2, 3],
+  "width": 1080,
+  "height": 1920,
+  "samples": 32,
+  "seed": 20261211,
+  "max_parallel": 4,
+  "blender_version": "5.0.1"
+}

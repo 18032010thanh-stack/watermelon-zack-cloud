@@ -1,0 +1,115 @@
+name: Original Bridge — four still previews only
+
+# This request is deliberately limited to four review images.
+# A full film needs a separate, later user authorization and workflow/request.
+on:
+  push:
+    branches: [bridge-original-preview-20261211]
+    paths:
+      - '.github/workflows/bridge-original-preview.yml'
+      - 'bridge-original-preview/**'
+      - 'ops/render-control-v10/**'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: bridge-original-preview-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/bridge-original-preview-20261211'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      request_id: ${{ steps.plan.outputs.request_id }}
+      request_sha256: ${{ steps.plan.outputs.request_sha256 }}
+    steps:
+      - name: Checkout exact preview commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify original V10 core and runtime
+        run: python3 ops/render-control-v10/VERIFY_SOURCE.py
+      - name: Validate exactly four stills and full-render lock
+        id: plan
+        run: python3 bridge-original-preview/ci_plan.py --request bridge-original-preview/preview_request.json
+
+  preview:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Checkout exact preview commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify original V10 core and runtime
+        run: python3 ops/render-control-v10/VERIFY_SOURCE.py
+      - name: Restore pinned Blender archive
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Install verified Blender 5.0.1
+        timeout-minutes: 8
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RC1_BLENDER_ARTIFACT_ID: '0'
+        run: bash ops/render-control-v10/runtime/setup-blender.sh
+      - name: Check runtime and font
+        run: |
+          blender --version
+          ffmpeg -version
+          test -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+      - name: Render and verify one still image
+        timeout-minutes: 11
+        env:
+          EXPECTED_REQUEST_SHA256: ${{ needs.plan.outputs.request_sha256 }}
+          TASK_SCENE_ID: ${{ matrix.scene_id }}
+          TASK_SHARD_ID: ${{ matrix.id }}
+        run: |
+          python3 bridge-original-preview/ci_run.py \
+            --request bridge-original-preview/preview_request.json \
+            --scene "$TASK_SCENE_ID" \
+            --output "output/$TASK_SHARD_ID"
+      - name: Upload still and technical receipt
+        if: always() && !cancelled()
+        id: upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: bridge-${{ needs.plan.outputs.request_id }}-${{ github.sha }}-${{ matrix.id }}-attempt${{ github.run_attempt }}
+          path: output/${{ matrix.id }}/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+          overwrite: false
+      - name: Record immutable artifact identity
+        if: steps.upload.outcome == 'success'
+        env:
+          TASK_ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+          TASK_ARTIFACT_DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+          TASK_SHARD_ID: ${{ matrix.id }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          print(json.dumps({
+              "task_id": "bridge-original-preview-20261211",
+              "stage": "preview_stills", "allow_full": False,
+              "shard": os.environ["TASK_SHARD_ID"],
+              "artifact_id": os.environ["TASK_ARTIFACT_ID"],
+              "artifact_digest": os.environ["TASK_ARTIFACT_DIGEST"],
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "head_sha": os.environ["GITHUB_SHA"]
+          }, sort_keys=True))
+          PY
