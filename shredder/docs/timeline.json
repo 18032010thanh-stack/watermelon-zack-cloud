@@ -1,0 +1,263 @@
+{
+  "source": "YTSave.to_Shorts_Media_hFXSsazuXYw_Motivation-vs-Discipline-vs-Obsession-vs-Madness-The-Shredder-shorts_001_1080p.mp4",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "fps": 60,
+  "frames": 2508,
+  "duration": 41.8,
+  "time_precision": "visual inspection of exact half-second frames; event times approximate",
+  "lanes": [
+    {
+      "id": "madness",
+      "label": "MADNESS",
+      "color_srgb": [
+        182,
+        255,
+        37
+      ],
+      "range_y": [
+        244,
+        665
+      ],
+      "events": [
+        [
+          0,
+          8,
+          "run_jump_dodge"
+        ],
+        [
+          8,
+          10,
+          "lift_throw_gray_crate"
+        ],
+        [
+          10,
+          12,
+          "pickup_steel_bar"
+        ],
+        [
+          12,
+          16,
+          "pry_top_rotor_fail"
+        ],
+        [
+          16,
+          18,
+          "fall_get_up_taunt"
+        ],
+        [
+          18,
+          25,
+          "carry_bar_toward_exit"
+        ],
+        [
+          25,
+          27,
+          "see_exit_refuse_closeup"
+        ],
+        [
+          27,
+          29.7,
+          "return_laugh_outline_transform"
+        ],
+        [
+          29.7,
+          31.2,
+          "black_insanity_title"
+        ],
+        [
+          31.2,
+          34,
+          "pickup_bar_return_machine"
+        ],
+        [
+          34,
+          37,
+          "kneeling_pry_top_rotor"
+        ],
+        [
+          37,
+          38,
+          "rotor_detaches"
+        ],
+        [
+          38,
+          39.7,
+          "use_loose_rotor_destroy_machine"
+        ],
+        [
+          39.7,
+          41.8,
+          "laugh_final_pose"
+        ]
+      ]
+    },
+    {
+      "id": "obsession",
+      "label": "OBSESSION",
+      "color_srgb": [
+        218,
+        20,
+        82
+      ],
+      "range_y": [
+        665,
+        1084
+      ],
+      "events": [
+        [
+          0,
+          12.8,
+          "fast_running_jumps_obstacles"
+        ],
+        [
+          12.8,
+          22.8,
+          "wall_punching_cracks"
+        ],
+        [
+          22.8,
+          25.1,
+          "closeup_outline_break_wall"
+        ],
+        [
+          25.1,
+          26.9,
+          "run_through_exit"
+        ],
+        [
+          26.9,
+          41.8,
+          "rank_1st_dim_finish"
+        ]
+      ]
+    },
+    {
+      "id": "discipline",
+      "label": "DISCIPLINE",
+      "color_srgb": [
+        63,
+        127,
+        233
+      ],
+      "range_y": [
+        1084,
+        1500
+      ],
+      "events": [
+        [
+          0,
+          3.8,
+          "run_pallet"
+        ],
+        [
+          3.8,
+          5.6,
+          "grab_throw_cable"
+        ],
+        [
+          5.6,
+          8.1,
+          "cable_taut_try_jam"
+        ],
+        [
+          8.1,
+          9.5,
+          "cable_snaps_fall"
+        ],
+        [
+          9.5,
+          11,
+          "recover_run"
+        ],
+        [
+          11,
+          14,
+          "carry_steel_bars"
+        ],
+        [
+          14,
+          17.5,
+          "brace_machine_locker_bar"
+        ],
+        [
+          17.5,
+          21.8,
+          "run_to_exit_then_return"
+        ],
+        [
+          21.8,
+          24.9,
+          "pickup_bar_reinforce"
+        ],
+        [
+          24.9,
+          27.9,
+          "run_jump_crate_exit"
+        ],
+        [
+          27.9,
+          41.8,
+          "rank_2nd_dim_finish"
+        ]
+      ]
+    },
+    {
+      "id": "motivation",
+      "label": "MOTIVATION",
+      "color_srgb": [
+        246,
+        201,
+        58
+      ],
+      "range_y": [
+        1500,
+        1920
+      ],
+      "events": [
+        [
+          0,
+          11.5,
+          "run_jump_obstacles"
+        ],
+        [
+          11.5,
+          13.4,
+          "climb_locker_tip_fall_ankle_injury"
+        ],
+        [
+          13.4,
+          18.8,
+          "sit_lie_defeated_desaturate"
+        ],
+        [
+          18.8,
+          21,
+          "closeup_get_up"
+        ],
+        [
+          21,
+          25.8,
+          "limp_vault_locker_crate"
+        ],
+        [
+          25.8,
+          26.5,
+          "blue_crate_fall_trip"
+        ],
+        [
+          26.5,
+          31.3,
+          "crawl_injured_through_exit"
+        ],
+        [
+          31.3,
+          41.8,
+          "rank_3rd_dim_finish"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "source_kind": "prebaked",
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "frames": 2508,
+  "cache_dir": "shredder/data/gate_cache",
+  "youtube_id": "hFXSsazuXYw",
+  "caches": [
+    {
+      "path": "shredder/data/gate_cache/frame_000240.qmsz",
+      "sha256": "faa2bbfaa4eb9c91fb38fbda8f2f2dd07f00c38f6f5d466ce307e31b6ea29c24",
+      "bytes": 932165,
+      "frame": 240
+    },
+    {
+      "path": "shredder/data/gate_cache/frame_001500.qmsz",
+      "sha256": "d93ed034ddcca350264a79d512d0d6881dcd53e4279acb9eed92ffeb3eed07f9",
+      "bytes": 593933,
+      "frame": 1500
+    },
+    {
+      "path": "shredder/data/gate_cache/frame_001800.qmsz",
+      "sha256": "582b920959134a241dcaa8ccc5644169ae5dbb47df42b29a73c6a0f63d900c36",
+      "bytes": 846026,
+      "frame": 1800
+    }
+  ]
+}
