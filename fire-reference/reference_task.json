@@ -1,7 +1,7 @@
 {
   "task_id": "fire-reference-20261211",
   "mode": "review",
-  "revision": 3,
+  "revision": 4,
   "fps": 60,
   "duration_s": 48.5,
   "frame_count": 2910,
@@ -16,7 +16,8 @@
     "motivation"
   ],
   "proof_frames": [
-    945,
+    685,
+    700,
     2388,
     2909
   ],
@@ -37,14 +38,14 @@
   ],
   "sequences": [
     {
-      "start": 0,
-      "end": 120,
-      "stride": 2
+      "start": 2280,
+      "end": 2400,
+      "stride": 3
     },
     {
-      "start": 1320,
-      "end": 1440,
-      "stride": 2
+      "start": 2820,
+      "end": 2910,
+      "stride": 3
     }
   ]
 }

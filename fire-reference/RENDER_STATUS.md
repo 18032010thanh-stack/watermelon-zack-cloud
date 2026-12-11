@@ -25,6 +25,18 @@ Sửa import transform, thay tủ bằng asset có sẵn thích hợp hơn; bổ
 
 Sau ảnh contact, dùng đoạn chuyển động thật để kiểm tính liên tục và đo tốc độ batch hiện tại. Quyết định phạm vi chia job từ số đo đó. Chưa dispatch toàn bộ phim; chưa đóng gói một quy trình sản xuất phim mới.
 
+## R3 và bản sửa tiếp theo
+
+Run [48741751560](https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/48741751560), commit `1b17930936790d144076630361b1d723f1c4e7a1`: ảnh F945, F2388 và F2909 đã tải, kiểm SHA/CRC/decode, đưa ngay trong chat và lưu. Đoạn 22–24s đã render thành công: 60 frame ở30fps, 1080×1920, decode đạt. Bốn lane, ghép và encode mất382,581s trong bước render. Đây là số đo của đoạn này, không suy rộng cho đoạn đông NPC khi chưa có log.
+
+R4 sửa quan hệ vị trí hero–slab của Purpose, đường NPC đi dưới dầm/qua đá, hướng hạ nạn nhân của Discipline, kiểu chữ MANIA và ngọn lửa nằm dưới chỗ ngồi Motivation. Hai bàn tay Purpose đã được kiểm với vertex dầm Blender thực tại39,8s; sai số trong mặt phẳng XZ nhỏ hơn3e-8m. Ảnh/clip R4 sẽ xác nhận độ đọc bằng hình, không dùng phép kiểm số thay cho xem ảnh.
+
+Bản thử R4 dự kiến kiểm38–40s và47–48,5s ở20fps. Đây là clip xem chuyển động ngắn; mục tiêu bản đủ vẫn60fps. EXIT sign chưa được nhập vì nguồn asset đã chọn trả403; không tự dựng biển thay hoặc ghi khống asset đã có.
+
+Đoạn mở đầu0–2s R3 cũng thành công:529,809s cho60frame full ở30fps; các ảnh F0/F60/F118 và clip đã đưa vào chat. Số đo warm median cộng bốn lane là8,2695s/frame ở đầu phim và6,0259s/frame ở22–24s. Do đó bản đủ sẽ chia16 đoạn liên tiếp, tối đa182frame/đoạn; số job thực sự khởi chạy vẫn phải quan sát, không coi max-parallel là slot đã có. Mục tiêu concurrency16 nhỏ hơn mức20 thấp nhất được công bố tại https://docs.github.com/en/actions/reference/limits . Bản đủ chưa dispatch.
+
+MANIA: white flash F685–686; nền đen F687–743, nền trở lại từF744 đến khoảngF768 (ước lượng cuối±2frame). Chỉ nền/nội thất/lửa nền đổi sáng; nhân vật và đá hành động được giữ. Nhãn có ruột đen và viền đỏ; rank1ST vẫn tô đỏ nhạt. Dữ liệu đo nằm trong `analysis/reference_video/mania_black_end_measurement.json` ở workspace, không đưa frame nguồn lên repo công khai.
+
 
 ## R2 — sáu ảnh đã giao
 

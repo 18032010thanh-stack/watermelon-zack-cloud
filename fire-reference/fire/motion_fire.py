@@ -24,7 +24,7 @@ ANCHORS = {
  'madness': {'slab':(30.95,.20), 'exit':55.8},
  'obsession': {'pile_first':(7.2,0), 'pile_second':(49.4,0), 'exit':49.3},
  'discipline': {'slab':(39.08,.22), 'fulcrum':(37.8,.40), 'exit':68.3},
- 'motivation': {'seat':(8.30,.19), 'slab':(13.5,.22), 'beam':(17.0,2.05+1.4*math.tan(.16)), 'exit':17.6},
+ 'motivation': {'seat':(8.30,.19), 'slab':(13.5,.22), 'beam':(13.475,2.05+2.075*math.tan(.16)), 'exit':17.6},
 }
 
 def clamp(v, a=0., b=1.): return max(a,min(b,v))
@@ -278,6 +278,38 @@ def madness_pin_pose(t):
     for k in ('head','shoulder'):p[k]=add(p[k],(0,breath))
     return p
 
+def purpose_npc_pass(p,t):
+    """Step over the persistent slab and lower the torso under the held beam.
+
+    Each foot samples a continuous approach/exit to the existing slab surface.
+    A planted world foot retains its anchor. The object itself never moves to
+    clear a passing actor. Beam clearance uses the same actual underside plane.
+    """
+    p=dict(p);terrain={}
+    for side in ('l','r'):
+        fx,fz=p['foot_'+side]
+        # Keep a fast-flight ankle within the rig's attainable reach.
+        if fz>.08:fx=clamp(fx,p['hip'][0]-.85,p['hip'][0]+.85)
+        terrain[side]=.44*ramp(fx,12.10,12.70)*(1-ramp(fx,14.30,14.80))
+        p['foot_'+side]=(fx,fz+terrain[side])
+    support=.20*max(terrain.values())+.65*min(terrain.values())
+    for key in ('hip','shoulder','head','elbow_l','hand_l','elbow_r','hand_r'):
+        p[key]=add(p[key],(0,support))
+    if t>=38.6:
+        head=p['head']
+        if 10.05<head[0]<16.90:
+            reference_height=mix(3.6,2.05,ramp(t,38.6,39.18))
+            beam_under=reference_height+(head[0]-11.4)*math.tan(.16)-.175/math.cos(.16)
+            duck_margin=mix(.25,.04,ramp(head[0],11.7,12.6))
+            lower=max(0.,head[1]+.175+duck_margin-beam_under)
+            for key in ('shoulder','head','elbow_l','hand_l','elbow_r','hand_r'):
+                p[key]=add(p[key],(0,-lower))
+            p['hip']=add(p['hip'],(0,-.60*lower))
+    # Knees are solved after the surface and clearance adjustments.
+    for side in ('l','r'):
+        p['knee_'+side]=ik(p['hip'],p['foot_'+side],.49,.49,1)
+    return p
+
 def camera(x,width=10.8,z=.82): return {'x':x,'z':z,'width':width}
 def prop(x,z=0.,angle=0.,visible=True,**extra):
     d={'x':x,'z':z,'angle':angle,'visible':visible};d.update(extra);return d
@@ -467,10 +499,10 @@ def _discipline(t):
         p=standing(x,t,stance=.28,lean=.07)
         p=carry_support(p)
         u=ramp(t,47.3,48.48)
-        q={'hip':(x,.40),'shoulder':(x+.04,.98),'head':(x+.07,1.22),
-           'knee_l':(x-.02,.06),'foot_l':(x-.49,.035),'knee_r':(x+.44,.42),'foot_r':(x+.14,.04),
-           'elbow_l':(x-.18,.74),'hand_l':(x+.22,.63),'elbow_r':(x+.25,.73),'hand_r':(x+.48,.59)}
-        p=blend(p,q,u);cam=camera(x+.70,8.7,z=.96)
+        q={'hip':(x-.13,.35),'shoulder':(x-.03,1.08),'head':(x+.07,1.29),
+           'knee_l':(x-.025,.025),'foot_l':(x-.40,.015),'knee_r':(x+.30,.35),'foot_r':(x+.055,.015),
+           'elbow_l':(x-.23,.78),'hand_l':(x+.02,.64),'elbow_r':(x-.20,.78),'hand_r':(x+.10,.62)}
+        p=blend(p,q,u);cam=camera(x+.496944444,8.7,z=.894166667)
     if t>=17.70:
         vx=40.05+.72*ramp(t,22.55,23.70)
         victim=prone_victim(vx,t)
@@ -480,11 +512,11 @@ def _discipline(t):
             victim=blend(victim,carry_pose(p,t),ramp(t,26.50,27.75))
         elif 27.75<=t<47.3:victim=carry_pose(p,t)
         elif t>=47.3:
-            final=seated(x+.20,t,ground=True)
-            # Victim's torso/head settles behind the kneeling carrier while
-            # the injured leg stays extended toward the right as in the source.
-            final['shoulder']=(x-.14,.83);final['head']=(x-.16,1.06)
-            final['hip']=(x+.22,.20)
+            final={'head':(x-.02,.975),'shoulder':(x-.03,.84),'hip':(x+.14,.16),
+                   'elbow_l':(x-.08,.44),'hand_l':(x+.06,.17),
+                   'elbow_r':(x+.05,.47),'hand_r':(x+.15,.18),
+                   'knee_l':(x+.56,.24),'foot_l':(x+.98,.02),
+                   'knee_r':(x+.66,.25),'foot_r':(x+1.03,.015)}
             victim=blend(carry_pose(p,t),final,ramp(t,47.3,48.48))
     if t<19.8:props['lever']=prop(36.95,.075,0,True,length=2.1,pivot_fraction=.5)
     elif t>=24.30:props['lever']=prop(37.0,.075,0,True,length=2.1,pivot_fraction=.5)
@@ -502,7 +534,7 @@ def _motivation(t):
     slab_x=14.4-.9*math.cos(slab_angle)-.20*math.sin(slab_angle)
     slab_z=.02-.9*math.sin(slab_angle)+.20*math.cos(slab_angle)
     props={'slab':prop(slab_x,mix(3.0,slab_z,ramp(t,14.8,15.2)),slab_angle,visible=t>=14.8,width=1.8,height=.40),
-           'beam':prop(17.0,mix(3.6,2.05,ramp(t,38.6,39.18))+1.4*math.tan(.16),.16,visible=t>=38.6,width=6.5,height=.35)}
+           'beam':prop(13.475,mix(3.6,2.05,ramp(t,38.6,39.18))+2.075*math.tan(.16),.16,visible=t>=38.6,width=6.5,height=.35)}
     if t<3.2:
         x=2.1*t;p=run(x,t,2.1,phase=.27,energy=1.1);cam=camera(x+1.025)
     elif t<9.8:
@@ -542,25 +574,33 @@ def _motivation(t):
         cam=camera(13.2,mix(8.7,7.5,ramp(t,33.2,33.9)),z=.88)
         events['lift_contacts']={'grip_left':edge,'grip_right':edge2,'clearance':-1.8*math.sin(slab_angle)}
     elif t<38.6:
-        x=mix(12.12,15.2,ramp(t,36.7,38.6));p=run(x,t,1.35,phase=.27,energy=.7)
-        p=hands(p,(x+.23,1.21),(x+.72,1.35),-1)
-        cam=camera(mix(13.2,15.7,ramp(t,36.7,38.6)),9.2,z=.92)
+        # The rescuer steps BACK to the left; the placed slab stays on the
+        # right of the later beam pose, as in the observed final frame.
+        x=mix(12.12,11.0,ramp(t,36.7,38.05))
+        p=run(x,t,.9,facing=-1,phase=.27,energy=.6)
+        gesture=standing(x,t,stance=.26)
+        gesture=hands(gesture,(x+.23,1.21),(x+.72,1.35),-1)
+        p=blend(p,gesture,ramp(t,37.55,38.25))
+        close=ramp(t,36.7,38.6)
+        cam=camera(mix(13.2,11.093,close),mix(7.5,7.56,close),z=mix(.88,1.19,close))
     else:
-        x=15.2;u=ramp(t,38.6,39.3)
-        q={'hip':(x+.08,.64),'shoulder':(x-.03,1.26),'head':(x-.04,1.51),
-           'knee_l':(x-.48,.45),'foot_l':(x-.58,.045),
-           'knee_r':(x+.16,.06),'foot_r':(x+.75,.04),
-           'elbow_l':(x-.43,1.42),'hand_l':(x-.54,1.79),
-           'elbow_r':(x+.29,1.54),'hand_r':(x+.27,1.92)}
+        x=11.0;u=ramp(t,38.6,39.3)
+        q={'hip':(x+.02,.51),'shoulder':(x-.03,1.26),'head':(x-.04,1.56),
+           'knee_l':(x-.37,.43),'foot_l':(x-.45,.015),
+           'knee_r':(x+.15,.11),'foot_r':(x+.58,.05),
+           'elbow_l':(x-.36,1.40),'hand_l':(x-.42,1.74),
+           'elbow_r':(x+.23,1.49),'hand_r':(x+.205,1.84)}
         # Two beam anchors expressed in the same XZ transform as scene beam.
         beam=props['beam'];underside=.175/math.cos(beam['angle'])
-        left=(14.66,beam['z']-underside+(14.66-beam['x'])*math.tan(beam['angle']))
-        right=(15.47,beam['z']-underside+(15.47-beam['x'])*math.tan(beam['angle']))
+        left=(10.58,beam['z']-underside+(10.58-beam['x'])*math.tan(beam['angle']))
+        right=(11.205,beam['z']-underside+(11.205-beam['x'])*math.tan(beam['angle']))
         q=hands(q,left,right,1)
+        q['elbow_r']=ik(q['shoulder'],right,.35,.35,-1)
         p=blend(standing(x,t,stance=.40),q,u)
-        if t>=39.12:p=hands(p,left,right,1)
+        if t>=39.12:
+            p=hands(p,left,right,1);p['elbow_r']=ik(p['shoulder'],right,.35,.35,-1)
         if t>=39.3:p=q
-        cam=camera(15.7,9.2,z=.94)
+        cam=camera(11.093,7.56,z=1.19)
         events['beam_contacts']={'left':left,'right':right,'kneeling':True}
     if purpose:color=COLORS['purpose']
     actors=_npc_runs(t,cam,3,until=14.8)
@@ -573,7 +613,7 @@ def _motivation(t):
         if t>=36.25:
             vstand=standing(11.40,t,hip_z=.80)
             victim=blend(victim,vstand,ramp(t,36.25,37.1))
-            if t>37.1:victim=run(11.40+2.72*(t-37.1),t,2.72,phase=.31,energy=.6)
+            if t>37.1:victim=purpose_npc_pass(run(11.40+2.72*(t-37.1),t,2.72,phase=.31,energy=.6),t)
         actors.append(actor('victim',victim,COLORS['npc'],depth=-.65,injured=True,pinned_leg=('both' if t<35.75 else None)))
     crossing_times=(39.38,41.38,42.38,44.38,44.88,48.13)
     if t>=37.4:
@@ -582,7 +622,15 @@ def _motivation(t):
             speed=2.72 if i==0 else 2.25+.08*(i%3)
             xx=17.6+(t-ct)*speed
             if abs(xx-cam['x'])<cam['width']*.65:
-                actors.append(actor(f'escape_{i+1}',run(xx,t,speed,phase=.17*i),COLORS['npc'],depth=-.65+i*.005,injured=(i==0)))
+                actors.append(actor(f'escape_{i+1}',purpose_npc_pass(run(xx,t,speed,phase=.17*i),t),COLORS['npc'],depth=-.65+i*.005,injured=(i==0)))
+        # The source final frame still shows approaching gray people while
+        # six have already crossed. These two inferred approach trajectories
+        # are visible, but neither increments the six completed crossings.
+        for i,ct,speed in [(7,50.36,2.33),(8,51.65,2.25)]:
+            xx=17.6+(t-ct)*speed
+            if abs(xx-cam['x'])<cam['width']*.65:
+                actors.append(actor(f'pending_{i}',purpose_npc_pass(run(xx,t,speed,phase=.17*i),t),
+                                    COLORS['npc'],depth=-.61+i*.002,rescue_state='approaching'))
     actors.append(actor('hero',p,color,glow=purpose,glow_color=COLORS['motivation']))
     count=sum(t>=ct for ct in crossing_times) if purpose else None
     return {'actors':actors,'camera':cam,'props':props,'events':events,

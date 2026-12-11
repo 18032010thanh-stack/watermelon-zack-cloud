@@ -21,7 +21,7 @@ def font(size, bold=True):
     if not path.exists():path=Path('/usr/share/fonts/truetype/dejavu')/name
     return ImageFont.truetype(str(path),size)
 
-def text_layer(text, size, color, stroke=3, width=None, tracking=0):
+def text_layer(text, size, color, stroke=3, width=None, tracking=0, outline_color='#090504'):
     f=font(size)
     bbox=f.getbbox(text)
     natural=math.ceil(f.getlength(text)+tracking*max(0,len(text)-1))
@@ -31,16 +31,16 @@ def text_layer(text, size, color, stroke=3, width=None, tracking=0):
     if tracking:
         x=pad
         for c in text:
-            d.text((x,pad-bbox[1]),c,font=f,fill=color,stroke_width=stroke,stroke_fill='#090504')
+            d.text((x,pad-bbox[1]),c,font=f,fill=color,stroke_width=stroke,stroke_fill=outline_color)
             x+=f.getlength(c)+tracking
     else:
-        d.text((pad,pad-bbox[1]),text,font=f,fill=color,stroke_width=stroke,stroke_fill='#090504')
+        d.text((pad,pad-bbox[1]),text,font=f,fill=color,stroke_width=stroke,stroke_fill=outline_color)
     if width is not None and out.width != width:
         out=out.resize((width,out.height),Image.Resampling.LANCZOS)
     return out
 
-def overlay_text(image,text,x,y,size=30,color='white',stroke=3,center=False,width=None,tracking=0,alpha=1):
-    layer=text_layer(text,size,color,stroke,width,tracking)
+def overlay_text(image,text,x,y,size=30,color='white',stroke=3,center=False,width=None,tracking=0,alpha=1,outline_color='#090504'):
+    layer=text_layer(text,size,color,stroke,width,tracking,outline_color)
     if alpha<1:
         layer.putalpha(layer.getchannel('A').point(lambda a:round(a*max(0,alpha))))
     if center: x-=layer.width//2
@@ -101,8 +101,8 @@ def lane_overlays(im,lane,frame,state=None):
     color=COLORS[lane]
     if lane=='obsession' and 685<=frame<2452: label='MANIA'
     if lane=='motivation' and frame>=2034: label='PURPOSE';color='#FFF4C4'
-    if lane=='obsession' and frame in (685,686):
-        im=Image.new('RGBA',im.size,'white')
+    # MANIA white/black environment flash is rendered in Blender, preserving
+    # the outlined actor and rubble instead of erasing the complete lane.
     if lane=='motivation' and 2034<=frame<=2114:
         opacity=0.82 if frame<=2092 else .82*(2115-frame)/23
         veil=Image.new('RGBA',im.size,(255,255,246,round(255*opacity)))
@@ -110,9 +110,13 @@ def lane_overlays(im,lane,frame,state=None):
         if frame<=2076: overlay_text(im,'PURPOSE',540,130,70,'#F8D866',3,True)
     d=ImageDraw.Draw(im)
     d.ellipse((16,17,30,31),fill=color,outline='#1C140E',width=1)
-    overlay_text(im,label,36,4,30,color,3,tracking=1.2)
+    if label=='MANIA':
+        overlay_text(im,label,36,4,30,'#080307',2,tracking=1.2,outline_color=color)
+    else:
+        overlay_text(im,label,36,4,30,color,3,tracking=1.2)
     if lane=='obsession' and frame>=1483:
-        overlay_text(im,'· 1ST',258,4,30,'#FFB1B1',3,False,alpha=rank_fade(frame,1483))
+        rank_x=36+text_layer(label,30,color,2 if label=='MANIA' else 3,tracking=1.2).width+4
+        overlay_text(im,'· 1ST',rank_x,4,30,'#FFB1B1',3,False,alpha=rank_fade(frame,1483))
     if lane=='madness' and frame>=2413:
         overlay_text(im,'· 2ND',232,4,30,'#E5F3A4',3,alpha=rank_fade(frame,2413))
     if lane=='discipline' and frame>=2692:

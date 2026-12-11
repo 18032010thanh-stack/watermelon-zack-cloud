@@ -113,7 +113,7 @@ jobs:
     timeout-minutes: ${{ needs.plan.outputs.mode == 'full' && 90 || 25 }}
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: ${{ needs.plan.outputs.mode == 'full' && 16 || 4 }}
       matrix:
         segment: ${{ fromJSON(needs.plan.outputs.sequences) }}
     env:

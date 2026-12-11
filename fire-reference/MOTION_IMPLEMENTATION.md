@@ -80,4 +80,17 @@ Clip đề xuất để giải quyết rủi ro hiện hữu: 0–2s kiểm ch�
 - Motivation ngồi thấp phía trước bench thật, không ngồi cao trên mặt ghế. Tại15.75s đầu hero khoảng241,1556, đầu nạn nhân600,1673; nạn nhân không còn nằm trùng người đang ngồi. Màu nền ấm xám trở lại vàng trong15.65–16.25s; đứng từ16.6s.
 - Carry28.3s: đầu carrier590,1116; khuỷu phía sau555,1128 nằm dưới tâm đầu; tay trước608,1141; đầu victim533,1200. Các điểm này đối chiếu landmark nguồn, chưa xác nhận continuity bằng clip.
 - Đoạn chạy đầu Discipline không còn nhóm NPC bám camera đến tận điểm cứu người; nhóm phía sau chậm lại tương đối và nhóm phía trước kéo ra khỏi khung.
-- Dầm Purpose được kéo dài sang phải nhưng giữ nguyên mặt phẳng dưới và các anchor tay. Đá nằm dưới đường NPC và hướng đứng của hero so với slab ở đoạn cuối vẫn là phần còn phải sửa/kiểm, không coi đã đạt chỉ vì bộ đếm kết thúc đúng.
+- Dầm Purpose được kéo dài sang phải. Bản R4 sửa thêm vị trí hero và đường NPC như phần dưới; chưa coi clip đã đạt chỉ vì bộ đếm kết thúc đúng.
+
+## R4 — staging cuối Purpose và hạ nạn nhân Discipline
+
+R3 đã được commit trước các thay đổi này. R4 không sửa ảnh/clip R3 đang chạy.
+
+- Sau khi hạ slab, Purpose bước lùi sang trái đến world X11.0 để đón dầm. Slab giữ nguyên vị trí13.5, nên nằm bên phải hero trong khung cuối. Không kéo slab đi hoặc ẩn nó khi NPC tới.
+- Camera cuối `x=11.093,width=7.56,z=1.19` đặt sàn tại pixel1743, đầu Purpose khoảng521,1520, hai bàn chân khoảng462,1741 và610,1736. Hai tay bám mặt dưới dầm ở các world X10.58 và11.205; các cực khuỷu trái/phải ngược nhau để tay phải nằm phía phải đầu.
+- Dầm vẫn dùng mesh kiến trúc dài6.5m, tâm X13.475 và Z`2.05+2.075*tan(.16)` sau lúc dừng. Anchor tay được tính từ đúng mặt phẳng dưới, không chỉ đặt gần dầm bằng mắt.
+- NPC có profile bước qua slab hiện hữu: mỗi chân lấy độ cao liên tục khi tới và rời mặt đá, sau đó gối được giải lại. Đầu/thân cúi khi vào vùng dưới dầm; độ hở đầu dùng cùng mặt phẳng dưới của beam. Chân stance không được dịch đi chỉ để tránh va chạm.
+- Sáu crossing đã chốt vẫn ở39.38,41.38,42.38,44.38,44.88,48.13s, đều nằm trong các cửa sổ đã quan sát. Mốc crossing vẫn world X17.6, không cộng thêm số cứu người từ các runner còn trong khung.
+- Khung cuối nguồn còn người xám đang tiến tới. Hai quỹ đạo nền bổ sung được tái dựng để thể hiện những người đang tới đó; chúng chưa đi qua điểm đếm trong48.5s. Đây là quỹ đạo suy dựng, không nhận biết chính xác danh tính hoặc số thứ tự NPC của nguồn.
+- Discipline ở frame cuối: đầu xanh khoảng487,1146, đầu xám476,1185; đầu nạn nhân ở phía sau/trái carrier, chân bị thương duỗi phải tới khoảng606,1304. Camera/sàn và pose cuối được chỉnh cùng nhau, thay vì chỉ đổi một phía của đầu.
+- Kiểm nhắm vào đoạn vừa sửa: khoảng460 mẫu actor-pass từ38.6s đến cuối cho thấy đầu không xuyên mặt phẳng dưới dầm và bàn chân không xuyên vùng phẳng của slab. Hai tay Purpose có sai số anchor bằng0. Các kiểm số này vẫn cần ảnh/clip GitHub để đánh giá dáng cúi, chân bước qua đá và continuity.

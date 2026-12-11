@@ -40,6 +40,9 @@ def setup_scene(lane,width=1080,height=378,samples=16):
         if hasattr(scene.eevee,'taa_render_samples'):scene.eevee.taa_render_samples=samples
         if hasattr(scene.eevee,'use_shadows'):scene.eevee.use_shadows=False
         if hasattr(scene.eevee,'use_raytracing'):scene.eevee.use_raytracing=False
+    actual_samples=int(scene.eevee.taa_render_samples)
+    if actual_samples!=samples:
+        raise RuntimeError(f'Requested {samples} EEVEE samples, runtime reports {actual_samples}')
     world=bpy.data.worlds.new('FireWorld')
     world.use_nodes=True
     world.node_tree.nodes['Background'].inputs['Color'].default_value=(.001,.001,.003,1)
@@ -108,7 +111,9 @@ def main():
         receipt={'task':'fire-reference-20261211','source_frame':frame,'blender_frame':frame+1,
           'time_s':frame/60,'lane':a.lane,'width':1080,'height':378,'fps':60,
           'renderer':scene.render.engine,'blender_version':bpy.app.version_string,
-          'samples':a.samples,'elapsed_s':round(time.monotonic()-started,4),
+          'samples':int(scene.eevee.taa_render_samples),'requested_samples':a.samples,
+          'actual_samples':int(scene.eevee.taa_render_samples),
+          'elapsed_s':round(time.monotonic()-started,4),
           'sha256':hashlib.sha256(dest.read_bytes()).hexdigest(),
           'commit':os.environ.get('GITHUB_SHA'),'run_id':os.environ.get('GITHUB_RUN_ID'),
           'run_attempt':os.environ.get('GITHUB_RUN_ATTEMPT'),'pose':pose}

@@ -41,6 +41,7 @@ def main():
     movie=deliver/f'FIRE_{a.start:06d}_{a.end:06d}_{fps}fps.mp4'
     subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-framerate',str(fps),
       '-start_number','0','-i',str(output/'assembled'/'%06d.png'),'-frames:v',str(len(frames)),
+      '-vf','scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p',
       '-c:v','libx264','-preset','fast','-crf','16','-pix_fmt','yuv420p','-r',str(fps),
       '-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-color_range','tv',
       '-movflags','+faststart',str(movie)],check=True)

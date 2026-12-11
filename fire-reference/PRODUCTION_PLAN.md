@@ -53,4 +53,4 @@ Track gốc chưa được nghe trong giai đoạn đặc tả. Bản đầu t�
 
 ## Trạng thái hiện tại
 
-Đang viết code cảnh/chuyển động, thu asset thật và tích hợp workflow. Chưa có ảnh sản phẩm render được xác minh. Các frame trong bộ tham chiếu hiện tại là ảnh trích nguồn.
+Code cảnh/chuyển động và workflow đã chạy trên GitHub. R1/R2/R3 đã có ảnh sản phẩm thật; R3 có đoạn thử chuyển động22–24s. Các ảnh sản phẩm được phân biệt với ảnh trích video nguồn và gửi trong chat khi tải/kiểm xong. Trạng thái chi tiết cùng run/commit hiện hành nằm trong `RENDER_STATUS.md` và receipt của từng artifact. Chưa có bản đủ hoặc quyết định chất lượng của người dùng.

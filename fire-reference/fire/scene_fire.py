@@ -398,11 +398,36 @@ def build_environment(lane_id, config=None):
                (39.8,.0,.48),(44.4,.0,.67),(48.0,.0,.54),(52.6,.0,.6),
                (57.0,.0,.64),(62.0,.0,.56),(66.2,.0,.61),(71.0,.0,.56),(75.8,.0,.60)]
     for i,(x,z,s) in enumerate(positions):
+        # The reference bench/rest spot remains clear. Keep this existing
+        # source-derived safe bay free of a floor fire under the seated feet.
+        if lane=='motivation' and 8.28<=x<=9.63:continue
         if x<exit_x-1.0:env['fires'].append(_fire('flame_'+str(i),x,z,s,i*1.93))
     embermat=emission('ember',_hex('E9B88A'))
     for i in range(60):
         ob=rectangle('ember_'+str(i),0,0,.018,.018,embermat,y=-.08)
         env['embers'].append(ob)
+    # Source MANIA transition changes the environment, while the outlined
+    # actor and action rubble remain visible. Build shader links once so the
+    # absolute-time update can fade back without replacing materials.
+    env['mania_background_nodes']=[]
+    if lane=='obsession':
+        retained=('env_stone','env_crack','env_masonry','env_mortar')
+        for mat in bpy.data.materials:
+            if not mat.name.startswith('env_') or mat.name.startswith(retained):continue
+            if not mat.use_nodes:continue
+            emit=next((n for n in mat.node_tree.nodes if n.type=='EMISSION'),None)
+            if emit is None:continue
+            color=emit.inputs['Color'];links=mat.node_tree.links
+            mix=mat.node_tree.nodes.new('ShaderNodeMixRGB')
+            mix.name='ManiaEnvironmentFade';mix.blend_type='MIX'
+            mix.inputs[0].default_value=0.
+            mix.inputs[1].default_value=color.default_value
+            mix.inputs[2].default_value=(0.,0.,0.,1.)
+            if color.is_linked:
+                previous=color.links[0].from_socket
+                links.remove(color.links[0]);links.new(previous,mix.inputs[1])
+            links.new(mix.outputs[0],color)
+            env['mania_background_nodes'].append(mix)
     return env
 
 
@@ -413,6 +438,17 @@ PROP_ALIASES={'first_pile':'pile_first','second_pile':'pile_second','rubble_firs
 
 def update_environment(env, pose, t):
     """Update every dynamic transform from absolute time; safe for shards."""
+    frame=round(t*60)
+    white=frame in (685,686)
+    if white or 687<=frame<=743:blend=1.
+    elif 744<=frame<768:
+        u=(frame-743)/25.
+        visibility=(u*u*(3.-2.*u))**2
+        blend=1.-visibility
+    else:blend=0.
+    for node in env.get('mania_background_nodes',[]):
+        node.inputs[0].default_value=blend
+        node.inputs[2].default_value=(1.,1.,1.,1.) if white else (0.,0.,0.,1.)
     for ob in env['props'].values():_visible(ob,False)
     for key,state in pose.get('props',{}).items():
         key=PROP_ALIASES.get(key,key)
