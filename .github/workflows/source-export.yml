@@ -1,0 +1,36 @@
+name: Stair Master V2 - source export only
+on:
+  push:
+    branches: [stair-forward-master-v2-source-export-20261211]
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify and archive exact source - no render
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, zipfile
+          from pathlib import Path
+          lock=json.loads(Path('SOURCE_EXPORT_LOCK.json').read_text())
+          with zipfile.ZipFile('STAIR_ENGINE_PINNED_SOURCE.zip','w',compression=zipfile.ZIP_DEFLATED) as z:
+              for name, expected in lock.items():
+                  data=Path('source',name).read_bytes()
+                  got=hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
+                  assert got==expected,(name,got,expected)
+                  z.writestr(name,data)
+          with zipfile.ZipFile('STAIR_ENGINE_PINNED_SOURCE.zip') as z:
+              assert z.testzip() is None
+          print('Verified',len(lock),'exact source files; no Blender, no render.')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: stair-engine-pinned-source
+          path: STAIR_ENGINE_PINNED_SOURCE.zip
+          retention-days: 7
+          if-no-files-found: error

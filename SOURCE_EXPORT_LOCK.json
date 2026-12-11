@@ -1,0 +1,13 @@
+{
+  "discipline-stair/stage.py": "a386005791816fc1fd3084e30d100d0665df059e",
+  "discipline-stair/motion.py": "8cdaf6b87909777c206d7a7e5da18e660d44ff56",
+  "discipline-stair/props.py": "d24f402790a49582262a20ff32e724a9dcd570d6",
+  "discipline-stair/canvas.py": "42f26f92a86ef86cc4f6acaa7bb82b7db8767527",
+  "discipline-stair/render.py": "ec3cc3131226b8c4d9386e50fbda60a0b5a0891c",
+  "discipline-stair/ci_contract.py": "460881ab643970f9f44aa5b9e5fdbdb52eb11020",
+  "discipline-stair/ci_plan.py": "f82d15155a3090ea04590253a47c47b0c3abce33",
+  "discipline-stair/ci_run.py": "08faf7c878aec341d9876ff49bc078ce7267ac48",
+  "discipline-stair/render_request.json": "e7c8098ef1c7fb018e7b45df2de91245ecf09cd6",
+  ".github/workflows/discipline-stair.yml": "70b135303a3c59e64b2f019538f4f301a7ba93bb",
+  "delivery/discipline/assemble.py": "077ea0447643ddc3235d7d1c4d19de2859d50e83"
+}
