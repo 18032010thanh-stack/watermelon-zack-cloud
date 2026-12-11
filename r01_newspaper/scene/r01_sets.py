@@ -243,55 +243,49 @@ def shopfront(x,y,color,w=12,h=17):
 
 
 def opening_set():
-    box('town_paving',(12,8,-.16),(75,55,.3),paving())
-    box('street_road',(12,-11,-.23),(85,11,.28),S.asphalt_mat('r01_asphalt'))
-    for x in range(-28,53,8):box('road_mark',(x,-11,-.07),(3.5,.15,.025),material('paint','#ede8bb'))
-    for x,col in [(-18,'#a55e48'),(-6,'#a97c5b'),(6,'#a05a48'),(18,'#956c5b'),(30,'#af5c4f'),(42,'#7f6555')]:
-        shopfront(x,13,col)
-        place('14874085291',(x+3.5,9,0),scale=.75,yaw=180)
-        place('15077974482',(x-4.6,7,0),scale=.45)
-    for i,x in enumerate([-15,7,26,43]):tree(x,6,scale=1.25,seed=i)
-    for x in [-6,17,34]:place('1353190583',(x,11,0),scale=.7)
-    # Hydrant and paper bundles give the side reading shot foreground context.
+    # Existing house models supply roofs, returns and actual building volume.
+    # The oblique camera reads a street continuing behind the newspaper.
+    box('town_paving',(18,8,-.16),(115,72,.3),paving())
+    box('street_road',(18,-10,-.23),(120,11,.28),S.asphalt_mat('r01_asphalt'))
+    for x in range(-38,79,8):box('road_mark',(x,-10,-.07),(3.5,.15,.025),material('paint','#ede8bb'))
+    for mid,loc,scale,yaw in [
+        ('9870718323',(-21,24,0),.72,180),
+        ('8881398029',(7,23,0),.85,180),
+        ('8990504731',(42,28,0),.58,180),
+        ('8881398029',(70,26,0),.75,180),
+        ('8881398029',(-48,25,0),.82,180)]:
+        place(mid,loc,scale=scale,yaw=yaw)
+    for i,x in enumerate([-28,-8,17,39,61]):
+        place('14874085291',(x+4,10.6,0),scale=.78,yaw=180)
+        place('15077974482',(x-3,8.2,0),scale=.48)
+        place('1353190583',(x+6,15,0),scale=.46)
+    for i,(x,y,sc) in enumerate([(-11,5,1.18),(27,10,1.25),(56,11,1.35),(-37,10,1.35)]):
+        tree(x,y,scale=sc,seed=400+i)
     red=material('hydrant_red','#c92129',.34)
     cyl('hydrant',(-3,-.5,1),.43,1.9,red)
     sphere('hydrant_cap',(-3,-.5,2),(.5,.5,.35),red)
     cyl('hydrant_port',(-3,-.5,1.1),.22,1.4,red,rot=(0,90,0))
     for i in range(4):box('paper_bundle',(-4.9,3.8,.12+i*.12),(2,1.7,.11),material('paper_edge','#e2ddd0'))
-    # Breakfast insert: CC0 table/chair/cup from EP01, with a new warm room.
-    wood=noise('floorwood','#946641','#c89d6e',5,.75,.08)
-    box('room_floor',(100,0,-.2),(21,22,.35),wood)
-    box('room_back',(100,-7,6),(21,.3,12),material('wall_peach','#e5ceb0'))
-    box('room_side',(109,0,6),(.3,16,12),material('wall_cream','#eee4cc'))
-    box('window',(100,-7+.2,7),(10,.12,6),material('window_day','#b2d8cd',.4,.2))
-    for xx in [95,100,105]:box('window_trim',(xx,-6.7,7),(.2,.25,6.3),material('white','#f7f0dd'))
-    for zz in [4,7,10]:box('window_cross',(100,-6.7,zz),(10.2,.25,.2),material('white','#f7f0dd'))
-    glb_asset('table_creativetrio.glb',(100,2,0),2.7)
-    for x in [97.5,102.3]:glb_asset('chair_creativetrio.glb',(x,-.5,0),3.8,180)
-    for x in [98.7,102]:glb_asset('cup_milkandbanana.glb',(x,2,2.72),.6)
-    cyl('breakfast_plate',(100.3,2.7,2.8),.9,.08,material('ceramic','#f8eee0'))
-    for j in range(3):sphere('bread',(99.9+j*.35,2.7,3),(.24,.4,.17),material('bread','#c18b49'))
-    place('15077805709',(106,-5,0),scale=.7)
-    for i in range(3):tree(93+i*6,-12,scale=.7,seed=18+i)
-    # Actual house model is the architectural base for the residential insert.
-    box('residential_paving',(201,0,-.17),(38,35,.3),paving())
-    place('8881398029',(201,13,0),scale=.9,yaw=180)
-    # Dress the existing house facade to the reference's white residential frontage.
-    white=brick('white_siding','#f0ede3','#e2dfd5','#aaa99f',2)
-    box('white_house_front',(201,3.85,5.5),(24,.18,11),white)
-    for x in [194,208]:
-        box('house_window',(x,3.7,6),(3,.12,4),material('residential_glass','#8aafba',.3))
-        for xx in [x-1.6,x+1.6]:box('shutters',(xx,3.6,6),(.6,.2,4.4),material('shutters','#456b63'))
-        for z in [4,6,8]:box('house_window_cross',(x,3.55,z),(3,.18,.13),material('white','#f7f0dd'))
-    box('house_entry',(201,3.65,3),(3,.2,6),material('house_door','#705d49'))
-    for x in [188,215]:tree(x,9,scale=1.4,seed=int(x))
-    for x in [188,211]:place('115166383514065',(x,6,0),scale=.65)
-    place('9053621191',(193,5,0),scale=.7)
+    # Reuse the repaired full-film room and house so proof inserts cannot drift.
+    import full_interior_sets as I
+    interior=I.home_room(bpy.context.scene,{'r01':{'source_action':'opening_breakfast'}},origin=(100,0,0))
+    hide_tree(interior['breakfast_chairs'][0],True)
+    hide_tree(interior['breakfast_setting_hero'],True)
+    hide_tree(interior['breakfast_paper_table'],True)
+    interior['breakfast_table'].scale.x*=.82
+    interior['breakfast_chairs'][1].location.x+=1.1
+    interior['breakfast_chairs'][2].location.x-=1.1
+    interior['breakfast_setting_mom'].location.x+=1.4
+    interior['breakfast_setting_dad'].location.x-=1.4
+    import full_sets as F
+    handles={}
+    F.group('proof_residential_reuse',lambda:handles.update(F.home_front(bpy.context.scene,{'r01':{'source_action':'opening_residential'}})),(201,0,0),180)
+    if 'accusation' in handles:hide_tree(handles['accusation'],True)
 
 
 def baker_set():
     stone=noise('stepstone','#8a8d90','#c0c1ba',9,.85,.15)
-    box('baker_square',(0,1,-.2),(60,65,.35),paving())
+    box('baker_square',(0,8,-.2),(130,140,.35),paving())
     # Eight real treads; actor ground keys follow these elevations.
     for i in range(8):
         h=(8-i)*.4;y=-5+i
@@ -299,7 +293,8 @@ def baker_set():
     box('landing',(0,-6,1.6),(14,2.2,3.2),stone)
     cream=brick('bakery_stucco','#ddd0b4','#cfc2a9','#b7ab95',.7);trim=material('bakery_trim','#eedfbe')
     walls=[]
-    walls.append(box('bakery_facade',(0,-7,10),(23,1,20),cream))
+    walls.append(place('9870718323',(0,-23,0),scale=.82,yaw=0))
+    for x in [-8,8]:walls.append(box('bakery_entry_pier',(x,-7,8.5),(5,1,11),cream))
     doorwood=wood('bakery_door','#553924','#9a7044')
     walls.append(box('bakery_door',(0,-6.4,7.5),(6.8,.25,8.5),doorwood))
     for x in [-3.5,3.5]:walls.append(box('door_jamb',(x,-6.1,7.5),(.45,.8,9),trim))
@@ -314,7 +309,10 @@ def baker_set():
         tree(x,5,scale=1.6,seed=i+40)
         place('14874085291',(x,9,0),scale=.8)
         place('15077974482',(x-3,11,0),scale=.5)
-    for x in [-15,15]:shopfront(x,22,'#a06a53')
+    for mid,x,y,sc in [('8881398029',-17,25,.75),('8990504731',18,31,.45),('8881398029',-39,49,.7),('8881398029',42,48,.72)]:
+        place(mid,(x,y,0),scale=sc,yaw=180)
+    for i,(x,y) in enumerate([(-33,31),(33,39),(-8,47),(13,56)]):tree(x,y,scale=1.45,seed=720+i)
+    sphere('bakery_far_landscape',(0,91,3),(85,22,12),noise('bakery_hill','#4a7036','#7b9351',2,.95,.2),sub=2)
     STATE['baker_front']=walls
 
 
@@ -328,94 +326,14 @@ def pennants(x0,x1,y,z):
 
 
 def climax_set():
-    rock=noise('rock','#555c5b','#999d8c',4,.95,.65)
-    stone=brick('dam_stone','#778078','#a7ac9c','#414a48',.32)
-    grass=noise('bank','#426c31','#8a9a48',1.5,.9,.2)
-    box('valley',(0,-27,-1.1),(130,145,2),grass)
-    box('dam',(0,3,9),(45,7,18),stone)
-    box('dam_walkway',(0,4,17.8),(46,8,.4),noise('damtop','#727d67','#b3b48c',5,.85,.2))
-    water=water_material();box('reservoir',(0,25,16.5),(92,40,.3),water,bevel=0)
-    for i in range(11):
-        x=-53+i*10;r=random.Random(i)
-        sphere('mountain',(x,39+r.uniform(0,8),21+r.uniform(0,6)),(14,14,20+r.uniform(0,9)),rock,sub=2)
-    for x in [-36,-25,25,36]:sphere('rockwall',(x,3,12),(9,12,20),rock,sub=2)
-    rail(-22,22,.3,18);rail(-22,22,8,18)
-    for x in [-15,14]:place('15077974482',(x,4,18),scale=.5)
-    # A real opening behind the lifting sluice, with a dark cavity.
-    box('outlet_dark',(0,-.61,8),(8.8,.12,6.8),material('outlet','#131c21'),bevel=0)
-    rust=noise('rust','#8d3526','#d1844a',8,.78,.32)
-    gate=box('sluice_gate',(0,-.8,8.2),(8.5,.35,6.3),rust)
-    STATE['gate']=gate
-    for x in [-4.7,4.7]:box('gate_guides',(x,-.85,10),(.4,.7,11),material('steel','#4e5656',.4))
-    wheel=empty('valve_wheel',(0,4.7,21.2));STATE['wheel']=wheel
-    torus('rusty_wheel',(0,0,0),3.2,.28,rust,wheel)
-    cyl('hub',(0,0,0),.55,.75,rust,wheel,rot=(90,0,0))
-    for a in [0,60,120]:
-        ob=box('wheel_spoke',(0,0,0),(.24,.24,6.2),rust,parent=wheel)
-        ob.rotation_euler[1]=math.radians(a)
-    cyl('valve_axle',(0,5.2,21.2),.25,3,material('steel','#4e5656'),rot=(90,0,0))
-    cyl('valve_backplate',(0,6,21.2),3.1,.55,rust,rot=(90,0,0))
-    box('valve_base',(0,6.2,19),(1.8,1.6,2),rust)
-    # Festival below: central stage, stalls, trees, reused benches and lamps.
-    box('festival_cobble',(0,-39,-.12),(61,49,.24),paving('wet_cobble',True))
-    timber=noise('stagewood','#6d3b28','#a96037',6,.7,.1)
-    box('stage',(0,-27,1),(23,12,2),timber)
-    box('stage_back',(0,-22,6),(23,.3,10),timber)
-    for x in [-10,10]:box('stage_post',(x,-27,6),(.7,10,10),material('stage_red','#7a2631'))
-    box('stage_roof',(0,-27,11.3),(24,13,.7),material('stage_red','#7a2631'))
-    for x in [-8,8]:box('curtain',(x,-27,6),(4,.35,8),material('curtain','#f0d9ab'),bevel=.15)
-    # Name matched by graphics manifest; fallback is explicit native font text.
-    sign_candidates=list((STATE['project_root']/'r01_newspaper/graphics').glob('sign_festival_today.png'))
-    if sign_candidates:sign(sign_candidates[0].name,(0,-27.6,9.6),10,4)
-    else:
-        from sets_school import text
-        text('LỄ HỘI\nTHỊ TRẤN',(0,-27.5,9.5),1.2,'#f5d771',rot=(math.pi/2,0,0),extrude=.02)
-    for y in [-35,-47]:pennants(-25,25,y,9)
-    for i,(x,y) in enumerate([(-20,-30),(20,-30),(-21,-43),(21,-43)]):
-        box('stall_body',(x,y,2.2),(7,6,4.4),timber)
-        box('stall_counter',(x,y-3,3),(7.8,1.8,.4),material('stall_top','#e6c989'))
-        roof=box('stall_roof',(x,y,6),(9,8,.5),material('stallroof%d'%i,['#be394b','#4584a0','#658d35','#c09936'][i]),rot=(8,0,0))
-        for xx in [-3,3]:box('stall_post',(x+xx,y-2.5,4.4),(.25,.25,3.2),timber)
-    for i,(x,y) in enumerate([(-29,-18),(29,-18),(-31,-40),(31,-45),(-20,-61),(20,-61)]):
-        tree(x,y,scale=1.6,seed=i+70)
-        place('15077974482',(x*.82,y,0),scale=.48)
-    for x in [-12,12]:place('14874085291',(x,-52,0),scale=.8,yaw=180)
-    for x in [-10,10]:
-        box('speaker',(x,-33,2.8),(1.6,1.6,3),material('speaker','#141b22'))
-        for z in [2,3.2]:cyl('speaker_cone',(x,-33.85,z),.5,.08,material('speaker_cone','#353d46'),rot=(90,0,0))
-    STATE['flow_root']=empty('water_flow',(0,-1,0))
-    foamma=material('foam','#e6f8f7',.28,.15)
-    # Deliberately authored flow geometry: no unvalidated fluid cache dependency.
-    pts=[];faces=[]
-    for j in range(25):
-        u=j/24;y=-36*u;z=5.4*(1-u)**1.1+.32
-        half=3+5*u
-        for k in range(9):
-            v=k/8;pts.append(((2*v-1)*half,y,z+.22*math.sin(u*31+v*8)))
-    for j in range(24):
-        for k in range(8):a=j*9+k;faces.append((a,a+1,a+10,a+9))
-    flow=mesh('spillway_flow',pts,faces,water,parent=STATE['flow_root']);STATE['flow']=flow
-    foam=[];rng=random.Random(27)
-    for i in range(85):
-        u=rng.random();v=rng.uniform(-.92,.92)
-        o=sphere('whitewater',(v*(3+5*u),-36*u,5.4*(1-u)**1.1+.55),
-                 (rng.uniform(.12,.5),rng.uniform(.2,.85),rng.uniform(.08,.2)),
-                 foamma,STATE['flow_root'],sub=1)
-        foam.append((o,u,v))
-    STATE['foam']=foam
-    STATE['flood']=box('plaza_water',(0,-39,.24),(59,46,.13),water,bevel=0)
-    fires=[];smokes=[];steam=[];rng=random.Random(51)
-    for j,(x,y) in enumerate([(-20,-30),(20,-30),(-21,-43),(21,-43),(0,-26)]):
-        for i in range(7):
-            xx=x+rng.uniform(-2.8,2.8);yy=y+rng.uniform(-2.5,2.5)
-            o=particle('fire',(xx,yy,4+rng.random()*2),(1.9,3.8,1))
-            fires.append((o,tuple(o.location),tuple(o.scale),i+j*7))
-            o=particle('smoke',(xx,yy,9+rng.random()*5),(3.8,4.3,1))
-            smokes.append((o,tuple(o.location),tuple(o.scale),i+j*7))
-        for i in range(4):
-            o=sphere('steam',(x+rng.uniform(-2,2),y+rng.uniform(-2,2),3+i),(1.4,1.4,1.2),material('steam','#e4e9dd',.95))
-            steam.append((o,tuple(o.location),i+j*4))
-    STATE.update(fires=fires,smokes=smokes,steam=steam)
+    import repair_climax
+    repair_climax.build(__import__(__name__))
+
+
+def update_climax_state(scene,t,gate_open,flow_u,flood_u,fire,smoke,stage_fire=0):
+    """Shared proof/full-film gate, connected flow, dry→wet and fire state."""
+    import repair_climax
+    repair_climax.update(__import__(__name__),scene,t,gate_open,flow_u,flood_u,fire,smoke,stage_fire)
 
 
 def build(name,scene,look,data):
@@ -486,6 +404,9 @@ def body_material(name,role,part):
 
 
 def style_actor(rig,actor_name,data):
+    if data.get('r01',{}).get('cast_roles',{}).get(actor_name)=='mom':
+        import repair_exterior_sets as E
+        E.style_mom(rig,actor_name);return
     role='hero' if actor_name=='hero' else actor_name if actor_name in ('baker','courier','leader') else None
     if role is None:return
     before=set(bpy.data.objects)
@@ -512,8 +433,11 @@ def style_actor(rig,actor_name,data):
             box('cap_brim',(0,.6,.65),(1.8,.7,.14),black,parent=head,bevel=.12)
         else:
             blue=material('collar','#162a62');red=material('neckerchief','#bd242b')
-            mesh('sailor_collar',[(-1,.52,.95),(1,.52,.95),(.45,.54,.25),(-.45,.54,.25)],[(0,1,2,3)],blue,parent=torso)
-            mesh('neckerchief',[(0,.58,.7),(-.24,.58,-.55),(0,.59,-.85),(.24,.58,-.55)],[(0,1,2,3)],red,parent=torso)
+            mesh('sailor_collar_left',[(-.94,.57,.93),(-.66,.57,.93),(.12,.57,.13),(-.12,.57,.13)],[(0,1,2,3)],blue,parent=torso)
+            mesh('sailor_collar_right',[(.94,.57,.93),(.66,.57,.93),(-.12,.57,.13),(.12,.57,.13)],[(0,1,2,3)],blue,parent=torso)
+            curve('neckerchief_band',[(-.52,.61,.82),(0,.62,.22),(.52,.61,.82)],.055,red,parent=torso)
+            sphere('neckerchief_knot',(0,.64,.22),(.13,.07,.12),red,torso,sub=2)
+            mesh('neckerchief_tail',[(0,.62,.17),(-.13,.62,-.34),(0,.63,-.53),(.13,.62,-.34)],[(0,1,2,3)],red,parent=torso)
             # Back sailor collar and two straps stay attached to torso motion.
             box('back_collar',(0,-.54,.65),(1.75,.08,.6),blue,parent=torso)
             yellow=material('backpack','#f1df1d',.43)
@@ -537,9 +461,9 @@ def paper(actor_name,rig,filename):
     torso=rig['parts']['Torso']
     low=actor_name.startswith(('breakfast_','residential_'))
     crowd=actor_name.startswith('reader_')
-    r=empty('paper_'+actor_name,(0,1.8,-.35 if low else .85 if crowd else 1.65),torso)
+    r=empty('paper_'+actor_name,(0,1.8,-.35 if low else .55 if crowd else 1.4),torso)
     # Two gently folded panels, UV aligned across a single square layout.
-    w,h=(3.3,2.4) if low else (3.6,3.4) if crowd else (4.4,4.2)
+    w,h=(3.3,2.4) if low else (3.0,2.65) if crowd else (4.0,3.7)
     verts=[(-w/2,0,-h/2),(0,-.13,-h/2),(w/2,0,-h/2),
            (-w/2,0,h/2),(0,-.13,h/2),(w/2,0,h/2)]
     ob=mesh('newspaper_'+actor_name,verts,[(0,1,4,3),(1,2,5,4)],image_material(filename),
@@ -589,7 +513,7 @@ def update(scene,rigs,data):
         for o in obs:o.hide_render=not fr['actors'][n].get('vis',True)
     proof=STATE['proof']
     if proof=='baker':
-        for ob in STATE['baker_front']:ob.hide_render=f<30
+        for ob in STATE['baker_front']:hide_tree(ob,f<30)
         cf=data.get('r01',{}).get('cake_frames',[])
         if cf:
             for tier in cf[f]['tiers']:
@@ -597,28 +521,9 @@ def update(scene,rigs,data):
                 root.rotation_euler=tuple(math.radians(v) for v in tier['rot_deg'])
                 hide_tree(root,not tier.get('visible',True))
     if proof=='climax':
-        # Turn the wheel in its own vertical plane; show gate and water causally afterwards.
         STATE['wheel'].rotation_euler[1]=math.radians(20*math.sin(t*5)+max(0,t-2.6)*160)
-        gate_u=max(0,min(1,(t-3.5)/.55));STATE['gate'].location.z=8.2+gate_u*5.7
-        hide_tree(STATE['flow_root'],t<3.62)
-        u=max(0,min(1,(t-4.05)/.88));STATE['flow_root'].scale=(1,max(.02,u),1)
-        for o,phase,v in STATE['foam']:
-            uflow=(phase+t*.85)%1
-            o.location=(v*(3+5*uflow),-36*uflow,5.4*(1-uflow)**1.1+.55)
-        flood_u=max(0,min(1,(t-5.12)/1.12))
-        STATE['flood'].hide_render=flood_u<=0
-        STATE['flood'].scale.y=max(.01,flood_u)
-        STATE['flood'].location.y=-16-23*flood_u
-        for o,loc,sc,i in STATE['fires']:
-            k=max(0,1-flood_u*1.25);o.hide_render=k<.015
-            o.scale=(sc[0]*(.8+.18*math.sin(t*13+i))*k,sc[1]*(.85+.3*math.sin(t*16+i*.7))*k,1)
-            o.rotation_euler=(scene.camera.location-o.location).to_track_quat('Z','Y').to_euler()
-        for o,loc,sc,i in STATE['smokes']:
-            k=max(0,1-flood_u*1.25);o.hide_render=k<.04
-            o.location=(loc[0]+math.sin(t+i)*.4,loc[1],loc[2]+(t*.6+i*.2)%2)
-            o.scale=tuple(v*k*(1+.13*math.sin(t*2+i)) for v in sc)
-            o.rotation_euler=(scene.camera.location-o.location).to_track_quat('Z','Y').to_euler()
-        for o,loc,i in STATE['steam']:
-            k=max(0,min(1,(t-5.7)*2))*max(0,1-(t-6.5)*.75)
-            o.hide_render=k<.03;o.scale=(k,k,k)
-            o.location=(loc[0]+.25*math.sin(t*3+i),loc[1],loc[2]+max(0,t-6)*1.2)
+        gate_u=max(0,min(1,(t-3.5)/.55))
+        flow_u=max(0,min(1,(t-3.62)/2.10))
+        flood_u=max(0,min(1,(t-5.6)/1.1))
+        fire=max(0,1-flood_u*1.3)
+        update_climax_state(scene,t,gate_u,flow_u,flood_u,fire,fire)

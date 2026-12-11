@@ -80,11 +80,11 @@ class _BakerScene(anim.Scene):
         baker=next(a for a in self.actors if a.name=='baker')
         courier=next(a for a in self.actors if a.name=='courier')
         tier_offsets={'bottom':0.0,'middle':.95,'top':1.75}
-        split=2.05;contact=2.60
+        split=2.02;contact=2.60
         release_base=_held_cake_base(baker,split)
         landing={
-            'bottom':((1.7,5.0,1.55),(-90.0,0.0,14.0)),
-            'middle':((-3.8,5.0,1.15),(-90.0,8.0,-22.0)),
+            'bottom':((-4.4,5.3,1.55),(-90.0,0.0,14.0)),
+            'middle':((4.1,4.6,1.15),(-90.0,8.0,-22.0)),
         }
         cake_frames=[]
         for i in range(len(data['frames'])):
@@ -97,9 +97,10 @@ class _BakerScene(anim.Scene):
                 stage='courier_places'
             elif t<1.0:
                 base=(0.0,-4.9,3.2);stage='placed_on_landing'
-            elif t<1.35:
-                # Handoff occurs across the source cut, then baker lifts toward carry height.
-                base=_mix((0.0,-3.35,3.2),_held_cake_base(baker,1.35),_smooth((t-1.0)/.35))
+            elif t<1.48:
+                base=(0.0,-3.35,3.2);stage='baker_notices_cake'
+            elif t<1.66:
+                base=_mix((0.0,-3.35,3.2),_held_cake_base(baker,1.66),_smooth((t-1.48)/.18))
                 stage='baker_lifts'
             elif t<split:
                 base=_held_cake_base(baker,t);stage='baker_carry'
@@ -113,6 +114,7 @@ class _BakerScene(anim.Scene):
                     initial=(release_base[0],release_base[1],release_base[2]+tier_offsets[name])
                     if name=='top':
                         end,rotend=_head_top_world(baker,contact if t<contact else t)
+                        rotend=(rotend[0]+12,rotend[1]-9,rotend[2]+13)
                     else:
                         end,rotend=landing[name]
                     if t<contact:
@@ -146,7 +148,7 @@ class _BakerScene(anim.Scene):
                 {'frame':30,'name':'cut_baker'}, {'frame':39,'name':'front_camera_punch'},
                 {'frame':50,'name':'baker_alarm'}, {'frame':54,'name':'cut_wide_stairs'},
                 {'frame':62,'name':'cake_tiers_release'}, {'frame':77,'name':'body_impact'},
-                {'frame':78,'name':'cake_top_on_beret'}, {'frame':94,'name':'baker_lift_head'},
+                {'frame':78,'name':'cake_top_on_beret'}, {'frame':109,'name':'baker_lift_head'},
                 {'frame':114,'name':'hero_two_shot'}, {'frame':171,'name':'hero_close_reaction'},
             ],
         }
@@ -171,26 +173,35 @@ def build():
 
     baker.show(0,False);baker.show(1.0,True)
     baker.key(0,{'root.z':3.2,'head.nod':10,'arms.raise':3})
-    baker.face(1.0,'worried')
-    A.pose(baker,1.14,{'torso.pitch':19,'head.nod':12,'arms.swing':69,'arms.raise':-5,'arms.twist':7},dur=.15,dip=False)
-    A.pose(baker,1.48,{'arms.swing':60,'arms.raise':-5,'arms.twist':7,'torso.pitch':0,'head.nod':0},dur=.10,dip=False)
+    baker.face(1.0,'sleep')
+    A.pose(baker,1.14,{'torso.pitch':2,'head.nod':9,'arms.swing':9,'arms.raise':12,'arms.twist':0},dur=.15,dip=False)
+    A.pose(baker,1.50,{'arms.swing':60,'arms.raise':-5,'arms.twist':7,'torso.pitch':0,'head.nod':0},dur=.15,dip=False)
     baker.face(1.67,'shock')
     baker.key(1.8,{'torso.pitch':10,'head.nod':-4,'arms.swing':60,'arms.raise':-4,'legs.swing':8})
     A.pose(baker,1.94,'both_arms_up',dur=.12,dip=False)
     baker.key(2.20,{'torso.pitch':19,'lleg.swing':24,'rleg.swing':-18,'torso.roll':-9})
     # Native fall supplies impact/rebound/limb flop. A separate root path supplies the stair travel.
-    FALL.trip_fall(baker,2.40,scene=None)
-    baker.key(2.40,{'root.pivot':0.0})
+    FALL.trip_fall(baker,2.21,scene=None)
+    baker.key(2.21,{'root.pivot':0.0})
+    # Native set_pivot inserted an old door-position hold at 2.2099.
+    # This explicit world path overrides that hold as well as the pivot.
+    for channel in ('root.x','root.y'):
+        baker.ch[channel].keys=[k for k in baker.ch[channel].keys if abs(k[0]-(2.21-1e-4))>1e-6]
     FALL.rigid(baker,1.80,DURATION+.1)
     for t,x,y,z in [(1.0,0,-5,3.2),(1.80,0,-4.75,3.2),(1.96,0,-3.9,3.10),
                      (2.20,-.12,-1.6,2.45),(2.40,-.35,1.25,.86),(77/30,-.5,5.7,0.0)]:
         baker.key(t,{'root.x':x,'root.y':y,'root.z':z,'root.ground':1.0},ease='linear')
     baker.key(2.80,{'torso.roll':0,'torso.twist':0})
-    baker.face(2.72,'pain')
-    baker.move(3.12,.38,{'torso.pitch':69,'head.nod':-50,'head.tilt':-7,
+    baker.face(2.34,'pain');baker.face(2.72,'pain')
+    # The native airborne topple reaches its pose before physical ground contact.
+    for event in baker.events:
+        if event.get('name')=='impact':event['t']=77/30
+    baker.move(2.95,.18,{'torso.pitch':80,'head.nod':-40,'head.tilt':-8,
+                          'larm.raise':103,'rarm.raise':101,'legs.swing':-12},ease='out')
+    baker.move(3.62,.35,{'torso.pitch':69,'head.nod':-50,'head.tilt':-7,
                          'lleg.swing':-21,'rleg.swing':-21,'larm.raise':101,'rarm.raise':98,
                          'larm.swing':10,'rarm.swing':8},ease='out')
-    baker.face(3.45,'worried')
+    baker.face(3.97,'worried')
     baker.move(4.35,.18,{'head.turn':18,'head.tilt':0},ease='smooth')
     baker.move(5.05,.24,{'head.turn':4,'head.nod':-29},ease='smooth')
 
@@ -210,18 +221,18 @@ def build():
     # Six observed setups. Native frame sizing and beat helpers, no EP01-style fixed-target drift substitute.
     C.shot(S,0,courier,size=.55,height='chest',az=146,world_az=True,el=13,
            fov=55,top_y=.23,move='push',amount=.06,drift=.04,pose_t=.30,follow=True)
-    front=C.shot(S,1.0,baker,size=.72,height='chest',az=0,world_az=True,el=3,
+    front=C.shot(S,1.0,baker,size=.68,height='chest',az=0,world_az=True,el=3,
                  fov=50,top_y=.20,move='hold',drift=0,pose_t=1.05)
-    C.punch(front,1.27,amount=.28,frames=4,dolly=.10,anchor=(.5,.40))
+    C.punch(front,1.27,amount=.08,frames=4,dolly=.03,anchor=(.5,.40))
     stair_box={'pos':(0,-1.0,0),'size':(6.2,8.0,8.9)}
     fallcam=C.shot(S,54/30,[baker,stair_box],size='group',height='ground',az=0,world_az=True,
                    el=-14,fov=50,width=.94,move='hold',drift=0)
     fallcam.key(1.80,dist=fallcam.ch['dist'].sample(1.80)*1.25,sy=-.18)
-    fallcam.move(2.00,.47,tx=-.2,ty=4.2,tz=1.6,dist=12.0,el=9,roll=-7,sy=.10)
-    fallcam.move(2.47,.16,tx=-.4,ty=5.65,tz=1.1,dist=10.8,el=10,roll=0,sy=.12)
+    fallcam.move(2.00,.47,tx=-.2,ty=2.0,tz=3.0,dist=20.0,az=-12,el=9,roll=-4,sy=0)
+    fallcam.move(2.47,.16,tx=-.4,ty=5.3,tz=1.5,dist=17.8,az=-14,el=12,roll=0,sy=0)
     C.shake(fallcam,2.12,2.57,amp=.014,vamp=.011,seed=17)
-    C.shot(S,88/30,baker,size=.61,height='ground',az=12,world_az=True,el=13,fov=50,
-           top_y=.43,move='push',amount=.035,drift=.035,pose_t=3.30,follow=True)
+    aftermath=S.cut(88/30,tx=-.5,ty=7.2,tz=1.5,dist=12.5,az=-24,el=24,fov=50)
+    aftermath.move(88/30,25/30,dist=11.9,az=-20,tz=1.6)
     C.shot(S,114/30,[hero,baker],size=.62,height='chest',az=0,world_az=True,el=6,fov=48,
            width=.98,move='push',amount=.045,drift=.035,pose_t=4.05)
     C.shot(S,171/30,hero,size=.88,height='chest',az=0,world_az=True,el=3,fov=50,

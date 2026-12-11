@@ -1,0 +1,168 @@
+{
+  "scope": "preview stills only, not final video",
+  "fps": 30,
+  "shots": [
+    {
+      "proof": "opening",
+      "shot": 1,
+      "blender_frame_1_based": 31,
+      "local_frame_0_based": 30,
+      "source_frame_0_based": 30,
+      "cut_start_local_0_based": 0,
+      "review_status": "PENDING_NATIVE_1080_RENDER_AND_USER_APPROVAL"
+    },
+    {
+      "proof": "opening",
+      "shot": 2,
+      "blender_frame_1_based": 76,
+      "local_frame_0_based": 75,
+      "source_frame_0_based": 75,
+      "cut_start_local_0_based": 60,
+      "review_status": "PENDING_NATIVE_1080_RENDER_AND_USER_APPROVAL"
+    },
+    {
+      "proof": "opening",
+      "shot": 3,
+      "blender_frame_1_based": 103,
+      "local_frame_0_based": 102,
+      "source_frame_0_based": 102,
+      "cut_start_local_0_based": 90,
+      "review_status": "PENDING_NATIVE_1080_RENDER_AND_USER_APPROVAL"
+    },
+    {
+      "proof": "opening",
+      "shot": 4,
+      "blender_frame_1_based": 136,
+      "local_frame_0_based": 135,
+      "source_frame_0_based": 135,
+      "cut_start_local_0_based": 115,
+      "review_status": "PENDING_NATIVE_1080_RENDER_AND_USER_APPROVAL"
+    },
+    {
+      "proof": "opening",
+      "shot": 5,
+      "blender_frame_1_based": 175,
+      "local_frame_0_based": 174,
+      "source_frame_0_based": 174,
+      "cut_start_local_0_based": 156,
+      "review_status": "PENDING_NATIVE_1080_RENDER_AND_USER_APPROVAL"
+    },
+    {
+      "proof": "baker",
+      "shot": 1,
+      "blender_frame_1_based": 15,
+      "local_frame_0_based": 14,
+      "source_frame_0_based": 653,
+      "cut_start_local_0_based": 0,
+      "review_status": "PENDING_NATIVE_1080_RENDER_AND_USER_APPROVAL"
+    },
+    {
+      "proof": "baker",
+      "shot": 2,
+      "blender_frame_1_based": 43,
+      "local_frame_0_based": 42,
+      "source_frame_0_based": 681,
+      "cut_start_local_0_based": 30,
+      "review_status": "PENDING_NATIVE_1080_RENDER_AND_USER_APPROVAL"
+    },
+    {
+      "proof": "baker",
+      "shot": 3,
+      "blender_frame_1_based": 72,
+      "local_frame_0_based": 71,
+      "source_frame_0_based": 710,
+      "cut_start_local_0_based": 54,
+      "review_status": "PENDING_NATIVE_1080_RENDER_AND_USER_APPROVAL"
+    },
+    {
+      "proof": "baker",
+      "shot": 4,
+      "blender_frame_1_based": 102,
+      "local_frame_0_based": 101,
+      "source_frame_0_based": 740,
+      "cut_start_local_0_based": 88,
+      "review_status": "PENDING_NATIVE_1080_RENDER_AND_USER_APPROVAL"
+    },
+    {
+      "proof": "baker",
+      "shot": 5,
+      "blender_frame_1_based": 143,
+      "local_frame_0_based": 142,
+      "source_frame_0_based": 781,
+      "cut_start_local_0_based": 114,
+      "review_status": "PENDING_NATIVE_1080_RENDER_AND_USER_APPROVAL"
+    },
+    {
+      "proof": "baker",
+      "shot": 6,
+      "blender_frame_1_based": 182,
+      "local_frame_0_based": 181,
+      "source_frame_0_based": 820,
+      "cut_start_local_0_based": 171,
+      "review_status": "PENDING_NATIVE_1080_RENDER_AND_USER_APPROVAL"
+    },
+    {
+      "proof": "climax",
+      "shot": 1,
+      "blender_frame_1_based": 31,
+      "local_frame_0_based": 30,
+      "source_frame_0_based": 4218,
+      "cut_start_local_0_based": 0,
+      "review_status": "PENDING_NATIVE_1080_RENDER_AND_USER_APPROVAL"
+    },
+    {
+      "proof": "climax",
+      "shot": 2,
+      "blender_frame_1_based": 83,
+      "local_frame_0_based": 82,
+      "source_frame_0_based": 4270,
+      "cut_start_local_0_based": 64,
+      "review_status": "PENDING_NATIVE_1080_RENDER_AND_USER_APPROVAL"
+    },
+    {
+      "proof": "climax",
+      "shot": 3,
+      "blender_frame_1_based": 119,
+      "local_frame_0_based": 118,
+      "source_frame_0_based": 4306,
+      "cut_start_local_0_based": 102,
+      "review_status": "PENDING_NATIVE_1080_RENDER_AND_USER_APPROVAL"
+    },
+    {
+      "proof": "climax",
+      "shot": 4,
+      "blender_frame_1_based": 137,
+      "local_frame_0_based": 136,
+      "source_frame_0_based": 4324,
+      "cut_start_local_0_based": 124,
+      "review_status": "PENDING_NATIVE_1080_RENDER_AND_USER_APPROVAL"
+    },
+    {
+      "proof": "climax",
+      "shot": 5,
+      "blender_frame_1_based": 160,
+      "local_frame_0_based": 159,
+      "source_frame_0_based": 4347,
+      "cut_start_local_0_based": 150,
+      "review_status": "PENDING_NATIVE_1080_RENDER_AND_USER_APPROVAL"
+    },
+    {
+      "proof": "climax",
+      "shot": 6,
+      "blender_frame_1_based": 209,
+      "local_frame_0_based": 208,
+      "source_frame_0_based": 4396,
+      "cut_start_local_0_based": 192,
+      "review_status": "PENDING_NATIVE_1080_RENDER_AND_USER_APPROVAL"
+    },
+    {
+      "proof": "climax",
+      "shot": 7,
+      "blender_frame_1_based": 250,
+      "local_frame_0_based": 249,
+      "source_frame_0_based": 4437,
+      "cut_start_local_0_based": 225,
+      "review_status": "PENDING_NATIVE_1080_RENDER_AND_USER_APPROVAL"
+    }
+  ]
+}

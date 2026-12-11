@@ -222,7 +222,8 @@
         "png": "news_hero_headline.png",
         "ink": "news_hero_headline_ink.png",
         "outlined_svg": "news_hero_headline.svg",
-        "editable_svg": "news_hero_headline_editable.svg"
+        "editable_svg": "news_hero_headline_editable.svg",
+        "composed_png": "news_hero_headline.png"
       },
       "text": [
         {
@@ -294,7 +295,8 @@
         "mask": "news_hero_headline_photo_mask.png",
         "image_supplied": false,
         "expected_source": "New render of R01 character or environment; no source video crop embedded",
-        "compose_command": "python graphics/compose_paper_photo.py news_hero_headline path/to/new_render.png path/to/completed_page.png"
+        "compose_command": "python graphics/compose_paper_photo.py news_hero_headline path/to/new_render.png path/to/completed_page.png",
+        "status": "FILLED_WITH_NEW_PRODUCTION_RENDER"
       },
       "source_frame_seconds": [
         30.0,
@@ -302,7 +304,13 @@
       ],
       "description": "Newspaper print layout with blank photo slot: portrait of the recreated sailor-shirt hero",
       "status": "TYPOGRAPHY_READY_PHOTO_PENDING_IN_SCENE_COMPARISON",
-      "origin": "Generated shapes and typography from this script; no cropped reference image inside graphic."
+      "origin": "Generated shapes and typography from this script; no cropped reference image inside graphic.",
+      "photo_source": {
+        "file": "photos/hero.png",
+        "sha256": "fee883ff714dad0cb551841befd041f499295e4f89925d8f22a435e8ee2c6b20",
+        "bake": "photos/hero_photo_bake.json",
+        "source": "Own R01 character and dam scene; no competitor image pixels."
+      }
     },
     {
       "asset_id": "news_rain",

@@ -110,7 +110,8 @@ def main():
         "render_wall_seconds": round(render_seconds, 3), "visual_status": "NOT_REVIEWED",
         "video": video.name if video else None, "video_sha256": digest(video) if video else None,
         "proof_frames": sorted(proof_frames), "blender_version": render_receipt["blender_version"],
-        "audio_status": "SILENT_MOTION_PROOF", "subtitles_status": "NOT_ADDED_TO_PROOF",
+        "audio_status": "SILENT_MOTION_PROOF" if video else "NOT_APPLICABLE_STILL_IMAGES",
+        "subtitles_status": "NOT_ADDED_TO_PROOF",
     }
     (output / "receipt.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if video and not config.get("keep_frames", False):

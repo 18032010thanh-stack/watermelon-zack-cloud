@@ -1,0 +1,67 @@
+[
+  {
+    "file": "rocking_chair_creativetrio.glb",
+    "title": "Rocking Chair",
+    "author": "CreativeTrio",
+    "source": "https://poly.pizza/m/Gnst85J3vK",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "bytes": 57848,
+    "sha256": "8f1c9c5e9072644aab9f12c35709d381d3d7fcbaec4b8a6df19d585d7f859703",
+    "acquired_via": "Normal public Download GLB UI; license notice read; no login.",
+    "visual_status": "Inspected from two local Blender stills; production placement is under preview review.",
+    "modifications": "Imported mesh retained; scale/placement and rough material adjusted. Tea cup intrinsic X rotation -90 degrees. Breakfast turquoise tablecloth recolored warm linen."
+  },
+  {
+    "file": "wooden_chair_voxeldev.glb",
+    "title": "Wooden Chair",
+    "author": "Voxel_dev",
+    "source": "https://poly.pizza/m/LBl2zEtyvE",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "bytes": 43332,
+    "sha256": "f6928de4db4fa974dc34090b133df6b061077380a48a1a8cdf27744810e5ec0d",
+    "acquired_via": "Normal public Download GLB UI; license notice read; no login.",
+    "visual_status": "Inspected from two local Blender stills; production placement is under preview review.",
+    "modifications": "Imported mesh retained; scale/placement and rough material adjusted. Tea cup intrinsic X rotation -90 degrees. Breakfast turquoise tablecloth recolored warm linen."
+  },
+  {
+    "file": "teacup_google.glb",
+    "title": "Tea cup",
+    "author": "Poly by Google",
+    "source": "https://poly.pizza/m/ebogCkuItmO",
+    "license": "CC-BY-3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "bytes": 18276,
+    "sha256": "6ca8a9a38bd542fb0dd9c9fe913862ad8ba23fd2f3f0edf5114b057676b9a03b",
+    "acquired_via": "Normal public Download GLB UI; license notice read; no login.",
+    "visual_status": "Inspected from two local Blender stills; production placement is under preview review.",
+    "modifications": "Imported mesh retained; scale/placement and rough material adjusted. Tea cup intrinsic X rotation -90 degrees. Breakfast turquoise tablecloth recolored warm linen."
+  },
+  {
+    "file": "plate_isalousberg.glb",
+    "title": "Plate",
+    "author": "Isa Lousberg",
+    "source": "https://poly.pizza/m/gz5PWVAmKo",
+    "license": "CC-BY-3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "bytes": 31620,
+    "sha256": "c832d0bb1acebdfedb16f4b8ad3bdb2fbd4db9e381ac4030813eee6df8f96055",
+    "acquired_via": "Normal public Download GLB UI; license notice read; no login.",
+    "visual_status": "Inspected from two local Blender stills; production placement is under preview review.",
+    "modifications": "Imported mesh retained; scale/placement and rough material adjusted. Tea cup intrinsic X rotation -90 degrees. Breakfast turquoise tablecloth recolored warm linen."
+  },
+  {
+    "file": "breakfast_jarlanperez.glb",
+    "title": "Breakfast",
+    "author": "Jarlan Perez",
+    "source": "https://poly.pizza/m/2N4SPXmrqmm",
+    "license": "CC-BY-3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "bytes": 188984,
+    "sha256": "194c58c70151679059812462e8a82936b7634405d21ce978cdd6c4e960f71265",
+    "acquired_via": "Normal public Download GLB UI; license notice read; no login.",
+    "visual_status": "Inspected from two local Blender stills; production placement is under preview review.",
+    "modifications": "Imported mesh retained; scale/placement and rough material adjusted. Tea cup intrinsic X rotation -90 degrees. Breakfast turquoise tablecloth recolored warm linen."
+  }
+]

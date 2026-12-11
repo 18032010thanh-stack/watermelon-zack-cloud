@@ -7,10 +7,12 @@ at any frame without relying on a preceding frame having rendered.
 from pathlib import Path
 import math
 import random
+import json
 import bpy
 from mathutils import Vector, Matrix, Euler
 import sets as S
 import r01_sets as R
+import repair_exterior_sets as E
 
 
 def group(name, builder, loc=(0, 0, 0), yaw=0):
@@ -29,8 +31,11 @@ def group(name, builder, loc=(0, 0, 0), yaw=0):
 def label(body, loc, size=1, color='#f7e4b4', yaw=0):
     from sets_school import text
     # +Y is the facade front in the full-film coordinate contract.
-    return text(body, loc, size, color,
-                rot=(math.pi / 2, 0, math.pi + math.radians(yaw)), extrude=.012)
+    ob=text(body, loc, size, color,
+            rot=(math.pi / 2, 0, math.pi + math.radians(yaw)), extrude=.012)
+    font=R.STATE['project_root']/'r01_newspaper/graphics/fonts/LiberationSans-Bold.ttf'
+    ob.data.font=bpy.data.fonts.load(str(font),check_existing=True)
+    return ob
 
 
 def asset(filename, height=1):
@@ -61,18 +66,27 @@ def reuse_asset(filename, height):
 
 
 def street(scene, data):
+    E.add_street_depth()
     R.box('street_ground', (0, 2, -.19), (100, 72, .35), R.paving('street_paving'))
-    R.box('street_road', (0, 13, -.16), (100, 11, .27), S.asphalt_mat('r01_full_road'))
+    rainy=data['r01'].get('source_action')=='rain_readers'
+    road_y=0 if rainy else 13
+    road_mat=S.asphalt_mat('r01_full_road')
+    if rainy:
+        bs=road_mat.node_tree.nodes.get('Principled BSDF')
+        if bs:bs.inputs['Roughness'].default_value=.32
+    R.box('street_road', (0, road_y, -.05), (100, 14 if rainy else 11, .12), road_mat)
     for x in range(-48, 49, 8):
-        R.box('road_dash', (x, 13, -.015), (4, .16, .03), R.material('road_paint', '#e7e0b1'))
-    for i, x in enumerate([-30, -18, -6, 6, 18, 30]):
-        group('reused_shopfront', lambda i=i: R.shopfront(0, 0, ['#a55e48', '#a97c5b', '#956c5b'][i % 3]),
-              (x, -9, 0), 180)
-        R.place('15077974482', (x - 4.6, -4, 0), scale=.45)
+        R.box('road_dash', (x, road_y, .026), (4, .16, .02), R.material('road_paint', '#e7ce67'))
+    for x,col in [(-36,'#b78e7c'),(0,'#c3bca5'),(36,'#8eacb5')]:
+        # Acquired full-volume houses replace the previous shallow wall strips.
+        E.town_house((x,-14.33,0),19,0,col)
+    for x in (-30,-17,17,30):R.place('15077974482',(x,-4,0),scale=.45)
     for i, x in enumerate([-23, -11, 13, 27]):
         R.tree(x, -3.8, scale=1.1, seed=800 + i)
     for x in [-17, 20]:
         R.place('14874085291', (x, -5.5, 0), scale=.75)
+    if data['r01'].get('show_fountain'):
+        fountain=asset('fountain.glb',5.8);fountain.location=(16,-2.0,0)
     # A single authored lottery frontage: story-specific signage and shutter.
     R.box('lottery_frame', (0, -8.55, 4), (7.5, .35, 7.5), R.material('shop_teal', '#30665e'))
     shutter = R.box('lottery_shutter', (0, -8.25, 3.5), (6.6, .12, 6.3),
@@ -95,68 +109,19 @@ def street(scene, data):
 
 
 def home_front(scene, data):
-    R.box('residential_ground', (0, 0, -.18), (78, 60, .32), R.paving())
-    # Existing author Small House is the architectural base, with matching siding.
-    R.place('8881398029', (0, -15, 0), scale=.9)
-    siding = R.brick('home_siding', '#eeeae0', '#e0ded4', '#b2b2a6', 2)
-    R.box('home_facade', (0, -6.0, 5.5), (25, .25, 11), siding)
-    door=R.box('home_door', (0, -5.75, 3.2), (3.2,.23,6.4), R.wood('home_doorwood','#5d4630','#947951'))
-    shutters=[]
-    for x in [-8, 8]:
-        R.box('home_window', (x, -5.7, 6.1), (3.3,.14,4.5), R.material('home_window_glass','#91bbca',.25))
-        for side in [-1,1]:
-            hinge=R.empty('home_shutter_hinge',(x+side*1.7,-5.48,6.1))
-            hinge['shutter_side']=side
-            R.box('home_shutter',(side*.83,0,0),(1.67,.22,4.8),R.material('home_shutter','#527b68'),parent=hinge)
-            for z in [-1.5,-.75,0,.75,1.5]:
-                R.box('shutter_slat',(side*.83,.14,z),(1.5,.07,.1),R.material('home_shutter_dark','#395b4a'),parent=hinge)
-            shutters.append(hinge)
-        for z in [3.9,6.1,8.3]:
-            R.box('home_window_trim',(x,-5.45,z),(3.5,.18,.13),R.material('home_trim','#f4f0dc'))
-        R.box('home_window_trim',(x,-5.45,6.1),(.13,.18,4.6),R.material('home_trim','#f4f0dc'))
-    for i,x in enumerate([-17,17]):
-        R.tree(x,-4,scale=1.35,seed=910+i)
-        R.place('115166383514065',(x,-2,0),scale=.7)
-        R.place('9053621191',(x*.8,-3.8,0),scale=.7)
-    accusation=label('KẺ HỦY DIỆT\nTHỊ TRẤN',(0,-5.5,4.1),.63,'#8f1f20')
-    return {'home_door':door,'accusation':accusation,'home_shutters':shutters}
+    return E.home_front(scene,data)
 
 
 def grocery(scene, data):
-    R.box('grocery_floor',(0,0,-.17),(26,25,.3),R.paving())
-    R.box('grocery_back',(0,-7,6),(26,.35,12),R.material('grocery_wall','#b9c6b1'))
-    for x in [-9,0,9]:
-        R.place('15077805709',(x,-6,0),scale=.65)
-    counter=R.glb_asset('table_creativetrio.glb',(0,2,0),3.1)
-    counter.scale.x *= 1.65
-    label('TẠP HÓA',(0,-6.7,10.7),1.35,'#873b29')
-    # Reused author can asset supplies shelf goods without manufacturing tiny props.
-    import proplib
-    for x in range(-10,11,2):
-        for z in [1.7,3.6,5.6]:
-            o=proplib.build('soda');o.location=(x,-5.5,z)
-    return {'counter':counter}
+    return E.grocery(scene,data)
 
 
 def pool(scene, data):
-    tiles=R.paving('pool_tiles')
-    R.box('pool_deck',(0,0,-.3),(50,50,.6),tiles)
-    for x in [-12,12]:
-        R.box('pool_rim',(x,0,.2),(.6,30,.4),R.material('pool_rim','#e9e1cb'))
-    for y in [-15,15]:
-        R.box('pool_rim',(0,y,.2),(24,.6,.4),R.material('pool_rim','#e9e1cb'))
-    water=R.box('pool_water',(0,0,.7),(23.6,29.6,.12),R.water_material(),bevel=0)
-    for x in [-8,-4,0,4,8]:
-        for j in range(20):
-            R.sphere('lane_float',(x,-13+j*1.35,.83),(.12,.32,.12),R.material('float_%d'%(j%2),['#d13738','#f0ede0'][j%2]),sub=1)
-    for i,x in enumerate([-19,19]):
-        R.tree(x,-17,scale=1.3,seed=950+i)
-        R.place('14874085291',(x,-4,0),scale=.8,yaw=90)
-    ring=R.torus('swim_ring',(0,0,.8),1.45,.32,R.material('ring_orange','#ef9d23'),rot=(0,0,0))
-    return {'pool_water':water,'swim_ring':ring}
+    return E.pool(scene,data)
 
 
 def busroad(scene, data):
+    E.add_busroad_depth()
     R.box('road_land',(0,0,-.35),(130,180,.6),R.noise('road_grass','#5b7836','#9c9e4b',2,.9,.15))
     R.box('busroad',(0,0,-.06),(24,180,.15),S.asphalt_mat('r01_busroad'))
     for y in range(-84,85,9):R.box('center_dash',(0,y,.025),(.18,4,.03),R.material('road_paint','#e7e0b1'))
@@ -174,38 +139,18 @@ def busroad(scene, data):
 
 
 def townhall(scene, data):
-    R.box('townhall_square',(0,2,-.18),(70,55,.3),R.paving())
-    R.place('9870718323',(0,-20,0),scale=1.1)
-    cream=R.brick('townhall_stone','#d2ccb5','#ece5ce','#9d9989',.6)
-    R.box('townhall_front',(0,-8,10),(37,1,20),cream)
-    R.box('townhall_roof',(0,-8,20),(39,2,1),R.material('civic_trim','#e5dcc4'))
-    R.box('townhall_door',(0,-7.3,6.5),(6,.3,11),R.wood('civic_door','#70462b','#956742'))
-    for x in [-14,-8,8,14]:
-        R.cyl('civic_column',(x,-6.5,9),.65,15,R.material('civic_trim','#e5dcc4'))
-        R.box('civic_cap',(x,-6.5,16.5),(2,2,.55),R.material('civic_trim','#e5dcc4'))
-    for i in range(4):
-        h=(4-i)*.5
-        R.box('civic_step',(0,-4.5+i,h/2),(34,1.1,h),cream)
-    label('TÒA THỊ CHÍNH',(0,-7.15,18),1.2,'#68593e')
-    podium=R.box('podium',(0,-.5,2.8),(3.5,2.1,2.4),R.wood('podiumwood','#68442b','#8b663b'))
-    R.box('podium_top',(0,-.5,4.05),(4,2.5,.22),R.material('podiumtop','#a77e48'),rot=(8,0,0))
-    import proplib
-    mic=proplib.build('microphone');mic.location=(0,-.5,4.2);mic.scale=(.8,)*3
-    for i,x in enumerate([-25,25]):
-        R.tree(x,-5,scale=1.5,seed=600+i)
-        R.place('15077974482',(x*.8,0,0),scale=.48)
-    return {'podium':podium}
+    return E.townhall(scene,data)
 
 
 def festival_dam(scene, data):
     R.climax_set()
     stone=R.noise('stairs_stone','#82887d','#b8b8a0',6,.8,.2)
-    # Route agreed with animation: 18 one-stud rises, x=-12, y=-25 -> -7.
+    # Route agreed with animation: 18 one-stud rises, x=+12, y=-25 -> -7.
     for i in range(18):
         h=i+1
-        R.box('dam_access_step',(-12,-24.5+i,h/2),(4,1.04,h),stone,bevel=.025)
-    R.box('dam_stair_landing',(-12,-3.5,17.8),(5,7,.4),stone)
-    for x in [-14.1,-9.9]:
+        R.box('dam_access_step',(12,-24.5+i,h/2),(4,1.04,h),stone,bevel=.025)
+    R.box('dam_stair_landing',(12,-3.5,17.8),(5,7,.4),stone)
+    for x in [9.9,14.1]:
         R.curve('stair_handrail',[(x,-25,2.5),(x,-7,20.5),(x,0,20.5)],.08,R.material('iron','#18232b'))
         for y in [-25,-21,-17,-13,-9]:
             z=y+25
@@ -218,10 +163,17 @@ def build(name, scene, look, data):
     rt=data['_r01_runtime'];p=Path(rt['project_root'])
     R.STATE.update(author_root=Path(rt['author_root']),project_root=p.parent if p.name=='r01_newspaper' else p,
                    actor_additions={},paper_objects={},cake={},proof='story',props={},set_handles={})
-    look['haze']=None;look['dof']=None;look['bloom']=.07;look['sat']=1.02;look['contrast']=.01
-    look['ambient']=dict(color='#c5d9e8',strength=.7)
-    S.sky(scene,'day',look);S.sun(2.1,52,-35,'#fff2dc',3.5)
     variant=data['r01']['set_variant'];R.STATE['variant']=variant
+    rainy=any(f.get('channels',{}).get('rain',0)>0 for f in data['r01'].get('action_frames',[]))
+    indoor=variant in ('home_room','newsroom_interior','classroom','corridor','grocery')
+    look['haze']=None;look['dof']=None;look['bloom']=.025;look['sat']=1.02;look['contrast']=.015
+    look['exposure']=0
+    look['ambient']=dict(color='#cbdce7',strength=.40 if indoor else .52 if rainy else .62)
+    if rainy:
+        look['sky']=[(0,'#c3cbd0'),(.12,'#919da7'),(.6,'#687783')]
+        look['clouds']=[(.5,'#85909b'),(.75,'#b0b8be')]
+    S.sky(scene,'day',look)
+    if not indoor:S.sun(.65 if rainy else 1.65,52,-35,'#d6e0e7' if rainy else '#fff2dc',12 if rainy else 4.5)
     if variant in ('home_room','newsroom_exterior','newsroom_interior','classroom','corridor'):
         import full_interior_sets
         handles=getattr(full_interior_sets,variant)(scene,data)
@@ -239,14 +191,14 @@ def build(name, scene, look, data):
     if variant=='festival_dam':
         R.fill_light((12,-8,40),(0,3,20),4500,25)
         R.fill_light((0,-45,24),(0,-30,3),3500,30)
-    elif variant not in ('home_room','newsroom_interior','classroom','corridor'):
-        R.fill_light((6,10,23),(0,-1,3),3400,20)
+    elif variant not in ('home_room','newsroom_interior','classroom','corridor','grocery'):
+        R.fill_light((6,10,23),(0,-1,3),900 if rainy else 1200,20)
     return dict(night=False,look=look)
 
 
 def style_actor(rig, actor_name, data):
     role=data.get('r01',{}).get('cast_roles',{}).get(actor_name)
-    native_role={'editor':'leader','mayor':'leader'}.get(role,role)
+    native_role={'mayor':'leader'}.get(role,role)
     if native_role in ('hero','baker','courier','leader'):
         R.style_actor(rig,native_role,data)
         added=R.STATE['actor_additions'].pop(native_role,[])
@@ -255,6 +207,48 @@ def style_actor(rig, actor_name, data):
             for ob in unwanted:
                 added.remove(ob);bpy.data.objects.remove(ob,do_unlink=True)
         R.STATE['actor_additions'][actor_name]=added
+    elif role=='shopkeeper':
+        E.style_shopkeeper(rig,actor_name)
+    elif role=='mom':
+        E.style_mom(rig,actor_name)
+    elif role in ('editor','teacher','clown','stilt_performer'):
+        before=set(bpy.data.objects);parts=rig['parts'];head=parts['Head'];torso=parts['Torso']
+        for pname,ob in parts.items():
+            if pname=='Head':continue
+            if role=='editor':color='#e0d7bc' if 'Arm' in pname else '#60442d' if pname=='Torso' else '#514b40'
+            elif role=='teacher':color='#24384e' if 'Leg' not in pname else '#202b3b'
+            else:color='#d92b3d' if pname=='Torso' else '#f0c638' if 'Arm' in pname else '#3554a3'
+            ob.data.materials.clear();ob.data.materials.append(E.sleeve_material('costume_'+role+'_'+pname,color) if role in ('teacher','editor') and 'Arm' in pname else R.material('costume_'+role+'_'+pname,color,.75))
+        if role=='editor':
+            cream=R.material('editor_shirt','#e8dec4')
+            R.mesh('editor_open_v',[(-.7,.53,1),(.7,.53,1),(0,.55,-.15)],[(0,1,2)],cream,parent=torso)
+            for z in [.15,-.3,-.7]:R.sphere('vest_button',(0,.58,z),(.055,.035,.055),R.material('vest_button','#2d251f'),torso,sub=1)
+        elif role=='teacher':
+            # Reuse the author's actual converted glasses mesh, preserving provenance.
+            import rbx_import
+            folder=R.STATE['author_root']/'assets/avatars_classic/teacher'
+            source=json.loads((folder/'avatar.json').read_text())
+            accessory=next(a for a in source['accessories'] if 'round glasses' in a['name'])
+            tex=str(folder/accessory['texture']) if accessory['texture'] else None
+            ma=rbx_import.accessory_material('teacher_reused_glasses',tex,accessory['tint'])
+            ob=rbx_import.make_mesh('teacher_reused_round_glasses',accessory,ma,rig['collection']);ob.parent=head
+            cream=R.material('teacher_blouse','#eee8d4')
+            R.mesh('teacher_blouse',[(-.65,.54,1),(.65,.54,1),(.38,.55,-.5),(-.38,.55,-.5)],[(0,1,2,3)],cream,parent=torso)
+        else:
+            for ob in list(rig['collection'].objects):
+                if ob.type=='MESH' and ob not in parts.values():bpy.data.objects.remove(ob,do_unlink=True)
+            red=R.material('clown_nose','#d93035',.4)
+            R.sphere('clown_nose',(0,.58,.0),(.17,.13,.17),red,head,sub=2)
+            R.cyl('clown_hat_brim',(0,0,.75),.95,.12,red,head)
+            R.cyl('clown_hat',(0,0,1.15),.64,.75,red,head,r2=.5)
+            for z in [.5,-.1,-.7]:R.sphere('clown_button',(0,.61,z),(.16,.1,.16),R.material('clown_button','#f6edd7'),torso,sub=2)
+            if role=='stilt_performer':
+                wood=R.wood('stilts','#78502c','#b98a4f')
+                for side in ['Left Leg','Right Leg']:
+                    leg=parts[side]
+                    R.cyl('stilt_shaft',(0,0,-3.5),.13,5,wood,leg)
+                    R.box('stilt_footrest',(0,.08,-1.03),(1.2,.9,.15),wood,parent=leg)
+        R.STATE['actor_additions'][actor_name]=[o for o in bpy.data.objects if o not in before]
 
 
 def newspaper(spec):
@@ -270,12 +264,16 @@ def story_prop(spec):
     kind=spec['kind'];root=R.empty('prop_'+spec['id'])
     if kind=='newspaper':
         bpy.data.objects.remove(root,do_unlink=True);return newspaper(spec)
-    if kind in ('firetruck','elephant','umbrella','sandbag','binoculars','watergun'):
+    if kind in ('firetruck','deliverytruck','elephant','umbrella','sandbag','binoculars','watergun'):
         files={'firetruck':('firetruck_ivan_klus.glb',6.0),'elephant':('elephant_google.glb',8.5),
                'umbrella':('umbrella.glb',5.2),'sandbag':('sandbag.glb',.65),
-               'binoculars':('binoculars.glb',.8),'watergun':('watergun.glb',1.1)}
-        fn,height=files[kind];a=asset(spec.get('asset_file',fn),spec.get('height',height));a.parent=root
+               'binoculars':('binoculars.glb',.8),'watergun':('watergun.glb',1.1),
+               'deliverytruck':('deliverytruck.glb',6.0)}
+        fn,height=files[kind]
+        a=E.handheld_umbrella(spec.get('height',height),spec.get('color',['#346795','#9477a5','#326f45','#ac4646','#c2a465'][sum(map(ord,spec['id']))%5])) if kind=='umbrella' else asset(spec.get('asset_file',fn),spec.get('height',height))
+        a.parent=root
         if kind=='firetruck':a.rotation_euler.z=math.pi/2
+        if kind=='deliverytruck':a.rotation_euler.z=math.pi
         if kind=='elephant':a.rotation_euler.z=math.pi
         if kind=='watergun':a.rotation_euler.z=math.pi/2
         if kind=='binoculars':a.rotation_euler.z=math.pi
@@ -291,7 +289,8 @@ def story_prop(spec):
         R.box('bus_hood',(0,.8,0),(5.3,1.7,.15),R.material('bus_hood','#e6ad22'),parent=hood)
         R.STATE['set_handles']['bus_hood']=hood
     elif kind=='cup':
-        a=reuse_asset('cup_milkandbanana.glb',.68);a.parent=root
+        import full_interior_sets as I
+        a=I.teacup_asset('animated_teacup',(0,0,0),height=.65,saucer=True);a.parent=root
     elif kind=='bottle':
         a=asset('bottle.glb',1.2);a.parent=root
     elif kind=='ticket':
@@ -391,28 +390,22 @@ def update(scene,rigs,data):
     if 'clock_hour' in H:H['clock_hour'].rotation_euler.y=math.radians(ch.get('clock_hour_deg',150))
     if 'clock_minute' in H:H['clock_minute'].rotation_euler.y=math.radians(ch.get('clock_minute_deg',0))
     if 'bus_hood' in H:H['bus_hood'].rotation_euler.x=math.radians(ch.get('bus_hood_open_deg',0))
+    if R.STATE['variant']=='corridor' and 'hero_desk' in H:
+        H['hero_desk'].location.y=H['hero_desk']['r01_base_loc'][1]+ch.get('corridor_desk_dy',0)
     if 'wheel' in H:H['wheel'].rotation_euler.y=math.radians(ch.get('wheel_deg',0))
-    if 'gate' in H:H['gate'].location.z=8.2+5.7*ch.get('gate_open',0)
     for ob,loc in R.STATE.get('rain',[]):
         ob.hide_render=ch.get('rain',0)<=0
         ob.location=(loc[0]+(t*3)%3,loc[1],(loc[2]-t*18)%17)
+    if 'swim_ring' in H:H['swim_ring'].location.z=H['swim_ring'].get('waterline_base',.8)+.035*math.sin(t*3)
+    for ob,a,phase,speed in R.STATE.get('pool_drops',[]):
+        intensity=ch.get('pool_splash',0);u=(phase+t*speed)%1
+        ob.hide_render=intensity<=.02
+        r=1.2+1.8*u;ob.location=(math.cos(a)*r,math.sin(a)*r,.8+3.0*math.sin(u*math.pi)*intensity)
     for ob in R.STATE.get('torch_flames',[]):
         if scene.camera:
             q=(scene.camera.location-ob.matrix_world.translation).to_track_quat('Z','Y')
             if ob.parent:q=ob.parent.matrix_world.to_quaternion().inverted()@q
             ob.rotation_euler=q.to_euler()
     if R.STATE['variant']=='festival_dam':
-        fire=ch.get('fire',0);smoke=ch.get('smoke',fire);flood=ch.get('flood',0)
-        R.hide_tree(R.STATE['flow_root'],ch.get('gate_open',0)<=.01)
-        R.STATE['flow_root'].scale=(1,max(.02,ch.get('gate_open',0)),1)
-        for ob,phase,v in R.STATE['foam']:
-            u=(phase+t*.85)%1;ob.location=(v*(3+5*u),-36*u,5.4*(1-u)**1.1+.55)
-        R.STATE['flood'].hide_render=flood<=.01;R.STATE['flood'].scale.y=max(.01,flood)
-        for ob,loc,sc,i in R.STATE['fires']:
-            k=max(fire,ch.get('stage_fire',0) if abs(loc[0])<8 else 0)
-            ob.hide_render=k<=.01;ob.scale=(sc[0]*k*(.9+.15*math.sin(t*13+i)),sc[1]*k*(.9+.2*math.sin(t*16+i*.7)),1)
-            ob.rotation_euler=(scene.camera.location-ob.location).to_track_quat('Z','Y').to_euler()
-        for ob,loc,sc,i in R.STATE['smokes']:
-            ob.hide_render=smoke<=.01;ob.location=(loc[0]+math.sin(t+i)*.4,loc[1],loc[2]+(t*.6+i*.2)%2)
-            ob.scale=tuple(s*smoke for s in sc);ob.rotation_euler=(scene.camera.location-ob.location).to_track_quat('Z','Y').to_euler()
-        for ob,loc,i in R.STATE['steam']:ob.hide_render=True
+        R.update_climax_state(scene,t,ch.get('gate_open',0),ch.get('flow_u',ch.get('gate_open',0)),
+                             ch.get('flood',0),ch.get('fire',0),ch.get('smoke',ch.get('fire',0)),ch.get('stage_fire',0))

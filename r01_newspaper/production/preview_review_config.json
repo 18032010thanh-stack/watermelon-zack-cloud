@@ -1,0 +1,1412 @@
+{
+  "task_id": "r01_repaired_preview_v2",
+  "phase": "repaired_image_review",
+  "fps": 30,
+  "resolution": "1080x1920",
+  "samples": 24,
+  "quality": "preview",
+  "dof": 0,
+  "blur": 0,
+  "assemble": false,
+  "final_video_authorized": false,
+  "keep_frames": true,
+  "shots_per_batch": 8,
+  "scope_note": "User approved repairs through preview images. Final video requires a later explicit acceptance of these images.",
+  "review_manifest": "production/preview_review_manifest.json",
+  "jobs": [
+    {
+      "id": "review_opening",
+      "proof": "opening",
+      "bake": "bakes/opening.json",
+      "bake_sha256": "0aec2c82c62510eb647bf812e824efe62bb2770fb5a3069b6328e2e05517ebd7",
+      "frame_list": [
+        31,
+        76,
+        103,
+        136,
+        175
+      ],
+      "proof_frames": [
+        31,
+        76,
+        103,
+        136,
+        175
+      ]
+    },
+    {
+      "id": "review_F0192",
+      "proof": "story",
+      "bake": "bakes/story/F0192.json",
+      "bake_sha256": "4c276af47f62a961202de63acd8309d91ec895876798670737229a35c4ca4b2f",
+      "frame_list": [
+        15
+      ],
+      "proof_frames": [
+        15
+      ],
+      "shot_id": "F0192"
+    },
+    {
+      "id": "review_F0219",
+      "proof": "story",
+      "bake": "bakes/story/F0219.json",
+      "bake_sha256": "da11190d25a38957bba9befd157edfa4d8373a395b2c1988ff5cc4b8d8341dd0",
+      "frame_list": [
+        14
+      ],
+      "proof_frames": [
+        14
+      ],
+      "shot_id": "F0219"
+    },
+    {
+      "id": "review_F0246",
+      "proof": "story",
+      "bake": "bakes/story/F0246.json",
+      "bake_sha256": "aac30ecc75d980348af3b839e8d27b0d81ddf355044a365ea2710d445e2b81cb",
+      "frame_list": [
+        18
+      ],
+      "proof_frames": [
+        18
+      ],
+      "shot_id": "F0246"
+    },
+    {
+      "id": "review_F0282",
+      "proof": "story",
+      "bake": "bakes/story/F0282.json",
+      "bake_sha256": "7526d26769013c1c305eb3711de46ccd87576e96b87b146d244c7ec10a640c5b",
+      "frame_list": [
+        20
+      ],
+      "proof_frames": [
+        20
+      ],
+      "shot_id": "F0282"
+    },
+    {
+      "id": "review_F0322",
+      "proof": "story",
+      "bake": "bakes/story/F0322.json",
+      "bake_sha256": "28fef12a666e77013436347a10cc063d0cadf4ece0e72ba7055ca5de603ebfbb",
+      "frame_list": [
+        24
+      ],
+      "proof_frames": [
+        24
+      ],
+      "shot_id": "F0322"
+    },
+    {
+      "id": "review_F0370",
+      "proof": "story",
+      "bake": "bakes/story/F0370.json",
+      "bake_sha256": "8860e4e89c893df67c3574bb2cfc432cf16d096ba955e7260d125ac29d58bd99",
+      "frame_list": [
+        21
+      ],
+      "proof_frames": [
+        21
+      ],
+      "shot_id": "F0370"
+    },
+    {
+      "id": "review_F0411",
+      "proof": "story",
+      "bake": "bakes/story/F0411.json",
+      "bake_sha256": "fee98b5a72aafe471822c69eee5012c1b940f6690eabdc2a9386a2fd75efd378",
+      "frame_list": [
+        29
+      ],
+      "proof_frames": [
+        29
+      ],
+      "shot_id": "F0411"
+    },
+    {
+      "id": "review_F0468",
+      "proof": "story",
+      "bake": "bakes/story/F0468.json",
+      "bake_sha256": "b23ca332546076c076a3163ce61bb25047cf98adf7d85b8b459f3c79b54bb1ca",
+      "frame_list": [
+        15
+      ],
+      "proof_frames": [
+        15
+      ],
+      "shot_id": "F0468"
+    },
+    {
+      "id": "review_F0498",
+      "proof": "story",
+      "bake": "bakes/story/F0498.json",
+      "bake_sha256": "69d65ae5c00587070d7c7e605625f02f9796e20583311085d010eb68bae97da1",
+      "frame_list": [
+        31
+      ],
+      "proof_frames": [
+        31
+      ],
+      "shot_id": "F0498"
+    },
+    {
+      "id": "review_F0559",
+      "proof": "story",
+      "bake": "bakes/story/F0559.json",
+      "bake_sha256": "2a709f14151090e1ad8946cb0aa7ad3790cbf843434631340e799a57e01fc6c3",
+      "frame_list": [
+        18
+      ],
+      "proof_frames": [
+        18
+      ],
+      "shot_id": "F0559"
+    },
+    {
+      "id": "review_F0594",
+      "proof": "story",
+      "bake": "bakes/story/F0594.json",
+      "bake_sha256": "665060504c6d560d061069b90b65871806794653557fe75a4bd9b364f41b23eb",
+      "frame_list": [
+        23
+      ],
+      "proof_frames": [
+        23
+      ],
+      "shot_id": "F0594"
+    },
+    {
+      "id": "review_baker",
+      "proof": "baker",
+      "bake": "bakes/baker.json",
+      "bake_sha256": "fc97140da0b11316f8f94ce81b081e7734ff4c370eeed0ce04e1553312d6d8d2",
+      "frame_list": [
+        15,
+        43,
+        55,
+        67,
+        72,
+        79,
+        102,
+        143,
+        182
+      ],
+      "proof_frames": [
+        15,
+        43,
+        55,
+        67,
+        72,
+        79,
+        102,
+        143,
+        182
+      ]
+    },
+    {
+      "id": "review_F0831",
+      "proof": "story",
+      "bake": "bakes/story/F0831.json",
+      "bake_sha256": "dfae3cfa250dff5793ca635d4348797c84490f46016a2975a74c01ddc4a1aaa4",
+      "frame_list": [
+        1,
+        21,
+        42
+      ],
+      "proof_frames": [
+        1,
+        21,
+        42
+      ],
+      "shot_id": "F0831"
+    },
+    {
+      "id": "review_F0873",
+      "proof": "story",
+      "bake": "bakes/story/F0873.json",
+      "bake_sha256": "a3c98ca4b6f9c014794d4df8db4a9d966083665e16ee09835e20d24002486744",
+      "frame_list": [
+        31
+      ],
+      "proof_frames": [
+        31
+      ],
+      "shot_id": "F0873"
+    },
+    {
+      "id": "review_F0934",
+      "proof": "story",
+      "bake": "bakes/story/F0934.json",
+      "bake_sha256": "136d877514f5fb496ba1f61294e71422a42a1d484c082c04b77280a3af1021e9",
+      "frame_list": [
+        18
+      ],
+      "proof_frames": [
+        18
+      ],
+      "shot_id": "F0934"
+    },
+    {
+      "id": "review_F0970",
+      "proof": "story",
+      "bake": "bakes/story/F0970.json",
+      "bake_sha256": "6bdade948b411b97b3ceb16cf5f8e35e5a4639842a31b452286fb12ca107499c",
+      "frame_list": [
+        24
+      ],
+      "proof_frames": [
+        24
+      ],
+      "shot_id": "F0970"
+    },
+    {
+      "id": "review_F1017",
+      "proof": "story",
+      "bake": "bakes/story/F1017.json",
+      "bake_sha256": "e0f8ca08567a5ed9cbf47881ae04220bcd89d4941b13ecf7cfad8d312b698242",
+      "frame_list": [
+        11
+      ],
+      "proof_frames": [
+        11
+      ],
+      "shot_id": "F1017"
+    },
+    {
+      "id": "review_F1039",
+      "proof": "story",
+      "bake": "bakes/story/F1039.json",
+      "bake_sha256": "e8b80194f4524ce0b4174d06f0b88d609f56b487e869485552f73e550a433b6d",
+      "frame_list": [
+        19
+      ],
+      "proof_frames": [
+        19
+      ],
+      "shot_id": "F1039"
+    },
+    {
+      "id": "review_F1077",
+      "proof": "story",
+      "bake": "bakes/story/F1077.json",
+      "bake_sha256": "d13262e4cf78a32b105a77f58eb8e0c91ef521cf480261b0f764f6ab7c08bff7",
+      "frame_list": [
+        16
+      ],
+      "proof_frames": [
+        16
+      ],
+      "shot_id": "F1077"
+    },
+    {
+      "id": "review_F1108",
+      "proof": "story",
+      "bake": "bakes/story/F1108.json",
+      "bake_sha256": "b14a2a2861d81ac65780e15b45a68d69a1db94a0a04d0410635bd6b3b54051d8",
+      "frame_list": [
+        26
+      ],
+      "proof_frames": [
+        26
+      ],
+      "shot_id": "F1108"
+    },
+    {
+      "id": "review_F1158",
+      "proof": "story",
+      "bake": "bakes/story/F1158.json",
+      "bake_sha256": "f07fd48c02f2bf0dc921e40343222272aec54315c1a342c32886ce10b6ebf93b",
+      "frame_list": [
+        14
+      ],
+      "proof_frames": [
+        14
+      ],
+      "shot_id": "F1158"
+    },
+    {
+      "id": "review_F1186",
+      "proof": "story",
+      "bake": "bakes/story/F1186.json",
+      "bake_sha256": "0ba73f557629d479325880239eddf98869ef58bf8d00595bf231fc3353c6c059",
+      "frame_list": [
+        21
+      ],
+      "proof_frames": [
+        21
+      ],
+      "shot_id": "F1186"
+    },
+    {
+      "id": "review_F1227",
+      "proof": "story",
+      "bake": "bakes/story/F1227.json",
+      "bake_sha256": "ac09d8e8c0342cba72bf85f7789400c4cf02eb28f2faf62ff82e93b64c326493",
+      "frame_list": [
+        30
+      ],
+      "proof_frames": [
+        30
+      ],
+      "shot_id": "F1227"
+    },
+    {
+      "id": "review_F1291",
+      "proof": "story",
+      "bake": "bakes/story/F1291.json",
+      "bake_sha256": "ea80763d8bc65d6ba7f0fe9dad6780a75be46fb8d287623e05b66569a5cabc40",
+      "frame_list": [
+        21
+      ],
+      "proof_frames": [
+        21
+      ],
+      "shot_id": "F1291"
+    },
+    {
+      "id": "review_F1333",
+      "proof": "story",
+      "bake": "bakes/story/F1333.json",
+      "bake_sha256": "e5e3be9872df0f86790167f05a12634c0ceb000d20874bc125d753a066441655",
+      "frame_list": [
+        19
+      ],
+      "proof_frames": [
+        19
+      ],
+      "shot_id": "F1333"
+    },
+    {
+      "id": "review_F1371",
+      "proof": "story",
+      "bake": "bakes/story/F1371.json",
+      "bake_sha256": "e6ab459e6b1011117661980c21697c02219e96b2b1365bce229432eadb51c22d",
+      "frame_list": [
+        26
+      ],
+      "proof_frames": [
+        26
+      ],
+      "shot_id": "F1371"
+    },
+    {
+      "id": "review_F1423",
+      "proof": "story",
+      "bake": "bakes/story/F1423.json",
+      "bake_sha256": "052ec4ae3300ade564f77c0cf1402d4c34a505665cb9f7b50aa5e34762e80b25",
+      "frame_list": [
+        18
+      ],
+      "proof_frames": [
+        18
+      ],
+      "shot_id": "F1423"
+    },
+    {
+      "id": "review_F1459",
+      "proof": "story",
+      "bake": "bakes/story/F1459.json",
+      "bake_sha256": "cf10af1625c2002ac821e8d0dc0f7199e8d147901b973c86bc6ee9a01bae7e83",
+      "frame_list": [
+        31
+      ],
+      "proof_frames": [
+        31
+      ],
+      "shot_id": "F1459"
+    },
+    {
+      "id": "review_F1521",
+      "proof": "story",
+      "bake": "bakes/story/F1521.json",
+      "bake_sha256": "2fe66c35a99e25a40446cda1a70a2733bef5cb56da3631b22d9b4542bc8ec4c7",
+      "frame_list": [
+        7
+      ],
+      "proof_frames": [
+        7
+      ],
+      "shot_id": "F1521"
+    },
+    {
+      "id": "review_F1534",
+      "proof": "story",
+      "bake": "bakes/story/F1534.json",
+      "bake_sha256": "75b9e18949e7ba80f1a6a4eecb55afeb25b0fbfc41683b6e2454559f2c7b40ee",
+      "frame_list": [
+        6
+      ],
+      "proof_frames": [
+        6
+      ],
+      "shot_id": "F1534"
+    },
+    {
+      "id": "review_F1546",
+      "proof": "story",
+      "bake": "bakes/story/F1546.json",
+      "bake_sha256": "9462df8d47fe00d318554a30e4086ac4b5f1d7497932330f5de0239ec977d0ec",
+      "frame_list": [
+        37
+      ],
+      "proof_frames": [
+        37
+      ],
+      "shot_id": "F1546"
+    },
+    {
+      "id": "review_F1620",
+      "proof": "story",
+      "bake": "bakes/story/F1620.json",
+      "bake_sha256": "9da1a30d3f71f56f3c76e4b2c96932bcafa618926cdeffbe83d64a0e41ca2db8",
+      "frame_list": [
+        27
+      ],
+      "proof_frames": [
+        27
+      ],
+      "shot_id": "F1620"
+    },
+    {
+      "id": "review_F1674",
+      "proof": "story",
+      "bake": "bakes/story/F1674.json",
+      "bake_sha256": "7627005b3515210de8f278e3574a77cafcc541e380b6bc66914e356f07ee5b9a",
+      "frame_list": [
+        23
+      ],
+      "proof_frames": [
+        23
+      ],
+      "shot_id": "F1674"
+    },
+    {
+      "id": "review_F1720",
+      "proof": "story",
+      "bake": "bakes/story/F1720.json",
+      "bake_sha256": "86ffdc961f52846f2cd8b08f28a330094891a5139ec9da4e8573043786fcf6cb",
+      "frame_list": [
+        19
+      ],
+      "proof_frames": [
+        19
+      ],
+      "shot_id": "F1720"
+    },
+    {
+      "id": "review_F1758",
+      "proof": "story",
+      "bake": "bakes/story/F1758.json",
+      "bake_sha256": "e6a67f9e33cca115f0952404aedcd03e7d9355c01f52737566e9a067be4cc3ac",
+      "frame_list": [
+        15
+      ],
+      "proof_frames": [
+        15
+      ],
+      "shot_id": "F1758"
+    },
+    {
+      "id": "review_F1788",
+      "proof": "story",
+      "bake": "bakes/story/F1788.json",
+      "bake_sha256": "0789bb4e8caca95a3275f6c35b2161c692c6807baf142abee08d53f402fbe247",
+      "frame_list": [
+        15
+      ],
+      "proof_frames": [
+        15
+      ],
+      "shot_id": "F1788"
+    },
+    {
+      "id": "review_F1818",
+      "proof": "story",
+      "bake": "bakes/story/F1818.json",
+      "bake_sha256": "32259c83f589b698640380170077bcc18ca10a6ce79e1f1b54e3b212df2f2d96",
+      "frame_list": [
+        19
+      ],
+      "proof_frames": [
+        19
+      ],
+      "shot_id": "F1818"
+    },
+    {
+      "id": "review_F1855",
+      "proof": "story",
+      "bake": "bakes/story/F1855.json",
+      "bake_sha256": "947e1abee4caca3336b9e21077b793c94aaa28195c11b1d8b08444dbae0245f9",
+      "frame_list": [
+        1,
+        16,
+        33
+      ],
+      "proof_frames": [
+        1,
+        16,
+        33
+      ],
+      "shot_id": "F1855"
+    },
+    {
+      "id": "review_F1888",
+      "proof": "story",
+      "bake": "bakes/story/F1888.json",
+      "bake_sha256": "40783d2b22597ba10ff20b491018b571118d01358ef351010eba7715ade543ef",
+      "frame_list": [
+        15
+      ],
+      "proof_frames": [
+        15
+      ],
+      "shot_id": "F1888"
+    },
+    {
+      "id": "review_F1917",
+      "proof": "story",
+      "bake": "bakes/story/F1917.json",
+      "bake_sha256": "33c68cb25c645310cd4c85de5dc1b3a985f86a79ee95f613189dfe6c5c799fdc",
+      "frame_list": [
+        21
+      ],
+      "proof_frames": [
+        21
+      ],
+      "shot_id": "F1917"
+    },
+    {
+      "id": "review_F1959",
+      "proof": "story",
+      "bake": "bakes/story/F1959.json",
+      "bake_sha256": "0e439531960b2a6ac3707daeb88b639227dec81ad5a1121fb12b30af247423a5",
+      "frame_list": [
+        26
+      ],
+      "proof_frames": [
+        26
+      ],
+      "shot_id": "F1959"
+    },
+    {
+      "id": "review_F2011",
+      "proof": "story",
+      "bake": "bakes/story/F2011.json",
+      "bake_sha256": "f42c9247996db57bc9ab0f814703a83a054307cf53bce81ccab14e45dc6c7c7d",
+      "frame_list": [
+        25
+      ],
+      "proof_frames": [
+        25
+      ],
+      "shot_id": "F2011"
+    },
+    {
+      "id": "review_F2061",
+      "proof": "story",
+      "bake": "bakes/story/F2061.json",
+      "bake_sha256": "60bdeea704c3abc7997ce51ebcc7984ad4df03319b7a93c6ca46943b2d786c3d",
+      "frame_list": [
+        18
+      ],
+      "proof_frames": [
+        18
+      ],
+      "shot_id": "F2061"
+    },
+    {
+      "id": "review_F2097",
+      "proof": "story",
+      "bake": "bakes/story/F2097.json",
+      "bake_sha256": "dc831165555ad6bac7a50d6b2baf9ecc197b395ff8c2c5aef9eaaa311f48b990",
+      "frame_list": [
+        14
+      ],
+      "proof_frames": [
+        14
+      ],
+      "shot_id": "F2097"
+    },
+    {
+      "id": "review_F2125",
+      "proof": "story",
+      "bake": "bakes/story/F2125.json",
+      "bake_sha256": "4921a6b83f781b42f7e5b070a36b1f392f50193ac1e7b8e4dd69802b43ae6a76",
+      "frame_list": [
+        12
+      ],
+      "proof_frames": [
+        12
+      ],
+      "shot_id": "F2125"
+    },
+    {
+      "id": "review_F2193",
+      "proof": "story",
+      "bake": "bakes/story/F2193.json",
+      "bake_sha256": "877f6e95d620cfc531f887a6da9c43932a57a42da7c5ca786472bf031205311d",
+      "frame_list": [
+        23
+      ],
+      "proof_frames": [
+        23
+      ],
+      "shot_id": "F2193"
+    },
+    {
+      "id": "review_F2239",
+      "proof": "story",
+      "bake": "bakes/story/F2239.json",
+      "bake_sha256": "3a8ae048cb08956a5dcba3592e727d5cc3ee260290768fca951e80ef93856d93",
+      "frame_list": [
+        16
+      ],
+      "proof_frames": [
+        16
+      ],
+      "shot_id": "F2239"
+    },
+    {
+      "id": "review_F2271",
+      "proof": "story",
+      "bake": "bakes/story/F2271.json",
+      "bake_sha256": "6e9fc980f65861eb2961c88d4fc353d95dd58e03dc9fdad4c64ca806217aa063",
+      "frame_list": [
+        10
+      ],
+      "proof_frames": [
+        10
+      ],
+      "shot_id": "F2271"
+    },
+    {
+      "id": "review_F2290",
+      "proof": "story",
+      "bake": "bakes/story/F2290.json",
+      "bake_sha256": "e1597ef40968ebf3a5686f4049fd75d7dcd9ca57947acdabbac15918b10c66fd",
+      "frame_list": [
+        10
+      ],
+      "proof_frames": [
+        10
+      ],
+      "shot_id": "F2290"
+    },
+    {
+      "id": "review_F2310",
+      "proof": "story",
+      "bake": "bakes/story/F2310.json",
+      "bake_sha256": "a28a902d8f8e58bd82f7641d51cddf5d9f580945019a4ed5e884e7f5f54eabc8",
+      "frame_list": [
+        24
+      ],
+      "proof_frames": [
+        24
+      ],
+      "shot_id": "F2310"
+    },
+    {
+      "id": "review_F2358",
+      "proof": "story",
+      "bake": "bakes/story/F2358.json",
+      "bake_sha256": "3ca6b88f7de47bb7156ca43efa10f4a9db4c41835a0439e2d2da3b092fb5df3a",
+      "frame_list": [
+        31
+      ],
+      "proof_frames": [
+        31
+      ],
+      "shot_id": "F2358"
+    },
+    {
+      "id": "review_F2419",
+      "proof": "story",
+      "bake": "bakes/story/F2419.json",
+      "bake_sha256": "32d12d5022d9b58195d57585dd7c34e6424da17bcc12178da1464b9e2677c8d7",
+      "frame_list": [
+        1,
+        15,
+        29
+      ],
+      "proof_frames": [
+        1,
+        15,
+        29
+      ],
+      "shot_id": "F2419"
+    },
+    {
+      "id": "review_F2448",
+      "proof": "story",
+      "bake": "bakes/story/F2448.json",
+      "bake_sha256": "5b15d48c3750248101873bc2ef276fdaf6e1030467babbc83bfbe2bcd33da614",
+      "frame_list": [
+        16
+      ],
+      "proof_frames": [
+        16
+      ],
+      "shot_id": "F2448"
+    },
+    {
+      "id": "review_F2479",
+      "proof": "story",
+      "bake": "bakes/story/F2479.json",
+      "bake_sha256": "3fe4c6815c924a2f4ea796f78c0f8011ca0181c9b470e5ed485ffe763247b01f",
+      "frame_list": [
+        17
+      ],
+      "proof_frames": [
+        17
+      ],
+      "shot_id": "F2479"
+    },
+    {
+      "id": "review_F2512",
+      "proof": "story",
+      "bake": "bakes/story/F2512.json",
+      "bake_sha256": "ea929420798d44d286562026e520aa288d439d69273086683547779cc485ebc7",
+      "frame_list": [
+        12
+      ],
+      "proof_frames": [
+        12
+      ],
+      "shot_id": "F2512"
+    },
+    {
+      "id": "review_F2535",
+      "proof": "story",
+      "bake": "bakes/story/F2535.json",
+      "bake_sha256": "b97ee804628442aa94cf35a3b986a57d96e045f61e6f39faaf6b6fabdebd7bf5",
+      "frame_list": [
+        13
+      ],
+      "proof_frames": [
+        13
+      ],
+      "shot_id": "F2535"
+    },
+    {
+      "id": "review_F2560",
+      "proof": "story",
+      "bake": "bakes/story/F2560.json",
+      "bake_sha256": "f32beec16081176bcd0a14e3ed8de73df33cbb2169ba08cfde85f635c2c52a2c",
+      "frame_list": [
+        24
+      ],
+      "proof_frames": [
+        24
+      ],
+      "shot_id": "F2560"
+    },
+    {
+      "id": "review_F2607",
+      "proof": "story",
+      "bake": "bakes/story/F2607.json",
+      "bake_sha256": "58e7c993c84379a7a937e53c94026f52a9216231a6d853a1f9ea3f334991f62d",
+      "frame_list": [
+        31
+      ],
+      "proof_frames": [
+        31
+      ],
+      "shot_id": "F2607"
+    },
+    {
+      "id": "review_F2668",
+      "proof": "story",
+      "bake": "bakes/story/F2668.json",
+      "bake_sha256": "20cdc5d55c786a46954cef851fd389e246bc57f9aaa455c2e5e3d8455f12c081",
+      "frame_list": [
+        14
+      ],
+      "proof_frames": [
+        14
+      ],
+      "shot_id": "F2668"
+    },
+    {
+      "id": "review_F2695",
+      "proof": "story",
+      "bake": "bakes/story/F2695.json",
+      "bake_sha256": "e99cd1e058f68e188b504f694d78732691b01bc909850a1ad9f595a68dced209",
+      "frame_list": [
+        22
+      ],
+      "proof_frames": [
+        22
+      ],
+      "shot_id": "F2695"
+    },
+    {
+      "id": "review_F2739",
+      "proof": "story",
+      "bake": "bakes/story/F2739.json",
+      "bake_sha256": "b0f45d77d62a24302fcf097954bcfdb8dfa0fba5df0af0bdfe77bcb5f564e73d",
+      "frame_list": [
+        20
+      ],
+      "proof_frames": [
+        20
+      ],
+      "shot_id": "F2739"
+    },
+    {
+      "id": "review_F2779",
+      "proof": "story",
+      "bake": "bakes/story/F2779.json",
+      "bake_sha256": "bf0642c15336961170a91ef2b6e3d85d019069adec9d86e784bcd14b24c89bbc",
+      "frame_list": [
+        24
+      ],
+      "proof_frames": [
+        24
+      ],
+      "shot_id": "F2779"
+    },
+    {
+      "id": "review_F2827",
+      "proof": "story",
+      "bake": "bakes/story/F2827.json",
+      "bake_sha256": "727d77a430c46caced51c5781bd46ed80ec1144723b04a53e76fc0f2dd06baf1",
+      "frame_list": [
+        9
+      ],
+      "proof_frames": [
+        9
+      ],
+      "shot_id": "F2827"
+    },
+    {
+      "id": "review_F2845",
+      "proof": "story",
+      "bake": "bakes/story/F2845.json",
+      "bake_sha256": "80de9ed7080cf1894f531b6348939e7d874f22b8bebe31f243614e5e574c73b5",
+      "frame_list": [
+        20
+      ],
+      "proof_frames": [
+        20
+      ],
+      "shot_id": "F2845"
+    },
+    {
+      "id": "review_F2884",
+      "proof": "story",
+      "bake": "bakes/story/F2884.json",
+      "bake_sha256": "298c25f06362090692791e2ef1a939c025c34c812cc483239b8fc25318df854f",
+      "frame_list": [
+        10
+      ],
+      "proof_frames": [
+        10
+      ],
+      "shot_id": "F2884"
+    },
+    {
+      "id": "review_F2904",
+      "proof": "story",
+      "bake": "bakes/story/F2904.json",
+      "bake_sha256": "963df70448c06ce3a85e0b820dc8015d9dbb208a2669831c19dcb37f8df2b809",
+      "frame_list": [
+        21
+      ],
+      "proof_frames": [
+        21
+      ],
+      "shot_id": "F2904"
+    },
+    {
+      "id": "review_F2946",
+      "proof": "story",
+      "bake": "bakes/story/F2946.json",
+      "bake_sha256": "35cf6aa2b4dc7c4dbccd361fd6298cfe8daaa3021b558c1c56ec3230afec55f3",
+      "frame_list": [
+        12
+      ],
+      "proof_frames": [
+        12
+      ],
+      "shot_id": "F2946"
+    },
+    {
+      "id": "review_F2970",
+      "proof": "story",
+      "bake": "bakes/story/F2970.json",
+      "bake_sha256": "dc904209028effcb743ab737c129df927b8b05b0061b9d7b104199f64a0b1788",
+      "frame_list": [
+        28
+      ],
+      "proof_frames": [
+        28
+      ],
+      "shot_id": "F2970"
+    },
+    {
+      "id": "review_F3025",
+      "proof": "story",
+      "bake": "bakes/story/F3025.json",
+      "bake_sha256": "6f41a66bd6966fe8285c86fa1b2f748968b4989a29683c3e572a134b0e350247",
+      "frame_list": [
+        33
+      ],
+      "proof_frames": [
+        33
+      ],
+      "shot_id": "F3025"
+    },
+    {
+      "id": "review_F3090",
+      "proof": "story",
+      "bake": "bakes/story/F3090.json",
+      "bake_sha256": "735deab1b5fb6dc7cb3ba1e75aeceff8319166481be8da68db1c0a522aeb3b83",
+      "frame_list": [
+        23
+      ],
+      "proof_frames": [
+        23
+      ],
+      "shot_id": "F3090"
+    },
+    {
+      "id": "review_F3135",
+      "proof": "story",
+      "bake": "bakes/story/F3135.json",
+      "bake_sha256": "e6b492c15430818be99a3bcbb7ae51bfb98b0dd4a6184c34192f1570e62d1b33",
+      "frame_list": [
+        23
+      ],
+      "proof_frames": [
+        23
+      ],
+      "shot_id": "F3135"
+    },
+    {
+      "id": "review_F3180",
+      "proof": "story",
+      "bake": "bakes/story/F3180.json",
+      "bake_sha256": "6c14a71ded03ce3f7fed7f9763d1871ba96fb1d5f66bbf44a9fc340f43068596",
+      "frame_list": [
+        10
+      ],
+      "proof_frames": [
+        10
+      ],
+      "shot_id": "F3180"
+    },
+    {
+      "id": "review_F3199",
+      "proof": "story",
+      "bake": "bakes/story/F3199.json",
+      "bake_sha256": "380e9062f15e71f90dc5679583f34cfb1c3c70800bd6d8c735f5a2eb3e5d98e6",
+      "frame_list": [
+        15
+      ],
+      "proof_frames": [
+        15
+      ],
+      "shot_id": "F3199"
+    },
+    {
+      "id": "review_F3228",
+      "proof": "story",
+      "bake": "bakes/story/F3228.json",
+      "bake_sha256": "fed59969e9162d074bcc40caf6ac91135e98437b3603c77d635e7aafaab41d05",
+      "frame_list": [
+        23
+      ],
+      "proof_frames": [
+        23
+      ],
+      "shot_id": "F3228"
+    },
+    {
+      "id": "review_F3273",
+      "proof": "story",
+      "bake": "bakes/story/F3273.json",
+      "bake_sha256": "d35b434c1ebcbca7a4b8edfb4dd9600654aacc4c65f1106605ed6778ea195686",
+      "frame_list": [
+        22
+      ],
+      "proof_frames": [
+        22
+      ],
+      "shot_id": "F3273"
+    },
+    {
+      "id": "review_F3316",
+      "proof": "story",
+      "bake": "bakes/story/F3316.json",
+      "bake_sha256": "7087c6a45bad206ea7d0155ec9acd9f12fa91fcf900a076a02f00f8003bd6735",
+      "frame_list": [
+        8
+      ],
+      "proof_frames": [
+        8
+      ],
+      "shot_id": "F3316"
+    },
+    {
+      "id": "review_F3331",
+      "proof": "story",
+      "bake": "bakes/story/F3331.json",
+      "bake_sha256": "68718838b338406558465073b12bb62dc8847daffcae7d41aae623914e0c3f0e",
+      "frame_list": [
+        26
+      ],
+      "proof_frames": [
+        26
+      ],
+      "shot_id": "F3331"
+    },
+    {
+      "id": "review_F3382",
+      "proof": "story",
+      "bake": "bakes/story/F3382.json",
+      "bake_sha256": "1e613c40f86db7235a8e0403f3a06a98e8499df0b6cb267ca8ba62941d884413",
+      "frame_list": [
+        27
+      ],
+      "proof_frames": [
+        27
+      ],
+      "shot_id": "F3382"
+    },
+    {
+      "id": "review_F3436",
+      "proof": "story",
+      "bake": "bakes/story/F3436.json",
+      "bake_sha256": "9bced86e0ae568b5f8afee192e6417eacd5a687e4a534cf70b89693e7eb7e0c2",
+      "frame_list": [
+        10
+      ],
+      "proof_frames": [
+        10
+      ],
+      "shot_id": "F3436"
+    },
+    {
+      "id": "review_F3456",
+      "proof": "story",
+      "bake": "bakes/story/F3456.json",
+      "bake_sha256": "c5587e4313cabb724ecbc423158c450930d6f3d6ef03d9ea1daeaf6ab04a5fe1",
+      "frame_list": [
+        16
+      ],
+      "proof_frames": [
+        16
+      ],
+      "shot_id": "F3456"
+    },
+    {
+      "id": "review_F3487",
+      "proof": "story",
+      "bake": "bakes/story/F3487.json",
+      "bake_sha256": "2a587200dc848bc892225d3495b13e81d355d9bb7f6d9de4ac0fac790790d145",
+      "frame_list": [
+        10
+      ],
+      "proof_frames": [
+        10
+      ],
+      "shot_id": "F3487"
+    },
+    {
+      "id": "review_F3507",
+      "proof": "story",
+      "bake": "bakes/story/F3507.json",
+      "bake_sha256": "edaad419f0c84f36ce31b36df71c5148a3d4cd2e7b543eaf84e5e67c4d849c19",
+      "frame_list": [
+        30
+      ],
+      "proof_frames": [
+        30
+      ],
+      "shot_id": "F3507"
+    },
+    {
+      "id": "review_F3567",
+      "proof": "story",
+      "bake": "bakes/story/F3567.json",
+      "bake_sha256": "415f7f24696a03e8fb0f4a43390d14ec5483b83cb09e525df27450900f3cacd6",
+      "frame_list": [
+        17
+      ],
+      "proof_frames": [
+        17
+      ],
+      "shot_id": "F3567"
+    },
+    {
+      "id": "review_F3600",
+      "proof": "story",
+      "bake": "bakes/story/F3600.json",
+      "bake_sha256": "aa6f20568f4d56894b5af58b93bee456753204e0cc77b7ad4a1b9904c2251ddb",
+      "frame_list": [
+        38
+      ],
+      "proof_frames": [
+        38
+      ],
+      "shot_id": "F3600"
+    },
+    {
+      "id": "review_F3676",
+      "proof": "story",
+      "bake": "bakes/story/F3676.json",
+      "bake_sha256": "5e614c625299940496e941a0c3a521b86fc6a3ff1f03ed4d00c044346e882ffb",
+      "frame_list": [
+        22
+      ],
+      "proof_frames": [
+        22
+      ],
+      "shot_id": "F3676"
+    },
+    {
+      "id": "review_F3720",
+      "proof": "story",
+      "bake": "bakes/story/F3720.json",
+      "bake_sha256": "d396f3e04964f00abc0422a2c41ff5d89f3e3849a3b38fb63664c12335b7d98e",
+      "frame_list": [
+        25
+      ],
+      "proof_frames": [
+        25
+      ],
+      "shot_id": "F3720"
+    },
+    {
+      "id": "review_F3769",
+      "proof": "story",
+      "bake": "bakes/story/F3769.json",
+      "bake_sha256": "aa31b06ed176e92be53b3bdcb5d716c7602fa16f2d5d32fad0f6488405894573",
+      "frame_list": [
+        16
+      ],
+      "proof_frames": [
+        16
+      ],
+      "shot_id": "F3769"
+    },
+    {
+      "id": "review_F3801",
+      "proof": "story",
+      "bake": "bakes/story/F3801.json",
+      "bake_sha256": "d4158383802972871c8f4bdd2ba7813beb673f3bff96b4be7ef0a4f73dd81e9f",
+      "frame_list": [
+        16
+      ],
+      "proof_frames": [
+        16
+      ],
+      "shot_id": "F3801"
+    },
+    {
+      "id": "review_F3832",
+      "proof": "story",
+      "bake": "bakes/story/F3832.json",
+      "bake_sha256": "5bb60af39bc28a79bebf30937afa8720ecb87853c71a7fb2ac2542c622bcf09a",
+      "frame_list": [
+        48
+      ],
+      "proof_frames": [
+        48
+      ],
+      "shot_id": "F3832"
+    },
+    {
+      "id": "review_F3927",
+      "proof": "story",
+      "bake": "bakes/story/F3927.json",
+      "bake_sha256": "2feb050f20f24e839c49be945fccae38645a1cb50fffbd6b88b71072121ddf5b",
+      "frame_list": [
+        23
+      ],
+      "proof_frames": [
+        23
+      ],
+      "shot_id": "F3927"
+    },
+    {
+      "id": "review_F3973",
+      "proof": "story",
+      "bake": "bakes/story/F3973.json",
+      "bake_sha256": "4b953a61678a5eecb5187b293e20647a09d473b0fd05b98856b08bda5c4ef5f4",
+      "frame_list": [
+        34
+      ],
+      "proof_frames": [
+        34
+      ],
+      "shot_id": "F3973"
+    },
+    {
+      "id": "review_F4041",
+      "proof": "story",
+      "bake": "bakes/story/F4041.json",
+      "bake_sha256": "8c48ee7ee0f266d080feaf2ca9bcf2394852239a4783fefca8b4b6054334dd8e",
+      "frame_list": [
+        22
+      ],
+      "proof_frames": [
+        22
+      ],
+      "shot_id": "F4041"
+    },
+    {
+      "id": "review_F4084",
+      "proof": "story",
+      "bake": "bakes/story/F4084.json",
+      "bake_sha256": "7c8ab748e64776b8d6c5518d213332365ac88cb504b6674067c8e53818cbfd60",
+      "frame_list": [
+        8
+      ],
+      "proof_frames": [
+        8
+      ],
+      "shot_id": "F4084"
+    },
+    {
+      "id": "review_F4099",
+      "proof": "story",
+      "bake": "bakes/story/F4099.json",
+      "bake_sha256": "f16aa5ad4c8f15e3adc6ac0729686e64a6f92c3afabbff4ccc39278c7dd77b35",
+      "frame_list": [
+        13
+      ],
+      "proof_frames": [
+        13
+      ],
+      "shot_id": "F4099"
+    },
+    {
+      "id": "review_F4125",
+      "proof": "story",
+      "bake": "bakes/story/F4125.json",
+      "bake_sha256": "5e2bdbb107eeb4d936f44ea881c4990e0961c5d843d49bf99f495b5b9dad4d4e",
+      "frame_list": [
+        18
+      ],
+      "proof_frames": [
+        18
+      ],
+      "shot_id": "F4125"
+    },
+    {
+      "id": "review_F4161",
+      "proof": "story",
+      "bake": "bakes/story/F4161.json",
+      "bake_sha256": "ffeb782f9ea446246d00d422520043450d977c7acd8366ccbac129f73b3c4163",
+      "frame_list": [
+        14
+      ],
+      "proof_frames": [
+        14
+      ],
+      "shot_id": "F4161"
+    },
+    {
+      "id": "review_climax",
+      "proof": "climax",
+      "bake": "bakes/climax.json",
+      "bake_sha256": "2ce09d0392e1b9fda26f6bd52cd9362e33ecd99d791e5eb9381912f46f045621",
+      "frame_list": [
+        31,
+        83,
+        106,
+        119,
+        124,
+        137,
+        150,
+        160,
+        192,
+        209,
+        225,
+        250
+      ],
+      "proof_frames": [
+        31,
+        83,
+        106,
+        119,
+        124,
+        137,
+        150,
+        160,
+        192,
+        209,
+        225,
+        250
+      ]
+    },
+    {
+      "id": "review_F4462",
+      "proof": "story",
+      "bake": "bakes/story/F4462.json",
+      "bake_sha256": "528385841b28b4976e88fc15c9a2d0a2ad01af92132cec6d8b8d2562140a1a76",
+      "frame_list": [
+        15
+      ],
+      "proof_frames": [
+        15
+      ],
+      "shot_id": "F4462"
+    },
+    {
+      "id": "review_F4492",
+      "proof": "story",
+      "bake": "bakes/story/F4492.json",
+      "bake_sha256": "8b952338b55ef30b008d56f8b8097442068adb9233c109954a28c8fccd05735f",
+      "frame_list": [
+        16
+      ],
+      "proof_frames": [
+        16
+      ],
+      "shot_id": "F4492"
+    },
+    {
+      "id": "review_F4524",
+      "proof": "story",
+      "bake": "bakes/story/F4524.json",
+      "bake_sha256": "35df170523d0e00bec9dbceac23becabc51e9f257e158a15a51fb05932d71979",
+      "frame_list": [
+        27
+      ],
+      "proof_frames": [
+        27
+      ],
+      "shot_id": "F4524"
+    },
+    {
+      "id": "review_F4578",
+      "proof": "story",
+      "bake": "bakes/story/F4578.json",
+      "bake_sha256": "94a39456c887f9b61a8c3c1b420432bb2d13e47e0fc37b15e62b8711052cb197",
+      "frame_list": [
+        20
+      ],
+      "proof_frames": [
+        20
+      ],
+      "shot_id": "F4578"
+    },
+    {
+      "id": "review_F4617",
+      "proof": "story",
+      "bake": "bakes/story/F4617.json",
+      "bake_sha256": "f141792908e24932aec2378f23abbcaf1d0e1fa6a0212f6cae681b269ac18178",
+      "frame_list": [
+        15
+      ],
+      "proof_frames": [
+        15
+      ],
+      "shot_id": "F4617"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "scene": "newly rendered R01 hero at reservoir",
+  "blender_version": "4.3.2",
+  "resolution": [
+    900,
+    600
+  ],
+  "quality": "preview",
+  "samples": 16,
+  "source_files_unchanged": true,
+  "visual_status": "Inspected face, identity and surrounding reservoir; railing remains visible in lower torso."
+}

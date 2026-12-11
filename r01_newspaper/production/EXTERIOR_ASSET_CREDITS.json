@@ -1,0 +1,51 @@
+{
+  "assets": [
+    {
+      "file": "assets/wooden_tub_assetquest.glb",
+      "title": "Wooden Tub",
+      "creator": "AssetQuest",
+      "source_url": "https://poly.pizza/m/G3cLaHcOq8",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sha256": "15415868077fc5aa89e43ac4859a3281436cf9443285ec821508705fc80dfff3",
+      "bytes": 47644,
+      "downloaded": "2026-12-11",
+      "visual_checked": true,
+      "modifications": "Rescale basin proportions; recolor timber and hoop material; use native water surface"
+    },
+    {
+      "file": "assets/rubber_duck_creativetrio.glb",
+      "title": "Rubber Duck",
+      "creator": "CreativeTrio",
+      "source_url": "https://poly.pizza/m/oH3dEdlDpB",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sha256": "edc81066f6ecfdbad45f32311228a2e3e00780360ff406bf12c49ca778126440",
+      "bytes": 56764,
+      "downloaded": "2026-12-11",
+      "visual_checked": true,
+      "modifications": "Normalize dimensions, rotate, attach reused author sunglasses"
+    },
+    {
+      "file": "assets/town_house_quaternius.glb",
+      "title": "Town House",
+      "creator": "Quaternius",
+      "source_url": "https://poly.pizza/m/imVkxz7oZD",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sha256": "98f546b93ac2c62234746b615fa74420dfc2327918086941a861a9121cf30c1e",
+      "bytes": 1937948,
+      "downloaded": "2026-12-11",
+      "visual_checked": true,
+      "modifications": "Normalize dimensions; pastel wall material variants; topology unchanged"
+    }
+  ],
+  "rejected": [
+    {
+      "title": "Rubber Duck Pool Toy",
+      "creator": "hat_my_guy",
+      "source_url": "https://poly.pizza/m/8DnpFRLldK",
+      "reason": "Visual inspection shows pink flamingo ring, not required yellow duck. Excluded from production."
+    }
+  ]
+}

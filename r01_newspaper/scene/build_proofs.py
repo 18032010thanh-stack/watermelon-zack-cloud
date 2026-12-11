@@ -28,10 +28,10 @@ def opening(anim):
         a=S.actor('reader_%d'%i,avatar=av,x=x,y=y,yaw=yaw)
         read_pose(a,i*.8);a.show(2,False);readers.append(a.name)
     # The breakfast insert has a separate furnished room, not a re-angle of the street.
-    for i,(x,y,av) in enumerate([(97.5,0,'dad'),(102.3,.4,'mom')]):
+    for i,(x,y,av) in enumerate([(97.6,.2,'mom'),(102.4,.2,'dad')]):
         a=S.actor('breakfast_%d'%i,avatar=av,x=x,y=y,yaw=0)
         read_pose(a,i)
-        a.key(0,{'root.ground':0,'root.z':.25,'legs.swing':87,'head.nod':22})
+        a.key(0,{'root.ground':0,'root.z':.2,'legs.swing':87,'head.nod':22})
         readers.append(a.name)
     for i,(x,y,av) in enumerate([(197,0,'teacher'),(201,.5,'gary'),(204.8,1,'mom')]):
         a=S.actor('residential_%d'%i,avatar=av,x=x,y=y,yaw=180)
@@ -41,18 +41,19 @@ def opening(anim):
     S.cam=anim.Camera(tx=0,ty=2.1,tz=3.8,dist=15.5,az=191,el=47,roll=-13,fov=52)
     S.cam.key(.24,roll=0,dist=14.6,el=45)
     S.cam.move(.24,1.72,dist=13,ty=2.6,tz=3.9,el=46)
-    c=S.cut(60/FPS,tx=.2,ty=1.1,tz=4.2,dist=10.6,az=148,el=20,fov=49)
-    c.move(60/FPS,29/FPS,dist=9.6,az=153,tz=4.4)
-    c=S.cut(90/FPS,tx=100,ty=1,tz=3.7,dist=17.5,az=15,el=20,fov=48)
-    c.move(90/FPS,24/FPS,dist=16.7,az=11)
-    c=S.cut(115/FPS,tx=201,ty=0,tz=3.1,dist=21,az=175,el=12,fov=49)
-    c.move(115/FPS,40/FPS,dist=20,az=178)
+    c=S.cut(60/FPS,tx=.3,ty=1.0,tz=4.7,dist=10.2,az=245,el=15,fov=49)
+    c.move(60/FPS,29/FPS,dist=9.8,az=240,tz=4.7)
+    c=S.cut(90/FPS,tx=100,ty=1.2,tz=4.0,dist=19.5,az=9,el=14,fov=49)
+    c.move(90/FPS,24/FPS,dist=19.0,az=6)
+    c=S.cut(115/FPS,tx=201,ty=.5,tz=3.5,dist=18.5,az=150,el=12,fov=42)
+    c.move(115/FPS,40/FPS,dist=18,az=147)
     c=S.cut(156/FPS,tx=28.4,ty=1.2,tz=4.5,dist=9.2,az=143,el=20,fov=47)
     c.move(156/FPS,35/FPS,dist=8.6,az=149)
     d=S.bake(fps=FPS)
     d['r01']={'proof':'opening','source_in_frame':0,'readers':['hero']+readers,
               'newspapers':{n:('news_rain.png' if n=='forecast_reader' else 'news_opening.png') for n in ['hero']+readers},
               'source_cuts':[0,60,90,115,156],
+              'cast_roles':{'hero':'hero','reader_3':'mom','breakfast_0':'mom','breakfast_1':'dad','residential_2':'mom'},
               'world_parameters':'estimated reconstruction from observed framing'}
     return d
 
@@ -83,24 +84,25 @@ def climax(anim):
         p.move(8.45,.55,{'head.nod':-6,'arms.raise':42,'arms.swing':25})
         p.layer(lambda _,t,ph=i: {'head.tilt':2*math.sin(t*3+ph)})
     # Seven observed cuts. Camera travel and lens are reconstruction estimates.
-    S.cam=anim.Camera(tx=1.9,ty=2.6,tz=20.8,dist=15,az=68,el=5,fov=48)
-    S.cam.move(0,2.1,dist=13.4,az=73,tx=1.7)
-    c=S.cut(64/FPS,tx=.6,ty=4.1,tz=21.2,dist=13,az=150,el=32,fov=48)
-    c.move(64/FPS,37/FPS,dist=11.7,az=143)
-    c=S.cut(102/FPS,tx=0,ty=-1.7,tz=8,dist=24,az=145,el=4,fov=46)
-    c.move(102/FPS,21/FPS,dist=23,tz=7.6)
-    c=S.cut(124/FPS,tx=0,ty=-21,tz=13,dist=69,az=-112,el=28,fov=50)
-    c.move(124/FPS,25/FPS,dist=63,az=-117,ty=-23)
-    c=S.cut(150/FPS,tx=0,ty=-37,tz=8.5,dist=74,az=181,el=34,fov=50)
-    c.move(150/FPS,41/FPS,dist=67,el=30,ty=-36)
-    c=S.cut(192/FPS,tx=0,ty=-29,tz=6.3,dist=26,az=180,el=15,fov=48)
-    c.move(192/FPS,32/FPS,dist=23.7,tz=5.7)
+    S.cam=anim.Camera(tx=.65,ty=4.0,tz=21.7,dist=16.2,az=181,el=9,fov=48)
+    S.cam.move(0,2.1,dist=14.9,az=187,tx=.85)
+    c=S.cut(64/FPS,tx=.6,ty=4.1,tz=21.4,dist=13.5,az=154,el=22,fov=48)
+    c.move(64/FPS,37/FPS,dist=12.6,az=159)
+    c=S.cut(102/FPS,tx=0,ty=-2,tz=7.8,dist=24,az=164,el=5,fov=46)
+    c.move(102/FPS,21/FPS,dist=22,tz=7.2,az=160)
+    c=S.cut(124/FPS,tx=-2,ty=-20,tz=8.8,dist=83,az=189,el=38,fov=54)
+    c.move(124/FPS,25/FPS,dist=79,az=185,ty=-22)
+    c=S.cut(150/FPS,tx=-1,ty=-27,tz=7,dist=89,az=180,el=38,fov=54)
+    c.move(150/FPS,41/FPS,dist=83,el=35,ty=-30)
+    c=S.cut(192/FPS,tx=-7,ty=-36,tz=4.3,dist=39,az=180,el=22,fov=50)
+    c.move(192/FPS,32/FPS,dist=36,tz=4.1)
     c=S.cut(225/FPS,tx=-1.8,ty=-42.7,tz=3.3,dist=15.7,az=180,el=10,fov=49)
     c.move(225/FPS,48/FPS,dist=14.3,tz=3.1)
     d=S.bake(fps=FPS)
     d['r01']={'proof':'climax','source_in_frame':4188,
               'source_cuts':[4188,4252,4290,4312,4338,4380,4413],
               'wheel_center':[0,4.7,21.2], 'wheel_radius':3.2,
+              'cast_roles':{'hero':'hero','leader':'leader','wet_citizen_2':'mom'},
               'world_parameters':'estimated reconstruction; controlled mesh water and stylized effects'}
     return d
 
