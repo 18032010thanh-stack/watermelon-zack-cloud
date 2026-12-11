@@ -408,7 +408,11 @@ def make_home_front(S):
             hero.move(d*.30,d*.16,{'root.yaw':0},ease='smooth')
             for channel in ('larm.swing','rarm.swing','larm.twist','rarm.twist','larm.raise','rarm.raise'):
                 hero.ch[channel].keys=[k for k in hero.ch[channel].keys if k[0]<d*.32]
-            pose(hero,d*.34,{'arms.swing':150,'arms.twist':15,'arms.raise':10,'head.nod':3,'head.turn':0},face='sad',dur=.10)
+            # Place the existing hand blocks at the temples before the source
+            # reaction frame. The walk spring otherwise leaves them at chest level.
+            hero.nospring(['larm','rarm'],d*.34,d)
+            pose(hero,d*.34,dict(A._full('hands_on_head'),**{'larm.swing':160,'rarm.swing':160,
+                 'larm.twist':28,'rarm.twist':28,'head.nod':3,'head.turn':0}),face='sad',dur=.10)
             camera(S,(-5.7,-5.8,4.7),(-5.7,10.4,6.8),50,(-5.7,-5.8,4.7),(-5.7,9.8,6.6))
     elif key in ('neighbours_reject','shutters_close'):
         hero.key(0,{'root.x':3.69,'root.y':1.5,'root.z':0,'root.yaw':180})
@@ -427,7 +431,7 @@ def make_home_front(S):
             camera(S,(3.69,-6.2,8.3),(-.5,17.0,8.5),50,(3.69,-6.2,8.3),(-.4,16.6,8.4))
     elif key=='hero_tears':
         hero.key(0,{'root.x':3.69,'root.y':-1.8,'root.z':0})
-        hero.face(0,'cry');pose(hero,0,{'head.nod':8,'arms.raise':2})
+        hero.face(0,'sad');pose(hero,0,{'head.nod':8,'arms.raise':2})
         S.action(lambda t:{'shutter_open':0})
         close_camera(S,hero,az=0,el=4,size=.68,top=.18,amount=.045)
     else:raise ValueError(key)
@@ -554,13 +558,13 @@ def make_home(S):
         # World-to-hands switch occurs only after the lifting arms meet the paper.
         pose(hero,.80,{'arms.swing':80,'arms.twist':10,'head.nod':8},dur=.22)
         def lift_paper(t):
-            if t<.80:return world('paper',(0,1.8,3.18),(90,0,0))
+            if t<.80:return world('paper',(0,1.8,3.18),(-90,0,0))
             if t<1.10:
                 u=smooth((t-.80)/.30)
-                return world('paper',mix((0,1.8,3.18),hand_anchor(hero,t,(0,.25,.05)),u),(90-35*u,0,0))
-            return held('paper','hero',offset=(0,.25,.05),rot=(55,0,0))
+                return world('paper',mix((0,1.8,3.18),hand_anchor(hero,t,(0,.25,.05)),u),(-90+35*u,0,0))
+            return held('paper','hero',offset=(0,.25,.05),rot=(-55,0,0))
         S.prop('paper','newspaper',lift_paper,
-               texture='news_hero_headline.png',size=[3.4,2.5])
+               texture='news_hero_headline.png',reverse_texture='news_text_reverse.png',size=[3.4,2.5])
         camera(S,(0,.6,3.9),(0,8.4,5.2),50,(0,.6,3.9),(0,8.1,5.15))
     elif key=='breakfast_parents':
         mom.key(0,{'root.x':-.8});dad.key(0,{'root.x':2.6})
@@ -687,7 +691,9 @@ def make_newsroom(S):
         hero.show(0,False)
         pose(editor,d*.52,{'rarm.swing':91,'rarm.twist':6,'rarm.raise':2,'larm.swing':10,'head.nod':3,'head.turn':-58},face='neutral',dur=.16)
         pose(editor,d*.83,{'rarm.swing':68,'rarm.twist':6,'rarm.raise':2,'larm.swing':10,'head.turn':-58},face='neutral',dur=.18)
-        camera(S,(-2.8,0,3.2),(-3.4,10.4,5.2),50,(-2.8,0,3.2),(-3.4,10.2,5.16))
+        # Look diagonally across the rocker so the actual press sits behind
+        # the editor, as in the source; the record plaque stays outside this cut.
+        camera(S,(-3,-.4,3.35),(1.5,7.2,4.8),50,(-3,-.4,3.35),(1.43,7.06,4.78))
     elif key in ('editor_side','editor_front','editor_final'):
         hero.show(0,False)
         if key=='editor_front':
@@ -823,11 +829,17 @@ def make_townhall(S):
         elif key=='crowd_shout':
             hero.show(0,False)
             for i,a in enumerate(crowd):
-                pose(a,.04*i,'point',face='angry')
                 arm='rarm' if i%2==0 else 'larm';other='larm' if i%2==0 else 'rarm'
-                pose(a,d*.42,{arm+'.swing':98+10*(i%3),arm+'.twist':5,
-                              other+'.swing':18,'torso.pitch':7,'head.nod':-4},
-                     face='furious' if i%2==0 else 'angry')
+                # One raised hand and one hanging arm are unambiguous in the
+                # front view; fix the entire upper pose rather than layering
+                # a second partial gesture over the point pose.
+                shout=A._full('neutral')
+                shout.update({arm+'.swing':150+5*(i%3),arm+'.twist':-15,
+                              arm+'.raise':-12,other+'.swing':6,other+'.raise':3,
+                              'torso.pitch':6,'head.nod':-6})
+                a.key(0,shout);a.face(0,'angry');a.nospring(['larm','rarm'],0,d)
+                a.move(d*.30,.12,{arm+'.swing':138+5*(i%3)},ease='smooth')
+                a.move(d*.65,.12,{arm+'.swing':155+5*(i%3)},ease='smooth')
             camera(S,(0,0,5.3),(0,21,8.6),50,(0,0,5.3),(0,19.7,8.3))
         elif key=='hero_isolated':
             hero.face(0,'sad');pose(hero,0,{'head.nod':8,'arms.raise':2})
@@ -924,9 +936,12 @@ def make_festival(S):
                     walk_for(a,0,p[0]+(1 if i%2 else -1)*2.2,p[1]+2.5,d,gait='walk')
                 wide_performers(crowd)
             if key=='fire_aerial':
-                camera(S,(-8,-40,3),(27,-74,61),60,(-8,-40,3),(26,-73,60))
+                # Read the whole threatened fair against the dam, with the
+                # stage behind the trapped group as in the source wide.
+                camera(S,(-8,-31,4),(-3,-87,62),57,(-8,-31,4),(-3,-86,61.5))
+                S.action(lambda t:{'fire':1.0,'smoke':.86,'stage_fire':1.0})
             else:
-                camera(S,(-8,-40,3),(28,-75,62),61,(-8,-40,3),(27,-74,61))
+                camera(S,(-8,-31,4),(-3,-87,62),57,(-8,-31,4),(-3,-86,61.5))
         else:
             # Native walking can reset root.z while turning. Author the gait
             # at zero, then add the crest elevation exactly once as a layer.
@@ -935,18 +950,39 @@ def make_festival(S):
             hero.layer(lambda a,t:{'root.z':18.05})
             camera(S,(0,5,17),(47,-32,43),50,(0,7,17),(43,-29,40))
     elif key in ('dam_climb_lower','dam_climb_upper'):
-        if key=='dam_climb_lower':start=(12,-20,5);end=(12,-13,12)
-        else:start=(12,-9,16);end=(12,-7,18)
-        hero=S.person('hero',loc=start,yaw=0)
-        hero.key(0,{'root.ground':0})
-        walk_for(hero,0,end[0],end[1],d,gait='run' if key=='dam_climb_lower' else 'walk')
-        hero.layer(lambda a,t,z0=start[2],y0=start[1]:{'root.z':a._raw('root.y',t)-y0+.35})
         if key=='dam_climb_lower':
+            start=(12,-20,5);end=(12,-13,12)
+            hero=S.person('hero',loc=start,yaw=0)
+            hero.key(0,{'root.ground':0})
+            walk_for(hero,0,end[0],end[1],d,gait='run')
+            hero.layer(lambda a,t,z0=start[2],y0=start[1]:{'root.z':a._raw('root.y',t)-y0+.35})
             cam=camera(S,(12,-20,8.1),(22,-28,16.1),49)
             cam.layer(lambda t:{'ty':hero._raw('root.y',t)+20,
                                 'tz':hero._raw('root.y',t)+20})
         else:
-            camera(S,(12,-8,20),(21,-13,29),48,(12.5,-6.5,20),(21.5,-11.5,28))
+            # The upper beat is a two-hand clamber, seen from above/front.
+            # Keep the actual palms on the existing landing lip throughout
+            # the pull; walking the last stairs lost the source's action.
+            hero=S.person('hero',loc=(12,-9,14.5),yaw=0,face='worried')
+            hero.key(0,{'root.ground':0,'torso.pitch':45,'arms.swing':140,
+                        'arms.raise':0,'head.nod':-23,'lleg.swing':42,'rleg.swing':-18})
+            hero.move(.04,d*.82,{'torso.pitch':27,'arms.swing':76,
+                                'head.nod':-12,'lleg.swing':8,'rleg.swing':35},ease='smooth')
+            hero.nospring(['root','torso','larm','rarm','head','lleg','rleg'],0,d+.2)
+            def ledge_grip(a,t):
+                e=anim.joint_eulers({c:a._raw(c,t) for c in anim.ALL})
+                T=anim.euler_matrix(e['Torso']);palms=[]
+                for name in ('Left Arm','Right Arm'):
+                    piv,_,cen=anim.PARTS[name]
+                    q=anim.mat_vec(anim.joint_matrix(name,e[name]),(cen[0],cen[1],cen[2]-1))
+                    q=anim.mat_vec(T,tuple(piv[i]+q[i] for i in range(3)))
+                    palms.append((q[0],q[1],q[2]+3))
+                py=sum(p[1] for p in palms)/2;pz=sum(p[2] for p in palms)/2
+                return {'root.y':-6.94-py-a._raw('root.y',t),
+                        'root.z':18.12-pz-a._raw('root.z',t)}
+            hero.layer(ledge_grip)
+            camera(S,(12,-8.7,18.4),(17.8,-4,25.8),49,
+                     (12,-8.4,18.6),(17.5,-3.8,25.6))
     elif key=='hero_crest':
         hero=S.person('hero',loc=(-5.2,4.5,0),yaw=170)
         walk_for(hero,0,-5.5,2.2,d,gait='walk')
@@ -1057,9 +1093,11 @@ def make_festival(S):
             pose(hero,0,'hands_on_head',face='shock');pose(hero,d*.5,{'head.nod':15,'arms.swing':130},face='worried')
             close_camera(S,hero,az=180,el=8,size=.60,top=.23,amount=.06)
         elif key=='hero_looks_down':
+            hero.key(0,{'root.x':-11,'root.y':-1.25,'root.z':18.05,'root.ground':1})
             pose(hero,0,{'torso.pitch':28,'head.nod':38,'arms.swing':35})
             pose(hero,d*.5,{'torso.pitch':44,'head.nod':34},dur=.14)
-            camera(S,(1.4,-6,12),(1.4,4,32),48,(1.4,-6.5,11.5),(1.4,3.9,31.6))
+            camera(S,(-11,-16,6),(-11,4,38),59,
+                     (-11,-16.5,5.5),(-11,3.9,37.8))
         else:
             pose(hero,0,{'head.nod':18,'arms.raise':12})
             camera(S,(4.08,-1.1,8.7),(5.7,-8.7,10.0),42,
@@ -1071,12 +1109,20 @@ def make_festival(S):
     elif key=='wet_look_up':
         crowd=festival_people(S)
         for i,a in enumerate(crowd):
-            a.key(0,{'root.yaw':0,'head.nod':22,'arms.raise':3})
+            if i<2:continue
+            a.key(0,{'root.x':8+(i-2)*3.4,'root.y':-42,
+                     'root.yaw':0,'head.nod':22,'arms.raise':3})
             pose(a,.08+(i%3)*.035,{'head.nod':-27,'arms.swing':10},face='shock',dur=.14)
-        hero=S.person('hero',loc=(1.4,2.2,18),yaw=180)
-        # Eyeline reverse: camera lies on the line from the crowd to the hero,
-        # so lifted faces are visible instead of the backs of their hair.
-        camera(S,(-2,-43,3.8),(-2,-31.5,8.7),50,(-2,-43,3.8),(-2,-32.2,8.4))
+        # Two citizens frame the bottom of a low upward view. The boy and
+        # wheel must remain visible together above the real height of the dam.
+        for a,x,y,yaw in ((crowd[0],-.95,-43.94,-93.3),
+                          (crowd[1],1.65,-44.08,86.7)):
+            a.key(0,{'root.x':x,'root.y':y,'root.yaw':yaw,'head.nod':-48})
+            pose(a,0,{'head.nod':-48,'arms.swing':3,'arms.raise':0},face='shock',dur=.01)
+            a.nospring(['head'],0,d+.2)
+        hero=S.person('hero',loc=(9.6,2.2,18),yaw=180,face='happy')
+        pose(hero,0,'both_arms_up',face='happy')
+        camera(S,(3,2,12.5),(0,-50,5.5),44,(3,2,12.5),(0,-49.6,5.55))
     elif key=='wet_newspaper':
         # The folded page spans z=.08..18, entirely below the shallow surface
         # at z=.29. No panel crosses the water plane and produces blue strips.

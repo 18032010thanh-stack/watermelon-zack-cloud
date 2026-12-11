@@ -162,15 +162,72 @@ def townhall(scene, data):
 
 def festival_dam(scene, data):
     R.climax_set()
+    action=data['r01'].get('source_action')
+    if action in ('festival_establish','fire_aerial'):
+        # Only the aerial lenses need this distant ground continuation.
+        # Keep the same terrain material and avoid an exposed set boundary.
+        ground=next(o for o in bpy.data.objects if o.name=='valley')
+        ground.scale.x*=5;ground.scale.y*=5
+    if action=='hero_looks_down':
+        # Reuse the actual cliff mesh as a steep rock apron below the left
+        # crest. This view looks down the cliff, away from the broad spillway.
+        source=next(o for o in bpy.data.objects if o.name.startswith('near_rock_wall'))
+        for i,x in enumerate((-15,-10,-5)):
+            cliff=source.copy();cliff.name='look_down_existing_cliff_apron_%d'%i
+            cliff.data=source.data.copy()
+            # Flatten the broad crest of the existing set rock and shear its
+            # lower face outward. The result is one continuous steep face,
+            # not three rounded low ridges pointing at the camera.
+            for v in cliff.data.vertices:
+                xx,yy,zz=v.co;zz=min(1,(zz+1)/1.25*2-1)
+                rough=max(0,1-zz*zz)
+                v.co=(xx,zz+.30*yy+.055*math.sin(xx*8+zz*11+i)*rough,
+                       zz+.075*math.sin(xx*11+zz*9+i*2)*rough)
+            bpy.context.collection.objects.link(cliff)
+            # Apply the shear in vertex coordinates: an Object TRS matrix
+            # cannot retain this affine transform without decomposition.
+            # Keep normalized local coordinates so the original cliff shader
+            # retains its rock-scale variation instead of tiny gravel speckle.
+            cliff.location=(x,-14.5,8.95);cliff.rotation_euler=(0,0,0)
+            cliff.scale=(4.6,14,9);cliff.data.update()
+    if action=='fire_aerial':
+        # A ring of burning stalls and stage fuel, leaving the central people
+        # visible. These are custom VFX, using the existing fire/smoke shader.
+        boosted=[]
+        for o,loc,sc,i in R.STATE.get('fires',[]):
+            h=sc[1]*1.55;base=loc[2]-sc[1]*.88
+            boosted.append((o,(loc[0],loc[1],base+h*.88),(sc[0]*1.35,h,1),i))
+        R.STATE['fires']=boosted
+        clusters=[(-25,-28,2),(-20,-27,2),(-15,-27,2),
+                  (-28,-39,0),(-24,-50,0),(-13,-56,0),
+                  (1,-59,0),(16,-54,0),(27,-42,0),(23,-29,0)]
+        for j,(x,y,base) in enumerate(clusters):
+            for k in range(3):
+                xx=x+(k-1)*1.45;yy=y+(.65 if k%2 else -.45)
+                h=5.8+(j%3)*.65+k*.25
+                loc=(xx,yy,base+h*.88);sc=(2.7,h,1)
+                ob=R.particle('fire',loc,sc)
+                R.STATE['fires'].append((ob,loc,sc,70+j*3+k))
+            loc=(x,y,base+12.0+(j%3));sc=(4.6,6.0,1)
+            ob=R.particle('smoke',loc,sc)
+            R.STATE['smokes'].append((ob,loc,sc,80+j))
     stone=R.noise('stairs_stone','#82887d','#b8b8a0',6,.8,.2)
     # Route agreed with animation: 18 one-stud rises, x=+12, y=-25 -> -7.
     for i in range(18):
         h=i+1
+        if action=='dam_climb_upper' and i>=15:
+            # The final worn treads stop below the lip being pulled onto.
+            # Their tops follow the hanging feet instead of passing through
+            # the legs while both hands remain fixed to the high landing.
+            h=15+.4*(i-15)
         R.box('dam_access_step',(12,-24.5+i,h/2),(4,1.04,h),stone,bevel=.025)
     R.box('dam_stair_landing',(12,-3.5,17.8),(5,7,.4),stone)
     for x in [9.9,14.1]:
-        R.curve('stair_handrail',[(x,-25,2.5),(x,-7,20.5),(x,0,20.5)],.08,R.material('iron','#18232b'))
+        rail_points=([(x,-25,2.5),(x,-12,15.5)] if action=='dam_climb_upper'
+                     else [(x,-25,2.5),(x,-7,20.5),(x,0,20.5)])
+        R.curve('stair_handrail',rail_points,.08,R.material('iron','#18232b'))
         for y in [-25,-21,-17,-13,-9]:
+            if action=='dam_climb_upper' and y>-12:continue
             z=y+25
             R.cyl('stair_post',(x,y,z+1.2),.075,2.4,R.material('iron','#18232b'))
     return {'wheel':R.STATE['wheel'],'gate':R.STATE['gate']}
@@ -225,6 +282,61 @@ def build(name, scene, look, data):
     return dict(night=False,look=look)
 
 
+def hero_tears_material(rig):
+    """Use the author's blue tear pixels over the separately selected sad face.
+
+    The extra image is inside a node group so the author's frame handler keeps
+    swapping only its original top-level face image node.
+    """
+    for ma in rig['parts']['Head'].data.materials:
+        if not ma.use_nodes:continue
+        nt=ma.node_tree
+        bsdf=next(n for n in nt.nodes if n.type=='BSDF_PRINCIPLED')
+        skin=bsdf.inputs['Base Color'].links[0].from_socket
+        group=bpy.data.node_groups.new('r01_hero_tears_only','ShaderNodeTree')
+        group.interface.new_socket(name='Base',in_out='INPUT',socket_type='NodeSocketColor')
+        group.interface.new_socket(name='Color',in_out='OUTPUT',socket_type='NodeSocketColor')
+        n=group.nodes;l=group.links.new
+        entry=n.new('NodeGroupInput');out=n.new('NodeGroupOutput')
+        tears=n.new('ShaderNodeTexImage')
+        tears.image=bpy.data.images.load(str(R.STATE['author_root']/'assets/generated/faces/cry.png'),check_existing=True)
+        tears.interpolation='Cubic';tears.extension='CLIP'
+        rgb=n.new('ShaderNodeSeparateColor');rgb.mode='RGB';l(tears.outputs['Color'],rgb.inputs['Color'])
+        blue=n.new('ShaderNodeMath');blue.operation='SUBTRACT';l(rgb.outputs['Blue'],blue.inputs[0]);l(rgb.outputs['Red'],blue.inputs[1])
+        mask=n.new('ShaderNodeMath');mask.operation='GREATER_THAN';mask.inputs[1].default_value=.10;l(blue.outputs[0],mask.inputs[0])
+        alpha=n.new('ShaderNodeMath');alpha.operation='MULTIPLY';l(mask.outputs[0],alpha.inputs[0]);l(tears.outputs['Alpha'],alpha.inputs[1])
+        mix=n.new('ShaderNodeMixRGB');l(alpha.outputs[0],mix.inputs[0]);l(entry.outputs['Base'],mix.inputs[1]);l(tears.outputs['Color'],mix.inputs[2]);l(mix.outputs[0],out.inputs['Color'])
+        overlay=nt.nodes.new('ShaderNodeGroup');overlay.node_tree=group
+        nt.links.new(skin,overlay.inputs['Base']);nt.links.new(overlay.outputs['Color'],bsdf.inputs['Base Color'])
+
+
+def crowd_shout_material(rig):
+    """Keep the angry brows and reuse the author's open talk mouth for a shout."""
+    for ma in rig['parts']['Head'].data.materials:
+        if not ma.use_nodes:continue
+        nt=ma.node_tree
+        bsdf=next(n for n in nt.nodes if n.type=='BSDF_PRINCIPLED')
+        base=bsdf.inputs['Base Color'].links[0].from_socket
+        skin=next(n for n in nt.nodes if n.type=='MIX').inputs[6].default_value[:]
+        group=bpy.data.node_groups.new('r01_crowd_shout_mouth','ShaderNodeTree')
+        group.interface.new_socket(name='Base',in_out='INPUT',socket_type='NodeSocketColor')
+        group.interface.new_socket(name='Color',in_out='OUTPUT',socket_type='NodeSocketColor')
+        n=group.nodes;l=group.links.new
+        entry=n.new('NodeGroupInput');out=n.new('NodeGroupOutput')
+        uv=n.new('ShaderNodeTexCoord');parts=n.new('ShaderNodeSeparateXYZ');l(uv.outputs['UV'],parts.inputs[0])
+        lower=n.new('ShaderNodeMath');lower.operation='LESS_THAN';lower.inputs[1].default_value=.38;l(parts.outputs['Y'],lower.inputs[0])
+        clear=n.new('ShaderNodeMixRGB');clear.inputs[2].default_value=skin;l(lower.outputs[0],clear.inputs[0]);l(entry.outputs['Base'],clear.inputs[1])
+        center=n.new('ShaderNodeVectorMath');center.operation='SUBTRACT';center.inputs[1].default_value=(.5,.25,0);l(uv.outputs['UV'],center.inputs[0])
+        size=n.new('ShaderNodeVectorMath');size.operation='MULTIPLY';size.inputs[1].default_value=(.625,2/3,1);l(center.outputs[0],size.inputs[0])
+        place=n.new('ShaderNodeVectorMath');place.operation='ADD';place.inputs[1].default_value=(.5,.25,0);l(size.outputs[0],place.inputs[0])
+        mouth=n.new('ShaderNodeTexImage');mouth.image=bpy.data.images.load(str(R.STATE['author_root']/'assets/generated/faces/talk.png'),check_existing=True)
+        mouth.interpolation='Cubic';mouth.extension='CLIP';l(place.outputs[0],mouth.inputs['Vector'])
+        alpha=n.new('ShaderNodeMath');alpha.operation='MULTIPLY';l(lower.outputs[0],alpha.inputs[0]);l(mouth.outputs['Alpha'],alpha.inputs[1])
+        mix=n.new('ShaderNodeMixRGB');l(alpha.outputs[0],mix.inputs[0]);l(clear.outputs[0],mix.inputs[1]);l(mouth.outputs['Color'],mix.inputs[2]);l(mix.outputs[0],out.inputs['Color'])
+        overlay=nt.nodes.new('ShaderNodeGroup');overlay.node_tree=group
+        nt.links.new(base,overlay.inputs['Base']);nt.links.new(overlay.outputs['Color'],bsdf.inputs['Base Color'])
+
+
 def style_actor(rig, actor_name, data):
     role=data.get('r01',{}).get('cast_roles',{}).get(actor_name)
     native_role={'mayor':'leader'}.get(role,role)
@@ -237,6 +349,8 @@ def style_actor(rig, actor_name, data):
                 added.remove(ob);bpy.data.objects.remove(ob,do_unlink=True)
         R.STATE['actor_additions'][actor_name]=added
         if native_role=='leader':E.style_leader_details(rig,actor_name)
+        if native_role=='hero' and data.get('r01',{}).get('source_action')=='hero_tears':
+            hero_tears_material(rig)
     elif role=='shopkeeper':
         E.style_shopkeeper(rig,actor_name)
     elif role=='mom':
@@ -288,6 +402,8 @@ def style_actor(rig, actor_name, data):
                     R.cyl('stilt_shaft',(0,0,-3.5),.13,5,wood,leg)
                     R.box('stilt_footrest',(0,.08,-1.03),(1.2,.9,.15),wood,parent=leg)
         R.STATE['actor_additions'][actor_name]=[o for o in bpy.data.objects if o not in before]
+    if role=='citizen' and data.get('r01',{}).get('source_action')=='crowd_shout':
+        crowd_shout_material(rig)
 
 
 def newspaper(spec):
@@ -295,7 +411,9 @@ def newspaper(spec):
     verts=[(-w/2,0,-h/2),(0,-.1,-h/2),(w/2,0,-h/2),(-w/2,0,h/2),(0,-.1,h/2),(w/2,0,h/2)]
     ma=R.image_material(spec.get('texture','news_opening.png'));ma.use_backface_culling=True
     R.mesh('newspaper_front',verts,[(0,1,4,3),(1,2,5,4)],ma,[(0,0),(.5,0),(1,0),(0,1),(.5,1),(1,1)],root)
-    R.mesh('newspaper_reverse',[(x,y+.018,z) for x,y,z in verts],[(3,4,1,0),(4,5,2,1)],ma,[(1,0),(.5,0),(0,0),(1,1),(.5,1),(0,1)],root)
+    reverse=R.image_material(spec['reverse_texture']) if spec.get('reverse_texture') else ma
+    reverse.use_backface_culling=True
+    R.mesh('newspaper_reverse',[(x,y+.018,z) for x,y,z in verts],[(3,4,1,0),(4,5,2,1)],reverse,[(1,0),(.5,0),(0,0),(1,1),(.5,1),(0,1)],root)
     return root
 
 
@@ -486,7 +604,11 @@ def update(scene,rigs,data):
         intensity=ch.get('pool_splash',0);u=(phase+t*speed)%1
         ob.hide_render=intensity<=.02
         ox,oy,oz=R.STATE['pool_drop_origin']
-        ob.location=(ox+xspread*(.5+.5*u),oy-1.45*u,oz+1.35*math.sin(u*math.pi)*intensity)
+        ob.location=(ox+xspread*(.5+.5*u),oy-.65*u,oz+2.75*math.sin(u*math.pi)*intensity)
+    for jet,phase in R.STATE.get('pool_splash_jets',[]):
+        intensity=ch.get('pool_splash',0)
+        jet.hide_render=intensity<=.02
+        jet.scale.z=intensity*(.94+.06*math.sin(t*11+phase))
     for ob in R.STATE.get('torch_flames',[]):
         if scene.camera:
             q=(scene.camera.location-ob.matrix_world.translation).to_track_quat('Z','Y')

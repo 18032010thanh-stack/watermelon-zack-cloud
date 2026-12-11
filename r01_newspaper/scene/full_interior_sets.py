@@ -518,6 +518,10 @@ def newsroom_interior(scene,data):
     R.box('press_record_sign_backing',(-4.6,-9.28,6.6),(3.1,.12,4.3),R.material('full_sign_board','#e0c98c',.8),bevel=.02)
     handles['sign_fifty_years']=R.sign('sign_fifty_years.png',(-4.6,-9.20,6.6),2.95,4.15,yaw=180)
     handles['editor_seat_mark']=R.empty('editor_seat_mark',(-3,0,2.2))
+    if data.get('r01',{}).get('source_action')=='editor_sips':
+        # This close diagonal cut places the existing machine behind the
+        # rocker. Keep its output tray clear of the chair's rear footprint.
+        press.location=(-5,-7.7,0)
     R.fill_light((0,7,12),(0,0,5),1050,7)
     R.fill_light((8,2,11),(4,-1,6),750,5)
     R.fill_light((-7,3,9),(-3,0,4),720,4)

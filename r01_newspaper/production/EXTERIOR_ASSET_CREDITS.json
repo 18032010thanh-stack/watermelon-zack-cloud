@@ -11,7 +11,7 @@
       "bytes": 47644,
       "downloaded": "2026-12-11",
       "visual_checked": true,
-      "modifications": "Deform acquired stave/hoop/water meshes together into rounded rectangle, normalize dimensions; cream wood/dark hoop/inner liner materials; native water shading. No replacement primitive basin."
+      "modifications": "Straighten tapered acquired walls; omit original carrying-handle faces above native rim and cap only the two small resulting handle loops; deform stave/hoop/water meshes together into rounded rectangle; pale horizontal wood grain on wall/hoops, cedar top lip, light inner liner. No primitive replacement basin."
     },
     {
       "file": "assets/rubber_duck_creativetrio.glb",
@@ -24,7 +24,7 @@
       "bytes": 56764,
       "downloaded": "2026-12-11",
       "visual_checked": true,
-      "modifications": "Normalize dimensions, rotate, attach reused author sunglasses"
+      "modifications": "Retain original complete duck mesh, weld coincident GLTF seam vertices and smooth normals, reduce metallic reflectance; attach native sunglasses. Mount at the front of a genuine acquired swim ring, with original lower body below water/inside the tube so only head/beak/neck read above the waterline."
     },
     {
       "file": "assets/town_house_quaternius.glb",
@@ -77,6 +77,20 @@
       "downloaded": "2026-12-11",
       "visual_checked": true,
       "modifications": "Extract original Part.7 helmet mesh; discard vehicle/figure, scale to native character head, recolor red."
+    },
+    {
+      "file": "assets/pool_ring_hatmyguy.glb",
+      "title": "Rubber Duck Pool Toy (ring component)",
+      "creator": "hat_my_guy",
+      "source_url": "https://poly.pizza/m/8DnpFRLldK",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sha256": "9af20e56423e7f78e7ffc450dbab67ddd26009b3b99b9794801f3fbf03daafba",
+      "bytes": 42104,
+      "downloaded": "2026-12-11",
+      "license_verified": "2026-12-11 source page states Public Domain (CC0)",
+      "visual_checked": true,
+      "modifications": "Retain192 original torus faces; omit flamingo neck/head/eyes, recolor yellow, resize and subdivide once for an inflated surface. Combine with acquired CreativeTrio duck head/beak and native sunglasses. No primitive ring replacement."
     }
   ],
   "rejected": [
@@ -84,7 +98,7 @@
       "title": "Rubber Duck Pool Toy",
       "creator": "hat_my_guy",
       "source_url": "https://poly.pizza/m/8DnpFRLldK",
-      "reason": "Visual inspection shows pink flamingo ring, not required yellow duck. Excluded from production."
+      "reason": "Complete pink flamingo excluded. Its genuine torus component is now reused in pool_ring_hatmyguy.glb under verified CC0; neck/head/eyes remain omitted."
     }
   ],
   "author_reuse_modifications": [

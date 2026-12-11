@@ -145,6 +145,61 @@ def open_bakery_inner_door():
 
 def pool(scene,data):
     from full_sets import asset
+    import bmesh
+
+    def timber(name,light,dark,cap=False):
+        """Horizontal wood grain on the acquired boards, in world-sized units."""
+        ma=R.material(name,light,.64)
+        nt=ma.node_tree;bs=nt.nodes.get('Principled BSDF')
+        geo=nt.nodes.new('ShaderNodeNewGeometry')
+        stretch=nt.nodes.new('ShaderNodeVectorMath');stretch.operation='MULTIPLY'
+        stretch.inputs[1].default_value=(.45,16,2.0) if cap else (.65,.65,22)
+        nt.links.new(geo.outputs['Position'],stretch.inputs[0])
+        grain=nt.nodes.new('ShaderNodeTexNoise');grain.inputs['Scale'].default_value=1.7
+        grain.inputs['Detail'].default_value=3;grain.inputs['Roughness'].default_value=.72
+        nt.links.new(stretch.outputs[0],grain.inputs['Vector'])
+        ramp=nt.nodes.new('ShaderNodeValToRGB')
+        ramp.color_ramp.elements[0].position=.25;ramp.color_ramp.elements[0].color=S.hexcol(dark)
+        ramp.color_ramp.elements[1].position=.72;ramp.color_ramp.elements[1].color=S.hexcol(light)
+        nt.links.new(grain.outputs['Fac'],ramp.inputs[0]);nt.links.new(ramp.outputs[0],bs.inputs['Base Color'])
+        bump=nt.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.22;bump.inputs['Distance'].default_value=.022
+        nt.links.new(grain.outputs['Fac'],bump.inputs['Height']);nt.links.new(bump.outputs[0],bs.inputs['Normal'])
+        bs.inputs['Specular IOR Level'].default_value=.24
+        return ma
+
+    def remove_faces(ob,predicate,seal=False):
+        """Keep selected original asset faces; never synthesize a replacement prop."""
+        ob.data=ob.data.copy();bm=bmesh.new();bm.from_mesh(ob.data)
+        # GLTF splits coincident vertices at UV/normal seams. Weld geometry
+        # before smoothing, or subdivision shrinks each face into a hole.
+        if bm.verts:
+            lo=Vector([min(v.co[i] for v in bm.verts) for i in range(3)])
+            hi=Vector([max(v.co[i] for v in bm.verts) for i in range(3)])
+            bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=max(1e-10,(hi-lo).length*1e-5))
+        bad=[f for f in bm.faces if predicate([ob.matrix_world@v.co for v in f.verts])]
+        bmesh.ops.delete(bm,geom=bad,context='FACES')
+        loose=[v for v in bm.verts if not v.link_faces]
+        if loose:bmesh.ops.delete(bm,geom=loose,context='VERTS')
+        if seal:
+            # Close only the two narrow cuts left by the carry handles.
+            # Never cap a basin-sized boundary or the open water cavity.
+            pending={e for e in bm.edges if e.is_boundary}
+            while pending:
+                seed=pending.pop();component={seed};stack=[seed]
+                while stack:
+                    edge=stack.pop()
+                    for vertex in edge.verts:
+                        linked={e for e in vertex.link_edges if e in pending}
+                        pending.difference_update(linked);component.update(linked);stack.extend(linked)
+                pts=[ob.matrix_world@v.co for e in component for v in e.verts]
+                lo=Vector([min(p[i] for p in pts) for i in range(3)])
+                hi=Vector([max(p[i] for p in pts) for i in range(3)])
+                span=hi-lo
+                if span.x<1.2 and span.y<3.2 and span.z<.12 and lo.z>1.65:
+                    bmesh.ops.holes_fill(bm,edges=list(component),sides=0)
+        bm.normal_update()
+        bm.to_mesh(ob.data);bm.free();ob.data.update()
+
     ground('pool_garden',(260,260),(0,-50))
     landscape('pool_hills',(0,-155),1.10)
     # Acquired CC0 Wooden Tub is the basin. Horizontal scaling turns the genuine
@@ -153,18 +208,28 @@ def pool(scene,data):
     lo,hi=mesh_bounds(tub);diameter=hi.x-lo.x
     tub.scale.x=13/diameter;tub.scale.y=8.6/(hi.y-lo.y);tub.location.y=-1.8
     tub.name='pool_imported_wooden_basin'
-    # Re-form the acquired stave/hoop/water meshes together.  A superellipse
-    # preserves their joints while giving the source's straight sides and
-    # rounded corners; the prop remains the imported basin, not a new box.
+    # Straighten the tub's tapered sides and omit its raised carrying handles.
+    # Re-form the original stave/hoop/water meshes together, preserving the
+    # acquired topology while giving the reference's small rectangular pool.
     bpy.context.view_layer.update()
     for ob in tub.children_recursive:
         if ob.type!='MESH':continue
+        if 'Water' not in ob.name:
+            # Native rim tops out at y.631 (normalized z1.790); only the two
+            # carry handles rise above z1.80. Keep the genuine rim below them.
+            remove_faces(ob,lambda pts:max(p.z for p in pts)>1.80,seal=True)
         ob.data=ob.data.copy();to_world=ob.matrix_world.copy();to_local=to_world.inverted()
         for v in ob.data.vertices:
-            p=to_world@v.co;xx=p.x/6.5;yy=(p.y+1.8)/4.3
+            p=to_world@v.co
+            if 'Water' not in ob.name:
+                # Original outer radius grows .419 -> .530 from foot to rim.
+                # Undo that taper; the original inner/outer thickness remains.
+                h=min(1,max(0,p.z/1.84));straight=.530/(.419+.111*h)
+                p.x*=straight;p.y=-1.8+(p.y+1.8)*straight
+            xx=p.x/6.5;yy=(p.y+1.8)/4.3
             rr=math.hypot(xx,yy)
             if rr>1e-6:
-                c,s=xx/rr,yy/rr;fac=(abs(c)**6+abs(s)**6)**(-1/6)
+                c,s=xx/rr,yy/rr;fac=(abs(c)**12+abs(s)**12)**(-1/12)
                 p.x=xx*fac*6.5;p.y=-1.8+yy*fac*4.3
             v.co=to_local@p
         ob.data.update()
@@ -173,7 +238,7 @@ def pool(scene,data):
         if o.type=='MESH' and 'Water' in o.name:
             water=o
             o.data=o.data.copy();o.data.materials.clear()
-            ma=R.noise('pool_calm_water','#008a92','#15b6ad',.55,.12,.12)
+            ma=R.noise('pool_calm_water','#109f96','#29c9b7',.55,.16,.12)
             nt=ma.node_tree;geo=nt.nodes.new('ShaderNodeNewGeometry')
             for node in nt.nodes:
                 if node.type=='TEX_NOISE':
@@ -185,38 +250,60 @@ def pool(scene,data):
             o.data.materials.append(ma)
     if water is None:raise RuntimeError('Acquired wooden tub has no actual water surface')
     bpy.context.view_layer.update();wl,wh=mesh_bounds(water);waterline=(wl.z+wh.z)/2
-    # Preserve acquired topology, restyle only its timber/hoop materials into
-    # weathered pool boards. Sampling the model's original palette distinguishes
-    # staves from hoop faces without inventing a replacement basin.
+    # Original metal hoops use the same pale timber as the walls, removing the
+    # barrel-band silhouette; only the actual top lip gets reddish wood grain.
+    wall_ma=timber('pool_horizontal_pale_boards','#f0dfb8','#ad9068')
+    rim_ma=timber('pool_horizontal_cedar_rim','#d5a06c','#8b4e2e',True)
     for ob in tub.children_recursive:
         if ob.type!='MESH' or 'Water' in ob.name:continue
-        ob.data=ob.data.copy();original=ob.data.materials[0]
-        tex=next((n.image for n in original.node_tree.nodes if n.type=='TEX_IMAGE' and n.image),None)
-        px=list(tex.pixels) if tex else [];tw,th=tex.size if tex else (0,0)
+        ob.data=ob.data.copy()
         ob.data.materials.clear()
-        ob.data.materials.append(R.wood('pool_light_timber','#b9a276','#e6d8ad'))
-        ob.data.materials.append(R.wood('pool_dark_rim','#855831','#b2834c'))
+        ob.data.materials.append(wall_ma)
+        ob.data.materials.append(rim_ma)
         ob.data.materials.append(R.material('pool_inner_liner','#d6eee5',.32))
-        uv=ob.data.uv_layers.active
         for poly in ob.data.polygons:
-            is_hoop=False
-            if tex and uv:
-                t=uv.data[poly.loop_start].uv;x=max(0,min(tw-1,int(t.x*tw)));y=max(0,min(th-1,int(t.y*th)))
-                c=px[(y*tw+x)*4:(y*tw+x)*4+3]
-                is_hoop=max(c)-min(c)<.08
             world_center=ob.matrix_world@poly.center
-            poly.material_index=1 if is_hoop or world_center.z>waterline-.12 else 0
+            poly.material_index=1 if world_center.z>waterline+.07 else 0
             world_normal=(ob.matrix_world.to_3x3().inverted().transposed()@poly.normal).normalized()
             radial=Vector((world_center.x,world_center.y+1.8,0))
             if world_normal.dot(radial)<-.15 and world_center.z>waterline-.65:
                 poly.material_index=2
-    # Actual CreativeTrio duck, kept as an authored object rather than rebuilt primitives.
-    duck=asset('rubber_duck_creativetrio.glb',2.8);duck.name='pool_imported_rubber_duck'
-    duck.location=(-2.3,-.3,waterline-.18);duck.rotation_euler.z=math.radians(175)
+    # The source prop is a SWIM RING with a duck head, not a solid bath duck.
+    # Extract the genuine torus from the acquired CC0 flamingo pool toy, then
+    # reuse the head/beak of the CC0 CreativeTrio duck. Its original lower body
+    # sits below water/inside the tube, so no cut neck edge is exposed.
+    float_root=R.empty('pool_acquired_duck_swim_ring',(-1.65,-1.8,waterline))
+    ring=asset('pool_ring_hatmyguy.glb',3.0)
+    bpy.context.view_layer.update()
+    for ob in ring.children_recursive:
+        if ob.type!='MESH':continue
+        # GLTF original torus has z in [-.006007,.006007], full toy top .025195.
+        # Normalization to height3 puts the last torus vertex at z1.1552.
+        remove_faces(ob,lambda pts:max(p.z for p in pts)>1.17)
+        ob.data.materials.clear();ob.data.materials.append(R.material('pool_inflatable_yellow','#ecf32a',.25))
+        for poly in ob.data.polygons:poly.material_index=0;poly.use_smooth=True
+        sub=ob.modifiers.new('soft_inflated_acquired_ring','SUBSURF');sub.levels=1;sub.render_levels=1
+    ring.parent=float_root;ring.location=(0,0,-.23);ring.scale=(.82,.90,.42)
+    duck=asset('rubber_duck_creativetrio.glb',2.8);duck.name='pool_acquired_duck_head_beak'
+    bpy.context.view_layer.update()
+    for ob in duck.children_recursive:
+        if ob.type!='MESH':continue
+        remove_faces(ob,lambda pts:False)
+        for poly in ob.data.polygons:poly.use_smooth=True
+        ob.data.normals_split_custom_set([(0,0,0)]*len(ob.data.loops))
+        for i,ma in enumerate(ob.data.materials):
+            ma=ma.copy();ob.data.materials[i]=ma
+            bs=ma.node_tree.nodes.get('Principled BSDF')
+            if bs:
+                bs.inputs['Metallic'].default_value=0;bs.inputs['Roughness'].default_value=.25
+                bs.inputs['Coat Weight'].default_value=.28
+        ob.data.update()
     duck_glasses(duck)
-    duck['waterline_base']=duck.location.z
+    duck.parent=float_root;duck.location=(-.65,1.5,-1.10);duck.scale=(1.12,1.12,1.12)
+    duck.rotation_euler.z=math.radians(175)
+    float_root['waterline_base']=float_root.location.z
     # Three visual depth planes: near lawn/flower border, neighbourhood, then hills.
-    for x,y,h,yaw,col in [(-28,-86,11.5,18,'#80a1b3'),(2,-81,14,20,'#d1cba5'),(29,-91,10.5,-22,'#c0a2a5')]:
+    for x,y,h,yaw,col in [(-22,-55,7.6,16,'#c0a2a5'),(-7,-48,8.0,22,'#d1cba5'),(8,-52,9.0,-10,'#80a1b3')]:
         town_house((x,y,0),h,yaw,col)
     # Tile the acquired author Bush meshes directly on the actual hill surface.
     # This low foliage fills the visible slopes without raising tree trunks off
@@ -242,15 +329,28 @@ def pool(scene,data):
     for x,y in [(-10,-5),(11,-5),(-18,-16),(18,-16),(-25,-27),(26,-28)]:
         R.place('1353190583',(x,y,0),scale=.55)
     R.STATE['pool_waterline']=waterline
-    R.STATE['pool_drop_origin']=(0,-6.2,waterline-.1)
+    R.STATE['pool_drop_origin']=(0,-6.7,.18)
     drops=[]
     for i in range(12):
         ma=R.material('pool_splash_drop_'+str(i%2),'#c4faff' if i%2 else '#3edce5',.16)
-        ob=R.sphere('pool_late_splash_drop',(0,0,-3),(.055,.055,.14),ma,sub=1)
+        ob=R.sphere('pool_late_splash_drop',(0,0,-3),(.075,.075,.18),ma,sub=1)
         ob.hide_render=True
         drops.append((ob,-1.0+2.0*(i%5)/4,(i*.137)%1,1.7+.11*(i%3)))
     R.STATE['pool_drops']=drops
-    return {'pool_water':water,'swim_ring':duck,'pool_basin':tub}
+    # Custom water VFX: the reference's white burst rises around the feet,
+    # above the back rim. This is an effect, not a substitute furniture asset.
+    splash_ma=R.material('pool_white_splash_burst','#f0ffff',.24,.16)
+    jets=[]
+    for i,(x,y,h,lean) in enumerate([(-1.65,-7.0,2.25,-.18),(-1.20,-6.65,2.7,-.2),
+                                    (-.73,-6.85,2.1,.08),(-.30,-6.60,2.5,.12),
+                                    (.24,-6.64,2.15,-.10),(.70,-6.85,2.6,.15),
+                                    (1.24,-6.68,2.35,.22),(1.65,-7.0,2.0,.20)]):
+        width=.55 if i%2 else .42
+        jet=R.mesh('pool_late_white_splash_%02d'%i,[(-width/2,0,0),(width/2,0,0),(lean,0,h*1.30)],[(0,1,2)],splash_ma)
+        jet.location=(x,y,.03);jet.hide_render=True;jet.visible_shadow=False
+        jets.append((jet,i*.7))
+    R.STATE['pool_splash_jets']=jets
+    return {'pool_water':water,'swim_ring':float_root,'pool_basin':tub}
 
 
 def home_front(scene,data):

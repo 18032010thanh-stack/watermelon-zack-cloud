@@ -245,8 +245,12 @@ def shopfront(x,y,color,w=12,h=17):
 def opening_set():
     # Existing house models supply roofs, returns and actual building volume.
     # The oblique camera reads a street continuing behind the newspaper.
-    box('town_paving',(18,8,-.16),(115,72,.3),paving())
-    box('street_road',(18,-10,-.23),(120,11,.28),S.asphalt_mat('r01_asphalt'))
+    # OP02 looks past x=-39.5 behind the left trees. Continue the paving under
+    # the outer houses, with lower terrain so no camera ray falls into sky.
+    box('opening_town_ground',(18,40,-.46),(340,240,.3),
+        noise('opening_town_grass','#4b8b31','#89ab41',1.1,.95,.035),bevel=0)
+    box('town_paving',(18,8,-.16),(210,110,.3),paving())
+    box('street_road',(18,-10,-.23),(230,11,.28),S.asphalt_mat('r01_asphalt'))
     for x in range(-38,79,8):box('road_mark',(x,-10,-.07),(3.5,.15,.025),material('paint','#ede8bb'))
     for mid,loc,scale,yaw in [
         ('9870718323',(-21,24,0),.72,180),

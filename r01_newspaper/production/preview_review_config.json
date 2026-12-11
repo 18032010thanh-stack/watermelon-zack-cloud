@@ -1,5 +1,5 @@
 {
-  "task_id": "r01_repaired_preview_v4_targeted_except_pool",
+  "task_id": "r01_repaired_preview_v5_pool_and_final_repairs",
   "phase": "repaired_image_review",
   "fps": 30,
   "resolution": "1080x1920",
@@ -38,103 +38,10 @@
       ]
     },
     {
-      "id": "review_F0219",
-      "proof": "story",
-      "bake": "bakes/story/F0219.json",
-      "bake_sha256": "05ec58921146d1ee487af35f9fcedf5347fadc79dcfcc223c600add032aff89d",
-      "frame_list": [
-        14
-      ],
-      "proof_frames": [
-        14
-      ],
-      "shot_id": "F0219"
-    },
-    {
-      "id": "review_F0411",
-      "proof": "story",
-      "bake": "bakes/story/F0411.json",
-      "bake_sha256": "558479a64502e1685ad9cba67fc520a1ddfd3da0c591ded57e21ea124bfd2581",
-      "frame_list": [
-        29
-      ],
-      "proof_frames": [
-        29
-      ],
-      "shot_id": "F0411"
-    },
-    {
-      "id": "review_F0468",
-      "proof": "story",
-      "bake": "bakes/story/F0468.json",
-      "bake_sha256": "0b4b3a8833b49ce932f6c948379010befec6e2905add05680bed1db7d18fb5ac",
-      "frame_list": [
-        15
-      ],
-      "proof_frames": [
-        15
-      ],
-      "shot_id": "F0468"
-    },
-    {
-      "id": "review_F0498",
-      "proof": "story",
-      "bake": "bakes/story/F0498.json",
-      "bake_sha256": "6e6909d0073345b6c3f4860f064ab2e877c2d5f17bc0dc989c0f0dbc64f244e4",
-      "frame_list": [
-        31
-      ],
-      "proof_frames": [
-        31
-      ],
-      "shot_id": "F0498"
-    },
-    {
-      "id": "review_F0559",
-      "proof": "story",
-      "bake": "bakes/story/F0559.json",
-      "bake_sha256": "ef16d12daea7864a27ae99fcd3d5f4b8f17e24775fce68b4f9407221af24a82a",
-      "frame_list": [
-        18
-      ],
-      "proof_frames": [
-        18
-      ],
-      "shot_id": "F0559"
-    },
-    {
-      "id": "review_baker",
-      "proof": "baker",
-      "bake": "bakes/baker.json",
-      "bake_sha256": "702d73e3fa7212b0f4fa0f05bb32ad7e9cc4faf8e93d8e6caad479b6d2e0259d",
-      "frame_list": [
-        15,
-        43,
-        55,
-        67,
-        72,
-        79,
-        102,
-        143,
-        182
-      ],
-      "proof_frames": [
-        15,
-        43,
-        55,
-        67,
-        72,
-        79,
-        102,
-        143,
-        182
-      ]
-    },
-    {
       "id": "review_F0831",
       "proof": "story",
       "bake": "bakes/story/F0831.json",
-      "bake_sha256": "1b41d1708b81b64cbf746da07c979a0d2d602bfe1a66295224a26855dba1b258",
+      "bake_sha256": "6948f84745c0c711b48d35f1640239c759632b0abe1260e67826b68056920288",
       "frame_list": [
         1,
         21,
@@ -148,88 +55,10 @@
       "shot_id": "F0831"
     },
     {
-      "id": "review_F0873",
-      "proof": "story",
-      "bake": "bakes/story/F0873.json",
-      "bake_sha256": "1a77354c89f8deda99a477c21f5f57f27533eb3abf15d74137ce2a9f06b6ed54",
-      "frame_list": [
-        31
-      ],
-      "proof_frames": [
-        31
-      ],
-      "shot_id": "F0873"
-    },
-    {
-      "id": "review_F0934",
-      "proof": "story",
-      "bake": "bakes/story/F0934.json",
-      "bake_sha256": "566b367ad8724868e7027a149bf5df00e78ad4f69951f4744e3fd7749a0a5e6c",
-      "frame_list": [
-        18
-      ],
-      "proof_frames": [
-        18
-      ],
-      "shot_id": "F0934"
-    },
-    {
-      "id": "review_F0970",
-      "proof": "story",
-      "bake": "bakes/story/F0970.json",
-      "bake_sha256": "e937aac90c35346126f8b548e6a2eeb815a4811a454bd9b136246f51c5e3e019",
-      "frame_list": [
-        24
-      ],
-      "proof_frames": [
-        24
-      ],
-      "shot_id": "F0970"
-    },
-    {
-      "id": "review_F1017",
-      "proof": "story",
-      "bake": "bakes/story/F1017.json",
-      "bake_sha256": "c2c076ef29b59364165bfa626f2f09ad43a84b69ad9831dd3fb190ea6a58fb90",
-      "frame_list": [
-        11
-      ],
-      "proof_frames": [
-        11
-      ],
-      "shot_id": "F1017"
-    },
-    {
-      "id": "review_F1077",
-      "proof": "story",
-      "bake": "bakes/story/F1077.json",
-      "bake_sha256": "8eea6d434c082cd0f5adbefa0e6eb716905fdad95ab00a32deea1e2dac56e5bf",
-      "frame_list": [
-        16
-      ],
-      "proof_frames": [
-        16
-      ],
-      "shot_id": "F1077"
-    },
-    {
-      "id": "review_F1371",
-      "proof": "story",
-      "bake": "bakes/story/F1371.json",
-      "bake_sha256": "aab9e3390e3d6ba82d4bbd60030903248329407aa11b82d952fdccdd7a8c09f5",
-      "frame_list": [
-        26
-      ],
-      "proof_frames": [
-        26
-      ],
-      "shot_id": "F1371"
-    },
-    {
       "id": "review_F1423",
       "proof": "story",
       "bake": "bakes/story/F1423.json",
-      "bake_sha256": "8276e1c8012a15c9edc06dc6375e9aff1e21eb58b52b5184e83e05ed452f9cf2",
+      "bake_sha256": "5bf9420d894470c9a31da113aa51b6140cfcacf24e78b04215d89885682f0a62",
       "frame_list": [
         18
       ],
@@ -242,7 +71,7 @@
       "id": "review_F1534",
       "proof": "story",
       "bake": "bakes/story/F1534.json",
-      "bake_sha256": "7a41957b7654ed6deac8c11ff136f2d35600a4eaadf293e342b3bb0a80d9d7eb",
+      "bake_sha256": "e507f9cb31a295711253fe6a9be50dd2b5e9e55f128158e87b9b8fb66c95c426",
       "frame_list": [
         6
       ],
@@ -252,166 +81,40 @@
       "shot_id": "F1534"
     },
     {
-      "id": "review_F2097",
+      "id": "review_F1855",
       "proof": "story",
-      "bake": "bakes/story/F2097.json",
-      "bake_sha256": "40bb7dcf96cd57ce45dc9bbb0473fb02ca98d30a3b0715a539bf90ef123a12e4",
+      "bake": "bakes/story/F1855.json",
+      "bake_sha256": "d6a35d1c551fe31a9577c8cafd7d3e6d9fec6ec813da1846754828332d636f76",
       "frame_list": [
-        14
+        1,
+        16,
+        33
       ],
       "proof_frames": [
-        14
+        1,
+        16,
+        33
       ],
-      "shot_id": "F2097"
+      "shot_id": "F1855"
     },
     {
-      "id": "review_F2193",
+      "id": "review_F2125",
       "proof": "story",
-      "bake": "bakes/story/F2193.json",
-      "bake_sha256": "0e6509f0ce01519304173ec6ef7237d1a39f72e3914dbcbde8612cdf3432e7d2",
-      "frame_list": [
-        23
-      ],
-      "proof_frames": [
-        23
-      ],
-      "shot_id": "F2193"
-    },
-    {
-      "id": "review_F2239",
-      "proof": "story",
-      "bake": "bakes/story/F2239.json",
-      "bake_sha256": "acb4a02e99adc713d120d765609486dc286e6446fb947921b684c43f00cd3895",
-      "frame_list": [
-        16
-      ],
-      "proof_frames": [
-        16
-      ],
-      "shot_id": "F2239"
-    },
-    {
-      "id": "review_F2271",
-      "proof": "story",
-      "bake": "bakes/story/F2271.json",
-      "bake_sha256": "6c61c224735e75c34a6ad1fcf93efef0b29fcc9a8ba1fa913dfc299243afc119",
-      "frame_list": [
-        10
-      ],
-      "proof_frames": [
-        10
-      ],
-      "shot_id": "F2271"
-    },
-    {
-      "id": "review_F2310",
-      "proof": "story",
-      "bake": "bakes/story/F2310.json",
-      "bake_sha256": "1800ec5db0e512e60a9ed44ef1ec2b362a5fd78da12a9ffac5d1c5ccb76e003e",
-      "frame_list": [
-        24
-      ],
-      "proof_frames": [
-        24
-      ],
-      "shot_id": "F2310"
-    },
-    {
-      "id": "review_F2479",
-      "proof": "story",
-      "bake": "bakes/story/F2479.json",
-      "bake_sha256": "d74446faab11dcc67056358048105515d929c4cac294c1f41803ec4d34e6a976",
-      "frame_list": [
-        17
-      ],
-      "proof_frames": [
-        17
-      ],
-      "shot_id": "F2479"
-    },
-    {
-      "id": "review_F2560",
-      "proof": "story",
-      "bake": "bakes/story/F2560.json",
-      "bake_sha256": "d5a8708f3eec2afe35f1a019c4d725fbaa4951ab88be5e2d04e1116d2b1c163b",
-      "frame_list": [
-        24
-      ],
-      "proof_frames": [
-        24
-      ],
-      "shot_id": "F2560"
-    },
-    {
-      "id": "review_F2668",
-      "proof": "story",
-      "bake": "bakes/story/F2668.json",
-      "bake_sha256": "ca2ecfed96ee35d7fff965a6f84a2bb2453daa1f3a4ecec05113ab503882524d",
-      "frame_list": [
-        14
-      ],
-      "proof_frames": [
-        14
-      ],
-      "shot_id": "F2668"
-    },
-    {
-      "id": "review_F2904",
-      "proof": "story",
-      "bake": "bakes/story/F2904.json",
-      "bake_sha256": "9b041aac613c741325015990318541cb3a8954f8ffd4396dd45082cc24cbd503",
-      "frame_list": [
-        21
-      ],
-      "proof_frames": [
-        21
-      ],
-      "shot_id": "F2904"
-    },
-    {
-      "id": "review_F2946",
-      "proof": "story",
-      "bake": "bakes/story/F2946.json",
-      "bake_sha256": "dfa3bb03751e4703c0ae73d0670ff1264b88c6d46724ef35ae4ed48cb13e57b1",
+      "bake": "bakes/story/F2125.json",
+      "bake_sha256": "2249716929033537f282e0dc5ccf778128c14073d3d8f1feaa81a7c0a92eae43",
       "frame_list": [
         12
       ],
       "proof_frames": [
         12
       ],
-      "shot_id": "F2946"
-    },
-    {
-      "id": "review_F2970",
-      "proof": "story",
-      "bake": "bakes/story/F2970.json",
-      "bake_sha256": "0f6f10ce8e9ce7bf9aa18641a82674dc95e186c764789f9cd7b4e3c929b1b327",
-      "frame_list": [
-        28
-      ],
-      "proof_frames": [
-        28
-      ],
-      "shot_id": "F2970"
-    },
-    {
-      "id": "review_F3180",
-      "proof": "story",
-      "bake": "bakes/story/F3180.json",
-      "bake_sha256": "fdef46fe1b80046c0c94c64f66ff3166039e4e240ef69662ee14e92c0f448b2d",
-      "frame_list": [
-        10
-      ],
-      "proof_frames": [
-        10
-      ],
-      "shot_id": "F3180"
+      "shot_id": "F2125"
     },
     {
       "id": "review_F3273",
       "proof": "story",
       "bake": "bakes/story/F3273.json",
-      "bake_sha256": "4d4a4f609c1e32598e604a185d910972b86e81e86a7a2722f24cae65bcc8a56b",
+      "bake_sha256": "573c0e1d95e7df83cb1d7f0092e37b4d25c194dfa9e80f1d4efe8e82f16da378",
       "frame_list": [
         22
       ],
@@ -424,7 +127,7 @@
       "id": "review_F3331",
       "proof": "story",
       "bake": "bakes/story/F3331.json",
-      "bake_sha256": "8789a62034a0e625eaf9a0bd7ead1d532accfe5ca65be6146e6eedcf914b19aa",
+      "bake_sha256": "8ca7a63e73af1bcf49e3be3fe0c6abf6e37a2aeddec1d13ad0299345d604a1b9",
       "frame_list": [
         26
       ],
@@ -434,36 +137,10 @@
       "shot_id": "F3331"
     },
     {
-      "id": "review_F3382",
-      "proof": "story",
-      "bake": "bakes/story/F3382.json",
-      "bake_sha256": "f2ce06d6ab29a53e03a298ed93ff090ee5cb13257e037352d761a4a99a5625eb",
-      "frame_list": [
-        27
-      ],
-      "proof_frames": [
-        27
-      ],
-      "shot_id": "F3382"
-    },
-    {
-      "id": "review_F3456",
-      "proof": "story",
-      "bake": "bakes/story/F3456.json",
-      "bake_sha256": "8ec824333efe2d0ebdbc90d034c8e87fa8383a519e0241dc34b599d1b8e05d15",
-      "frame_list": [
-        16
-      ],
-      "proof_frames": [
-        16
-      ],
-      "shot_id": "F3456"
-    },
-    {
       "id": "review_F3487",
       "proof": "story",
       "bake": "bakes/story/F3487.json",
-      "bake_sha256": "6d0e7514e1f605a880c6bea7d442a4fe337252ea9d431a4380f5956b6dd86941",
+      "bake_sha256": "424463e99302fe21f57e775b2594ceada797a219efa861bd4e8af6c719b1dfec",
       "frame_list": [
         10
       ],
@@ -473,127 +150,10 @@
       "shot_id": "F3487"
     },
     {
-      "id": "review_F3507",
-      "proof": "story",
-      "bake": "bakes/story/F3507.json",
-      "bake_sha256": "289fc67a10317c0c41f1c5460f69d65c33df3be2ce91dcb86d81b34b7db17fdf",
-      "frame_list": [
-        30
-      ],
-      "proof_frames": [
-        30
-      ],
-      "shot_id": "F3507"
-    },
-    {
-      "id": "review_F3567",
-      "proof": "story",
-      "bake": "bakes/story/F3567.json",
-      "bake_sha256": "07be2644962f93b73451097540af3cd2a14e5732f56dd5365361ee50dc5c82e7",
-      "frame_list": [
-        17
-      ],
-      "proof_frames": [
-        17
-      ],
-      "shot_id": "F3567"
-    },
-    {
-      "id": "review_F3600",
-      "proof": "story",
-      "bake": "bakes/story/F3600.json",
-      "bake_sha256": "2af8f474555dc2dd36697deb5167dd5f3120376a5f147fadc6dcd62d595ee86b",
-      "frame_list": [
-        38
-      ],
-      "proof_frames": [
-        38
-      ],
-      "shot_id": "F3600"
-    },
-    {
-      "id": "review_F3676",
-      "proof": "story",
-      "bake": "bakes/story/F3676.json",
-      "bake_sha256": "ad9f8d39a5e1723e2c464d9f0045c285340eb18e338def46c2fa3c707195b7fd",
-      "frame_list": [
-        22
-      ],
-      "proof_frames": [
-        22
-      ],
-      "shot_id": "F3676"
-    },
-    {
-      "id": "review_F3720",
-      "proof": "story",
-      "bake": "bakes/story/F3720.json",
-      "bake_sha256": "288dbc262b04a34d90003639e26593d25d477421e69c3cf74604e51fb47ec996",
-      "frame_list": [
-        25
-      ],
-      "proof_frames": [
-        25
-      ],
-      "shot_id": "F3720"
-    },
-    {
-      "id": "review_F3769",
-      "proof": "story",
-      "bake": "bakes/story/F3769.json",
-      "bake_sha256": "9cf8ef1a3636c3a3246b6ab688900fc0e661d36b71d719b34239f0fe4714a33b",
-      "frame_list": [
-        16
-      ],
-      "proof_frames": [
-        16
-      ],
-      "shot_id": "F3769"
-    },
-    {
-      "id": "review_F3801",
-      "proof": "story",
-      "bake": "bakes/story/F3801.json",
-      "bake_sha256": "002b82691d40f812412ce95198a5d4690396c695766b239452e1efe243820a71",
-      "frame_list": [
-        16
-      ],
-      "proof_frames": [
-        16
-      ],
-      "shot_id": "F3801"
-    },
-    {
-      "id": "review_F3832",
-      "proof": "story",
-      "bake": "bakes/story/F3832.json",
-      "bake_sha256": "bc037769afed5c557ab4c910dbc3dcdcdd5a3c149a3bf4799b3b079c5e34e11e",
-      "frame_list": [
-        48
-      ],
-      "proof_frames": [
-        48
-      ],
-      "shot_id": "F3832"
-    },
-    {
-      "id": "review_F3927",
-      "proof": "story",
-      "bake": "bakes/story/F3927.json",
-      "bake_sha256": "735575389793161f66d782262d238e14456f235847dffabb4e1c09427087b54b",
-      "frame_list": [
-        23
-      ],
-      "proof_frames": [
-        23
-      ],
-      "shot_id": "F3927"
-    },
-    {
       "id": "review_F3973",
       "proof": "story",
       "bake": "bakes/story/F3973.json",
-      "bake_sha256": "71aad7f5d30093c000ab6099e4b301b4cfc70d6cfcd82d6f3edb3ed547d9f952",
+      "bake_sha256": "3fe9cbee6a714bfca4c315b06024081a8461be924892371b978aa38d2e72253b",
       "frame_list": [
         34
       ],
@@ -603,36 +163,10 @@
       "shot_id": "F3973"
     },
     {
-      "id": "review_F4041",
-      "proof": "story",
-      "bake": "bakes/story/F4041.json",
-      "bake_sha256": "394f7210ef6dc76b538d7805309887c97429c0d6fb178764c4bbd67072ca066d",
-      "frame_list": [
-        22
-      ],
-      "proof_frames": [
-        22
-      ],
-      "shot_id": "F4041"
-    },
-    {
-      "id": "review_F4084",
-      "proof": "story",
-      "bake": "bakes/story/F4084.json",
-      "bake_sha256": "ef0191cb2aa1145609b333825492bce0ce8919736d6113b101092b6798d22a56",
-      "frame_list": [
-        8
-      ],
-      "proof_frames": [
-        8
-      ],
-      "shot_id": "F4084"
-    },
-    {
       "id": "review_F4099",
       "proof": "story",
       "bake": "bakes/story/F4099.json",
-      "bake_sha256": "ec8e433df30e97fd66ffa445f25fd640e6fe8f6bc4b4e567ad67c0dfb8709930",
+      "bake_sha256": "b6fb74d27be7949848f8224f8a2f2e661b7721d7569824320dea76a1b3bf4509",
       "frame_list": [
         13
       ],
@@ -642,60 +176,64 @@
       "shot_id": "F4099"
     },
     {
-      "id": "review_F4125",
-      "proof": "story",
-      "bake": "bakes/story/F4125.json",
-      "bake_sha256": "674cf7cb5008c9dc1273619e3a27fe5c5456fc24ff3995307b029fa0278ec698",
-      "frame_list": [
-        18
-      ],
-      "proof_frames": [
-        18
-      ],
-      "shot_id": "F4125"
-    },
-    {
-      "id": "review_F4161",
-      "proof": "story",
-      "bake": "bakes/story/F4161.json",
-      "bake_sha256": "268c079651af7793ad2d6f37bdabc22cf126ae9bc4c05c7382d6a74d15958da3",
-      "frame_list": [
-        14
-      ],
-      "proof_frames": [
-        14
-      ],
-      "shot_id": "F4161"
-    },
-    {
-      "id": "review_climax",
+      "id": "review_climax_part_01",
       "proof": "climax",
       "bake": "bakes/climax.json",
       "bake_sha256": "1673a572ce568efc5d4bdec4eb1d844459ec5f238b6b84f4b74fbe6d99c76f20",
       "frame_list": [
         31,
         83,
-        106,
+        106
+      ],
+      "proof_frames": [
+        31,
+        83,
+        106
+      ]
+    },
+    {
+      "id": "review_climax_part_02",
+      "proof": "climax",
+      "bake": "bakes/climax.json",
+      "bake_sha256": "1673a572ce568efc5d4bdec4eb1d844459ec5f238b6b84f4b74fbe6d99c76f20",
+      "frame_list": [
         119,
         124,
-        137,
+        137
+      ],
+      "proof_frames": [
+        119,
+        124,
+        137
+      ]
+    },
+    {
+      "id": "review_climax_part_03",
+      "proof": "climax",
+      "bake": "bakes/climax.json",
+      "bake_sha256": "1673a572ce568efc5d4bdec4eb1d844459ec5f238b6b84f4b74fbe6d99c76f20",
+      "frame_list": [
         150,
         160,
-        192,
+        192
+      ],
+      "proof_frames": [
+        150,
+        160,
+        192
+      ]
+    },
+    {
+      "id": "review_climax_part_04",
+      "proof": "climax",
+      "bake": "bakes/climax.json",
+      "bake_sha256": "1673a572ce568efc5d4bdec4eb1d844459ec5f238b6b84f4b74fbe6d99c76f20",
+      "frame_list": [
         209,
         225,
         250
       ],
       "proof_frames": [
-        31,
-        83,
-        106,
-        119,
-        124,
-        137,
-        150,
-        160,
-        192,
         209,
         225,
         250
@@ -705,7 +243,7 @@
       "id": "review_F4462",
       "proof": "story",
       "bake": "bakes/story/F4462.json",
-      "bake_sha256": "d49befcf0ff5f0ce84cc289123cf75af5246ad67088212f9131e0317865171ad",
+      "bake_sha256": "757492430ca9805c58964b1a4eaddd817f7e39ad47cb82be0521e79c5cf4a6e9",
       "frame_list": [
         15
       ],
@@ -713,58 +251,42 @@
         15
       ],
       "shot_id": "F4462"
-    },
-    {
-      "id": "review_F4492",
-      "proof": "story",
-      "bake": "bakes/story/F4492.json",
-      "bake_sha256": "e94f48c6abe4c3d5518a50cad8577cf55130afa37acaf8be8db7c56ddedd6b5c",
-      "frame_list": [
-        16
-      ],
-      "proof_frames": [
-        16
-      ],
-      "shot_id": "F4492"
-    },
-    {
-      "id": "review_F4524",
-      "proof": "story",
-      "bake": "bakes/story/F4524.json",
-      "bake_sha256": "e4f0386b906f7b83d5edf4a0ea4ee0c2de579202e2e24da23215574d3aa50d63",
-      "frame_list": [
-        27
-      ],
-      "proof_frames": [
-        27
-      ],
-      "shot_id": "F4524"
-    },
-    {
-      "id": "review_F4578",
-      "proof": "story",
-      "bake": "bakes/story/F4578.json",
-      "bake_sha256": "dc8a3c7a167544af7efb5d68a15151e549639b5cb151d5139bd87fb4a42c45c3",
-      "frame_list": [
-        20
-      ],
-      "proof_frames": [
-        20
-      ],
-      "shot_id": "F4578"
-    },
-    {
-      "id": "review_F4617",
-      "proof": "story",
-      "bake": "bakes/story/F4617.json",
-      "bake_sha256": "6e1dc3931a60c8d79df8acd93fb0a3a92486307c22fff986a9c8dd3f8b597485",
-      "frame_list": [
-        15
-      ],
-      "proof_frames": [
-        15
-      ],
-      "shot_id": "F4617"
     }
-  ]
+  ],
+  "still_job_splits": {
+    "review_climax": [
+      {
+        "job": "review_climax_part_01",
+        "frame_list": [
+          31,
+          83,
+          106
+        ]
+      },
+      {
+        "job": "review_climax_part_02",
+        "frame_list": [
+          119,
+          124,
+          137
+        ]
+      },
+      {
+        "job": "review_climax_part_03",
+        "frame_list": [
+          150,
+          160,
+          192
+        ]
+      },
+      {
+        "job": "review_climax_part_04",
+        "frame_list": [
+          209,
+          225,
+          250
+        ]
+      }
+    ]
+  }
 }

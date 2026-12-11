@@ -32,7 +32,23 @@ def build(R):
     rust=R.noise('rust','#8b3925','#bd7240',8,.72,.28)
     steel=R.material('valve_steel','#4b5953',.35)
     water=R.water_material()
-    R.box('valley',(0,-27,-1.1),(160,180,2),grass)
+    proof_only=R.STATE.get('proof')=='climax'
+    # The proof's aerial and stage lenses see beyond the old x=-80 bank edge.
+    # Keep story adapters unchanged; their shot-specific dressing is separate.
+    R.box('valley',(0,-27,-1.1),(800,900,2) if proof_only else (160,180,2),grass)
+    if proof_only:
+        # Continue the western valley with slopes, exposed rock and imported
+        # bushes, rather than replacing the void with an empty flat field.
+        banks=[(-72,-8,-10,36,68,28),(-104,54,-9,44,50,31)]
+        for i,(x,y,z,rx,ry,rz) in enumerate(banks):
+            R.sphere('proof_west_bank_'+str(i),(x,y,z),(rx,ry,rz),grass,sub=3)
+        for i,(x,y,z,rx,ry,rz) in enumerate([(-75,20,10,15,22,18),(-98,55,13,18,24,19),(-103,-27,7,17,22,17)]):
+            ob=R.sphere('proof_west_rock_'+str(i),(x,y,z),(rx,ry,rz),rock,sub=2)
+            for face in ob.data.polygons:face.use_smooth=False
+        for i,(x,y) in enumerate([(-57,-18),(-66,3),(-85,10),(-52,15),(-72,35),(-92,46),(-110,60),(-92,-25)]):
+            heights=[z+rz*math.sqrt(max(0,1-((x-cx)/rx)**2-((y-cy)/ry)**2))
+                     for cx,cy,z,rx,ry,rz in banks]
+            R.place('5003870763',(x,y,max(-.1,max(heights))-.65),scale=1.05+(i%3)*.12,yaw=i*37)
 
     # Four structural pieces leave a genuinely empty 9 x 7.0 outlet through
     # the entire 7-stud dam thickness. No black rectangle pasted on a wall.
@@ -340,6 +356,24 @@ def build(R):
         for i in range(3):
             o=R.particle('steam',(x+rng.uniform(-2,2),y+rng.uniform(-2,2),2+i),(1.3,1.5,1))
             steam.append((o,tuple(o.location),i+j*3))
+    if proof_only:
+        # Match the dense ring at the preceding full-film fire aerial. Store
+        # the old scale so the last small curtain embers retain their size.
+        R.STATE['proof_fire_base_scales']={i:(loc,sc) for _,loc,sc,i in fires}
+        boosted=[]
+        for ob,loc,sc,i in fires:
+            h=sc[1]*1.55;base=loc[2]-sc[1]*.88
+            boosted.append((ob,(loc[0],loc[1],base+h*.88),(sc[0]*1.35,h,sc[2]),i))
+        fires=boosted
+        ring=[(-25,-28,2),(-20,-27,2),(-15,-27,2),(-28,-39,0),(-24,-50,0),
+              (-13,-56,0),(1,-59,0),(16,-54,0),(27,-42,0),(23,-29,0)]
+        for j,(x,y,base) in enumerate(ring):
+            for k in range(3):
+                h=5.8+(j%3)*.65+k*.25
+                ob=R.particle('fire',(x+(k-1)*1.45,y+(.65 if k%2 else -.45),base+h*.88),(2.7,h,1))
+                fires.append((ob,tuple(ob.location),tuple(ob.scale),70+j*3+k))
+            ob=R.particle('smoke',(x,y,base+12+j%3),(4.6,6,1))
+            smokes.append((ob,tuple(ob.location),tuple(ob.scale),80+j))
     R.STATE.update(fires=fires,smokes=smokes,steam=steam)
 
 
@@ -429,6 +463,15 @@ def update(R,scene,t,gate_open,flow_u,flood_u,fire,smoke,stage_fire=0):
         bs.inputs['Roughness'].default_value=rough*(1-flood_u)+.40*flood_u
     for o,loc,sc,i in R.STATE['fires']:
         is_stage=loc[0]<-8 and loc[1]>-35
+        if R.STATE.get('proof')=='climax':
+            # New ring flames stop with the advancing water; they must not
+            # become extra persistent curtain embers in the final close-up.
+            if i>=70:is_stage=False
+            original=R.STATE.get('proof_fire_base_scales',{}).get(i)
+            if original:
+                oldloc,oldsc=original;boost=clamp(fire)
+                sc=tuple(oldsc[j]+(sc[j]-oldsc[j])*boost for j in range(3))
+                loc=(loc[0],loc[1],oldloc[2]-oldsc[1]*.88+sc[1]*.88)
         k=clamp(max(fire,stage_fire if is_stage else 0))
         o.hide_render=k<.02
         base=loc[2]-sc[1]*.88
