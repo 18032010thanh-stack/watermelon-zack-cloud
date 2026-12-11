@@ -1,0 +1,145 @@
+{
+  "motion_sha256": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
+  "status": "NO_KNOWN_MAJOR_NUMERIC",
+  "scope": "Independent frozen-source numerical QA,1107 frames; not playback/native gate approval",
+  "checks": {
+    "max_arm_segment_error_from72px": 4.405364961712621e-13,
+    "max_leg_segment_px": 91.00000000000036,
+    "stance_contact_grip_failures": [],
+    "all_integer_boundary_jumps_over5px": [],
+    "maximum_epsilon_boundary_jump": {
+      "frame": 140,
+      "actor": "discipline",
+      "joint": "near_hand",
+      "px": 4.1843078877976785
+    },
+    "clock_head_torso_collisions": [],
+    "clock_minimum_distances": {
+      "incoming": {
+        "discipline": {
+          "head": [
+            117.84390404077999,
+            896
+          ],
+          "torso": [
+            113.77384993493571,
+            896
+          ]
+        },
+        "motivation": {
+          "head": [
+            159.6158214769072,
+            892
+          ],
+          "torso": [
+            66.32033201077469,
+            896
+          ]
+        }
+      },
+      "held": {
+        "discipline": {
+          "head": [
+            82.28000972289685,
+            926
+          ],
+          "torso": [
+            102.70345661174214,
+            897
+          ]
+        },
+        "motivation": {
+          "head": [
+            151.27300475044456,
+            907
+          ],
+          "torso": [
+            53.500440708067785,
+            905
+          ]
+        }
+      },
+      "return": {
+        "discipline": {
+          "head": [
+            115.87924749496784,
+            929
+          ],
+          "torso": [
+            151.21177202850316,
+            929
+          ]
+        },
+        "motivation": {
+          "head": [
+            150.552605116131,
+            937
+          ],
+          "torso": [
+            147.83104694284376,
+            929
+          ]
+        }
+      },
+      "rebound": {
+        "discipline": {
+          "head": [
+            249.0883762681576,
+            991
+          ],
+          "torso": [
+            249.81793677442292,
+            993
+          ]
+        },
+        "motivation": {
+          "head": [
+            151.41879886900003,
+            985
+          ],
+          "torso": [
+            157.88875825228368,
+            987
+          ]
+        }
+      }
+    },
+    "clock_endpoint_continuity": {
+      "878": {
+        "left_px": 1.7948031791033678e-05,
+        "right_px": 0.00017244695274286738
+      },
+      "897": {
+        "left_px": 0.00023576108894370315,
+        "right_px": 2.460905036343525e-06
+      },
+      "929": {
+        "left_px": 2.3930539020689102e-06,
+        "right_px": 0.00023547036567544323
+      },
+      "946": {
+        "left_px": 0.00020440666931572675,
+        "right_px": 8.614519141263491e-05
+      }
+    },
+    "chain_max_breakpoint_px_per_frame": {
+      "frame": 643,
+      "px": 6.744121152507319
+    },
+    "release_hand_max_px_per_frame": {
+      "discipline": {
+        "frame": 767,
+        "px": 19.232324459813984
+      },
+      "motivation": {
+        "frame": 771,
+        "px": 14.09156785085762
+      }
+    }
+  },
+  "limitations": [
+    "No real 1x playback/listening performed; no native render approval implied.",
+    "Clock head/torso sweep uses conservative radii63px/46px; owner hand may intentionally touch clock.",
+    "Leg solver retains stylized projected compression."
+  ]
+}

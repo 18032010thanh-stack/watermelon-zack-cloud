@@ -1,0 +1,1420 @@
+{
+  "schema_version": 1,
+  "assessment": "SCOPED_RENDER_INPUT_IDENTITY",
+  "created_utc": "2026-12-11T16:00:56.618874+00:00",
+  "old": {
+    "repository": "18032010thanh-stack/watermelon-zack-cloud",
+    "commit": "003cd71496b828ee36075d38470513f7e8025b6b",
+    "run_id": 48819169335,
+    "motion_git_blob_sha": "ba55d6c7f2f7093c628c390356fa58ccdfdc43ed",
+    "motion_sha256": "3634303f7515fb381bb7492d945b6624cf7d21304054d0630037fe23806c0444",
+    "snapshot_path": "/workspace/scratch/0d8a68b1972a/ep01/qa/ep01_motion_r02_003cd714.py"
+  },
+  "current": {
+    "motion_sha256": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
+    "source_frozen_check": "PASS"
+  },
+  "method": "Separate Python processes load old/current as ep01_motion, then unchanged render.assemble_canvas on exact frames and modes. Hash ordered commands plus native label avoid boxes. No live source modifications.",
+  "nonmotion_dependencies_identical": true,
+  "dependencies": [
+    {
+      "path": "ep01/base_motion.py",
+      "old_git_blob_sha": "8cdaf6b87909777c206d7a7e5da18e660d44ff56",
+      "local_git_blob_sha": "8cdaf6b87909777c206d7a7e5da18e660d44ff56",
+      "local_sha256": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+      "byte_identical": true,
+      "role": "native_render_dependency"
+    },
+    {
+      "path": "ep01/base_props.py",
+      "old_git_blob_sha": "d24f402790a49582262a20ff32e724a9dcd570d6",
+      "local_git_blob_sha": "d24f402790a49582262a20ff32e724a9dcd570d6",
+      "local_sha256": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+      "byte_identical": true,
+      "role": "native_render_dependency"
+    },
+    {
+      "path": "ep01/canvas.py",
+      "old_git_blob_sha": "42f26f92a86ef86cc4f6acaa7bb82b7db8767527",
+      "local_git_blob_sha": "42f26f92a86ef86cc4f6acaa7bb82b7db8767527",
+      "local_sha256": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+      "byte_identical": true,
+      "role": "native_render_dependency"
+    },
+    {
+      "path": "ep01/ep01_contract.py",
+      "old_git_blob_sha": "b025cb53464a0a8a8f7e402afe4dfa8b14f4b127",
+      "local_git_blob_sha": "b025cb53464a0a8a8f7e402afe4dfa8b14f4b127",
+      "local_sha256": "94a38c756511d4aa8c3fafcab9dff59dc085fbfb7e57d0c7b77afa342e07836c",
+      "byte_identical": true,
+      "role": "native_render_dependency"
+    },
+    {
+      "path": "ep01/ep01_motion.py",
+      "old_git_blob_sha": "ba55d6c7f2f7093c628c390356fa58ccdfdc43ed",
+      "local_git_blob_sha": "38af60b043aeaf12c475b476b6f833b9d8527e37",
+      "local_sha256": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
+      "byte_identical": false,
+      "role": "motion_revision"
+    },
+    {
+      "path": "ep01/ep01_props.py",
+      "old_git_blob_sha": "fb162fc0ba9866aa967a21e0b4ffc53fb42ddc31",
+      "local_git_blob_sha": "fb162fc0ba9866aa967a21e0b4ffc53fb42ddc31",
+      "local_sha256": "63488d0e655b772c35b8af1d07939a56eaf5dca3ee3482e8fcc6d13b1ec759bd",
+      "byte_identical": true,
+      "role": "native_render_dependency"
+    },
+    {
+      "path": "ep01/ep01_stage.py",
+      "old_git_blob_sha": "ffc060ae5269fa23d849c229a22ad623facdd094",
+      "local_git_blob_sha": "ffc060ae5269fa23d849c229a22ad623facdd094",
+      "local_sha256": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+      "byte_identical": true,
+      "role": "native_render_dependency"
+    },
+    {
+      "path": "ep01/render.py",
+      "old_git_blob_sha": "6804be3b81cf3ed44a83c37ed6bc78134470e252",
+      "local_git_blob_sha": "6804be3b81cf3ed44a83c37ed6bc78134470e252",
+      "local_sha256": "b3d60ee1f6a59b271a903aceb83ac3472b3f17a05092ab7dd968bf3895501be9",
+      "byte_identical": true,
+      "role": "native_render_dependency"
+    },
+    {
+      "path": "ep01/render_request.json",
+      "old_git_blob_sha": "ee7562b365ce137ba508bad951626e3ef0309675",
+      "local_git_blob_sha": "ee7562b365ce137ba508bad951626e3ef0309675",
+      "local_sha256": "10170ffab748167f928bb62e3a4e8a3e69ece79f9b5642cba8d51155c165359f",
+      "byte_identical": true,
+      "role": "native_render_dependency"
+    },
+    {
+      "path": "ep01/renderer_base.py",
+      "old_git_blob_sha": "ec3cc3131226b8c4d9386e50fbda60a0b5a0891c",
+      "local_git_blob_sha": "ec3cc3131226b8c4d9386e50fbda60a0b5a0891c",
+      "local_sha256": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+      "byte_identical": true,
+      "role": "native_render_dependency"
+    },
+    {
+      "path": "ep01/stage.py",
+      "old_git_blob_sha": "a386005791816fc1fd3084e30d100d0665df059e",
+      "local_git_blob_sha": "a386005791816fc1fd3084e30d100d0665df059e",
+      "local_sha256": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365",
+      "byte_identical": true,
+      "role": "native_render_dependency"
+    }
+  ],
+  "native_settings": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "samples": 32,
+    "threads": 4,
+    "seed": 411201,
+    "no_fx": false,
+    "paired_no_fx": true,
+    "frame_count": 1107,
+    "runner_profile": "standard_public_cpu",
+    "engine": "CYCLES",
+    "device": "CPU",
+    "blender_version_required": "5.0.1",
+    "per_frame_seed": "411201 + frame",
+    "view_transform": "Standard",
+    "view_look": "None",
+    "exposure": 0,
+    "gamma": 1,
+    "dither_intensity": 0.45,
+    "use_denoising": false,
+    "use_adaptive_sampling": false,
+    "max_bounces": 0,
+    "transparent_max_bounces": 64,
+    "output": "PNG RGB 8-bit",
+    "ortho_scale": 19.2,
+    "font_preference": [
+      "DejaVuSans.ttf",
+      "DejaVuSansCondensed.ttf"
+    ],
+    "native_label_layout": "EP01BlenderCanvas.build, identical render.py source",
+    "canonical_json": "UTF-8, sorted keys, compact separators, ensure_ascii=False, allow_nan=False"
+  },
+  "native_settings_sha256": "d7af1ed68b083fac25bebb1a4e39b913c239b269e580922112b83ce78581f99e",
+  "settings_commit_identity_verified_by": "Git blob identity of render_request.json and renderer/stage/canvas/props dependencies",
+  "frames": [
+    {
+      "frame": 0,
+      "modes": {
+        "beauty": {
+          "unchanged": false,
+          "old": {
+            "commands_sha256": "742d1e6480b8fbcf9084850cc4048b0df2b723e7422d641dabbbd2ff110ddf5f",
+            "native_input_sha256": "06d63ff52e6675c607dfce67ceb372306d24a18cddef8e4cafb56b8abf075338",
+            "label_avoid_boxes_sha256": "235cd74a9eea7986b9199178ffd9d0b259b4d731e7df7a8bfa74f53e2430925e",
+            "command_count": 1116
+          },
+          "current": {
+            "commands_sha256": "ad2d77bff35d98af9bdb4e339c1b5f2f2698ed1575fc4f6d7971892affabc9c6",
+            "native_input_sha256": "eaaca260d8fe01c19afcba43013725b0f3c35186d07d4ca7399594ada6236760",
+            "label_avoid_boxes_sha256": "235cd74a9eea7986b9199178ffd9d0b259b4d731e7df7a8bfa74f53e2430925e",
+            "command_count": 1116
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 4,
+          "first_changed_commands": [
+            {
+              "command_index": 1088,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 1089,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 1092,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 1093,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            }
+          ]
+        },
+        "no_fx": {
+          "unchanged": false,
+          "old": {
+            "commands_sha256": "bb0284a0b09981d20abd76409bbf2f7dce4b0932af928b83c2c46751db961c86",
+            "native_input_sha256": "03713378419b45e263add97f93fb6c5991b685cc3ded9772adee21eed3695e1b",
+            "label_avoid_boxes_sha256": "235cd74a9eea7986b9199178ffd9d0b259b4d731e7df7a8bfa74f53e2430925e",
+            "command_count": 1114
+          },
+          "current": {
+            "commands_sha256": "eea342a1b87a37991e135a605abd535c4f3d8937a1fdb6f448df05cb71e88ef4",
+            "native_input_sha256": "b1f1a25d2ff869c6d2dafc9a46449e239f9a454fe242497c8240b5cac66c521d",
+            "label_avoid_boxes_sha256": "235cd74a9eea7986b9199178ffd9d0b259b4d731e7df7a8bfa74f53e2430925e",
+            "command_count": 1114
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 4,
+          "first_changed_commands": [
+            {
+              "command_index": 1086,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 1087,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 1090,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 1091,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            }
+          ]
+        }
+      },
+      "unchanged_in_both_modes": false
+    },
+    {
+      "frame": 110,
+      "modes": {
+        "beauty": {
+          "unchanged": false,
+          "old": {
+            "commands_sha256": "a3956e05dca123df7c6c1d57f4bbb3214d04399ecd3594dab6d9f7d44a795754",
+            "native_input_sha256": "0f84001d548babf26019cc8cd0553c27be782da8810ff8184cd1e1a8d8756a04",
+            "label_avoid_boxes_sha256": "9f371d5c12b02c939961ff42479cd3c51a13ba8b779e0b3c61c710b001f54df2",
+            "command_count": 1115
+          },
+          "current": {
+            "commands_sha256": "9eee54f844fcc2581b3cd692094609bc4551f100381925407d451c5f71845a9c",
+            "native_input_sha256": "1a3718cf9023fba4c5c27d1be1fa84a8534b9208816851abed571a4f03d2860f",
+            "label_avoid_boxes_sha256": "9f371d5c12b02c939961ff42479cd3c51a13ba8b779e0b3c61c710b001f54df2",
+            "command_count": 1115
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 6,
+          "first_changed_commands": [
+            {
+              "command_index": 1042,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 1043,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 1059,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 1060,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 1063,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 1064,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            }
+          ]
+        },
+        "no_fx": {
+          "unchanged": false,
+          "old": {
+            "commands_sha256": "dbe1013ad6122ac8aaa30a624f2abc00ae162204c85a4e96cc3ef5b1af606d5f",
+            "native_input_sha256": "c0dccd6dfa8e4d89db7f311fc973fa3a5f99876a3db0e82ee4d881ae334cdb01",
+            "label_avoid_boxes_sha256": "9f371d5c12b02c939961ff42479cd3c51a13ba8b779e0b3c61c710b001f54df2",
+            "command_count": 1109
+          },
+          "current": {
+            "commands_sha256": "cf8f60b5ce37eba0c95ec681d2c859619d6384316ea90117d83ab6a57505ca1b",
+            "native_input_sha256": "c1c789372a8c810c2f482bcb214da08bd87bf37bbb8f60ce8eee03653c8fd3f3",
+            "label_avoid_boxes_sha256": "9f371d5c12b02c939961ff42479cd3c51a13ba8b779e0b3c61c710b001f54df2",
+            "command_count": 1109
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 6,
+          "first_changed_commands": [
+            {
+              "command_index": 1042,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 1043,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 1057,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 1058,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 1061,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 1062,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            }
+          ]
+        }
+      },
+      "unchanged_in_both_modes": false
+    },
+    {
+      "frame": 230,
+      "modes": {
+        "beauty": {
+          "unchanged": true,
+          "old": {
+            "commands_sha256": "5ee744febf97bf09ff1577eb010737bf6252c9b757e28103531f19f416f4802b",
+            "native_input_sha256": "758ffe3f8825b021a824e8ad6be0c6b5f9edec8c5f7866395ad5168198d3eb46",
+            "label_avoid_boxes_sha256": "dd11636f3f2b870a0123d5a6d26ed2c7a328e9dfef43ce60fd6332fe1a64c780",
+            "command_count": 1070
+          },
+          "current": {
+            "commands_sha256": "5ee744febf97bf09ff1577eb010737bf6252c9b757e28103531f19f416f4802b",
+            "native_input_sha256": "758ffe3f8825b021a824e8ad6be0c6b5f9edec8c5f7866395ad5168198d3eb46",
+            "label_avoid_boxes_sha256": "dd11636f3f2b870a0123d5a6d26ed2c7a328e9dfef43ce60fd6332fe1a64c780",
+            "command_count": 1070
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 0,
+          "first_changed_commands": []
+        },
+        "no_fx": {
+          "unchanged": true,
+          "old": {
+            "commands_sha256": "d2f5c24d4596872dd08666539dbcb81c70112f58c1f03df91e3f0011d33fbf67",
+            "native_input_sha256": "a3e2e91a7f84c96e1239639abbc51ad21ec17ed5709d9898d8762a1ed0cbf536",
+            "label_avoid_boxes_sha256": "dd11636f3f2b870a0123d5a6d26ed2c7a328e9dfef43ce60fd6332fe1a64c780",
+            "command_count": 1063
+          },
+          "current": {
+            "commands_sha256": "d2f5c24d4596872dd08666539dbcb81c70112f58c1f03df91e3f0011d33fbf67",
+            "native_input_sha256": "a3e2e91a7f84c96e1239639abbc51ad21ec17ed5709d9898d8762a1ed0cbf536",
+            "label_avoid_boxes_sha256": "dd11636f3f2b870a0123d5a6d26ed2c7a328e9dfef43ce60fd6332fe1a64c780",
+            "command_count": 1063
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 0,
+          "first_changed_commands": []
+        }
+      },
+      "unchanged_in_both_modes": true
+    },
+    {
+      "frame": 285,
+      "modes": {
+        "beauty": {
+          "unchanged": false,
+          "old": {
+            "commands_sha256": "b28549816f2fb17c69dfd1d9c93403898afb7c52e21a37ae4ceafb8e03a35f3d",
+            "native_input_sha256": "fc52871bd9f513916df5c7615fedd0a9b5e7001174b4d10c34830d1c0f2d5002",
+            "label_avoid_boxes_sha256": "f4df7a3196a4d2a831612809d3c458d51c93463ee7a09cc2ac15c6c9ef8b3dd5",
+            "command_count": 1173
+          },
+          "current": {
+            "commands_sha256": "daf5216c0714c56ea513de91aca577f628dda4e651c54541b05c5eb8357b097a",
+            "native_input_sha256": "14fade6577170648e4960aafbb176ab3c82ec09eedb02bb19a3c7cc2668b358a",
+            "label_avoid_boxes_sha256": "f4df7a3196a4d2a831612809d3c458d51c93463ee7a09cc2ac15c6c9ef8b3dd5",
+            "command_count": 1173
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 2,
+          "first_changed_commands": [
+            {
+              "command_index": 1117,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 1118,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            }
+          ]
+        },
+        "no_fx": {
+          "unchanged": false,
+          "old": {
+            "commands_sha256": "41b2e9af2b02a4617094b12cf94b39f0852c716a287c0a46400b63e689dc3982",
+            "native_input_sha256": "645c0c89600ce68f15a6503e818a19726b136088af5acc4532a112d9fccf9d3e",
+            "label_avoid_boxes_sha256": "f4df7a3196a4d2a831612809d3c458d51c93463ee7a09cc2ac15c6c9ef8b3dd5",
+            "command_count": 1171
+          },
+          "current": {
+            "commands_sha256": "74deac0e6f335452cb4815ce5d8e67cda8936ad9bf6bf14203b5b24a5f7ede37",
+            "native_input_sha256": "85841e9514ed35b80420d8fb7cbea99117b51084ce60c89737bda373d533c556",
+            "label_avoid_boxes_sha256": "f4df7a3196a4d2a831612809d3c458d51c93463ee7a09cc2ac15c6c9ef8b3dd5",
+            "command_count": 1171
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 2,
+          "first_changed_commands": [
+            {
+              "command_index": 1115,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 1116,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            }
+          ]
+        }
+      },
+      "unchanged_in_both_modes": false
+    },
+    {
+      "frame": 516,
+      "modes": {
+        "beauty": {
+          "unchanged": false,
+          "old": {
+            "commands_sha256": "e098f3a37c06725a139d3777a796423b1c608f4d7f14bb6140ea37e227f3b31d",
+            "native_input_sha256": "b26c4672885739c027d811ac7e53e373c745ff46c28c62503effdb27b384922e",
+            "label_avoid_boxes_sha256": "a75f05ffbf5afe8a528d6a5571ea86897e509444aa89a5243c5108e6782af7af",
+            "command_count": 1061
+          },
+          "current": {
+            "commands_sha256": "9f5af42a6f505282c0aef46652f4c42adb3a160c9d1349a92f9a2bec60c121de",
+            "native_input_sha256": "9a716a2bddb0a3542ec2e7e43136a72e55e025f4300af24ab06818f91b0f0395",
+            "label_avoid_boxes_sha256": "a75f05ffbf5afe8a528d6a5571ea86897e509444aa89a5243c5108e6782af7af",
+            "command_count": 1061
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 2,
+          "first_changed_commands": [
+            {
+              "command_index": 1008,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 1009,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            }
+          ]
+        },
+        "no_fx": {
+          "unchanged": false,
+          "old": {
+            "commands_sha256": "5b21cce0c9f910d757872b952cd95a8fca836946904c1108de4998602ea14d47",
+            "native_input_sha256": "d9a4650e28b44b464e14ad1b2f20efb952ac1a0927e057b3328376d45537afeb",
+            "label_avoid_boxes_sha256": "a75f05ffbf5afe8a528d6a5571ea86897e509444aa89a5243c5108e6782af7af",
+            "command_count": 1059
+          },
+          "current": {
+            "commands_sha256": "05b87b036624f329ce63d3222a7d925508926b6bc8cbb0a62aa25fb44f428c8d",
+            "native_input_sha256": "2a81a5a08ff33d3ab7739d453ea188dc975791a83ff71315381ce11e31f760ec",
+            "label_avoid_boxes_sha256": "a75f05ffbf5afe8a528d6a5571ea86897e509444aa89a5243c5108e6782af7af",
+            "command_count": 1059
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 2,
+          "first_changed_commands": [
+            {
+              "command_index": 1006,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 1007,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            }
+          ]
+        }
+      },
+      "unchanged_in_both_modes": false
+    },
+    {
+      "frame": 660,
+      "modes": {
+        "beauty": {
+          "unchanged": false,
+          "old": {
+            "commands_sha256": "00290b2825e85402df4f97a1616c2babbafe3b336f641224a8e5fa746b8e689b",
+            "native_input_sha256": "75f19632282812b0bdc75d8ef493bc6ae5bd9feb6679da6768c38b114a153361",
+            "label_avoid_boxes_sha256": "4965aca732daa6310b07f05d5010c2fc30540672b5e1dfec93484f6f81301894",
+            "command_count": 995
+          },
+          "current": {
+            "commands_sha256": "0e6f071eaab56861529fd6cdbb939f1675368976b0822ee59f57839fd8be6af5",
+            "native_input_sha256": "83fb84024d8a47fa84dee41a21afcfca3f93e57934eb8f058ee1588a02c7433d",
+            "label_avoid_boxes_sha256": "4965aca732daa6310b07f05d5010c2fc30540672b5e1dfec93484f6f81301894",
+            "command_count": 995
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 2,
+          "first_changed_commands": [
+            {
+              "command_index": 890,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 891,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            }
+          ]
+        },
+        "no_fx": {
+          "unchanged": false,
+          "old": {
+            "commands_sha256": "2354814ccdcc78bb9dc5807e4f21290c9df12a3d76da521bdc679b121d9b1ceb",
+            "native_input_sha256": "d51bbb5541d3f6d94dac2ac96c70062d712e68dde4a25e44a2e416264f36e9fa",
+            "label_avoid_boxes_sha256": "4965aca732daa6310b07f05d5010c2fc30540672b5e1dfec93484f6f81301894",
+            "command_count": 992
+          },
+          "current": {
+            "commands_sha256": "b4afa187ac5a222f66b233817e5e4ed510b23608612ac01efac7ac9d81640bbd",
+            "native_input_sha256": "9232cad58686e5919dcaa9bf62d5f713fb473dd71b0b0caac9ebabbaefa6b375",
+            "label_avoid_boxes_sha256": "4965aca732daa6310b07f05d5010c2fc30540672b5e1dfec93484f6f81301894",
+            "command_count": 992
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 2,
+          "first_changed_commands": [
+            {
+              "command_index": 888,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 889,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            }
+          ]
+        }
+      },
+      "unchanged_in_both_modes": false
+    },
+    {
+      "frame": 720,
+      "modes": {
+        "beauty": {
+          "unchanged": false,
+          "old": {
+            "commands_sha256": "3a4baa8e783c1d69799662adcf68a894b6ef41c7db08e83cef114d9657b04584",
+            "native_input_sha256": "3da47375593abf04bd1bfcfe77d0c40eb8da259e304cf81c4a38dab98cc78896",
+            "label_avoid_boxes_sha256": "d57b643b45532685a5a9e03a0c80b64fa1468dd35a86b11d972c6c786f57eb14",
+            "command_count": 1062
+          },
+          "current": {
+            "commands_sha256": "dc0814e640f8ba7f30d7446f6b50f0d55295b15fc28d70cafa896291cb32e127",
+            "native_input_sha256": "05443b3ea659bb676dc076961746e8177127d516cab246e77dfba0c29d9adcd0",
+            "label_avoid_boxes_sha256": "d57b643b45532685a5a9e03a0c80b64fa1468dd35a86b11d972c6c786f57eb14",
+            "command_count": 1062
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 2,
+          "first_changed_commands": [
+            {
+              "command_index": 914,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 915,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            }
+          ]
+        },
+        "no_fx": {
+          "unchanged": false,
+          "old": {
+            "commands_sha256": "ae5ef961b4a1daab7934cd9c3b1d759afa41ac094f2eea1bf734244d520f7275",
+            "native_input_sha256": "698a9d57c622868d00e6883ad776181b7d1fab32fb6a058423246aea4e383550",
+            "label_avoid_boxes_sha256": "d57b643b45532685a5a9e03a0c80b64fa1468dd35a86b11d972c6c786f57eb14",
+            "command_count": 1053
+          },
+          "current": {
+            "commands_sha256": "6c29ab315f3ed79016d4fc024053aba3072f504d32e3d7cb3ba9c7ae7cec9271",
+            "native_input_sha256": "ba9e808646f14b678e5fb315c4c7ee971ea4a1398207107eb4825a4877bcfd28",
+            "label_avoid_boxes_sha256": "d57b643b45532685a5a9e03a0c80b64fa1468dd35a86b11d972c6c786f57eb14",
+            "command_count": 1053
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 2,
+          "first_changed_commands": [
+            {
+              "command_index": 912,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 913,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            }
+          ]
+        }
+      },
+      "unchanged_in_both_modes": false
+    },
+    {
+      "frame": 805,
+      "modes": {
+        "beauty": {
+          "unchanged": false,
+          "old": {
+            "commands_sha256": "be873abd1c9c63a1fc98e75860aee6fe8b4144bb4849e2d8b0bfa7fc56e15af5",
+            "native_input_sha256": "1645fe1af8e7f7d420fa2e966c82d46dc3d08a11255e002bfa6b887dec8c9ec3",
+            "label_avoid_boxes_sha256": "79236cd39b0ce0ffe0c03d0bb42dccad1762264e54ba3e4ea4b2b9867054d5f3",
+            "command_count": 988
+          },
+          "current": {
+            "commands_sha256": "6ed088cd70dd366f1ae1b7ab70db25932d18a162e6a1e714f577525c3fea3762",
+            "native_input_sha256": "dc635535c92a5ef3af3c0266b819088d411b07d23e7ec34904a00ecfb98269df",
+            "label_avoid_boxes_sha256": "79236cd39b0ce0ffe0c03d0bb42dccad1762264e54ba3e4ea4b2b9867054d5f3",
+            "command_count": 988
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 4,
+          "first_changed_commands": [
+            {
+              "command_index": 905,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 906,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 979,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 980,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            }
+          ]
+        },
+        "no_fx": {
+          "unchanged": false,
+          "old": {
+            "commands_sha256": "7610f080fcedd2b2b4d1a8825eec62239d10fb865ee01e13db110e4c18a303db",
+            "native_input_sha256": "aca50c71a4201b3977602e9b71ed50f203206f231bfcd339d2ed22b810ee1fc5",
+            "label_avoid_boxes_sha256": "79236cd39b0ce0ffe0c03d0bb42dccad1762264e54ba3e4ea4b2b9867054d5f3",
+            "command_count": 986
+          },
+          "current": {
+            "commands_sha256": "e485419fd44cea4630a748081063d45f9b8abd96c7fb2feaa130e78736266ad0",
+            "native_input_sha256": "4fdf1335004da3f1189ee5aeae0c23ebd9ddb5d95ad24680c9776fce70e651e1",
+            "label_avoid_boxes_sha256": "79236cd39b0ce0ffe0c03d0bb42dccad1762264e54ba3e4ea4b2b9867054d5f3",
+            "command_count": 986
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 4,
+          "first_changed_commands": [
+            {
+              "command_index": 905,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 906,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 977,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            },
+            {
+              "command_index": 978,
+              "old_kind": "line",
+              "new_kind": "line",
+              "changed_fields": [
+                "points"
+              ]
+            }
+          ]
+        }
+      },
+      "unchanged_in_both_modes": false
+    },
+    {
+      "frame": 897,
+      "modes": {
+        "beauty": {
+          "unchanged": true,
+          "old": {
+            "commands_sha256": "5827d510e0743e04df2dd697b27a29b93bb44bd13e55831083be1d53ed2eb5db",
+            "native_input_sha256": "8ae20fd8b81a6fbc344318df105cb279989486802da941fe68f02be837e9c790",
+            "label_avoid_boxes_sha256": "c852729d28103c5f99bb66a160365e5556d4d49aa0d7bfc5d7fc5985518451e5",
+            "command_count": 936
+          },
+          "current": {
+            "commands_sha256": "5827d510e0743e04df2dd697b27a29b93bb44bd13e55831083be1d53ed2eb5db",
+            "native_input_sha256": "8ae20fd8b81a6fbc344318df105cb279989486802da941fe68f02be837e9c790",
+            "label_avoid_boxes_sha256": "c852729d28103c5f99bb66a160365e5556d4d49aa0d7bfc5d7fc5985518451e5",
+            "command_count": 936
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 0,
+          "first_changed_commands": []
+        },
+        "no_fx": {
+          "unchanged": true,
+          "old": {
+            "commands_sha256": "f8acfaaac998be3c2818981adc5ceb1a25e4e98f58dca8d8ddf11db91f80e319",
+            "native_input_sha256": "d166469b974f9d315daa97464dfd1b7d46452c555b2fbb20aea6e14f927b18c2",
+            "label_avoid_boxes_sha256": "c852729d28103c5f99bb66a160365e5556d4d49aa0d7bfc5d7fc5985518451e5",
+            "command_count": 934
+          },
+          "current": {
+            "commands_sha256": "f8acfaaac998be3c2818981adc5ceb1a25e4e98f58dca8d8ddf11db91f80e319",
+            "native_input_sha256": "d166469b974f9d315daa97464dfd1b7d46452c555b2fbb20aea6e14f927b18c2",
+            "label_avoid_boxes_sha256": "c852729d28103c5f99bb66a160365e5556d4d49aa0d7bfc5d7fc5985518451e5",
+            "command_count": 934
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 0,
+          "first_changed_commands": []
+        }
+      },
+      "unchanged_in_both_modes": true
+    },
+    {
+      "frame": 946,
+      "modes": {
+        "beauty": {
+          "unchanged": true,
+          "old": {
+            "commands_sha256": "a53ad0fd3d6a8e9a260af8622a1089c546a3d772a5ceb2bae423b890d925771b",
+            "native_input_sha256": "d948289ee2ad86500c3c99cf47cf6fbb439cc662dda5ebdd911b83886041d6ae",
+            "label_avoid_boxes_sha256": "b3c19368a4e6a27b4e89c0451ba74c22d54e10a4a51b9c6ebfdccaa6f95607bc",
+            "command_count": 918
+          },
+          "current": {
+            "commands_sha256": "a53ad0fd3d6a8e9a260af8622a1089c546a3d772a5ceb2bae423b890d925771b",
+            "native_input_sha256": "d948289ee2ad86500c3c99cf47cf6fbb439cc662dda5ebdd911b83886041d6ae",
+            "label_avoid_boxes_sha256": "b3c19368a4e6a27b4e89c0451ba74c22d54e10a4a51b9c6ebfdccaa6f95607bc",
+            "command_count": 918
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 0,
+          "first_changed_commands": []
+        },
+        "no_fx": {
+          "unchanged": true,
+          "old": {
+            "commands_sha256": "14694532b6ce2ee2683b5a90421eb604a352b4c68020d976f3589313180f6c3f",
+            "native_input_sha256": "397baafc3f9c98de27898005bc5368b3a8820364ec16049636fff067d9ddbaae",
+            "label_avoid_boxes_sha256": "b3c19368a4e6a27b4e89c0451ba74c22d54e10a4a51b9c6ebfdccaa6f95607bc",
+            "command_count": 915
+          },
+          "current": {
+            "commands_sha256": "14694532b6ce2ee2683b5a90421eb604a352b4c68020d976f3589313180f6c3f",
+            "native_input_sha256": "397baafc3f9c98de27898005bc5368b3a8820364ec16049636fff067d9ddbaae",
+            "label_avoid_boxes_sha256": "b3c19368a4e6a27b4e89c0451ba74c22d54e10a4a51b9c6ebfdccaa6f95607bc",
+            "command_count": 915
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 0,
+          "first_changed_commands": []
+        }
+      },
+      "unchanged_in_both_modes": true
+    },
+    {
+      "frame": 1013,
+      "modes": {
+        "beauty": {
+          "unchanged": true,
+          "old": {
+            "commands_sha256": "01f28f6a079e3d636214436b7712c51053248abefe505ffee094994462d522c4",
+            "native_input_sha256": "9aed6b10021192fe8195d6b945523aae2b5f2aa39928d93762bbbd11a5243ee3",
+            "label_avoid_boxes_sha256": "a07917f638ebf281e9ba5c881ed0e6d3f7be2dedf15919aed90b2b88ae2768ce",
+            "command_count": 881
+          },
+          "current": {
+            "commands_sha256": "01f28f6a079e3d636214436b7712c51053248abefe505ffee094994462d522c4",
+            "native_input_sha256": "9aed6b10021192fe8195d6b945523aae2b5f2aa39928d93762bbbd11a5243ee3",
+            "label_avoid_boxes_sha256": "a07917f638ebf281e9ba5c881ed0e6d3f7be2dedf15919aed90b2b88ae2768ce",
+            "command_count": 881
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 0,
+          "first_changed_commands": []
+        },
+        "no_fx": {
+          "unchanged": true,
+          "old": {
+            "commands_sha256": "167a10c0de76e21aaeffbdbf9372b7fc6077b3299e7f6cc2fce3d485970e8a82",
+            "native_input_sha256": "60ad2fd62df0646e72db7f93a544600ac3085608ffd10f5f101bb998de85a588",
+            "label_avoid_boxes_sha256": "a07917f638ebf281e9ba5c881ed0e6d3f7be2dedf15919aed90b2b88ae2768ce",
+            "command_count": 879
+          },
+          "current": {
+            "commands_sha256": "167a10c0de76e21aaeffbdbf9372b7fc6077b3299e7f6cc2fce3d485970e8a82",
+            "native_input_sha256": "60ad2fd62df0646e72db7f93a544600ac3085608ffd10f5f101bb998de85a588",
+            "label_avoid_boxes_sha256": "a07917f638ebf281e9ba5c881ed0e6d3f7be2dedf15919aed90b2b88ae2768ce",
+            "command_count": 879
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 0,
+          "first_changed_commands": []
+        }
+      },
+      "unchanged_in_both_modes": true
+    },
+    {
+      "frame": 1080,
+      "modes": {
+        "beauty": {
+          "unchanged": true,
+          "old": {
+            "commands_sha256": "7aec41004215965195adf93044eac4100bc35cde00a14264e1b1986b83acb0b3",
+            "native_input_sha256": "b36a4a7d23179e81bdc0e543bcd569ebe4fc6283e3899083cc339127440a684f",
+            "label_avoid_boxes_sha256": "1025d0f4c2df436d1bd3d9ac41e9a22e2d80d7fa2305c084fe5ecde26a238cb7",
+            "command_count": 832
+          },
+          "current": {
+            "commands_sha256": "7aec41004215965195adf93044eac4100bc35cde00a14264e1b1986b83acb0b3",
+            "native_input_sha256": "b36a4a7d23179e81bdc0e543bcd569ebe4fc6283e3899083cc339127440a684f",
+            "label_avoid_boxes_sha256": "1025d0f4c2df436d1bd3d9ac41e9a22e2d80d7fa2305c084fe5ecde26a238cb7",
+            "command_count": 832
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 0,
+          "first_changed_commands": []
+        },
+        "no_fx": {
+          "unchanged": true,
+          "old": {
+            "commands_sha256": "3bd0cbbdb982149a5f48d3c225eb6832df16077ceb4a2a69698fcc869a2cace3",
+            "native_input_sha256": "6e1f1ea4e2284e61c2e78de13e356b9e5b5deffcbcc69eaec30c7604374c3ccb",
+            "label_avoid_boxes_sha256": "1025d0f4c2df436d1bd3d9ac41e9a22e2d80d7fa2305c084fe5ecde26a238cb7",
+            "command_count": 830
+          },
+          "current": {
+            "commands_sha256": "3bd0cbbdb982149a5f48d3c225eb6832df16077ceb4a2a69698fcc869a2cace3",
+            "native_input_sha256": "6e1f1ea4e2284e61c2e78de13e356b9e5b5deffcbcc69eaec30c7604374c3ccb",
+            "label_avoid_boxes_sha256": "1025d0f4c2df436d1bd3d9ac41e9a22e2d80d7fa2305c084fe5ecde26a238cb7",
+            "command_count": 830
+          },
+          "label_avoid_boxes_unchanged": true,
+          "changed_command_count": 0,
+          "first_changed_commands": []
+        }
+      },
+      "unchanged_in_both_modes": true
+    }
+  ],
+  "reuse_eligible_frames": [
+    230,
+    897,
+    946,
+    1013,
+    1080
+  ],
+  "rerender_required_frames": [
+    0,
+    110,
+    285,
+    516,
+    660,
+    720,
+    805
+  ],
+  "scope_limitations": [
+    "Render input identity does not assert PNG pixel hash equality or visual/audio approval.",
+    "Reuse requires downloaded artifacts from exact old run/head, validated PNG hashes/dimensions/settings and same Blender/runtime/font environment.",
+    "Changed frames require frozen-current-source renders; preserve original artifact provenance."
+  ],
+  "metadata_only_extensions": [
+    {
+      "verification": "R03_METADATA_ONLY_EXTENSION",
+      "status": "PASS",
+      "created_utc": "2026-12-11T16:02:37.358508+00:00",
+      "prior_receipt_sha256": "1ea86b3712f98a3404a598bc110b50107a67a68362da0d60d5327f6ad9bb4399",
+      "from_revision": "r02",
+      "to_revision": "r03",
+      "motion_sha256": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
+      "metadata_exception": {
+        "path": "ep01/ep01_contract.py",
+        "sole_change": "REVISION = 'r02' -> REVISION = 'r03'",
+        "old_sha256": "94a38c756511d4aa8c3fafcab9dff59dc085fbfb7e57d0c7b77afa342e07836c",
+        "new_sha256": "700c77b8e6a9ee4b443bb7d437b31fbe42f93bd22cac294f6b8895b413dd5fa2",
+        "old_git_blob_sha": "b025cb53464a0a8a8f7e402afe4dfa8b14f4b127",
+        "new_git_blob_sha": "958f6a1a9b93a3b28805804f557e3b38f2261257",
+        "normalization_proof": "Replacing the single r03 REVISION assignment with r02 produces the exact prior SHA256 and exact Git blob. Events, beats, seed and every other byte are unchanged.",
+        "affects_rendering": false
+      },
+      "other_dependencies": [
+        {
+          "path": "ep01/base_motion.py",
+          "sha256": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+          "unchanged": true
+        },
+        {
+          "path": "ep01/base_props.py",
+          "sha256": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+          "unchanged": true
+        },
+        {
+          "path": "ep01/canvas.py",
+          "sha256": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+          "unchanged": true
+        },
+        {
+          "path": "ep01/ep01_props.py",
+          "sha256": "63488d0e655b772c35b8af1d07939a56eaf5dca3ee3482e8fcc6d13b1ec759bd",
+          "unchanged": true
+        },
+        {
+          "path": "ep01/ep01_stage.py",
+          "sha256": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+          "unchanged": true
+        },
+        {
+          "path": "ep01/render.py",
+          "sha256": "b3d60ee1f6a59b271a903aceb83ac3472b3f17a05092ab7dd968bf3895501be9",
+          "unchanged": true
+        },
+        {
+          "path": "ep01/render_request.json",
+          "sha256": "10170ffab748167f928bb62e3a4e8a3e69ece79f9b5642cba8d51155c165359f",
+          "unchanged": true
+        },
+        {
+          "path": "ep01/renderer_base.py",
+          "sha256": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+          "unchanged": true
+        },
+        {
+          "path": "ep01/stage.py",
+          "sha256": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365",
+          "unchanged": true
+        }
+      ],
+      "prepared_request": {
+        "path": "/workspace/scratch/0d8a68b1972a/ep01/G1_R03_REQUEST_PREPARED.json",
+        "sha256": "436e627fedb4beff79bc83f1cb77b47f4f8b5e49a94a912862b13310b597db9a",
+        "frame_scope": [
+          0,
+          110,
+          285,
+          516,
+          660,
+          720,
+          805
+        ],
+        "same_native_settings": true,
+        "settings_comparison": {
+          "width": {
+            "r02": 1080,
+            "r03_prepared": 1080,
+            "equal": true
+          },
+          "height": {
+            "r02": 1920,
+            "r03_prepared": 1920,
+            "equal": true
+          },
+          "fps": {
+            "r02": 30,
+            "r03_prepared": 30,
+            "equal": true
+          },
+          "samples": {
+            "r02": 32,
+            "r03_prepared": 32,
+            "equal": true
+          },
+          "threads": {
+            "r02": 4,
+            "r03_prepared": 4,
+            "equal": true
+          },
+          "seed": {
+            "r02": 411201,
+            "r03_prepared": 411201,
+            "equal": true
+          },
+          "no_fx": {
+            "r02": false,
+            "r03_prepared": false,
+            "equal": true
+          },
+          "paired_no_fx": {
+            "r02": true,
+            "r03_prepared": true,
+            "equal": true
+          },
+          "frame_count": {
+            "r02": 1107,
+            "r03_prepared": 1107,
+            "equal": true
+          },
+          "runner_profile": {
+            "r02": "standard_public_cpu",
+            "r03_prepared": "standard_public_cpu",
+            "equal": true
+          }
+        }
+      },
+      "verification_method": "Fresh isolated Python process with live r03 contract and same frozen motion invokes render.assemble_canvas for all12frames in beauty/no-FX; ordered command SHA256 and native labelavoid hashes compared to prior frozen-current receipt values.",
+      "frames": [
+        {
+          "frame": 0,
+          "modes": {
+            "beauty": {
+              "commands_sha256": "ad2d77bff35d98af9bdb4e339c1b5f2f2698ed1575fc4f6d7971892affabc9c6",
+              "native_input_sha256": "eaaca260d8fe01c19afcba43013725b0f3c35186d07d4ca7399594ada6236760",
+              "label_avoid_boxes_sha256": "235cd74a9eea7986b9199178ffd9d0b259b4d731e7df7a8bfa74f53e2430925e",
+              "command_count": 1116,
+              "equal_to_prior_frozen_current": true
+            },
+            "no_fx": {
+              "commands_sha256": "eea342a1b87a37991e135a605abd535c4f3d8937a1fdb6f448df05cb71e88ef4",
+              "native_input_sha256": "b1f1a25d2ff869c6d2dafc9a46449e239f9a454fe242497c8240b5cac66c521d",
+              "label_avoid_boxes_sha256": "235cd74a9eea7986b9199178ffd9d0b259b4d731e7df7a8bfa74f53e2430925e",
+              "command_count": 1114,
+              "equal_to_prior_frozen_current": true
+            }
+          }
+        },
+        {
+          "frame": 110,
+          "modes": {
+            "beauty": {
+              "commands_sha256": "9eee54f844fcc2581b3cd692094609bc4551f100381925407d451c5f71845a9c",
+              "native_input_sha256": "1a3718cf9023fba4c5c27d1be1fa84a8534b9208816851abed571a4f03d2860f",
+              "label_avoid_boxes_sha256": "9f371d5c12b02c939961ff42479cd3c51a13ba8b779e0b3c61c710b001f54df2",
+              "command_count": 1115,
+              "equal_to_prior_frozen_current": true
+            },
+            "no_fx": {
+              "commands_sha256": "cf8f60b5ce37eba0c95ec681d2c859619d6384316ea90117d83ab6a57505ca1b",
+              "native_input_sha256": "c1c789372a8c810c2f482bcb214da08bd87bf37bbb8f60ce8eee03653c8fd3f3",
+              "label_avoid_boxes_sha256": "9f371d5c12b02c939961ff42479cd3c51a13ba8b779e0b3c61c710b001f54df2",
+              "command_count": 1109,
+              "equal_to_prior_frozen_current": true
+            }
+          }
+        },
+        {
+          "frame": 230,
+          "modes": {
+            "beauty": {
+              "commands_sha256": "5ee744febf97bf09ff1577eb010737bf6252c9b757e28103531f19f416f4802b",
+              "native_input_sha256": "758ffe3f8825b021a824e8ad6be0c6b5f9edec8c5f7866395ad5168198d3eb46",
+              "label_avoid_boxes_sha256": "dd11636f3f2b870a0123d5a6d26ed2c7a328e9dfef43ce60fd6332fe1a64c780",
+              "command_count": 1070,
+              "equal_to_prior_frozen_current": true
+            },
+            "no_fx": {
+              "commands_sha256": "d2f5c24d4596872dd08666539dbcb81c70112f58c1f03df91e3f0011d33fbf67",
+              "native_input_sha256": "a3e2e91a7f84c96e1239639abbc51ad21ec17ed5709d9898d8762a1ed0cbf536",
+              "label_avoid_boxes_sha256": "dd11636f3f2b870a0123d5a6d26ed2c7a328e9dfef43ce60fd6332fe1a64c780",
+              "command_count": 1063,
+              "equal_to_prior_frozen_current": true
+            }
+          }
+        },
+        {
+          "frame": 285,
+          "modes": {
+            "beauty": {
+              "commands_sha256": "daf5216c0714c56ea513de91aca577f628dda4e651c54541b05c5eb8357b097a",
+              "native_input_sha256": "14fade6577170648e4960aafbb176ab3c82ec09eedb02bb19a3c7cc2668b358a",
+              "label_avoid_boxes_sha256": "f4df7a3196a4d2a831612809d3c458d51c93463ee7a09cc2ac15c6c9ef8b3dd5",
+              "command_count": 1173,
+              "equal_to_prior_frozen_current": true
+            },
+            "no_fx": {
+              "commands_sha256": "74deac0e6f335452cb4815ce5d8e67cda8936ad9bf6bf14203b5b24a5f7ede37",
+              "native_input_sha256": "85841e9514ed35b80420d8fb7cbea99117b51084ce60c89737bda373d533c556",
+              "label_avoid_boxes_sha256": "f4df7a3196a4d2a831612809d3c458d51c93463ee7a09cc2ac15c6c9ef8b3dd5",
+              "command_count": 1171,
+              "equal_to_prior_frozen_current": true
+            }
+          }
+        },
+        {
+          "frame": 516,
+          "modes": {
+            "beauty": {
+              "commands_sha256": "9f5af42a6f505282c0aef46652f4c42adb3a160c9d1349a92f9a2bec60c121de",
+              "native_input_sha256": "9a716a2bddb0a3542ec2e7e43136a72e55e025f4300af24ab06818f91b0f0395",
+              "label_avoid_boxes_sha256": "a75f05ffbf5afe8a528d6a5571ea86897e509444aa89a5243c5108e6782af7af",
+              "command_count": 1061,
+              "equal_to_prior_frozen_current": true
+            },
+            "no_fx": {
+              "commands_sha256": "05b87b036624f329ce63d3222a7d925508926b6bc8cbb0a62aa25fb44f428c8d",
+              "native_input_sha256": "2a81a5a08ff33d3ab7739d453ea188dc975791a83ff71315381ce11e31f760ec",
+              "label_avoid_boxes_sha256": "a75f05ffbf5afe8a528d6a5571ea86897e509444aa89a5243c5108e6782af7af",
+              "command_count": 1059,
+              "equal_to_prior_frozen_current": true
+            }
+          }
+        },
+        {
+          "frame": 660,
+          "modes": {
+            "beauty": {
+              "commands_sha256": "0e6f071eaab56861529fd6cdbb939f1675368976b0822ee59f57839fd8be6af5",
+              "native_input_sha256": "83fb84024d8a47fa84dee41a21afcfca3f93e57934eb8f058ee1588a02c7433d",
+              "label_avoid_boxes_sha256": "4965aca732daa6310b07f05d5010c2fc30540672b5e1dfec93484f6f81301894",
+              "command_count": 995,
+              "equal_to_prior_frozen_current": true
+            },
+            "no_fx": {
+              "commands_sha256": "b4afa187ac5a222f66b233817e5e4ed510b23608612ac01efac7ac9d81640bbd",
+              "native_input_sha256": "9232cad58686e5919dcaa9bf62d5f713fb473dd71b0b0caac9ebabbaefa6b375",
+              "label_avoid_boxes_sha256": "4965aca732daa6310b07f05d5010c2fc30540672b5e1dfec93484f6f81301894",
+              "command_count": 992,
+              "equal_to_prior_frozen_current": true
+            }
+          }
+        },
+        {
+          "frame": 720,
+          "modes": {
+            "beauty": {
+              "commands_sha256": "dc0814e640f8ba7f30d7446f6b50f0d55295b15fc28d70cafa896291cb32e127",
+              "native_input_sha256": "05443b3ea659bb676dc076961746e8177127d516cab246e77dfba0c29d9adcd0",
+              "label_avoid_boxes_sha256": "d57b643b45532685a5a9e03a0c80b64fa1468dd35a86b11d972c6c786f57eb14",
+              "command_count": 1062,
+              "equal_to_prior_frozen_current": true
+            },
+            "no_fx": {
+              "commands_sha256": "6c29ab315f3ed79016d4fc024053aba3072f504d32e3d7cb3ba9c7ae7cec9271",
+              "native_input_sha256": "ba9e808646f14b678e5fb315c4c7ee971ea4a1398207107eb4825a4877bcfd28",
+              "label_avoid_boxes_sha256": "d57b643b45532685a5a9e03a0c80b64fa1468dd35a86b11d972c6c786f57eb14",
+              "command_count": 1053,
+              "equal_to_prior_frozen_current": true
+            }
+          }
+        },
+        {
+          "frame": 805,
+          "modes": {
+            "beauty": {
+              "commands_sha256": "6ed088cd70dd366f1ae1b7ab70db25932d18a162e6a1e714f577525c3fea3762",
+              "native_input_sha256": "dc635535c92a5ef3af3c0266b819088d411b07d23e7ec34904a00ecfb98269df",
+              "label_avoid_boxes_sha256": "79236cd39b0ce0ffe0c03d0bb42dccad1762264e54ba3e4ea4b2b9867054d5f3",
+              "command_count": 988,
+              "equal_to_prior_frozen_current": true
+            },
+            "no_fx": {
+              "commands_sha256": "e485419fd44cea4630a748081063d45f9b8abd96c7fb2feaa130e78736266ad0",
+              "native_input_sha256": "4fdf1335004da3f1189ee5aeae0c23ebd9ddb5d95ad24680c9776fce70e651e1",
+              "label_avoid_boxes_sha256": "79236cd39b0ce0ffe0c03d0bb42dccad1762264e54ba3e4ea4b2b9867054d5f3",
+              "command_count": 986,
+              "equal_to_prior_frozen_current": true
+            }
+          }
+        },
+        {
+          "frame": 897,
+          "modes": {
+            "beauty": {
+              "commands_sha256": "5827d510e0743e04df2dd697b27a29b93bb44bd13e55831083be1d53ed2eb5db",
+              "native_input_sha256": "8ae20fd8b81a6fbc344318df105cb279989486802da941fe68f02be837e9c790",
+              "label_avoid_boxes_sha256": "c852729d28103c5f99bb66a160365e5556d4d49aa0d7bfc5d7fc5985518451e5",
+              "command_count": 936,
+              "equal_to_prior_frozen_current": true
+            },
+            "no_fx": {
+              "commands_sha256": "f8acfaaac998be3c2818981adc5ceb1a25e4e98f58dca8d8ddf11db91f80e319",
+              "native_input_sha256": "d166469b974f9d315daa97464dfd1b7d46452c555b2fbb20aea6e14f927b18c2",
+              "label_avoid_boxes_sha256": "c852729d28103c5f99bb66a160365e5556d4d49aa0d7bfc5d7fc5985518451e5",
+              "command_count": 934,
+              "equal_to_prior_frozen_current": true
+            }
+          }
+        },
+        {
+          "frame": 946,
+          "modes": {
+            "beauty": {
+              "commands_sha256": "a53ad0fd3d6a8e9a260af8622a1089c546a3d772a5ceb2bae423b890d925771b",
+              "native_input_sha256": "d948289ee2ad86500c3c99cf47cf6fbb439cc662dda5ebdd911b83886041d6ae",
+              "label_avoid_boxes_sha256": "b3c19368a4e6a27b4e89c0451ba74c22d54e10a4a51b9c6ebfdccaa6f95607bc",
+              "command_count": 918,
+              "equal_to_prior_frozen_current": true
+            },
+            "no_fx": {
+              "commands_sha256": "14694532b6ce2ee2683b5a90421eb604a352b4c68020d976f3589313180f6c3f",
+              "native_input_sha256": "397baafc3f9c98de27898005bc5368b3a8820364ec16049636fff067d9ddbaae",
+              "label_avoid_boxes_sha256": "b3c19368a4e6a27b4e89c0451ba74c22d54e10a4a51b9c6ebfdccaa6f95607bc",
+              "command_count": 915,
+              "equal_to_prior_frozen_current": true
+            }
+          }
+        },
+        {
+          "frame": 1013,
+          "modes": {
+            "beauty": {
+              "commands_sha256": "01f28f6a079e3d636214436b7712c51053248abefe505ffee094994462d522c4",
+              "native_input_sha256": "9aed6b10021192fe8195d6b945523aae2b5f2aa39928d93762bbbd11a5243ee3",
+              "label_avoid_boxes_sha256": "a07917f638ebf281e9ba5c881ed0e6d3f7be2dedf15919aed90b2b88ae2768ce",
+              "command_count": 881,
+              "equal_to_prior_frozen_current": true
+            },
+            "no_fx": {
+              "commands_sha256": "167a10c0de76e21aaeffbdbf9372b7fc6077b3299e7f6cc2fce3d485970e8a82",
+              "native_input_sha256": "60ad2fd62df0646e72db7f93a544600ac3085608ffd10f5f101bb998de85a588",
+              "label_avoid_boxes_sha256": "a07917f638ebf281e9ba5c881ed0e6d3f7be2dedf15919aed90b2b88ae2768ce",
+              "command_count": 879,
+              "equal_to_prior_frozen_current": true
+            }
+          }
+        },
+        {
+          "frame": 1080,
+          "modes": {
+            "beauty": {
+              "commands_sha256": "7aec41004215965195adf93044eac4100bc35cde00a14264e1b1986b83acb0b3",
+              "native_input_sha256": "b36a4a7d23179e81bdc0e543bcd569ebe4fc6283e3899083cc339127440a684f",
+              "label_avoid_boxes_sha256": "1025d0f4c2df436d1bd3d9ac41e9a22e2d80d7fa2305c084fe5ecde26a238cb7",
+              "command_count": 832,
+              "equal_to_prior_frozen_current": true
+            },
+            "no_fx": {
+              "commands_sha256": "3bd0cbbdb982149a5f48d3c225eb6832df16077ceb4a2a69698fcc869a2cace3",
+              "native_input_sha256": "6e1f1ea4e2284e61c2e78de13e356b9e5b5deffcbcc69eaec30c7604374c3ccb",
+              "label_avoid_boxes_sha256": "1025d0f4c2df436d1bd3d9ac41e9a22e2d80d7fa2305c084fe5ecde26a238cb7",
+              "command_count": 830,
+              "equal_to_prior_frozen_current": true
+            }
+          }
+        }
+      ],
+      "all_24_native_input_hashes_equal": true,
+      "reuse_eligible_frames_unchanged": [
+        230,
+        897,
+        946,
+        1013,
+        1080
+      ],
+      "rerender_required_frames_unchanged": [
+        0,
+        110,
+        285,
+        516,
+        660,
+        720,
+        805
+      ],
+      "conditions": "This metadata-only exception preserves the prior scoped input-identity finding. Reuse still requires downloaded original-run/head receipts, PNG/hash/settings/runtime/font validation; it does not grant pixel-equality or visual/audio approval."
+    }
+  ]
+}

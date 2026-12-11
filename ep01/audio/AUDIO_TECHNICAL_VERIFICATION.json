@@ -1,0 +1,206 @@
+{
+  "revision": "r03",
+  "motion_sha256": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
+  "listening_status": "NOT_TESTED",
+  "SFX_ONLY.wav": {
+    "sha256": "e7fcb9adf542b88c0cead535b5447dbb61b5cc6e74c04dcf385723eb28e09152",
+    "ffmpeg_ebur128_summary": "Integrated loudness:\n    I:         -29.1 LUFS\n    Threshold: -39.9 LUFS\n\n  Loudness range:\n    LRA:        13.9 LU\n    Threshold: -49.8 LUFS\n    LRA low:   -36.9 LUFS\n    LRA high:  -23.0 LUFS\n\n  True peak:\n    Peak:       -6.0 dBFS",
+    "wav": {
+      "frames": 1771200,
+      "sample_rate": 48000,
+      "channels": 2,
+      "sample_width_bytes": 2
+    }
+  },
+  "PRIVATE_SOURCE_REFERENCE_PLUS_SFX.wav": {
+    "sha256": "f72154ecd464d82587443d81ab9f7fda86e19e618cf9a51db989c0d3c187a2b5",
+    "ffmpeg_ebur128_summary": "Integrated loudness:\n    I:         -19.0 LUFS\n    Threshold: -29.1 LUFS\n\n  Loudness range:\n    LRA:         5.8 LU\n    Threshold: -38.9 LUFS\n    LRA low:   -23.2 LUFS\n    LRA high:  -17.4 LUFS\n\n  True peak:\n    Peak:       -5.5 dBFS",
+    "wav": {
+      "frames": 1771200,
+      "sample_rate": 48000,
+      "channels": 2,
+      "sample_width_bytes": 2
+    }
+  },
+  "CLOCK_GAG_SFX_REVIEW.wav": {
+    "sha256": "e709933f7b0b5ed3bf129bee223bed6a2fa683c31c4b17aa6a1de5d4e1293899",
+    "ffmpeg_ebur128_summary": "Integrated loudness:\n    I:         -21.9 LUFS\n    Threshold: -33.0 LUFS\n\n  Loudness range:\n    LRA:         6.2 LU\n    Threshold: -44.2 LUFS\n    LRA low:   -29.3 LUFS\n    LRA high:  -23.1 LUFS\n\n  True peak:\n    Peak:       -6.0 dBFS",
+    "wav": {
+      "frames": 192000,
+      "sample_rate": 48000,
+      "channels": 2,
+      "sample_width_bytes": 2
+    }
+  },
+  "primary_contact_sample_alignment": [
+    {
+      "cue": "trophy_pop",
+      "event": "trophy_touch",
+      "frame": 128,
+      "sample": 204800,
+      "onset_offset_samples": 1,
+      "frame_alignment_error": 0.0
+    },
+    {
+      "cue": "shoulder_assist",
+      "event": "mirror_assist",
+      "frame": 208,
+      "sample": 332800,
+      "onset_offset_samples": 1,
+      "frame_alignment_error": 0.0
+    },
+    {
+      "cue": "mirror_shatter",
+      "event": "mirror_break",
+      "frame": 230,
+      "sample": 368000,
+      "onset_offset_samples": 1,
+      "frame_alignment_error": 0.0
+    },
+    {
+      "cue": "parry_wood",
+      "event": "npc_parry",
+      "frame": 285,
+      "sample": 456000,
+      "onset_offset_samples": 1,
+      "frame_alignment_error": 0.0
+    },
+    {
+      "cue": "dodge_scuff",
+      "event": "npc_dodge",
+      "frame": 310,
+      "sample": 496000,
+      "onset_offset_samples": 7,
+      "frame_alignment_error": 0.0
+    },
+    {
+      "cue": "kick_metal",
+      "event": "npc_kick",
+      "frame": 338,
+      "sample": 540800,
+      "onset_offset_samples": 1,
+      "frame_alignment_error": 0.0
+    },
+    {
+      "cue": "clock_alarm_setup",
+      "event": "clock_setup",
+      "frame": 470,
+      "sample": 752000,
+      "onset_offset_samples": 1,
+      "frame_alignment_error": 0.0
+    },
+    {
+      "cue": "motivation_trip",
+      "event": "trip",
+      "frame": 510,
+      "sample": 816000,
+      "onset_offset_samples": 7,
+      "frame_alignment_error": 0.0
+    },
+    {
+      "cue": "discipline_catch_friend",
+      "event": "support",
+      "frame": 516,
+      "sample": 825600,
+      "onset_offset_samples": 1,
+      "frame_alignment_error": 0.0
+    },
+    {
+      "cue": "chain_attach",
+      "event": "chain_attach",
+      "frame": 560,
+      "sample": 896000,
+      "onset_offset_samples": 1,
+      "frame_alignment_error": 0.0
+    },
+    {
+      "cue": "rescue_grab",
+      "event": "hand_grab",
+      "frame": 600,
+      "sample": 960000,
+      "onset_offset_samples": 1,
+      "frame_alignment_error": 0.0
+    },
+    {
+      "cue": "chain_snap",
+      "event": "chain_break",
+      "frame": 720,
+      "sample": 1152000,
+      "onset_offset_samples": 1,
+      "frame_alignment_error": 0.0
+    },
+    {
+      "cue": "hand_release",
+      "event": "hand_release",
+      "frame": 756,
+      "sample": 1209600,
+      "onset_offset_samples": 7,
+      "frame_alignment_error": 0.0
+    },
+    {
+      "cue": "shadow_block",
+      "event": "shadow_contact",
+      "frame": 805,
+      "sample": 1288000,
+      "onset_offset_samples": 1,
+      "frame_alignment_error": 0.0
+    },
+    {
+      "cue": "shadow_repel_hit",
+      "event": "shadow_repel",
+      "frame": 836,
+      "sample": 1337600,
+      "onset_offset_samples": 1,
+      "frame_alignment_error": 0.0
+    },
+    {
+      "cue": "clock_incoming",
+      "event": "clock_throw",
+      "frame": 878,
+      "sample": 1404800,
+      "onset_offset_samples": 82,
+      "frame_alignment_error": 0.0
+    },
+    {
+      "cue": "clock_catch",
+      "event": "clock_catch",
+      "frame": 897,
+      "sample": 1435200,
+      "onset_offset_samples": 1,
+      "frame_alignment_error": 0.0
+    },
+    {
+      "cue": "clock_throw_return",
+      "event": "clock_return",
+      "frame": 929,
+      "sample": 1486400,
+      "onset_offset_samples": 82,
+      "frame_alignment_error": 0.0
+    },
+    {
+      "cue": "clock_BONG",
+      "event": "clock_hit",
+      "frame": 946,
+      "sample": 1513600,
+      "onset_offset_samples": 1,
+      "frame_alignment_error": 0.0
+    },
+    {
+      "cue": "motivation_last_block",
+      "event": "final_block",
+      "frame": 984,
+      "sample": 1574400,
+      "onset_offset_samples": 1,
+      "frame_alignment_error": 0.0
+    },
+    {
+      "cue": "discipline_final_push",
+      "event": "final_push",
+      "frame": 1013,
+      "sample": 1620800,
+      "onset_offset_samples": 1,
+      "frame_alignment_error": 0.0
+    }
+  ],
+  "metadata_revision_note": "Episode metadata advanced to r03; waveform hashes verified unchanged from the previous technical measurement."
+}

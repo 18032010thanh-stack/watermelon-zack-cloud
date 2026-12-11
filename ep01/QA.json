@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "episode_id": "EP01_DISCIPLINE_MOTIVATION",
-  "revision": "r02",
-  "stage": "G1_STILLS_REQUESTED",
+  "revision": "r03",
+  "stage": "G1_CORRECTION_RENDER_PREPARED",
   "status_values": [
     "PASS",
     "FAIL",
@@ -232,7 +232,7 @@
   ],
   "approved_by": null,
   "approval_scope": null,
-  "next_action": "Finish known major motion repairs, render12 paired Blender5.0.1 native stills, then motion proofs and complete low preview for audiovisual review.",
+  "next_action": "Render seven changed native still pairs, validate original and correction artifacts, inspect G1, then render bounded motion proofs. Actual listening remains NOT_TESTED.",
   "review_authority": "AI_SELF_REVIEW_IF_FULL_TASK",
   "task_scope": "full_production",
   "reviewed_revision": null,
@@ -273,5 +273,6 @@
   ],
   "user_approval_status": "NOT_REQUESTED",
   "publication_authorization": false,
-  "motion_source_sha256": "3634303f7515fb381bb7492d945b6624cf7d21304054d0630037fe23806c0444"
+  "motion_source_sha256": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
+  "source_change_summary": "Global pose interpolation and elbow continuity repair after r02 dispatch; G1 unchanged-input reuse assessed per frame in qa/REUSE_SCOPE.json."
 }

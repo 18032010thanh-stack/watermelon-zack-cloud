@@ -2,7 +2,7 @@
   "schema_version": 3,
   "status": "IMPLEMENTED_UNDER_REVIEW",
   "episode_id": "EP01_DISCIPLINE_MOTIVATION",
-  "revision": "r02",
+  "revision": "r03",
   "user_idea": "Execute the supplied final EP01 script with all Master V3 rules.",
   "theme": "Discipline supports motivation",
   "message_one_sentence": "Motivation starts; discipline continues and helps motivation recover.",

@@ -1,16 +1,11 @@
-# EP01 checkpoint
+# EP01 production checkpoint — r03
 
-Task: full production under Master V3. Current stage: implemented story, repairing first authoring defects before G1 native review.
+User authorization: plan and full EP01 production under Master V3. Public task branch: stair-forward-ep01-20261211 in 18032010thanh-stack/watermelon-zack-cloud. Master source preserved.
 
-Repository: 18032010thanh-stack/watermelon-zack-cloud
-Branch: stair-forward-ep01-20261211
-Initial source-only commit: 7a6f7784f5f0a8e770ecb66fe85c32c7895d8b6b
-No render request dispatched at this checkpoint.
+Implemented: twelve scenes over 1107 frames/36.9s, code/Blender geometry, independent white/yellow movement, trophy/mirror/NPC obstacles, grounded rescue and chain break, persistent clock throw/catch/return, ending message, original synthesized SFX with shared contact timing. Frozen motion SHA256 e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88. r03 metadata aligns audio and episode; SFX waveform unchanged at e7fcb9adf542b88c0cead535b5447dbb61b5cc6e74c04dcf385723eb28e09152.
 
-Completed: Master integrity/selftest/V10 source-lock checks; explicit12-beat plan; procedural stage+3actors+props; authored state/contact paths; real synthesized SFX and cue files; native backend integration smoke. Known authoring errors and their actual measurements are in QA.json.
+Original G1 commit 003cd71496b828ee36075d38470513f7e8025b6b, run48819169335. Local smoke used verified Blender5.0.1 at native1080x1920/32samples. GitHub G1 has produced artifacts but none downloaded/validated yet. r03 fixes seven changed still pairs; scoped reuse of F230/F897/F946/F1013/F1080 requires original receipt/PNG/settings validation. Proof: qa/REUSE_SCOPE.json. No mixing without evidence.
 
-The pinned Blender5.0.1 archive is verified for local smoke parity; final production target remains standard public GitHub Actions CPU. Initial 4.3.2 smoke is not counted as G1. Source music is private and unverified; do not put it on public GitHub.
+Current blockers: GitHub connector cannot download binary ZIPs; browser sign-in form auto-review rejected because authentication method not explicitly selected. User has been asked for secure sign-in method, manual takeover or attaching downloaded artifact ZIPs. No credentials collected. Actual audio input unavailable, so listening/playback NOT_TESTED. Music source mix contains prior-story SFX; exact clean music and release rights unresolved. Keep private music off public repository.
 
-Full-native request is locked behind real current-revision G1–G3 PASS. Audio listening is unavailable in this model and must remain NOT_TESTED. Neither codec checks nor frame sheets constitute real1x audiovisual review.
-
-Next: complete motion fixes, update source revision, native still pairs, proof clips, full low preview; preserve all exact output identities. Final awaits actual required review and appropriate clean music.
+Next: retrieve and validate G1 artifacts; inspect actual paired stills; render bounded motion proof clips with real SFX; full low preview only after required preceding self-checks. Final1080p dispatch remains guarded by current-revision G1–G3 PASS and no unresolved serious issues. Do not invent approval, listening or final completion.

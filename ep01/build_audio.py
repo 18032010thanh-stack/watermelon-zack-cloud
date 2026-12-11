@@ -273,19 +273,22 @@ def cues_base():
     cue("mirror_punch_air",225,"mirror_punch","FOLEY","whoosh",-17,0)
     cue("mirror_shatter",230,"mirror_contact","IMPACT","glass_break",-8,.2)
     cue("mirror_shards_1",236,"mirror_shards_fall","IMPACT","glass_tinkle",-22,.2)
-    cue("mirror_shards_2",245,"mirror_shards_land","IMPACT","glass_tinkle",-26,-.05)
+    cue("mirror_shards_2",245,"mirror_shards_fall","IMPACT","glass_tinkle",-26,-.05,
+        "Airborne glass cascade; no unmeasured stair landing is asserted")
     cue("crowd_arrival",256,"crowd_spawn","MAGIC","summon",-25,.4)
     cue("crowd_murmur",263,"crowd_taunt","AMBIENCE","crowd_murmur",-30,.1)
     cue("obstacle_wood_flight",278,"npc_wood_throw","FOLEY","whoosh",-21,.5)
     cue("parry_wood",285,"npc_parry","IMPACT","wood_hit",-13,-.05)
-    cue("wood_fall",296,"npc_wood_fall","IMPACT","wood_hit",-24,-.55)
+    cue("wood_fall_air",296,"npc_wood_fall","FOLEY","whoosh",-28,-.55)
     cue("obstacle_stone_flight",305,"npc_stone_throw","FOLEY","whoosh",-19,.45)
     cue("dodge_scuff",310,"npc_dodge","FOLEY","scuff",-20,-.05)
-    cue("stone_miss_land",318,"npc_stone_land","IMPACT","stone_hit",-16,-.5)
+    cue("stone_miss_air",318,"npc_stone_fall","FOLEY","whoosh_throw",-23,-.5,
+        "Stone misses and continues falling; geometry exposes no measured ground contact")
     cue("obstacle_metal_flight",331,"npc_metal_throw","FOLEY","whoosh",-21,.4)
     cue("kick_air",335,"npc_kick","FOLEY","whoosh",-18,-.05)
     cue("kick_metal",338,"npc_kick_contact","IMPACT","metal_hit",-13,.15)
-    cue("metal_fall",350,"npc_metal_land","IMPACT","metal_hit",-23,-.55)
+    cue("metal_fall_rattle",350,"npc_metal_fall","IMPACT","metal_hit",-29,-.55,
+        "Quiet ringing tail from the already-struck metal object, not a new stair impact")
     for i,frame in enumerate((372,404,436)):
         cue(f"fatigue_breath_{i}",frame,"motivation_fatigue","FOLEY","breath",-29,.05)
     for i,frame in enumerate((455,464)):
@@ -304,7 +307,7 @@ def cues_base():
     cue("chain_tension_2",684,"chain_tension","IMPACT","chain_tension",-21,-.1)
     cue("chain_snap",720,"chain_break","IMPACT","chain_snap",-9,-.05)
     cue("chain_drop_1",725,"chain_broken_end_fall","IMPACT","chain_drop",-22,-.35)
-    cue("chain_drop_2",737,"chain_links_land","IMPACT","chain_drop",-25,-.55)
+    cue("chain_drop_2",737,"chain_links_fall_rattle","IMPACT","chain_drop",-25,-.55)
     cue("rescue_recovery",748,"motivation_recovery","FOLEY","breath",-30,.0)
     cue("hand_release",756,"rescue_hand_release","FOLEY","scuff",-29,-.1)
     cue("shadow_summon",784,"shadow_spawn","MAGIC","summon",-21,.5)
@@ -323,7 +326,8 @@ def cues_base():
         "Exact head contact, no pre-hit sound; 1.62s metallic bowl decay, not an explosion")
     cue("clock_bounce",957,"clock_rebound","COMEDY_SFX","metal_hit",-21,.45)
     cue("distraction_gag_fall",960,"clock_distraction_fall","IMPACT","body_hit",-20,.4)
-    cue("clock_ground",967,"clock_land","COMEDY_SFX","metal_hit",-26,.55)
+    cue("clock_fall_rattle",967,"clock_airborne_rattle","COMEDY_SFX","tick",-29,.55,
+        "Loose clock mechanism rattles during fall; no ground-contact cue without a landing event")
     cue("distraction_last_swing",979,"distraction_last_attack","FOLEY","whoosh",-21,.4)
     cue("motivation_last_block",984,"motivation_final_block","IMPACT","body_hit",-13,.1)
     cue("discipline_push_air",1008,"discipline_final_push","FOLEY","whoosh",-18,.1)
@@ -339,7 +343,13 @@ def motion_steps(cues):
     Deliberately no made-up default cadence: missing API is explicitly reported.
     """
     try:
-        motion = importlib.import_module("ep01_motion")
+        # Freeze one source snapshot: an editor may be changing the live file
+        # while the independent audio task runs. Receipt hash must identify the
+        # bytes actually executed, not a later read of the mutable file.
+        from types import ModuleType
+        motion_source = (ROOT/"ep01_motion.py").read_bytes()
+        motion = ModuleType("audio_frozen_ep01_motion")
+        exec(compile(motion_source,str(ROOT/"ep01_motion.py"),"exec"),motion.__dict__)
     except Exception as e:
         return {"status":"NOT_SYNCED", "reason":f"Animation API unavailable: {type(e).__name__}: {e}", "count":0}
     if not hasattr(motion,"scene_state"):
@@ -394,7 +404,7 @@ def motion_steps(cues):
             "method":"Grounded foot transitions swing/airborne to stance, only visible and forward-moving actors; actual jump landing",
             "opening_jump":{"takeoff_frame":jump_start,"landing_frame":jump_landing},
             "stage_source_sha256":sha(ROOT/"ep01_stage.py"),
-            "motion_source_sha256":sha(ROOT/"ep01_motion.py")}
+            "motion_source_sha256":hashlib.sha256(motion_source).hexdigest()}
 
 
 def remap_events(cues, event_overrides):

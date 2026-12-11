@@ -1,0 +1,220 @@
+{
+  "episode_id": "EP01_DISCIPLINE_MOTIVATION",
+  "revision": "r03",
+  "format": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "samples": 1771200,
+    "duration_s": 36.9,
+    "fps": 30,
+    "frame_count": 1107
+  },
+  "cue_count": 160,
+  "cue_status": "IMPLEMENTED_NOT_LISTENED",
+  "event_sync": {
+    "source": "ep01_contract.py",
+    "sha256": "700c77b8e6a9ee4b443bb7d437b31fbe42f93bd22cac294f6b8895b413dd5fa2",
+    "primary_contacts": 21,
+    "status": "SYNCED_TO_SHARED_EVENT_CONTRACT"
+  },
+  "motion_sync": {
+    "status": "SYNCED_TO_FOOT_CONTACT_STATES",
+    "count": 84,
+    "method": "Grounded foot transitions swing/airborne to stance, only visible and forward-moving actors; actual jump landing",
+    "opening_jump": {
+      "takeoff_frame": 39,
+      "landing_frame": 63
+    },
+    "stage_source_sha256": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+    "motion_source_sha256": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88"
+  },
+  "technical_status": "PASS",
+  "listening_status": "NOT_TESTED",
+  "picture_sync_review": "NOT_TESTED",
+  "public_music_rights": "UNVERIFIED",
+  "clean_music_file": null,
+  "release_status": "AUDIO_RELEASE_BLOCKED",
+  "sfx_rights": {
+    "method": "Original deterministic procedural audio synthesis from mathematical signals",
+    "third_party_recordings": false,
+    "external_sample_dependencies": [],
+    "source_code": "build_audio.py",
+    "use": "Created for this user and EP01; no third-party recording license required",
+    "music_rights_are_separate": true
+  },
+  "global_sfx_attenuation_db": 0.0,
+  "reference": {
+    "file_name": "MASTER_SOURCE_MIX.m4a",
+    "sha256": "81b031e6decc9b4a61a36e51f7762551606bdf5c55aafd940ca39824418013a9",
+    "edit_start_s": 0,
+    "duration_s": 36.9,
+    "gain_db": -7.0,
+    "clean_music": false,
+    "tempo_changed": false,
+    "time_stretch": false,
+    "private_only": true,
+    "publication_rights": "UNVERIFIED",
+    "legacy_sfx_presence": "POSSIBLE_NOT_LISTENED",
+    "music_identity": "UNVERIFIED",
+    "gag_duck": {
+      "contact_frame": 946,
+      "attack_ms": 20,
+      "hold_ms": 140,
+      "release_ms": 180,
+      "depth_db": 6
+    },
+    "additional_mix_attenuation_db": 0.0
+  },
+  "stats": {
+    "FOLEY": {
+      "samples": 1771200,
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 36.9,
+      "sample_peak_dbfs": -16.315,
+      "true_peak_4x_dbtp": -16.31,
+      "rms_dbfs": -41.156,
+      "finite": true,
+      "sample_clipping": false
+    },
+    "IMPACT": {
+      "samples": 1771200,
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 36.9,
+      "sample_peak_dbfs": -10.756,
+      "true_peak_4x_dbtp": -10.446,
+      "rms_dbfs": -41.162,
+      "finite": true,
+      "sample_clipping": false
+    },
+    "MAGIC": {
+      "samples": 1771200,
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 36.9,
+      "sample_peak_dbfs": -19.752,
+      "true_peak_4x_dbtp": -19.713,
+      "rms_dbfs": -44.712,
+      "finite": true,
+      "sample_clipping": false
+    },
+    "COMEDY_SFX": {
+      "samples": 1771200,
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 36.9,
+      "sample_peak_dbfs": -5.98,
+      "true_peak_4x_dbtp": -5.974,
+      "rms_dbfs": -35.626,
+      "finite": true,
+      "sample_clipping": false
+    },
+    "AMBIENCE": {
+      "samples": 1771200,
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 36.9,
+      "sample_peak_dbfs": -33.294,
+      "true_peak_4x_dbtp": -33.289,
+      "rms_dbfs": -60.045,
+      "finite": true,
+      "sample_clipping": false
+    },
+    "SFX_ONLY": {
+      "samples": 1771200,
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 36.9,
+      "sample_peak_dbfs": -5.98,
+      "true_peak_4x_dbtp": -5.974,
+      "rms_dbfs": -33.36,
+      "finite": true,
+      "sample_clipping": false
+    },
+    "PRIVATE_SOURCE_REFERENCE_PLUS_SFX": {
+      "samples": 1771200,
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 36.9,
+      "sample_peak_dbfs": -5.49,
+      "true_peak_4x_dbtp": -5.482,
+      "rms_dbfs": -20.144,
+      "finite": true,
+      "sample_clipping": false
+    },
+    "PRIVATE_MUSIC_REFERENCE_NOT_CLEAN": {
+      "samples": 1771200,
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 36.9,
+      "sample_peak_dbfs": -8.68,
+      "true_peak_4x_dbtp": -8.674,
+      "rms_dbfs": -20.352,
+      "finite": true,
+      "sample_clipping": false
+    }
+  },
+  "files": [
+    {
+      "file": "FOLEY.wav",
+      "bytes": 7084844,
+      "sha256": "923bff1ef724f5e97b09cfb2e0b6c41d9953771813387521a11fe106b4de5046",
+      "public_safe_no_third_party_samples": true
+    },
+    {
+      "file": "IMPACT.wav",
+      "bytes": 7084844,
+      "sha256": "f68a3209872b8e4a48e931da8b61a71255469b671c83bc842dd02293ac147bc7",
+      "public_safe_no_third_party_samples": true
+    },
+    {
+      "file": "MAGIC.wav",
+      "bytes": 7084844,
+      "sha256": "6d1808e967331e7ed7e15aaf042bd18f18e46be39d9858d194eed740955eda6a",
+      "public_safe_no_third_party_samples": true
+    },
+    {
+      "file": "COMEDY_SFX.wav",
+      "bytes": 7084844,
+      "sha256": "efd230c413611f1eaf46a1345334311b6a29df278939c167a9ba6798e0ecf61c",
+      "public_safe_no_third_party_samples": true
+    },
+    {
+      "file": "AMBIENCE.wav",
+      "bytes": 7084844,
+      "sha256": "60c05bfe80de21e1d99e56185b1d7dcb90bc8ae708cf73fe37e389b2129af7b8",
+      "public_safe_no_third_party_samples": true
+    },
+    {
+      "file": "SFX_ONLY.wav",
+      "bytes": 7084844,
+      "sha256": "e7fcb9adf542b88c0cead535b5447dbb61b5cc6e74c04dcf385723eb28e09152",
+      "public_safe_no_third_party_samples": true
+    },
+    {
+      "file": "CLOCK_GAG_SFX_REVIEW.wav",
+      "bytes": 768044,
+      "sha256": "e709933f7b0b5ed3bf129bee223bed6a2fa683c31c4b17aa6a1de5d4e1293899",
+      "public_safe_no_third_party_samples": true
+    },
+    {
+      "file": "PRIVATE_SOURCE_REFERENCE_PLUS_SFX.wav",
+      "bytes": 7084844,
+      "sha256": "f72154ecd464d82587443d81ab9f7fda86e19e618cf9a51db989c0d3c187a2b5",
+      "public_safe_no_third_party_samples": false
+    },
+    {
+      "file": "PRIVATE_MUSIC_REFERENCE_NOT_CLEAN.wav",
+      "bytes": 7084844,
+      "sha256": "b9431d185b15a798221ce7a8c0fc9a2695432615fd8c17e5379887d8a85bc4ef",
+      "public_safe_no_third_party_samples": false
+    }
+  ],
+  "limitations": [
+    "No available tool performs real audio listening; waveform and codec checks do not establish listening pass.",
+    "Supplied source is a private mixed reference with unknown song identity, uncleared music rights and possible old story SFX.",
+    "Private composite is for internal cue comparison only; it is not a release-ready music mix.",
+    "Footstep sync is numerical and must be reviewed against actual motion playback."
+  ]
+}

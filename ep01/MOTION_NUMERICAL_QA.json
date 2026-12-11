@@ -1,0 +1,35 @@
+{
+  "motion_sha256": "e98ef1d8c441a1d18ea930602cd8d9018cd2b5d83987ae0a95228d7bb3b93b88",
+  "tested_frames": 1107,
+  "max_shoulder_hand_reach_px": 143.33598716410273,
+  "arm_link_lengths_px": [
+    71.99999999999963,
+    72.00000000000044
+  ],
+  "max_declared_stance_error_px": 2.842170943040401e-14,
+  "max_contact_errors_by_id_px": {
+    "trophy_touch": 0,
+    "mirror_assist": 0,
+    "mirror_break": 0,
+    "npc_parry": 5.684341886080802e-14,
+    "npc_kick": 5.684341886080802e-14,
+    "clock_setup": 0,
+    "support": 0,
+    "chain_attach": 0,
+    "hand_grab": 0,
+    "chain_break": 0,
+    "hand_release": 0,
+    "shadow_contact": 0,
+    "shadow_support": 0,
+    "shadow_repel": 0,
+    "clock_throw": 0,
+    "clock_catch": 0,
+    "clock_return": 5.684341886080802e-14,
+    "clock_hit": 0,
+    "final_block": 0,
+    "final_push": 0
+  },
+  "motion_playback": "NOT_TESTED",
+  "auditory_review": "NOT_TESTED",
+  "note": "Global continuity metrics are in MOTION_GLOBAL_CONTINUITY.json. Numerical checks do not approve final playback."
+}

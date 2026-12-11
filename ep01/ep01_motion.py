@@ -61,6 +61,18 @@ def mix(a,b,t): return (a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)
 def distance(a,b): return math.hypot(a[0]-b[0],a[1]-b[1])
 
 
+def arm_path(shoulder,a,b,t,side='near'):
+    """Interpolate a hand around its shoulder, avoiding the folded IK singularity."""
+    if t<=0:return a
+    if t>=1:return b
+    # Fixed-side quadratic control avoids atan2/shortest-arc branch switches.
+    # All three control points remain inside the144px reach disk.
+    control=add(shoulder,(100 if side=='near' else -100,30))
+    u=1-t
+    return (a[0]*u*u+2*control[0]*u*t+b[0]*t*t,
+            a[1]*u*u+2*control[1]*u*t+b[1]*t*t)
+
+
 def keys(f, values, eased=False):
     if f<=values[0][0]: return float(values[0][1])
     for (a,va),(b,vb) in zip(values,values[1:]):
@@ -157,7 +169,7 @@ def _aim(p,target,amount,side='near',windup=0.,bend=1):
     normal=p[side+'_hand']
     if windup:
         normal=add(p['shoulder'],(-55*windup,70-35*windup))
-    _arm(p,side,mix(normal,target,amount),bend)
+    _arm(p,side,arm_path(p['shoulder'],normal,target,amount,side),bend)
 
 
 def _actor_core(frame,stage):
@@ -176,8 +188,8 @@ def _actor_core(frame,stage):
         run_weight=1-smooth((f-61)/14)
         m=_reshape(m,lean=.13*run_weight)
         run=.8*math.sin(f*.32)
-        _aim(m,add(m['shoulder'],(-64*run,20+45*run)),run_weight,'near',bend=-1)
-        _aim(m,add(m['shoulder'],(64*run,20-45*run)),run_weight,'far',bend=1)
+        _aim(m,add(m['shoulder'],(-64*run,55+35*run)),run_weight,'near',bend=-1)
+        _aim(m,add(m['shoulder'],(64*run,55-35*run)),run_weight,'far',bend=1)
         if 39<=f<=63:
             u=(f-39)/24
             lift=75*math.sin(math.pi*u)
@@ -194,7 +206,7 @@ def _actor_core(frame,stage):
     # Trophy lure / overreach / recovery.
     tr_center=add(stage.foot(actor_progress(128,'motivation')+1.12,.18),(0,-267))
     tr_grip=add(tr_center,(-52,-12))
-    if 93<=f<=149:
+    if 93<=f<=151:
         a=pulse(f,102,128,146)
         m=_reshape(m,hip=(18*a,0),lean=.19*a,crouch=8*a)
         _aim(m,tr_grip,a,'near',bend=1)
@@ -223,9 +235,9 @@ def _actor_core(frame,stage):
         h=_reshape(h,hip=(19*strike,0),lean=.09*strike,crouch=3*strike)
         target=mirror_hit
         rest=h['near_hand'];windup=add(h['shoulder'],(-53,54))
-        if f<222:hand=mix(rest,windup,smooth((f-214)/8))
-        elif f<=230:hand=mix(windup,target,smooth((f-222)/8))
-        else:hand=mix(target,rest,smooth((f-230)/18))
+        if f<222:hand=arm_path(h['shoulder'],rest,windup,smooth((f-214)/8))
+        elif f<=230:hand=arm_path(h['shoulder'],windup,target,smooth((f-222)/8))
+        else:hand=arm_path(h['shoulder'],target,rest,smooth((f-230)/18))
         _arm(h,'near',hand,1)
 
     # The three crowd obstacles are a parry, head duck, then kick.
@@ -271,7 +283,8 @@ def _actor_core(frame,stage):
         _aim(m,add(m['shoulder'],(104,3)),trip,'near',bend=1)
         if 508<=f<=533:
             support=add(m['shoulder'],(-7,22))
-            h=_reshape(h,hip=(12*trip,0),lean=.1*trip)
+            support_body=trip*smooth((f-508)/5)
+            h=_reshape(h,hip=(12*support_body,0),lean=.1*support_body)
             _aim(h,support,pulse(f,508,516,533),'near',bend=1)
 
     # Chain: both travel slows and motivation actually loses world steps.
