@@ -1,4 +1,4 @@
-# Newsroom rocking chair derivative
+# Newsroom rocking chair: V7 restoration and V6 history
 
 The newsroom uses **Rocking Chair** by **CreativeTrio**, published under
 **CC0-1.0** through Poly Pizza: <https://poly.pizza/m/Gnst85J3vK>.
@@ -10,7 +10,19 @@ Original file: `rocking_chair_creativetrio.glb`.
 Original SHA-256:
 `8f1c9c5e9072644aab9f12c35709d381d3d7fcbaec4b8a6df19d585d7f859703`.
 
-The original GLB is not edited. After importing and fitting the original to a
+## Current V7
+
+The original GLB and original rail/post geometry are retained. Every newsroom shot calls the adapter with `drop=0`. The editor pose is adjusted to the original arm rails; the sipping shot imports a separate real saucer and keeps it on the rail while only the cup is lifted. No replacement rail or furniture primitive is added.
+
+Geometry ray checks at world X=-1.5 found original rail top Z=3.4086 at Y=0.6, Z=3.4665 at Y=1.0, and Z=3.5264 at Y=1.4. The saucer is placed on that sloping support. The resulting images and moving hand/cup contact must still be reviewed in the native V7 render.
+
+The editor root Z=0.92 remains consistent across newsroom cuts, keeping the rotated thighs at the seat surface.
+
+## Historical V6 derivative, superseded in V7
+
+The following records the earlier repair for audit history; its one-stud lowering is no longer applied.
+
+The original GLB was not edited. After importing and fitting the original to a
 3.5-wide, 4.7-deep, 4.977-high footprint, the scene adapter
 `full_interior_sets.newsroom_rocker_low_arms` copies the imported mesh data and
 changes only four existing connected components. It reconnects coincident
@@ -45,7 +57,7 @@ primitive parts are added. The adapter checks that exactly two rails and two
 front posts were identified. A root-instance marker prevents applying the
 deformation twice to the same imported chair.
 
-Every newsroom shot uses this same derivative. The rail change is not tied to
+Every newsroom shot in V6 used this same derivative. The rail change is not tied to
 one camera or acting action. It lowers the existing armrests beneath the R6
 character's cup-holding arm and preserves the chair's width between cuts.
 Separately, `full_story.make_newsroom` places the seated editor at root Z 0.92

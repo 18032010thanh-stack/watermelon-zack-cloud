@@ -1,0 +1,40 @@
+{
+  "source": "https://polyhaven.com/a/cobblestone_floor_08",
+  "creator": "Rob Tuytel",
+  "license": "CC0",
+  "license_url": "https://polyhaven.com/license",
+  "public_page_links_verified": true,
+  "resolution_selection": "Published 1K option, direct CDN resolution path; API was unavailable and not retried",
+  "files": [
+    {
+      "file": "cobblestone_floor_08_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cobblestone_floor_08/cobblestone_floor_08_diff_1k.jpg",
+      "bytes": 585727,
+      "sha256": "ec131f7a99a1e7f9df25d4725609c55a6dad1df487630685e9a66ecbf41ec33a",
+      "resolution": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "file": "cobblestone_floor_08_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cobblestone_floor_08/cobblestone_floor_08_nor_gl_1k.jpg",
+      "bytes": 1002410,
+      "sha256": "26bfff70b266a4e86983814c7e56a9b48daf93cd34dcdc16a5db13e4fabcfbb6",
+      "resolution": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "file": "cobblestone_floor_08_rough_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cobblestone_floor_08/cobblestone_floor_08_rough_1k.jpg",
+      "bytes": 408718,
+      "sha256": "f92bcaf897cd98bc3cf11e6409b3e42145e7d0f659eaaad8807dfb0c5d16afc6",
+      "resolution": [
+        1024,
+        1024
+      ]
+    }
+  ]
+}

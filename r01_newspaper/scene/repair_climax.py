@@ -7,7 +7,7 @@ the imported asset catalogue. Dam, sluice, spillway and stage are story props.
 import math
 import random
 import bpy
-from mathutils import Vector
+from mathutils import Vector, Euler
 
 STAGE_CENTER = (-19.0, -27.0)
 STAGE_TOP = 2.0
@@ -19,18 +19,28 @@ FLOW_LENGTH = 49.0
 def flow_point(u, v=0.0, t=0.0):
     """Local water top, from the actual sill to the festival centre aisle."""
     spread=max(0,min(1,(u-.67)/.17));spread=spread*spread*(3-2*spread)
-    half = 3.8 + 7.1 * (u ** .72) + 16.0*spread
+    half = 3.2 + 7.7 * (u ** .72) + 16.0*spread
     z = .42 + 5.05 * max(0.0, 1.0-u/.36) ** 1.35
     z += .085 * math.sin(u*39+v*5+t*3) + .045*math.sin(u*81-v*8+t*5)
     z += .025*math.sin(u*151+v*19-t*8)
     return (v*half, -FLOW_LENGTH*u, z)
 
 
+def stage_wash_point(u,v,layer=0):
+    # The thrown torch and burning curtain are on the source's left side.
+    # Raise the wash before it crosses the actual right edge of the platform,
+    # carry it across the boards, then settle onto the left curtain's foot.
+    lift=max(0,min(1,u/.15));lift=lift*lift*(3-2*lift)
+    return (-7.6-17.6*u,-31.4+3.8*u+v*(.7+.45*u),
+            .6+1.5*lift+1.6*math.sin(math.pi*u)-layer*.24)
+
+
 def build(R):
-    rock=R.noise('rock','#565c66','#a7adb1',12,.94,.38)
+    from dam_surface_v7 import rock_material,rust_material,rock_chunk,surface_uv,festival_paving
+    rock=rock_material(R)
     stone=R.brick('dam_stone','#75847a','#a9ad98','#3d4943',.28)
     grass=R.noise('bank','#486d35','#82934c',1.8,.88,.2)
-    rust=R.noise('rust','#8b3925','#bd7240',8,.72,.28)
+    rust=rust_material(R)
     steel=R.material('valve_steel','#4b5953',.35)
     # Separate the rushing-water look from the pool's material. The source
     # shows pale translucent blue, not a dark metallic turquoise sheet.
@@ -57,23 +67,23 @@ def build(R):
                      for cx,cy,z,rx,ry,rz in banks]
             R.place('5003870763',(x,y,max(-.1,max(heights))-.65),scale=1.05+(i%3)*.12,yaw=i*37)
 
-    # Four structural pieces leave a genuinely empty 9 x 7.0 outlet through
-    # the entire 7-stud dam thickness. No black rectangle pasted on a wall.
-    for x in (-13.5,13.5):
-        R.box('dam_side_pier',(x,3,9),(18,7,18),stone,bevel=.15)
-    R.box('dam_outlet_header',(0,3,14.7),(9,7,6.6),stone,bevel=.12)
-    R.box('dam_outlet_sill',(0,3,2.2),(9,7,4.4),stone,bevel=.12)
+    # The central aperture and two smaller source-visible side apertures are
+    # real openings through the entire dam, with independent moving gates.
+    from side_outlets_v7 import build_wall as build_side_wall
+    build_side_wall(R,rock,rust,steel,rock_chunk)
+    R.box('dam_outlet_header',(0,3,14.7),(9,7,6.6),rock,bevel=.12)
+    R.box('dam_outlet_sill',(0,3,2.2),(9,7,4.4),rock,bevel=.12)
     rng=random.Random(814)
-    for row in range(10):
-        z=.9+row*1.72
-        for col in range(14):
-            x=-22.3+col*3.35+(1.65 if row%2 else 0)
-            if abs(x)>21.3 or (abs(x)<6.2 and 4.0<z<12.2):continue
-            ob=R.sphere('dam_facing_rock',(x,-.70-rng.uniform(0,.14),z),
-                        (1.82+rng.uniform(-.18,.18),.64+rng.uniform(-.10,.12),1.03+rng.uniform(-.15,.12)),rock,sub=2)
-            ob.rotation_euler.y=rng.uniform(-.16,.16)
-            ob.rotation_euler.z=rng.uniform(-.10,.10)
-            for face in ob.data.polygons:face.use_smooth=False
+    for col,x in enumerate((-20.1,-15.9,-11.7,-7.6,7.6,11.7,15.9,20.1)):
+        for row,(z,rz) in enumerate(((2.1,2.15),(6.35,2.22),(10.65,2.25),(15.05,2.95))):
+            if row in (1,2) and abs(x) in (11.7,15.9):continue
+            ob=rock_chunk(R,'dam_facing_fractured_rock',
+                          (x+rng.uniform(-.15,.15),-.48-rng.uniform(0,.18),z+rng.uniform(-.13,.13)),
+                          (2.12,.78+rng.uniform(-.08,.1),rz),rock,col*11+row)
+            ob.rotation_euler.y=rng.uniform(-.055,.055)
+    for i,x in enumerate((-3.02,0,3.02)):
+        rock_chunk(R,'outlet_header_fractured_rock',(x,-.48,14.88),(1.53,.8,3.18),rock,92+i)
+        rock_chunk(R,'outlet_sill_fractured_rock',(x,-.48,2.15),(1.53,.8,2.2),rock,102+i)
     R.box('outlet_tunnel_floor',(0,4,4.45),(8.9,12,.2),rock,bevel=.04)
     R.box('tunnel_rear_shadow',(0,9.05,8),(8.8,.08,7.2),R.material('tunnel_dark','#111d20'),bevel=0)
     R.box('dam_walkway',(0,4,17.85),(46,8,.5),R.noise('damtop','#697c53','#adb37c',4,.84,.15))
@@ -92,17 +102,21 @@ def build(R):
     for x in (-25,25):
         R.sphere('spillway_bank',(x,-9,1.6),(7,10,3),rock,sub=2)
     # Visible shallow channel supports the downhill sheet of water.
-    bed=[];faces=[]
-    for j in range(19):
-        u=j/18*.38
-        for v in (-1.12,1.12):
-            p=flow_point(u,v);bed.append((p[0],p[1]-1,p[2]-.65))
-    for j in range(18):a=j*2;faces.append((a,a+1,a+3,a+2))
+    bed=[];faces=[];nx,nz=13,31
+    for j in range(nz):
+        u=j/(nz-1)*.38
+        for i in range(nx):
+            v=-1.12+2.24*i/(nx-1);p=flow_point(u,v)
+            ridge=.18*math.sin(v*8+u*37)+.12*math.sin(v*21-u*52)
+            bed.append((p[0],p[1]-1,p[2]-.72+ridge))
+    for j in range(nz-1):
+        for i in range(nx-1):
+            a=j*nx+i;faces.extend([(a,a+1,a+nx+1),(a,a+nx+1,a+nx)])
     R.mesh('spillway_stone_channel',bed,faces,rock)
     R.rail(-22,22,.3,18);R.rail(-22,22,8,18)
     for x in (-16,15):R.place('15077974482',(x,5,18),scale=.48)
     gate=R.box('sluice_gate',(0,-1.42,8.0),(7.8,.45,7.2),rust,bevel=.09)
-    for x in (-4.8,4.8):R.box('gate_guides',(x,-1.4,11.9),(.45,.75,15.2),steel)
+    for x in (-4.8,4.8):R.box('gate_guides',(x,-1.4,11.9),(.16,.33,15.2),steel)
     for x in (-3.9,3.9):
         for z in (5.1,7.9,10.9):R.sphere('gate_rivet',(x,-.28,z-8.0),(.12,.075,.12),steel,gate,sub=1)
     R.STATE['gate']=gate
@@ -112,10 +126,27 @@ def build(R):
     # the clear water aperture and gate's travel path physically open.
     for side in (-1,1):
         for i,z in enumerate((5.35,7.55,9.8)):
-            ob=R.sphere('outlet_rock_edge',(side*5.30,-.34,z),(1.05,.90,1.35),rock,sub=2)
+            ob=rock_chunk(R,'outlet_rock_edge',(side*5.50,-.34,z),(.82,.90,1.25),rock,131+i+(side+1)*7)
             ob.rotation_euler.y=side*(.10+i*.03)
     for x,z in ((-2.8,11.58),(0,11.95),(2.8,11.58)):
-        R.sphere('outlet_rock_arch',(x,-.24,z),(2.0,.95,.92),rock,sub=2)
+        rock_chunk(R,'outlet_rock_arch',(x,-.24,z),(1.4,.85,.62),rock,156+int(x*2))
+    # Irregular lower edge of the real header: the source mouth has a rough
+    # arched rock silhouette beneath its raised gate, not a square lintel.
+    edge=[(-4.5,7.1),(-3.7,8.0),(-2.6,8.15),(-1.6,8.95),(-.4,9.30),
+          (.8,8.75),(2.0,8.95),(3.65,8.30),(4.5,7.15)]
+    av=[];af=[]
+    for y in (-.48,6.50):
+        for x,z in edge:av.extend([(x,y,z),(x,y,11.50)])
+    count=2*len(edge)
+    for j in range(len(edge)-1):
+        a=2*j;b=count+a
+        af.extend([(a,a+2,a+3,a+1),(b+1,b+3,b+2,b),
+                   (a,b,b+2,a+2),(a+1,a+3,b+3,b+1)])
+    af.extend([(0,1,count+1,count),(count-2,2*count-2,2*count-1,count-1)])
+    R.mesh('outlet_rock_arch_lower_header_v7',av,af,rock)
+    for side in (-1,1):
+        rock_chunk(R,'outlet_rock_arch_lower_jamb_v7',(side*4.12,-.50,6.45),
+                   (.80,.88,1.95),rock,183+side)
     # Pressure water sits within the real outlet, behind the narrow gate seams.
     # This lets the source's close inspection reveal a water barrier before it opens.
     R.STATE['pressure_seams']=[R.box('reservoir_pressure_seam',(x,-.98,8.0),(.35,.38,6.85),water,bevel=.02)
@@ -130,15 +161,29 @@ def build(R):
     # Small bearing only: former radius3.1 backplate obscured every spoke.
     R.cyl('valve_bearing',(-12,6.0,21.2),.58,.45,steel,rot=(90,0,0))
     R.box('valve_pedestal',(-12,6.1,19.45),(1.25,1.4,2.9),steel)
+    from wheel_view_v7 import add_backplate
+    add_backplate(R,rust)
 
-    dry=R.paving('festival_dry',False)
+    for ob in bpy.data.objects:
+        if ob.type!='MESH':continue
+        if rock in list(ob.data.materials) and not ob.data.uv_layers.get('R01_surface_uv_v7'):
+            surface_uv(ob,8)
+        elif rust in list(ob.data.materials):surface_uv(ob,6)
+
+    dry=festival_paving(R)
     cobble=R.box('festival_cobble',(0,-40,-.12),(69,54,.24),dry)
+    surface_uv(cobble,6.0)
     b=dry.node_tree.nodes['Principled BSDF'];nt=dry.node_tree
     original=b.inputs['Base Color'].links[0].from_socket
     wet=nt.nodes.new('ShaderNodeMixRGB');wet.name='R01_WET_STATE';wet.blend_type='MULTIPLY'
     wet.inputs[0].default_value=0;wet.inputs[2].default_value=(.48,.67,.72,1)
     nt.links.new(original,wet.inputs[1]);nt.links.new(wet.outputs[0],b.inputs['Base Color'])
+    rough=nt.nodes.new('ShaderNodeMath');rough.name='R01_WET_ROUGHNESS_V7';rough.operation='MULTIPLY'
+    nt.links.new(b.inputs['Roughness'].links[0].from_socket,rough.inputs[0])
+    rough.inputs[1].default_value=1.0
+    nt.links.new(rough.outputs[0],b.inputs['Roughness'])
     R.STATE['wet_controls']=(wet,b)
+    R.STATE['wet_roughness_v7']=rough
     R.STATE['festival_ground']=cobble
     R.STATE['stage_center']=STAGE_CENTER
     sx,sy=STAGE_CENTER
@@ -146,15 +191,12 @@ def build(R):
     for node in timber.node_tree.nodes:
         if node.bl_idname=='ShaderNodeVectorMath' and node.operation=='MULTIPLY':
             node.inputs[1].default_value=(4,.13,4)
-    red=R.material('stage_red','#90333a',.6)
     R.box('stage',(sx,sy,1),(17,12,2),timber)
     for j in range(17):
         R.box('stage_floor_board',(sx-8+j,sy,2.015),(.965,11.96,.06),timber,bevel=.018)
     R.box('stage_front_step',(sx,sy-6.8,.52),(9,1.6,1.04),timber,bevel=.04)
-    R.box('stage_back',(sx,sy+5.7,6),(17,.35,10),stone)
-    for x in (sx-7.6,sx+7.6):
-        for y in (sy-5.6,sy+5.6):R.box('stage_post',(x,y,6),(.5,.5,10),red)
-    R.box('stage_roof',(sx,sy,11.3),(18,13,.55),red)
+    from stage_structure_v7 import build as build_open_stage
+    stage_back=build_open_stage(R,sx,sy,timber,steel)
     # The source has hanging cloth, not a featureless solid rectangular slab.
     # These folds retain the same curtain footprint and ignition coordinates.
     for x in (sx-6.1,sx+6.1):
@@ -176,7 +218,7 @@ def build(R):
         for dx in (-1.48,1.48):
             R.cyl('curtain_roof_hanger',(x+dx,sy-.3,10.61),.055,.95,steel,vertices=12)
     R.STATE['wet_stage_controls']=[]
-    for ma in (timber,R.material('curtain','#efd9ae')):
+    for ma in (timber,stage_back,R.material('curtain','#efd9ae')):
         nt=ma.node_tree;bs=nt.nodes['Principled BSDF'];mix=nt.nodes.new('ShaderNodeMixRGB');mix.blend_type='MULTIPLY'
         mix.inputs[0].default_value=0;mix.inputs[2].default_value=(.55,.66,.73,1)
         if bs.inputs['Base Color'].is_linked:nt.links.new(bs.inputs['Base Color'].links[0].from_socket,mix.inputs[1])
@@ -184,13 +226,14 @@ def build(R):
         nt.links.new(mix.outputs[0],bs.inputs['Base Color'])
         R.STATE['wet_stage_controls'].append((mix,bs,float(bs.inputs['Roughness'].default_value)))
     if R.STATE.get('proof')=='climax':
-        R.cyl('fallen_torch_wood',(-14,-29,2.15),.11,1.6,R.wood('torch_wood','#684329','#b3824a'),rot=(0,90,0))
-        R.cyl('fallen_torch_head',(-13.1,-29,2.21),.23,.4,R.material('burned_torch','#292926'),rot=(0,90,0))
+        from imported_props_v7 import torch as imported_torch
+        fallen=imported_torch(R,name='fallen_torch_imported')
+        fallen.rotation_euler.y=-math.pi/2;fallen.location=(-23.2,-27.55,2.19)
     # Banner is behind the performer/torch flight envelope, not in front of it.
-    R.sign('sign_festival_today.png',(sx,sy+5.48,10.0),10,2.15)
-    for x in (sx-6.7,sx+6.7):
-        R.box('speaker',(x,sy-6.5,3.25),(1.5,1.4,2.5),R.material('speaker','#182126'))
-        for z in (2.7,3.7):R.cyl('speaker_cone',(x,sy-7.23,z),.43,.1,R.material('speaker_cone','#35434b'),rot=(90,0,0))
+    R.sign('sign_festival_today.png',(sx,sy-.08,12.95),6.5,3.70)
+    from stage_assets_v7 import spotlight,folding_chair
+    for i,dx in enumerate((-6.5,-2.2,2.2,6.5)):
+        spotlight(R,'stage_spotlight_%d_v7'%i,(sx+dx,sy-5.65,2.04),height=2.4)
     for y in (-38,-53):
         height=18.0 if y==-53 else 15.8
         R.pennants(-31,31,y,height)
@@ -232,15 +275,33 @@ def build(R):
                     nt.links.new(mix.outputs[0],bs.inputs['Base Color'])
                     R.STATE['festival_fuel_controls'].append((mix,bs,float(bs.inputs['Roughness'].default_value),charred))
     for i,x in enumerate((-3.2,3.2)):
-        chair=story_asset('wooden_chair_voxeldev.glb',3.3)
+        chair=folding_chair(R,'festival_folding_fuel_%d_v7'%i,height=3.3)
         chair.location=(x,-52.5,0);chair.rotation_euler=(math.radians(18 if i else -12),0,math.radians(25 if i else -20))
         bpy.context.view_layer.update()
         floor=min((ob.matrix_world@Vector(c)).z for ob in chair.children_recursive if ob.type=='MESH' for c in ob.bound_box)
         chair.location.z+=.02-floor;fuel_materials(chair)
-    for x in (-26,-23,-20,-17):
-        chair=story_asset('wooden_chair_voxeldev.glb',3.6)
-        chair.location=(x,-36,0);chair.rotation_euler.z=math.pi
-        fuel_materials(chair,False)
+    chairs=[];support_points=None
+    for row in range(3):
+        for col in range(5):
+            x=sx+(col-2)*2.4;y=-36-row*3.2
+            chair=folding_chair(R,'stage_audience_chair_%d_%d_v7'%(row,col),
+                                (x,y,.03),height=3.6,yaw=180)
+            fuel_materials(chair,False)
+            bpy.context.view_layer.update()
+            if support_points is None:
+                # The support hull is derived from the imported vertices;
+                # it is only a calculation aid and is never rendered.
+                import bmesh
+                inv=chair.matrix_world.inverted();bm=bmesh.new()
+                for ob in chair.children_recursive:
+                    if ob.type=='MESH':
+                        for vertex in ob.data.vertices:bm.verts.new(inv@ob.matrix_world@vertex.co)
+                bmesh.ops.convex_hull(bm,input=list(bm.verts),use_existing_faces=False)
+                support_points=[v.co.copy() for v in {v for face in bm.faces for v in face.verts}]
+                bm.free()
+                if not support_points:raise RuntimeError('Acquired folding chair has no support hull')
+            chairs.append((chair,(x,y),row*5+col,support_points))
+    R.STATE['stage_chairs_v7']=chairs
     for x in (-4.8,4.8):
         for i in range(3):
             page=R.sign('news_hero_headline.png',(x+(i-1)*.32,-43+(i-1)*.27,.025+i*.014),2.5,1.85)
@@ -282,6 +343,8 @@ def build(R):
         try:flowma.blend_method='BLEND'
         except Exception:pass
     R.STATE['flow_material']=flowma
+    from side_outlets_v7 import build_flow as build_side_flow
+    build_side_flow(R,flowma,rock)
     flow=R.mesh('connected_water_volume',pts,faces,flowma,parent=flowroot);R.STATE['flow']=flow;R.STATE['flow_grid']=(n,m)
     for p in flow.data.polygons:p.use_smooth=True
     # Extend the same water volume through the visible tunnel. Starting only
@@ -306,30 +369,21 @@ def build(R):
         o=R.sphere('whitewater_foam',(p[0],p[1],p[2]+.025),(rng.uniform(.035,.11),rng.uniform(.12,.42),rng.uniform(.015,.035)),foamma,flowroot,sub=1)
         foam.append((o,u,v))
     R.STATE['foam']=foam
-    crest=R.empty('wave_front',parent=flowroot);R.STATE['wave_front']=crest
-    profile=[(1.5,.05),(1.25,.8),(.65,1.65),(.1,2.2),(-.6,1.9),(-1.1,1.1),(-1.35,.12),(0,.025)]
-    crestverts=[];crestfaces=[];ribverts=[];ribfaces=[]
-    for i in range(41):
-        x=-9.2+i*18.4/40;h=.83+.11*math.sin(i*.77)+.06*math.sin(i*1.71)
-        shift=.22*math.sin(i*.61)
-        for y,z in profile:crestverts.append((x,y+shift,z*h))
-        for y,z in [(.45,1.9),(.1,2.22),(-.2,2.17)]:ribverts.append((x,y+shift,z*h+.045))
-    for i in range(40):
-        for j in range(8):
-            a=i*8+j;b=i*8+(j+1)%8;crestfaces.append((a,b,b+8,a+8))
-        for j in range(2):a=i*3+j;ribfaces.append((a,a+1,a+4,a+3))
-    crestfaces.append(tuple(range(7,-1,-1)));crestfaces.append(tuple(320+j for j in range(8)))
-    wave=R.mesh('continuous_surge_volume',crestverts,crestfaces,water,parent=crest)
-    ribbon=R.mesh('continuous_surge_foam',ribverts,ribfaces,foamma,parent=crest)
-    for ob in (wave,ribbon):
-        for face in ob.data.polygons:face.use_smooth=True
+    from water_surge_v7 import build_surge
+    crest=build_surge(R,flowroot,water,foamma)
     puddle=water.copy();puddle.name='r01_shallow_flood_water'
     pbs=puddle.node_tree.nodes['Principled BSDF'];pbs.inputs['Alpha'].default_value=.33
     try:puddle.surface_render_method='BLENDED'
     except Exception:
         try:puddle.blend_method='BLEND'
         except Exception:pass
-    R.STATE['flood']=R.box('plaza_water',(0,-40,.18),(65,52,.22),puddle,bevel=0)
+    # Shallow plaza water has one optical top plus perimeter skirts. Its
+    # submerged bottom is hidden by the opaque paving; drawing a second
+    # translucent full-screen face doubled blending and muddied the stones.
+    fv=[(-32.5,-26,-.11),(32.5,-26,-.11),(32.5,26,-.11),(-32.5,26,-.11),
+        (-32.5,-26,.11),(32.5,-26,.11),(32.5,26,.11),(-32.5,26,.11)]
+    flood=R.mesh('plaza_water',fv,[(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],puddle)
+    flood.location=(0,-40,.18);R.STATE['flood']=flood
 
     # Short connected side wash clears the stage lip before reaching the fire.
     # It travels through the open side between the actual corner posts.
@@ -344,9 +398,7 @@ def build(R):
             u=j/(wn-1)
             for k in range(wm):
                 v=2*k/(wm-1)-1
-                x=-7.6-6.1*u;y=-31.4+3.8*u+v*(.7+.45*u)
-                z=.6+1.5*u+1.6*math.sin(math.pi*u)-layer*.24
-                wv.append((x,y,z))
+                wv.append(stage_wash_point(u,v,layer))
     for j in range(wn-1):
         for k in range(wm-1):
             a=j*wm+k;wf.append((a,a+1,a+wm+1,a+wm))
@@ -360,8 +412,8 @@ def build(R):
     R.STATE['stage_wash_grid']=(wash,wn,wm)
 
     fires=[];smokes=[];steam=[];rng=random.Random(51)
-    clusters=[(-25,-46),(20,-33),(23,-46),(sx+5.3,sy-.55),
-              (-3.1,-52.5),(3.1,-52.5),(-4.8,-43),(4.8,-43)]
+    clusters=[(-25,-46),(20,-33),(23,-46),(sx-5.3,sy-.55),
+              (-3.1,-52.5),(3.1,-52.5),(-4.8,-43),(4.8,-43),(-19,-36)]
     for j,(x,y) in enumerate(clusters):
         for i in range(6):
             spread=.6 if j>=4 else 2.0
@@ -394,29 +446,8 @@ def build(R):
             ob=R.particle('smoke',(x,y,base+12+j%3),(4.6,6,1))
             smokes.append((ob,tuple(ob.location),tuple(ob.scale),80+j))
     R.STATE.update(fires=fires,smokes=smokes,steam=steam)
-    # Use a different noise phase per particle and animate it from absolute
-    # time. This removes the synchronized, identical static flame silhouettes.
-    phases=[]
-    for kind in ('fire','smoke'):
-        material=R.particle_material(kind)
-        nt=material.node_tree
-        noise=next(n for n in nt.nodes if n.type=='TEX_NOISE')
-        noise.noise_dimensions='4D'
-        noise.inputs['Scale'].default_value=8.0 if kind=='fire' else 5.5
-        noise.inputs['Detail'].default_value=5
-        noise.inputs['Roughness'].default_value=.72
-        obj=nt.nodes.new('ShaderNodeObjectInfo')
-        random_phase=nt.nodes.new('ShaderNodeMath');random_phase.operation='MULTIPLY'
-        random_phase.inputs[1].default_value=17.0
-        nt.links.new(obj.outputs['Random'],random_phase.inputs[0])
-        time_node=nt.nodes.new('ShaderNodeValue');time_node.name='R01_V7_FX_TIME'
-        phase=nt.nodes.new('ShaderNodeMath');phase.operation='ADD'
-        nt.links.new(random_phase.outputs[0],phase.inputs[0]);nt.links.new(time_node.outputs[0],phase.inputs[1])
-        nt.links.new(phase.outputs[0],noise.inputs['W']);phases.append((time_node,2.7 if kind=='fire' else .38))
-        if kind=='fire':
-            emission=next(n for n in nt.nodes if n.type=='EMISSION')
-            emission.inputs['Strength'].default_value=1.45
-    R.STATE['fx_phase_nodes_v7']=phases
+    # Actual CC0 bitmap masks are animated from absolute time in update.
+
 
 
 def _wet_cast(R,amount):
@@ -448,21 +479,25 @@ def _wet_cast(R,amount):
 
 def update(R,scene,t,gate_open,flow_u,flood_u,fire,smoke,stage_fire=0):
     clamp=lambda x:max(0.0,min(1.0,float(x)))
-    for node,speed in R.STATE.get('fx_phase_nodes_v7',[]):
-        node.outputs[0].default_value=t*speed
     gate_open=clamp(gate_open);flow_u=clamp(flow_u);flood_u=clamp(flood_u)
+    from side_outlets_v7 import update as update_side_flow
+    update_side_flow(R,t,gate_open,flow_u,flood_u)
     R.STATE['gate'].location.z=8.0+gate_open*7.45
     for seam in R.STATE.get('pressure_seams',[]):seam.hide_render=gate_open>.15
     root=R.STATE['flow_root'];R.hide_tree(root,gate_open<.015 or flow_u<.005)
     root.scale=(1,1,1)
     # Extend over the physical channel rather than scaling a sloped surface.
     n,m=R.STATE['flow_grid'];vertices=R.STATE['flow'].data.vertices
+    retreat=clamp((flood_u-.70)/.25);retreat=retreat*retreat*(3-2*retreat)
+    visible_flow_u=flow_u*(1-retreat)+min(flow_u,.40)*retreat
     for j in range(n):
-        u=j/(n-1)*max(.01,flow_u)
+        u=j/(n-1)*max(.01,visible_flow_u)
         for k in range(m):
             x,y,z=flow_point(u,2*k/(m-1)-1,t)
             vertices[j*m+k].co=(x,y,z)
-            vertices[n*m+j*m+k].co=(x,y,max(.08,z-.62))
+            buried=clamp((u-.34)/.04)
+            bottom=max(.08,z-.62)*(1-buried)-.02*buried
+            vertices[n*m+j*m+k].co=(x,y,bottom)
     R.STATE['flow'].data.update()
     inlet=R.STATE['inlet_water']
     for j in range(2):
@@ -474,11 +509,14 @@ def update(R,scene,t,gate_open,flow_u,flood_u,fire,smoke,stage_fire=0):
     crest.location=(0,front[1],front[2]-.1)
     half=flow_point(max(.01,flow_u),1,t)[0]
     crest.scale=(half/9.2,1,(.24+2.25*min(1,flow_u*1.35))*(1-flood_u))
+    settle=clamp((flood_u-.70)/.05);settle=settle*settle*(3-2*settle)
+    grounded_crest=.28-.014898*crest.scale.z
+    crest.location.z=crest.location.z*(1-settle)+grounded_crest*settle
     R.hide_tree(crest,flood_u>.92 or flow_u<.005 or gate_open<.015)
     for o,phase,v in R.STATE['foam']:
         u=((phase+t*.31)%1)*max(.01,flow_u);p=flow_point(u,v,t)
         o.location=(p[0],p[1],p[2]+.025)
-        o.hide_render=(gate_open<.015 or flow_u<.005 or (flood_u>.7 and phase>.45))
+        o.hide_render=(gate_open<.015 or flow_u<.005 or (flood_u>.7 and (phase>.45 or u>visible_flow_u)))
     wash=R.STATE['stage_wash'];reach=clamp((flow_u-.61)/.16)
     washfade=1-clamp((flood_u-.35)/.5)
     R.hide_tree(wash,reach<.015 or washfade<.015 or gate_open<.015)
@@ -488,9 +526,7 @@ def update(R,scene,t,gate_open,flow_u,flood_u,fire,smoke,stage_fire=0):
             u=j/(wn-1)*max(.01,reach)
             for k in range(wm):
                 v=2*k/(wm-1)-1
-                x=-7.6-6.1*u;y=-31.4+3.8*u+v*(.7+.45*u)
-                z=.6+1.5*u+1.6*math.sin(math.pi*u)-layer*.24
-                washmesh.data.vertices[layer*wn*wm+j*wm+k].co=(x,y,z)
+                washmesh.data.vertices[layer*wn*wm+j*wm+k].co=stage_wash_point(u,v,layer)
     washmesh.data.update()
     R.STATE['stage_wash_material'].node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value=washfade
     flood=R.STATE['flood'];flood.hide_render=flood_u<.01
@@ -499,12 +535,21 @@ def update(R,scene,t,gate_open,flow_u,flood_u,fire,smoke,stage_fire=0):
     _wet_cast(R,flood_u)
     wet,bsdf=R.STATE['wet_controls'];wet.inputs[0].default_value=flood_u
     bsdf.inputs['Roughness'].default_value=.78-.54*flood_u
+    if 'wet_roughness_v7' in R.STATE:
+        R.STATE['wet_roughness_v7'].inputs[1].default_value=1-.68*flood_u
     if 'Coat Weight' in bsdf.inputs:bsdf.inputs['Coat Weight'].default_value=.32*flood_u
     for mix,bs,rough in R.STATE.get('wet_stage_controls',[]):
         mix.inputs[0].default_value=flood_u;bs.inputs['Roughness'].default_value=rough*(1-flood_u)+.38*flood_u
     for mix,bs,rough,charred in R.STATE.get('festival_fuel_controls',[]):
         mix.inputs[0].default_value=.84*max(clamp(fire),flood_u) if charred else .28*flood_u
         bs.inputs['Roughness'].default_value=rough*(1-flood_u)+.40*flood_u
+    for chair,(x,y),i,corners in R.STATE.get('stage_chairs_v7',[]):
+        tip=clamp((flood_u-.12-.025*(i%3))/.52);tip=tip*tip*(3-2*tip)
+        rot=Euler((math.radians(-(72+(i%4)*5)*tip),math.radians((i%3-1)*9*tip),
+                   math.pi+math.radians((i%5-2)*10*tip)),'XYZ')
+        chair.rotation_euler=rot
+        lower=min((rot.to_matrix()@p).z for p in corners)
+        chair.location=(x+(i%3-1)*.55*tip,y-(.7+(i%4)*.35)*tip,.03-lower)
     for o,loc,sc,i in R.STATE['fires']:
         is_stage=loc[0]<-8 and loc[1]>-35
         if R.STATE.get('proof')=='climax':
@@ -532,5 +577,9 @@ def update(R,scene,t,gate_open,flow_u,flood_u,fire,smoke,stage_fire=0):
         if loc[0]<-8 and loc[1]>-35:k=max(k,clamp(stage_fire*4))
         o.hide_render=k<.025
         o.location=(loc[0]+.2*math.sin(t*3+i),loc[1],loc[2]+flood_u*1.4)
-        o.scale=(1.3*k,1.5*k,1)
+        is_stage=loc[0]<-8 and loc[1]>-35
+        o.scale=((4.2 if is_stage else 1.3)*k,(3.4 if is_stage else 1.5)*k,1)
         o.rotation_euler=(scene.camera.location-o.location).to_track_quat('Z','Y').to_euler()
+
+    from fx_particles_v7 import update as update_bitmap_fx
+    update_bitmap_fx(R,t)

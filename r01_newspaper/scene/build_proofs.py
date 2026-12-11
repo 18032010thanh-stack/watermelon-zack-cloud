@@ -116,10 +116,10 @@ def climax(anim):
     c.move(124/FPS,25/FPS,dist=79,az=222,ty=-22)
     c=S.cut(150/FPS,tx=-1,ty=-27,tz=7,dist=89,az=180,el=38,fov=54)
     c.move(150/FPS,41/FPS,dist=83,el=35,ty=-30)
-    # Diagonal lens clears the spectator row while retaining the
-    # stage, folded curtain, fallen torch and connected water in one insert.
-    c=S.cut(192/FPS,tx=-17.6,ty=-26.0,tz=5.9,dist=23.8,az=229,el=8.5,fov=63)
-    c.move(192/FPS,32/FPS,dist=23.3,tz=5.7)
+    # Front-facing insert: visible planks, hanging curtain, upper banner and
+    # extinguishing steam match the observed subject of the source cut.
+    c=S.cut(192/FPS,tx=-22.3,ty=-28.0,tz=5.0,dist=21.0,az=176,el=16,fov=50)
+    c.move(192/FPS,32/FPS,dist=20.7,tz=4.95)
     c=S.cut(225/FPS,tx=-1.8,ty=-42.7,tz=3.3,dist=15.7,az=180,el=10,fov=49)
     c.move(225/FPS,48/FPS,dist=14.3,tz=3.1)
     d=S.bake(fps=FPS)
@@ -128,6 +128,8 @@ def climax(anim):
               'wheel_center':[-12,4.7,21.2], 'wheel_radius':3.2,
               'cast_roles':{'hero':'hero','leader':'leader','wet_citizen_2':'mom'},
               'world_parameters':'estimated reconstruction; controlled mesh water and stylized effects'}
+    from wheel_view_v7 import fit_climax_bake
+    d=fit_climax_bake(d)
     return d
 
 

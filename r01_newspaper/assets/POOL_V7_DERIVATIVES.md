@@ -34,3 +34,21 @@ retain their aviator contour, building windows/facade details are inherited,
 and the real acquired foliage is a stylized approximation of the reference.
 Geometry checks establish containment and finite transforms, not visual quality
 or user approval. No local render was made for this V7 repair.
+
+## Correction after native head 9bbc854
+
+The actual GitHub frames1/16/33 exposed two placement errors. The right trunk
+was a broad brown column with its canopy above the image, and the first frame
+cropped the duck's beak and glasses completely. The pool-only adapter now:
+
+- Scales the extracted original trunk in X and Y by0.32 and moves its root from
+  `(-7.5,-16,0)` to `(-8.2,-16,0)`. Original trunk triangles and height remain.
+- Lowers the five acquired Bush foliage instances into the upper-right frame,
+  spreads their placement inward and flattens their vertical scale by0.68.
+- Moves the complete float route by+0.60 worldX (left in this camera), from
+  X`-3.45` to`-1.95`, retaining the same33-frame drift, bob and yaw.
+
+Camera, hero poses, splash timing, basin, duck deformation, glasses, houses,
+and all shared exterior helpers remain as in the 9bbc render. The private bake
+is expected to be byte-identical because these are scene-adapter placements.
+Only geometry/projection checks run locally; replacement images run on GitHub.

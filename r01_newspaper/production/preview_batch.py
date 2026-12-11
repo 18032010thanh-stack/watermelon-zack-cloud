@@ -24,12 +24,13 @@ def batch_groups(config):
         # Place long proof scopes first, then fill the lightest batch. This
         # prevents the multi-frame climax from waiting behind single stills.
         count=min(int(config.get('parallel_batches',12)),len(jobs))
-        if not 1<=count<=12:raise ValueError('parallel_batches must be between1and12')
+        if not 1<=count<=20:raise ValueError('parallel_batches must be between1and20')
         groups=[{'id':f'preview_{i+1:02d}','jobs':[],'weight':0.0} for i in range(count)]
         order={j['id']:i for i,j in enumerate(jobs)}
-        for job in sorted(jobs,key=lambda j:(-(1.5+len(j['frame_list'])),order[j['id']])):
+        weight=lambda j:float(j.get('planning_seconds',1.5+len(j['frame_list'])))
+        for job in sorted(jobs,key=lambda j:(-weight(j),order[j['id']])):
             group=min(groups,key=lambda g:(g['weight'],g['id']))
-            group['jobs'].append(job['id']);group['weight']+=1.5+len(job['frame_list'])
+            group['jobs'].append(job['id']);group['weight']+=weight(job)
         for group in groups:
             group.pop('weight')
         assert sorted(j for g in groups for j in g['jobs'])==sorted(j['id'] for j in jobs)

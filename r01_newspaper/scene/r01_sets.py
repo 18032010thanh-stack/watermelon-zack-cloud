@@ -183,9 +183,8 @@ def particle_material(kind):
 
 
 def particle(kind,loc,scale):
-    o=mesh(kind,[(-1,-1,0),(1,-1,0),(1,1,0),(-1,1,0)],[(0,1,2,3)],
-           particle_material(kind),[(0,0),(1,0),(1,1),(0,1)])
-    o.location=loc;o.scale=scale;return o
+    from fx_particles_v7 import create_particle
+    return create_particle(__import__(__name__),kind,loc,scale)
 
 
 def place(mid,loc,scale=1,yaw=0):

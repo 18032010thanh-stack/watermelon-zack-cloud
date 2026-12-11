@@ -1,0 +1,178 @@
+{
+  "schema": "r01.asset-acquisition.v1",
+  "created_at_utc": "2026-12-11T12:18:25.208540+00:00",
+  "scope": "asset files and credits only; no scene edits and no render",
+  "license": {
+    "name": "CC0 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "publisher_policy": "https://polyhaven.com/license",
+    "applies_to": "downloaded actual asset maps only; excludes website example renders and text"
+  },
+  "assets": [
+    {
+      "title": "Mossy Rock",
+      "author": "Rob Tuytel",
+      "physical_width_m": 3,
+      "id": "mossy_rock",
+      "source_url": "https://polyhaven.com/a/mossy_rock",
+      "api_metadata": "/workspace/scratch/3a69dcae2078/R01_PRODUCTION/audit_20261211/final_v7/assets/rock_rust/mossy_rock_files.json",
+      "api_metadata_sha256": "1e37d8f79fe2f8d43ef3a20814f0baad2fb93e48835617a4346d7ee37764ad41"
+    },
+    {
+      "title": "Rusty Metal 04",
+      "author": "Amal Kumar",
+      "physical_width_m": 2,
+      "id": "rusty_metal_04",
+      "source_url": "https://polyhaven.com/a/rusty_metal_04",
+      "api_metadata": "/workspace/scratch/3a69dcae2078/R01_PRODUCTION/audit_20261211/final_v7/assets/rock_rust/rusty_metal_04_files.json",
+      "api_metadata_sha256": "ef4a5596419b0a8b958ed226c65905e6f08fb6486fe96302e13be9cda6948d94"
+    }
+  ],
+  "maps": [
+    {
+      "asset": "mossy_rock",
+      "channel": "Diffuse",
+      "path": "/workspace/scratch/3a69dcae2078/R01_PRODUCTION/project/r01_newspaper/assets/textures_v7/mossy_rock_diff_1k.jpg",
+      "relative_path": "project/r01_newspaper/assets/textures_v7/mossy_rock_diff_1k.jpg",
+      "bytes": 1124438,
+      "sha256": "4dbf37f1b0465c9c8914213163923be159716f5b97fb6946437b6c5e143ef540",
+      "md5": "a57fbbf55269eb64f8d40708fe3af26c",
+      "official_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_diff_1k.jpg",
+      "official_expected_size": 1124438,
+      "official_expected_md5": "a57fbbf55269eb64f8d40708fe3af26c",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "colorspace": "sRGB",
+      "normal_convention": null,
+      "bytes_modified": false,
+      "acquisition": "byte-identical cached official download"
+    },
+    {
+      "asset": "mossy_rock",
+      "channel": "nor_gl",
+      "path": "/workspace/scratch/3a69dcae2078/R01_PRODUCTION/project/r01_newspaper/assets/textures_v7/mossy_rock_nor_gl_1k.jpg",
+      "relative_path": "project/r01_newspaper/assets/textures_v7/mossy_rock_nor_gl_1k.jpg",
+      "bytes": 995727,
+      "sha256": "232cdd6a9fdfd01bb8bb1f8f604c53dbca79fa0d3d7995edf85c9945757aa8df",
+      "md5": "59370f9b3d068271c2bccfb414dc325b",
+      "official_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_nor_gl_1k.jpg",
+      "official_expected_size": 995727,
+      "official_expected_md5": "59370f9b3d068271c2bccfb414dc325b",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "colorspace": "Non-Color",
+      "normal_convention": "OpenGL tangent-space (+Y)",
+      "bytes_modified": false,
+      "acquisition": "official Poly Haven CDN"
+    },
+    {
+      "asset": "mossy_rock",
+      "channel": "Rough",
+      "path": "/workspace/scratch/3a69dcae2078/R01_PRODUCTION/project/r01_newspaper/assets/textures_v7/mossy_rock_rough_1k.jpg",
+      "relative_path": "project/r01_newspaper/assets/textures_v7/mossy_rock_rough_1k.jpg",
+      "bytes": 780918,
+      "sha256": "0a18bdeb08444b730170b0477f13940ce6cd4d82d06137df661f96d1e2a6a66e",
+      "md5": "7eadb38815ad2569104d827ad8ac1572",
+      "official_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_rough_1k.jpg",
+      "official_expected_size": 780918,
+      "official_expected_md5": "7eadb38815ad2569104d827ad8ac1572",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "mode": "L",
+      "colorspace": "Non-Color",
+      "normal_convention": null,
+      "bytes_modified": false,
+      "acquisition": "official Poly Haven CDN"
+    },
+    {
+      "asset": "rusty_metal_04",
+      "channel": "Diffuse",
+      "path": "/workspace/scratch/3a69dcae2078/R01_PRODUCTION/project/r01_newspaper/assets/textures_v7/rusty_metal_04_diff_1k.jpg",
+      "relative_path": "project/r01_newspaper/assets/textures_v7/rusty_metal_04_diff_1k.jpg",
+      "bytes": 938338,
+      "sha256": "37c6757c5b6b2229f61423c7e5013f970e4dafb48070d35f53ed6d08958ed288",
+      "md5": "91832efd8e5896387e2af18a5b49b895",
+      "official_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_04/rusty_metal_04_diff_1k.jpg",
+      "official_expected_size": 938338,
+      "official_expected_md5": "91832efd8e5896387e2af18a5b49b895",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "colorspace": "sRGB",
+      "normal_convention": null,
+      "bytes_modified": false,
+      "acquisition": "byte-identical cached official download"
+    },
+    {
+      "asset": "rusty_metal_04",
+      "channel": "nor_gl",
+      "path": "/workspace/scratch/3a69dcae2078/R01_PRODUCTION/project/r01_newspaper/assets/textures_v7/rusty_metal_04_nor_gl_1k.jpg",
+      "relative_path": "project/r01_newspaper/assets/textures_v7/rusty_metal_04_nor_gl_1k.jpg",
+      "bytes": 896980,
+      "sha256": "9c432bee334e65e73ff0b20676dd3f0efbed3f91d261a13dc03b9c8c1a4f4eec",
+      "md5": "25f7f28b3546391532a5567b86e65aeb",
+      "official_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_04/rusty_metal_04_nor_gl_1k.jpg",
+      "official_expected_size": 896980,
+      "official_expected_md5": "25f7f28b3546391532a5567b86e65aeb",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "colorspace": "Non-Color",
+      "normal_convention": "OpenGL tangent-space (+Y)",
+      "bytes_modified": false,
+      "acquisition": "official Poly Haven CDN"
+    },
+    {
+      "asset": "rusty_metal_04",
+      "channel": "Rough",
+      "path": "/workspace/scratch/3a69dcae2078/R01_PRODUCTION/project/r01_newspaper/assets/textures_v7/rusty_metal_04_rough_1k.jpg",
+      "relative_path": "project/r01_newspaper/assets/textures_v7/rusty_metal_04_rough_1k.jpg",
+      "bytes": 686008,
+      "sha256": "02c2fe5dfd5f4f7a692659261b8c99e103f33fb1a4c363c3e763542fae32d4fe",
+      "md5": "177da306d0543cc56c2df6b51e3d5a8b",
+      "official_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_04/rusty_metal_04_rough_1k.jpg",
+      "official_expected_size": 686008,
+      "official_expected_md5": "177da306d0543cc56c2df6b51e3d5a8b",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "mode": "L",
+      "colorspace": "Non-Color",
+      "normal_convention": null,
+      "bytes_modified": false,
+      "acquisition": "official Poly Haven CDN"
+    }
+  ],
+  "total_bytes": 5422409,
+  "total_MiB": 5.171212196350098,
+  "maximum_budget_bytes": 20000000,
+  "visual_selection": {
+    "source_actually_opened": "/workspace/scratch/3a69dcae2078/R01_PRODUCTION/audit_20261211/final_v7/visual_gate/reference_frames/source_4290.jpg",
+    "diffuse_candidates_actually_opened": [
+      "/workspace/scratch/3a69dcae2078/R01_PRODUCTION/audit_20261211/final_v7/assets/rock_rust/mossy_rock_diff_1k.jpg",
+      "/workspace/scratch/3a69dcae2078/R01_PRODUCTION/audit_20261211/final_v7/assets/rock_rust/rusty_metal_sheet_diff_1k.jpg",
+      "/workspace/scratch/3a69dcae2078/R01_PRODUCTION/audit_20261211/final_v7/assets/rock_rust/rusty_metal_04_diff_1k.jpg"
+    ],
+    "decision": "Mossy Rock supplies mottled moss and broad cracks; Rusty Metal 04 supplies distinct steel and rust patches. Rusty Metal Sheet was rejected as too sparsely rusted and finely mottled.",
+    "limits": "Selection only. No claim of source match or render quality; rock moss pattern and metal color still differ from source. Root owns material placement, scale, and tint."
+  },
+  "usage_notes": [
+    "Diffuse is sRGB; normal and roughness are Non-Color.",
+    "Normal GL is a tangent-space map; use valid UVs and appropriate tangent orientation. A box-projected diffuse can be used separately if needed.",
+    "Do not tile at very high frequency: the source uses visible broad patches. Start near published 3 m rock / 2 m metal scale and judge a native image.",
+    "The downloaded bytes are unmodified official 1K JPG files. No generated images or primitive geometry are included."
+  ]
+}

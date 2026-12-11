@@ -155,7 +155,11 @@ def build_near_garden():
     # The right tree reuses the actual pine trunk and actual bush foliage.  The
     # brown component is selected from the imported vertex colours; no trunk,
     # branch, leaf or furniture stand-in is generated.
-    trunk=R.place('2620742046',(-7.5,-16,0),scale=.73,yaw=12)
+    trunk=R.place('2620742046',(-8.2,-16,0),scale=.73,yaw=12)
+    trunk.name='pool_v7_right_tree_trunk'
+    # Native9bbc showed a broad brown column. Keep the acquired trunk tall,
+    # but narrow its footprint and place it at the image edge like the source.
+    trunk.scale.x*=.32;trunk.scale.y*=.32
     bark=R.noise('pool_v7_tree_bark','#47311b','#7c5127',2,.92,.08)
     for ob in trunk.children_recursive:
         if ob.type!='MESH':continue
@@ -173,9 +177,13 @@ def build_near_garden():
         for poly in ob.data.polygons:poly.material_index=0
         if not ob.data.polygons:raise RuntimeError('Acquired pine trunk extraction was empty')
     canopy=R.noise('pool_v7_near_canopy','#244f1d','#578b2c',3,.92,.08)
-    for i,(dx,dy,z,scale) in enumerate([(0,0,13,1.35),(-2,0,17,1.3),(2,-1,17.5,1.25),
-                                      (-1,2,20,1.15),(2,0,22,1.05)]):
-        bush=R.place('5003870763',(-7.5+dx,-16+dy,z),scale=scale,yaw=i*47)
+    # The old canopy started above the camera's top edge. Lower its imported
+    # foliage and spread the layers inward, keeping the boy's face clear.
+    for i,(dx,dy,z,scale) in enumerate([(0,0,7.5,.90),(1.8,0,9.0,1.00),(3.2,-1,11.1,.88),
+                                      (-1,1,10.4,1.00),(1,0,12.7,.90)]):
+        bush=R.place('5003870763',(-8.2+dx,-16+dy,z),scale=scale,yaw=i*47)
+        bush.name='pool_v7_right_canopy_%02d'%i
+        bush.scale.z*=.68
         for ob in bush.children_recursive:
             if ob.type=='MESH':
                 ob.data=ob.data.copy();ob.data.materials.clear();ob.data.materials.append(canopy)
@@ -203,7 +211,9 @@ def animate_float(scene,data,root):
     n=len(data['frames']);fps=data['fps']
     for frame in range(1,n+1):
         u=(frame-1)/max(1,n-1)
-        root.location.x=-4.05+1.50*u
+        # +.60 world X moves the entire float left in this camera; the native
+        # first frame otherwise cropped the beak and glasses completely.
+        root.location.x=-3.45+1.50*u
         root.location.y=-1.30+.05*u
         root.rotation_euler.z=math.radians(-1.0+3.0*u)
         root.keyframe_insert(data_path='location',index=0,frame=frame)

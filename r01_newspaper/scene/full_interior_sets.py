@@ -107,7 +107,7 @@ def teacup_asset(name='editor_teacup',loc=(0,0,0),height=.65,saucer=True):
     for ob in _all_children(cup):
         if ob.type=='MESH':ob.data=ob.data.copy();ob.data.materials.clear();ob.data.materials.append(ceramic)
     # Tea is a fluid surface inside the acquired cup, not substitute cup geometry.
-    R.cyl(name+'_tea_surface',(0,0,height*.76+.08),height*.72,.018,R.material('repair_tea','#65401f',.24),parent=root,vertices=40)
+    R.cyl(name+'_tea_surface',(0,0,height*.76+(.08 if saucer else 0)),height*.72,.018,R.material('repair_tea','#65401f',.24),parent=root,vertices=40)
     if saucer:
         plate=acquired_asset('plate_isalousberg.glb',.10,name+'_saucer',width=height*2.18,depth=height*2.18)
         plate.parent=root
@@ -555,7 +555,7 @@ def newsroom_interior(scene,data):
         ma=R.material('full_motor_lamp_'+str(i),color,.32,emit=strength)
         lamp=R.sphere('press_motor_light_'+str(i),(-4.15,.32,6.5-i*.65),(.18,.10,.18),ma,press,sub=2);lights.append(lamp)
     handles['press_motor_lights']=lights;handles['motor_light']=lights[-1]
-    handles['editor_chair']=newsroom_rocker_low_arms(acquired_asset('rocking_chair_creativetrio.glb',4.977,'editor_rocking_chair',(-3,-.35,.123),yaw=180,width=3.5,depth=4.7))
+    handles['editor_chair']=newsroom_rocker_low_arms(acquired_asset('rocking_chair_creativetrio.glb',4.977,'editor_rocking_chair',(-3,-.35,.123),yaw=180,width=3.5,depth=4.7),drop=0)
     handles['tea_table']=_glb('editor_tea_table','table_creativetrio.glb',(-6.1,1.45,.123),2.3,width=2.3,depth=2.3)
     handles['teacup']=teacup_asset('editor_teacup',(-6.1,1.45,2.46),.49)
     tablewood=_grain_wood('editor_table','#674328','#9b7046',coords='Generated')
@@ -572,7 +572,8 @@ def newsroom_interior(scene,data):
     if data.get('r01',{}).get('source_action')=='editor_sips':
         # This close diagonal cut places the existing machine behind the
         # rocker. Keep its output tray clear of the chair's rear footprint.
-        press.location=(-5,-7.7,0)
+        press.location=(3,-7.7,0)
+        R.hide_tree(handles['tea_table'],True)
     R.fill_light((0,7,12),(0,0,5),1050,7)
     R.fill_light((8,2,11),(4,-1,6),750,5)
     R.fill_light((-7,3,9),(-3,0,4),720,4)
@@ -580,10 +581,8 @@ def newsroom_interior(scene,data):
 
 
 def _paper_boat(name,loc):
-    root=R.empty(name,loc);ma=R.material('full_folded_paper','#efe9d8',.9)
-    verts=[(-.8,0,0),(.8,0,0),(-.5,-.3,.22),(.5,-.3,.22),(-.5,.3,.22),(.5,.3,.22),(0,0,.38)]
-    R.mesh(name+'_fold',verts,[(0,1,3,2),(1,0,4,5),(0,2,6,4),(1,5,6,3),(2,3,6),(4,6,5)],ma,parent=root)
-    return root
+    from imported_props_v7 import paperboat
+    return paperboat(R,name=name,loc=loc)
 
 
 def classroom(scene,data):
@@ -670,7 +669,7 @@ def classroom(scene,data):
     R.fill_light((-10,-3,9),(0,-4,4),850,6)
     for ob in bpy.data.objects:
         if ob not in before and ob.type=='LIGHT':ob.data.color=(1.0,.92,.80)
-    return _tag_new('classroom',before,handles,{'hero':[0,0,.2],'hero_desk_root':[0,.8,0],'desk_yaw_deg':180,'bully_marks':[[-4,-3,0],[0,-3,0],[4,-3,0]],'bestfriend':[4,.5,0],'back_rows_y':[-5,-10,-15],'camera_side':'+Y','paper_boats':'Three custom folded newspaper props; root runtime owns their world/held animation.'})
+    return _tag_new('classroom',before,handles,{'hero':[0,0,.2],'hero_desk_root':[0,.8,0],'desk_yaw_deg':180,'bully_marks':[[-4,-3,0],[0,-3,0],[4,-3,0]],'bestfriend':[4,.5,0],'back_rows_y':[-5,-10,-15],'camera_side':'+Y','paper_boats':'Three acquired vinish.dev folded meshes; root runtime owns their world/held animation.'})
 
 
 def corridor(scene,data):

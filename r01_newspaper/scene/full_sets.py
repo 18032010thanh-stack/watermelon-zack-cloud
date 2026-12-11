@@ -171,6 +171,9 @@ def festival_dam(scene, data):
     if action=='hero_looks_down':
         from cliff_repair_v7 import build_look_down_cliff
         build_look_down_cliff(R)
+    if action=='dam_reveal':
+        from dam_reveal_v7 import build_dam_reveal
+        build_dam_reveal(R,data)
     if action=='fire_aerial':
         # A ring of burning stalls and stage fuel, leaving the central people
         # visible. These are custom VFX, using the existing fire/smoke shader.
@@ -472,15 +475,23 @@ def story_prop(spec):
             R.STATE['bus_engine_smoke'].append(cloud)
     elif kind=='cup':
         import full_interior_sets as I
-        a=I.teacup_asset('animated_teacup',(0,0,0),height=.65,saucer=True);a.parent=root
+        a=I.teacup_asset('animated_teacup',(0,0,0),height=.65,saucer=spec.get('saucer',True));a.parent=root
+    elif kind=='saucer':
+        import full_interior_sets as I
+        a=I.acquired_asset('plate_isalousberg.glb',.10,'animated_saucer',width=.65*2.18,depth=.65*2.18)
+        a.parent=root
+        for ob in a.children_recursive:
+            if ob.type=='MESH':
+                ob.data=ob.data.copy();ob.data.materials.clear()
+                ob.data.materials.append(R.material('repair_warm_ceramic','#e7dfcb',.42))
     elif kind=='bottle':
         a=asset('bottle.glb',1.2);a.parent=root
     elif kind=='ticket':
-        import proplib
-        a=proplib.build('ticket');a.parent=root
+        from imported_props_v7 import ticket
+        ticket(R,parent=root)
     elif kind=='book':
-        import proplib
-        a=proplib.build('homework');a.parent=root
+        from imported_props_v7 import book
+        book(R,parent=root)
     elif kind=='pie':
         # Kenney's acquired shallow lattice pie, CC0.  Diameter 2.222, height .35
         # before a baked prop scale; no icing/rose wedding-cake decorations.
@@ -491,20 +502,20 @@ def story_prop(spec):
             if ob.type=='MESH':
                 ob.data=ob.data.copy();ob.data.materials.clear();ob.data.materials.append(R.material('balloon_'+spec.get('color','#db3337'),spec.get('color','#db3337'),.22))
     elif kind=='paperboat':
-        # Share the approved folded hull with the classroom's supported prop.
+        # Share the acquired folded hull with the classroom's supported prop.
         import full_interior_sets as I
         a=I._paper_boat('animated_paperboat',(0,0,0));a.parent=root
     elif kind=='backpack':
         from imported_props_v7 import backpack as imported_backpack
         imported_backpack(R,name='ground_backpack_imported',parent=root)
     elif kind=='torch':
-        R.cyl('torch_stick',(0,0,.8),.11,1.6,R.wood('torch_wood','#684329','#b3824a'),root)
-        R.cyl('torch_head',(0,0,1.65),.23,.4,R.material('torch_cloth','#4b3526'),root)
+        from imported_props_v7 import torch
+        torch(R,parent=root)
         flame=R.particle('fire',(0,0,2.12),(.3,.65,1));flame.parent=root
         R.STATE.setdefault('torch_flames',[]).append(flame)
     elif kind=='padlock':
-        R.box('padlock_body',(0,0,0),(.7,.25,.65),R.material('lock_brass','#a28239'),parent=root)
-        R.torus('lock_shackle',(0,0,.4),.24,.06,R.material('lock_metal','#656d70'),root)
+        from imported_props_v7 import padlock
+        padlock(R,parent=root)
     else:raise ValueError('Unsupported full-story prop '+kind)
     return root
 

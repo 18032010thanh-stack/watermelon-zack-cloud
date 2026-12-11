@@ -603,7 +603,7 @@ def make_newsroom(S):
     # thighs reached z1.67 and sank through it; this root seats their underside.
     editor.key(0,{'root.z':.92})
     hero=S.person('hero',loc=(.2,3.8,.123),yaw=140,face='worried')
-    if key!='editor_sips':pose(editor,0,{'rarm.swing':10,'larm.swing':10,'head.turn':-34},face='neutral')
+    if key!='editor_sips':pose(editor,0,{'rarm.swing':42,'larm.swing':42,'head.turn':-34},face='neutral')
     alive(editor,d,.45)
     # The frontal reply also holds the cup: source2310-2357 lowers it from
     # chest to lap. Other reply/record cuts leave the actual cup on the table.
@@ -611,16 +611,19 @@ def make_newsroom(S):
         if key!='editor_front':
             cup_pose={'rarm.swing':68,'rarm.twist':6,'rarm.raise':2,'larm.swing':10,'head.turn':-58}
             if key=='editor_sips':
-                # The imported rocker has its own wider fit for this cut.
-                # Keep the cup low on the palm and both hands above the seat.
-                cup_pose.update({'rarm.twist':45,'rarm.raise':-10,'larm.swing':48})
+                # Rest the saucer on the actual imported arm rail, then lift
+                # only the cup. The source retains the saucer below the sip.
+                cup_pose.update({'rarm.swing':27,'rarm.twist':12,'rarm.raise':5,
+                                 'larm.swing':48,'head.turn':-20})
                 editor.key(0,cup_pose)
             else:pose(editor,0,cup_pose,face='neutral')
         def cup_track(t):
-            p=part_anchor(editor,t,local=(0,.28,-.72),offset_world=(0,0,.17))
+            p=part_anchor(editor,t,local=(0,.28,-.72),offset_world=(0,0,.035 if key=='editor_sips' else .17))
             tilt=22*math.sin(math.pi*clamp((t-d*.48)/(d*.32))) if key=='editor_sips' else 0
             return world('cup',p,(tilt,0,0),scale=(.62,.62,.75))
-        S.prop('cup','cup',cup_track)
+        S.prop('cup','cup',cup_track,saucer=key!='editor_sips')
+        if key=='editor_sips':
+            S.prop('cup_saucer','saucer',lambda t:world('cup_saucer',(-1.5955,.88975,3.453),scale=(.62,.62,.75)))
     S.action(lambda t:{'press_spin_deg':(S.spec['in']/FPS+t)*125,
                        'press_paper_feed':.35*((t*1.25)%1)})
     if key in ('hero_plead','hero_kneel','hero_kneel_side','hero_explains'):
@@ -677,11 +680,11 @@ def make_newsroom(S):
     elif key in ('editor_record','editor_points'):
         hero.show(0,False)
         if key=='editor_points':
-            pose(editor,0,{'larm.swing':128,'larm.raise':-22,'rarm.swing':10,'head.turn':-22},face='neutral')
-            pose(editor,d*.52,{'larm.swing':128,'larm.raise':-22,'rarm.swing':10,'head.turn':0},face='neutral',dur=.10)
+            pose(editor,0,{'larm.swing':128,'larm.raise':-22,'rarm.swing':42,'head.turn':-22},face='neutral')
+            pose(editor,d*.52,{'larm.swing':128,'larm.raise':-22,'rarm.swing':42,'head.turn':0},face='neutral',dur=.10)
         else:
-            pose(editor,0,{'arms.swing':12,'arms.raise':36,'head.turn':0},face='neutral')
-            pose(editor,d*.6,{'arms.swing':22,'arms.raise':32,'head.nod':-3,'head.turn':0},face='neutral',dur=.12)
+            pose(editor,0,{'arms.swing':42,'arms.raise':36,'head.turn':0},face='neutral')
+            pose(editor,d*.6,{'arms.swing':45,'arms.raise':32,'head.nod':-3,'head.turn':0},face='neutral',dur=.12)
         if key=='editor_record':
             editor.key(0,{'head.turn':-20})
             camera(S,(-3.4,-.2,3.7),(.4,11.3,5.7),50,(-3.4,-.2,3.7),(.3,11.05,5.65))
@@ -689,16 +692,16 @@ def make_newsroom(S):
             camera(S,(-3.35,-.2,3.6),(-3.35,11.5,5.7),50,(-3.35,-.2,3.6),(-3.35,11.25,5.65))
     elif key=='editor_sips':
         hero.show(0,False)
-        pose(editor,d*.52,{'rarm.swing':91,'rarm.twist':45,'rarm.raise':-10,'larm.swing':48,'head.nod':3,'head.turn':-58},face='neutral',dur=.16)
-        pose(editor,d*.83,{'rarm.swing':68,'rarm.twist':45,'rarm.raise':-10,'larm.swing':48,'head.turn':-58},face='neutral',dur=.18)
+        pose(editor,d*.52,{'rarm.swing':91,'rarm.twist':50,'rarm.raise':5,'larm.swing':48,'head.nod':3,'head.turn':-20},face='neutral',dur=.16)
+        pose(editor,d*.83,{'rarm.swing':27,'rarm.twist':12,'rarm.raise':5,'larm.swing':48,'head.turn':-12},face='neutral',dur=.18)
         editor.nospring(['rarm.swing','rarm.twist','rarm.raise'],0,d)
         # Look diagonally across the rocker so the actual press sits behind
         # the editor, as in the source; the record plaque stays outside this cut.
-        camera(S,(-3,-.4,3.35),(1.5,7.2,4.8),50,(-3,-.4,3.35),(1.43,7.06,4.78))
+        camera(S,(-3,-.4,3.35),(-7.5,7.2,4.8),50,(-3,-.4,3.35),(-7.43,7.06,4.78))
     elif key in ('editor_side','editor_front','editor_final'):
         hero.show(0,False)
         if key=='editor_front':
-            raised={'rarm.swing':68,'rarm.twist':6,'rarm.raise':2,'larm.swing':12,'head.turn':0,'head.nod':-2}
+            raised={'rarm.swing':68,'rarm.twist':6,'rarm.raise':2,'larm.swing':48,'head.turn':0,'head.nod':-2}
             pose(editor,0,raised,face='neutral')
             editor.key(0,raised)
             # Tuck inward above the armrest first, then lower beside the lap;
@@ -709,7 +712,7 @@ def make_newsroom(S):
             editor.nospring(['rarm.swing','rarm.twist','rarm.raise'],0,d)
             camera(S,(-3,0,3.5),(-3,8.7,4.9),48,(-3,0,3.5),(-3,8.5,4.86))
         else:
-            pose(editor,0,{'arms.swing':10,'head.turn':-48,'head.nod':0},face='neutral')
+            pose(editor,0,{'arms.swing':42,'head.turn':-48,'head.nod':0},face='neutral')
             editor.move(d*.25,d*.18,{'head.turn':-36},ease='smooth')
             editor.move(d*.6,d*.18,{'head.turn':-52},ease='smooth')
             camera(S,(-2.8,0,3.25),(-3.6,9.6,5.1),48,(-2.8,0,3.25),(-3.6,9.35,5.05))
@@ -916,6 +919,14 @@ def make_festival(S):
             S.prop(f'wide_torch_{j}','torch',torch)
         S.prop('wide_elephant','elephant',lambda t:world('wide_elephant',(2,-33,0),(0,0,90)))
         S.prop('wide_pie','pie',lambda t:world('wide_pie',(21.2,-33,3.25),scale=(2,2,2.2)))
+        # The reference establishes a seated audience in front of the open
+        # stage, in addition to visitors watching the other attractions.
+        for i,(dx,row) in enumerate([(-4.8,0),(0,0),(4.8,0),(-4.8,1),(0,1),(4.8,1)]):
+            a=S.person('stage_audience_%d'%i,role='citizen',
+                       avatar=('mom','ben','fogg','lunchlady','skye','gary')[i],
+                       loc=(-19+dx,-36-row*3.2,0),yaw=0)
+            seated(a);a.key(0,{'root.z':.60,'arms.swing':20,'head.nod':-4})
+            alive(a,d,.25)
     source_t=S.spec['in']/FPS
     fire_keys={'fire_aerial','crowd_trapped','hero_alarm','hero_looks_down','dam_reveal','wall_gate'}
     end_keys={'wet_look_up','wet_newspaper','hero_relief','crowd_thanks','hero_end'}
@@ -1060,20 +1071,20 @@ def make_festival(S):
                     start_u=(phase_offset*1.25)%1
                     angle0=math.tau*start_u
                     start,_=juggle_pose(0,j,phase_offset)
-                    contact=(-14.8,-27.55,6.4)
+                    contact=(-23.2,-27.55,6.4)
                     v=clamp(t/1.10);p=mix(start,contact,v);p[2]+=3.6*math.sin(math.pi*v)
-                    r=(0,360*start_u+(70-360*start_u)*v,0)
+                    r=(0,360*start_u+(-70-360*start_u)*v,0)
                     if t>1.10:
                         fall=smooth((t-1.10)/max(.1,d-1.10))
-                        p=mix(contact,(-14.8,-27.55,2.1),fall);r=(0,70+20*fall,0)
+                        p=mix(contact,(-23.2,-27.55,2.1),fall);r=(0,-70-20*fall,0)
                 return world(f'torch_{j}',p,r)
             S.prop(f'torch_{j}','torch',torch)
         if is_curtain:
             pose(clown,1.00,'hands_on_head',face='shock',dur=.12)
             S.action(lambda t:{'stage_fire':.7*smooth((t-1.10)/max(.1,d-1.10)),
                                'smoke':.22*smooth((t-1.10)/max(.1,d-1.10))})
-            camera(S,(-18.3,-28.8,6.9),(-18.3,-48,8.7),49,
-                     (-18.2,-28.6,6.7),(-18.1,-46.8,8.5))
+            camera(S,(-19.5,-28.8,6.9),(-19.5,-48,8.7),49,
+                     (-19.4,-28.6,6.7),(-19.3,-46.8,8.5))
         else:
             cam=camera(S,(-19,-30,6.6),(-19,-48,7.6),49,(-19,-30,6.6),(-18.6,-46.8,7.4))
             # Same-stage short pull recorded inside this production unit.
@@ -1094,15 +1105,15 @@ def make_festival(S):
             pose(hero,0,'hands_on_head',face='shock');pose(hero,d*.5,{'head.nod':15,'arms.swing':130},face='worried')
             close_camera(S,hero,az=180,el=8,size=.60,top=.23,amount=.06)
         elif key=='hero_looks_down':
-            hero.key(0,{'root.x':-11,'root.y':-1.25,'root.z':18.05,'root.ground':1})
+            hero.key(0,{'root.x':-11,'root.y':-1.25,'root.z':18.05,'root.ground':1,'root.yaw':205})
             pose(hero,0,{'torso.pitch':28,'head.nod':38,'arms.swing':35})
             pose(hero,d*.5,{'torso.pitch':44,'head.nod':34},dur=.14)
-            camera(S,(-11,-12,7),(-11,.9,33),52,
-                     (-11,-12.25,6.8),(-11,.85,32.8))
+            camera(S,(-8.147326733,-7.367577562,8),(-10.964781812,-1.325525649,38),40,
+                     (-8.041672168,-7.594154509,7.8),(-10.953042415,-1.350700866,37.8))
         else:
             pose(hero,0,{'head.nod':18,'arms.raise':12})
-            camera(S,(4.08,-1.1,8.7),(5.7,-8.7,10.0),42,
-                     (4.08,-1.1,8.2),(5.4,-7.2,9.1))
+            camera(S,(2.03,-.5,14.25),(1.97,-10.75,14.37),42,
+                     (2.05,-.5,14.27),(1.99,-10.95,14.39))
     elif key=='wall_gate':
         hero=S.person('hero',loc=(1.4,2.2,18),yaw=0)
         pose(hero,0,{'head.nod':12,'arms.swing':18})
@@ -1118,8 +1129,9 @@ def make_festival(S):
         # wheel must remain visible together above the real height of the dam.
         for a,x,y,yaw in ((crowd[0],-8.95,-44.35,-93.3),
                           (crowd[1],-7.05,-44.45,86.7)):
-            a.key(0,{'root.x':x,'root.y':y,'root.yaw':yaw,'head.nod':-48})
-            pose(a,0,{'head.nod':-48,'arms.swing':3,'arms.raise':0},face='shock',dur=.01)
+            a.key(0,{'root.x':x,'root.y':y,'root.yaw':yaw,'head.nod':-8})
+            pose(a,0,{'head.nod':-8,'arms.swing':3,'arms.raise':0},face='shock',dur=.01)
+            pose(a,.10,{'head.nod':-48},face='shock',dur=.22)
             a.nospring(['head'],0,d+.2)
         hero=S.person('hero',loc=(-6,2.2,18),yaw=180,face='happy')
         pose(hero,0,'both_arms_up',face='happy')
