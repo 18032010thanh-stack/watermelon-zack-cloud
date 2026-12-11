@@ -1,0 +1,849 @@
+{
+  "schema_version": 3,
+  "status": "IMPLEMENTATION_IN_PROGRESS",
+  "episode_id": "EP01_DISCIPLINE_MOTIVATION",
+  "revision": "r01",
+  "user_idea": "Execute the supplied final EP01 script with all Master V3 rules.",
+  "theme": "Discipline supports motivation",
+  "message_one_sentence": "Motivation starts; discipline continues and helps motivation recover.",
+  "hero_goal": "Continue climbing while helping Motivation become an equal partner.",
+  "fixed_series_rules": {
+    "stairs": true,
+    "hero_identity": "DISCIPLINE_white_faceless_stick_figure",
+    "same_background_music": true,
+    "no_new_reference_video_required": true,
+    "geometry_and_blender_only": true
+  },
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "frame_count": 1107,
+    "default_picture_seconds": 36.9
+  },
+  "audio": {
+    "master_file": "audio/MASTER_SOURCE_MIX.m4a",
+    "source_mix_for_internal_cue_only": true,
+    "clean_music_file": null,
+    "music_hash": null,
+    "edit_start_s": 0,
+    "tempo_changed": false,
+    "cue_grid_status": "estimated_not_listened",
+    "public_use_rights": "AUDIO_RELEASE_BLOCKED",
+    "sfx_plan": [],
+    "mix_revision": null,
+    "mix_sha256": null,
+    "listening_status": "NOT_TESTED",
+    "sfx_cue_contract": "Each cue: id, frame, event_or_contact_id, stem, file, gain_db, duration_s, offset_ms, fade, source_rights, status. See AUDIO.md.",
+    "music_source_note": "Supplied source mix: private cue reference; no verified clean track. No tempo change; no track substitution."
+  },
+  "world": {
+    "top_step": 32,
+    "progress_keys": "ep01_motion.py authored absolute-frame keys",
+    "lanes": [
+      0.16,
+      0.5,
+      0.9
+    ],
+    "camera_keys": "ep01_stage.py authored continuous camera",
+    "style_changes": []
+  },
+  "actors": [
+    {
+      "id": "hero",
+      "runtime_id": "discipline",
+      "role": "steady protagonist",
+      "appearance": "white faceless stick figure, near white/far grey",
+      "lane": 0.5,
+      "motion_state": "continuous climbing and grounded contact"
+    },
+    {
+      "id": "motivation",
+      "role": "companion",
+      "appearance": "yellow faceless stick figure, fading/recovering brightness",
+      "lane": 0.16,
+      "motion_state": "run, falter, receive help, cooperate"
+    },
+    {
+      "id": "distraction",
+      "role": "antagonist",
+      "appearance": "muted purple faceless stick figure",
+      "lane": 0.5,
+      "motion_state": "summon, carry clock, stumble, tumble"
+    },
+    {
+      "id": "npc0",
+      "role": "crowd",
+      "appearance": "distinct palette and silhouette",
+      "lane": 0.95,
+      "motion_state": "individual gesture and throw"
+    },
+    {
+      "id": "npc1",
+      "role": "crowd",
+      "appearance": "distinct palette and silhouette",
+      "lane": 0.05,
+      "motion_state": "individual gesture and throw"
+    },
+    {
+      "id": "npc2",
+      "role": "crowd",
+      "appearance": "distinct palette and silhouette",
+      "lane": 0.95,
+      "motion_state": "individual gesture and throw"
+    }
+  ],
+  "props": [
+    {
+      "id": "trophy",
+      "step_lane": "Resolved deterministically by scene_state at frame",
+      "parts": [
+        "cup",
+        "stem",
+        "handles",
+        "base",
+        "purple_fragments"
+      ],
+      "pivots": "per-part local",
+      "contact_anchors": "shared state.props/contact positions",
+      "state": "absolute-frame spawn/readable/contact/release/exit"
+    },
+    {
+      "id": "mirror",
+      "step_lane": "Resolved deterministically by scene_state at frame",
+      "parts": [
+        "frame",
+        "glass",
+        "reflection",
+        "independent_shards"
+      ],
+      "pivots": "per-part local",
+      "contact_anchors": "shared state.props/contact positions",
+      "state": "absolute-frame spawn/readable/contact/release/exit"
+    },
+    {
+      "id": "clock",
+      "step_lane": "Resolved deterministically by scene_state at frame",
+      "parts": [
+        "body",
+        "bells",
+        "hands",
+        "feet"
+      ],
+      "pivots": "per-part local",
+      "contact_anchors": "shared state.props/contact positions",
+      "state": "absolute-frame spawn/readable/contact/release/exit"
+    },
+    {
+      "id": "chain",
+      "step_lane": "Resolved deterministically by scene_state at frame",
+      "parts": [
+        "links",
+        "ankle_ring",
+        "two_broken_ends"
+      ],
+      "pivots": "per-part local",
+      "contact_anchors": "shared state.props/contact positions",
+      "state": "absolute-frame spawn/readable/contact/release/exit"
+    },
+    {
+      "id": "shadow",
+      "step_lane": "Resolved deterministically by scene_state at frame",
+      "parts": [
+        "wrist",
+        "palm",
+        "fingers"
+      ],
+      "pivots": "per-part local",
+      "contact_anchors": "shared state.props/contact positions",
+      "state": "absolute-frame spawn/readable/contact/release/exit"
+    },
+    {
+      "id": "obstacle0",
+      "step_lane": "Resolved deterministically by scene_state at frame",
+      "parts": [
+        "stone"
+      ],
+      "pivots": "per-part local",
+      "contact_anchors": "shared state.props/contact positions",
+      "state": "absolute-frame spawn/readable/contact/release/exit"
+    },
+    {
+      "id": "obstacle1",
+      "step_lane": "Resolved deterministically by scene_state at frame",
+      "parts": [
+        "block"
+      ],
+      "pivots": "per-part local",
+      "contact_anchors": "shared state.props/contact positions",
+      "state": "absolute-frame spawn/readable/contact/release/exit"
+    },
+    {
+      "id": "obstacle2",
+      "step_lane": "Resolved deterministically by scene_state at frame",
+      "parts": [
+        "can"
+      ],
+      "pivots": "per-part local",
+      "contact_anchors": "shared state.props/contact positions",
+      "state": "absolute-frame spawn/readable/contact/release/exit"
+    }
+  ],
+  "beats": [
+    {
+      "id": "race",
+      "range": [
+        0,
+        75
+      ],
+      "purpose": "Establish contrasting gait",
+      "before": "White already climbing; yellow enters from below",
+      "action": "Yellow overtakes and jumps two steps",
+      "after": "White continues steadily",
+      "actor_ids": [
+        "hero",
+        "motivation",
+        "distraction"
+      ],
+      "prop_ids": [
+        "trophy"
+      ],
+      "events": [],
+      "audio_cues": [],
+      "camera": {
+        "shot": "wide/contact-conscious medium",
+        "zoom_policy": "continuous authored keys; all involved hands, feet, targets visible"
+      },
+      "risk": "Contact and stance <=3 native px; safe silhouettes; no teleport; no excessive burst; real audio sync",
+      "preview_frames": [
+        0,
+        28,
+        55
+      ]
+    },
+    {
+      "id": "false_success",
+      "range": [
+        75,
+        165
+      ],
+      "purpose": "Expose false reward",
+      "before": "Trophy forms from antagonist magic, readable before touch",
+      "action": "Yellow reaches; trophy pops at contact",
+      "after": "Yellow overbalances; white passes",
+      "actor_ids": [
+        "hero",
+        "motivation",
+        "distraction"
+      ],
+      "prop_ids": [
+        "trophy"
+      ],
+      "events": [
+        {
+          "kind": "contact",
+          "frame": 128,
+          "contact_id": "trophy_touch",
+          "owner": "motivation",
+          "target_id": "trophy",
+          "anchor": {
+            "space": "world_unzoomed",
+            "source": "scene_state.contacts.trophy_touch"
+          }
+        }
+      ],
+      "audio_cues": [
+        128
+      ],
+      "camera": {
+        "shot": "wide/contact-conscious medium",
+        "zoom_policy": "continuous authored keys; all involved hands, feet, targets visible"
+      },
+      "risk": "Contact and stance <=3 native px; safe silhouettes; no teleport; no excessive burst; real audio sync",
+      "preview_frames": [
+        110,
+        128,
+        138
+      ]
+    },
+    {
+      "id": "success_illusion",
+      "range": [
+        165,
+        255
+      ],
+      "purpose": "Break attraction to illusion",
+      "before": "Mirror and crowned reflection become readable",
+      "action": "White pulls yellow shoulder then punches mirror",
+      "after": "Separate glass shards fall from impact",
+      "actor_ids": [
+        "hero",
+        "motivation",
+        "distraction"
+      ],
+      "prop_ids": [
+        "mirror"
+      ],
+      "events": [
+        {
+          "kind": "contact",
+          "frame": 208,
+          "contact_id": "mirror_assist",
+          "owner": "hero",
+          "target_id": "motivation",
+          "anchor": {
+            "space": "world_unzoomed",
+            "source": "scene_state.contacts.mirror_assist"
+          }
+        },
+        {
+          "kind": "contact",
+          "frame": 230,
+          "contact_id": "mirror_break",
+          "owner": "hero",
+          "target_id": "mirror",
+          "anchor": {
+            "space": "world_unzoomed",
+            "source": "scene_state.contacts.mirror_break"
+          }
+        }
+      ],
+      "audio_cues": [
+        208,
+        230
+      ],
+      "camera": {
+        "shot": "wide/contact-conscious medium",
+        "zoom_policy": "continuous authored keys; all involved hands, feet, targets visible"
+      },
+      "risk": "Contact and stance <=3 native px; safe silhouettes; no teleport; no excessive burst; real audio sync",
+      "preview_frames": [
+        208,
+        230,
+        238
+      ]
+    },
+    {
+      "id": "social_pressure",
+      "range": [
+        255,
+        360
+      ],
+      "purpose": "Demonstrate varied response to social pressure",
+      "before": "Three distinct crowd figures gesture and throw",
+      "action": "White parries, ducks and kicks different obstacles",
+      "after": "Objects and crowd leave with visible trajectories",
+      "actor_ids": [
+        "hero",
+        "motivation",
+        "distraction",
+        "npc0",
+        "npc1",
+        "npc2"
+      ],
+      "prop_ids": [
+        "obstacle0",
+        "obstacle1",
+        "obstacle2"
+      ],
+      "events": [
+        {
+          "kind": "contact",
+          "frame": 285,
+          "contact_id": "npc_parry",
+          "owner": "hero",
+          "target_id": "obstacle0",
+          "anchor": {
+            "space": "world_unzoomed",
+            "source": "scene_state.contacts.npc_parry"
+          }
+        },
+        {
+          "kind": "state_change",
+          "frame": 310,
+          "contact_id": "npc_dodge",
+          "owner": "hero",
+          "target_id": "obstacle1",
+          "anchor": {
+            "space": "world_unzoomed",
+            "source": "scene_state.contacts.npc_dodge"
+          }
+        },
+        {
+          "kind": "contact",
+          "frame": 338,
+          "contact_id": "npc_kick",
+          "owner": "hero",
+          "target_id": "obstacle2",
+          "anchor": {
+            "space": "world_unzoomed",
+            "source": "scene_state.contacts.npc_kick"
+          }
+        }
+      ],
+      "audio_cues": [
+        285,
+        310,
+        338
+      ],
+      "camera": {
+        "shot": "wide/contact-conscious medium",
+        "zoom_policy": "continuous authored keys; all involved hands, feet, targets visible"
+      },
+      "risk": "Contact and stance <=3 native px; safe silhouettes; no teleport; no excessive burst; real audio sync",
+      "preview_frames": [
+        285,
+        310,
+        338
+      ]
+    },
+    {
+      "id": "motivation_fades",
+      "range": [
+        360,
+        450
+      ],
+      "purpose": "Show motivation exhaustion",
+      "before": "Both keep moving",
+      "action": "Yellow shortens stride, bends and dims; white slows",
+      "after": "Journey continues with a changed relationship",
+      "actor_ids": [
+        "hero",
+        "motivation",
+        "distraction"
+      ],
+      "prop_ids": [],
+      "events": [],
+      "audio_cues": [],
+      "camera": {
+        "shot": "wide/contact-conscious medium",
+        "zoom_policy": "continuous authored keys; all involved hands, feet, targets visible"
+      },
+      "risk": "Contact and stance <=3 native px; safe silhouettes; no teleport; no excessive burst; real audio sync",
+      "preview_frames": [
+        390,
+        430
+      ]
+    },
+    {
+      "id": "clock_setup",
+      "range": [
+        450,
+        540
+      ],
+      "purpose": "Establish persistent clock and support",
+      "before": "Antagonist visibly holds same two-bell clock",
+      "action": "Alarm startles yellow; white catches trip",
+      "after": "Clock stays with antagonist",
+      "actor_ids": [
+        "hero",
+        "motivation",
+        "distraction"
+      ],
+      "prop_ids": [
+        "clock"
+      ],
+      "events": [
+        {
+          "kind": "contact",
+          "frame": 510,
+          "contact_id": "trip",
+          "owner": "motivation",
+          "target_id": "stage",
+          "anchor": {
+            "space": "world_unzoomed",
+            "source": "scene_state.contacts.trip"
+          }
+        },
+        {
+          "kind": "contact",
+          "frame": 516,
+          "contact_id": "support",
+          "owner": "hero",
+          "target_id": "motivation",
+          "anchor": {
+            "space": "world_unzoomed",
+            "source": "scene_state.contacts.support"
+          }
+        }
+      ],
+      "audio_cues": [
+        510,
+        516
+      ],
+      "camera": {
+        "shot": "wide/contact-conscious medium",
+        "zoom_policy": "continuous authored keys; all involved hands, feet, targets visible"
+      },
+      "risk": "Contact and stance <=3 native px; safe silhouettes; no teleport; no excessive burst; real audio sync",
+      "preview_frames": [
+        470,
+        510,
+        516
+      ]
+    },
+    {
+      "id": "pulled_down",
+      "range": [
+        540,
+        660
+      ],
+      "purpose": "Give downward force real effect",
+      "before": "Chain reaches yellow ankle",
+      "action": "Yellow loses progress; white turns and grips hand",
+      "after": "White braces one foot and prepares rescue",
+      "actor_ids": [
+        "hero",
+        "motivation",
+        "distraction"
+      ],
+      "prop_ids": [
+        "chain",
+        "clock"
+      ],
+      "events": [
+        {
+          "kind": "contact",
+          "frame": 560,
+          "contact_id": "chain_attach",
+          "owner": "chain",
+          "target_id": "motivation",
+          "anchor": {
+            "space": "world_unzoomed",
+            "source": "scene_state.contacts.chain_attach"
+          }
+        },
+        {
+          "kind": "contact",
+          "frame": 600,
+          "contact_id": "hand_grab",
+          "owner": "hero",
+          "target_id": "motivation",
+          "anchor": {
+            "space": "world_unzoomed",
+            "source": "scene_state.contacts.hand_grab"
+          }
+        }
+      ],
+      "audio_cues": [
+        560,
+        600
+      ],
+      "camera": {
+        "shot": "wide/contact-conscious medium",
+        "zoom_policy": "continuous authored keys; all involved hands, feet, targets visible"
+      },
+      "risk": "Contact and stance <=3 native px; safe silhouettes; no teleport; no excessive burst; real audio sync",
+      "preview_frames": [
+        560,
+        600,
+        645
+      ]
+    },
+    {
+      "id": "rise_together",
+      "range": [
+        660,
+        780
+      ],
+      "purpose": "Recover through shared grounded effort",
+      "before": "Chain taut, white supports yellow",
+      "action": "White loads stance and breaks link",
+      "after": "Ends recoil and fall; yellow stands and glow recovers",
+      "actor_ids": [
+        "hero",
+        "motivation",
+        "distraction"
+      ],
+      "prop_ids": [
+        "chain",
+        "clock"
+      ],
+      "events": [
+        {
+          "kind": "contact",
+          "frame": 720,
+          "contact_id": "chain_break",
+          "owner": "hero",
+          "target_id": "chain",
+          "anchor": {
+            "space": "world_unzoomed",
+            "source": "scene_state.contacts.chain_break"
+          }
+        },
+        {
+          "kind": "contact",
+          "frame": 756,
+          "contact_id": "hand_release",
+          "owner": "hero",
+          "target_id": "motivation",
+          "anchor": {
+            "space": "world_unzoomed",
+            "source": "scene_state.contacts.hand_release"
+          }
+        }
+      ],
+      "audio_cues": [
+        720,
+        756
+      ],
+      "camera": {
+        "shot": "wide/contact-conscious medium",
+        "zoom_policy": "continuous authored keys; all involved hands, feet, targets visible"
+      },
+      "risk": "Contact and stance <=3 native px; safe silhouettes; no teleport; no excessive burst; real audio sync",
+      "preview_frames": [
+        700,
+        720,
+        756
+      ]
+    },
+    {
+      "id": "fight_together",
+      "range": [
+        780,
+        855
+      ],
+      "purpose": "Make cooperation effective",
+      "before": "Dark hand advances from antagonist",
+      "action": "White blocks; yellow independently adds force",
+      "after": "Hand disperses while both regain upward progress",
+      "actor_ids": [
+        "hero",
+        "motivation",
+        "distraction"
+      ],
+      "prop_ids": [
+        "shadow",
+        "clock"
+      ],
+      "events": [
+        {
+          "kind": "contact",
+          "frame": 805,
+          "contact_id": "shadow_contact",
+          "owner": "hero",
+          "target_id": "shadow",
+          "anchor": {
+            "space": "world_unzoomed",
+            "source": "scene_state.contacts.shadow_contact"
+          }
+        },
+        {
+          "kind": "contact",
+          "frame": 836,
+          "contact_id": "shadow_repel",
+          "owner": "motivation",
+          "target_id": "shadow",
+          "anchor": {
+            "space": "world_unzoomed",
+            "source": "scene_state.contacts.shadow_repel"
+          }
+        }
+      ],
+      "audio_cues": [
+        805,
+        836
+      ],
+      "camera": {
+        "shot": "wide/contact-conscious medium",
+        "zoom_policy": "continuous authored keys; all involved hands, feet, targets visible"
+      },
+      "risk": "Contact and stance <=3 native px; safe silhouettes; no teleport; no excessive burst; real audio sync",
+      "preview_frames": [
+        805,
+        836
+      ]
+    },
+    {
+      "id": "clock_callback",
+      "range": [
+        855,
+        960
+      ],
+      "purpose": "Pay off persistent clock with comedy",
+      "before": "Antagonist rings and throws same clock; yellow ducks",
+      "action": "White catches, holds, winds up, returns; clock hits head",
+      "after": "Four-frame comic beat, clock bounces and antagonist falls",
+      "actor_ids": [
+        "hero",
+        "motivation",
+        "distraction"
+      ],
+      "prop_ids": [
+        "clock"
+      ],
+      "events": [
+        {
+          "kind": "contact",
+          "frame": 878,
+          "contact_id": "clock_throw",
+          "owner": "distraction",
+          "target_id": "clock",
+          "anchor": {
+            "space": "world_unzoomed",
+            "source": "scene_state.contacts.clock_throw"
+          }
+        },
+        {
+          "kind": "contact",
+          "frame": 897,
+          "contact_id": "clock_catch",
+          "owner": "hero",
+          "target_id": "clock",
+          "anchor": {
+            "space": "world_unzoomed",
+            "source": "scene_state.contacts.clock_catch"
+          }
+        },
+        {
+          "kind": "contact",
+          "frame": 929,
+          "contact_id": "clock_return",
+          "owner": "hero",
+          "target_id": "clock",
+          "anchor": {
+            "space": "world_unzoomed",
+            "source": "scene_state.contacts.clock_return"
+          }
+        },
+        {
+          "kind": "contact",
+          "frame": 946,
+          "contact_id": "clock_hit",
+          "owner": "clock",
+          "target_id": "distraction",
+          "anchor": {
+            "space": "world_unzoomed",
+            "source": "scene_state.contacts.clock_hit"
+          }
+        }
+      ],
+      "audio_cues": [
+        878,
+        897,
+        929,
+        946
+      ],
+      "camera": {
+        "shot": "wide/contact-conscious medium",
+        "zoom_policy": "continuous authored keys; all involved hands, feet, targets visible"
+      },
+      "risk": "Contact and stance <=3 native px; safe silhouettes; no teleport; no excessive burst; real audio sync",
+      "preview_frames": [
+        878,
+        897,
+        929,
+        946,
+        954
+      ]
+    },
+    {
+      "id": "teamwork",
+      "range": [
+        960,
+        1050
+      ],
+      "purpose": "Turn companion into active partner",
+      "before": "Antagonist tries one last attack",
+      "action": "Yellow blocks; white shifts weight and pushes",
+      "after": "Antagonist tumbles down the steps",
+      "actor_ids": [
+        "hero",
+        "motivation",
+        "distraction"
+      ],
+      "prop_ids": [],
+      "events": [
+        {
+          "kind": "contact",
+          "frame": 984,
+          "contact_id": "final_block",
+          "owner": "motivation",
+          "target_id": "distraction",
+          "anchor": {
+            "space": "world_unzoomed",
+            "source": "scene_state.contacts.final_block"
+          }
+        },
+        {
+          "kind": "contact",
+          "frame": 1013,
+          "contact_id": "final_push",
+          "owner": "hero",
+          "target_id": "distraction",
+          "anchor": {
+            "space": "world_unzoomed",
+            "source": "scene_state.contacts.final_push"
+          }
+        }
+      ],
+      "audio_cues": [
+        984,
+        1013
+      ],
+      "camera": {
+        "shot": "wide/contact-conscious medium",
+        "zoom_policy": "continuous authored keys; all involved hands, feet, targets visible"
+      },
+      "risk": "Contact and stance <=3 native px; safe silhouettes; no teleport; no excessive burst; real audio sync",
+      "preview_frames": [
+        984,
+        1013,
+        1035
+      ]
+    },
+    {
+      "id": "continue",
+      "range": [
+        1050,
+        1107
+      ],
+      "purpose": "Continue rather than celebrate",
+      "before": "Both recover their footing",
+      "action": "White and yellow climb together at independent cadence",
+      "after": "Pullback, destination light and two-line English ending",
+      "actor_ids": [
+        "hero",
+        "motivation",
+        "distraction"
+      ],
+      "prop_ids": [],
+      "events": [],
+      "audio_cues": [],
+      "camera": {
+        "shot": "wide/contact-conscious medium",
+        "zoom_policy": "continuous authored keys; all involved hands, feet, targets visible"
+      },
+      "risk": "Contact and stance <=3 native px; safe silhouettes; no teleport; no excessive burst; real audio sync",
+      "preview_frames": [
+        1068,
+        1080,
+        1092
+      ]
+    }
+  ],
+  "gate": {
+    "task_scope": "full_production",
+    "review_authority": "AI_SELF_REVIEW_WHEN_FULL_PRODUCTION_REQUESTED",
+    "stills_review": "NOT_STARTED",
+    "motion_review": "NOT_STARTED",
+    "full_preview_review": "NOT_STARTED",
+    "reviewed_revision": null,
+    "full_render_authorization": true,
+    "publication_authorization": false,
+    "scope_source": "Current user: Read Master V3 and EP01; apply all rules; plan and make video."
+  },
+  "render": {
+    "task_id": "stair-forward-ep01-20261211",
+    "branch": "stair-forward-ep01-20261211",
+    "head_sha": null,
+    "source_hash": null,
+    "settings_hash": null,
+    "stage": "authoring",
+    "matrix": [],
+    "samples": 32,
+    "seed": 411201
+  },
+  "script_file": "SCRIPT.txt"
+}

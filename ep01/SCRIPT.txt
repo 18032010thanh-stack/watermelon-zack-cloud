@@ -1,0 +1,60 @@
+EP01 — DISCIPLINE & MOTIVATION — KỊCH BẢN CHỐT
+Dành cho STAIR_FORWARD_MASTER_V3. Đây chỉ là nội dung tập; quy trình và tiêu chuẩn lấy từ AGENTS.md và các tài liệu Master, không lặp lại ở đây.
+
+THÔNG ĐIỆP
+Động lực giúp bắt đầu; kỷ luật giúp tiếp tục khi động lực suy yếu. EP01 mở đầu quan hệ đồng hành của hai nhân vật. Bậc thang luôn là hành trình tiến về phía trước. Giữ mật độ thử thách và nhịp hành động gần nguồn nhưng tạo nguyên nhân, đạo cụ, mối quan hệ và cách giải quyết mới. Kết hợp quyết liệt, cảm xúc và hài hước; không có thoại bắt buộc.
+
+FORMAT
+1080 x 1920, 30 fps, 36,9 giây = 1107 frame. F0-based, mọi range [start,end_exclusive). Biên cảnh dưới đây là timeline biên tập chốt; các mốc impact/attach/release và cue chi tiết do AI đặt trong plan theo motion và nhạc thật, không tự nhận đã đo. Được chồng lấn chuyển tiếp đạo cụ nếu hợp lý; không tạo reset cảnh.
+
+NHÂN VẬT
+- DISCIPLINE (hero): người que trắng, nhận diện Master; đi đều, bình tĩnh, không chạy theo phần thưởng giả; hành động chắc chắn và có lực. Cảm xúc qua tư thế, đầu, trọng tâm.
+- MOTIVATION (companion): vàng, cùng hệ nét người que; ban đầu sáng, chạy/nhảy nhanh, thích vượt lên, dễ dao động vì thành công giả, lời chế giễu, áp lực và thất bại. Ánh sáng giảm dần khi kiệt sức, phục hồi dần khi hành động thực tế. Cuối cùng đi cùng hero thay vì thi chạy.
+- DISTRACTION (antagonist): tím xám, nhận diện Master; đi trước, triệu hồi chướng ngại, tinh nghịch, chủ quan. Duy trì vai trò xuyên suốt; dùng năng lượng tím có nguyên nhân, không teleport tùy tiện.
+- NPC đám đông: phân biệt silhouette/màu/tư thế; không nhân bản một motion. Chỉ hiện ở cảnh cần thiết, rời theo logic.
+
+01. CUỘC ĐUA | 0–2,5s | [0,75)
+DISCIPLINE bước lên cầu thang từ đầu. MOTIVATION chạy từ sau, vượt qua, nhảy qua hai bậc rồi quay đầu ra hiệu đi nhanh hơn. DISCIPLINE vẫn bước đều. Hook trong giây đầu: đối lập hai dáng đi, không title card dài. Camera rộng thấy cả hai và hướng lên. SFX: nhịp bước chắc của trắng, bước chạy nhanh và tiếng tiếp đất của vàng.
+
+02. THÀNH CÔNG GIẢ | 2,5–5,5s | [75,165)
+DISTRACTION triệu hồi cúp vàng phát sáng phía trước. MOTIVATION lao đến chộp; cúp tan thành khói/mảnh tím đúng lúc tay chạm. MOTIVATION mất đà, suýt ngã, cố lấy thăng bằng. DISCIPLINE bước qua, gạt năng lượng còn lại. SFX: lấp lánh dụ dỗ → POP ngắn trêu chọc → bước hụt/thu chân. Đọc rõ cúp trước khi biến mất.
+
+03. ẢO TƯỞNG THÀNH CÔNG | 5,5–8,5s | [165,255)
+Tấm gương lớn hiện lên; bên trong là MOTIVATION ở đỉnh cầu thang đội vương miện. Vàng dừng lại, bị hút về hình phản chiếu. DISCIPLINE nắm vai kéo ra rồi đấm vỡ gương. Mảnh kính xuất phát tại điểm đấm, tách, xoay, rơi đúng lớp. SFX: âm dụ dỗ nhẹ, whoosh, tiếng kính vỡ và mảnh rơi riêng biệt. Giữ gương và bàn tay đọc được, không che bằng flash.
+
+04. ÁP LỰC TỪ NGƯỜI KHÁC | 8,5–12s | [255,360)
+DISTRACTION gọi nhóm NPC hai bên cầu thang, chỉ trỏ/chế giễu và ném vật cản xuống. MOTIVATION chống đỡ nhưng mất tự tin. DISCIPLINE gạt vật thứ nhất bằng tay, né vật thứ hai, đá vật thứ ba khỏi bậc; không lặp ba đòn giống nhau. SFX: tiếng đám đông nhẹ không cần lời, whoosh, ba phản ứng vật liệu riêng. Cho NPC và đồ vật rời cảnh hợp lý.
+
+05. ĐỘNG LỰC SUY YẾU | 12–15s | [360,450)
+Cả hai vẫn leo. MOTIVATION hụt hơi, bước ngắn dần, thân cúi, ánh vàng giảm. DISCIPLINE nhận thấy, giảm nhịp để vàng theo kịp nhưng không bỏ hành trình. Khoảng nghỉ có chủ ý giữa các đoạn nhanh. SFX: bước hụt/nhịp thở nhỏ, nhạc nền tiếp diễn.
+
+06. ÁP LỰC THỜI GIAN — SETUP ĐỒNG HỒ | 15–18s | [450,540)
+DISTRACTION lấy một đồng hồ báo thức hai chuông dễ nhận diện, rung chuông thúc vàng. MOTIVATION hoảng, cố chạy nhanh, vấp; DISCIPLINE đỡ khỏi ngã. Tách tay nắm, chân vấp, điểm đỡ rõ. DISTRACTION giữ lại chính chiếc đồng hồ này cho cảnh 10, không cho nó biến mất vô cớ. SFX: tick/chuông báo thức, bước vấp và tiếng đỡ. Giữ đặc trưng silhouette/màu chiếc đồng hồ nhất quán.
+
+07. BỊ KÉO XUỐNG | 18–22s | [540,660)
+DISTRACTION triệu hồi xích tím quấn chân MOTIVATION và kéo xuống bậc thấp. Vàng chống cự nhưng không đủ sức. DISCIPLINE quay lại, chộp tay vàng. Một tay giữ người, chân trụ ghì bậc, tay còn lại tìm điểm bám xích. Camera cận hợp lý, vẫn thấy chân trụ và đầu xích; kéo phải làm progress chậm hoặc lùi thực sự. SFX: xích trượt/va vào bậc, tension và bước ghì.
+
+08. KỶ LUẬT KÉO ĐỘNG LỰC ĐỨNG DẬY | 22–26s | [660,780)
+DISCIPLINE dồn trọng lượng chân trụ, kéo vàng lên và phá mắt xích. Xích căng trước khi đứt; hai đầu bật ra rồi rơi. Vàng đứng thẳng dần, ánh sáng vàng trở lại nhẹ. Nắm tay ngắn, tiếp tục bước lên. Một anchor chung cho hai tay, không kéo người lơ lửng vô lý. SFX: rít/căng kim loại → đứt xích → mắt xích rơi → nhịp thở/bước hồi phục.
+
+09. CÙNG NHAU CHỐNG TRẢ | 26–28,5s | [780,855)
+DISTRACTION gọi cánh tay bóng tối lớn đẩy cả hai xuống. DISCIPLINE chặn trực diện; MOTIVATION hỗ trợ bên cạnh, có chuyển động và điểm tựa riêng. Cùng dồn lực đánh bật cánh tay, nó tan thành năng lượng tím. SFX: áp lực/va chạm trầm, đòn phối hợp và tan năng lượng. Hai người không chồng silhouette hoặc cùng pose máy móc.
+
+10. CÁI BẪY ĐỒNG HỒ — PUNCHLINE CHÍNH | 28,5–32s | [855,960)
+DISTRACTION bực vì cả hai vượt qua, lấy đúng chiếc đồng hồ đã dùng ở cảnh 06, rung chuông rồi ném vào MOTIVATION. Vàng cúi né; DISCIPLINE bắt đúng trên đường bay. Có khoảng ngừng rất ngắn, DISTRACTION vẫn tự tin, chưa nhận ra nguy hiểm. Hero bình thản lấy đà và ném ngược đồng hồ về nó. Đồng hồ xoay trong không trung, trúng đầu tím.
+
+BONG!!! Tiếng kim loại tròn vang, hơi phóng đại theo phong cách hoạt hình, có decay; không thay bằng tiếng nổ. Đây là chi tiết người dùng đặc biệt thích ở video nguồn, phải làm thành điểm nhấn thật sự. Âm thanh xuất hiện đúng điểm chạm, không phát trước. Có thể duck nhạc rất ngắn để BONG nổi bật, nhạc không đổi tốc độ hoặc mất nhịp. Trước đó nghe được tiếng chuông và whoosh khi đồng hồ bay.
+
+Đầu DISTRACTION giật ngược, thân khựng khoảng 3–5 frame theo nhịp hài; đồng hồ bật ra, tiếp tục xoay/rơi. Vòng sóng nhỏ hoặc vài sao quanh đầu nếu không che điểm chạm. Sau khoảng khựng, DISTRACTION mất thăng bằng ngã xuống bậc. DISCIPLINE bình thản; MOTIVATION nghiêng đầu bất ngờ. Không kéo dài trò đùa hoặc dùng flash che lỗi. Camera phải thấy tay bắt, release, đường bay, đầu đối thủ và phản ứng; kiểm đủ chuỗi trước/chạm/sau ở 1x và frame-step có SFX thật.
+
+11. PHỐI HỢP ĐÁNH BẠI DISTRACTION | 32–35s | [960,1050)
+DISTRACTION cố đứng và tung đòn cuối. MOTIVATION chủ động chặn; DISCIPLINE tận dụng khoảng trống, chuyển trọng tâm, đẩy tím mất thăng bằng. Tím lăn xuống các bậc thấp. Khác đoạn nâng–ném của nguồn: nhấn phối hợp, vàng không còn chỉ là gánh nặng. SFX: đòn chặn, đẩy, va các bậc và đuôi rơi.
+
+12. TIẾP TỤC HÀNH TRÌNH | 35–36,9s | [1050,1107)
+DISCIPLINE và MOTIVATION bước cùng lên vùng sáng. Vàng không chạy vượt, giữ nhịp tương đồng nhưng không đồng bộ máy móc, ánh sáng vàng ổn định. Camera pullback thấy hai người và cầu thang phía trước. Nhạc nền và bước chân tạo giải tỏa. Text tiếng Anh cuối:
+MOTIVATION STARTS.
+DISCIPLINE CONTINUES.
+Fade theo nhạc. Bố trí chữ đủ đọc trên điện thoại; không che nhân vật.
+
+CÁC ĐIỂM KIỂM RIÊNG CỦA EP01
+Sự đối lập gait trắng/vàng; cúp biến đúng lúc chạm; phản chiếu/gương và mảnh vỡ; NPC không trùng motion; ánh vàng giảm/phục hồi liên tục; xích có tension và đứt đúng anchor; hỗ trợ hai người có chân trụ; cùng chiếc đồng hồ từ cảnh 06 sang 10, không mất state; bắt và ném đồng hồ đúng contact, BONG nghe rõ, nhịp khựng/ngã gây cười; vàng chủ động chặn đòn cuối; hai người vẫn tiếp tục lên bậc. Tạo SFX thật cho các cue trên và kiểm playback, áp dụng toàn bộ quy trình Master V3. Không tự khởi chạy chỉ vì đọc kịch bản này.

@@ -1,0 +1,168 @@
+{
+  "schema_version": 2,
+  "episode_id": "EP01_DISCIPLINE_MOTIVATION",
+  "revision": "r01",
+  "stage": "AUTHORING",
+  "status_values": [
+    "PASS",
+    "FAIL",
+    "NOT_TESTED",
+    "NOT_APPLICABLE"
+  ],
+  "technical_pass": false,
+  "visual_approval": "NOT_ASSERTED",
+  "audio_rights_status": "AUDIO_RELEASE_BLOCKED",
+  "full_render_authorization": true,
+  "gates": {
+    "G1_stills": "NOT_TESTED",
+    "G2_motion_proofs": "NOT_TESTED",
+    "G3_full_preview": "NOT_TESTED",
+    "G4_native_render": "NOT_TESTED",
+    "G5_final_review": "NOT_TESTED"
+  },
+  "checks": [
+    {
+      "id": "A1",
+      "round": "motion",
+      "check": "Gait 60-90f 1x/0.5x, relative stance <=3px target, clearance and hip balance",
+      "status": "NOT_TESTED",
+      "evidence": [],
+      "gates": [
+        "G2",
+        "G5"
+      ]
+    },
+    {
+      "id": "A2",
+      "round": "motion",
+      "check": "All contact pre/at/post, one shared anchor, gap <=3px target, weight and response, no FX",
+      "status": "NOT_TESTED",
+      "evidence": [],
+      "gates": [
+        "G2",
+        "G5"
+      ]
+    },
+    {
+      "id": "A3",
+      "round": "motion",
+      "check": "Attachment/release position & velocity continuity, throw/fall/occlusion, actor/lane identity",
+      "status": "NOT_TESTED",
+      "evidence": [],
+      "gates": [
+        "G2",
+        "G5"
+      ]
+    },
+    {
+      "id": "B1",
+      "round": "beauty_story_audio",
+      "check": "Actual full-speed uninterrupted playback, intelligible story, continued stair progress, varied rhythm",
+      "status": "NOT_TESTED",
+      "evidence": [],
+      "gates": [
+        "G3",
+        "G5"
+      ]
+    },
+    {
+      "id": "B2",
+      "round": "graphics",
+      "check": "Native silhouette, stage depth, contrast, camera bounds, labels and FX; compare baseline style; no copied watermark",
+      "status": "NOT_TESTED",
+      "evidence": [],
+      "gates": [
+        "G1",
+        "G3",
+        "G5"
+      ]
+    },
+    {
+      "id": "B3",
+      "round": "beauty_story_audio",
+      "check": "Listen and watch 1x, same music, real SFX files/stems and cue mix, no old misplaced SFX, contact sync <=2f target, no clipping; audio rights separate",
+      "status": "NOT_TESTED",
+      "evidence": [],
+      "gates": [
+        "G2",
+        "G3",
+        "G5"
+      ]
+    },
+    {
+      "id": "C1",
+      "round": "technical",
+      "check": "Exact frame coverage, no duplicate, source/settings/head and receipt binding, ZIP CRC/digest, PNG hashes/decode",
+      "status": "NOT_TESTED",
+      "evidence": [],
+      "gates": [
+        "G4",
+        "G5"
+      ]
+    },
+    {
+      "id": "C2",
+      "round": "technical",
+      "check": "Every shard boundary at f-2..f+2, no reset/teleport, exact N/duration/fps/size",
+      "status": "NOT_TESTED",
+      "evidence": [],
+      "gates": [
+        "G5"
+      ]
+    },
+    {
+      "id": "C3",
+      "round": "technical",
+      "check": "Full MP4 decode and ffprobe H264 yuv420p BT709 limited SAR1:1, audio sync/start/duration",
+      "status": "NOT_TESTED",
+      "evidence": [],
+      "gates": [
+        "G5"
+      ]
+    },
+    {
+      "id": "B4",
+      "round": "motion_audio",
+      "check": "If scripted: setup/callback/comedy timing, object grip/release/impact and character response; actual distinctive SFX audible, not hidden by music/FX",
+      "status": "NOT_TESTED",
+      "evidence": [],
+      "gates": [
+        "G2",
+        "G3",
+        "G5"
+      ]
+    }
+  ],
+  "open_issues": [],
+  "issue_fields": [
+    "id",
+    "severity_BLOCKER_MAJOR_MINOR",
+    "frame_range",
+    "observed",
+    "root_cause_or_hypothesis",
+    "module",
+    "fix",
+    "retest_evidence",
+    "status"
+  ],
+  "approved_by": null,
+  "approval_scope": null,
+  "next_action": null,
+  "review_authority": "AI_SELF_REVIEW_IF_FULL_TASK",
+  "task_scope": "full_production",
+  "reviewed_revision": null,
+  "review_rounds": [],
+  "round_fields": [
+    "round_number",
+    "gate",
+    "revision",
+    "evidence",
+    "findings",
+    "fixes",
+    "retest_evidence",
+    "status",
+    "reviewer"
+  ],
+  "user_approval_status": "NOT_REQUESTED",
+  "publication_authorization": false
+}
