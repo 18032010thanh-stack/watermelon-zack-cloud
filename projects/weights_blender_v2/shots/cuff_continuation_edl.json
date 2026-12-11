@@ -1,0 +1,489 @@
+{
+  "schema_version": 1,
+  "source_sha256": "5aeb18fa0e67f064bcbac5d7203fad4098ffc1d41a2ff15351cb1aa77a33eb04",
+  "fps": 30,
+  "frame_convention": "zero-based, end-exclusive",
+  "source": "supplied MP4 only; no editable source assets",
+  "scope": [
+    387,
+    584
+  ],
+  "shots_and_events": [
+    {
+      "range": [
+        387,
+        536
+      ],
+      "kind": "shot",
+      "name": "Open cuff held in left foreground; chalk exercise diagram",
+      "cut_accuracy": "exact boundary verified at386/387 and535/536",
+      "samples": [
+        387,
+        405,
+        420,
+        450,
+        480,
+        510,
+        525,
+        526,
+        530,
+        531,
+        535
+      ]
+    },
+    {
+      "range": [
+        387,
+        421
+      ],
+      "kind": "event",
+      "name": "White grains reveal standing strongman, face and belt",
+      "timing_accuracy": "bounded by viewed samples; individual stroke timings are authored approximation",
+      "samples": [
+        387,
+        405,
+        420
+      ]
+    },
+    {
+      "range": [
+        420,
+        439
+      ],
+      "kind": "event",
+      "name": "Bar and plates appear; strongman bends into deadlift stance and strains",
+      "timing_accuracy": "420 standing,430 crouching,438 strained face; exact intermediate action curve inferred",
+      "samples": [
+        420,
+        430,
+        438
+      ]
+    },
+    {
+      "range": [
+        438,
+        494
+      ],
+      "kind": "event",
+      "name": "Strongman lifts weighted bar and straightens knees/torso; bar bows",
+      "timing_accuracy": "observed at438/450/480/495; curve and muscle shapes authored",
+      "samples": [
+        438,
+        450,
+        480,
+        495
+      ]
+    },
+    {
+      "range": [
+        491,
+        514
+      ],
+      "kind": "event",
+      "name": "Worried face and horizontal dashed connection from cuff to weight diagram",
+      "timing_accuracy": "expression and dashes confirmed at495/500/510; onset between viewed samples",
+      "samples": [
+        495,
+        500,
+        510
+      ]
+    },
+    {
+      "range": [
+        513,
+        528
+      ],
+      "kind": "event",
+      "name": "Diagram fragments into white grains then fades",
+      "timing_accuracy": "every source frame512..535 previously viewed; first visible disintegration514 after513 hold",
+      "samples": [
+        512,
+        513,
+        514,
+        518,
+        522,
+        525,
+        527
+      ]
+    },
+    {
+      "range": [
+        518,
+        520
+      ],
+      "kind": "event",
+      "name": "Holding fingers open rapidly",
+      "timing_accuracy": "exact adjacent source frames517/518/519; open by519",
+      "samples": [
+        517,
+        518,
+        519
+      ]
+    },
+    {
+      "range": [
+        519,
+        526
+      ],
+      "kind": "event",
+      "name": "Fingers stay extended; thumb still holds cuff at fixed height",
+      "timing_accuracy": "exact consecutive source sequence519..525",
+      "samples": [
+        519,
+        520,
+        521,
+        522,
+        523,
+        524,
+        525
+      ]
+    },
+    {
+      "range": [
+        526,
+        531
+      ],
+      "kind": "event",
+      "name": "Weight drops; it is fully below view at531",
+      "timing_accuracy": "exact adjacent source sequence525..531; fall curve remains reconstruction",
+      "samples": [
+        525,
+        526,
+        527,
+        528,
+        529,
+        530,
+        531
+      ]
+    },
+    {
+      "range": [
+        536,
+        584
+      ],
+      "kind": "shot",
+      "name": "High stadium impact, pressure wave, pullback and push toward scoreboard",
+      "cut_accuracy": "exact boundary verified at535/536 and583/584",
+      "samples": [
+        536,
+        538,
+        539,
+        540,
+        544,
+        550,
+        558,
+        565,
+        575,
+        583
+      ]
+    },
+    {
+      "range": [
+        538,
+        540
+      ],
+      "kind": "event",
+      "name": "Two-frame sepia/navy flash with radial speed lines",
+      "timing_accuracy": "exact viewed538/539; normal color returns540",
+      "samples": [
+        537,
+        538,
+        539,
+        540
+      ]
+    },
+    {
+      "range": [
+        540,
+        551
+      ],
+      "kind": "event",
+      "name": "Circular raised impact crater, pale shockwave expands across field into stands",
+      "timing_accuracy": "sample-confirmed540/544/550; detailed wave trajectory reconstructed",
+      "samples": [
+        540,
+        544,
+        550
+      ]
+    },
+    {
+      "range": [
+        544,
+        564
+      ],
+      "kind": "event",
+      "name": "Dust and broken ground spread while camera pulls back; foreground cup enters",
+      "timing_accuracy": "sample-confirmed544/550/558; camera curve reconstructed",
+      "samples": [
+        544,
+        550,
+        558
+      ]
+    },
+    {
+      "range": [
+        563,
+        576
+      ],
+      "kind": "event",
+      "name": "Fast camera push toward digital scoreboard; dust reaches perimeter wall",
+      "timing_accuracy": "observed565/570/575; push start is bounded by558..565, not exact optical reconstruction",
+      "samples": [
+        558,
+        565,
+        570,
+        575
+      ]
+    },
+    {
+      "range": [
+        576,
+        584
+      ],
+      "kind": "event",
+      "name": "Scoreboard develops diagonal glass fracture with shards; cream dust at wall base and top",
+      "timing_accuracy": "no fracture at575; clear fracture at583; exact first fracture frame not yet verified",
+      "samples": [
+        575,
+        583
+      ]
+    },
+    {
+      "range": [
+        584,
+        600
+      ],
+      "kind": "excluded_next_shot",
+      "name": "Empty hand against sky and broken scoreboard",
+      "cut_accuracy": "hard cut at584; not implemented by current extension",
+      "samples": [
+        583,
+        584,
+        599
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "source_frame": 387,
+      "file": "work/cuff_conform/F000387.jpg",
+      "sha256": "08be41866fd9207b6ad778d1ae5f9aae2ec6206bf37a01812aa11919a52af11c"
+    },
+    {
+      "source_frame": 405,
+      "file": "work/cuff_conform/F000405.jpg",
+      "sha256": "7c94539a95ab2ec3b882af1d5576410a640f61f2d1aabdf5d95e753ebd52cf5b"
+    },
+    {
+      "source_frame": 420,
+      "file": "work/cuff_conform/F000420.jpg",
+      "sha256": "4c930f17ed4c2c8c2b7a9907a5560f61dc9216c97f6e94386d1f57f4f26b66c5"
+    },
+    {
+      "source_frame": 430,
+      "file": "work/cuff_conform/diagram_key_00.png",
+      "sha256": "84484d107b5804eab59ff4190b1bbe68275ab5bf5679b51222c5d897f0b8a955"
+    },
+    {
+      "source_frame": 438,
+      "file": "work/cuff_conform/diagram_key_01.png",
+      "sha256": "8a138df7381c4fe117867c661b21c7985086bae1bb70199373bc179586e7906b"
+    },
+    {
+      "source_frame": 450,
+      "file": "work/cuff_conform/F000450.jpg",
+      "sha256": "5f136217f99b3715680af44d1ebc69ef6e40b9accb265e121a4469f9facb403c"
+    },
+    {
+      "source_frame": 480,
+      "file": "work/cuff_conform/F000480.jpg",
+      "sha256": "12449d1fb65facc862ea21c435230b92e740109e9edbb47bf11f96673fe90297"
+    },
+    {
+      "source_frame": 495,
+      "file": "work/cuff_conform/diagram_key_02.png",
+      "sha256": "0f8257f9bd45a7cb8d47cd0cc2051d7147d50ac5a3ba5d51d162d82f7b921347"
+    },
+    {
+      "source_frame": 500,
+      "file": "work/cuff_conform/diagram_key_03.png",
+      "sha256": "3f6d4416077d28c8a1899c156334a50d70d53c0a6953d1e97da85199e1f6164b"
+    },
+    {
+      "source_frame": 510,
+      "file": "work/cuff_conform/F000510.jpg",
+      "sha256": "b914cf7a8d69aa246068d57f7285160df362ca8912ccfecfa4bdb679d6e2e388"
+    },
+    {
+      "source_frame": 512,
+      "file": "work/cuff_conform/F000512.jpg",
+      "sha256": "150780e18eff62648b4c59097eab37d2e3818a4be3e694e9893fb44dd1f08c93"
+    },
+    {
+      "source_frame": 513,
+      "file": "work/cuff_conform/F000513.jpg",
+      "sha256": "dfaf0f71b49b7824b2c1cc22ebbf292fec64caf66ed9945da6b9631c1a802eb6"
+    },
+    {
+      "source_frame": 514,
+      "file": "work/cuff_conform/F000514.jpg",
+      "sha256": "7e0a5a9cf5a52204d486abdc78d71caf731feec74783c50317caa4859f1dec16"
+    },
+    {
+      "source_frame": 517,
+      "file": "work/cuff_conform/F000517.jpg",
+      "sha256": "a7c9832a86ce0737bf14aa4a945e158ce759ce6634b3ac664623170af7bad9ed"
+    },
+    {
+      "source_frame": 518,
+      "file": "work/cuff_conform/F000518.jpg",
+      "sha256": "bccbc171aa672a6d2202f0df2b06eb42ba47f8f9d54d4fca4ebf20dd3b84cb51"
+    },
+    {
+      "source_frame": 519,
+      "file": "work/cuff_conform/F000519.jpg",
+      "sha256": "ea8b0fa69ff42990128812a8a0394c3316b0f5b9b42169f0536759d7dbd1f974"
+    },
+    {
+      "source_frame": 520,
+      "file": "work/cuff_conform/F000520.jpg",
+      "sha256": "43c681db83487fb2529e599a4fe1c550baaac5d88f39483ecca180c856797eb4"
+    },
+    {
+      "source_frame": 521,
+      "file": "work/cuff_conform/F000521.jpg",
+      "sha256": "b51bce582f46fa87a97b4fc59654a1a632f9313c10db8b76f34bee303c6538a0"
+    },
+    {
+      "source_frame": 522,
+      "file": "work/cuff_conform/F000522.jpg",
+      "sha256": "628d439ce7e00dda33e6b61e7046e95f3897fdb26e1657b227ed83dc96a6cd10"
+    },
+    {
+      "source_frame": 523,
+      "file": "work/cuff_conform/F000523.jpg",
+      "sha256": "68b60b25a635889f98eec1b8c8ab666f4d23cad6a5a43c8facea22dbe20f94b0"
+    },
+    {
+      "source_frame": 524,
+      "file": "work/cuff_conform/F000524.jpg",
+      "sha256": "bbcb6663b82da8e28a99243d2d162fe8b1e1c05835139f937f67bdae9681e7db"
+    },
+    {
+      "source_frame": 525,
+      "file": "work/cuff_conform/F000525.jpg",
+      "sha256": "c139c51f4cdfe300e3a54aa78222585b314f5e37ceae96129a310b9d52d58ab6"
+    },
+    {
+      "source_frame": 526,
+      "file": "work/cuff_conform/F000526.jpg",
+      "sha256": "607788aee9c94ae5f65a15c1d0130b47aeaa9b1ee3fc5ad06c2b554b994d8a7e"
+    },
+    {
+      "source_frame": 527,
+      "file": "work/cuff_conform/F000527.jpg",
+      "sha256": "fd1f3b8b45b99187720127759d3b9da9ac6ac38c256fbc84fc31482e848ce471"
+    },
+    {
+      "source_frame": 528,
+      "file": "work/cuff_conform/F000528.jpg",
+      "sha256": "da345df8cc6ca2d6d0360a1cb54b542e17a9d5e7eefb1af986d408be537df259"
+    },
+    {
+      "source_frame": 529,
+      "file": "work/cuff_conform/F000529.jpg",
+      "sha256": "5df030d62ee58c6bf17b93ff65273a7798658ff9f9df59b7f2bf36d25a7b5001"
+    },
+    {
+      "source_frame": 530,
+      "file": "work/cuff_conform/F000530.jpg",
+      "sha256": "09b8678acc17cdeffe99d596759ceef6a9f5bc587e9a330bd67110a9806becc6"
+    },
+    {
+      "source_frame": 531,
+      "file": "work/cuff_conform/F000531.jpg",
+      "sha256": "aa64987bc58bfb3a95c1349e1398bae6dc48a432751e5eef0ac5291989cafe86"
+    },
+    {
+      "source_frame": 535,
+      "file": "work/cuff_conform/F000535.jpg",
+      "sha256": "9a80b59761d4020b4c1d80f3cf68dcea64c021c483e1358a2e51c0133bc7bbe8"
+    },
+    {
+      "source_frame": 536,
+      "file": "work/cuff_conform/F000536.jpg",
+      "sha256": "93259c3db0797b543d76ae0d448aa4334fcd2d8ab5b81b37a0f71f8835ed7ed6"
+    },
+    {
+      "source_frame": 537,
+      "file": "work/cuff_conform/F000537.jpg",
+      "sha256": "5f5d8067530e93a3e3545a8983fbacae86f27c1ef480bc3e38a4f79a2d97b709"
+    },
+    {
+      "source_frame": 538,
+      "file": "work/cuff_conform/F000538.jpg",
+      "sha256": "eb731221a7d0cf883ab8326ca263ff0ff3bcfcb16eb8fea8d28a647fe6c2b8c8"
+    },
+    {
+      "source_frame": 539,
+      "file": "work/cuff_conform/F000539.jpg",
+      "sha256": "7b8e1bc91a1f7e8974a563b3d303c22b04476428c81efb481a03c03b66c08dfe"
+    },
+    {
+      "source_frame": 540,
+      "file": "work/cuff_conform/F000540.jpg",
+      "sha256": "352b28d5e1bf812382a584cfe80207bdc6b1fd70ed8b05c208dc76d5e2d3859e"
+    },
+    {
+      "source_frame": 544,
+      "file": "work/cuff_conform/impact_key_00.png",
+      "sha256": "bade7534a80c5eb5b2dd4fb258efaf0c8e8d9bfffdaa31c86afb4286d1aeba19"
+    },
+    {
+      "source_frame": 550,
+      "file": "work/cuff_conform/impact_key_01.png",
+      "sha256": "c2322ac81f3e3ba6714c372b04dcf46486ef1d6b9b2c2c268268d7b38633e5f7"
+    },
+    {
+      "source_frame": 558,
+      "file": "work/cuff_conform/impact_key_02.png",
+      "sha256": "655682c75c4d4c16013ddc8d151e3fc83619ad4a2ed37d4169b80250c08155be"
+    },
+    {
+      "source_frame": 565,
+      "file": "work/cuff_conform/impact_key_03.png",
+      "sha256": "9dc17be6a4bd2c58a4b41459099587893e342127453490efbb750c865173f224"
+    },
+    {
+      "source_frame": 570,
+      "file": "work/cuff_conform/F000570.jpg",
+      "sha256": "ac682022af502b0830d506f92886491a2bdb5f75f1dee5d0ef33038da40073ab"
+    },
+    {
+      "source_frame": 575,
+      "file": "work/cuff_conform/impact_key_04.png",
+      "sha256": "1f9789332e5318fcc5c51a2c5670b0596e9e98de6ddc974077952e14bc46188c"
+    },
+    {
+      "source_frame": 583,
+      "file": "work/cuff_conform/F000583.jpg",
+      "sha256": "910a3a6187b0ed86bbf363241bc5597b73051398e2e13dd345fbc2366df68e97"
+    },
+    {
+      "source_frame": 584,
+      "file": "work/cuff_conform/F000584.jpg",
+      "sha256": "7a4431c529a5133ac8531533e714b8b99af42cdc6dba6c093b04676adc9944e4"
+    },
+    {
+      "source_frame": 599,
+      "file": "work/cuff_conform/F000599.jpg",
+      "sha256": "a6da6bb5ad0ffba112b94c93fd56c339484a6a5a4cec034b92548b7400bb34ae"
+    }
+  ],
+  "implementation": "authored Blender meshes, procedural materials, geometry particles and line meshes",
+  "external_images_used_in_render": false,
+  "ai_images_used": false,
+  "visual_approved": false,
+  "motion_approved": false,
+  "note": "Source observations and reconstruction assumptions are recorded separately; exact cut timing does not imply pixel fidelity."
+}

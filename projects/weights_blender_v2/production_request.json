@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "request_id": "weights-blender-r05-cuff-walk-and-art-repairs",
+  "request_id": "weights-blender-r06-opening-cuff-and-train-expansion",
   "engine": "CYCLES",
   "fps": 30,
   "resolution": [
@@ -13,49 +13,99 @@
   "source_video_as_render_input": false,
   "tasks": [
     {
-      "id": "walk-recovery-r05",
-      "shot": "walk",
+      "id": "opening-a-r06",
+      "shot": "opening",
       "range": [
-        903,
-        1020
+        0,
+        92
       ]
     },
     {
-      "id": "cuff-motion-r05",
+      "id": "opening-b-r06",
+      "shot": "opening",
+      "range": [
+        92,
+        195
+      ]
+    },
+    {
+      "id": "opening-c-r06",
+      "shot": "opening",
+      "range": [
+        195,
+        308
+      ]
+    },
+    {
+      "id": "cuff-wide-r06",
       "shot": "cuff",
       "range": [
-        308,
-        387
+        387,
+        536
       ]
     },
     {
-      "id": "opening-profile-r05",
-      "shot": "opening",
-      "frames": [
-        195,
-        225,
-        261
+      "id": "cuff-impact-r06",
+      "shot": "cuff",
+      "range": [
+        536,
+        584
       ]
     },
     {
-      "id": "train-geometry-r05",
+      "id": "train-entry-r06",
       "shot": "train",
       "frames": [
-        18060,
-        18105,
-        18135,
-        18157,
-        18159,
-        18227
+        17712,
+        17776,
+        17820,
+        17835,
+        17850,
+        17866,
+        17880,
+        17936,
+        18045
       ]
     },
     {
-      "id": "train-wheel-blur-r05",
+      "id": "train-montage-r06",
       "shot": "train",
       "frames": [
-        18180
+        18228,
+        18270,
+        18280,
+        18295,
+        18305,
+        18320,
+        18330,
+        18340,
+        18346,
+        18357,
+        18374,
+        18390,
+        18405,
+        18435,
+        18450
+      ]
+    },
+    {
+      "id": "courtyard-cuts-r06",
+      "shot": "courtyard",
+      "frames": [
+        3330,
+        3455,
+        3599,
+        3640,
+        3688,
+        3825,
+        3950,
+        4055,
+        4120,
+        4195,
+        4400,
+        4529
       ]
     }
   ],
-  "scope_note": "Recover the unrendered R04 walk with improved academy artwork; continuous cuff motion; new opening head; train rolling wheels and native shutter checks. All visual approvals remain false; full film is incomplete."
+  "scope_note": "505 continuous new-request frames and24 cut stills. Opening full0-308 plus cuff387-584 connect to prior R05 cuff308-387. All visual approvals remain false. Source film26754frames remains incomplete. Sparse animation helper verified in actual local C00 and9-rig train scenes; official5.0.1 fresh replay gates apply on GitHub. Courtyard has12 high-risk cut stills;111 sampled local native states passed, continuous40s motion has not been rendered."
 }

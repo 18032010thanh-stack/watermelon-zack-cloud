@@ -612,6 +612,231 @@ def _well(b,lines,p,wx=-4.8,wy=-.8):
         lines.add([(wx+dx-.21,wy+dy,.45),(wx+dx-.17,wy+dy,.70),(wx+dx+.17,wy+dy,.70),(wx+dx+.21,wy+dy,.45)],wooddark,.016)
 
 
+def _native_pigment(mats,scale=14,amount=.30,axis=(1,1,1)):
+    """World-space paint variation, using Blender nodes and no image textures."""
+    for mat in mats:
+        if mat.get('native_pigment'):continue
+        mat['native_pigment']=True
+        n=mat.node_tree.nodes;l=mat.node_tree.links
+        for em in list(n):
+            if em.type!='EMISSION':continue
+            geo=n.new('ShaderNodeNewGeometry');mapping=n.new('ShaderNodeVectorMath');mapping.operation='MULTIPLY'
+            mapping.inputs[1].default_value=axis;l.new(geo.outputs['Position'],mapping.inputs[0])
+            noise=n.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=scale
+            noise.inputs['Detail'].default_value=3.2;noise.inputs['Roughness'].default_value=.72
+            l.new(mapping.outputs[0],noise.inputs['Vector'])
+            ramp=n.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].color=(.50,.53,.60,1)
+            ramp.color_ramp.elements[1].color=(1.16,1.12,1.06,1);l.new(noise.outputs['Fac'],ramp.inputs[0])
+            mix=n.new('ShaderNodeMixRGB');mix.blend_type='MULTIPLY';mix.inputs[0].default_value=amount
+            old=list(em.inputs['Color'].links)
+            if old:l.new(old[0].from_socket,mix.inputs[1])
+            else:mix.inputs[1].default_value=em.inputs['Color'].default_value
+            l.new(ramp.outputs['Color'],mix.inputs[2]);l.new(mix.outputs[0],em.inputs['Color'])
+
+
+def _branch_volume(batch,points,radius,mat,shade,steps=7):
+    """A tapered, genuinely curved branch with a continuous polygon surface."""
+    pp=[Vector(p) for p in points];path=[]
+    for j in range(len(pp)-1):
+        a=pp[max(0,j-1)];b=pp[j];c=pp[j+1];d=pp[min(len(pp)-1,j+2)]
+        for k in range(steps):
+            t=k/steps;path.append(.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t))
+    path.append(pp[-1]);rings=[]
+    for j,p in enumerate(path):
+        tangent=(path[min(len(path)-1,j+1)]-path[max(0,j-1)]).normalized()
+        h=Vector((0,1,0)) if abs(tangent.y)<.9 else Vector((1,0,0))
+        u=tangent.cross(h).normalized();v=tangent.cross(u).normalized();r=radius*(1-.82*j/(len(path)-1))
+        rings.append([p+r*(math.cos(k*math.tau/9)*u+math.sin(k*math.tau/9)*v) for k in range(9)])
+    for j in range(len(rings)-1):
+        for k in range(9):batch.poly([rings[j][k],rings[j][(k+1)%9],rings[j+1][(k+1)%9],rings[j+1][k]],mat if k<5 else shade)
+    batch.poly(list(reversed(rings[0])),shade);batch.poly(rings[-1],mat)
+    return path
+
+
+def _courtyard_bamboo(b,lines,ruins=False):
+    rng=random.Random(11025 if ruins else 3825)
+    colors=('#727779','#89908c','#9b9d95','#687174','#a5a69c') if ruins else ('#77735f','#8b876d','#9a9575','#686859','#a49a78')
+    stalk=[material('CourtBamboo'+str(ruins)+str(i),c) for i,c in enumerate(colors)]
+    leaves=[material('CourtBambooLeaf'+str(ruins)+str(i),c) for i,c in enumerate(('#6c7a70','#8b9279','#a6a488') if ruins else ('#858c59','#9c9d68','#686e49'))]
+    node=material('CourtBambooJoints','#a6a796' if ruins else '#b6aa7c')
+    for i in range(235):
+        x=rng.uniform(-29,0.0 if ruins else 5.5);y=rng.uniform(17,46)
+        h=rng.uniform(11,21);r=rng.uniform(.035,.10);bend=rng.uniform(-1.0,1.0)
+        b.cylinder((x,y,-.3),(x+bend,y+.15,h),r,stalk[i%5],7)
+        for j in range(1,int(h/.64)):
+            z=j*.64;xx=x+bend*z/h;b.cylinder((xx,y,z-.020),(xx,y,z+.020),r*1.14,node,7)
+            if j%4:continue
+            sign=-1 if (i+j)%2 else 1
+            points=[(xx,y-.02,z),(xx+sign*.33,y-.13,z+.18),(xx+sign*.82,y-.17,z+.31)]
+            lines.add(points,stalk[(i+1)%5],.008)
+            for k in range(7):
+                lx=xx+sign*(.14+k*.105);lz=z+.07+k*.033;flip=1 if k%2 else -1
+                # Thin lanceolate leaves have a bent midrib and sharp tip.
+                b.poly([(lx,y-.18,lz),(lx+sign*.07,y-.20,lz+flip*.16),
+                        (lx+sign*.18,y-.20,lz+flip*.29),(lx+sign*.13,y-.19,lz+flip*.07)],leaves[(i+k)%3])
+
+
+def _cottage_cherry(b,lines,ruins=False):
+    bark=material('CourtCherryBark','#474252' if ruins else '#55404d')
+    shade=material('CourtCherryShade','#383544' if ruins else '#3d3042')
+    groove=material('CourtCherryGroove','#656071' if ruins else '#79535d')
+    bud=material('CourtCherryBud','#b58a9c')
+    # The ruin layout is measured separately from F11025. It retains the
+    # house/well/stone footprint; the burned silhouette is a shot-specific state.
+    ox,oy=(1.35,10.15) if ruins else (5.4,14.0)
+    paths=[[(0,0,0),(-.25,-.1,1.8),(.3,0,3.0),(-.2,.1,4.6),(.5,.4,6.1),(.1,.7,8.1)],
+           [(.1,0,2.8),(-1.3,0,3.9),(-2.5,-.2,4.7),(-4.6,-.1,5.4),(-6.6,0,6.3)],
+           [(-.1,.1,4.6),(-1.2,0,5.8),(-2.7,.2,6.7),(-4.1,.3,7.9)],
+           [(.1,-.1,2.8),(1.5,.3,3.9),(2.3,.7,5.4),(3.0,.9,6.4)],
+           [(.4,.3,5.8),(1.4,.9,6.9),(2.7,1.4,8.0)],
+           [(-2.5,-.2,4.7),(-3.3,-.2,5.8),(-4.5,-.1,6.3)]]
+    for i,pts in enumerate(paths):
+        sz=.64 if ruins else 1.0
+        path=[(ox+x*(.70 if ruins else 1),oy+y,z*sz) for x,y,z in pts]
+        samples=_branch_volume(b,path,.34 if ruins and i==0 else .53 if i==0 else .18 if ruins else .285,bark,shade)
+        for side in (-1,0,1):
+            lines.add([(p.x+side*.055,p.y-.20*(1-k/len(samples)),p.z) for k,p in enumerate(samples)],groove,.008)
+        if ruins:continue
+        for j in range(1,len(path)):
+            a=Vector(path[j-1]);c=Vector(path[j])
+            for k in range(3):
+                p=a.lerp(c,(k+.5)/3);sg=-1 if (j+k)%2 else 1
+                tip=p+Vector((sg*.55,-.04,.42))
+                lines.add([tuple(p),tuple(p.lerp(tip,.6)+Vector((0,0,-.08))),tuple(tip)],bark,.019)
+                for q in range(3):
+                    rr=.048;center=tip+Vector((rr*math.cos(q*2.1),0,rr*math.sin(q*2.1)))
+                    b.ellipsoid(tuple(center),(.055,.025,.038),[bud],7,4)
+
+
+def _courtyard_ground_detail(b,lines,ruins=False):
+    rng=random.Random(11125 if ruins else 3847)
+    colors=('#a6a0a1','#929399','#b6acaa','#8b8b93') if ruins else ('#af8d78','#c19b7e','#967b72','#c8a58b')
+    patches=[material('CourtSoilPatch'+str(ruins)+str(i),c) for i,c in enumerate(colors)]
+    petals=[material('CourtPetal'+str(ruins)+str(i),c) for i,c in enumerate(('#c1b9bf','#d4c6cb','#aba8af') if ruins else ('#bc829c','#d9a0b2','#d1a4b0'))]
+    grass=[material('CourtGrass'+str(ruins)+str(i),c) for i,c in enumerate(('#7f8b71','#a3ad80','#606c5c'))]
+    for i in range(1100):
+        x=rng.uniform(-18,18);y=rng.uniform(-13,9.5 if ruins else 19);w=rng.uniform(.08,.65);h=rng.uniform(.015,.095)
+        b.poly([(x-w,y,.013),(x-.1*w,y+h,.014),(x+w,y+.3*h,.013),(x+.2*w,y-h,.013)],patches[i%4])
+    for i in range(650 if ruins else 1800):
+        x=rng.uniform(-14,14);y=rng.uniform(-8,9.5 if ruins else 18);r=rng.uniform(.025,.09);ang=rng.uniform(0,math.tau)
+        a=Vector((math.cos(ang),math.sin(ang),0))*r;c=Vector((-math.sin(ang),math.cos(ang),0))*r*.45;p=Vector((x,y,.026))
+        b.poly([tuple(p-a),tuple(p+c),tuple(p+a),tuple(p-c*.75)],petals[i%3])
+    for i in range(270):
+        x=rng.uniform(-15,15) if ruins else rng.uniform(-8.5,6.5)
+        y=rng.uniform(-5,9.5) if ruins else rng.uniform(5.5,15)
+        if -8<x<3 and 7<y<15:continue
+        for j in range(4):
+            zz=rng.uniform(.07,.26);xx=x+j*.035;dx=rng.uniform(-.09,.09)
+            b.poly([(xx-.015,y,.02),(xx+.015,y,.02),(xx+dx,y+.01,zz),(xx+dx*.25,y,.06)],grass[(i+j)%3])
+    shadow=material('CourtLongShadow','#80747e' if ruins else '#8c737d')
+    for pts in [[(-10,7,.018),(6,7.7,.018),(14,2.9,.018),(12.8,2.75,.018),(5.9,7.15,.018),(-10,6.7,.018)],[(5.4,14,.019),(5.9,14,.019),(13,-6,.019),(12.6,-6,.019)]]:
+        if not ruins:b.poly(pts,shadow)
+
+
+def _cottage_surface_detail(b,lines):
+    rng=random.Random(3826);wood=material('CourtWoodGrain','#8d6559');dark=material('CourtWoodGroove','#4d394a')
+    straw=material('CourtStrawFine','#b39d6d');strawdark=material('CourtStrawShadow','#66564b')
+    for x in (-7.25,-5.15,-2.9,.1,2.25):
+        for j in range(7):
+            dx=(j-3)*.027
+            lines.add([(x+dx,7.695,.7),(x+dx+.014*math.sin(j),7.69,2),(x+dx-.015,7.695,3.98)],wood if j%3 else dark,.007)
+    for j in range(12):
+        z=.53+j*.022;lines.add([(-7.5,7.05,z),(-3.1,7.04,z+.012),(2.55,7.05,z-.006)],wood if j%2 else dark,.006)
+    def roofz(x,t):
+        u=max(t,0,(-4.1-x)/4.1,(x+.9)/4.1);return 6.2-2.05*u+.18*u**5
+    for sy in (-1,1):
+        for j in range(850):
+            x=rng.uniform(-8.1,3.1);t=rng.uniform(.02,.94);length=rng.uniform(.025,.12)
+            lines.add([(x+.018*math.sin(k*1.6+j),11+sy*(t+k*length/3)*4.1,roofz(x,t+k*length/3)+.035) for k in range(4)],straw if j%3 else strawdark,.006)
+    # Radial straw fan and bundled reeds on the plaster beside the main shoji.
+    fan=material('CourtReedFan','#bca18c');cx,cy,cz=1.93,7.71,3.01
+    for j in range(16):
+        a=-math.pi*.4+j*math.pi*1.45/15
+        lines.add([(cx,cy,cz),(cx+.43*math.cos(a),cy,cz+.43*math.sin(a))],fan,.012)
+    lines.add([(cx+.43*math.cos(-math.pi*.4+j*math.pi*1.45/32),cy,cz+.43*math.sin(-math.pi*.4+j*math.pi*1.45/32)) for j in range(33)],dark,.012)
+    for j in range(24):
+        xx=cx+(j-12)*.027;lines.add([(cx,cy,cz-.15),(xx,cy,1.90+.03*math.sin(j))],fan,.009)
+
+
+def _ruin_rubble(b,lines):
+    rng=random.Random(110253);char=material('RuinBurntTimber','#3e394c');edge=material('RuinCharEdge','#696373')
+    chunks=[material('RuinFragment'+str(i),c) for i,c in enumerate(('#716d7d','#858190','#595968','#a29b9e'))]
+    # Buckled hip rafters, burned purlins and broken ends at the original house.
+    for i,x in enumerate((-7.1,-5.4,-3.6,-1.7,.4,2.1)):
+        pts=[(x,7.8,.3),(x-.14,8.0,3.15),(x+.06,10.4,4.8-i*.13),(x+.34,12.6,3.5),(x+.65,14,1.1)]
+        _branch_volume(b,pts,.08 if i%2 else .11,char,edge,5)
+    for z,y in ((.5,8),(2.9,8.1),(4.7,10.5)):
+        lines.add([(-7.2,y,z),(-3.8,y+.15,z-.04),(-.8,y-.05,z-.24),(1.2,y,z-.55)],char,.085)
+    for i in range(135):
+        x=rng.uniform(-7.8,2.5);y=rng.uniform(7.3,14.5);z=rng.uniform(.06,.36)
+        w=rng.uniform(.18,1.0);d=rng.uniform(.15,.6);h=rng.uniform(.10,.48)
+        pts=[(x-w,y-d,z),(x+w,y-d*.7,z),(x+w*.6,y+d,z),(x-w*.8,y+d,z),
+             (x-w*.75,y-d*.7,z+h),(x+w*.65,y-d*.5,z+h*.8),(x+w*.45,y+d*.8,z+h*.5),(x-w*.6,y+d*.7,z+h*.7)]
+        for ids in ((0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),(4,5,6,7)):
+            b.poly([pts[j] for j in ids],chunks[(i+ids[0])%4])
+        if i%3==0:lines.add([pts[4],pts[5],pts[6]],char,.012)
+    # Fragments around the rock and scattered foundation stumps.
+    for i in range(42):
+        x=rng.uniform(2.5,7.4);y=rng.uniform(2.8,6.6)
+        b.box((x,y,.065),(.12+rng.random()*.25,.11+rng.random()*.18,.07+rng.random()*.07),chunks[i%4],char)
+    for i in range(26):
+        x,y,z=_ruins_ground_at(620+i*56,704+8*math.sin(i*.7))
+        b.box((x,y,.07),(.25,.23,.14),chunks[i%4],char)
+
+
+def _ruins_ground_at(px,py,z=0):
+    origin=Vector((-7.23088374,-15.08918874,4.88017309));yaw=.39904776;pitch=-.09895179
+    forward=Vector((math.sin(yaw)*math.cos(pitch),math.cos(yaw)*math.cos(pitch),math.sin(pitch)))
+    right=Vector((math.cos(yaw),-math.sin(yaw),0));up=right.cross(forward)
+    ray=forward+right*((px-960)/2200)+up*((540-py)/2200)
+    return tuple(origin+ray*((z-origin.z)/ray.z))
+
+
+def _ruins_backdrop(b):
+    """F11025 native contour layers, projected to actual distant world depths."""
+    origin=Vector((-7.23088374,-15.08918874,4.88017309));yaw=.39904776;pitch=-.09895179
+    forward=Vector((math.sin(yaw)*math.cos(pitch),math.cos(yaw)*math.cos(pitch),math.sin(pitch)))
+    right=Vector((math.cos(yaw),-math.sin(yaw),0));up=right.cross(forward)
+    def at(px,py,depth):
+        ray=forward+right*((px-960)/2200)+up*((540-py)/2200)
+        return tuple(origin+ray*((depth-origin.y)/ray.y))
+    layers=[
+      (68,'#b6aeba',[(-100,640),(350,599),(630,589),(815,551),(994,586),(1160,578),(1320,617),(1490,595),(1710,625),(2020,599),(2020,850),(-100,850)]),
+      (62,'#a5a3b2',[(-100,694),(295,643),(520,657),(810,627),(1007,672),(1200,649),(1400,681),(1580,660),(1765,690),(2020,667),(2020,850),(-100,850)]),
+      (58,'#c2bdc7',[(1490,688),(1530,638),(1580,618),(1630,616),(1670,632),(1730,638),(1790,662),(1870,662),(1980,694),(1980,765),(1490,765)])]
+    for depth,color,pts in layers:b.poly([at(x,y,depth) for x,y in _closed_contour(pts,4)],material('RuinDistantLayer'+str(depth),color))
+    cloud=material('RuinCloudShadow','#a4a1b0');cloudlight=material('RuinCloudLight','#b7acb9')
+    contours=[[(430,208),(493,159),(656,137),(830,132),(726,153),(617,164),(581,180),(671,190),(648,213),(510,224)],
+              [(739,280),(928,214),(1044,198),(978,188),(1040,172),(1109,181),(1065,197),(1150,191),(1231,210),(1370,209),(1502,177),(1705,167),(1564,190),(1490,225),(1360,247),(1224,242),(1090,233),(1084,249),(985,257),(906,273)],
+              [(1180,153),(1314,113),(1430,98),(1570,60),(1797,41),(1635,75),(1497,107),(1378,130)],
+              [(1018,319),(1144,293),(1258,280),(1400,287),(1353,303),(1490,316),(1693,301),(1860,289),(1980,291),(1980,335),(1760,352),(1575,341),(1400,354),(1220,338)],
+              [(371,346),(482,319),(681,310),(845,329),(728,342),(669,348),(708,366),(554,364),(490,351)],
+              [(485,413),(690,388),(897,378),(1024,391),(901,403),(775,414),(718,433),(620,427)],
+              [(1170,450),(1415,418),(1580,423),(1740,408),(1980,415),(1980,431),(1744,432),(1575,446),(1437,442)],
+              [(220,484),(383,463),(521,475),(605,469),(706,484),(535,493),(420,488)]]
+    for i,pts in enumerate(contours):b.poly([at(x,y,140+i*.2) for x,y in _closed_contour(pts,4)],cloud if i%3 else cloudlight)
+
+
+def _monolith_paint(b,lines,mx,my):
+    rng=random.Random(6374);moss=material('MonolithLichen','#6e7d66');light=material('MonolithLichenLight','#889278')
+    edge=material('MonolithCrackDark','#484956');lit=material('MonolithCrackEdge','#93969a')
+    for i in range(50):
+        x=mx+rng.uniform(-1.2,1.3);z=rng.choice([rng.uniform(.02,.35),rng.uniform(3.55,3.88)])
+        if z>3.55 and abs(x-mx)>1.15:continue
+        w=rng.uniform(.05,.25);h=rng.uniform(.025,.13)
+        b.poly([(x-w,my-1.214,z),(x-w*.6,my-1.215,z+h),(x,my-1.216,z+h*.8),(x+w,my-1.215,z+h*.4),(x+w*.7,my-1.214,z-h*.5)],moss if i%3 else light)
+    for i in range(16):
+        x=mx+rng.uniform(-.9,.9);y=my+rng.uniform(-.6,.7);r=rng.uniform(.08,.25)
+        b.poly([(x-r,y,4.257),(x-r*.4,y+r*.6,4.258),(x+r,y+r*.3,4.257),(x+r*.7,y-r*.5,4.257)],moss)
+    paths=[[(mx-1.30,my-1.21,3.71),(mx-.78,my-1.218,3.48),(mx-.30,my-1.22,3.50),(mx+.25,my-1.22,3.62)],
+           [(mx-.78,my-1.223,3.48),(mx-.91,my-1.223,2.94),(mx-.73,my-1.223,2.47),(mx-.83,my-1.223,.21)],
+           [(mx+1.15,my-1.215,3.66),(mx+1.28,my-1.213,3.02),(mx+1.17,my-1.214,2.64)],
+           [(mx+1.31,my-1.214,1.22),(mx+1.14,my-1.216,.87),(mx+1.09,my-1.217,.16)]]
+    for pts in paths:
+        lines.add(pts,edge,.012)
+        lines.add([(x+.025,y-.003,z) for x,y,z in pts],lit,.006)
+
+
 def build_cottage_courtyard(collection_name='Cottage',state='intact'):
     """Japanese timber/plaster cottage, bamboo, stone well and training monolith.
 
@@ -625,15 +850,19 @@ def build_cottage_courtyard(collection_name='Cottage',state='intact'):
     plaster=material('CottagePlaster','#b294a0');thatch=material('MossyThatch','#979160')
     straw=material('ThatchStraw','#baa272');moss=material('RoofMoss','#7d8457')
     pane=material('WarmShoji','#f4cc94');char=material('CharredTimber','#3c3a45')
-    ground=material('CourtyardSoil','#aa9078' if state!='ruins' else '#a29b9f')
-    b.box((0,7,-.10),(45,45,.2),ground)
+    ground=material('CourtyardSoil','#b79a83' if state=='intact' else '#aa9078' if state=='burning' else '#a29b9f')
+    if state=='ruins':
+        edge=[(-600,865),(-100,799),(400,751),(780,694),(1000,696),(1240,709),(1600,715),(2060,741),(2500,1600),(-600,1600)]
+        b.poly([_ruins_ground_at(x,y,-.005) for x,y in edge],ground)
+    else:b.box((0,7,-.10),(55,45,.2),ground)
     rng=random.Random(812)
     for i in range(70):
         x=rng.uniform(-17,17);y=rng.uniform(-8,23)
         c=p['soil'] if i%2 else p['cream_shade']
         points=[(x,y,.009),(x+rng.uniform(.2,1.3),y-.1,.009),(x+rng.uniform(.4,1.4),y+.05,.009),(x+.1,y+.13,.009)]
         b.poly(points,c)
-    _bamboo_forest(b,lines,('#6f7655','#858966','#949071','#72745f'),100)
+    if state=='burning':_bamboo_forest(b,lines,('#6f7655','#858966','#949071','#72745f'),100)
+    else:_courtyard_bamboo(b,lines,state=='ruins')
     cx,fy,back=-2.5,8.,14.
     b.box((cx,11,.3),(10.1,7.4,.60),timberdark)
     if state!='ruins':
@@ -674,11 +903,12 @@ def build_cottage_courtyard(collection_name='Cottage',state='intact'):
             if -3.08<x<-1.12:continue
             b.box((x,fy-.13,1.12),(.20,.055,.72),timber)
         for x in (-4.6,.55):
-            w=1.8;h=2.70;z=2.35
+            w=2.05 if state=='intact' else 1.8;h=1.93 if state=='intact' else 2.70;z=2.35
             b.box((x,fy-.21,z),(w+.18,.12,h+.17),timberdark)
             b.box((x,fy-.29,z),(w,.035,h),pane)
-            for j in range(5):b.box((x-w/2+j*w/4,fy-.32,z),(.042,.045,h),timberdark)
-            for j in range(9):b.box((x,fy-.32,z-h/2+j*h/8),(w,.045,.042),timberdark)
+            count_x=7 if state=='intact' else 5;count_z=7 if state=='intact' else 9
+            for j in range(count_x):b.box((x-w/2+j*w/(count_x-1),fy-.32,z),(.042,.045,h),timberdark)
+            for j in range(count_z):b.box((x,fy-.32,z-h/2+j*h/(count_z-1)),(w,.045,.042),timberdark)
         # Small left window with draped cloth, plus the rolled/shoved panel and
         # piled books visible inside the open passage in the fire views.
         wx=-6.33;b.box((wx,fy-.21,2.90),(1.46,.12,1.72),timberdark)
@@ -792,11 +1022,9 @@ def build_cottage_courtyard(collection_name='Cottage',state='intact'):
             b.cylinder((x,y,z),(x+rng.uniform(-1.8,1.8),y+rng.uniform(-1.8,1.8),z+rng.uniform(0,.28)),rng.uniform(.06,.13),char,6)
         for x,z in ((-7.2,3.7),(-5.1,4.1),(-2.8,3.4),(.1,3.1),(2.2,2.4)):
             b.cylinder((x,8,.15),(x+.15,8.1,z),.11,char,7)
-        for x in (-6.8,-4.2,-1.6):lines.add([(x,8,3.5),(x+.5,11,5.1),(x+1,14,3.2)],char,.065)
-        # Burned tree silhouette kept at the same location across scene states.
-        b.cylinder((4.6,10,0),(4.8,10,3.7),.20,char,7)
-        for end in ((3.4,10,5.2),(6.4,10,4.7),(4.2,10,6.1)):
-            b.cylinder((4.8,10,2.5),end,.11,char,6)
+        _ruin_rubble(b,lines)
+        _cottage_cherry(b,lines,True)
+        _ruins_backdrop(b)
     # Broad, chipped monolith with a major fissure and subsidiary fractures.
     mx,my=6.4,8.;ring=[(-1.45,-1.15),(1.15,-1.2),(1.65,-.72),(1.7,.8),(.95,1.35),(-1.3,1.3),(-1.7,.6),(-1.7,-.65)]
     levels=[(.0,1.0),(.6,1.0),(3.75,.93),(4.25,.73)]
@@ -811,44 +1039,52 @@ def build_cottage_courtyard(collection_name='Cottage',state='intact'):
     lines.add(crack,p['ink_soft'],.024)
     lines.add([(mx-1.30,my-1.15,3.75),(mx-.8,my-1.22,3.40),(mx-.75,my-1.23,2.7),(mx-.25,my-1.23,2.2)],stone_dark,.014)
     _well(b,lines,p)
-    if state!='ruins':_tree(b,p,5.4,14.,8,1.6,300)
-    _sky(coll,root,('#e5d3c5','#b9a8ad') if state=='ruins' else ('#ddd1b3','#aa9c8c'))
-    o=b.finish();lines.finish()
+    if state=='burning':_tree(b,p,5.4,14.,8,1.6,300)
+    elif state=='intact':
+        _cottage_cherry(b,lines)
+        _cottage_surface_detail(b,lines)
+    if state!='burning':
+        _courtyard_ground_detail(b,lines,state=='ruins')
+        _monolith_paint(b,lines,mx,my)
+        _native_pigment([ground,stone,stone_dark,stone_top,plaster,thatch,straw,moss,timber,timberdark,p['stone'],p['stone_light'],p['stone_dark']],18,.37,(1.0,1.0,2.0))
+    _sky(coll,root,('#ddbdc4','#aea7b5') if state=='ruins' else ('#ddd1b3','#aa9c8c'))
+    monolith_objects=[]
+    if state!='burning':
+        rock=Batch('ENV.Cottage.Monolith',coll,root);keep_faces=[];keep_indices=[]
+        for face,index in zip(b.faces,b.indices):
+            mat=b.materials[index]
+            if mat.name.startswith('ENV.Monolith'):rock.poly([b.vertices[j] for j in face],mat)
+            else:keep_faces.append(face);keep_indices.append(index)
+        b.faces=keep_faces;b.indices=keep_indices;monolith_objects.append(rock.finish())
+    o=b.finish();ink_objects=lines.finish()
+    if state!='burning':
+        monolith_objects.extend(obj for obj in ink_objects if any(mat and mat.name.startswith(('ENV.Monolith','ENV.ink_soft')) for mat in obj.data.materials))
+    cam=camera('ENV.Camera.Cottage',(10,-12,2.0),(-1,8,2.0),42,coll)
+    if state=='intact':
+        cam.location=(8,-4,.5);cam.rotation_euler=(Vector((-1.6,8,1.42))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.lens=37
+    elif state=='ruins':
+        cam.location=(-7.23088374,-15.08918874,4.88017309);cam.rotation_euler=(Vector((.5019254,3.2492912,2.9043654))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.lens=41.25
     return {'root':root,'collection':coll,'structures':o,'state':state,
             'anchors':{'hero':(0,0,0),'door':(-2.1,7.7,.65),'teacher':(-4.2,7.2,.65),
                        'monolith_front':(6.4,6.8,0),'well':(-4.8,-.8,0)},
-            'camera':camera('ENV.Camera.Cottage',(10,-12,2.0),(-1,8,2.0),42,coll),
+            'camera':cam,
+            'reference_frame':11025 if state=='ruins' else 3825 if state=='intact' else 8175,
+            'monolith_objects':monolith_objects,
+            'reference_hidden_objects':monolith_objects if state=='intact' else [],
             'qa_status':'Geometry built from source features; per-shot composition not approved.'}
 
 
 def build_corridor(collection_name='Corridor',state='intact'):
-    coll=collection(collection_name);root=empty('ENV.Corridor.Root',coll);p=palette()
-    b=Batch('ENV.Corridor.Structures',coll,root);lines=Lines('ENV.Corridor.Ink',coll,root)
-    b.box((0,12,-.08),(7,32,.16),p['cream_shade'])
-    for x in (-3.5,3.5):b.box((x,12,2.4),(.22,32,4.8),p['cream'])
-    b.box((0,12,4.85),(7,32,.15),p['cream_shade'])
-    for y in range(-3,28,3):
-        for x in (-3.32,3.32):
-            b.box((x,y,1.3),(.14,1.9,2.6),p['blue_light'])
-            for j in range(4):b.box((x,y-.72+j*.48,1.3),(.20,.035,2.6),p['blue'])
-            for j in range(4):b.box((x+(-.13 if x>0 else .13),y-.6+j*.48,1.5),(.02,.04,.17),p['steel'])
-        b.box((0,y,4.75),(1.2,.22,.07),p['cream'])
-        lines.add([(-3.4,y,.015),(3.4,y,.015)],p['stone'],.014)
-    if state=='damaged':
-        rng=random.Random(4002)
-        for i in range(45):
-            x=rng.uniform(-3,3);y=rng.uniform(0,18)
-            b.box((x,y,.06+rng.random()*.1),(.15+rng.random()*.3,.1+rng.random()*.35,.12+rng.random()*.15),p['stone'])
-        for x in (-3.38,3.38):
-            lines.add([(x,4,.2),(x,4.3,1),(x,3.7,2),(x,4.6,3),(x,4.4,4.3)],p['ink_soft'],.025)
-    o=b.finish();lines.finish()
-    return {'root':root,'collection':coll,'structures':o,'state':state,
-            'camera':camera('ENV.Camera.Corridor',(0,-7,1.25),(0,12,1.25),32,coll),
-            'anchors':{'hero':(0,0,0)},
-            'qa_status':'Geometry scaffold only; final corridor source shot not matched.'}
+    if state not in ('intact','damaged'):raise ValueError('Unknown corridor state')
+    ctx=build_locker_room(collection_name,open_locker=22,state=state)
+    cam=ctx['camera'];cam.location=(-6,4.5,2.8)
+    cam.rotation_euler=(Vector((.3,8,.3))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.lens=34
+    ctx.update(state=state,reference_frame=25425,anchors={'hero':(-2.8,3.8,0),'sprinter':(-.5,5.8,0),'hand_foreground':(-4.2,3.5,2.7)})
+    ctx['qa_status']='Native locker/corridor geometry, measured F25425 layout; visual review still required.'
+    return ctx
 
 
-def build_locker_room(collection_name='LockerRoom',open_locker=22):
+def build_locker_room(collection_name='LockerRoom',open_locker=22,state='intact'):
     """Long grey-blue ventilated locker wall and cream/blue checker floor."""
     coll=collection(collection_name);root=empty('ENV.LockerRoom.Root',coll);p=palette()
     b=Batch('ENV.LockerRoom.Structures',coll,root);lines=Lines('ENV.LockerRoom.Ink',coll,root)
@@ -857,37 +1093,77 @@ def build_locker_room(collection_name='LockerRoom',open_locker=22):
     label=material('LockerLabel','#e7e2d4');floorblue=material('FloorBlue','#b7c1d0')
     floorgold=material('FloorGold','#d6c8a4');floorcream=material('FloorCream','#e8e1ca')
     b.box((0,8.50,2.6),(27,.3,5.2),wall)
-    b.box((0,8.30,2.98),(27,.08,.19),p['blue'])
+    b.box((0,8.30,2.98),(27,.08,.08),p['blue'])
     b.box((0,8.18,.065),(27,.11,.13),recess)
     for ix in range(-15,16):
         for iy in range(-12,10):
             mat=(floorcream,floorgold,floorblue)[(ix+2*iy)%3]
-            b.box((ix*.85,iy*.85,-.035),(.846,.846,.07),mat)
+            b.box((ix*1.35,iy*1.35,-.035),(1.346,1.346,.07),mat)
+    stripe=material('LockerPaintReflection','#9eafbf');seam=material('LockerWallJoint','#c0b59e')
+    for x in (-2.2,-1.65,-1.1,-.55,0,.55,1.1,1.65):
+        b.box((x,8.315,4.2),(.026,.03,2.55),seam)
     for i in range(42):
-        x=-12.8+i*.61;w=.58;h=2.7;y=8.08
+        x=-12.8+i*.61;w=.58;h=3.45 if state=='damaged' else 2.7;y=8.08
+        handle_z=1.90 if state=='damaged' else 1.36
         b.box((x,y+.08,h/2+.12),(w,.43,h),side,recess)
         if i==open_locker:
             b.box((x,y-.15,h/2+.12),(w-.04,.08,h-.06),recess)
             doorbatch=Batch('ENV.LockerRoom.OpenDoor',coll,root)
             # Local hinge at left edge, real door rotated out into the room.
             doorbatch.box((w/2,-.025,h/2),(.57,.05,h-.03),door,side)
-            for z in (h-.18,h-.24,h-.30,h-.36,.18,.24,.30,.36):doorbatch.box((w/2,-.055,z),(.35,.025,.022),recess)
+            for z in (h-.18,h-.225,h-.27,h-.315,h-.36,.18,.225,.27,.315,.36):doorbatch.box((w/2,-.055,z),(.35,.025,.022),recess)
             doorbatch.box((w/2,-.055,h-.52),(.33,.025,.085),label)
-            doorbatch.box((w-.08,-.065,1.25),(.045,.045,.25),recess)
+            doorbatch.box((w-.08,-.065,handle_z-.11),(.045,.045,.25),recess)
             obj=doorbatch.finish();obj.location=(x-w/2,y-.19,.12);obj.rotation_euler.z=-.95
         else:
             b.box((x,y-.18,h/2+.12),(w-.045,.055,h-.035),door,side)
-            for z in (h-.18,h-.24,h-.30,h-.36,.18,.24,.30,.36):b.box((x,y-.225,z+.12),(.35,.025,.022),recess)
-            b.box((x,y-.224,h-.40),(.33,.024,.09),label if i%9 else p['gold'])
-            b.box((x+w/2-.10,y-.235,1.36),(.045,.035,.25),recess)
-            b.box((x+w/2-.10,y-.258,1.36),(.015,.025,.20),label)
+            b.poly([(x-w*.30,y-.210,.20),(x-w*.13,y-.211,.20),(x+w*.05,y-.211,h+.07),(x-w*.13,y-.210,h+.07)],stripe)
+            for z in (h-.18,h-.225,h-.27,h-.315,h-.36,.18,.225,.27,.315,.36):b.box((x,y-.225,z+.12),(.35,.025,.022),recess)
+            b.box((x,y-.224,h-.40),(.37,.024,.115),side)
+            b.box((x,y-.24,h-.40),(.33,.024,.075),label if i%9 else p['gold'])
+            b.box((x+w/2-.10,y-.235,handle_z),(.045,.035,.25),recess)
+            b.box((x+w/2-.10,y-.258,handle_z),(.015,.025,.20),label)
             lines.add([(x-w/2+.02,y-.216,.14),(x-w/2+.02,y-.216,h+.10)],recess,.010)
-    b.box((0,4,5.18),(28,13,.15),floorcream)
+    b.box((0,4,6.1),(28,13,.15),floorcream)
     for x in (-8,-3,2,7):
-        b.box((x,4.5,5.06),(2.5,.24,.09),label)
-        b.box((x,4.5,5.13),(2.7,.35,.08),side)
+        b.box((x,4.5,5.98),(2.5,.24,.09),label)
+        b.box((x,4.5,6.05),(2.7,.35,.08),side)
+    _native_pigment([wall,door,side,floorblue,floorgold,floorcream],1.7,.16,(.5,1,2.0))
+    if state=='damaged':
+        rng=random.Random(25425);brick=material('CorridorLooseBrick','#954e66');brickside=material('CorridorBrickShade','#6c3d59')
+        plaster=material('CorridorBrokenPlaster','#b5a5bc');plasterside=material('CorridorPlasterEdge','#7f738f');edge=material('CorridorDamageInk','#46425c')
+        for i in range(82):
+            x=rng.uniform(-5,11);y=rng.uniform(-1,7.5);a=rng.uniform(0,math.tau)
+            w=rng.uniform(.11,.35);d=rng.uniform(.075,.20);h=rng.uniform(.065,.19)
+            pts=[]
+            for z in (.035,.035+h):
+                for u,v in ((-w,-d),(w,-d),(w,d),(-w,d)):
+                    pts.append((x+u*math.cos(a)-v*math.sin(a),y+u*math.sin(a)+v*math.cos(a),z))
+            for ids in ((0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),(4,5,6,7)):
+                b.poly([pts[j] for j in ids],brick if ids[0] in (0,4) else brickside)
+            lines.add([pts[4],pts[5],pts[6],pts[7]],edge,.011,True)
+        for i in range(16):
+            x=rng.uniform(-2,10);y=rng.uniform(-1,6);r=rng.uniform(.35,1.1);a=rng.random()*math.tau
+            top=[]
+            for j in range(6):
+                t=a+j*math.tau/6;rr=r*rng.uniform(.72,1.1)
+                top.append((x+rr*math.cos(t),y+rr*math.sin(t),.05+.08*(j%2)))
+            b.poly(top,plaster);lines.add(top,edge,.014,True)
+            for j in range(6):
+                aa=top[j];cc=top[(j+1)%6]
+                b.poly([aa,cc,(cc[0],cc[1],.025),(aa[0],aa[1],.025)],plasterside)
+        # Exposed brick jamb and damaged low wall beyond the locker bank.
+        wallbrick=material('CorridorExposedBrick','#b4a4a7');mortar=material('CorridorBrickMortar','#d0bdba')
+        b.box((13.05,4.8,2.6),(.25,7.4,5.2),wall)
+        b.box((12.895,5.1,1.45),(.035,1.65,2.9),p['blue_light'])
+        b.box((13.0,7.7,2.8),(.18,2.4,5.6),mortar)
+        for j in range(28):
+            z=.1+j*.2
+            for k in range(4):
+                yy=6.65+k*.55+(j%2)*.275
+                if yy<8.8:b.box((12.895,yy,z),(.02,.515,.17),wallbrick)
     o=b.finish();lines.finish()
     return {'root':root,'collection':coll,'structures':o,'open_locker_index':open_locker,
-            'camera':camera('ENV.Camera.LockerReference',(-3.0,-2,.48),(.8,7,1.25),35,coll),
-            'anchors':{'giant':(0,2.6,0),'thrower':(4.0,5.5,0)},
+            'camera':camera('ENV.Camera.LockerReference',(-4,.5,.3),(0,7.5,1.65),35,coll),
+            'anchors':{'giant':(-1.75,3.75,0),'thrower':(4.0,5.5,0)},'state':state,'reference_frame':14325,
             'qa_status':'Actual vented locker geometry and open door; camera and actors not yet matched.'}

@@ -1,0 +1,104 @@
+{
+  "source_video_sha256": "5aeb18fa0e67f064bcbac5d7203fad4098ffc1d41a2ff15351cb1aa77a33eb04",
+  "fps": 30,
+  "confirmed_by": "adjacent decoded source frames; work/train_newcuts_conform/CUTS_0..3.jpg",
+  "shots": [
+    {
+      "id": "rivals_react",
+      "in": 18228,
+      "out": 18240
+    },
+    {
+      "id": "weighted_step",
+      "in": 18240,
+      "out": 18251
+    },
+    {
+      "id": "hero_front_walk",
+      "in": 18251,
+      "out": 18267
+    },
+    {
+      "id": "counter_low_first",
+      "in": 18267,
+      "out": 18277
+    },
+    {
+      "id": "crowd_react",
+      "in": 18277,
+      "out": 18284
+    },
+    {
+      "id": "counter_low_two_three",
+      "in": 18284,
+      "out": 18291
+    },
+    {
+      "id": "giant_threequarter",
+      "in": 18291,
+      "out": 18301
+    },
+    {
+      "id": "hero_back_counter_three_to_five",
+      "in": 18301,
+      "out": 18315
+    },
+    {
+      "id": "tablet_official_crowd",
+      "in": 18315,
+      "out": 18327
+    },
+    {
+      "id": "stadium_high_counter_five_to_nine",
+      "in": 18327,
+      "out": 18339
+    },
+    {
+      "id": "crowd_boy",
+      "in": 18339,
+      "out": 18344
+    },
+    {
+      "id": "counter_eleven_twelve",
+      "in": 18344,
+      "out": 18352
+    },
+    {
+      "id": "podium_wide",
+      "in": 18352,
+      "out": 18364
+    },
+    {
+      "id": "hero_side_stop",
+      "in": 18364,
+      "out": 18384
+    },
+    {
+      "id": "ranking_board",
+      "in": 18384,
+      "out": 18400
+    },
+    {
+      "id": "tablet_official_twelve",
+      "in": 18400,
+      "out": 18415
+    },
+    {
+      "id": "harness_drops_by_feet",
+      "in": 18415,
+      "out": 18441
+    },
+    {
+      "id": "hero_back_unharnessed",
+      "in": 18441,
+      "out": 18473
+    }
+  ],
+  "rejected_cut_candidates": {
+    "18279": "camera movement inside the same crowd shot",
+    "18308": "wagon crosses foreground inside hero-back shot",
+    "18346": "counter switches11 to12 with a light flare; same camera",
+    "18347": "light flare persists; same shot"
+  },
+  "visual_approved": false
+}

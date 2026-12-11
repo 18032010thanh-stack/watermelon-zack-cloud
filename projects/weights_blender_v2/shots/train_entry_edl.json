@@ -1,0 +1,59 @@
+{
+  "source_frame_units": "30fps integer source index, end exclusive",
+  "confirmed_hard_cuts": [
+    17712,
+    17783,
+    17828,
+    17848,
+    17864,
+    17937,
+    18058
+  ],
+  "shots": [
+    {
+      "range": [
+        17712,
+        17783
+      ],
+      "action": "Weighted foot plant and camera rise from cuffs to determined face"
+    },
+    {
+      "range": [
+        17783,
+        17828
+      ],
+      "action": "Track alongside wagon wall, reveal hero beyond wagon end"
+    },
+    {
+      "range": [
+        17828,
+        17848
+      ],
+      "action": "Foreground spectators react and gesture"
+    },
+    {
+      "range": [
+        17848,
+        17864
+      ],
+      "action": "Wide profile of hero, chain and first wagon"
+    },
+    {
+      "range": [
+        17864,
+        17937
+      ],
+      "action": "Official fits collar, releases hands, camera cranes to high wide"
+    },
+    {
+      "range": [
+        17937,
+        18058
+      ],
+      "action": "Feet on crushed track bed, camera pulls out, chalk foot/force diagram"
+    }
+  ],
+  "evidence": "work/train_entry_conform/CUTS.jpg plus source every15frames in train_full_conform/BOARD_00.jpg and BOARD_01.jpg",
+  "interior_animation_timing": "reconstructed; visual approval pending",
+  "visual_approved": false
+}

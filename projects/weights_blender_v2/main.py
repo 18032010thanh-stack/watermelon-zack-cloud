@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT))
 
 def arguments():
     p = argparse.ArgumentParser()
-    p.add_argument('--shot', choices=['walk','cuff','fire','train','opening'], default='walk')
+    p.add_argument('--shot', choices=['walk','cuff','fire','train','opening','courtyard'], default='walk')
     f = p.add_mutually_exclusive_group(required=True)
     f.add_argument('--frames')
     f.add_argument('--frame-list')

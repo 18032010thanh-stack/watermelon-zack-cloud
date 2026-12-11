@@ -1,8 +1,8 @@
 """C00 opening confrontation, authored Blender geometry and source-frame poses.
 
-Source cuts: 62,92,160,192,194,195,262,283,308. The first implemented
-subshot is [195,262), where the steel bar bends against the hero and its
-plates fly away. No image planes, source playback or generated imagery.
+Source cuts: 62,92,160,192,194,195,262,283,308. Every cut in [0,308)
+has separately authored cameras, actors and timing. No image planes,
+source playback or generated imagery. Visual approval remains separate.
 """
 from __future__ import annotations
 import math,random
@@ -16,15 +16,16 @@ sys.path.insert(0,str(BASE));sys.path.insert(0,str(BASE/'assets'))
 from assets.characters import build_hero,pose_hero,bake_pose,finalize_bake,_face_y,_children
 from assets.rivals import build_giant,pose_giant
 from assets import rig_helpers as H
-from assets import opening_giant_profile
+from assets import opening_giant_profile,opening_graphics
+from shots import opening_extra
 from assets.environment_helpers import Batch,Lines,material as EMat,collection,camera,look_at,rgb
 from assets.environments import palette,_sky,_school,_railway,_tree,_scoreboard
 
 FPS=30
-SUPPORTED_RANGES=((195,262),)
+SUPPORTED_RANGES=((0,308),)
 CONFORM={'source_start_frame':0,'source_end_exclusive':308,'fps':30,
  'cuts':[62,92,160,192,194,195,262,283,308],
- 'supported_ranges':[[195,262]],'notes':'Frame-exact cuts from supplied source; impact inverts for frame194.'}
+ 'supported_ranges':[[0,308]],'notes':'Frame-exact cuts from supplied source; impact inverts for frame194. Visual checks remain open.'}
 
 
 def clamp(x,a=0.,b=1.):return max(a,min(b,x))
@@ -134,6 +135,41 @@ def _hero_opening_details(rig):
         for side in (-1,1):
             H.stroke('Tank side repair stitch',[(side*.043-.004,-.005,-.061+.122*t),(side*.043+.004,-.005,-.061+.122*t)],stitch,patchroot,.0016)
             H.stroke('Tank top repair stitch',[(-.043+.086*t,-.005,side*.061-.004),(-.043+.086*t,-.005,side*.061+.004)],stitch,patchroot,.0016)
+    # The closing front angle has a lavender face and a fresh horizontal
+    # contact scuff. Keep these local to this shot; other hero scenes retain
+    # their own material treatment.
+    source_skin=rig['features']['head'].data.materials[0]
+    chest=bpy.data.objects.get('Opening clavicle volume')
+    sources=[source_skin]
+    if chest:sources.append(chest.data.materials[0])
+    rig['opening_skin_controls']=[]
+    for old in sources:
+        new=old.copy();new.name='C00 shot-controlled '+old.name
+        for obj in _children(rig['root']):
+            if obj.type=='MESH':
+                for slot in obj.material_slots:
+                    if slot.material==old:slot.material=new
+        ramp=next(node for node in new.node_tree.nodes if node.bl_idname=='ShaderNodeValToRGB')
+        rig['opening_skin_controls'].append({'elements':list(ramp.color_ramp.elements),
+            'normal':[tuple(e.color) for e in ramp.color_ramp.elements],
+            'close':[H.rgba('#a99fc1'),H.rgba('#ccc6de')]})
+    marks=H.empty('C00.Hero post-impact throat marks',body)
+    gray=H.material('C00 contact graphite','#67647e');darkgray=H.material('C00 contact dark flecks','#505066')
+    def neck_point(x,z,offset=.004):
+        y=-.087*math.sqrt(max(.08,1-(x/.105)**2-((z-1.30)/.115)**2))-offset
+        return (x,y,z)
+    shape=[(-.093,1.327),(-.077,1.322),(-.063,1.325),(-.048,1.316),(-.029,1.321),
+           (-.010,1.314),(.008,1.317),(.029,1.312),(.050,1.318),(.063,1.315),
+           (.054,1.298),(.038,1.289),(.021,1.293),(.007,1.286),(-.013,1.291),
+           (-.032,1.286),(-.054,1.291),(-.076,1.293),(-.091,1.304)]
+    H.patch('Throat horizontal bar-contact abrasion',[neck_point(x,z,.006) for x,z in shape],gray,marks)
+    for i,(x,z) in enumerate([(-.083,1.326),(-.051,1.330),(-.027,1.332),(.012,1.327),(.040,1.325),(-.018,1.278),(.020,1.273)]):
+        H.sphere('Small throat contact fleck '+str(i),neck_point(x,z,.008),(.0019,.0012,.0026),darkgray,marks,0,8,6)
+    tendon=H.material('C00 lavender neck tendons','#9386b0')
+    for side in (-1,1):
+        H.stroke('Front neck tendon',[(side*.058,-.088,1.317),(side*.052,-.095,1.282),
+            (side*.050,-.112,1.252),(side*.028,-.124,1.226)],tendon,marks,.003)
+    H.set_visible(marks,False);rig['opening_throat_marks']=marks
     rig['objects']=_children(rig['root'])
 
 
@@ -226,11 +262,18 @@ def build_scene():
     bpy.context.scene.camera=cam
     flash=_build_flash(cam)
     ctx={'environment':None,'hero':hero,'giant':giant,'bar':bar,'fx':fx,'camera':cam,'flash':flash,'pose_cache':{},'metadata':{},'baked_frames':[]}
-    ctx['transform_objects']=[cam,bar['root'],*bar['plates'],*_children(fx['root']),flash['object']]
+    ctx['transform_objects']=[cam,*_children(bar['root']),*_children(fx['root']),flash['object']]
     evaluate(ctx,225)
+    ctx['rig_base_visibility']={label:{o.name:(o.hide_render,o.hide_viewport) for o in rig['objects']} for label,rig in (('hero',hero),('giant',giant))}
     ctx['giant_profile']=opening_giant_profile.build_giant_opening_profile(giant,cam)
     giant['objects']=_children(giant['root'])
-    evaluate(ctx,225);ctx['environment']=_stadium();bpy.context.view_layer.update();return ctx
+    ctx['extra']=opening_extra.build(ctx,_field_material())
+    ctx['transform_objects']+=ctx['extra']['objects']
+    ctx['environment']=_stadium()
+    for name in ('root','schoolroot','trainroot'):ctx['transform_objects']+=_children(ctx['environment'][name])
+    # A source-frame evaluation always restores this pre-expression baseline;
+    # cut-to-cut visibility never depends on the previously evaluated frame.
+    evaluate(ctx,225);bpy.context.view_layer.update();return ctx
 
 
 def _local(point,root,yaw,scale=1.):
@@ -297,9 +340,40 @@ _PLATE_NORMALS=[(.92,-.36,.10),(.87,-.20,-.44),(.80,-.43,.40),(.80,-.30,.51),
 def evaluate(ctx,source_frame):
     f=int(source_frame)
     if not any(a<=f<b for a,b in SUPPORTED_RANGES):raise ValueError(f'Opening subshot frame {f} is not implemented; ranges={SUPPORTED_RANGES}')
+    rig_visible={'hero':160<=f<192 or 195<=f<262 or 283<=f<308,'giant':92<=f<160 or 195<=f<262}
+    for label,baseline in ctx.get('rig_base_visibility',{}).items():
+        if not rig_visible[label]:H.set_visible(ctx[label]['root'],False);continue
+        for name,(hide_render,hide_viewport) in baseline.items():
+            obj=bpy.data.objects.get(name)
+            if obj:
+                if obj.hide_render!=hide_render:obj.hide_render=hide_render
+                if obj.hide_viewport!=hide_viewport:obj.hide_viewport=hide_viewport
+    close=283<=f<308
+    for control in ctx['hero'].get('opening_skin_controls',[]):
+        for element,color in zip(control['elements'],control['close' if close else 'normal']):element.color=color
+    if ctx['hero'].get('opening_throat_marks'):H.set_visible(ctx['hero']['opening_throat_marks'],close)
+    if ctx.get('giant_profile'):
+        H.set_visible(ctx['giant_profile']['root'],False)
+        for pair in ctx['giant_profile']['keys']:
+            for key in pair:key.value=0
+        ctx['giant_profile']['weights']=(0.,0.)
+    if ctx.get('extra'):
+        if 195<=f<262:opening_graphics.hide(ctx['extra']['graphics'])
+        if f>=62:H.set_visible(ctx['extra']['speed']['root'],False)
+        if f>=62:H.set_visible(ctx['extra']['close_root'],False)
+        opening_extra.environment_visibility(ctx,f)
+    if not 195<=f<262:
+        if not ctx.get('extra'):raise RuntimeError('Additional opening geometry has not been built')
+        return opening_extra.evaluate(ctx,f)
+    H.set_visible(ctx['bar']['root'],True)
+    return _evaluate_impact(ctx,f)
+
+
+def _evaluate_impact(ctx,f):
     # Source F195–261: a held steel bar deforms against the motionless hero.
     t=(f-195)/30.;groot,gyaw,points=_impact_state(f);hroot=(.91,.30,-.022);hscale=1.22
     cam=ctx['camera'];cam.location=(mix(.02,.03,clamp(t/2)),mix(-5.16,-5.34,clamp(t/2)),1.82);look_at(cam,(.02,0,1.82));cam.data.lens=43.2
+    cam.data.dof.focus_distance=5.4;cam.data.dof.aperture_fstop=5.0
     pose_hero(ctx['hero'],{'root':hroot,'scale':hscale,'yaw':-.65,'head_yaw':-.05,'mouth':'closed','left_hand':(.29,-.02,.74),'right_hand':(-.29,-.02,.74),'hip_bob':0,'leg_lengths':(.24,.24),'left_foot':(.14,.03,0),'right_foot':(-.14,-.02,0)})
     # Plate and hand trajectories are independent, but grip anchors are shared exactly with bar knots.
     lefttip,near,far,contact,bendtip,end=points;_set_bar_points(ctx['bar'],points)
@@ -366,16 +440,11 @@ def evaluate(ctx,source_frame):
 
 
 def bake(ctx,blender_frame):
-    """Cache only. Animations are installed in finalize, after procedural renders.
-
-    Immediate curve keyframes can make Blender re-evaluate an old pose during
-    subsequent procedural dependency-graph updates. The cache avoids that.
-    """
+    """Cache this shot without installing actions during procedural renders."""
+    from assets.bake_helpers import capture_pose
     frame=int(blender_frame)
-    for rig in (ctx['hero'],ctx['giant']):
-        rig['pose_cache'][frame]={o.name:[tuple(v.co) for v in o.data.vertices] for o in rig['deform_meshes']}
-    objects={o.name:o for rig in (ctx['hero'],ctx['giant']) for o in rig['objects']}
-    objects.update({o.name:o for o in ctx['transform_objects']})
+    for rig in (ctx['hero'],ctx['giant']):capture_pose(rig,frame,visibility_immediate=False)
+    objects={o.name:o for o in ctx['transform_objects']}
     transforms={name:{'location':tuple(o.location),'rotation_mode':o.rotation_mode,
         'rotation_euler':tuple(o.rotation_euler),'rotation_quaternion':tuple(o.rotation_quaternion),
         'scale':tuple(o.scale),'hide_render':o.hide_render,'hide_viewport':o.hide_viewport} for name,o in objects.items()}
@@ -385,39 +454,45 @@ def bake(ctx,blender_frame):
         'lens':ctx['camera'].data.lens,'fstop':ctx['camera'].data.dof.aperture_fstop,
         'focus_distance':ctx['camera'].data.dof.focus_distance,'exposure':bpy.context.scene.view_settings.exposure,
         'flash_strength':ctx['flash']['strength'].default_value,
-        'profile_weights':ctx['giant_profile']['weights'] if ctx.get('giant_profile') else None}
+        'hero_skin':[[tuple(e.color) for e in c['elements']] for c in ctx['hero'].get('opening_skin_controls',[])],
+        'profile_weights':ctx['giant_profile']['weights'] if ctx.get('giant_profile') else None,
+        'graphics_weights':opening_graphics.cache(ctx['extra']['graphics']) if ctx.get('extra') else None}
     ctx['baked_frames'].append(frame-1)
-    return {'source_frame':frame-1,'rigs':2,'actual_grip_contacts':2}
+    return {'source_frame':frame-1,'rigs':2,'actual_grip_contacts':len(ctx['metadata'].get('hand_bar_contacts',{}))}
 
 
 def finalize(ctx):
-    for frame,state in sorted(ctx.get('bake_cache',{}).items()):
-        for name,values in state['objects'].items():
-            obj=bpy.data.objects.get(name)
-            if not obj:raise RuntimeError('Missing cached object '+name)
-            obj.rotation_mode=values['rotation_mode']
-            for path in ('location','rotation_euler','rotation_quaternion','scale','hide_render','hide_viewport'):
-                setattr(obj,path,values[path]);obj.keyframe_insert(data_path=path,frame=frame)
-        for bp,co,(left,right) in zip(ctx['bar']['bar'].data.splines[0].bezier_points,state['bar'],state['bar_handles']):
-            # Animated AUTO handles are not recalculated from keyed coordinates
-            # on every native replay frame. Freeze and key the evaluated handles.
-            bp.handle_left_type='FREE';bp.handle_right_type='FREE';bp.co=co
-            bp.handle_left=left;bp.handle_right=right
-            for path in ('co','handle_left','handle_right'):bp.keyframe_insert(data_path=path,frame=frame)
-        camera=ctx['camera'].data;camera.lens=state['lens'];camera.keyframe_insert(data_path='lens',frame=frame)
-        for path,key in (('aperture_fstop','fstop'),('focus_distance','focus_distance')):
-            setattr(camera.dof,path,state[key]);camera.dof.keyframe_insert(data_path=path,frame=frame)
-        bpy.context.scene.view_settings.exposure=state['exposure'];bpy.context.scene.view_settings.keyframe_insert(data_path='exposure',frame=frame)
-        ctx['flash']['strength'].default_value=state['flash_strength'];ctx['flash']['strength'].keyframe_insert(data_path='default_value',frame=frame)
-        if state.get('profile_weights') is not None:opening_giant_profile.keyframe(ctx['giant_profile'],state['profile_weights'],frame)
-    finalize_bake(ctx['hero']);finalize_bake(ctx['giant'])
-    for action in bpy.data.actions:
-        curves=getattr(action,'fcurves',[])
-        if not curves:
-            curves=[fc for layer in getattr(action,'layers',[]) for strip in layer.strips for bag in getattr(strip,'channelbags',[]) for fc in bag.fcurves]
-        for fc in curves:
-            for key in fc.keyframe_points:key.interpolation='CONSTANT' if fc.data_path.endswith(('hide_render','hide_viewport')) else 'LINEAR'
-    ctx.get('bake_cache',{}).clear();return ctx
+    from assets.bake_helpers import sparse_object_keys,keyframe_samples
+    cache=sorted(ctx.get('bake_cache',{}).items())
+    stats={'objects':sparse_object_keys({f:s['objects'] for f,s in cache}),'data':{'constant':0,'animated':0,'keys':0}}
+    def write(target,path,samples):
+        result=keyframe_samples(target,path,samples)
+        for key,value in result.items():stats['data'][key]+=value
+    for index,bp in enumerate(ctx['bar']['bar'].data.splines[0].bezier_points):
+        # Freeze the evaluated handles: native playback must never rely on
+        # Blender recomputing AUTO handles from animated point coordinates.
+        bp.handle_left_type='FREE';bp.handle_right_type='FREE'
+        write(bp,'co',[(f,s['bar'][index]) for f,s in cache])
+        for side,path in enumerate(('handle_left','handle_right')):
+            write(bp,path,[(f,s['bar_handles'][index][side]) for f,s in cache])
+    camera=ctx['camera'].data
+    write(camera,'lens',[(f,s['lens']) for f,s in cache])
+    for path,key in (('aperture_fstop','fstop'),('focus_distance','focus_distance')):
+        write(camera.dof,path,[(f,s[key]) for f,s in cache])
+    write(bpy.context.scene.view_settings,'exposure',[(f,s['exposure']) for f,s in cache])
+    write(ctx['flash']['strength'],'default_value',[(f,s['flash_strength']) for f,s in cache])
+    for ci,control in enumerate(ctx['hero'].get('opening_skin_controls',[])):
+        for ei,element in enumerate(control['elements']):
+            write(element,'color',[(f,s['hero_skin'][ci][ei]) for f,s in cache])
+    if ctx.get('giant_profile'):
+        for pair in ctx['giant_profile']['keys']:
+            for index,key in enumerate(pair):write(key,'value',[(f,s['profile_weights'][index]) for f,s in cache if s.get('profile_weights') is not None])
+    if ctx.get('extra'):
+        for drawing in ctx['extra']['graphics']['drawings']:
+            for index,key in enumerate(drawing.keys):write(key,'value',[(f,s['graphics_weights'][drawing.name][index]) for f,s in cache if s.get('graphics_weights') is not None])
+    for label in ('hero','giant'):
+        finalize_bake(ctx[label]);stats[label]=ctx[label].get('bake_stats',{})
+    ctx.get('bake_cache',{}).clear();ctx['bake_stats']=stats;return ctx
 
 
 def _opening_tank(rig):

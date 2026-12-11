@@ -330,29 +330,15 @@ def _update_limb_piping(obj,limb,direction,width):
     obj.data.update()
 
 def bake_pose(rig,frame):
-    """Record a pose; call finalize_bake only AFTER procedural rendering is done.
+    """Record an editable pose; finalize after procedural renders complete."""
+    from bake_helpers import capture_pose
+    capture_pose(rig,frame)
 
-    Continuous mesh deformation requires shape-key baking in addition to object
-    transforms. This function records coordinates without changing evaluation.
-    """
-    rig['pose_cache'][int(frame)]={o.name:[tuple(v.co) for v in o.data.vertices] for o in rig['deform_meshes']}
-    for o in rig['objects']:
-        for channel in ('location','rotation_euler','scale','hide_render','hide_viewport'):
-            o.keyframe_insert(channel,frame=frame)
-        if o.rotation_mode=='QUATERNION':o.keyframe_insert('rotation_quaternion',frame=frame)
 
 def finalize_bake(rig):
-    """Create editable linear per-frame blend shapes from recorded geometry."""
-    for o in rig['deform_meshes']:
-        if o.data.shape_keys:o.shape_key_clear()
-        o.shape_key_add(name='Basis')
-        for frame,objects in sorted(rig['pose_cache'].items()):
-            key=o.shape_key_add(name=f'Frame_{frame:06d}')
-            for v,co in zip(key.data,objects[o.name]):v.co=co
-            key.value=0;key.keyframe_insert('value',frame=frame-1)
-            key.value=1;key.keyframe_insert('value',frame=frame)
-            key.value=0;key.keyframe_insert('value',frame=frame+1)
-    rig['pose_cache'].clear()
+    """Write sparse transforms and one shape key per distinct mesh pose."""
+    from bake_helpers import finalize_pose
+    finalize_pose(rig)
     return rig
 
 def validate_rig(rig):

@@ -177,5 +177,8 @@ def orient_z(obj,direction):
     obj.rotation_mode='QUATERNION';obj.rotation_quaternion=Vector(direction).to_track_quat('Z','Y')
 
 def set_visible(obj,visible):
-    obj.hide_render=not visible;obj.hide_viewport=not visible
+    # Avoid invalidating a large dependency graph for an unchanged flag.
+    hidden=not visible
+    if obj.hide_render!=hidden:obj.hide_render=hidden
+    if obj.hide_viewport!=hidden:obj.hide_viewport=hidden
     for c in obj.children:set_visible(c,visible)

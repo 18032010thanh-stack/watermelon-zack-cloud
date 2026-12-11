@@ -14,7 +14,7 @@ from assets.environments import palette,_school,_sky
 from assets.characters import build_hero,pose_hero,bake_pose,finalize_bake
 from assets.rivals import build_giant,pose_giant
 
-SUPPORTED_RANGES=((18058,18267),)
+SUPPORTED_RANGES=((17712,18473),)
 
 def ease(t):
     t=max(0.,min(1.,t));return t*t*(3-2*t)
@@ -155,9 +155,34 @@ def _harness(hero):
     rose=H.material('Training belt rose','#a65873','#633e58');gold=H.material('Training belt yellow','#ceb34d','#927631')
     H.profile('Long pink training sash',[(.14,.80),(.20,.80),(.23,.27),(.16,.24),(.12,.33)],.028,rose,parent,.007,.004).location.y=-.18
     H.profile('Short gold training sash',[(.20,.80),(.24,.80),(.29,.39),(.24,.35)],.022,gold,parent,.005,.003).location.y=-.15
+    back=H.profile('Yellow shirt rear cloth',[(-.215,1.20),(-.13,1.24),(-.105,1.17),(0,1.145),(.105,1.17),(.13,1.24),(.215,1.20),(.19,.80),(-.19,.80)],.040,H.material('Hero rear shirt cloth','#d7ad42','#ad792f'),parent,.006,.003)
+    back.location.y=.17
 
 def build_scene():
     coll=collection('TRAIN_C04');root=empty('Railway set root',coll)
+    hero=build_hero('Rail pull hero');_harness(hero)
+    determined=H.empty('Rail hero determined brows',hero['head_control'])
+    for side in (-1,1):
+        points=[]
+        for x,z in ((side*.173,.141),(side*.072,.091)):
+            y=-.283*math.sqrt(max(.08,1-(x/.303)**2-(z/.303)**2))-.018
+            points.append((x,y,z))
+        H.stroke('Rail hero slanted brow',points,H.material('Rail brow ink','#171724'),determined,.008)
+    profile=H.empty('Rail pull profile facial drawing',hero['head_control'])
+    ink=H.material('Profile face ink','#171724')
+    H.patch('Profile half closed eye',[(.291,-.190,.040),(.291,-.115,.040),(.291,-.124,-.005),(.291,-.146,-.021),(.291,-.168,-.019),(.291,-.185,.006)],ink,profile)
+    H.stroke('Profile brow',[(.290,-.205,.112),(.299,-.165,.121),(.294,-.120,.120)],ink,profile,.007)
+    H.stroke('Profile calm mouth',[(.286,-.220,-.088),(.293,-.166,-.088)],ink,profile,.006)
+    for obj in hero['head_control'].children_recursive:
+        if obj.name.startswith('Tired eyebrow'):obj.hide_render=True
+    hero['objects']=[hero['root'],*hero['root'].children_recursive]
+    hero['base_visibility']={o.name:o.hide_render for o in hero['objects']}
+    giant=build_giant('Train reaction giant')
+    giant['base_visibility']={o.name:o.hide_render for o in giant['objects']}
+    from shots import train_montage
+    montage=train_montage.build(coll)
+    from shots import train_entry
+    entry=train_entry.build(coll,montage)
     p=palette();sky=_sky(coll,root,('#62a7d5','#277cb9'))
     for node in sky.data.materials[0].node_tree.nodes:
         if node.bl_idname=='ShaderNodeValToRGB' and abs(node.color_ramp.elements[0].position-.43)<1e-4:
@@ -175,22 +200,12 @@ def build_scene():
     field.box((13,22,1.70),(39,.25,3.4),cream)
     for z in (.3,.8,1.3,1.8,2.3,2.8,3.3):field.box((13,21.86,z),(39,.012,.014),line)
     for x in range(-5,33):field.box((x,21.85,1.7),(.012,.012,3.4),line)
-    field.finish()
+    field_mesh=field.finish()
     from shots.cloud_curves import build_reaction_cloud
     build_reaction_cloud(coll,root)
     schoolroot=empty('School far right',coll,root);schoolroot.scale=(.65,.65,.65);schoolroot.location=(7.,-8.,0)
     sb=Batch('School distant',coll,schoolroot);sl=Lines('School distant lines',coll,schoolroot);_school(sb,sl,p,coll,schoolroot);sb.finish();sl.finish()
     train,wheels=_wagons(coll,root)
-    hero=build_hero('Rail pull hero');_harness(hero)
-    profile=H.empty('Rail pull profile facial drawing',hero['head_control'])
-    ink=H.material('Profile face ink','#171724')
-    H.patch('Profile half closed eye',[(.291,-.190,.040),(.291,-.115,.040),(.291,-.124,-.005),(.291,-.146,-.021),(.291,-.168,-.019),(.291,-.185,.006)],ink,profile)
-    H.stroke('Profile brow',[(.290,-.205,.112),(.299,-.165,.121),(.294,-.120,.120)],ink,profile,.007)
-    H.stroke('Profile calm mouth',[(.286,-.220,-.088),(.293,-.166,-.088)],ink,profile,.006)
-    hero['objects']=[hero['root'],*hero['root'].children_recursive]
-    hero['base_visibility']={o.name:o.hide_render for o in hero['objects']}
-    giant=build_giant('Train reaction giant')
-    giant['base_visibility']={o.name:o.hide_render for o in giant['objects']}
     chain=[];chainmat=H.material('Steel pulling chain','#a7aaba','#575b76')
     for i in range(22):
         pts=[(.102*math.cos(a*math.tau/16),0,.044*math.sin(a*math.tau/16)) for a in range(16)]
@@ -202,7 +217,7 @@ def build_scene():
     cam.data.sensor_width=36;cam.data.sensor_fit='HORIZONTAL';cam.data.clip_start=.025;cam.data.clip_end=1000
     from shots.train_reaction_set import build as build_reaction_set
     reaction_set=build_reaction_set(coll)
-    ctx={'camera':cam,'root':root,'reaction_set':reaction_set,'school':schoolroot,'crowd':crowd,'train':train,'wheels':wheels,'hero':hero,'giant':giant,'profile_face':profile,'chain':chain,'supported_ranges':SUPPORTED_RANGES,'bake_frames':[]}
+    ctx={'camera':cam,'root':root,'reaction_set':reaction_set,'school':schoolroot,'field':field_mesh,'crowd':crowd,'train':train,'wheels':wheels,'hero':hero,'giant':giant,'profile_face':profile,'determined_brows':determined,'chain':chain,'montage':montage,'entry':entry,'supported_ranges':SUPPORTED_RANGES,'bake_frames':[]}
     evaluate(ctx,18060);return ctx
 
 def _chain(ctx,a,b,sag):
@@ -226,6 +241,8 @@ def evaluate(ctx,source_frame):
     f=source_frame
     if not any(a<=f<b for a,b in SUPPORTED_RANGES):raise ValueError('Train reaction cut not authored for frame '+str(f))
     hero=ctx['hero'];cam=ctx['camera'];train=ctx['train']
+    from shots import train_montage
+    train_montage.reset(ctx)
     # No shutter samples cross a source edit. Neighbour frames are baked for
     # each requested interior frame so the native file reproduces the blur.
     bpy.context.scene.render.use_motion_blur=True
@@ -241,8 +258,9 @@ def evaluate(ctx,source_frame):
         hero['knee_details'][label].location=knee
     profile_shot=18136<=f<18159
     H.set_visible(ctx['profile_face'],profile_shot)
+    H.set_visible(ctx['determined_brows'],not profile_shot)
     for obj in hero['head_control'].children_recursive:
-        if obj.name.startswith(('Sweat drop','Pink cheek')):obj.hide_render=True
+        if obj.name.startswith(('Sweat drop','Pink cheek','Tired eyebrow')):obj.hide_render=True
         if profile_shot and obj.name.startswith(('Tired eyebrow','Eyelids','Half closed black eye','Upper eyelid','Closed mouth')):obj.hide_render=True
     for link in ctx['chain']:H.set_visible(link,True)
     lean=0.;train.location=(0,0,0)
@@ -258,7 +276,12 @@ def evaluate(ctx,source_frame):
     ctx['school'].location=(-12,20,0) if reaction else (7,-8,0)
     if not reaction:
         for obj in ctx['giant']['objects']:obj.hide_render=True
-    if f<18105 or 18251<=f<18267:
+    if f<18058:
+        from shots import train_entry
+        train_entry.evaluate(ctx,f)
+    elif f>=18267:
+        train_montage.evaluate(ctx,f)
+    elif f<18105 or 18251<=f<18267:
         aim(cam,(.04,-5.20,.40),(.04,5.20,2.13),34.5)
         if f>=18251:train.location.y=-.15*(f-18251)
     elif reaction:
@@ -267,6 +290,7 @@ def evaluate(ctx,source_frame):
         u=ease((f-18105)/30) if f<18136 else 1.
         z=.90+u*2.20
         aim(cam,(12.90,.60,z),(12.90,5,z),50)
+        if f>=18228:train_montage.reaction_pair(ctx,f)
     elif 18136<=f<18159:
         u=ease((f-18141)/16);lean=math.radians(28)*u
         hero['root'].location.y=.37*u;hero['root'].rotation_euler.x=lean
@@ -303,8 +327,10 @@ def evaluate(ctx,source_frame):
     return {'frame':f,'lean_degrees':math.degrees(lean),'visual_approved':False}
 
 def bake(ctx,blender_frame):
+    from shots import train_montage
     bake_pose(ctx['hero'],blender_frame)
     bake_pose(ctx['giant'],blender_frame)
+    train_montage.bake(ctx,blender_frame)
     objects=[ctx['train'],ctx['camera'],ctx['school'],ctx['crowd'],*ctx['wheels'],*ctx['chain']]
     for link in ctx['chain']:objects.extend(link.children_recursive)
     for obj in objects:
@@ -320,8 +346,10 @@ def bake(ctx,blender_frame):
     ctx['bake_frames'].append(blender_frame)
 
 def finalize(ctx):
+    from shots import train_montage
     finalize_bake(ctx['hero'])
     finalize_bake(ctx['giant'])
+    train_montage.finalize(ctx)
 
 def bake_frame_selection(frames):
     selected=set(frames)

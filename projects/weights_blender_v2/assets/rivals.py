@@ -54,8 +54,15 @@ def _hand(parent,name,skin,scale=1):
 def hand_pose(hand,mode='relaxed'):
     curl={'open':.04,'relaxed':.23,'grip':.68,'fist':.95}.get(mode,.23)
     for i,finger in enumerate(hand['fingers']):
-        for j,bone in enumerate(finger):bone.rotation_euler.x=-curl*(.72 if j==0 else 1.08)
+        special=mode in ('point','V','flick_ready','flick_release')
+        finger_curl=(.04 if i==0 or (mode=='V' and i==1) else .95) if special else curl
+        if mode=='flick_ready' and i==0:finger_curl=1.1
+        for j,bone in enumerate(finger):
+            bone.rotation_euler.x=-finger_curl*(.72 if j==0 else 1.08)
+            bone.rotation_euler.y=(-.12 if i==0 else .12 if i==1 else 0) if mode=='V' and j==0 else 0
     hand['thumb'].rotation_euler.x=-curl*.62;hand['thumbtip'].rotation_euler.x=-curl*.9
+    if mode in ('point','V','flick_ready','flick_release'):
+        hand['thumb'].rotation_euler.x=-.60;hand['thumbtip'].rotation_euler.x=-.75
 
 def _human_face(parent,name,skin,rx=.165,ry=.14,rz=.215,iris='#54463d',old=False):
     ink=material('Human fine ink',INK);eye_white=material('Human eye whites','#eee4d8')
@@ -257,7 +264,7 @@ def pose_mentor(rig,pose):
     rig['head_control'].rotation_euler=(pose.get('head_pitch',.04),pose.get('head_tilt',0),pose.get('head_yaw',0))
     for side,label in ((1,'left'),(-1,'right')):
         foot=Vector(pose.get(label+'_foot',(side*.105,0,0)));ankle=foot+Vector((0,.013,.070))
-        hip=Vector((side*.112,.025,.527+bob));knee=two_bone(hip,ankle,.25,.24,(side*.12,-.20,.29))
+        hip=Vector((side*.112,.025,.527+bob));knee=two_bone(hip,ankle,*pose.get('leg_lengths',(.25,.24)),pose.get(label+'_knee_pole',(side*.12,-.20,.29)))
         update_tube(rig['legs'][label],hip,knee,ankle);rig['feet'][label].location=foot
         shoulder=Vector((side*.184,.005,.965+bob));wrist=Vector(pose.get(label+'_hand',(side*.13,-.187,.550+bob)))
         elbow=two_bone(shoulder,wrist,.268,.253,pose.get(label+'_elbow_pole',(side*.322,-.075,.751+bob)))

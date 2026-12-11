@@ -15,16 +15,16 @@
     "camera": "context[\"camera\"]",
     "implemented_source_frames": [
       308,
-      387
+      584
     ],
     "unsupported_frame_behavior": "ValueError: separate scenes required",
     "image_textures": [],
     "ai_images_used": false,
-    "geometry": "Thick hinged mesh cuff; extruded 1000 LB; two 3D hands with volumetric palm loft; real curved track and shared-mesh stadium crowd; deterministic geometry wear/dust",
+    "geometry": "Thick hinged mesh cuff, extruded label, volumetric articulated hands, native line mesh exercise diagram, modelled stadium/crowd/field/LED board, mesh shockwave/debris/cracks",
     "bake": "bake(context, blender_frame); call after evaluate; source_frame+1",
     "finalize": "finalize(context); call after all procedural renders, then save .blend",
-    "shape_key_baking": "30 deforming mesh objects including palm and ink; object transforms/visibility/colors; skin/metal/letter color ramps and frontal fill; camera lens and DOF",
-    "revision": "R05 close-up candidate: source-conformed transfer poses and volumetric palm"
+    "shape_key_baking": "All deform meshes cached per requested pose, object transforms/visibility/colors, material sockets, camera transform/lens/DOF/clip end. No generator needed for native replay.",
+    "revision": "R06 continuation; R05 close-up logic preserved"
   },
   "cuts": [
     {
@@ -52,7 +52,7 @@
       ],
       "type": "hard cut at 387",
       "subject": "Hand holds open weight; stadium and animated white exercise diagram; weight released",
-      "implementation_status": "not implemented by cuff.py"
+      "implementation_status": "implemented; local native replay verified; visual FAIL; full GitHub motion review pending"
     },
     {
       "frames": [
@@ -61,7 +61,7 @@
       ],
       "type": "hard cut at 536",
       "subject": "High wide stadium, impact flash, expanding shockwave and damage; camera push toward scoreboard",
-      "implementation_status": "not implemented by cuff.py"
+      "implementation_status": "implemented; local native replay verified; visual FAIL; full GitHub motion review pending"
     },
     {
       "frames": [
@@ -152,7 +152,7 @@
         528
       ],
       "event": "White exercise diagram dissolves",
-      "evidence": "Every frame 512–535 inspected"
+      "evidence": "Every frame 512\u2013535 inspected"
     },
     {
       "frames": [
@@ -168,7 +168,7 @@
         526
       ],
       "event": "Open fingers while cuff remains at fixed height, thumb still contacts cuff",
-      "evidence": "Every source frame F519–525"
+      "evidence": "Every source frame F519\u2013525"
     },
     {
       "frames": [
@@ -176,7 +176,7 @@
         531
       ],
       "event": "Cuff begins falling at F526 and is fully below view at F531",
-      "evidence": "Exact adjacent source frames F525–531"
+      "evidence": "Exact adjacent source frames F525\u2013531"
     },
     {
       "frames": [
@@ -251,7 +251,108 @@
     },
     "approval": false,
     "full_C01_coverage": false,
-    "frozen_R03_code_sha256": "9d9a35198bab5c6642c069efd0357517772f9cd1d19edb2bb8082b549c702254"
+    "frozen_R03_code_sha256": "9d9a35198bab5c6642c069efd0357517772f9cd1d19edb2bb8082b549c702254",
+    "closeup_R05_provenance": {
+      "code_sha256": "689b6504e7f3e780c09b9618528f81b848d3a9a73e59b9e4985d095f6d4bddcb",
+      "timing_sha256": "fb2492ca9b4d227b4572cd28819d66fad87953ff691b49c54dec59cb4131a12e",
+      "github_job_id": 150133019676,
+      "github_artifact_id": 16546152810,
+      "technical_status": "PASS reported by parent from downloaded actual GitHub artifact",
+      "native_308": {
+        "mean_abs_error_8bit": 0.002605,
+        "pixels_over_8_percent": 0.003279,
+        "comparison_result": "TOLERATED_SPARSE_DIFFERENCE"
+      },
+      "native_386": "EXACT_MATCH",
+      "visual_approved": false
+    },
+    "continuation_round_1_technical": {
+      "status": "LOCAL_PREFLIGHT_PASS_GITHUB_PENDING",
+      "runtime": "Blender4.3.2 Cycles CPU,640x360,4samples,denoiseoff",
+      "baked_source_frames": [
+        387,
+        584
+      ],
+      "baked_frame_count": 197,
+      "pose_checked_frames": [
+        387,
+        518,
+        525,
+        526,
+        535,
+        536,
+        538,
+        558,
+        575,
+        583
+      ],
+      "mesh_max_coordinate_error": 7.62939453125e-06,
+      "matrix_camera_material_visibility_mismatch": false,
+      "native_pixel_checks": [
+        {
+          "source_frame": 387,
+          "comparison_result": "EXACT_MATCH",
+          "max_abs_error_8bit": 0,
+          "mean_abs_error_8bit": 0.0
+        },
+        {
+          "source_frame": 583,
+          "comparison_result": "EXACT_MATCH",
+          "max_abs_error_8bit": 0,
+          "mean_abs_error_8bit": 0.0
+        }
+      ],
+      "closeup_backwards_restore": true,
+      "evidence": [
+        "work/cuff_conform/continuation_final_validation/NATIVE_POSE_VALIDATION.json",
+        "work/cuff_conform/continuation_final_validation/NATIVE_PIXEL_VALIDATION.json"
+      ]
+    },
+    "continuation_round_2_visual": {
+      "status": "FAIL_REQUIRES_REFINEMENT",
+      "observed_render_frames": [
+        387,
+        450,
+        518,
+        525,
+        526,
+        535,
+        536,
+        538,
+        558,
+        575,
+        583
+      ],
+      "findings": [
+        "Cuff and hand foreground composition and held/released states are present, but hand anatomy, cuff material and outline remain unlike source",
+        "Chalk exercise drawing follows broad stance/lift sequence, but exact muscle proportions and source grain dynamics differ",
+        "Stadium, crowd, village, trees and cloud density/materials remain strongly simplified; large background shape and lighting differences are visible",
+        "High-angle stadium camera, two-frame flash, crater, wave and scoreboard push are reconstructed, with nonmatching trajectories and dust shapes",
+        "Foreground cup during stadium pullback is not modelled",
+        "Scoreboard fracture is bounded by viewed575/583; exact onset remains unverified"
+      ],
+      "visual_approved": false
+    },
+    "continuation_round_3_motion": {
+      "status": "197_POSES_BAKED_FULL_RENDER_PENDING",
+      "cuts_verified": [
+        387,
+        536,
+        584
+      ],
+      "release_first_fall": 526,
+      "cuff_below_view": 531,
+      "flash_frames": [
+        538,
+        539
+      ],
+      "source_conformed_event_evidence": "shots/cuff_continuation_edl.json",
+      "motion_approved": false
+    },
+    "authored_module_coverage": [
+      308,
+      584
+    ]
   },
   "references": [
     {
