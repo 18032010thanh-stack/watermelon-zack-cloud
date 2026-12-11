@@ -3,7 +3,7 @@
 Other joints use measured visible R7 keys and authored transitions.
 No source pixels are used in rendering.
 """
-import math,base64,zlib
+import math,base64,zlib,json
 from functools import lru_cache
 from pathlib import Path
 
@@ -95,6 +95,26 @@ def second_pixels(f,m):
         actions.append((a,b,burst,lambda f,section=section,rf=rf,burst=burst:m._red_sample(section,f-burst+rf)))
     return action_pose(actions,f,m)
 
+@lru_cache(maxsize=1)
+def mania_keys():
+    data=json.loads((Path(__file__).resolve().parents[1]/'reference'/'RED_MANIA_KEYPOSES.json').read_text())
+    return data['keyposes']
+
+def mania_shape(f,cam,m):
+    keys=mania_keys()
+    pts=keys_pose([(v['frame'],v['points']) for v in keys],f,m)
+    scale=1080/cam['width']
+    return {k:(cam['x']+(v[0]-540)/scale,cam['z']+(189-v[1])/scale) for k,v in pts.items()}
+
+def mania_radius(f,cam,m):
+    keys=mania_keys()
+    if f<=keys[0]['frame']:r=keys[0]['head_radius_px']
+    elif f>=keys[-1]['frame']:r=keys[-1]['head_radius_px']
+    else:
+        a,b=next((a,b) for a,b in zip(keys,keys[1:]) if a['frame']<=f<b['frame'])
+        r=m.mix(a['head_radius_px'],b['head_radius_px'],(f-a['frame'])/(b['frame']-a['frame']))
+    return r/(1080/cam['width'])
+
 def performance(t,m):
     f=round(t*60.);cam1=dict(m._red_ram_data()['first']['camera'])
     event={};facing=1;close=False;transient=False
@@ -114,26 +134,31 @@ def performance(t,m):
         age=(f-burst)/60.;transient=0<=age<.22
         event={'type':'body_ram','facing':1,'point':m._red_world({'p':(579,150)},'first')['p'],
                'contact_frame':burst-4,'burst_frame':burst,'age_s':age,'active':0<=age<.32,'strength':1.}
-    elif f<780:
-        start=m._red_world(first_pixels(670,m)[0],'first')
-        q=m._red_world(m._red_sample('first',524),'first')
-        q['head']=m.add(q['head'],(.18,-.13));q['shoulder']=m.add(q['shoulder'],(.12,-.14))
-        q['hand_l']=m.add(q['hip'],(-.43,.29));q['hand_r']=m.add(q['hip'],(-.48,.21))
-        q['elbow_l']=m.add(q['shoulder'],(-.35,-.10));q['elbow_r']=m.add(q['shoulder'],(-.39,-.16))
-        p=m.blend(start,q,m.ramp(f,671,687));drive=m.ramp(f,687,756)
-        p=m.shift(p,drive*(9.0-q['hip'][0]),.13*math.sin(math.pi*drive))
-        zoom=m.ramp(f,750,840);x=9.+3.39*max(0.,t-12.6)
-        cam=m.camera(m.mix(cam1['x'],x+.80,zoom),m.mix(cam1['width'],10.8,zoom),m.mix(cam1['z'],.82,zoom))
-        p=m.blend(p,m.run(x,t,3.39,phase=.03,energy=1.1,period_override=33/60),m.ramp(f,737,780))
-        p=corrected(p,cam,f,m,.65);age=(f-690)/60.
+    elif f<840:
+        # Source-matched transition keys include the arm reversal and a
+        # real close-to-wide camera transition. No forward run blend until
+        # after the measured transformation and breakup are complete.
+        x=9.+3.39*max(0.,t-12.6)
+        zoom=m.ramp(f,750,825)
+        cx=m.mix(cam1['x'],x+.80,zoom)
+        cam=m.camera(cx,m.mix(cam1['width'],10.8,zoom),m.mix(cam1['z'],.82,zoom))
+        p=mania_shape(f,cam,m)
+        if f<680:
+            prior=m._red_world(first_pixels(670,m)[0],'first')
+            prior=corrected(prior,cam1,670,m,.82)
+            p=m.blend(prior,p,m.ramp(f,671,680))
+        if f>=810:
+            q=m.run(x,t,3.39,phase=.03,energy=1.1,period_override=33/60)
+            p=m.blend(p,corrected(q,cam,f,m,.65),m.ramp(f,820,840))
+        age=(f-690)/60.
         event={'type':'body_ram','facing':1,'point':m._red_world({'p':(579,150)},'first')['p'],
                'contact_frame':690,'burst_frame':690,'age_s':age,'active':0<=age<.34,'strength':1.35}
-        close=True
+        close=f<795
     elif f<1483:
         x=9.+(50.1-9.)*(t-12.6)/(1483/60-12.6)
         p=m.run(x,t,3.39,phase=.03,energy=1.1,period_override=33/60)
         leap=.43*math.sin(math.pi*m.clamp((t-15.1)/.72)) if 15.1<t<15.82 else 0.
-        p=m.shift(p,dz=leap);zoom=m.ramp(f,750,840)
+        p=m.shift(p,dz=leap);zoom=m.ramp(f,750,825)
         cam=m.camera(m.mix(cam1['x'],x+.8,zoom),m.mix(cam1['width'],10.8,zoom),m.mix(cam1['z'],.82,zoom))
         cam['width']=m.mix(cam['width'],8.4,m.ramp(f,1450,1483))
         p=corrected(p,cam,f,m,.65)
@@ -176,7 +201,7 @@ def evaluate(t,legacy,m):
         others.append(m.actor('trapped_victim',v,m.COLORS['npc'],depth=-.65))
     r['camera']=cam;r['events'].pop('ram',None)
     if event:r['events']['ram']=event
-    first=r['props']['pile_first'];first.update(visible=t>=2.12,drop=2.7*(1-m.ramp(t,2.12,2.82)),destruction=m.ramp(t,11.5,12.38))
+    first=r['props']['pile_first'];first.update(visible=t>=2.12,drop=2.7*(1-m.ramp(t,2.12,2.82)),destruction=m.ramp(t,11.5,12.72),flight_age=max(0.,t-11.5))
     second=r['props']['pile_second'];second.update(visible=t>=25.05,destruction=0.,drop=2.8*(1-m.ramp(t,25.05,25.62)))
     for prop in (first,second):
         prop.pop('impact_dx',None);prop.pop('impact_turn',None)
@@ -185,6 +210,12 @@ def evaluate(t,legacy,m):
         target=first if facing==1 else second;target['impact_dx']=facing*v;target['impact_turn']=v*.13
     r['props']['ignored_slab']=m.prop(18.15,.28,.11,visible=14.0<=t<17.0,scale=(.9,1.,1.))
     style={'radius':.035,'outline_inner_ratio':.73,'head_inner_ratio':.90,'outline_fill':'070507','neck_bridge':True} if close else {'neck_bridge':True}
+    if 671<=f<840:
+        style['head_radius']=mania_radius(f,cam,m)
+        style['radius']=.036 if f<795 else .045
+        style['outline_inner_ratio']=.73
+        style['head_inner_ratio']=.90
+        style['outline_fill']='070507'
     if f>=2452:style['damage_marks']=True
     if event.get('active') and event['age_s']<.22:
         for i,(lag,peak) in enumerate(((2,.20),(5,.11))):
@@ -192,5 +223,6 @@ def evaluate(t,legacy,m):
             distance=math.hypot(p['head'][0]-previous['head'][0],p['head'][1]-previous['head'][1])
             opacity=peak*(1-m.ramp(event['age_s'],.09,.22))*m.ramp(distance,.065,.26)
             if opacity>=.015:others.append(m.actor('red_afterimage_'+str(i),previous,color,facing,depth=-.54-i*.025,opacity=opacity,radius=.027,afterimage=True,neck_bridge=True))
-    others.append(m.actor('hero',p,color,facing,outline=mania or transient,**style));r['actors']=others
+    white_flash=f in (685,686)
+    others.append(m.actor('hero',p,'070507' if white_flash else color,facing,outline=(mania or transient) and not white_flash,**style));r['actors']=others
     return r

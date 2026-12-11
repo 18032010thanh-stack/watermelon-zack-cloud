@@ -107,7 +107,7 @@ def lane_overlays(im,lane,frame,state=None):
         # Environment flash now rendered in Blender, keeping slab and actor visible.
         if frame<=2076: overlay_text(im,'PURPOSE',255,130,70,'#FFFBE2',3,True,outline_color='#C6A73B')
     d=ImageDraw.Draw(im)
-    if lane=='obsession' and (175<=frame<780 or 1710<=frame<2910):
+    if lane=='obsession' and (175<=frame<685 or 1710<=frame<2910):
         # The reference crops feet below its action strip; these are masks,
         # not invented visible ground contacts for the hidden endpoints.
         d.rectangle((0,348 if frame>=1710 else 346,1079,377),fill='#000000')
@@ -129,6 +129,8 @@ def lane_overlays(im,lane,frame,state=None):
         crossings=[2370,2490,2550,2670,2695,2890]
         n=sum(frame>=i for i in crossings)
         overlay_text(im,f'· {n} SAVED',218,4,29,'#FBEFA6',3)
+    if lane=='obsession' and 687<=frame<=743:
+        d.line((0,375,1079,375),fill='#94323E',width=2)
     if lane=='obsession' and 687<=frame<750:
         fade=max(0.,min(1.,(750-frame)/18.))
         overlay_text(im,'MANIA',310,91,66,'#070307',2,True,alpha=fade,outline_color='#FD3F49')

@@ -71,7 +71,7 @@ jobs:
           PY
 
       - name: Validate continuous R9 states
-        if: steps.plan.outputs.revision == '9'
+        if: steps.plan.outputs.revision == '9' || steps.plan.outputs.revision == '10'
         run: python3 fire-reference/fire/validate_r9.py
       - name: Bake shared deterministic motion snapshot
         if: steps.plan.outputs.mode != 'stills'
@@ -149,6 +149,28 @@ jobs:
         with:
           path: ~/.cache/bo-blender-5.0.1
           key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Isolate unrelated Microsoft package source
+        run: |
+          sudo python3 - <<'PY'
+          from pathlib import Path
+          import re
+          paths=[Path('/etc/apt/sources.list')]
+          paths+=list(Path('/etc/apt/sources.list.d').glob('*.list'))
+          paths+=list(Path('/etc/apt/sources.list.d').glob('*.sources'))
+          for p in paths:
+              if not p.is_file(): continue
+              old=p.read_text()
+              if 'packages.microsoft.com' not in old: continue
+              if p.suffix=='.sources':
+                  chunks=re.split(r'\n\s*\n',old.strip())
+                  keep=[s for s in chunks if 'packages.microsoft.com' not in s]
+                  new='\n\n'.join(keep)+'\n'
+              else:
+                  new=''.join('# disabled for Blender-only job: '+s if 'packages.microsoft.com' in s and not s.lstrip().startswith('#') else s for s in old.splitlines(keepends=True))
+              if new!=old:
+                  p.write_text(new)
+                  print('RUNTIME_APT_ISOLATION:',p)
+          PY
       - name: Install V10 runtime
         run: bash fire-reference/v10/runtime/setup-blender.sh
       - name: Install image assembly dependency
@@ -204,6 +226,28 @@ jobs:
         with:
           path: ~/.cache/bo-blender-5.0.1
           key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Isolate unrelated Microsoft package source
+        run: |
+          sudo python3 - <<'PY'
+          from pathlib import Path
+          import re
+          paths=[Path('/etc/apt/sources.list')]
+          paths+=list(Path('/etc/apt/sources.list.d').glob('*.list'))
+          paths+=list(Path('/etc/apt/sources.list.d').glob('*.sources'))
+          for p in paths:
+              if not p.is_file(): continue
+              old=p.read_text()
+              if 'packages.microsoft.com' not in old: continue
+              if p.suffix=='.sources':
+                  chunks=re.split(r'\n\s*\n',old.strip())
+                  keep=[s for s in chunks if 'packages.microsoft.com' not in s]
+                  new='\n\n'.join(keep)+'\n'
+              else:
+                  new=''.join('# disabled for Blender-only job: '+s if 'packages.microsoft.com' in s and not s.lstrip().startswith('#') else s for s in old.splitlines(keepends=True))
+              if new!=old:
+                  p.write_text(new)
+                  print('RUNTIME_APT_ISOLATION:',p)
+          PY
       - name: Install V10 runtime
         run: bash fire-reference/v10/runtime/setup-blender.sh
       - name: Install compositor dependency
@@ -276,6 +320,28 @@ jobs:
         with:
           path: ~/.cache/bo-blender-5.0.1
           key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Isolate unrelated Microsoft package source
+        run: |
+          sudo python3 - <<'PY'
+          from pathlib import Path
+          import re
+          paths=[Path('/etc/apt/sources.list')]
+          paths+=list(Path('/etc/apt/sources.list.d').glob('*.list'))
+          paths+=list(Path('/etc/apt/sources.list.d').glob('*.sources'))
+          for p in paths:
+              if not p.is_file(): continue
+              old=p.read_text()
+              if 'packages.microsoft.com' not in old: continue
+              if p.suffix=='.sources':
+                  chunks=re.split(r'\n\s*\n',old.strip())
+                  keep=[s for s in chunks if 'packages.microsoft.com' not in s]
+                  new='\n\n'.join(keep)+'\n'
+              else:
+                  new=''.join('# disabled for Blender-only job: '+s if 'packages.microsoft.com' in s and not s.lstrip().startswith('#') else s for s in old.splitlines(keepends=True))
+              if new!=old:
+                  p.write_text(new)
+                  print('RUNTIME_APT_ISOLATION:',p)
+          PY
       - name: Install V10 runtime
         run: bash fire-reference/v10/runtime/setup-blender.sh
       - name: Refresh packages and install compositor dependencies

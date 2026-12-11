@@ -1,3 +1,6 @@
+# R10 active production — R9 proof correction
+R9 full sequence blocked at proof by Microsoft APT HTTP 403. F180, F542, F720 proofs were retrieved; F720 visually failed arm direction/fragment brightness. R10 includes the source-measured MANIA transition correction and isolated unrelated package source. R10 is the active full render, R9/R8 kept as comparison. No user approval of final R10 yet.
+
 # R9 active revision — R8 rejected for fidelity
 
 User authorized a detailed plan and continuous remake. All Red frames and changed environments must be rendered anew from one revision, not patched into R6. R9 uses measured head observations plus source-keyed pose templates; see R9_RECONSTRUCTION_SPEC.md. User quality approval remains false. Full sequence starts only after preflight and proof jobs succeed. Reference video and audio stay local.

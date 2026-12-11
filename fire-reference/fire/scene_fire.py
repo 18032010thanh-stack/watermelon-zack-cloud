@@ -516,10 +516,13 @@ def build_environment(lane_id, config=None):
     # actor and action rubble remain visible. Build shader links once so the
     # absolute-time update can fade back without replacing materials.
     env['mania_background_nodes']=[]
+    env['mania_fragment_nodes']=[]
     if lane in ('obsession','motivation'):
         retained=('env_stone','env_crack','env_masonry','env_mortar','env_slab','env_beam')
         for mat in bpy.data.materials:
-            if not mat.name.startswith('env_') or mat.name.startswith(retained):continue
+            if not mat.name.startswith('env_'):continue
+            fragment=mat.name.startswith(retained)
+            if fragment and lane!='obsession':continue
             if not mat.use_nodes:continue
             emit=next((n for n in mat.node_tree.nodes if n.type=='EMISSION'),None)
             if emit is None:continue
@@ -533,7 +536,7 @@ def build_environment(lane_id, config=None):
                 previous=color.links[0].from_socket
                 links.remove(color.links[0]);links.new(previous,mix.inputs[1])
             links.new(mix.outputs[0],color)
-            env['mania_background_nodes'].append(mix)
+            env['mania_fragment_nodes' if fragment else 'mania_background_nodes'].append(mix)
     return env
 
 
@@ -558,6 +561,11 @@ def update_environment(env, pose, t):
     for node in env.get('mania_background_nodes',[]):
         node.inputs[0].default_value=blend
         node.inputs[2].default_value=(1.,1.,1.,1.) if white else (0.,0.,0.,1.)
+    # The actual source keeps debris visible but very dark on the black
+    # MANIA stage. White flash uses dim rubble, not a glowing pile.
+    for node in env.get('mania_fragment_nodes',[]):
+        node.inputs[0].default_value=.68*blend if not white else .25
+        node.inputs[2].default_value=(0.,0.,0.,1.)
     for ob in env['props'].values():_visible(ob,False)
     for key,state in pose.get('props',{}).items():
         key=PROP_ALIASES.get(key,key)
@@ -592,7 +600,17 @@ def update_environment(env, pose, t):
                 resting_z=abs(math.sin(turn))*half_w+abs(math.cos(turn))*half_h+.015*(i%3)
                 child.location.x=child['_rest_x']+(1 if i%2 else -1)*amount*(.45+i*.08)
                 child.location.z=child['_rest_z']*(1-amount)+resting_z*amount+(.65+.10*(i%4))*math.sin(math.pi*amount)
-                if key=='pile_first':child.location.x+=amount*(.35+.045*i)
+                if key=='pile_first':
+                    flight=max(0.,float(state.get('flight_age',0.)))
+                    launch=min(1.,flight/.42)
+                    settle=max(0.,min(1.,(flight-.42)/.80))
+                    settle=settle*settle*(3-2*settle)
+                    # Fragments fly ahead of the charge, then settle;
+                    # no slab hovering around the actor at F720.
+                    shift=launch*(.72+.055*i)
+                    child.location.x=child['_rest_x']+shift+settle*(.32+.06*i)
+                    child.location.z=(1-settle)*(child['_rest_z']+.26*launch*math.sin(i*1.7))+settle*resting_z
+                    child.rotation_euler[1]=child['_rest_angle']+launch*(i%5-2)*.34+settle*(i%3-1)*.25
                 child.rotation_euler[1]=turn
     impact=pose.get('events',{}).get('ram',{})
     active=impact.get('active',False) and 'point' in impact

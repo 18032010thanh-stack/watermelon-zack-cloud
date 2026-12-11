@@ -1,7 +1,7 @@
 {
   "task_id": "fire-reference-20261211",
   "mode": "full",
-  "revision": 9,
+  "revision": 10,
   "fps": 60,
   "duration_s": 48.5,
   "frame_count": 2910,
@@ -16,17 +16,11 @@
     "motivation"
   ],
   "proof_frames": [
-    0,
-    180,
     534,
-    542,
     720,
     930,
-    1365,
-    1620,
     1778,
     2040,
-    2388,
     2909
   ],
   "engine": "BLENDER_EEVEE",
@@ -146,6 +140,6 @@
       "stride": 1
     }
   ],
-  "correction_scope": "Full continuous R9: all Red motion, scene/camera, global atmosphere and crowd/effort fixes; full four-lane render, not a patch",
+  "correction_scope": "R9.1/R10 production: continuous R9 Red/environment plus source-measured MANIA arm reversal, dark airborne debris, correct black/white stage and targeted apt setup repair",
   "base_visual_sha256": "ae3f8d0c53308c578b9488037a59b3bd8106d6df12dcb8fdd10226f7a607d325"
 }
