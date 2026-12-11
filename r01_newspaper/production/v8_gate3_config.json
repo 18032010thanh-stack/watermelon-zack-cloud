@@ -1,0 +1,522 @@
+{
+  "task_id": "r01_v8_fidelity_gate3a",
+  "phase": "still_fidelity_and_shadow_diagnostic",
+  "fps": 30,
+  "resolution": "1080x1920",
+  "samples": 24,
+  "quality": "final",
+  "dof": 0,
+  "blur": 0,
+  "render_profile": "author_final",
+  "assemble": false,
+  "execution_authorized": true,
+  "final_video_authorized": true,
+  "keep_frames": true,
+  "visual_status": "NOT_REVIEWED",
+  "purpose": "Native source comparison after lottery, breakfast, school, bus, civic, stage and dam corrections; same-worker shadow-budget diagnostic. Not a visual or motion pass.",
+  "jobs": [
+    {
+      "id": "gate3_opening",
+      "proof": "opening",
+      "bake": "bakes/opening.json",
+      "bake_sha256": "c710a9d668d19be31480d335adffad77e26fc27cbba6a6183f7ce2d060dd9ce3",
+      "frame_list": [
+        31,
+        103
+      ],
+      "proof_frames": [
+        31,
+        103
+      ],
+      "render_profile": "author_final"
+    },
+    {
+      "id": "gate3_baker",
+      "proof": "baker",
+      "bake": "bakes/baker.json",
+      "bake_sha256": "702d73e3fa7212b0f4fa0f05bb32ad7e9cc4faf8e93d8e6caad479b6d2e0259d",
+      "frame_list": [
+        96
+      ],
+      "proof_frames": [
+        96
+      ],
+      "render_profile": "author_final"
+    },
+    {
+      "id": "gate3_F1546",
+      "proof": "story",
+      "bake": "bakes/story/F1546.json",
+      "bake_sha256": "29d0f3b2de1dea4d496c7d2d75334501ad8d5b086aded831ee2df1ad022ddf07",
+      "frame_list": [
+        37
+      ],
+      "proof_frames": [
+        37
+      ],
+      "render_profile": "author_final",
+      "shot_id": "F1546"
+    },
+    {
+      "id": "gate3_F1620",
+      "proof": "story",
+      "bake": "bakes/story/F1620.json",
+      "bake_sha256": "cb21464c2d98e2a535741aa1f64e0ebf351eed620486201fcfe3761be7d78b6a",
+      "frame_list": [
+        20
+      ],
+      "proof_frames": [
+        20
+      ],
+      "render_profile": "author_final",
+      "shot_id": "F1620"
+    },
+    {
+      "id": "gate3_F1674",
+      "proof": "story",
+      "bake": "bakes/story/F1674.json",
+      "bake_sha256": "b4473933b08bd3d2434fe1b6862992fdbf8dcb4c6ba0a19eafea1ea0dff95b0d",
+      "frame_list": [
+        20
+      ],
+      "proof_frames": [
+        20
+      ],
+      "render_profile": "author_final",
+      "shot_id": "F1674"
+    },
+    {
+      "id": "gate3_F1855",
+      "proof": "story",
+      "bake": "bakes/story/F1855.json",
+      "bake_sha256": "31462e9cac013a08b57a11c0e1e9bb80a624a2830530a38625040721ed5e65b3",
+      "frame_list": [
+        33
+      ],
+      "proof_frames": [
+        33
+      ],
+      "render_profile": "author_final",
+      "shot_id": "F1855"
+    },
+    {
+      "id": "gate3_F2695",
+      "proof": "story",
+      "bake": "bakes/story/F2695.json",
+      "bake_sha256": "3e3d1a7c9fce0834798e66475d23dfd556aa0e5da1ed9280115c8c2a027ea5b4",
+      "frame_list": [
+        20
+      ],
+      "proof_frames": [
+        20
+      ],
+      "render_profile": "author_final",
+      "shot_id": "F2695"
+    },
+    {
+      "id": "gate3_F2739",
+      "proof": "story",
+      "bake": "bakes/story/F2739.json",
+      "bake_sha256": "81b23e1699f868b1d13760d84a9ed9d3f11a8dfe3321d1225bbfb38e479033ae",
+      "frame_list": [
+        20
+      ],
+      "proof_frames": [
+        20
+      ],
+      "render_profile": "author_final",
+      "shot_id": "F2739"
+    },
+    {
+      "id": "gate3_F2779",
+      "proof": "story",
+      "bake": "bakes/story/F2779.json",
+      "bake_sha256": "dec4d2f66e93d40bb6e658e2bf5a036a50b1e5ed109f9e07210cd0d38d7ca232",
+      "frame_list": [
+        30
+      ],
+      "proof_frames": [
+        30
+      ],
+      "render_profile": "author_final",
+      "shot_id": "F2779"
+    },
+    {
+      "id": "gate3_F2845",
+      "proof": "story",
+      "bake": "bakes/story/F2845.json",
+      "bake_sha256": "acb6d3277e7d2962eb6d2d4182e3deb6bdb5204e329975a2c94ea1ca6ee35c39",
+      "frame_list": [
+        20
+      ],
+      "proof_frames": [
+        20
+      ],
+      "render_profile": "author_final",
+      "shot_id": "F2845"
+    },
+    {
+      "id": "gate3_F2904",
+      "proof": "story",
+      "bake": "bakes/story/F2904.json",
+      "bake_sha256": "09889e4d9175f63562bc626b8bf6eaad4256a6c115315de62bcedd391e7f1606",
+      "frame_list": [
+        25
+      ],
+      "proof_frames": [
+        25
+      ],
+      "render_profile": "author_final",
+      "shot_id": "F2904"
+    },
+    {
+      "id": "gate3_F3025",
+      "proof": "story",
+      "bake": "bakes/story/F3025.json",
+      "bake_sha256": "cd0cd34e939b86a8ebcd2fab9fd5c41a690f52aa825b9bba01d55d968a99e821",
+      "frame_list": [
+        16
+      ],
+      "proof_frames": [
+        16
+      ],
+      "render_profile": "author_final",
+      "shot_id": "F3025"
+    },
+    {
+      "id": "gate3_F3135",
+      "proof": "story",
+      "bake": "bakes/story/F3135.json",
+      "bake_sha256": "5bb0fbb21b06dd485ca9a9a8cf2a3a7cdf73b3aad9cda0453fff96112eb3dd7b",
+      "frame_list": [
+        26
+      ],
+      "proof_frames": [
+        26
+      ],
+      "render_profile": "author_final",
+      "shot_id": "F3135"
+    },
+    {
+      "id": "gate3_F3228",
+      "proof": "story",
+      "bake": "bakes/story/F3228.json",
+      "bake_sha256": "b11c4d82b83f642cdb314c82e8aacf477ee44b89f69b54dd0203c0fcfc23ee4d",
+      "frame_list": [
+        20
+      ],
+      "proof_frames": [
+        20
+      ],
+      "render_profile": "author_final",
+      "shot_id": "F3228"
+    },
+    {
+      "id": "gate3_F3273",
+      "proof": "story",
+      "bake": "bakes/story/F3273.json",
+      "bake_sha256": "848d662507d6dbacd495cea71800fd96cc964d34abf7d8c5d9111441fc07c0fc",
+      "frame_list": [
+        18
+      ],
+      "proof_frames": [
+        18
+      ],
+      "render_profile": "author_final",
+      "shot_id": "F3273"
+    },
+    {
+      "id": "gate3_F4462",
+      "proof": "story",
+      "bake": "bakes/story/F4462.json",
+      "bake_sha256": "25dfef2f24407ff6705123b35c5a416a8d9d69de3551d3209a606fe049ac6e83",
+      "frame_list": [
+        20
+      ],
+      "proof_frames": [
+        20
+      ],
+      "render_profile": "author_final",
+      "shot_id": "F4462"
+    },
+    {
+      "id": "gate3_F0282",
+      "proof": "story",
+      "shot_id": "F0282",
+      "bake": "bakes/story/F0282.json",
+      "frame_list": [
+        20
+      ],
+      "proof_frames": [
+        20
+      ],
+      "render_profile": "author_final",
+      "bake_sha256": "6c309cea8c031f98530747fd5f4ba882004cc39177efaee14a0f3bd720331657"
+    },
+    {
+      "id": "gate3_F0322",
+      "proof": "story",
+      "shot_id": "F0322",
+      "bake": "bakes/story/F0322.json",
+      "frame_list": [
+        24
+      ],
+      "proof_frames": [
+        24
+      ],
+      "render_profile": "author_final",
+      "bake_sha256": "9a7fd4f8a082c700b8f71473b95c6dbe585dc2b4f75d1ed6e7bb390acdc8d268"
+    },
+    {
+      "id": "gate3_F3832",
+      "proof": "story",
+      "shot_id": "F3832",
+      "bake": "bakes/story/F3832.json",
+      "frame_list": [
+        48
+      ],
+      "proof_frames": [
+        48
+      ],
+      "render_profile": "author_final",
+      "bake_sha256": "627f22cd4859abe589267f29fca9d2e422c437f07a396a4716c5fbe792de643d"
+    },
+    {
+      "id": "gate3_F3927",
+      "proof": "story",
+      "shot_id": "F3927",
+      "bake": "bakes/story/F3927.json",
+      "frame_list": [
+        14,
+        33,
+        44
+      ],
+      "proof_frames": [
+        14,
+        33,
+        44
+      ],
+      "render_profile": "author_final",
+      "bake_sha256": "b5009f7767ce7a2a9dcb0fb2cbb830d9e63202e7067f1ad564c264add2a66a92"
+    },
+    {
+      "id": "gate3_F4125",
+      "proof": "story",
+      "shot_id": "F4125",
+      "bake": "bakes/story/F4125.json",
+      "frame_list": [
+        18
+      ],
+      "proof_frames": [
+        18
+      ],
+      "render_profile": "author_final",
+      "bake_sha256": "e19bd814ccd3fa5a551cca7e0eff20b10ded6455d31da21fbe4395e1c86e139a"
+    },
+    {
+      "id": "shadow_pool_author_final",
+      "proof": "story",
+      "shot_id": "F1855",
+      "bake": "bakes/story/F1855.json",
+      "bake_sha256": "31462e9cac013a08b57a11c0e1e9bb80a624a2830530a38625040721ed5e65b3",
+      "frame_list": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "render_profile": "author_final",
+      "render_variant": "shadow_ab_author_final",
+      "proof_frames": [
+        16,
+        18,
+        21
+      ]
+    },
+    {
+      "id": "shadow_pool_shadow_budget_1_6",
+      "proof": "story",
+      "shot_id": "F1855",
+      "bake": "bakes/story/F1855.json",
+      "bake_sha256": "31462e9cac013a08b57a11c0e1e9bb80a624a2830530a38625040721ed5e65b3",
+      "frame_list": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "render_profile": "shadow_budget_1_6",
+      "render_variant": "shadow_ab_shadow_budget_1_6",
+      "proof_frames": [
+        16,
+        18,
+        21
+      ]
+    },
+    {
+      "id": "shadow_wet_diagnostic",
+      "proof": "story",
+      "shot_id": "F4462",
+      "bake": "bakes/story/F4462.json",
+      "bake_sha256": "25dfef2f24407ff6705123b35c5a416a8d9d69de3551d3209a606fe049ac6e83",
+      "frame_list": [
+        20
+      ],
+      "render_profile": "shadow_budget_1_6",
+      "render_variant": "shadow_budget_1_6_diagnostic"
+    }
+  ],
+  "batches": [
+    {
+      "id": "gate3a_01",
+      "jobs": [
+        "gate3_opening"
+      ]
+    },
+    {
+      "id": "gate3a_02",
+      "jobs": [
+        "gate3_baker"
+      ]
+    },
+    {
+      "id": "gate3a_03",
+      "jobs": [
+        "gate3_F1546"
+      ]
+    },
+    {
+      "id": "gate3a_04",
+      "jobs": [
+        "gate3_F1620"
+      ]
+    },
+    {
+      "id": "gate3a_05",
+      "jobs": [
+        "gate3_F1674"
+      ]
+    },
+    {
+      "id": "gate3a_06",
+      "jobs": [
+        "gate3_F1855"
+      ]
+    },
+    {
+      "id": "gate3a_07",
+      "jobs": [
+        "gate3_F2695"
+      ]
+    },
+    {
+      "id": "gate3a_08",
+      "jobs": [
+        "gate3_F2739"
+      ]
+    },
+    {
+      "id": "gate3a_09",
+      "jobs": [
+        "gate3_F2779"
+      ]
+    },
+    {
+      "id": "gate3a_10",
+      "jobs": [
+        "gate3_F2845"
+      ]
+    },
+    {
+      "id": "gate3a_11",
+      "jobs": [
+        "gate3_F2904"
+      ]
+    },
+    {
+      "id": "gate3a_12",
+      "jobs": [
+        "gate3_F3025"
+      ]
+    },
+    {
+      "id": "gate3a_13",
+      "jobs": [
+        "gate3_F3135"
+      ]
+    },
+    {
+      "id": "gate3a_14",
+      "jobs": [
+        "gate3_F3228"
+      ]
+    },
+    {
+      "id": "gate3a_15",
+      "jobs": [
+        "gate3_F3273"
+      ]
+    },
+    {
+      "id": "gate3a_17",
+      "jobs": [
+        "gate3_F0282"
+      ]
+    },
+    {
+      "id": "gate3a_18",
+      "jobs": [
+        "gate3_F0322"
+      ]
+    },
+    {
+      "id": "gate3a_19",
+      "jobs": [
+        "gate3_F3832"
+      ]
+    },
+    {
+      "id": "gate3a_20",
+      "jobs": [
+        "gate3_F3927"
+      ]
+    },
+    {
+      "id": "gate3a_21",
+      "jobs": [
+        "gate3_F4125"
+      ]
+    },
+    {
+      "id": "shadow_same_worker_pool",
+      "jobs": [
+        "shadow_pool_author_final",
+        "shadow_pool_shadow_budget_1_6"
+      ]
+    },
+    {
+      "id": "shadow_wet_diagnostic",
+      "jobs": [
+        "gate3_F4462",
+        "shadow_wet_diagnostic"
+      ]
+    }
+  ],
+  "shots_per_batch": 1,
+  "parallel_batches": 17,
+  "batch_strategy": "explicit",
+  "profile_selection": "PENDING_NATIVE_VISUAL_AND_SAME_WORKER_TIMING_REVIEW",
+  "timing_plan": {
+    "same_worker": true,
+    "sequential_baseline_then_candidate": true,
+    "exclude_first_frame_from_following_frame_comparison": true,
+    "report_author_build_and_callback_prop_setup_separately": true,
+    "profile_selection_automatic": false,
+    "baseline_observed_prior_following_frame_mean": 69.2025928,
+    "batch_duration_note": "At unchanged prior pool speed, 12 frames are about15 minutes plus runtime setup; current corrected geometry and actual candidate speed remain unmeasured."
+  }
+}

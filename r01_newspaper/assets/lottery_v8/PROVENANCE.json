@@ -38,8 +38,8 @@
     }
   ],
   "derivatives": {
-    "machine_adapted.glb": "Retains original stand, casing, dome, collar, glass and 77 ball meshes. Casing vertices deformed to rectangular proportions; balls uniformly scaled/repositioned; recolored green and black. Not the exact source-video asset.",
-    "wood_sign_adapted.glb": "Retains original wood post and one acquired arrowboard; board squared by vertex deformation and duplicated into three planks.",
+    "machine_adapted.glb": "Retains original stand, casing, dome, collar, glass and all 77 ball meshes. Gate-3 adaptation moves the original casing/cap/collar vertices to straight rectangular ring profiles and a flat roof, retaining faces and UVs. Balls uniformly scaled to larger staggered front rows and two rear rows; green enamel roughness increased. Not the exact source-video asset.",
+    "wood_sign_adapted.glb": "Retains original wood post and one acquired arrowboard. Gate-3 vertex deformation straightens both notched arrow ends into rectangular planks and squares the original round post; retains acquired faces and UVs, and duplicates the plank three times.",
     "chain_adapted.glb": "Retains the 14 original chain links; centered, rotated and uniformly scaled.",
     "padlock": "Uses existing ../padlock_quaternius.glb, CC0, recolored and stretched to observed long yellow proportions."
   }

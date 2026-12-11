@@ -1,0 +1,46 @@
+{
+  "source_bus": "Roblox school bus 9680600452, original converted topology retained except boxed wheel union conversions",
+  "bus_source_status": "Public re-download returned HTTP 401; no bypass attempted. Existing user-provided converted asset used.",
+  "removed_wheel_components": [
+    481,
+    1466,
+    61,
+    63,
+    70,
+    134,
+    269,
+    271,
+    477,
+    478,
+    1449,
+    1450,
+    1506,
+    1507,
+    1522,
+    1524,
+    1593,
+    1691
+  ],
+  "removed_wheel_faces": 352,
+  "wheel_source": {
+    "asset": "firetruck_ivan_klus.glb",
+    "creator": "Ivan Klus",
+    "url": "https://poly.pizza/m/7iHJ519SwxG",
+    "license": "CC-BY-3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "source_sha256": "4a5bbbeb51b744ba2b59f8943176f90d0f0378575892097c4a311cca8151f476",
+    "source_meshes": [
+      1,
+      54
+    ],
+    "modification": "Original tire/rim topology extracted, centered, axis-permuted, resized and recolored. Not the exact reference bus wheel."
+  },
+  "wrench_source": {
+    "url": "https://grab3d.com/models/tools/pipe-wrench/",
+    "download": "https://grab3d.com/dl/pipe-wrench/pipe-wrench.glb",
+    "license": "CC0-1.0",
+    "modification": "Original geometry preserved, oriented and resized; blue painted body recolored red.",
+    "sha256": "b5524ea0638967fc51753761de9d67323fc604ebef37fd354f5288313714f5f2"
+  },
+  "hood_observation": "Reference 94.85s,95.30s,96.25s has closed bonnet, driver uses red wrench against front grille. Removed invented -58 degree action."
+}

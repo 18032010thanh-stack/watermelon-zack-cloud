@@ -1,0 +1,47 @@
+{
+ "slug": "milk-carton",
+ "triangles": 1925,
+ "texture_px": 2048,
+ "triangles_light": null,
+ "texture_px_light": null,
+ "files": {
+  "glb": {
+   "name": "milk-carton.glb",
+   "bytes": 372320
+  },
+  "blend": {
+   "name": "milk-carton.blend",
+   "bytes": 264037
+  },
+  "fbx": {
+   "name": "milk-carton.fbx",
+   "bytes": 585388
+  },
+  "obj": {
+   "name": "milk-carton-obj.zip",
+   "bytes": 225050
+  },
+  "usdz": {
+   "name": "milk-carton.usdz",
+   "bytes": 547667
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "0.170 x 0.101 x 0.245",
+  "triangles": 1925,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-10-25",
+  "real_size": "gable top milk carton, 7 x 7 cm, 25 cm high, with a 11 cm glass of milk",
+  "notes": "one litre gable top milk carton without text: white carton with a blue panel, cow pictogram with spots, blue screw cap on the roof slope, top seal. Back panel with a drop pictogram. Next to it a glass tumbler (alpha blended glass, not baked) filled with milk. Same carton as on the shelves of the kit. Front faces -Y.",
+  "set": "Cozy Supermarket & Grocery Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

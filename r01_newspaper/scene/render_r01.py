@@ -37,7 +37,7 @@ def parse_args():
     parser.add_argument("--res", default="540x960")
     parser.add_argument("--samples", type=int, default=16)
     parser.add_argument("--quality", choices=("auto", "preview", "final"), default="preview")
-    parser.add_argument("--render-profile", choices=("author_final", "screen_trace_off"), default="author_final")
+    parser.add_argument("--render-profile", choices=("author_final", "screen_trace_off", "shadow_budget_1_6"), default="author_final")
     parser.add_argument("--engine", choices=("author",), default="author")
     parser.add_argument("--dof", type=float, default=0)
     parser.add_argument("--blur", type=float, default=0)
@@ -230,6 +230,8 @@ def frame_evidence(scene, frame):
 
 
 def render_callback():
+    callback_started = time.perf_counter()
+    author_build_seconds = callback_started - AUTHOR_EXEC_STARTED
     OUT.mkdir(parents=True, exist_ok=True)
     scene = bpy.context.scene
     rigs = CONTEXT["rigs"]
@@ -242,14 +244,16 @@ def render_callback():
     bpy.app.handlers.frame_change_post.append(update_after_actor)
     scene.render.use_lock_interface = True
     # The original author has finished configuring EEVEE and the compositor.
-    # A candidate changes one explicitly requested property, never the source
-    # renderer on disk, sample count, shadow settings, bloom, or image size.
+    # A candidate changes only its named EEVEE budget properties. It never
+    # changes source files on disk, sample count, bloom, or image size.
     profile_receipt = apply_render_profile(scene)
     started = time.perf_counter()
+    callback_setup_seconds = started - callback_started
     completed = []
     try:
         with (OUT / "frame_receipts.jsonl").open("w", encoding="utf-8") as evidence:
             for index, frame in enumerate(SELECTED):
+                frame_setup_started = time.perf_counter()
                 FRAME_ERRORS.clear()
                 scene.frame_set(frame)
                 if FRAME_ERRORS:
@@ -265,12 +269,18 @@ def render_callback():
                     bpy.ops.wm.save_as_mainfile(filepath=str(ARGS.save_blend.resolve()))
                 scene.render.filepath = str(OUT / f"{frame:04d}.png")
                 frame_started = time.perf_counter()
+                frame_setup_seconds = frame_started - frame_setup_started
                 bpy.ops.render.render(write_still=True)
+                native_render_seconds = time.perf_counter() - frame_started
                 if FRAME_ERRORS:
                     raise RuntimeError("R01 frame handler failed during render:\n" + "\n".join(FRAME_ERRORS))
                 row = frame_evidence(scene, frame)
                 row["render_seconds"] = round(time.perf_counter() - frame_started, 6)
+                row["phase_seconds"] = {"frame_setup": round(frame_setup_seconds, 6),
+                                        "native_render_call": round(native_render_seconds, 6)}
+                hash_started = time.perf_counter()
                 row["png_sha256"] = sha256(OUT / f"{frame:04d}.png")
+                row["phase_seconds"]["png_hash"] = round(time.perf_counter() - hash_started, 6)
                 evidence.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
                 evidence.flush()
                 completed.append(frame)
@@ -301,6 +311,8 @@ def render_callback():
         "lighting_adapter_sha256": sha256(SCENE_DIR / "lighting_v8.py") if (SCENE_DIR / "lighting_v8.py").exists() else None,
         "source_files_unchanged": True, "compatibility_adapters": COMPATIBILITY,
         "render_seconds": round(time.perf_counter() - started, 6),
+        "phase_seconds": {"author_scene_build": round(author_build_seconds, 6),
+                          "callback_prop_setup": round(callback_setup_seconds, 6)},
         "visual_status": "NOT_REVIEWED", "captions_rendered": False,
         "callback_order": ["build", "style_actor", "setup_props", "native_frame", "custom_frame_post", "render"],
     }
@@ -334,9 +346,17 @@ def apply_render_profile(scene):
         if ARGS.quality != "final" or before["use_raytracing"] is not True:
             raise RuntimeError("screen_trace_off requires the unchanged author final raytracing baseline")
         scene.eevee.use_raytracing = False
+    elif ARGS.render_profile == "shadow_budget_1_6":
+        if (ARGS.quality != "final" or before["use_raytracing"] is not True
+                or before["shadow_ray_count"] != 3 or before["shadow_step_count"] != 12
+                or before["shadow_resolution_scale"] != 1.0):
+            raise RuntimeError("shadow_budget_1_6 requires the unchanged author final shadow baseline")
+        scene.eevee.shadow_ray_count = 1
+        scene.eevee.shadow_step_count = 6
     after = render_profile_state(scene)
     changed = [key for key in before if before[key] != after[key]]
-    expected = ["use_raytracing"] if ARGS.render_profile == "screen_trace_off" else []
+    expected = {"author_final": [], "screen_trace_off": ["use_raytracing"],
+                "shadow_budget_1_6": ["shadow_ray_count", "shadow_step_count"]}[ARGS.render_profile]
     if changed != expected:
         raise RuntimeError(f"Unexpected render-profile changes: {changed}")
     receipt = {"profile": ARGS.render_profile, "before": before, "effective": after,
@@ -368,4 +388,5 @@ sys.argv = ["blender", "--", str(BAKE_PATH), str(OUT), "--res", ARGS.res,
             "--dof", str(ARGS.dof), "--blur", str(ARGS.blur)]
 if ARGS.frames:
     sys.argv += ["--frames", ARGS.frames]
+AUTHOR_EXEC_STARTED = time.perf_counter()
 exec(compile(source, str(SOURCE_RENDERER), "exec"), CONTEXT)

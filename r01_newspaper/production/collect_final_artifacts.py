@@ -3,13 +3,16 @@
 No GitHub mutations or rendering. Signed download URLs are accepted only on
 stdin and are never saved in provenance. Digest/CRC records and compact outputs
 are retained. Verified temporary ZIPs are removed by default to save shared disk;
-full-resolution PNG sequences are not extracted.
+full-resolution PNG sequences are not extracted. Only declared proof PNGs are
+retained after their native frame hashes, dimensions and source identity pass.
 """
 from __future__ import annotations
 
 import argparse
 import datetime as dt
 import json
+import hashlib
+import io
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -28,6 +31,48 @@ from build_final_config import BLENDER_VERSION, validate_snapshot, write_json
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def proof_spec(receipt, native, rows, expected_head, expected_run):
+    """Bind proof copies to the same native frame/source receipts as the MP4."""
+    require(receipt.get("repo_head") == expected_head, "Proof receipt head mismatch")
+    require(str(receipt.get("run_id")) == str(expected_run), "Proof receipt run mismatch")
+    identity = receipt["identity_inputs"]
+    require(canonical_digest(identity) == receipt.get("render_identity"), "Proof source identity digest mismatch")
+    require(identity.get("author_pin") == AUTHOR_PIN and native.get("source_pin") == AUTHOR_PIN,
+            "Proof original author pin mismatch")
+    require(native.get("source_files_unchanged") is True and native.get("blender_version") == BLENDER_VERSION,
+            "Proof native runtime/source verification failed")
+    require(native.get("source_lock_sha256") == identity.get("author_code_lock"), "Proof source lock mismatch")
+    require(native.get("bake_sha256") == receipt.get("bake_sha256") == identity.get("bake_sha256"),
+            "Proof bake identity mismatch")
+    require(native.get("wrapper_sha256") == identity["render_inputs"].get("scene/render_r01.py"),
+            "Proof renderer source mismatch")
+    set_path = "scene/" + set_module_name(receipt["job"]["proof"]) + ".py"
+    require(native.get("sets_sha256") == identity["render_inputs"].get(set_path), "Proof set source mismatch")
+    require(receipt.get("resolution") == "1080x1920" and native.get("resolution") == [1080, 1920],
+            "Proof must retain native 1080x1920 pixels")
+    frames = receipt.get("frames", [])
+    require(bool(frames) and native.get("frames_rendered") == frames,
+            "Proof native frame coverage mismatch")
+    require([row["frame"] for row in rows] == frames, "Proof frame hash coverage mismatch")
+    hashes = {row["frame"]: row.get("png_sha256", "") for row in rows}
+    require(len(hashes) == len(frames) and all(re.fullmatch(r"[0-9a-f]{64}", value) for value in hashes.values()),
+            "Proof native PNG digest record missing")
+    proofs = receipt.get("proof_frames", [])
+    require(bool(proofs) and all(type(frame) is int for frame in proofs) and proofs == sorted(set(proofs)),
+            "Invalid declared proof frame list")
+    require(set(proofs).issubset(hashes) and {frames[0], frames[-1]}.issubset(proofs),
+            "Proof frame list omits native boundaries or contains an unrendered frame")
+    return {f"{frame:04d}.png": hashes[frame] for frame in proofs}
+
+
+def verify_proof_png(data, expected_sha):
+    require(hashlib.sha256(data).hexdigest() == expected_sha, "Proof PNG differs from native per-frame hash")
+    from PIL import Image
+    with Image.open(io.BytesIO(data)) as image:
+        require(image.format == "PNG" and image.size == (1080, 1920), "Proof PNG dimensions/format mismatch")
+        image.load()
 
 
 def probe_video(path, count, resolution, fps=30, decode=False):
@@ -92,6 +137,15 @@ def validate_receipt(config, job, path, expected_head, expected_run=None, replac
         observed = native.get("render_profile_settings", {})
         require(observed.get("changed_properties") == ["use_raytracing"], "Candidate changed unexpected render settings")
         require(observed.get("effective", {}).get("use_raytracing") is False, "Candidate did not disable the requested raytracing module")
+    elif settings["render_profile"] == "shadow_budget_1_6":
+        observed = native.get("render_profile_settings", {})
+        effective = observed.get("effective", {})
+        require(observed.get("changed_properties") == ["shadow_ray_count", "shadow_step_count"],
+                "Shadow candidate changed unexpected render settings")
+        require(effective.get("shadow_ray_count") == 1 and effective.get("shadow_step_count") == 6,
+                "Shadow candidate did not apply the requested sample budget")
+        require(effective.get("use_raytracing") is True and effective.get("shadow_resolution_scale") == 1.0,
+                "Shadow candidate changed raytracing or shadow resolution")
     require(native["wrapper_sha256"] == identity["render_inputs"]["scene/render_r01.py"], "Native wrapper hash mismatch")
     require(native["sets_sha256"] == identity["render_inputs"]["scene/" + set_module_name(job["proof"]) + ".py"], "Native sets hash mismatch")
     if job["proof"] == "story":
@@ -101,6 +155,18 @@ def validate_receipt(config, job, path, expected_head, expected_run=None, replac
     rows = [json.loads(line) for line in frame_path.read_text().splitlines() if line.strip()]
     require([row["frame"] for row in rows] == frames, "Per-frame receipt coverage mismatch")
     require(all(re.fullmatch(r"[0-9a-f]{64}", row.get("png_sha256", "")) for row in rows), "Missing native PNG digest record")
+    proofs = []
+    if config.get("artifact_keep_proof_frames", False):
+        expected_proofs = proof_spec(receipt, native, rows, receipt["repo_head"], receipt["run_id"])
+        required_proofs = {frames[0], frames[len(frames) // 2], frames[-1]}
+        required_proofs.update(int(value) for value in job.get("proof_frames", []) if int(value) in frames)
+        require(required_proofs.issubset(receipt["proof_frames"]),
+                "Required boundary/contact-risk proof frame omitted")
+        for name, png_sha in expected_proofs.items():
+            png = path.parent / "proof" / name
+            require(png.is_file(), "Required native proof PNG is missing: " + name)
+            verify_proof_png(png.read_bytes(), png_sha)
+            proofs.append({"frame": int(png.stem), "path": str(png), "sha256": png_sha})
     video_name = receipt.get("video")
     require(isinstance(video_name, str) and Path(video_name).name == video_name and video_name.endswith(".mp4"), "Unsafe or missing video name")
     video = path.parent / video_name
@@ -119,6 +185,7 @@ def validate_receipt(config, job, path, expected_head, expected_run=None, replac
               "source_out_frame_exclusive": job["source_out_frame_exclusive"],
               "fps": config["fps"], "resolution": config["resolution"], "blender_version": BLENDER_VERSION,
               "frame_receipts_sha256": digest(frame_path), "native_receipt_sha256": digest(native_path),
+              "proof_pngs": proofs,
               "media_status": "DECODE_VERIFIED" if decode else "FRAME_COUNT_VERIFIED",
               "visual_status": "NOT_REVIEWED", "replacement_reason": replacement.get("reason") if replacement else None}
     if provenance:
@@ -187,8 +254,8 @@ def ingest(args):
     folder.mkdir(parents=True, exist_ok=True)
     archive = folder / "artifact.zip"
     provenance_path = folder / "provenance.json"
-    if not archive.exists() and provenance_path.exists():
-        cached = json.loads(provenance_path.read_text())
+    cached = json.loads(provenance_path.read_text()) if provenance_path.exists() else None
+    if not archive.exists() and cached and cached.get("schema") == "r01-artifact-ingest/v2":
         require(cached["artifact_digest"] == "sha256:" + expected and cached["size_in_bytes"] == int(meta["size_in_bytes"]), "Cached provenance differs from API artifact")
         require(cached["head_sha"] == args.expected_head and cached["run_id"] == str(args.expected_run) and cached["crc"] == "PASS", "Cached provenance belongs to different/unverified inputs")
         for file in cached["extracted_files"]:
@@ -217,6 +284,8 @@ def ingest(args):
     require(digest(archive) == expected, "Cached artifact ZIP digest mismatch")
     require(archive.stat().st_size == int(meta["size_in_bytes"]), "Cached artifact ZIP size mismatch")
     files = []
+    proof_cache = {}
+    unverified_proof_paths = []
     skipped_bytes = 0
     with zipfile.ZipFile(archive) as zipped:
         seen = set()
@@ -231,20 +300,48 @@ def ingest(args):
         for item in zipped.infolist():
             if item.is_dir():
                 continue
-            if Path(item.filename).suffix.lower() not in (".mp4", ".json", ".jsonl", ".log", ".txt"):
+            name = PurePosixPath(item.filename)
+            proof_png = name.parent.name == "proof" and name.suffix == ".png"
+            if proof_png:
+                job_dir = name.parent.parent
+                receipt_name = str(job_dir / "receipt.json")
+                # A failed encode can leave proof copies without a completed
+                # receipt. Keep its logs, but do not present unverified PNGs.
+                if receipt_name not in seen:
+                    unverified_proof_paths.append(item.filename)
+                    skipped_bytes += item.file_size
+                    continue
+                if str(job_dir) not in proof_cache:
+                    receipt = json.loads(zipped.read(receipt_name))
+                    native = json.loads(zipped.read(str(job_dir / "r01_render_receipt.json")))
+                    rows = [json.loads(line) for line in zipped.read(str(job_dir / "frame_receipts.jsonl")).splitlines() if line.strip()]
+                    spec = proof_spec(receipt, native, rows, args.expected_head, args.expected_run)
+                    require(all(str(job_dir / "proof" / value) in seen for value in spec),
+                            "Declared proof PNG is missing from artifact")
+                    proof_cache[str(job_dir)] = spec
+                spec = proof_cache[str(job_dir)]
+                require(name.name in spec, "Undeclared proof PNG in artifact")
+                data = zipped.read(item)
+                verify_proof_png(data, spec[name.name])
+            elif name.suffix.lower() not in (".mp4", ".json", ".jsonl", ".log", ".txt"):
                 skipped_bytes += item.file_size
                 continue
             target = folder / "compact" / item.filename
             target.parent.mkdir(parents=True, exist_ok=True)
-            with zipped.open(item) as source, target.open("wb") as output:
-                shutil.copyfileobj(source, output)
+            if proof_png:
+                target.write_bytes(data)
+            else:
+                with zipped.open(item) as source, target.open("wb") as output:
+                    shutil.copyfileobj(source, output)
             files.append({"path": str(target.relative_to(folder)), "bytes": target.stat().st_size, "sha256": digest(target)})
-    provenance = {"schema": "r01-artifact-ingest/v1", "artifact_id": artifact_id,
+    provenance = {"schema": "r01-artifact-ingest/v2", "artifact_id": artifact_id,
                   "artifact_name": meta["name"], "artifact_digest": "sha256:" + expected,
                   "size_in_bytes": archive.stat().st_size, "run_id": str(args.expected_run),
                   "head_sha": args.expected_head, "archive_path": str(archive.resolve()),
                   "crc": "PASS", "downloaded_at": dt.datetime.now(dt.timezone.utc).isoformat(),
                   "extracted_files": files, "unextracted_noncompact_bytes": skipped_bytes,
+                  "verified_native_proof_pngs": sum(len(values) for values in proof_cache.values()),
+                  "unverified_proof_paths_skipped": unverified_proof_paths,
                   "visual_status": "NOT_REVIEWED"}
     provenance["archive_retained"] = bool(args.keep_zip)
     write_json(provenance_path, provenance)

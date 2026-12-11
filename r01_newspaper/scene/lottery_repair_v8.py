@@ -28,7 +28,7 @@ def _import_preserved(filename,name,loc=(0,0,0)):
 
 
 def _wood_material():
-    ma=R.wood('lottery_sign_wood_v8','#321b10','#6c4229')
+    ma=R.wood('lottery_sign_wood_v8','#4b2c1d','#6d442c')
     # The planks' front texture should run horizontally, matching their grain.
     for node in ma.node_tree.nodes:
         if node.bl_idname=='ShaderNodeVectorMath' and node.operation=='MULTIPLY':
@@ -141,9 +141,12 @@ def build(scene,data):
     machine.scale.x=.965
     sign=_import_preserved('wood_sign_adapted.glb','lottery_wood_sign_v8',SIGN)
     recolor(R,sign,_wood_material())
-    font=R.STATE['project_root']/'r01_newspaper/graphics/fonts/LiberationSans-BoldItalic.ttf'
-    for body,z,width in [('CẤM',9.42,2.20),('XỔ SỐ',8.18,3.08)]:
-        t=label(body,(SIGN[0],SIGN[1]+.34,z),1.45,'#fff0ca')
+    # The reference uses a heavy comic face with tall Vietnamese accents.
+    # Acquired OFL Bangers matches those shapes much more closely than the
+    # thin sans-serif used by gate 2; it remains an observed-font approximation.
+    font=R.STATE['project_root']/'r01_newspaper/graphics/fonts/Bangers-Regular.ttf'
+    for body,z,width,size,xoff in [('CẤM',9.21,1.90,2.43,-.025),('XỔ SỐ',8.137,3.00,2.0,0)]:
+        t=label(body,(SIGN[0]+xoff,SIGN[1]+.34,z),size,'#f5edcb')
         t.name='lottery_sign_text_'+body;t.data.font=bpy.data.fonts.load(str(font),check_existing=True)
         t.data.extrude=.009;t.data.space_character=1.0
         bpy.context.view_layer.update()

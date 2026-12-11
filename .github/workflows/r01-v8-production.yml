@@ -114,6 +114,7 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
+          python -m pip install --disable-pip-version-check Pillow==11.3.0
       - name: Collect exact native shards and assemble silent full cut
         run: python r01_newspaper/production/v8_controller.py assemble --request r01_newspaper/production/v8_request.json --inputs shard_outputs --out final_delivery --expected-head '${{ github.sha }}' --expected-run '${{ github.run_id }}'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

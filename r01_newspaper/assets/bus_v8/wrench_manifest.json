@@ -1,0 +1,47 @@
+{
+ "slug": "pipe-wrench",
+ "triangles": 13664,
+ "texture_px": 2048,
+ "triangles_light": null,
+ "texture_px_light": null,
+ "files": {
+  "glb": {
+   "name": "pipe-wrench.glb",
+   "bytes": 1319420
+  },
+  "blend": {
+   "name": "pipe-wrench.blend",
+   "bytes": 868664
+  },
+  "fbx": {
+   "name": "pipe-wrench.fbx",
+   "bytes": 2360332
+  },
+  "obj": {
+   "name": "pipe-wrench-obj.zip",
+   "bytes": 1009424
+  },
+  "usdz": {
+   "name": "pipe-wrench.usdz",
+   "bytes": 2207552
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "0.419 x 0.123 x 0.028",
+  "triangles": 13664,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-10-26",
+  "real_size": "pipe wrench 14 in, 42 cm long, head 12 cm, pipe capacity 2 in (modelled open 32 mm)",
+  "notes": "Stillson-type pipe wrench: blue painted I-beam handle with recessed sides and hang hole, painted housing with a window for the knurled adjusting nut, toothed steel heel jaw and sliding steel hook jaw with threaded shank; the hook jaw 'pipe-wrench_jaw_carriage' (origin on its jaw face at the shank axis) slides along local X (+ opens up to 25 mm more, - closes up to 8 mm), the knurled nut 'pipe-wrench_knurl_crank' (origin on its axis) turns around local X; lies flat (z = 0), long axis = X, head at +X, jaws open towards +Y; no text, no logo",
+  "set": "Cozy Tools & Workshop Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

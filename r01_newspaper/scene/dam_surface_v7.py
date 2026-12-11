@@ -34,13 +34,32 @@ def rock_material(R):
         nt=ma.node_tree;bs=nt.nodes['Principled BSDF']
         source=bs.inputs['Base Color'].links[0].from_socket
         hsv=nt.nodes.new('ShaderNodeHueSaturation')
-        hsv.inputs['Saturation'].default_value=.57
-        hsv.inputs['Value'].default_value=1.52
+        hsv.inputs['Saturation'].default_value=.28
+        hsv.inputs['Value'].default_value=1.10
         nt.links.new(source,hsv.inputs['Color'])
-        grey=nt.nodes.new('ShaderNodeMixRGB');grey.inputs[0].default_value=.22
-        grey.inputs[2].default_value=(.34,.36,.35,1)
+        import sets as S
+        grey=nt.nodes.new('ShaderNodeMixRGB');grey.inputs[0].default_value=.68
+        grey.inputs[2].default_value=S.hexcol('#737b80')
         nt.links.new(hsv.outputs['Color'],grey.inputs[1])
-        nt.links.new(grey.outputs[0],bs.inputs['Base Color'])
+        # The source has broad green growth in sheltered joints, rather than
+        # the ungraded scan's strong salt-and-pepper colour over every face.
+        # Keep its photographed relief/UVs and add world-stable moss coverage.
+        geo=nt.nodes.new('ShaderNodeNewGeometry')
+        noise=nt.nodes.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=.62
+        noise.inputs['Detail'].default_value=3.5;noise.inputs['Roughness'].default_value=.7
+        nt.links.new(geo.outputs['Position'],noise.inputs['Vector'])
+        coverage=nt.nodes.new('ShaderNodeValToRGB')
+        coverage.color_ramp.elements[0].position=.49
+        coverage.color_ramp.elements[1].position=.65
+        nt.links.new(noise.outputs['Fac'],coverage.inputs[0])
+        moss=nt.nodes.new('ShaderNodeValToRGB')
+        moss.color_ramp.elements[0].color=S.hexcol('#26371a')
+        moss.color_ramp.elements[1].color=S.hexcol('#6b802a')
+        nt.links.new(noise.outputs['Fac'],moss.inputs[0])
+        mixed=nt.nodes.new('ShaderNodeMixRGB')
+        nt.links.new(coverage.outputs['Color'],mixed.inputs[0])
+        nt.links.new(grey.outputs[0],mixed.inputs[1]);nt.links.new(moss.outputs[0],mixed.inputs[2])
+        nt.links.new(mixed.outputs[0],bs.inputs['Base Color'])
         ma['r01_grey_moss_v8']=True
     return ma
 
@@ -71,14 +90,14 @@ def surface_uv(ob,repeat_studs=8.0,offset=(0,0)):
 
 
 def rock_chunk(R,name,loc,radii,material,seed=0):
-    """Irregular squared boulder; custom terrain keeps the real opening clear."""
+    """Rounded uneven boulder; custom terrain keeps the real opening clear."""
     ob=R.sphere(name,loc,(1,1,1),material,sub=3)
     phase=seed*.713
     for vertex in ob.data.vertices:
         p=vertex.co.copy()
-        q=[math.copysign(abs(v)**.48,v) for v in p]
-        warp=.045*math.sin(p.x*9.7+p.y*5.4+p.z*7.2+phase)
-        warp+=.035*math.sin(p.x*19-p.y*11+p.z*14+phase*1.7)
+        q=[math.copysign(abs(v)**.64,v) for v in p]
+        warp=.065*math.sin(p.x*9.7+p.y*5.4+p.z*7.2+phase)
+        warp+=.028*math.sin(p.x*19-p.y*11+p.z*14+phase*1.7)
         for axis in range(3):
             q[axis]=(q[axis]*(1+warp)+.035*math.sin(p[(axis+1)%3]*7+phase+axis))*radii[axis]
         vertex.co=q

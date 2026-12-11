@@ -1,0 +1,18 @@
+{
+  "asset_id": 15611615047,
+  "title": "Red Loose High Bun",
+  "creator": "Iordpierre",
+  "source_url": "https://www.roblox.com/catalog/15611615047/Red-Loose-High-Bun",
+  "license": "Roblox catalog asset; not CC0. Roblox and creator rights apply.",
+  "access": "Public asset delivery GET, no authentication, purchase or account mutation.",
+  "mesh_id": 15611001071,
+  "texture_id": 15611386708,
+  "conversion": "Frozen author build_avatar.geo and HairAttachment inverse. Topology/UV/texture retained. Scene adapter can lift existing loose front strands and fit upper bun.",
+  "files": {
+    "red_high_bun_15611615047.rbxm": "986faecc29e43569036df157acec8264e55db186f0d94234ac39286952987529",
+    "high_bun_mesh_15611001071.mesh": "9ddc34ac86bc93e22af116fdb1c72467dfa1f55e7143689aa66c084a3ba1824c",
+    "high_bun_texture_15611386708.png": "3f9589138fa988106ef1de642545ee55e74ed2f7a06171375fabd7adc38706c7",
+    "red_loose_high_bun_details.json": "14bb88e05aa6c923fad64fb28380d6a9a8217a9ad62860afd97991de13e3f914"
+  },
+  "exact_reference_asset": false
+}

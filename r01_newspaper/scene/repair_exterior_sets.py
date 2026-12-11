@@ -289,7 +289,7 @@ def pool(scene,data):
         ob.data.materials.append(ma)
         for poly in ob.data.polygons:poly.material_index=0;poly.use_smooth=True
         sub=ob.modifiers.new('soft_inflated_acquired_ring','SUBSURF');sub.levels=1;sub.render_levels=1
-    ring.parent=float_root;ring.location=(0,0,-.16);ring.scale=(.90,.84,.32)
+    ring.parent=float_root;ring.location=(0,0,-.36);ring.scale=(.90,.84,.32)
     duck=asset('rubber_duck_creativetrio.glb',2.8);duck.name='pool_acquired_duck_head_beak'
     bpy.context.view_layer.update()
     for ob in duck.children_recursive:
@@ -544,33 +544,8 @@ def community_plaza(scene,data):
 
 
 def townhall(scene,data):
-    from full_sets import label
-    ground('townhall_lawn',(220,220),(0,-36))
-    R.box('townhall_square',(0,2,-.04),(65,50,.2),R.paving('townhall_square'))
-    # Native substantial MainHouse gives visible full volume and roof, whereas
-    # the removed slab used to cover a tiny house and pretend to be town hall.
-    civic=town_house((0,-23,0),25,0,'#c4bda3')
-    for x,y,s in [(-42,-36,.75),(43,-39,.8)]:native_house((x,y,0),s,0)
-    label('TÒA THỊ CHÍNH',(0,-15.58,11.2),1.05,'#433a2c')
-    R.box('festival_notice_back',(0,-15.52,15.4),(13.0,.18,4.3),R.material('festival_notice_red','#9d1826'),bevel=.06)
-    label('LỄ HỘI THỊ TRẤN\nNGÀY MAI',(0,-15.38,15.5),1.15,'#fff1d2')
-    # A continuous architectural landing physically supports both the speaker
-    # and lectern at z2; the old separate rear steps left them floating.
-    stone=R.noise('civic_stone','#b1b29f','#d1cfba',4,.9,.08)
-    R.box('civic_landing',(0,-2.55,1.03),(22,8.9,1.94),stone)
-    for i in range(4):
-        top=(4-i)*.4
-        R.box('civic_step',(0,2.4+i,(top+.06)/2),(22,1.25,top-.06),stone)
-    podium=R.box('podium',(0,-.5,3.0),(3.5,2.1,2.0),R.wood('podiumwood','#68442b','#8b663b'))
-    R.box('podium_top',(0,-.5,4.05),(4,2.5,.22),R.material('podiumtop','#a77e48'),rot=(8,0,0))
-    import proplib
-    mic=proplib.build('microphone');mic.location=(-1.0,-.85,4.18);mic.scale=(.29,)*3
-    mic.rotation_euler.x=math.radians(16)
-    for i,x in enumerate((-25,25)):
-        R.tree(x,-5,scale=1.6,seed=600+i);R.place('15077974482',(x*.8,0,0),scale=.55)
-        R.place('1353190583',(x,-1,0),scale=.8)
-    landscape('townhall_hills',(0,-104),1)
-    return {'podium':podium,'civic_building':civic}
+    import townhall_fidelity_v8
+    return townhall_fidelity_v8.build(scene,data)
 
 
 def handheld_umbrella(height=5.2,color=None):
@@ -696,16 +671,19 @@ def style_teacher_head(rig,actor_name):
 
 def style_leader_details(rig,actor_name):
     before=set(bpy.data.objects);remove_native_accessories(rig)
-    hair=attach_native_accessory(rig,'teacher','Horn.002Accessory','#989b9c','mayor_reused_silver_hair')
+    hair=attach_native_accessory(rig,'teacher','Horn.002Accessory','#c1b7c7','mayor_reused_silver_hair')
     hair.data=hair.data.copy()
     for v in hair.data.vertices:
         if v.co.z>.35:v.co.z=.35+(v.co.z-.35)*.72
     hair.location=(0,-.07,.10)
-    set_head_skin(rig,'#eddbaf')
+    set_head_skin(rig,'#f1e5ce')
+    import townhall_fidelity_v8
+    townhall_fidelity_v8.leader_costume(rig)
     torso=rig['parts']['Torso'];black=R.material('mayor_black_tuxedo','#171b22');cream=R.material('mayor_tuxedo_shirt','#efe3c8')
     R.mesh('mayor_black_lapels',[(-.9,.55,1),(-.4,.56,1),(0,.57,-.35),(-.6,.56,-.8),(.9,.55,1),(.4,.56,1),(.6,.56,-.8)],[(0,1,2,3),(4,6,2,5)],black,parent=torso)
     R.mesh('mayor_cream_shirt',[(-.36,.58,.95),(.36,.58,.95),(0,.58,-.32)],[(0,1,2)],cream,parent=torso)
     for side in (-1,1):R.mesh('mayor_bow_tie',[(0,.61,.78),(side*.26,.61,.95),(side*.26,.61,.64)],[(0,1,2)],black,parent=torso)
+    townhall_fidelity_v8.leader_trim(rig)
     R.STATE['actor_additions'].setdefault(actor_name,[]).extend(o for o in bpy.data.objects if o not in before)
 
 
@@ -750,22 +728,33 @@ def style_service_worker(rig,actor_name,role):
 
 def style_pupil(rig,actor_name,role):
     before=set(bpy.data.objects);parts=rig['parts']
+    skin='#7d3816' if role=='pupil_denim' else '#eac974'
+    set_head_skin(rig,skin)
     if role in ('pupil_redcap','pupil_greencap'):
         remove_native_accessories(rig,keep=('Red Cap',))
         for ob in rig['collection'].objects:
             if ob.type=='MESH' and ob not in parts.values():
-                ob.data=ob.data.copy();ob.data.materials.clear();ob.data.materials.append(R.material(role+'_cap','#171b23' if role=='pupil_redcap' else '#347647'))
+                ob.data=ob.data.copy();ob.data.materials.clear();ob.data.materials.append(R.material(role+'_cap','#101216' if role=='pupil_redcap' else '#176b23'))
+                if role=='pupil_redcap':ob.rotation_euler.z+=math.pi
     elif role=='pupil_blond':
         for ob in rig['collection'].objects:
             if ob.type=='MESH' and ob not in parts.values():
-                ob.data=ob.data.copy();ob.data.materials.clear();ob.data.materials.append(R.material('pupil_blond_hair','#d5ae52'))
+                ob.data=ob.data.copy();ob.data.materials.clear();ob.data.materials.append(R.material('pupil_blond_hair','#e1ce9d'))
+                for v in ob.data.vertices:v.co.x*=.78;v.co.y*=.88
+    elif role=='pupil_denim':
+        for ob in rig['collection'].objects:
+            if ob.type=='MESH' and ob not in parts.values():
+                ob.data=ob.data.copy()
+                for v in ob.data.vertices:v.co.x*=.84;v.co.y*=.92
     for pname,ob in parts.items():
         if pname=='Head':continue
-        cloth='#bd252e' if role in ('pupil_redcap','pupil_greencap') else '#263e58' if role=='pupil_denim' else '#886245'
+        cloth='#c92d16' if role=='pupil_greencap' else '#bd252e' if role=='pupil_redcap' else '#3b5d7b' if role=='pupil_denim' else '#684933'
         if 'Leg' in pname:cloth='#18212b' if role=='pupil_redcap' else '#294366'
-        ob.data.materials.clear();ob.data.materials.append(sleeve_material(role+'_'+pname,cloth) if 'Arm' in pname else R.material(role+'_'+pname,cloth,.8))
+        ob.data.materials.clear();ob.data.materials.append(sleeve_material(role+'_'+pname,cloth,skin=skin) if 'Arm' in pname else R.material(role+'_'+pname,cloth,.8))
     if role=='pupil_denim':
-        R.mesh('denim_white_tshirt',[(-.38,.54,1),(.38,.54,1),(.32,.55,-1),(-.32,.55,-1)],[(0,1,2,3)],R.material('denim_white','#e8e6d5'),parent=parts['Torso'])
+        white=R.material('denim_white','#e8e6d5')
+        R.mesh('denim_white_tshirt',[(-.65,.54,1),(.65,.54,1),(.40,.55,-1),(-.40,.55,-1)],[(0,1,2,3)],white,parent=parts['Torso'])
+        for side in (-1,1):R.mesh('denim_white_collar',[(0,.58,.82),(side*.72,.58,1.02),(side*.47,.59,.48)],[(0,1,2)],white,parent=parts['Torso'])
     if role=='pupil_blond':
         for z in (-.65,-.15,.35,.85):R.box('pupil_shirt_stripe',(0,.555,z),(1.95,.018,.10),R.material('pupil_brown_stripe','#d7bd88'),parent=parts['Torso'],bevel=0)
     R.STATE['actor_additions'][actor_name]=[o for o in bpy.data.objects if o not in before]

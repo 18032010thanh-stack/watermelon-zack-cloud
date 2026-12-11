@@ -475,7 +475,9 @@ def make_school(S):
         seated(hero);pose(hero,0,{'arms.swing':60,'head.nod':10},face='worried')
     else:pose(hero,0,{'arms.swing':5},face='worried')
     if key in ('classroom_high','bullies_laugh'):
-        specs=[('kai','pupil_denim',(-2.9,-2.5,.004)),('pizza_guy','pupil_redcap',(0,-3.6,.004)),('ben','pupil_blond',(2.9,-2.5,.004))]
+        # Source F1582: the three pupils crowd immediately behind the seated
+        # hero. Keep these marks through the following reaction cut.
+        specs=[('kai','pupil_denim',(-1.62,-.88,.004)),('pizza_guy','pupil_redcap',(.01,-2.32,.004)),('ben','pupil_blond',(2.00,-1.58,.004))]
         bullies=[S.person(f'bully_{i}',role=role,avatar=av,loc=p,face='grin') for i,(av,role,p) in enumerate(specs)]
         for i,a in enumerate(bullies):
             if key=='bullies_laugh' and i==1:continue
@@ -484,6 +486,7 @@ def make_school(S):
             pose(a,d*.75,{'torso.pitch':-4,'arms.swing':95,'arms.raise':8},face='grin',dur=.12)
         if key=='classroom_high':
             pose(hero,0,{'torso.pitch':20,'head.nod':15,'head.turn':-8,'arms.swing':90},face='worried')
+            bullies[1].layer(lambda a,t:{'head.nod':22,'torso.pitch':10})
             for i,(a,release) in enumerate(zip(bullies,(.35,1.10,1.65))):
                 pose(a,max(0,release-.20),{'rarm.swing':152,'rarm.twist':-36,'torso.twist':-13},face='grin',dur=.10)
                 pose(a,release-.04,{'rarm.swing':91,'rarm.twist':8,'torso.twist':8},face='grin',dur=.08)
@@ -493,20 +496,22 @@ def make_school(S):
                     start=part_anchor(a,release);u=clamp((t-release)/.5);p=mix(start,end,u);p[2]+=2.0*math.sin(math.pi*u)
                     return world(f'boat_{i}',p,(0,-22*math.sin(math.pi*u),90+20*u),scale=(.65,.65,.65))
                 S.prop(f'boat_{i}','paperboat',boat);a.event(release,'paper_boat_release',prop=f'boat_{i}')
-            camera(S,(0,-.9,3.3),(0,11.8,10.2),50,(0,-.9,3.3),(0,11.5,10.0))
+            # Native projection fit at local frame37: desk slab spans x20..1027,
+            # y1295..1785, and the bowed hero's hair x417..700,y842..1107.
+            camera(S,(.0065,2.0,5.848),(-.455,7.84,10.41),50,(.0065,2.0,5.848),(-.455,7.73,10.325))
         else:
             hero.show(0,False);lead=bullies[1]
             lead.key(0,{'root.y':3.8,'root.yaw':0})
-            bullies[0].key(0,{'root.y':1.2});bullies[2].key(0,{'root.y':1.2})
+            bullies[0].key(0,{'root.x':2.2,'root.y':1.2});bullies[2].key(0,{'root.x':-3.0,'root.y':1.2})
             pose(lead,0,{'rarm.swing':78,'rarm.twist':-20,'larm.swing':4,'head.nod':2},face='sus')
             pose(lead,d*.55,{'rarm.swing':87,'rarm.twist':-16,'larm.swing':9,'head.turn':-7},face='sus')
-            camera(S,(0,3.8,3.0),(-.4,12.9,4.7),50,(0,3.8,3.0),(-.38,12.6,4.64))
+            camera(S,(.72,3.8,3.55),(.72,12.65,4.8),50,(.72,3.8,3.55),(.72,12.45,4.77))
     elif key=='friend_turns':
         friend=S.person('friend',role='pupil_greencap',avatar='pizza_guy',loc=(4,.5,.2),face='sus');seated(friend)
         pose(friend,0,{'head.turn':-25,'arms.swing':65},face='sus')
         friend.move(.25,.16,{'root.yaw':-45,'head.turn':0},ease='out')
         pose(hero,.32,{'rarm.swing':75,'rarm.twist':-12,'larm.swing':45,'head.turn':-25},face='worried')
-        camera(S,(2.3,.3,3.6),(13.2,9.8,6.8),50,(2.3,.3,3.6),(12.95,9.6,6.72))
+        camera(S,(2.3,.3,3.4),(9.8,7.6,6.4),50,(2.3,.3,3.4),(9.66,7.47,6.36))
     elif key in ('desk_exile','teacher_orders'):
         teacher=S.person('teacher',loc=(0,0,0),yaw=0,face='sus')
         if key=='desk_exile':
@@ -755,7 +760,11 @@ def make_busroad(S):
         pose(hero,d*.34,{'rarm.swing':88,'larm.swing':15},dur=.1)
         S.prop('ticket','ticket',lambda t:held('ticket','seller','Right Arm',offset=(0,0,-1.1),rot=(0,90,0))
                if t<d*.5 else held('ticket','hero','Right Arm',offset=(0,0,-1.1),rot=(0,90,0)))
-        camera(S,(0,-7,4.4),(3.5,1.4,6.4),48,(0,-7,4.4),(3.0,.4,6.0))
+        # Observed high, near-left view: hero's back in the lower-left;
+        # grey-haired seller is framed behind the upper window bars.
+        camera(S,(0,-7,2.352),(-1.889,.671,9.368),48,
+               (0,-7,2.352),(-1.86,.53,9.28))
+        S.cam.key(0,sx=.05365)
         return
     hero=S.person('hero',loc=(6,0,0))
     driver=S.person('driver',role='driver',avatar='dad',loc=(3.2,8.7,0),yaw=90)
@@ -766,7 +775,10 @@ def make_busroad(S):
         pose(hero,d*.65,{'rarm.swing':95,'head.tilt':6},dur=.12)
         S.prop('ticket','ticket',lambda t:held('ticket','hero','Right Arm',offset=(0,0,-1.1),rot=(0,90,0)))
         driver.show(0,False)
-        camera(S,(5.3,0,4.2),(20,1,5.4),50,(5.3,0,4.2),(19.3,1,5.35))
+        # Low view and a bus parked farther behind the foreground boy: the
+        # roof aligns just below his face, as in the station source frame.
+        bus_track=lambda t:world('bus',(-10.5,0,0))
+        camera(S,(5.3,0,4.7),(20,1,3.1),50,(5.3,0,4.7),(19.7,1,3.1))
     elif key in ('bus_depart','bus_break'):
         hero.show(0,False);driver.show(0,False)
         if key=='bus_depart':
@@ -775,20 +787,23 @@ def make_busroad(S):
         else:
             bus_track=lambda t:world('bus',(0,4+1.2*smooth(t/.25),0))
             camera(S,(0,5,3.8),(-16,31,7.5),50,(0,5.2,3.8),(-15.5,30,7.3))
-        S.action(lambda t:{'bus_wheel_deg':t*280 if key=='bus_depart' else min(t,.25)*100,
+        S.action(lambda t:{'bus_wheel_deg':math.degrees((17*smooth(t/d) if key=='bus_depart' else 1.2*smooth(t/.25))/.989295),
                            'smoke':0 if key=='bus_depart' else .5})
     elif key=='driver_engine':
         hero.show(0,False)
-        pose(driver,0,{'torso.pitch':44,'head.nod':17,'arms.swing':82})
-        pose(driver,d*.42,{'torso.pitch':20,'rarm.swing':120,'larm.swing':55},face='worried')
-        pose(driver,d*.75,{'torso.pitch':38,'arms.swing':80},dur=.1)
-        S.action(lambda t:{'bus_hood_open_deg':-58})
-        close_camera(S,driver,az=50,el=13,size=.68,top=.20,amount=.08)
+        pose(driver,0,{'torso.pitch':18,'head.nod':10,'arms.swing':82})
+        pose(driver,d*.42,{'torso.pitch':11,'rarm.swing':108,'larm.swing':70},face='worried')
+        pose(driver,d*.75,{'torso.pitch':19,'arms.swing':80},dur=.1)
+        # The source bonnet remains closed; a red pipe wrench is the visible
+        # repair action at the front grille (94.85--95.9 seconds).
+        S.prop('engine_wrench','pipe_wrench',lambda t:held('engine_wrench','driver','Right Arm',offset=(0,-.04,-1.02)))
+        # Source sees the driver's back/near shoulder, with the grille left.
+        close_camera(S,driver,az=-50,el=6,size=.68,top=.20,amount=.04)
+        S.cam.key(0,sx=-.08)
     elif key=='driver_defeat':
         hero.show(0,False);driver.key(0,{'root.yaw':0,'root.x':0,'root.y':10})
         pose(driver,.05,'shrug',face='sad')
         pose(driver,d*.46,{'arms.swing':18,'head.nod':10,'head.tilt':-6},face='sad')
-        S.action(lambda t:{'bus_hood_open_deg':-58})
         close_camera(S,driver,az=0,el=4,size=.60,top=.23,amount=.05)
     elif key in ('passengers_push','push_return'):
         # Keep the boy/backpack in this story beat. Three people push the rear
@@ -811,7 +826,7 @@ def make_busroad(S):
         bus_track=lambda t:world('bus',(0,hand_anchor(hero,t)[1]+7.98,0))
         if key=='passengers_push':camera(S,(0,-6.5,3.2),(-15,-32,7.4),50,(0,-3.1,3.2),(-15,-28.6,7.4))
         else:camera(S,(0,-6,3.2),(-16,-37,8.0),50,(0,-2.6,3.2),(-16,-33.6,8.0))
-        S.action(lambda t:{'bus_wheel_deg':t*42})
+        S.action(lambda t:{'bus_wheel_deg':math.degrees((hand_anchor(hero,t)[1]-hand_anchor(hero,0)[1])/.989295)})
     elif key=='bus_blame':
         driver.show(0,False);hero.key(0,{'root.x':6,'root.y':2,'root.yaw':0})
         crowd=villagers(S,[(5.2,-3.0,0),(10.0,1.1,0),(10.0,-3.6,0)],face='angry')
@@ -830,17 +845,21 @@ def clap(a,t,d,phase=0):
 
 def make_townhall(S):
     key=S.spec['action'];d=S.duration
-    mayor=S.person('mayor',role='leader',loc=(0,-3,2),face=None)
+    mayor=S.person('mayor',role='leader',loc=(.25,-3,2),face=None)
     pose(mayor,0,{'rarm.swing':75,'larm.swing':25})
     pose(mayor,.18,{'rarm.swing':130,'rarm.twist':-22,'head.nod':-5},face='angry' if key=='mayor_bans' else 'talk')
-    pose(mayor,d*.53,{'rarm.swing':100,'larm.swing':97,'arms.raise':10},dur=.12)
+    if key!='festival_banner':pose(mayor,d*.53,{'rarm.swing':100,'larm.swing':97,'arms.raise':10},dur=.12)
     if key in ('mayor_wide','mayor_declare','festival_banner','mayor_bans'):
         crowd=villagers(S,[(-5,8,0),(-1.5,10,0),(3,8,0),(6.5,11,0)],yaw=180)
         if key=='mayor_wide':
-            camera(S,(0,-2,5.7),(2,23,8.6),50,(0,-2,5.7),(1.8,22,8.3))
+            camera(S,(0,-2,5.3),(2,23,8.6),50,(0,-2,5.3),(1.8,22,8.3))
         elif key=='festival_banner':
-            pose(mayor,.2,'both_arms_up',face='talk')
-            camera(S,(0,-8,10.5),(0,21,11.6),50,(0,-8,10.5),(0,20,11.5))
+            mayor.key(0,{'root.x':-1.1})
+            open_arms=A._full('neutral')
+            open_arms.update({'arms.raise':87,'arms.swing':0,'arms.twist':0,'head.nod':-4})
+            pose(mayor,.20,open_arms,face='talk',dur=.16)
+            mayor.nospring(['larm','rarm'],0,d)
+            camera(S,(0,-6.7,10.704),(0,10.331,4.618),73.952,(0,-6.7,10.704),(0,10.181,4.598))
         else:
             if key=='mayor_bans':pose(mayor,.1,'point',face='angry')
             camera(S,(0,-1.8,5.4),(0,13.5,7.2),50,(0,-1.8,5.4),(0,13,7.1))

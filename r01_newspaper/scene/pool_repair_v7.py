@@ -211,9 +211,9 @@ def animate_float(scene,data,root):
     n=len(data['frames']);fps=data['fps']
     for frame in range(1,n+1):
         u=(frame-1)/max(1,n-1)
-        # +.60 world X moves the entire float left in this camera; the native
-        # first frame otherwise cropped the beak and glasses completely.
-        root.location.x=-3.45+1.50*u
+        # Source F1855 begins with the duck heavily cropped at image right.
+        # Its 1.5-stud entry is preserved; V8 moves the whole drift 0.27 right.
+        root.location.x=-3.72+1.50*u
         root.location.y=-1.30+.05*u
         root.rotation_euler.z=math.radians(-1.0+3.0*u)
         root.keyframe_insert(data_path='location',index=0,frame=frame)

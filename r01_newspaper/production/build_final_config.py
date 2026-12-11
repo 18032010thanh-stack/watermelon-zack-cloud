@@ -312,7 +312,7 @@ def build(args):
               "samples": args.samples, "quality": "final", "dof": 0, "blur": 0,
               "render_profile": args.render_profile,
               "assemble": args.phase == "final", "assembly_kind": "story", "keep_frames": False,
-              "artifact_keep_proof_frames": False, "expected_total_frames": EXPECTED_FRAMES,
+              "artifact_keep_proof_frames": args.phase == "final", "expected_total_frames": EXPECTED_FRAMES,
               "source_duration_seconds": EXPECTED_FRAMES / 30,
               "audio_mode": "separate_local_mux_after_audio_cue_hash_freeze",
               "runtime": {"blender_version": BLENDER_VERSION, "author_pin": AUTHOR_PIN,
@@ -620,7 +620,7 @@ def main():
     build_parser.add_argument("--out", type=Path, required=True)
     build_parser.add_argument("--task-id")
     build_parser.add_argument("--branch", default=BRANCH)
-    build_parser.add_argument("--render-profile", choices=["author_final", "screen_trace_off"], default="author_final")
+    build_parser.add_argument("--render-profile", choices=["author_final", "screen_trace_off", "shadow_budget_1_6"], default="author_final")
     build_parser.add_argument("--samples", type=int, default=24)
     build_parser.add_argument("--batch-seconds", type=int, default=1500)
     build_parser.add_argument("--risk-spec", type=Path)

@@ -46,14 +46,8 @@ def denim(name,skin=False):
 
 
 def _bun(rig,color,name):
-    hair=E.attach_native_accessory(rig,'mom','Hair Bun',color,name)
-    hair.data=hair.data.copy()
-    # The original mesh has long loose front strands. Raise those existing
-    # vertices above the eyes without adding substitute hair primitives.
-    for v in hair.data.vertices:
-        if v.co.z<.16 and v.co.y>.05:v.co.z=.16+(v.co.z-.16)*.12
-    hair.location=(0,-.12,.03)
-    return hair
+    from acquired_hair_v8 import high_bun
+    return high_bun(rig,name,color)
 
 
 def style_actor(rig,name,data):
@@ -106,14 +100,9 @@ def dress_opening(interior):
     # blank house wall to the source's compact planted pavement edge.
     R.place('1353190583',(-1.3,12.4,0),scale=.70)
     R.place('14874085291',(4.0,13.2,0),scale=.75,yaw=180)
-    # Keep the imported food geometry, but omit the cloth and spare cups so
-    # the close insert reads as one breakfast plate on a wooden table.
+    # The acquired single plate retains actual food component topology. This
+    # removes the unrelated checkered serving tray and spare drinks entirely.
     R.hide_tree(interior['breakfast_setting_dad'],True)
-    root=interior['breakfast_setting_mom']
-    root.location.x+=.4;root.location.y+=1.10
-    for o in root.children_recursive:
-        if o.type!='MESH':continue
-        # Acquisition has separate named food/utensil objects. Named inspection
-        # below is intentionally conservative; no mesh is regenerated.
-        if any(word in o.name.lower() for word in ('cloth','napkin','mug','glass','cup','fork','knife')):
-            o.hide_render=True
+    R.hide_tree(interior['breakfast_setting_mom'],True)
+    import breakfast_repair_v8
+    R.STATE['opening_breakfast_plate']=breakfast_repair_v8.plate((1002.18613,4.12148,3.13))

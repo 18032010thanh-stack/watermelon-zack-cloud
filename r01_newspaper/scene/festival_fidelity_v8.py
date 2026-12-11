@@ -78,10 +78,10 @@ def style_actor(R, rig, actor_name, data):
         # only its purple/green palette changes to the source's four colours.
         nt = ma.node_tree; bs = nt.nodes['Principled BSDF']
         image = next(n for n in nt.nodes if n.type == 'TEX_IMAGE')
-        rgb = nt.nodes.new('ShaderNodeSeparateRGB')
+        rgb = nt.nodes.new('ShaderNodeSeparateColor'); rgb.mode = 'RGB'
         nt.links.new(image.outputs['Color'], rgb.inputs[0])
         green = nt.nodes.new('ShaderNodeMath'); green.operation = 'GREATER_THAN'
-        nt.links.new(rgb.outputs['G'], green.inputs[0]); green.inputs[1].default_value = .07
+        nt.links.new(rgb.outputs['Green'], green.inputs[0]); green.inputs[1].default_value = .07
         tc = nt.nodes.new('ShaderNodeTexCoord'); xyz = nt.nodes.new('ShaderNodeSeparateXYZ')
         nt.links.new(tc.outputs['Generated'], xyz.inputs[0])
         side = nt.nodes.new('ShaderNodeMath'); side.operation = 'GREATER_THAN'

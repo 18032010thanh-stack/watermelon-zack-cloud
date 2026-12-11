@@ -163,7 +163,7 @@ def _asset(name,model_id,loc,scale=1,yaw=0):
 
 
 
-def _school_desk(name,loc,yaw=180):
+def _school_desk(name,loc,yaw=180,footprint=(1,1)):
     root=_asset(name,DESK,loc,yaw=yaw)
     # Preserve the acquired model's geometry; assign wood only to its original brown-colored panels.
     cache=R.STATE.setdefault('full_school_desk_mesh_copies',{})
@@ -180,6 +180,9 @@ def _school_desk(name,loc,yaw=180):
                     if color[0]>.20 and color[0]>color[1]*1.2 and color[1]>color[2]*1.4:face.material_index=index
             cache[source_name]=me
         ob.data=cache[source_name]
+    # A measured XY fit preserves every acquired desk/chair component and its
+    # seat/table height. Corridor callers retain the same native footprint.
+    root.scale.x*=footprint[0];root.scale.y*=footprint[1]
     return root
 
 
@@ -591,14 +594,14 @@ def _paper_boat(name,loc):
 
 def classroom(scene,data):
     before=_capture();handles={}
-    floor=_grain_wood('class_parquet','#70422f','#a46948')
+    floor=_grain_wood('class_parquet','#793f3d','#b17066')
     cream=R.noise('full_class_wall','#d5c1a1','#e9d6b7',4,.92,.05)
     timber=_grain_wood('class_panels','#633d27','#8e5e3d')
     trim=R.material('full_class_trim','#eadcc5',.7)
     R.box('class_floor',(0,-5,-.16),(25,34,.3),floor)
     # Alternate small slat directions to read as the reference's wooden parquet, not stone tiles.
     rng=random.Random(73014)
-    palettes=[('#6d3c29','#a16b49'),('#75452f','#aa7150'),('#70402b','#a36a48'),('#784934','#ad7957')]
+    palettes=[('#793e3d','#ae6d65'),('#874c46','#bb7c70'),('#7e4540','#b37168'),('#8b514d','#be8177')]
     meshes=[([],[]) for _ in palettes]
     block=3.0;slat=block/4;gap=.026
     for ix in range(8):
@@ -612,11 +615,9 @@ def classroom(scene,data):
     for i,((vertices,faces),(c1,c2))in enumerate(zip(meshes,palettes)):
         R.mesh('class_parquet_slats_'+str(i),vertices,faces,_grain_wood('parquet_slat_'+str(i),c1,c2))
     def wood_panels(y):
-        R.box('class_wainscot',(0,y+.2,1.9),(23.5,.14,3.8),timber)
-        for x in range(-11,12,3):R.box('class_panel_stile',(x,y+.31,1.9),(.11,.1,3.8),trim,bevel=.01)
-        R.box('class_wainscot_cap',(0,y+.32,3.85),(24,.17,.18),timber)
-        for x in [-11.4,-6,0,6,11.4]:R.box('class_fullheight_timber',(x,y+.23,7.1),(.18,.22,6.4),timber,bevel=.012)
-        R.box('class_upper_timber_rail',(0,y+.23,10.3),(23.5,.22,.24),timber,bevel=.012)
+        # Source lower wall has broad timber rails framing cream infill.
+        for x in range(-12,13,3):R.box('class_panel_stile',(x,y+.27,2.05),(.25,.30,4.1),timber,bevel=.012)
+        for z in (.15,1.95,3.9):R.box('class_wainscot_rail',(0,y+.28,z),(24,.31,.25),timber,bevel=.012)
     _wall('class_back',(0,-19.2,6),(24,.4,12),cream,(0,-19,0),(0,1,0),lambda:wood_panels(-19))
     _wall('class_front',(0,9.2,6),(24,.4,12),cream,(0,9,0),(0,-1,0))
     for side in [-1,1]:
@@ -648,11 +649,11 @@ def classroom(scene,data):
         R.sphere('class_window_hill_'+str(i),(xx,yy,-3),(sx,sy,sz),hills,sub=2)
     for i,(xx,yy,sc) in enumerate([(-21,-14,1.5),(-26,-5,1.7),(-20,8,1.3),(-36,15,2.2),(-38,-20,2.0),(-49,-10,2.1),(-56,24,2.4),(-58,-37,2.1),(-42,40,2.0)]):
         R.tree(xx,yy,scale=sc,seed=817+i)
-    handles['hero_desk']=_school_desk('classroom_hero_desk',(0,.8,0))
+    handles['hero_desk']=_school_desk('classroom_hero_desk',(0,1.4535,0),footprint=(1.212,1.0215))
     desks=[]
     for y in [-5,-10,-15]:
-        for x in [-5,5]:desks.append(_school_desk('classroom_background_desk',(x,y,0)))
-    desks.append(_school_desk('bestfriend_desk',(4,1.3,0)))
+        for x in [-4.5,0,4.5]:desks.append(_school_desk('classroom_background_desk',(x,y,0),footprint=(1.212,1.0215)))
+    desks.append(_school_desk('bestfriend_desk',(4,1.9535,0),footprint=(1.212,1.0215)))
     handles['classroom_desks']=desks
     _asset('class_bookshelf',BOOKSHELF,(8.5,-17.1,0),scale=.72,yaw=180)
     _asset('class_clock',CLOCK,(0,-18.77,10.5),scale=.9,yaw=90)
@@ -673,7 +674,7 @@ def classroom(scene,data):
     R.fill_light((-10,-3,9),(0,-4,4),850,6)
     for ob in bpy.data.objects:
         if ob not in before and ob.type=='LIGHT':ob.data.color=(1.0,.92,.80)
-    return _tag_new('classroom',before,handles,{'hero':[0,0,.2],'hero_desk_root':[0,.8,0],'desk_yaw_deg':180,'bully_marks':[[-4,-3,0],[0,-3,0],[4,-3,0]],'bestfriend':[4,.5,0],'back_rows_y':[-5,-10,-15],'camera_side':'+Y','paper_boats':'Three acquired vinish.dev folded meshes; root runtime owns their world/held animation.'})
+    return _tag_new('classroom',before,handles,{'hero':[0,0,.2],'hero_desk_root':[0,1.4535,0],'desk_yaw_deg':180,'desk_xy_fit':[1.212,1.0215],'bully_marks':[[-1.62,-.88,0],[.01,-2.32,0],[2,-1.58,0]],'bestfriend':[4,.5,0],'back_rows_y':[-5,-10,-15],'camera_side':'+Y','paper_boats':'Three acquired vinish.dev folded meshes; root runtime owns their world/held animation.'})
 
 
 def corridor(scene,data):

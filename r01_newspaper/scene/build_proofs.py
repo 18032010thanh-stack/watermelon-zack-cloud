@@ -36,7 +36,8 @@ def opening(anim):
         read_pose(a,i)
         a.key(0,{'root.ground':0,'root.z':.2,'legs.swing':87,'head.nod':22})
         if i==0:
-            a.key(0,{'larm.swing':112,'larm.twist':42,'rarm.swing':35,'head.nod':6})
+            a.key(0,{'larm.swing':95,'larm.raise':-48,'larm.twist':42,
+                     'rarm.swing':35,'head.nod':6})
         else:
             readers.append(a.name)
     for i,(x,y,av) in enumerate([(1998.3,0,'teacher'),(2001,.5,'principal'),(2003.7,1,'mom')]):

@@ -148,11 +148,8 @@ def busroad(scene, data):
     R.place('14874085291',(11,-10,0),scale=.75,yaw=90)
     # Same road world; the ticket-office shot enables the station frontage.
     if any(p.get('kind')=='ticket' for p in data['r01'].get('props',[])):
-        R.place('8881398029',(0,-15,0),scale=.4)
-        R.box('ticket_counter',(0,-6,3),(7,1.6,.35),R.wood('counterwood','#765331','#af895b'))
-        label('VÉ XE',(0,-6.8,6.5),1.0,'#f5df9c')
-        R.box('ticket_sign_backing',(0,-6.92,6.5),(7,.22,1.8),R.wood('ticket_sign_wood','#713f32','#9d6250'))
-        for x in (-3.4,3.4):R.box('ticket_booth_post',(x,-6.95,3.2),(.24,.3,6.4),R.wood('ticket_sign_wood','#713f32','#9d6250'))
+        import ticket_booth_v8
+        ticket_booth_v8.build(R,data)
     sign=label('RỜI THỊ TRẤN',(8.5,16,5.0),.72,'#f6eed4')
     R.box('road_sign_back',(8.5,15.86,5.0),(7.8,.22,2.15),R.material('road_sign','#376f5d'))
     for x in [5.0,12.0]:R.cyl('sign_post',(x,16,2.4),.12,4.8,R.material('post','#a6a9a1'))
@@ -330,6 +327,9 @@ def crowd_shout_material(rig):
 
 def style_actor(rig, actor_name, data):
     role=data.get('r01',{}).get('cast_roles',{}).get(actor_name)
+    if actor_name=='seller':
+        import ticket_booth_v8
+        if ticket_booth_v8.style_seller(R,rig,actor_name,data):return
     if role=='clown':
         import festival_fidelity_v8
         if festival_fidelity_v8.style_actor(R,rig,actor_name,data):
@@ -469,11 +469,10 @@ def story_prop(spec):
                 c=attr.data[poly.loop_start].color
                 if min(c[:3])>.62:
                     for li in poly.loop_indices:attr.data[li].color=(1.0,.69,0,1)
-        # Source model has integrated wheels; frame state moves the complete model.
-        hood=R.empty('bus_hood_hinge',(0,6.3,3.8),root)
-        # The native bus already supplies a supported closed hood.  The old
-        # added slab sliced into it when animated and is removed.
-        R.STATE['set_handles']['bus_hood']=hood
+        # Keep the source-observed closed bonnet and animate real acquired
+        # tire/rim geometry instead of the importer's boxed tire unions.
+        import bus_motion_v8
+        bus_motion_v8.build(R,a,root)
         R.STATE['bus_engine_smoke']=[]
         for i in range(6):
             ma=R.noise('bus_engine_smoke_'+str(i),'#38454b','#849093',3.0,1,.15)
@@ -481,6 +480,9 @@ def story_prop(spec):
             cloud=R.sphere('bus_engine_smoke_'+str(i),(0,7,4.4),(.4,.33,.27),ma,root,sub=2)
             cloud.visible_shadow=False
             R.STATE['bus_engine_smoke'].append(cloud)
+    elif kind=='pipe_wrench':
+        import bus_motion_v8
+        bus_motion_v8.pipe_wrench(R,root)
     elif kind=='cup':
         import full_interior_sets as I
         a=I.teacup_asset('animated_teacup',(0,0,0),height=.65,saucer=spec.get('saucer',True));a.parent=root
@@ -592,7 +594,9 @@ def update(scene,rigs,data):
     if 'accusation' in H:R.hide_tree(H['accusation'],not bool(ch.get('accusation_visible',0)))
     if 'clock_hour' in H:H['clock_hour'].rotation_euler.y=math.radians(ch.get('clock_hour_deg',150))
     if 'clock_minute' in H:H['clock_minute'].rotation_euler.y=math.radians(ch.get('clock_minute_deg',0))
-    if 'bus_hood' in H:H['bus_hood'].rotation_euler.x=math.radians(ch.get('bus_hood_open_deg',0))
+    if 'bus_wheels_v8' in H:
+        import bus_motion_v8
+        bus_motion_v8.update(R,ch)
     for i,ob in enumerate(R.STATE.get('bus_engine_smoke',[])):
         amount=ch.get('smoke',0);ob.hide_render=amount<=0
         u=(i/6+t*.25)%1
@@ -619,6 +623,9 @@ def update(scene,rigs,data):
             q=(scene.camera.location-ob.matrix_world.translation).to_track_quat('Z','Y')
             if ob.parent:q=ob.parent.matrix_world.to_quaternion().inverted()@q
             ob.rotation_euler=q.to_euler()
+    if R.STATE['variant']=='townhall':
+        import townhall_fidelity_v8
+        townhall_fidelity_v8.update(R,t,data)
     if R.STATE['variant']=='festival_dam':
         R.update_climax_state(scene,t,ch.get('gate_open',0),ch.get('flow_u',ch.get('gate_open',0)),
                              ch.get('flood',0),ch.get('fire',0),ch.get('smoke',ch.get('fire',0)),ch.get('stage_fire',0))

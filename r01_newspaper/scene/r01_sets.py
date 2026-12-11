@@ -468,14 +468,34 @@ def style_actor(rig,actor_name,data):
         if role=='courier':
             box('cap_brim',(0,.6,.65),(1.8,.7,.14),black,parent=head,bevel=.12)
         else:
-            blue=material('collar','#162a62');red=material('neckerchief','#bd242b')
-            mesh('sailor_collar_left',[(-.94,.57,.93),(-.66,.57,.93),(.12,.57,.13),(-.12,.57,.13)],[(0,1,2,3)],blue,parent=torso)
-            mesh('sailor_collar_right',[(.94,.57,.93),(.66,.57,.93),(-.12,.57,.13),(.12,.57,.13)],[(0,1,2,3)],blue,parent=torso)
-            curve('neckerchief_band',[(-.52,.61,.82),(0,.62,.22),(.52,.61,.82)],.055,red,parent=torso)
-            sphere('neckerchief_knot',(0,.64,.22),(.13,.07,.12),red,torso,sub=2)
-            mesh('neckerchief_tail',[(0,.62,.17),(-.13,.62,-.34),(0,.63,-.53),(.13,.62,-.34)],[(0,1,2,3)],red,parent=torso)
+            # F1855/F3270: a shallow fabric sailor collar and two hanging cloth
+            # ends. Fit garment surfaces to the native torso; no rope/pendant.
+            blue=material('hero_sailor_navy','#132465',.84)
+            red=material('hero_neckerchief_cloth','#c91425',.86)
+            white=material('hero_collar_piping','#f8f8f3',.85)
+            skin=material('hero_neck_opening','#ebc766',.82)
+            def fabric(name,verts,faces,ma):
+                direction=-1 if name.startswith('back_') else 1
+                faces=[tuple(reversed(f)) if (Vector(verts[f[1]])-Vector(verts[f[0]])).cross(Vector(verts[f[2]])-Vector(verts[f[0]])).y*direction<0 else f for f in faces]
+                ob=mesh(name,verts,faces,ma,parent=torso)
+                solid=ob.modifiers.new('cloth_edge_thickness','SOLIDIFY');solid.thickness=.006;solid.offset=0
+                ob['r01_garment_fit']='Native R6 torso surface; source-observed sailor cloth silhouette'
+                return ob
+            def ribbon(name,path,width,depth,ma):
+                verts=[(x,depth,z+side*width/2) for x,z in path for side in (-1,1)]
+                return fabric(name,verts,[(2*i,2*i+2,2*i+3,2*i+1) for i in range(len(path)-1)],ma)
+            collar=[(-.98,.95),(-.74,.78),(-.46,.63),(-.18,.54),(0,.53),(.18,.54),(.46,.63),(.74,.78),(.98,.95)]
+            # The small exposed neck opening sits beneath the real head mesh.
+            fabric('sailor_neck_opening',[(-.78,.523,1.02),(.78,.523,1.02),(.38,.523,.77),(0,.523,.61),(-.38,.523,.77)],[(0,1,2,3,4)],skin)
+            ribbon('sailor_collar_front',collar,.18,.535,blue)
+            ribbon('sailor_collar_white_piping',[(x,z-.015) for x,z in collar],.022,.543,white)
+            ribbon('neckerchief_folded_band',[(-.67,.61),(-.50,.46),(-.27,.40),(0,.405),(.27,.40),(.50,.46),(.67,.61)],.085,.552,red)
+            fabric('neckerchief_knot',[(-.085,.563,.48),(.075,.563,.48),(.09,.568,.355),(-.065,.568,.35),(0,.584,.415)],[(0,1,4),(1,2,4),(2,3,4),(3,0,4)],red)
+            fabric('neckerchief_tail_left',[(-.055,.563,.41),(-.12,.566,.20),(-.15,.558,-.05),(-.075,.554,-.13),(.005,.563,.05),(.035,.566,.39),(-.04,.578,.15)],[(0,1,6),(1,2,6),(2,3,6),(3,4,6),(4,5,6),(5,0,6)],red)
+            fabric('neckerchief_tail_right',[(.025,.568,.405),(.13,.568,.20),(.19,.559,-.14),(.115,.554,-.32),(.04,.562,-.20),(-.025,.566,.39),(.075,.581,.12)],[(0,1,6),(1,2,6),(2,3,6),(3,4,6),(4,5,6),(5,0,6)],red)
             # Back sailor collar and two straps stay attached to torso motion.
-            box('back_collar',(0,-.54,.65),(1.75,.08,.6),blue,parent=torso)
+            fabric('back_collar',[(-.88,-.52,1.015),(.88,-.52,1.015),(.88,-.52,.42),(-.88,-.52,.42)],[(0,1,2,3)],blue)
+            fabric('back_collar_white_piping',[(-.81,-.528,.99),(-.79,-.528,.99),(-.79,-.528,.48),(.79,-.528,.48),(.79,-.528,.99),(.81,-.528,.99),(.81,-.528,.46),(-.81,-.528,.46)],[(0,1,2,7),(2,3,6,7),(3,4,5,6)],white)
             from imported_props_v7 import backpack as imported_backpack
             imported_backpack(sys.modules[__name__],loc=(0,-.88,-.95),parent=torso)
     if role=='baker':
@@ -538,9 +558,9 @@ def setup_props(rigs,data):
     for n in data.get('r01',{}).get('readers',[]):
         paper(n,rigs[n],data['r01'].get('newspapers',{}).get(n,'news_opening.png'))
     if STATE['proof']=='opening':
-        # OP03: mother drinks while father reads. Reuse the acquired tea cup.
-        import full_interior_sets as I
-        STATE['breakfast_drinking_cup']=I.teacup_asset('opening_mom_drinking_cup',height=.43,saucer=False)
+        # OP03 source hand prop is a blue/white gable-top milk carton.
+        import breakfast_repair_v8
+        STATE['breakfast_drinking_cup']=breakfast_repair_v8.carton()
     if STATE['proof']=='baker':
         for n,r,h in [('bottom',1.55,.95),('middle',1.15,.8),('top',.72,.65)]:cake_tier(n,r,h)
     STATE['rigs']=rigs
@@ -563,8 +583,8 @@ def update(scene,rigs,data):
         opening_fidelity_v8.update_paper(f)
         cup=STATE['breakfast_drinking_cup']
         hand=rigs['breakfast_0']['parts']['Left Arm']
-        cup.location=hand.matrix_world @ Vector((0,.23,-.85))
-        cup.rotation_euler=(0,0,0)
+        import breakfast_repair_v8
+        breakfast_repair_v8.update_carton(cup,hand)
     if proof=='baker':
         for ob in STATE['baker_front']:hide_tree(ob,f<30)
         cf=data.get('r01',{}).get('cake_frames',[])

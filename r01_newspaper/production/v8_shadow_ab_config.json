@@ -1,0 +1,101 @@
+{
+  "task_id": "r01_v8_native_shadow_budget_ab",
+  "phase": "native_shadow_budget_ab",
+  "fps": 30,
+  "resolution": "1080x1920",
+  "samples": 24,
+  "quality": "final",
+  "dof": 0,
+  "blur": 0,
+  "render_profile": "author_final",
+  "assemble": false,
+  "execution_authorized": true,
+  "final_video_authorized": true,
+  "keep_frames": true,
+  "visual_status": "NOT_REVIEWED",
+  "profile_selection": "PENDING_SAME_WORKER_A_B_REVIEW",
+  "purpose": "Same-worker baseline plus shadow_budget_1_6: rays3 to1 and steps12 to6 only. Native1080,24 samples,High bloom,full shadow resolution and raytracing unchanged. Six consecutive frames each, distinct Blender subprocesses. Additional wet frame is a diagnostic, not a controlled timing comparison.",
+  "freeze_note": "Refresh every bake hash from the final gate3 snapshot before merging. Do not publish this diagnostic file by itself. For motion-stage use, replace each frame_list with matching inclusive start/end without changing scope.",
+  "jobs": [
+    {
+      "id": "shadow_pool_author_final",
+      "proof": "story",
+      "shot_id": "F1855",
+      "bake": "bakes/story/F1855.json",
+      "bake_sha256": "31462e9cac013a08b57a11c0e1e9bb80a624a2830530a38625040721ed5e65b3",
+      "frame_list": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "render_profile": "author_final",
+      "render_variant": "shadow_ab_author_final",
+      "proof_frames": [
+        16,
+        18,
+        21
+      ]
+    },
+    {
+      "id": "shadow_pool_shadow_budget_1_6",
+      "proof": "story",
+      "shot_id": "F1855",
+      "bake": "bakes/story/F1855.json",
+      "bake_sha256": "31462e9cac013a08b57a11c0e1e9bb80a624a2830530a38625040721ed5e65b3",
+      "frame_list": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "render_profile": "shadow_budget_1_6",
+      "render_variant": "shadow_ab_shadow_budget_1_6",
+      "proof_frames": [
+        16,
+        18,
+        21
+      ]
+    },
+    {
+      "id": "shadow_wet_diagnostic",
+      "proof": "story",
+      "shot_id": "F4462",
+      "bake": "bakes/story/F4462.json",
+      "bake_sha256": "25dfef2f24407ff6705123b35c5a416a8d9d69de3551d3209a606fe049ac6e83",
+      "frame_list": [
+        20
+      ],
+      "render_profile": "shadow_budget_1_6",
+      "render_variant": "shadow_budget_1_6_diagnostic"
+    }
+  ],
+  "batches": [
+    {
+      "id": "shadow_same_worker_pool",
+      "jobs": [
+        "shadow_pool_author_final",
+        "shadow_pool_shadow_budget_1_6"
+      ]
+    },
+    {
+      "id": "shadow_wet_diagnostic",
+      "jobs": [
+        "shadow_wet_diagnostic"
+      ]
+    }
+  ],
+  "timing_plan": {
+    "same_worker": true,
+    "sequential_baseline_then_candidate": true,
+    "exclude_first_frame_from_following_frame_comparison": true,
+    "report_author_build_and_callback_prop_setup_separately": true,
+    "profile_selection_automatic": false,
+    "baseline_observed_prior_following_frame_mean": 69.2025928,
+    "batch_duration_note": "At unchanged prior pool speed, 12 frames are about15 minutes plus runtime setup; current corrected geometry and actual candidate speed remain unmeasured."
+  }
+}

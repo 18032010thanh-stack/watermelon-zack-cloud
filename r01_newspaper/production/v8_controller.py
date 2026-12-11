@@ -215,6 +215,14 @@ def run_batch(args):
                "request_sha256": digest(args.request), "config_sha256": digest(config_path),
                "repo_head": os.environ.get("GITHUB_SHA"), "run_id": os.environ.get("GITHUB_RUN_ID"),
                "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"), "jobs": [], "visual_status": "NOT_REVIEWED"}
+    cpu_info = Path("/proc/cpuinfo")
+    cpu_model = next((line.split(":", 1)[1].strip() for line in cpu_info.read_text().splitlines()
+                      if line.startswith("model name")), None) if cpu_info.exists() else None
+    receipt["worker"] = {"runner_name": os.environ.get("RUNNER_NAME"),
+                         "runner_os": os.environ.get("RUNNER_OS"),
+                         "runner_arch": os.environ.get("RUNNER_ARCH"),
+                         "logical_cpus": os.cpu_count(), "cpu_model": cpu_model,
+                         "job_execution": "Sequential subprocesses on this one matrix worker"}
     write_json(args.out / "request_snapshot.json", request)
     for job_id in batch["jobs"]:
         started = time.monotonic()

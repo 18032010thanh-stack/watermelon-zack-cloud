@@ -1,0 +1,18 @@
+{
+  "milk_carton": {
+    "creator": "Grab3D",
+    "license": "CC0-1.0",
+    "source_url": "https://grab3d.com/models/food/milk-carton/",
+    "source_sha256": "f6df452d4c5fd5092c95e4e15150b6dc86eb48858fd47a5162b67aa9ddaa1c4b",
+    "adaptation": "Original carton body, gable, seal, cap and water-drop mesh retained. Tumbler and cow pictogram omitted. Shorter/wider proportions, cap reflected to visible roof slope, recolored white/cyan."
+  },
+  "breakfast_plate": {
+    "creator": "Jarlan Perez",
+    "license": "CC-BY-3.0",
+    "source_url": "https://poly.pizza/m/2N4SPXmrqmm",
+    "source_file": "../breakfast_jarlanperez.glb",
+    "source_sha256": "194c58c70151679059812462e8a82936b7634405d21ce978cdd6c4e960f71265",
+    "adaptation": "Original plate, one egg white/yolk, two bacon strips and butter meshes retained. Original toast perimeter reshaped circular as a pancake. Each acquired component fitted/repositioned; tray, cups, cutlery and spare foods omitted."
+  },
+  "exact_source_assets": false
+}

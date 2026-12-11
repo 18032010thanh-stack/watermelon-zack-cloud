@@ -148,8 +148,8 @@ def build_dam_reveal(R, data):
     # The lowest right stone extends slightly below the header, masking the
     # closed panel's top-right corner as in the source. The gate itself stays
     # at the same transform and keeps its existing update state.
-    for row, (z, radius) in enumerate(((12.05, 1.10), (13.72, .91),
-                                      (15.33, .95), (17.05, 1.04))):
+    for row, (z, radius) in enumerate(((11.88,.83),(13.20,.78),
+                                      (14.55,.84),(15.90,.78),(17.24,.83))):
         for side in (-1, 1):
             facings.append(_rock_face(R, root, side, row, z, radius, material))
 
@@ -174,12 +174,23 @@ def build_dam_reveal(R, data):
         nt.links.new(geo.outputs['Position'],sep.inputs['Vector'])
         nt.links.new(sep.outputs['Z'],depth.inputs['Value'])
         nt.links.new(depth.outputs['Result'],ramp.inputs[0])
-        nt.links.new(ramp.outputs['Color'],bs.inputs['Base Color'])
-        nt.links.new(ramp.outputs['Color'],bs.inputs['Emission Color'])
-        bs.inputs['Emission Strength'].default_value=.38
-        bs.inputs['Metallic'].default_value=.03
-        bs.inputs['Roughness'].default_value=.12
-        bs.inputs['Transmission Weight'].default_value=.06
+        ripple=nt.nodes.new('ShaderNodeTexNoise');ripple.inputs['Scale'].default_value=2.8
+        ripple.inputs['Detail'].default_value=3.0;ripple.inputs['Roughness'].default_value=.6
+        nt.links.new(geo.outputs['Position'],ripple.inputs['Vector'])
+        values=nt.nodes.new('ShaderNodeMapRange')
+        values.inputs['To Min'].default_value=.55;values.inputs['To Max'].default_value=1.25
+        nt.links.new(ripple.outputs['Fac'],values.inputs['Value'])
+        color=nt.nodes.new('ShaderNodeMixRGB');color.blend_type='MULTIPLY';color.inputs[0].default_value=1
+        nt.links.new(ramp.outputs['Color'],color.inputs[1]);nt.links.new(values.outputs['Result'],color.inputs[2])
+        nt.links.new(color.outputs[0],bs.inputs['Base Color'])
+        nt.links.new(color.outputs[0],bs.inputs['Emission Color'])
+        bump=nt.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.26;bump.inputs['Distance'].default_value=.12
+        nt.links.new(ripple.outputs['Fac'],bump.inputs['Height']);nt.links.new(bump.outputs['Normal'],bs.inputs['Normal'])
+        bs.inputs['Emission Strength'].default_value=.16
+        bs.inputs['Metallic'].default_value=.14
+        bs.inputs['Roughness'].default_value=.07
+        bs.inputs['Coat Weight'].default_value=.8
+        bs.inputs['Transmission Weight'].default_value=.18
     result = {'root': root, 'structural': structural, 'facings': facings,
               'water': water, 'hidden_original_names': hidden,
               'scope': 'dam_reveal only', 'gate_transform_changed': False,
