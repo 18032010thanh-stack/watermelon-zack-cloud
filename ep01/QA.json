@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "episode_id": "EP01_DISCIPLINE_MOTIVATION",
-  "revision": "r06",
-  "stage": "G3_REVIEW_MEDIA_COMPLETION_WITH_R06_EXIT_REPAIR",
+  "revision": "r07",
+  "stage": "G3_R07_SCOPED_MOTION_RETEST",
   "status_values": [
     "PASS",
     "FAIL",
@@ -14,9 +14,9 @@
   "audio_rights_status": "AUDIO_RELEASE_BLOCKED",
   "full_render_authorization": true,
   "gates": {
-    "G1_stills": "NOT_TESTED",
+    "G1_stills": "PASS",
     "G2_motion_proofs": "FAIL",
-    "G3_full_preview": "NOT_TESTED",
+    "G3_full_preview": "FAIL",
     "G4_native_render": "NOT_TESTED",
     "G5_final_review": "NOT_TESTED"
   },
@@ -207,10 +207,10 @@
         0,
         1107
       ],
-      "observed": "Source music mix contains prior-story SFX; no verified clean music file or publication rights.",
+      "observed": "Only original reference composite is available; no verified clean music stem, so prior-story effects have not been cleared from the new story mix. Publication rights are tracked separately in audio_rights_status.",
       "module": "audio",
       "status": "OPEN",
-      "fix": "Obtain exact clean music master; keep source mix private and labeled internal reference."
+      "fix": "Obtain the same clean music master or a lawful separation, then verify artefacts and the full mix by ear. Keep reference composite private; publication clearance is independent of technical review."
     },
     {
       "id": "A02",
@@ -300,13 +300,17 @@
         783,
         798
       ],
-      "observed": "Actual Blender F782→783: chain tail and three falling links disappear before leaving the frame.",
+      "observed": "Actual Blender F782\u2192783: chain tail and three falling links disappear before leaving the frame.",
       "module": "ep01_motion.py visibility bounds",
-      "status": "FIX_IMPLEMENTED_PENDING_NATIVE_RETEST",
+      "status": "RESOLVED",
       "evidence": [
         "qa/G2_R05_CHAIN_EXIT.jpg"
       ],
-      "fix": "Extend visibility without modifying fall trajectories until all geometry is outside render viewport."
+      "fix": "Extend visibility without modifying fall trajectories until all geometry is outside render viewport.",
+      "retest_evidence": [
+        "qa/G3_R06_CHAIN_EXIT_VISUAL.json"
+      ],
+      "resolution_scope": "Actual paired frame inspection782..798; no1x playback/listening claim."
     },
     {
       "id": "V07",
@@ -322,6 +326,44 @@
         "qa/OBSTACLE_EXIT_CULL_SCOPE_R05.json"
       ],
       "fix": "Extend visibility without modifying fall trajectories until all geometry is outside render viewport."
+    },
+    {
+      "id": "V08",
+      "severity_BLOCKER_MAJOR_MINOR": "MAJOR",
+      "frame_range": [
+        75,
+        165
+      ],
+      "observed": "Actual r06F118/F127 Motivation head overlaps the false trophy bowl before hand contact128. Early trophy handle also crowds label.",
+      "module": "ep01_motion.py and render.py",
+      "status": "FIX_IMPLEMENTED_NATIVE_STILL_PASS_SEQUENCE_RETEST_PENDING",
+      "fix": "Bounded trophy position/shared grip reach and smooth object-aware label placement; keep touch128 and recovery timing.",
+      "evidence": [
+        "qa/G3_R06_STORY_PARTIAL_VISUAL.json"
+      ],
+      "retest_evidence": [
+        "qa/G1_R07_CURRENT_SELECTION.json",
+        "qa/R07_REPAIR_SCOPE.json"
+      ]
+    },
+    {
+      "id": "V09",
+      "severity_BLOCKER_MAJOR_MINOR": "MAJOR",
+      "frame_range": [
+        263,
+        401
+      ],
+      "observed": "Actual r06 wooden obstacle returns through white head at298; stone crosses yellow upper torso310 and white head315 after dodge.",
+      "module": "ep01_motion.py projectile trajectories",
+      "status": "FIX_IMPLEMENTED_NATIVE_STILL_PASS_SEQUENCE_RETEST_PENDING",
+      "fix": "Redirect coherent approach/exit trajectories to clear both climbing actors, preserve authored event frames, support and material cues.",
+      "evidence": [
+        "qa/G3_R06_STORY_PARTIAL_VISUAL.json"
+      ],
+      "retest_evidence": [
+        "qa/G1_R07_CURRENT_SELECTION.json",
+        "qa/R07_REPAIR_SCOPE.json"
+      ]
     }
   ],
   "issue_fields": [
@@ -337,10 +379,10 @@
   ],
   "approved_by": null,
   "approval_scope": null,
-  "next_action": "Render403 current540p frames with paired noFX; inspect chain/obstacle exits; merge602 r04+102 r05+403 r06 exactframes with recomputed scoped identity. Assemble full1107frame/36.9s review video and verify. Listening/continuous1x remainNOT_TESTED; nativefinalclosed.",
+  "next_action": "Render208 exact changed frames with paired noFX, inspect contact/exit sequences, merge899 verified unchanged base frames, and encode full36.9s review video. Listening/continuous1x remain NOT_TESTED; native final guard closed.",
   "review_authority": "AI_SELF_REVIEW_IF_FULL_TASK",
   "task_scope": "full_production",
-  "reviewed_revision": "r05",
+  "reviewed_revision": "r07",
   "review_rounds": [
     {
       "round_number": 0,
@@ -412,10 +454,45 @@
         "qa/G2_clock_boards/H_posthit_fall.jpg"
       ],
       "findings": [
-        "V04 shadow forearm abrupt disappearance869→870.",
+        "V04 shadow forearm abrupt disappearance869\u2192870.",
         "V05 clock response lacks scripted fall and hold."
       ],
       "scope": "Actual rendered frame inspection; not full-speed playback or listening."
+    },
+    {
+      "round_number": 4,
+      "gate": "R05_REPAIR_FRAME_RETEST",
+      "revision": "r05",
+      "status": "FAIL",
+      "reviewer": "AI root and independent native-frame reviewers",
+      "evidence": [
+        "qa/G2_R05_FALL_NATIVE_VISUAL.json",
+        "qa/G2_R05_SHADOW_NATIVE_VISUAL.json",
+        "qa/G2_R05_CHAIN_EXIT.jpg"
+      ],
+      "findings": [
+        "Clock fall and shadow retraction corrections pass inspected frame scopes.",
+        "Actual chain782\u2192783 cuts while still visible; related obstacle lifetime audit extended repair scope."
+      ],
+      "scope": "Actual rendered frame inspection and bounded numerical audit; no full-speed audiovisual approval."
+    },
+    {
+      "round_number": 5,
+      "gate": "R06_FULL_STORY_FRAME_REVIEW",
+      "revision": "r06",
+      "status": "FAIL",
+      "reviewer": "AI root and independent story/prop reviewers",
+      "evidence": [
+        "qa/G3_R06_CHAIN_EXIT_VISUAL.json",
+        "qa/G3_R06_STORY_PARTIAL_VISUAL.json",
+        "qa/G3_R06_ENDING_BOUNDARY_VISUAL.json"
+      ],
+      "findings": [
+        "Chain descends beyondviewport before cutoff; V06 closed for actual paired frame sequence.",
+        "Trophy/head overlap and projectile return collisions require r07 geometry repairs.",
+        "Ending continues upward through shard/storyboundary; only minor label crowding retained."
+      ],
+      "scope": "Native frame samples/sequences; continuous1x and listening NOT_TESTED."
     }
   ],
   "round_fields": [
@@ -431,6 +508,6 @@
   ],
   "user_approval_status": "NOT_REQUESTED",
   "publication_authorization": false,
-  "motion_source_sha256": "2c93d83c584557dc21276e7f95fc9eaa8d85064a045b7bb9936354946df9fafe",
-  "source_change_summary": "Keep falling chain/wood/metal visible until they exit the viewport; trajectories, poses, events and audio timing unchanged."
+  "motion_source_sha256": "7c5d6c9234abdb49145db2829743355c862b4bdff3b295ac0f6a6ef1aa76c2db",
+  "source_change_summary": "Bounded trophy head/hand clearance, trophy label band, and obstacle paths avoiding unintended secondary character collisions."
 }

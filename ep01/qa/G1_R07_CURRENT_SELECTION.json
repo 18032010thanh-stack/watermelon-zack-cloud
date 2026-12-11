@@ -1,0 +1,402 @@
+{
+  "revision": "r07",
+  "status": "PASS_NATIVE_STILL_SCOPE_ONLY",
+  "primary_frames": [
+    0,
+    110,
+    230,
+    307,
+    516,
+    660,
+    720,
+    805,
+    897,
+    946,
+    1013,
+    1080
+  ],
+  "primary_frame_pairs": 12,
+  "additional_repair_frame_pairs": 11,
+  "images": [
+    {
+      "frame": 0,
+      "mode": "beauty",
+      "file": "artifact-frames/16543985606/frame_000000.png",
+      "sha256": "2bf6962a6d307e7dc1ecb6c31a16066757aeb74b8a420600db8880140f2c7098",
+      "source_scope": "previous G1 r04 selection; image source revision retained in linked evidence",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 0,
+      "mode": "no_fx",
+      "file": "artifact-frames/16543985606/no_fx/frame_000000.png",
+      "sha256": "efeb76453008405160c58f94f27c690881a858c9c261faa58cbc838d1c312355",
+      "source_scope": "previous G1 r04 selection; image source revision retained in linked evidence",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 230,
+      "mode": "beauty",
+      "file": "mirror_label_retest_r04/frame_000230.png",
+      "sha256": "47628a7bc817be75c8158e9f98ce346b1797eb16ac70e2142074552ac2477282",
+      "source_scope": "previous G1 r04 selection; image source revision retained in linked evidence",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 230,
+      "mode": "no_fx",
+      "file": "mirror_label_retest_r04/no_fx/frame_000230.png",
+      "sha256": "1ef85987ae4984bc5adf1e02681d0de7ec2b66e729747eecbbd93e9e097d850b",
+      "source_scope": "previous G1 r04 selection; image source revision retained in linked evidence",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 516,
+      "mode": "beauty",
+      "file": "artifact-frames/16544265496/frame_000516.png",
+      "sha256": "0d2642f1940b2eebf91c218a72963af2a42c68fee2c6bbb2b8026a6a15b49d41",
+      "source_scope": "previous G1 r04 selection; image source revision retained in linked evidence",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 516,
+      "mode": "no_fx",
+      "file": "artifact-frames/16544265496/no_fx/frame_000516.png",
+      "sha256": "4e3c33e817efe1e46337066a19255aacc659ed11d8774c292497510bacee978a",
+      "source_scope": "previous G1 r04 selection; image source revision retained in linked evidence",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 660,
+      "mode": "beauty",
+      "file": "artifact-frames/16542236360/frame_000660.png",
+      "sha256": "5b865a37c79448d08f8c3c0f06f45297877a502f85a3d55dd1df67ce0b9a1b23",
+      "source_scope": "previous G1 r04 selection; image source revision retained in linked evidence",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 660,
+      "mode": "no_fx",
+      "file": "artifact-frames/16542236360/no_fx/frame_000660.png",
+      "sha256": "0dc16b2fd8a8edd58f6f9ee1eb6564ff3b5a08e157ea7596705ff45d016ee2aa",
+      "source_scope": "previous G1 r04 selection; image source revision retained in linked evidence",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 720,
+      "mode": "beauty",
+      "file": "artifact-frames/16542236360/frame_000720.png",
+      "sha256": "33d0e2b5cede39da45183fb95f83a2991d3909205979d5b899b657d4f47993c4",
+      "source_scope": "previous G1 r04 selection; image source revision retained in linked evidence",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 720,
+      "mode": "no_fx",
+      "file": "artifact-frames/16542236360/no_fx/frame_000720.png",
+      "sha256": "5fbb9c7fa6caaaeb3e067632904dd445267bde841396a5f4f8fd37669fb7e3d1",
+      "source_scope": "previous G1 r04 selection; image source revision retained in linked evidence",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 805,
+      "mode": "beauty",
+      "file": "artifact-frames/16542121251/frame_000805.png",
+      "sha256": "abdceecab7b3b0e2bc0c9fbb3e24a1de6a9266de3afc591434326a3e4d3f3ebb",
+      "source_scope": "previous G1 r04 selection; image source revision retained in linked evidence",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 805,
+      "mode": "no_fx",
+      "file": "artifact-frames/16542121251/no_fx/frame_000805.png",
+      "sha256": "8ceb90006a07f6de09aca134a8db5467937fd37978c75c6b81d39ca576753e30",
+      "source_scope": "previous G1 r04 selection; image source revision retained in linked evidence",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 897,
+      "mode": "beauty",
+      "file": "g1_local_r04/part_b/frame_000897.png",
+      "sha256": "8454138d843ac56647d6970c5f6a658d342d8a87fb96d797affaae4a05c569f9",
+      "source_scope": "previous G1 r04 selection; image source revision retained in linked evidence",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 897,
+      "mode": "no_fx",
+      "file": "g1_local_r04/part_b/no_fx/frame_000897.png",
+      "sha256": "530e42f8e443daf12fe932dcf7d97b4e0ebac35dad1dae81c7b0b4df65521a7c",
+      "source_scope": "previous G1 r04 selection; image source revision retained in linked evidence",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 946,
+      "mode": "beauty",
+      "file": "g1_local_r04/part_b/frame_000946.png",
+      "sha256": "8c12046cbb2ef685ce23ef2774b55dcbecd219fa0b930c2dd9a827deabb45113",
+      "source_scope": "previous G1 r04 selection; image source revision retained in linked evidence",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 946,
+      "mode": "no_fx",
+      "file": "g1_local_r04/part_b/no_fx/frame_000946.png",
+      "sha256": "dec87721cfaf8ec9f2f6a158c3e0aae92b9a1f526d342bdfdff3905464943623",
+      "source_scope": "previous G1 r04 selection; image source revision retained in linked evidence",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 1013,
+      "mode": "beauty",
+      "file": "g1_local_r04/part_b/frame_001013.png",
+      "sha256": "473fb5c0f9e3a6940237e8cd1b5dbf366fa79b32a864c7481f07f629be3eaa8c",
+      "source_scope": "previous G1 r04 selection; image source revision retained in linked evidence",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 1013,
+      "mode": "no_fx",
+      "file": "g1_local_r04/part_b/no_fx/frame_001013.png",
+      "sha256": "6627caee7a6a5003d794bcd8cea595181244d0fac776b287162193b9fde78647",
+      "source_scope": "previous G1 r04 selection; image source revision retained in linked evidence",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 1080,
+      "mode": "beauty",
+      "file": "artifact-frames/16539738594/frame_001080.png",
+      "sha256": "9b115d390bb0b7aa9ed8f404ec62e6fd2b20f904373944822c0fc70334e524a8",
+      "source_scope": "previous G1 r04 selection; image source revision retained in linked evidence",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 1080,
+      "mode": "no_fx",
+      "file": "artifact-frames/16539738594/no_fx/frame_001080.png",
+      "sha256": "e55f269d89de2eca179d52d25a1c978af75f42c81866cdc83aa794224c2bc66f",
+      "source_scope": "previous G1 r04 selection; image source revision retained in linked evidence",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 951,
+      "mode": "beauty",
+      "file": "g1_local_r05/frame_000951.png",
+      "sha256": "4f1111cf5a66a304c04442e8d57ca0707e23dc96e5ba51f846ac85673ff6304b",
+      "source_scope": "local native r05 repair still",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 951,
+      "mode": "no_fx",
+      "file": "g1_local_r05/no_fx/frame_000951.png",
+      "sha256": "5e51d2b2b4e379fd9e400b8c6bce1105d40518b9274df625c626cf58024e2ee3",
+      "source_scope": "local native r05 repair still",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 956,
+      "mode": "beauty",
+      "file": "g1_local_r05/frame_000956.png",
+      "sha256": "edc083ff6da8d5684e4cb1ea96a863b293400d393a571453de9d2ec08277baf9",
+      "source_scope": "local native r05 repair still",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 956,
+      "mode": "no_fx",
+      "file": "g1_local_r05/no_fx/frame_000956.png",
+      "sha256": "8a7d0db95120e22b5c73fb5cf0f953c8f011f5a25a4676f2e1850f98271dc8d0",
+      "source_scope": "local native r05 repair still",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 960,
+      "mode": "beauty",
+      "file": "g1_local_r05/frame_000960.png",
+      "sha256": "3e4737336e65613d86f05e9b9bf7168a0bbcdc42697e1b79e6bb255c8566ba4d",
+      "source_scope": "local native r05 repair still",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 960,
+      "mode": "no_fx",
+      "file": "g1_local_r05/no_fx/frame_000960.png",
+      "sha256": "bba24d28390a611e972edd74f1a47ff1420545b4507050ce00c43f43d1daea0a",
+      "source_scope": "local native r05 repair still",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 845,
+      "mode": "beauty",
+      "file": "g1_local_r05/frame_000845.png",
+      "sha256": "d913a3d0e4026c704e22f02c5364eb61c37e82f70924af7145b83eb33e2ebea5",
+      "source_scope": "local native r05 repair still",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 845,
+      "mode": "no_fx",
+      "file": "g1_local_r05/no_fx/frame_000845.png",
+      "sha256": "6b0e9908328a3a5492c4cac013c82d92acbf7aaf7f5aab9a31a41e848fab7f8e",
+      "source_scope": "local native r05 repair still",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 860,
+      "mode": "beauty",
+      "file": "g1_local_r05/frame_000860.png",
+      "sha256": "d2c2a50e97ab3e792551fb2b688fb81b209dc129e185f7695a0174333343436d",
+      "source_scope": "local native r05 repair still",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 860,
+      "mode": "no_fx",
+      "file": "g1_local_r05/no_fx/frame_000860.png",
+      "sha256": "2d2ff6ddf21b309e36e588751bdb99da1e446f9b9c5e1b6e2c29e02774a615e2",
+      "source_scope": "local native r05 repair still",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 869,
+      "mode": "beauty",
+      "file": "g1_local_r05/frame_000869.png",
+      "sha256": "54b238cc9a785dc9574aee9b4f9d36d11a310ebac20f27be9d7ab859470aa94e",
+      "source_scope": "local native r05 repair still",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 869,
+      "mode": "no_fx",
+      "file": "g1_local_r05/no_fx/frame_000869.png",
+      "sha256": "4d6588227180d34d6f749dd70152a27595398c874590eda1ba09241f03d318ed",
+      "source_scope": "local native r05 repair still",
+      "r07_scope": "Inherited actual native image; full r06 to r07 input equality proof."
+    },
+    {
+      "frame": 110,
+      "mode": "beauty",
+      "file": "g1_local_r07/frame_000110.png",
+      "sha256": "86ac023a98736edb7010452963471ead4b3067905688ea13b88e67c83abec433",
+      "r07_scope": "Actual local native r07 retake; launch source stable."
+    },
+    {
+      "frame": 110,
+      "mode": "no_fx",
+      "file": "g1_local_r07/no_fx/frame_000110.png",
+      "sha256": "736eb330f343a56fbe6860601cf944a74c22c65bf0177fc3aa8bb0afe39a09f9",
+      "r07_scope": "Actual local native r07 retake; launch source stable."
+    },
+    {
+      "frame": 127,
+      "mode": "beauty",
+      "file": "g1_local_r07/frame_000127.png",
+      "sha256": "401fe4f1b6fcf33fae939118026b9fd825933c41f36701a748543d7d8e4e817f",
+      "r07_scope": "Actual local native r07 retake; launch source stable."
+    },
+    {
+      "frame": 127,
+      "mode": "no_fx",
+      "file": "g1_local_r07/no_fx/frame_000127.png",
+      "sha256": "e1d49064d002d8bd032eb39588e78c43184f4153481f3c9678df9254242a5412",
+      "r07_scope": "Actual local native r07 retake; launch source stable."
+    },
+    {
+      "frame": 128,
+      "mode": "beauty",
+      "file": "g1_local_r07/frame_000128.png",
+      "sha256": "9ac6cfef62224c0fe4c7ce9087a247cc61f6b99b3d6d633e95bba2e6186ceb52",
+      "r07_scope": "Actual local native r07 retake; launch source stable."
+    },
+    {
+      "frame": 128,
+      "mode": "no_fx",
+      "file": "g1_local_r07/no_fx/frame_000128.png",
+      "sha256": "83a90b3c5d2f2b9c7c1b2eba5fe6eb9923c977611b7bd30f500efe42a9d318f5",
+      "r07_scope": "Actual local native r07 retake; launch source stable."
+    },
+    {
+      "frame": 298,
+      "mode": "beauty",
+      "file": "g1_local_r07/frame_000298.png",
+      "sha256": "c5e7ccb0c760e66b83a432c10c3fb7d8fa5699a28bb08471eda5894a56195f71",
+      "r07_scope": "Actual local native r07 retake; launch source stable."
+    },
+    {
+      "frame": 298,
+      "mode": "no_fx",
+      "file": "g1_local_r07/no_fx/frame_000298.png",
+      "sha256": "61e3986725b2f55cf0a178a2ca60d1e53f9125723b270a8c733b4b15bc0c3099",
+      "r07_scope": "Actual local native r07 retake; launch source stable."
+    },
+    {
+      "frame": 307,
+      "mode": "beauty",
+      "file": "g1_local_r07/frame_000307.png",
+      "sha256": "665884f7f00d05e19ccef4c1ebfc9e0533a9f320b8dc6c29a151f0cd846cfe1c",
+      "r07_scope": "Actual local native r07 retake; launch source stable."
+    },
+    {
+      "frame": 307,
+      "mode": "no_fx",
+      "file": "g1_local_r07/no_fx/frame_000307.png",
+      "sha256": "73b1ccafa3ef3ffa62aae3b62f37f2285fcf1237437cb53925d6e9caacda6b69",
+      "r07_scope": "Actual local native r07 retake; launch source stable."
+    },
+    {
+      "frame": 310,
+      "mode": "beauty",
+      "file": "g1_local_r07/frame_000310.png",
+      "sha256": "c25be6012740dfa4a6ecfe27bd326ac1cc2c185a107d6c14367f32e4b21c9ab2",
+      "r07_scope": "Actual local native r07 retake; launch source stable."
+    },
+    {
+      "frame": 310,
+      "mode": "no_fx",
+      "file": "g1_local_r07/no_fx/frame_000310.png",
+      "sha256": "0613272d468f411974159d80d32cf48f3bedcdcf7b21474710e4ee2d868c6ad3",
+      "r07_scope": "Actual local native r07 retake; launch source stable."
+    },
+    {
+      "frame": 315,
+      "mode": "beauty",
+      "file": "g1_local_r07/frame_000315.png",
+      "sha256": "ec7c630441a9c11c8116b3250286d4cb42848ec91e4f095dee21b007ef2e482f",
+      "r07_scope": "Actual local native r07 retake; launch source stable."
+    },
+    {
+      "frame": 315,
+      "mode": "no_fx",
+      "file": "g1_local_r07/no_fx/frame_000315.png",
+      "sha256": "2483ecd2bb114d655773221e165ff6a0db2d4670a412d87cf2c826979af0360f",
+      "r07_scope": "Actual local native r07 retake; launch source stable."
+    }
+  ],
+  "source_freeze_sha256": "43f11de520a06ceabc70aef417414a99d617a7d18ffa1182f51d40a86da1b0b0",
+  "source_reuse_proof": {
+    "file": "qa/R07_REPAIR_SCOPE.json",
+    "sha256": "795240dbd332cdef20ce747e0473eff31651f4f8a361115f1b8ee342cb86eb69"
+  },
+  "inherited_evidence": {
+    "file": "qa/G1_R06_INHERITED_STILLS.json",
+    "sha256": "224a07d2b0ef8ea6f17d0ea27fc4f4e17a51aca19d72cc3b6bddb721abc26536"
+  },
+  "native_retest_reports": [
+    {
+      "file": "qa/G1_R07_TROPHY_NATIVE_RETEST.json",
+      "sha256": "519a1fd475383752cd345a43844cdecf4403cb79079be69b4b4d3b68724594c8"
+    },
+    {
+      "file": "qa/G1_R07_PROJECTILE_NATIVE_RETEST.json",
+      "sha256": "cb2feacc5e3d9d0078e630bc6d7d127a1bead6949982b87aa9d03b29f6f34f62"
+    }
+  ],
+  "root_additional_direct_views": [
+    "g1_local_r07/no_fx/frame_000127.png",
+    "g1_local_r07/no_fx/frame_000307.png"
+  ],
+  "playback_1x": "NOT_TESTED",
+  "listening": "NOT_TESTED",
+  "final_approval": "NOT_ASSERTED"
+}

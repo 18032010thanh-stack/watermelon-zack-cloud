@@ -1,0 +1,59 @@
+{
+  "revision": "r06",
+  "created_utc": "2026-12-11T17:05:13.910733+00:00",
+  "status": "PASS_FOR_INSPECTED_ENDING_FRAME_SCOPE",
+  "scope": "Actual beauty PNGs F1024,1033,1043,1044,1049,1050,1060,1077; full frame retained in270x480 display thumbnails",
+  "images": [
+    {
+      "frame": 1024,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/frame_001024.png",
+      "sha256": "50cd340c1c82b69be6b5bdded97f0466555ec07fa9395d099185abb146f1a656"
+    },
+    {
+      "frame": 1033,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/frame_001033.png",
+      "sha256": "862502fb6556530494bac285ca5af8d6172b4cbc199eb868f86444db1ddb53dd"
+    },
+    {
+      "frame": 1043,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/frame_001043.png",
+      "sha256": "42d09f8b9bd2d84aa30f8cda7c49c21c9501e62bba30fdc19e0cb478121f4693"
+    },
+    {
+      "frame": 1044,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545229639/frame_001044.png",
+      "sha256": "e49aed3436beda0cb6f632d16e9d7ff1284cc3fefc0f10e9aa4016e711754ec6"
+    },
+    {
+      "frame": 1049,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545229639/frame_001049.png",
+      "sha256": "c922248287ce464a7f4fad8a96ac6fa816cb512936b6177859750b1b1ba2041c"
+    },
+    {
+      "frame": 1050,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545229639/frame_001050.png",
+      "sha256": "aa027fba5c61a7e1e56bf65a7138ac11753975a6997dfd51a7a4d95ec224a24f"
+    },
+    {
+      "frame": 1060,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545229639/frame_001060.png",
+      "sha256": "a87cf0c32ef7c7ba26643a83facc86b50bf6054ffb3f860c8e531814b4073960"
+    },
+    {
+      "frame": 1077,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545229639/frame_001077.png",
+      "sha256": "8266adf5f3d4fcd02de65a9037529aefec481d7c6ac0b25ff40e2f77cbdc1b6b"
+    }
+  ],
+  "observations": [
+    "Purple tumbles down the lower stairs and exits beyond left/lower image boundary; no sudden whole-actor cutoff at the1043/1044 shard boundary.",
+    "White and yellow continue climbing with distinct leg phases across1049/1050.",
+    "Closing text enters above actors and is legible by1060; no story reset at1050."
+  ],
+  "minor_findings": [
+    "Antagonist label floats close to rolling body at1033 and remains faintly visible after the body leaves; retained as minor label presentation, not an unintended body teleport."
+  ],
+  "new_major_or_blocker": false,
+  "playback_1x": "NOT_TESTED",
+  "listening": "NOT_TESTED"
+}

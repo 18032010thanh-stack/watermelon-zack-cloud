@@ -1,0 +1,290 @@
+{
+  "revision": "r07",
+  "status": "PASS_SCOPED_ACTUAL_NATIVE_STILLS",
+  "scope": "F298,307,310,315 beauty and no_fx; projectile/head/body separation and label readability only.",
+  "review_method": "Actual Blender PNGs inspected in paired contact boards, additional unscaled native-pixel crops for307/315, and full-frame native310beauty/298no_fx. Board crops/resizes are review aids, never substituted for native provenance.",
+  "profile": {
+    "blender_version": "5.0.1",
+    "render_engine": "BLENDER_CYCLES_CPU",
+    "width": 1080,
+    "height": 1920,
+    "samples": 32,
+    "fps": 30,
+    "seed": 411201
+  },
+  "source_record": {
+    "file": "qa/G1_R07_LOCAL_SOURCE.json",
+    "sha256": "d46a1058b7cf8106f59a98f8739eb45cf22307baa937e5b31d23e8b332d36855",
+    "render_dependencies": {
+      "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+      "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365",
+      "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+      "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+      "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+      "ep01_contract.py": "a928d3424359d91809d816045c571a4480156c54ab0cf1516e18cdf014fc4319",
+      "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+      "ep01_motion.py": "7c5d6c9234abdb49145db2829743355c862b4bdff3b295ac0f6a6ef1aa76c2db",
+      "ep01_props.py": "7d49f54008cae7c05201622883dac7c06130827232a293a91de61e23f9933ead",
+      "render.py": "ac6cdb8d27acb0b7f37b7f579eef38c9b9cd5f86c0ee60f8049cced7483af5c8"
+    },
+    "all10_dependencies_rehashed_equal_at_review": true
+  },
+  "native_manifest": {
+    "file": "g1_local_r07/render_manifest.json",
+    "sha256": "77b3e02c8a83352cb244791a5bf11ecd8582541d45fb871af2535468a3c5c5af",
+    "selected8_png_hashes_bytes_decode_match": true,
+    "head_sha": null,
+    "context": "Local native retest; no GitHub run provenance claimed."
+  },
+  "images": [
+    {
+      "source_frame": 298,
+      "mode": "beauty",
+      "file": "g1_local_r07/frame_000298.png",
+      "sha256": "c5e7ccb0c760e66b83a432c10c3fb7d8fa5699a28bb08471eda5894a56195f71",
+      "bytes": 1066597,
+      "decoded_dimensions": [
+        1080,
+        1920
+      ],
+      "actual_png_viewed": true
+    },
+    {
+      "source_frame": 298,
+      "mode": "no_fx",
+      "file": "g1_local_r07/no_fx/frame_000298.png",
+      "sha256": "61e3986725b2f55cf0a178a2ca60d1e53f9125723b270a8c733b4b15bc0c3099",
+      "bytes": 1059875,
+      "decoded_dimensions": [
+        1080,
+        1920
+      ],
+      "actual_png_viewed": true
+    },
+    {
+      "source_frame": 307,
+      "mode": "beauty",
+      "file": "g1_local_r07/frame_000307.png",
+      "sha256": "665884f7f00d05e19ccef4c1ebfc9e0533a9f320b8dc6c29a151f0cd846cfe1c",
+      "bytes": 1058757,
+      "decoded_dimensions": [
+        1080,
+        1920
+      ],
+      "actual_png_viewed": true
+    },
+    {
+      "source_frame": 307,
+      "mode": "no_fx",
+      "file": "g1_local_r07/no_fx/frame_000307.png",
+      "sha256": "73b1ccafa3ef3ffa62aae3b62f37f2285fcf1237437cb53925d6e9caacda6b69",
+      "bytes": 1049897,
+      "decoded_dimensions": [
+        1080,
+        1920
+      ],
+      "actual_png_viewed": true
+    },
+    {
+      "source_frame": 310,
+      "mode": "beauty",
+      "file": "g1_local_r07/frame_000310.png",
+      "sha256": "c25be6012740dfa4a6ecfe27bd326ac1cc2c185a107d6c14367f32e4b21c9ab2",
+      "bytes": 1056740,
+      "decoded_dimensions": [
+        1080,
+        1920
+      ],
+      "actual_png_viewed": true
+    },
+    {
+      "source_frame": 310,
+      "mode": "no_fx",
+      "file": "g1_local_r07/no_fx/frame_000310.png",
+      "sha256": "0613272d468f411974159d80d32cf48f3bedcdcf7b21474710e4ee2d868c6ad3",
+      "bytes": 1047536,
+      "decoded_dimensions": [
+        1080,
+        1920
+      ],
+      "actual_png_viewed": true
+    },
+    {
+      "source_frame": 315,
+      "mode": "beauty",
+      "file": "g1_local_r07/frame_000315.png",
+      "sha256": "ec7c630441a9c11c8116b3250286d4cb42848ec91e4f095dee21b007ef2e482f",
+      "bytes": 1062823,
+      "decoded_dimensions": [
+        1080,
+        1920
+      ],
+      "actual_png_viewed": true
+    },
+    {
+      "source_frame": 315,
+      "mode": "no_fx",
+      "file": "g1_local_r07/no_fx/frame_000315.png",
+      "sha256": "2483ecd2bb114d655773221e165ff6a0db2d4670a412d87cf2c826979af0360f",
+      "bytes": 1054850,
+      "decoded_dimensions": [
+        1080,
+        1920
+      ],
+      "actual_png_viewed": true
+    }
+  ],
+  "observations_by_frame": {
+    "298": [
+      "Wood crate is isolated above both main heads; the previous white-head overlap is absent.",
+      "Incoming stone is separately visible above-right of the crate, clear of all actor silhouettes in the inspected image.",
+      "MOTIVATION and DISCIPLINE read fully in the left column; neither prop covers their glyphs. DISTRACTION is readable in the full-frame context."
+    ],
+    "307": [
+      "Stone lies above-left of Motivation head with a visible gap in both beauty and no_fx.",
+      "Discipline has begun the duck; the stone does not cover the white head, arms or torso.",
+      "The left label column stays clear of the stone; glow does not hide the separation."
+    ],
+    "310": [
+      "At the dodge event, stone is left of Motivation head/torso and above-left of the bent white character.",
+      "No stone-body or stone-head intersection is visible in either mode. The lower-left NPC is well below the stone in this still.",
+      "All three identity labels remain complete and separate from prop silhouettes in the viewed full-frame context."
+    ],
+    "315": [
+      "Stone is well left of the white head/limbs and remains above-left of the lower NPC head and raised hand.",
+      "The earlier white-head hit is absent. No lower-NPC contact is visible at this selected frame.",
+      "MOTIVATION and DISCIPLINE retain the same readable column placement and are clear of the stone. This frame does not by itself approve subsequent317..320 motion."
+    ]
+  },
+  "native_label_bounds_by_frame": {
+    "298": {
+      "DISCIPLINE": [
+        39.09372329711914,
+        775.9778594970703,
+        242.17442512512207,
+        802.9112553596497
+      ],
+      "MOTIVATION": [
+        24.043025970458984,
+        705.9768533706665,
+        256.9069766998291,
+        732.9122161865234
+      ],
+      "DISTRACTION": [
+        660.5012917518616,
+        529.0372943878174,
+        910.5758094787598,
+        555.9726333618164
+      ]
+    },
+    "307": {
+      "DISCIPLINE": [
+        39.09372329711914,
+        775.9778594970703,
+        242.17442512512207,
+        802.9112553596497
+      ],
+      "MOTIVATION": [
+        24.043025970458984,
+        705.9768533706665,
+        256.9069766998291,
+        732.9122161865234
+      ],
+      "DISTRACTION": [
+        655.0761723518372,
+        531.693754196167,
+        905.1506900787354,
+        558.629093170166
+      ]
+    },
+    "310": {
+      "DISCIPLINE": [
+        39.09372329711914,
+        775.9778594970703,
+        242.17442512512207,
+        802.9112553596497
+      ],
+      "MOTIVATION": [
+        24.043025970458984,
+        705.9768533706665,
+        256.9069766998291,
+        732.9122161865234
+      ],
+      "DISTRACTION": [
+        653.2706761360168,
+        533.0178356170654,
+        903.345193862915,
+        559.9531745910645
+      ]
+    },
+    "315": {
+      "DISCIPLINE": [
+        39.09372329711914,
+        775.9778594970703,
+        242.17442512512207,
+        802.9112553596497
+      ],
+      "MOTIVATION": [
+        24.043025970458984,
+        705.9768533706665,
+        256.9069766998291,
+        732.9122161865234
+      ],
+      "DISTRACTION": [
+        650.3143334388733,
+        535.5903244018555,
+        900.3888511657715,
+        562.5256633758545
+      ]
+    }
+  },
+  "findings": {
+    "new_major_visible_in_scope": false,
+    "wood_head_overlap_F298": "ABSENT_IN_ACTUAL_NATIVE_PAIR",
+    "stone_torso_F310_and_white_head_F315_overlap": "ABSENT_IN_ACTUAL_NATIVE_PAIRS",
+    "stone_yellow_head_clearance_F307": "VISIBLE_IN_BOTH_MODES",
+    "main_labels": "READABLE_CLEAR_STABLE_AT_FOUR_SELECTED_STILLS",
+    "lower_NPC_F315": "CLEAR_AT_THIS_STILL_ONLY"
+  },
+  "contact_boards": [
+    {
+      "file": "qa/G1_r07_projectile_native_boards/beauty.png",
+      "sha256": "ae010e6d5e44931fde9e19f0d1820c96d0582db9d92ad4bb80830ca156d4e134",
+      "actual_native_png_contact_sheet": true,
+      "viewed": true
+    },
+    {
+      "file": "qa/G1_r07_projectile_native_boards/no_fx.png",
+      "sha256": "93123d7a6329e4b8699fcac71c11743b1755ac8c7ead5d9d8b71d9fa226777fe",
+      "actual_native_png_contact_sheet": true,
+      "viewed": true
+    },
+    {
+      "file": "qa/G1_r07_projectile_native_boards/frame_000307_native_pair.png",
+      "sha256": "3824a3cb41a894c047e4ce3ce96caa60b0d7e19ec5e6e9fc9476eb02dc7ad57f",
+      "actual_native_png_contact_sheet": true,
+      "viewed": true
+    },
+    {
+      "file": "qa/G1_r07_projectile_native_boards/frame_000315_native_pair.png",
+      "sha256": "0c2f006548f4217c2bde3d05f2d3126f4ff2681e64ad2e4340c115a05716c47c",
+      "actual_native_png_contact_sheet": true,
+      "viewed": true
+    }
+  ],
+  "production_source_modified": false,
+  "not_tested": [
+    "Full continuous projectile sequence",
+    "Lower NPC closest pass317..320 in native motion",
+    "All intermediate label frames304..306/308",
+    "Native prop exit324..335",
+    "Playback at1x",
+    "Slow playback",
+    "Audio listening",
+    "Whole episode approval"
+  ],
+  "playback_1x": "NOT_TESTED",
+  "slow_playback": "NOT_TESTED",
+  "audio_listening": "NOT_TESTED",
+  "full_G2_G3_motion_approval": "NOT_CLAIMED"
+}

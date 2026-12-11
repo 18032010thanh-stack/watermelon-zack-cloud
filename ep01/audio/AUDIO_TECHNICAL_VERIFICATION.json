@@ -1,11 +1,11 @@
 {
-  "revision": "r06",
-  "motion_sha256": "2c93d83c584557dc21276e7f95fc9eaa8d85064a045b7bb9936354946df9fafe",
+  "revision": "r07",
+  "motion_sha256": "7c5d6c9234abdb49145db2829743355c862b4bdff3b295ac0f6a6ef1aa76c2db",
   "build_audio_sha256": "f84927e4cb471442fc58b612076c40c38bc178f3067ab7e9a13a7da61ab7768e",
   "checked_at_bangkok": "2026-12-11T23:43:22+07:00",
   "listening_status": "NOT_TESTED",
   "picture_sync_review": "NOT_TESTED",
-  "scope": "Unchanged r05 WAVs revalidated for r06. Prior actual waveform measurements remain applicable by exact SHA256 equality; no resynthesis or new listening occurred.",
+  "scope": "Unchanged r05 WAVs revalidated for r07 by identical cue rendering fields and exact WAV hashes. Existing waveform measurements remain applicable; no new listening or resynthesis occurred.",
   "SFX_ONLY.wav": {
     "sha256": "54137b3050f11f1e292da98f5754eb98d4dbf5698b3505adf9eed5a441ce2810",
     "prior_r04_sha256": "e7fcb9adf542b88c0cead535b5447dbb61b5cc6e74c04dcf385723eb28e09152",
@@ -246,5 +246,6 @@
   "measurement_revision": "r05",
   "generated_from_motion_sha256": "437cf366fc94d4ea31faf32a10632bc25b4e454ab0f9580545b62e45508f9c6f",
   "revalidated_at_bangkok": "2026-12-11T23:50:24+07:00",
-  "r06_revalidation_file": "qa/AUDIO_R06_DELIVERY_STATUS.json"
+  "revalidated_at_utc": "2026-12-11T17:27:05.929550+00:00",
+  "current_revalidation_file": "qa/AUDIO_R07_DELIVERY_STATUS.json"
 }

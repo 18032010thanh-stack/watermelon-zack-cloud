@@ -1,0 +1,139 @@
+{
+  "status": "BOUNDED_HELPER_CHECKS_PASSED_FULL_REPAIRED_MERGE_PENDING",
+  "guard_checks": [
+    {
+      "test": "exact_patch_replaces_only_requested_frames",
+      "status": "PASS",
+      "media_approval": false
+    },
+    {
+      "test": "missing_patch_frame",
+      "status": "PASS_EXPECTED_REJECTION",
+      "reason": "Patch collection must match the exact replacement selection"
+    },
+    {
+      "test": "unexpected_patch_frame",
+      "status": "PASS_EXPECTED_REJECTION",
+      "reason": "Patch collection must match the exact replacement selection"
+    },
+    {
+      "test": "duplicate_patch_selection",
+      "status": "PASS_EXPECTED_REJECTION",
+      "reason": "Duplicate frame in expected patch"
+    },
+    {
+      "test": "incomplete_base",
+      "status": "PASS_EXPECTED_REJECTION",
+      "reason": "Base selection is not full 0..1106"
+    },
+    {
+      "test": "incorrect_pinned_base_receipt_hash",
+      "status": "PASS_EXPECTED_REJECTION",
+      "reason": "Base receipt SHA256 differs from supplied trust anchor"
+    }
+  ],
+  "real_base_acceptance": {
+    "status": "PASS_REAL_BASE_ACCEPTANCE",
+    "checked_at": "2026-12-11T17:08:12.640457+00:00",
+    "base": "/workspace/scratch/0d8a68b1972a/ep01/verified_g3_r06_full",
+    "base_receipt_sha256": "359579463ee21b148b1d2fd2c2f8488fe22d1768e3db2388fd12b7a1ec385ddf",
+    "base_receipt_bytes": 2820706,
+    "frame_count": 1107,
+    "origin_counts": {
+      "r04": 602,
+      "r06": 403,
+      "r05": 102
+    },
+    "all1107_png_sha256_and_full_rgb_decode": "PASS",
+    "historical_scope_chain_binding": "PASS",
+    "frozen_r06_ten_source_hashes": {
+      "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+      "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+      "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+      "ep01_contract.py": "47d74d149c7c502349971c924973a107a20de9f4d02ffca25095e3fe370ad319",
+      "ep01_motion.py": "2c93d83c584557dc21276e7f95fc9eaa8d85064a045b7bb9936354946df9fafe",
+      "ep01_props.py": "7d49f54008cae7c05201622883dac7c06130827232a293a91de61e23f9933ead",
+      "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+      "render.py": "74089e66bc723a81863717451e51be1b3b46922d39725778e207cbbc8a307b6b",
+      "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+      "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365"
+    },
+    "input_metadata_stable_after_check": true,
+    "elapsed_seconds": 2.091,
+    "helper_sha256": "c1ff983683ac6b5e20a8f04417869da2c81b6bad7d9d0a032b1b00050b509cee",
+    "r07_scope_check": "PENDING_MOTION_FREEZE",
+    "full_repaired_merge": "NOT_RUN",
+    "quality_approval": "NOT_ASSERTED"
+  },
+  "r07_scope_check": {
+    "checked_at": "2026-12-11T17:29:20.457820+00:00",
+    "status": "BOUNDED_ACTUAL_INPUT_ACCEPTANCE_AND_REJECTION_PASSED",
+    "frozen_source_receipt_sha256": "43f11de520a06ceabc70aef417414a99d617a7d18ffa1182f51d40a86da1b0b0",
+    "old_source_hashes": {
+      "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+      "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+      "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+      "ep01_contract.py": "47d74d149c7c502349971c924973a107a20de9f4d02ffca25095e3fe370ad319",
+      "ep01_motion.py": "2c93d83c584557dc21276e7f95fc9eaa8d85064a045b7bb9936354946df9fafe",
+      "ep01_props.py": "7d49f54008cae7c05201622883dac7c06130827232a293a91de61e23f9933ead",
+      "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+      "render.py": "74089e66bc723a81863717451e51be1b3b46922d39725778e207cbbc8a307b6b",
+      "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+      "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365"
+    },
+    "new_source_hashes": {
+      "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+      "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+      "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+      "ep01_contract.py": "a928d3424359d91809d816045c571a4480156c54ab0cf1516e18cdf014fc4319",
+      "ep01_motion.py": "7c5d6c9234abdb49145db2829743355c862b4bdff3b295ac0f6a6ef1aa76c2db",
+      "ep01_props.py": "7d49f54008cae7c05201622883dac7c06130827232a293a91de61e23f9933ead",
+      "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+      "render.py": "ac6cdb8d27acb0b7f37b7f579eef38c9b9cd5f86c0ee60f8049cced7483af5c8",
+      "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+      "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365"
+    },
+    "tests": [
+      {
+        "test": "actual_r06_r07_unchanged_selected_inputs",
+        "frames": [
+          600,
+          946
+        ],
+        "status": "PASS",
+        "font_matches_accepted_base": true
+      },
+      {
+        "test": "actual_r07_changed_frame_may_not_reuse_r06",
+        "frames": [
+          128
+        ],
+        "status": "PASS_EXPECTED_REJECTION",
+        "reason": "Old-selected frames changed actual canvas inputs: [128]"
+      }
+    ]
+  },
+  "full_repaired_merge": "NOT_RUN",
+  "quality_approval": "NOT_ASSERTED",
+  "font_binding_review_fix": {
+    "finding": "New r06-to-r07 scope font must also equal the accepted base font, not only the other current worker.",
+    "change": "Required equality immediately after scope_check; no fallback.",
+    "base_and_current_font_sha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
+    "current_identity_check": "PASS",
+    "reviewer": "Independent props agent",
+    "full_repaired_merge": "NOT_RUN"
+  },
+  "current_helper_sha256": "12a09909c4da7a4f6eded5e2407a77c1bda24455ee23d69c20257f13b7508a94",
+  "full_r07_scope_evidence": {
+    "report": "qa/R07_REPAIR_SCOPE.json",
+    "sha256": "795240dbd332cdef20ce747e0473eff31651f4f8a361115f1b8ee342cb86eb69",
+    "coverage": {
+      "frames": 1107,
+      "modes": 2
+    },
+    "changed_count": 208,
+    "unchanged_count": 899,
+    "candidate_selection_identical": true,
+    "quality_approval": "NOT_ASSERTED"
+  }
+}

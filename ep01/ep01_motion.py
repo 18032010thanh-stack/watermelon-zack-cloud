@@ -172,6 +172,39 @@ def _aim(p,target,amount,side='near',windup=0.,bend=1):
     _arm(p,side,arm_path(p['shoulder'],normal,target,amount,side),bend)
 
 
+def _trophy_center(f,stage):
+    # Let the false reward float into clear space before the final reach.
+    # Applying this offset at spawn would intersect the conjurer. It settles
+    # by118; its contact128 and fragment origin use this same master point.
+    base=add(stage.foot(actor_progress(128,'motivation')+1.12,.18),(0,-267))
+    drift=smooth((f-98)/20)*(1-smooth((f-162)/3))
+    return add(base,(120*drift,-25*drift))
+
+
+def _trophy_arm(p,target,amount,bend=-1):
+    """Rotate two fixed72px links through one unwrapped reaching arc.
+
+    The elbow stays below/right of the raised grip rather than crossing the
+    face. Positive forearm angles preserve the chosen arc on both recovery
+    branches; there is no instantaneous IK-pole swap at the contact frame.
+    """
+    if amount<=0:return
+    s=p['shoulder'];v=sub(target,s);d=max(.0001,math.hypot(*v))
+    if d>143.999:
+        v=mul(v,143.999/d);d=143.999
+    goal=add(s,v);rise=math.sqrt(max(0.,72*72-d*d*.25))
+    e=((s[0]+goal[0])*.5+v[1]/d*rise*bend,
+       (s[1]+goal[1])*.5-v[0]/d*rise*bend)
+    def angle(a,b,positive=False):
+        value=math.atan2(b[1]-a[1],b[0]-a[0])
+        return value+math.tau if positive and value<0 else value
+    upper=angle(s,p['near_elbow']);lower=angle(p['near_elbow'],p['near_hand'],True)
+    upper+=(angle(s,e)-upper)*amount
+    lower+=(angle(e,goal,True)-lower)*amount
+    p['near_elbow']=add(s,(72*math.cos(upper),72*math.sin(upper)))
+    p['near_hand']=add(p['near_elbow'],(72*math.cos(lower),72*math.sin(lower)))
+
+
 def _clock_stair_fall(f,stage,normal,normal_feet):
     """Recoil/hold, a real stair collapse at960, then a supported rise.
 
@@ -291,17 +324,20 @@ def _actor_core(frame,stage):
         m['head']=add(m['head'],(-8*beckon,0))
 
     # Trophy lure / overreach / recovery.
-    tr_center=add(stage.foot(actor_progress(128,'motivation')+1.12,.18),(0,-267))
+    tr_center=_trophy_center(f,stage)
     tr_grip=add(tr_center,(-52,-12))
     if 93<=f<=151:
         a=pulse(f,102,128,146)
         m=_reshape(m,hip=(18*a,0),lean=.19*a,crouch=8*a)
-        _aim(m,tr_grip,a,'near',bend=1)
+        # Preserve a visible cap-to-handle gap through125; the final grab
+        # closes in126..128 rather than touching several frames before POP.
+        reach=min(a,.74+.26*smooth((f-125)/3)) if f<128 else a
+        _trophy_arm(m,tr_grip,reach,-1)
         stumble=pulse(f,128,136,151)
         m=_reshape(m,lean=.36*stumble,crouch=16*stumble)
         _aim(m,add(m['shoulder'],(-90,-25+30*math.sin(f*.7))),max(a,stumble),'far',bend=-1)
         if f>128:
-            _aim(m,add(m['shoulder'],(110,35)),stumble,'near',bend=1)
+            _trophy_arm(m,add(m['shoulder'],(110,35)),stumble,1)
     if 140<=f<=165:
         _aim(h,add(h['shoulder'],(112,-15)),pulse(f,139,152,165),'near')
 
@@ -585,7 +621,7 @@ def _npc_states(f,stage):
 def scene_state(frame,stage):
     f=float(frame);actors=_actor_core(f,stage)
     h=actors['discipline']['pose'];m=actors['motivation']['pose'];d=actors['distraction']['pose']
-    trophy_center=add(stage.foot(actor_progress(128,'motivation')+1.12,.18),(0,-267))
+    trophy_center=_trophy_center(f,stage)
     mirror_center=add(stage.foot(root_progress(230)+3.22,.39),(0,-221))
     props={
         'trophy':{'id':'false_trophy','center':trophy_center,'visible':75<=f<165,
@@ -617,14 +653,19 @@ def scene_state(frame,stage):
     obstacles=[]
     for idx,hit,kind in [(0,285,'wood'),(1,310,'stone'),(2,338,'metal')]:
         hs=_stage_at(stage,hit);pose=_actor_core(hit,hs)['discipline']['pose']
-        point=pose['near_hand'] if idx==0 else add(pose['head'],(-8,-75)) if idx==1 else pose['near_toe']
+        point=pose['near_hand'] if idx==0 else add(pose['head'],(-118,-130)) if idx==1 else pose['near_toe']
         origin=_world(add(point,(27 if idx==0 else 18 if idx==2 else 0,0)),hs)
         age=f-hit
-        if age<0:
+        if idx==1:
+            # One continuous falling arc passes the standing-head corridor,
+            # left of Motivation, while Discipline ducks forward underneath.
+            center=add(origin,(-20*age,28*age+.06*age*age))
+        elif age<0:
             dt=age
             center=add(origin,(-7.5*dt,-2.8*dt-.04*dt*dt))
         else:
-            velocities=[(-8,-5),(-9,3),(9,-9)]
+            # The parried crate clears both heads on its upward deflection.
+            velocities=[(-8,-30),(-9,3),(9,-9)]
             vx,vy=velocities[idx]
             center=add(origin,(vx*age,vy*age+.32*age*age))
         obstacles.append({'id':'obstacle_'+str(idx+1),'kind':kind,'center':_screen(center,stage),

@@ -1,0 +1,12 @@
+{
+  "episode_revision": "r07",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "samples": 32,
+  "threads": 4,
+  "seed": 411201,
+  "paired_no_fx": true,
+  "no_fx": false,
+  "context": "LOCAL_NATIVE_G1_REPAIR_STILLS_NOT_FULL_RENDER"
+}

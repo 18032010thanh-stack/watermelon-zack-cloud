@@ -1,0 +1,39 @@
+{
+  "revision": "r07",
+  "created_utc": "2026-12-11T17:25:46.275546+00:00",
+  "render_dependencies": {
+    "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+    "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365",
+    "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+    "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+    "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+    "ep01_contract.py": "a928d3424359d91809d816045c571a4480156c54ab0cf1516e18cdf014fc4319",
+    "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+    "ep01_motion.py": "7c5d6c9234abdb49145db2829743355c862b4bdff3b295ac0f6a6ef1aa76c2db",
+    "ep01_props.py": "7d49f54008cae7c05201622883dac7c06130827232a293a91de61e23f9933ead",
+    "render.py": "ac6cdb8d27acb0b7f37b7f579eef38c9b9cd5f86c0ee60f8049cced7483af5c8"
+  },
+  "status": "SOURCE_FROZEN_FOR_SCOPE_AND_NATIVE_RETEST",
+  "context": "LOCAL_NATIVE_REPAIR_RETEST",
+  "profile": {
+    "episode_revision": "r07",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "samples": 32,
+    "threads": 4,
+    "seed": 411201,
+    "paired_no_fx": true,
+    "no_fx": false,
+    "context": "LOCAL_NATIVE_G1_REPAIR_STILLS_NOT_FULL_RENDER"
+  },
+  "frames": [
+    110,
+    127,
+    128,
+    298,
+    307,
+    310,
+    315
+  ]
+}

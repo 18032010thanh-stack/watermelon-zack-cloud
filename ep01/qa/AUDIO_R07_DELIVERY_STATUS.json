@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "episode_id": "EP01_DISCIPLINE_MOTIVATION",
+  "revision": "r07",
+  "checked_at_utc": "2026-12-11T17:27:05.929550+00:00",
+  "status": "TECHNICAL_AUDIO_READY_PERCEPTUAL_REVIEW_NOT_TESTED_MUSIC_RELEASE_BLOCKED",
+  "audio_generation_revision": "r05",
+  "measurement_revision": "r05",
+  "waveforms_modified": false,
+  "inheritance_checks": {
+    "revision": "r07",
+    "audio_generation_revision": "r05",
+    "motion_source_sha256": "7c5d6c9234abdb49145db2829743355c862b4bdff3b295ac0f6a6ef1aa76c2db",
+    "build_audio_sha256": "f84927e4cb471442fc58b612076c40c38bc178f3067ab7e9a13a7da61ab7768e",
+    "event_sync": {
+      "source": "ep01_contract.py",
+      "sha256": "a928d3424359d91809d816045c571a4480156c54ab0cf1516e18cdf014fc4319",
+      "primary_contacts": 21,
+      "status": "SYNCED_TO_SHARED_EVENT_CONTRACT"
+    },
+    "motion_sync": {
+      "status": "SYNCED_TO_FOOT_CONTACT_STATES",
+      "count": 86,
+      "method": "Visible grounded swing/airborne-to-stance transitions during forward gait or verified supported recovery; full-body landing replaces simultaneous footstep",
+      "opening_jump": {
+        "takeoff_frame": 39,
+        "landing_frame": 63
+      },
+      "clock_fall_landing": {
+        "frame": 960,
+        "event_or_contact_id": "clock_distraction_fall",
+        "contact_gap_px": 0.0,
+        "body_hit_replaces_simultaneous_footstep": true,
+        "recovery_footstep_frames": [
+          967,
+          971
+        ]
+      },
+      "stage_source_sha256": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+      "motion_source_sha256": "7c5d6c9234abdb49145db2829743355c862b4bdff3b295ac0f6a6ef1aa76c2db"
+    },
+    "cue_count": 162,
+    "all_existing_cue_rendering_fields_identical": true,
+    "added": [],
+    "removed": [],
+    "changed": {},
+    "shared_events_unchanged_from_r06": true,
+    "waveform_hashes_unchanged": {
+      "SFX_ONLY.wav": "54137b3050f11f1e292da98f5754eb98d4dbf5698b3505adf9eed5a441ce2810",
+      "PRIVATE_SOURCE_REFERENCE_PLUS_SFX.wav": "2dc45a737a798e0b6349ca1170bc3097b45de4f62592327fd49d7719816ff100",
+      "PRIVATE_MUSIC_REFERENCE_NOT_CLEAN.wav": "b9431d185b15a798221ce7a8c0fc9a2695432615fd8c17e5379887d8a85bc4ef"
+    },
+    "cue_json_sha256": "5ba17eac76b75e1e8be40de4eba00aeebff4e27639abec338bed482ebeb9ff34",
+    "waveforms_modified": false,
+    "listening_status": "NOT_TESTED",
+    "audiovisual_playback_status": "NOT_TESTED",
+    "release_status": "AUDIO_RELEASE_BLOCKED"
+  },
+  "unchanged_measurements": {
+    "SFX_ONLY.wav": {
+      "sha256": "54137b3050f11f1e292da98f5754eb98d4dbf5698b3505adf9eed5a441ce2810",
+      "sample_frames": 1771200,
+      "sample_rate": 48000,
+      "channels": 2,
+      "sample_width_bytes": 2,
+      "duration_s": 36.9,
+      "frame_count_at_30fps": 1107.0,
+      "sample_peak_dbfs": -5.979874,
+      "peak_4x_dbtp": -5.974347,
+      "clipped_samples": 0
+    },
+    "PRIVATE_SOURCE_REFERENCE_PLUS_SFX.wav": {
+      "sha256": "2dc45a737a798e0b6349ca1170bc3097b45de4f62592327fd49d7719816ff100",
+      "sample_frames": 1771200,
+      "sample_rate": 48000,
+      "channels": 2,
+      "sample_width_bytes": 2,
+      "duration_s": 36.9,
+      "frame_count_at_30fps": 1107.0,
+      "sample_peak_dbfs": -5.490529,
+      "peak_4x_dbtp": -5.48211,
+      "clipped_samples": 0
+    }
+  },
+  "measurement_basis": {
+    "file": "qa/AUDIO_R05_DELIVERY_STATUS.json",
+    "sha256": "c5517fbae6efce5879916366357b245b2ef2d7c0af92bf4d8136cb5ed9a67864",
+    "note": "Actual r05 PCM/FFmpeg measurements preserved by exact current WAV SHA256 equality."
+  },
+  "music_provenance": {
+    "file": "audio/MUSIC_PROVENANCE.json",
+    "sha256": "37efbe83162ca2617af1b7290a99f84afdb38ecd0162fe09459bc7fb09e97b20",
+    "clean_file": null,
+    "exact_recording_waveform_match": "NOT_VERIFIED",
+    "clean_recording_edit_start_s": null,
+    "rights": "UNVERIFIED",
+    "release_gate": "AUDIO_RELEASE_BLOCKED"
+  },
+  "readiness": {
+    "g3_audio_assembly_input": "TECHNICAL_PASS",
+    "actual_listening": "NOT_TESTED",
+    "continuous_full_1x_audiovisual_review": "NOT_TESTED",
+    "quality_gates_inferred": false
+  }
+}

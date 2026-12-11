@@ -1,0 +1,533 @@
+{
+  "issue": "V08 trophy head/cup interpenetration and premature hand contact",
+  "combined_motion_sha256": "545fd20699cc1e75dd545168e85301d412a2d88881cd7b1a1b77334b4518c4ea",
+  "baseline_motion_sha256": "2c93d83c584557dc21276e7f95fc9eaa8d85064a045b7bb9936354946df9fafe",
+  "status": "FROZEN_MOTION_WITH_ROOT_INTEGRATED_PROJECTILES",
+  "geometry": "Shared center floats(+120,-25) smoothly98..118, holds through visible fragmentation, returns only after invisible162..165. Near arm uses fixed72px angular reach and retains a visible gap until126; first outline contact127 and exact palm anchor128.",
+  "trophy_component_changed_state_frames": [
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160,
+    161,
+    162,
+    163,
+    164
+  ],
+  "outside75_165_trophy_component_changes": [],
+  "component_isolation": "Root integrated the independently designed obstacle loop during this check. Only props.obstacles is normalized to the frozen r06 value when measuring trophy-only scope; all actual actor states are compared without normalization.",
+  "foot_contact_changes": [],
+  "arm_length_errors": [],
+  "epsilon_discontinuities_over5px": [],
+  "first_hand_outline_handle_outline_contact_frame": 127,
+  "actual_disappear_and_audio_event_frame": 128,
+  "palm_cap_outline_radius_world_px": 11.9,
+  "handle_outer_radius_world_px": 5,
+  "contact_timing_measurements": [
+    {
+      "frame": 120,
+      "hand_local": [
+        -85.84916709609627,
+        10.301191864059206
+      ],
+      "outline_gap_world_px": 12.958255675712474,
+      "approx_gap_540px": 6.714869865309432
+    },
+    {
+      "frame": 121,
+      "hand_local": [
+        -86.41228304387482,
+        15.092972372455051
+      ],
+      "outline_gap_world_px": 15.336727222514716,
+      "approx_gap_540px": 7.9537958539533244
+    },
+    {
+      "frame": 122,
+      "hand_local": [
+        -86.22095239186137,
+        18.547357748784975
+      ],
+      "outline_gap_world_px": 16.500888551454167,
+      "approx_gap_540px": 8.564406527182397
+    },
+    {
+      "frame": 123,
+      "hand_local": [
+        -85.73242918536289,
+        21.179522164133573
+      ],
+      "outline_gap_world_px": 17.07207810944923,
+      "approx_gap_540px": 8.867920253172308
+    },
+    {
+      "frame": 124,
+      "hand_local": [
+        -85.12117873768841,
+        23.195128669306314
+      ],
+      "outline_gap_world_px": 17.305693151306137,
+      "approx_gap_540px": 8.996360155973878
+    },
+    {
+      "frame": 125,
+      "hand_local": [
+        -84.61662633043898,
+        24.653608837860816
+      ],
+      "outline_gap_world_px": 17.48623674533873,
+      "approx_gap_540px": 9.097318043445533
+    },
+    {
+      "frame": 126,
+      "hand_local": [
+        -74.85761427846569,
+        14.410696402722579
+      ],
+      "outline_gap_world_px": 4.422773774284648,
+      "approx_gap_540px": 2.302753398800853
+    },
+    {
+      "frame": 127,
+      "hand_local": [
+        -59.24392095774135,
+        -3.5365360838086417
+      ],
+      "outline_gap_world_px": -16.868092475279,
+      "approx_gap_540px": -8.789225426469988
+    },
+    {
+      "frame": 128,
+      "hand_local": [
+        -52.000000000000114,
+        -12.0
+      ],
+      "outline_gap_world_px": -14.899999999999949,
+      "approx_gap_540px": -7.76960273145446
+    }
+  ],
+  "minimum_yellow_head_to_cup_outline_margin_world_px": 20.5088165495046,
+  "minimum_margin_frame": 127,
+  "trophy_contact": {
+    "id": "trophy_touch",
+    "actor": "motivation",
+    "joint": "near_hand",
+    "point": [
+      605.76,
+      758.3000000000002
+    ],
+    "owner": "false_trophy",
+    "frame": 128,
+    "gap": 1.1368683772161603e-13
+  },
+  "max_continuous_near_arm_joint_displacement": {
+    "pixels": 53.00927430709873,
+    "frame": 132,
+    "joint": "near_hand"
+  },
+  "evidence": [
+    "qa/trophy_r07_authoring/board_1.png",
+    "qa/trophy_r07_authoring/board_2.png",
+    "qa/trophy_r07_authoring/board_3.png",
+    "qa/trophy_r07_authoring/board_4_contact_timing.png",
+    "qa/trophy_r07_authoring/board_5_contact_timing.png"
+  ],
+  "method": "Bounded source/state comparison and visually inspected PIL AUTHORING no-FX stills. Cup clearance uses actual bowl/handle/lip/base primitives and outline radii. No native or continuous playback approval.",
+  "caster_forearm_projection": "Root reviewed nearby right-side caster forearm and accepted its readable conjuring/supporting appearance. Not claimed as free-space clearance.",
+  "native_blender_retest": "NOT_TESTED",
+  "playback_1x": "NOT_TESTED",
+  "audio_listening": "NOT_TESTED",
+  "audio_event_changes": false,
+  "projectile_edits_by_motion_agent": false,
+  "unrelated_actor_pose_or_visible_prop_changes": [],
+  "inactive_derived_anchor_changes": [
+    {
+      "frame": 103,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 104,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 105,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 106,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 107,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 108,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 109,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 110,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 111,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 112,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 113,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 114,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 115,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 116,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 117,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 118,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 119,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 120,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 121,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 122,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 123,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 124,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 125,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 126,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 127,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 128,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 129,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 130,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 131,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 132,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 133,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 134,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 135,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 137,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 138,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 139,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 140,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 141,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 142,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 143,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 144,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 145,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 146,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 147,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 148,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 149,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    },
+    {
+      "frame": 150,
+      "prop": "shadow",
+      "fields": [
+        "support_point"
+      ]
+    }
+  ],
+  "inactive_anchor_note": "The invisible shadow.support_point follows Motivation near_hand even outside the shadow scene. Its103..150 differences are derived inactive metadata, with no rendered shadow in the trophy beat."
+}

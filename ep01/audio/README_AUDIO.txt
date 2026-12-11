@@ -1,4 +1,4 @@
-EP01 — AUDIO PACKAGE, r06 delivery; waveform generation r05
+EP01 — AUDIO PACKAGE, r07 delivery; waveform generation r05
 
 Real procedural SFX: FOLEY, IMPACT, MAGIC, COMEDY_SFX and AMBIENCE.
 Every full stem/mix is 48 kHz stereo PCM16, 36.9 s / 1,771,200 samples / 1107 frames at 30 fps.
@@ -12,9 +12,9 @@ The source YouTube Music card identifies X-COOL (Super Slowed Instrumental), tie
 
 Actual r05 WAV measurement: SFX_ONLY peak -5.974 dBTP; private composite peak -5.482 dBTP (4x reconstruction), no clipped PCM samples, exact timeline and complete FFmpeg decode. Actual listening and continuous audiovisual playback remain NOT_TESTED. AUDIO_RELEASE_BLOCKED remains separate from technical checks; these measurements do not pass G2/G3/G5 or approve a final/public mix.
 
-r06 is a metadata-only revalidation: all 1107 actor poses, foot-contact states and contact lists, plus all 21 shared events, equal frozen r05. Every current WAV and cue remains unchanged. The measured r05 peaks and format therefore remain applicable by exact SHA256 equality; no resynthesis or additional listening occurred.
+r07 is a metadata-only audio revalidation: recomputing the current frozen event/contact-derived schedule yields the same 162 cues and 86 footsteps, with identical IDs, frame times, assets, gain, pan, offsets and foot identities. The picture contains intentional trophy/projectile geometry repairs; actor poses are not claimed identical. Every WAV and audio cue file remains unchanged. Measured r05 peaks and format remain applicable by exact SHA256 equality; no resynthesis or additional listening occurred.
 
-Current evidence: qa/AUDIO_R06_DELIVERY_STATUS.json, audio/AUDIO_QA.json, audio/AUDIO_TECHNICAL_VERIFICATION.json and audio/AUDIO_CUES.json.
+Current evidence: qa/AUDIO_R07_DELIVERY_STATUS.json, audio/AUDIO_QA.json, audio/AUDIO_TECHNICAL_VERIFICATION.json and audio/AUDIO_CUES.json.
 Historical qa/AUDIO_R05_DELIVERY_STATUS.json records the unchanged waveform build/measurement; qa/AUDIO_R04_DELIVERY_STATUS.json refers to the earlier waveforms.
 Rebuild: python build_audio.py --sync-motion --revision <revision>
 Optional private reference: add --reference <MASTER_SOURCE_MIX.m4a>

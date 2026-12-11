@@ -38,6 +38,24 @@ def layout_labels(c, state, frame):
         u=max(0,min(1,u));return u*u*(3-2*u)
     clock_band=ease((frame-838)/17)*(1-ease((frame-1008)/22))
     mirror_band=ease((frame-155)/10)*(1-ease((frame-245)/30))
+    # Raise the companion label before the false reward materializes, then
+    # return it smoothly after the cup has dissolved. The solid cup and its
+    # handles also participate in the native glyph-bound avoidance.
+    trophy_band=ease((frame-63)/12)*(1-ease((frame-140)/25))
+    projectile_band=ease((frame-250)/13)*(1-ease((frame-335)/25))
+    trophy=state.get('props',{}).get('trophy',{})
+    trophy_top=None
+    if trophy_band>0 and trophy.get('center') is not None:
+        tx,ty=c.point(trophy['center'])
+        trophy_top=ty-50*c.zoom
+        if trophy.get('visible') and trophy.get('opacity',1)>.05 and frame<128:
+            body_boxes.append((tx-69*c.zoom,ty-50*c.zoom,tx+69*c.zoom,ty+91*c.zoom))
+    if projectile_band>0:
+        for obstacle in state.get('props',{}).get('obstacles',[]):
+            if obstacle.get('visible') and obstacle.get('opacity',1)>.05:
+                ox,oy=c.point(obstacle['center']);radius=40*c.zoom
+                if ox+radius>=0 and ox-radius<=1080 and oy+radius>=0 and oy-radius<=1920:
+                    body_boxes.append((ox-radius,oy-radius,ox+radius,oy+radius))
     if mirror_band>0:
         mirror=state.get('props',{}).get('mirror',{})
         if mirror.get('visible') and frame<=238:
@@ -55,12 +73,22 @@ def layout_labels(c, state, frame):
         q['size']=34
         w,h=_font_dimensions(q['text'],q['size']);w+=6;h+=6
         q['x']=max(24+w/2,min(980-w/2,q['x']))
+        if trophy_top is not None and q['text']=='MOTIVATION':
+            band=trophy_top-h/2-24
+            q['y']+=(min(q['y'],band)-q['y'])*trophy_band
         if mirror_band>0 and q['text'] in {'DISCIPLINE','MOTIVATION'}:
             band={'DISCIPLINE':650,'MOTIVATION':580}[q['text']]
             q['y']+=(min(q['y'],band)-q['y'])*mirror_band
         if clock_band>0:
             band={'DISCIPLINE':690,'MOTIVATION':550,'DISTRACTION':420}[q['text']]
             q['y']+=(min(q['y'],band)-q['y'])*clock_band
+        if projectile_band>0 and q['text'] in {'DISCIPLINE','MOTIVATION'}:
+            # A short, stable left-side column keeps names near the climbers
+            # while the three projectile routes cross their usual head labels.
+            band={'DISCIPLINE':790,'MOTIVATION':720}[q['text']]
+            target_x=max(24+w/2,140)
+            q['x']+=(target_x-q['x'])*projectile_band
+            q['y']+=(band-q['y'])*projectile_band
         origin=q['y']
         for d in (0,-42,-84,-126,-168,-210,-252,-294,-336,-378,-420,42,84):
             y=max(50,min(1680,origin+d));box=(q['x']-w/2,y-h/2,q['x']+w/2,y+h/2)

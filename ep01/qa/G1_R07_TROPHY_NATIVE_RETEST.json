@@ -1,0 +1,348 @@
+{
+  "schema": "EP01_BOUNDED_NATIVE_VISUAL_REVIEW_V1",
+  "created_utc": "2026-12-11T17:29:50.940285+00:00",
+  "episode_revision": "r07",
+  "reviewer_agent": "/root/motion",
+  "result": "PASS_SAMPLED_NATIVE_TROPHY_STILLS",
+  "scope": {
+    "source_frames": [
+      110,
+      127,
+      128
+    ],
+    "modes": [
+      "beauty",
+      "no_fx"
+    ],
+    "png_count": 6,
+    "excluded": "This is a three-frame static native review, not approval of the full trophy interval, motion playback, audio, or final release."
+  },
+  "method": {
+    "input_type": "Actual Blender Cycles CPU output PNGs from completed local native G1 render; no authoring raster rerender used as native evidence.",
+    "visual_inspection": "All six source PNGs were visually inspected through two full-frame overview boards and three paired native-pixel contact boards. Native no-FX F127 was additionally viewed directly at full resolution.",
+    "full_resolution_decode": "Each original PNG fully decoded at1080x1920 RGB before and after visual review; SHA256 and byte count matched completed manifest.",
+    "contact_crops": {
+      "native_pixel_box": [
+        400,
+        600,
+        880,
+        980
+      ],
+      "resampling": false
+    },
+    "overview": {
+      "source_dimensions": [
+        1080,
+        1920
+      ],
+      "per_frame_display_dimensions": [
+        360,
+        640
+      ],
+      "resampling": "Lanczos"
+    },
+    "not_used_as_evidence": "One attempted direct full-size beauty F110 tool view was truncated; it is not counted. Successful later overview and native-pixel crop inspection provide the visual evidence for F110 beauty."
+  },
+  "source_binding": {
+    "source_record": "/workspace/scratch/0d8a68b1972a/ep01/qa/G1_R07_LOCAL_SOURCE.json",
+    "source_record_sha256": "d46a1058b7cf8106f59a98f8739eb45cf22307baa937e5b31d23e8b332d36855",
+    "render_dependencies": {
+      "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+      "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365",
+      "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+      "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+      "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+      "ep01_contract.py": "a928d3424359d91809d816045c571a4480156c54ab0cf1516e18cdf014fc4319",
+      "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+      "ep01_motion.py": "7c5d6c9234abdb49145db2829743355c862b4bdff3b295ac0f6a6ef1aa76c2db",
+      "ep01_props.py": "7d49f54008cae7c05201622883dac7c06130827232a293a91de61e23f9933ead",
+      "render.py": "ac6cdb8d27acb0b7f37b7f579eef38c9b9cd5f86c0ee60f8049cced7483af5c8"
+    },
+    "all_ten_current_dependency_hashes_match_launch_record": true,
+    "profile": {
+      "episode_revision": "r07",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "samples": 32,
+      "threads": 4,
+      "seed": 411201,
+      "paired_no_fx": true,
+      "no_fx": false,
+      "context": "LOCAL_NATIVE_G1_REPAIR_STILLS_NOT_FULL_RENDER"
+    },
+    "manifest": "/workspace/scratch/0d8a68b1972a/ep01/g1_local_r07/render_manifest.json",
+    "manifest_sha256": "77b3e02c8a83352cb244791a5bf11ecd8582541d45fb871af2535468a3c5c5af",
+    "manifest_status": "rendered_not_visually_approved",
+    "manifest_frame_count": 7,
+    "manifest_source_frames": [
+      110,
+      127,
+      128,
+      298,
+      307,
+      310,
+      315
+    ],
+    "blender_version": "5.0.1",
+    "render_engine": "BLENDER_CYCLES_CPU",
+    "head_sha": null,
+    "provenance_limit": "Local frozen-source native render; manifest has head_sha null. This review does not claim GitHub artifact or V10 receipt provenance.",
+    "reference_pixels_used": false,
+    "production_source_modified_by_review": false
+  },
+  "viewed_pngs": [
+    {
+      "frame": 110,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/g1_local_r07/frame_000110.png",
+      "sha256": "86ac023a98736edb7010452963471ead4b3067905688ea13b88e67c83abec433",
+      "bytes": 1020060,
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "pixel_mode": "RGB",
+      "manifest_file": "frame_000110.png",
+      "visually_inspected": true
+    },
+    {
+      "frame": 110,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/g1_local_r07/no_fx/frame_000110.png",
+      "sha256": "736eb330f343a56fbe6860601cf944a74c22c65bf0177fc3aa8bb0afe39a09f9",
+      "bytes": 1012822,
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "pixel_mode": "RGB",
+      "manifest_file": "no_fx/frame_000110.png",
+      "visually_inspected": true
+    },
+    {
+      "frame": 127,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/g1_local_r07/frame_000127.png",
+      "sha256": "401fe4f1b6fcf33fae939118026b9fd825933c41f36701a748543d7d8e4e817f",
+      "bytes": 1021724,
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "pixel_mode": "RGB",
+      "manifest_file": "frame_000127.png",
+      "visually_inspected": true
+    },
+    {
+      "frame": 127,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/g1_local_r07/no_fx/frame_000127.png",
+      "sha256": "e1d49064d002d8bd032eb39588e78c43184f4153481f3c9678df9254242a5412",
+      "bytes": 1013100,
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "pixel_mode": "RGB",
+      "manifest_file": "no_fx/frame_000127.png",
+      "visually_inspected": true
+    },
+    {
+      "frame": 128,
+      "mode": "beauty",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/g1_local_r07/frame_000128.png",
+      "sha256": "9ac6cfef62224c0fe4c7ce9087a247cc61f6b99b3d6d633e95bba2e6186ceb52",
+      "bytes": 1015847,
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "pixel_mode": "RGB",
+      "manifest_file": "frame_000128.png",
+      "visually_inspected": true
+    },
+    {
+      "frame": 128,
+      "mode": "no_fx",
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/g1_local_r07/no_fx/frame_000128.png",
+      "sha256": "83a90b3c5d2f2b9c7c1b2eba5fe6eb9923c977611b7bd30f500efe42a9d318f5",
+      "bytes": 1010368,
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "pixel_mode": "RGB",
+      "manifest_file": "no_fx/frame_000128.png",
+      "visually_inspected": true
+    }
+  ],
+  "view_boards": [
+    {
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G1_R07_TROPHY_NATIVE_BOARDS/contact_000110.png",
+      "sha256": "b8a6ab09a4c65068aea0e71678a5c603de98e1bd2eb88624e457dc2e0e9425dd",
+      "dimensions": [
+        960,
+        412
+      ],
+      "method": "native-pixel crop without resampling; crop (400,600,880,980)"
+    },
+    {
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G1_R07_TROPHY_NATIVE_BOARDS/contact_000127.png",
+      "sha256": "d921977818fef8e070b3399453148218eb5e0e533f5c2258dd5dc1b1900746a4",
+      "dimensions": [
+        960,
+        412
+      ],
+      "method": "native-pixel crop without resampling; crop (400,600,880,980)"
+    },
+    {
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G1_R07_TROPHY_NATIVE_BOARDS/contact_000128.png",
+      "sha256": "9987fb33ddd29a5df4b38ea1b1cebd02b314dbf9eb1e1db10405a1cbc1ca0864",
+      "dimensions": [
+        960,
+        412
+      ],
+      "method": "native-pixel crop without resampling; crop (400,600,880,980)"
+    },
+    {
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G1_R07_TROPHY_NATIVE_BOARDS/overview_beauty.png",
+      "sha256": "5278d8a77008309797da198d88811c07c908f263609d4d0f5667d7b19ecd3cd9",
+      "dimensions": [
+        1080,
+        672
+      ],
+      "method": "full-frame overview: each original1080x1920 PNG resampled to360x640 using Lanczos"
+    },
+    {
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/G1_R07_TROPHY_NATIVE_BOARDS/overview_no_fx.png",
+      "sha256": "02863490c25a7d65844555cf435eb1ddbd7485d51c06d4147dd7f80a9b687ce9",
+      "dimensions": [
+        1080,
+        672
+      ],
+      "method": "full-frame overview: each original1080x1920 PNG resampled to360x640 using Lanczos"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V08_TROPHY_HEAD_CLEARANCE",
+      "severity": "PREVIOUS_MAJOR",
+      "result": "RESOLVED_IN_REVIEWED_NATIVE_SAMPLES",
+      "frames": [
+        110,
+        127
+      ],
+      "observation": "Motivation head is visibly outside the solid cup and left handle, with a distinct background gap. The bowl shape remains readable in both beauty and no-FX."
+    },
+    {
+      "id": "TROPHY_HAND_HANDLE_CONTACT",
+      "result": "READABLE_IN_REVIEWED_NATIVE_SAMPLES",
+      "frames": [
+        110,
+        127,
+        128
+      ],
+      "observation": "F110 shows the hand withdrawn from the cup. At127 the raised near hand meets the left handle surface. At128 the solid trophy is replaced by fragments while the hand stays at the contact location. Contact at127 is one source frame before the128 disappearance cue.",
+      "limitation": "These three native samples do not establish the exact first-contact onset earlier than127. The separate authoring surface-clearance audit covers the preceding frames; it is not relabeled native playback evidence here."
+    },
+    {
+      "id": "TROPHY_LABELS",
+      "result": "CLEAR_IN_REVIEWED_NATIVE_SAMPLES",
+      "frames": [
+        110,
+        127,
+        128
+      ],
+      "observation": "MOTIVATION stays above the cup/hand region. All three role labels are readable, separate from faces and the solid trophy, and inside the safe horizontal bounds. Beauty glow does not obscure the labels or cup silhouette."
+    },
+    {
+      "id": "CASTER_ARM_CONTEXT",
+      "result": "NO_NEW_MAJOR",
+      "frames": [
+        110,
+        127
+      ],
+      "observation": "Distraction forearm remains adjacent to the right cup side and reads as conjuring/supporting it; the previously accepted staging remains readable."
+    },
+    {
+      "id": "TROPHY_POP_VISIBILITY",
+      "result": "CLEAR_AT_REVIEWED_FRAME",
+      "frames": [
+        128
+      ],
+      "observation": "The solid cup is absent and dispersed gold fragments are visible. The beauty version adds a restrained impact accent; no-FX still communicates the disappearance."
+    }
+  ],
+  "native_label_bounds": {
+    "110": {
+      "DISCIPLINE": [
+        219.91161346435547,
+        878.9259171485901,
+        422.99227952957153,
+        905.8593130111694
+      ],
+      "MOTIVATION": [
+        399.0631127357483,
+        633.4240770339966,
+        631.9270575046539,
+        660.3594398498535
+      ],
+      "DISTRACTION": [
+        651.9953751564026,
+        527.406415939331,
+        902.0698928833008,
+        554.3417549133301
+      ]
+    },
+    "127": {
+      "DISCIPLINE": [
+        219.08167839050293,
+        879.2893445491791,
+        422.162344455719,
+        906.2227404117584
+      ],
+      "MOTIVATION": [
+        446.59592151641846,
+        651.9767141342163,
+        679.4598722457886,
+        678.9120769500732
+      ],
+      "DISTRACTION": [
+        663.2572197914124,
+        518.8709831237793,
+        913.3317375183105,
+        545.8063220977783
+      ]
+    },
+    "128": {
+      "DISCIPLINE": [
+        219.0358066558838,
+        879.7631359100342,
+        422.11649656295776,
+        906.6965317726135
+      ],
+      "MOTIVATION": [
+        446.9996654987335,
+        653.6428308486938,
+        679.8636221885681,
+        680.5781936645508
+      ],
+      "DISTRACTION": [
+        663.8895535469055,
+        517.744312286377,
+        913.9640712738037,
+        544.679651260376
+      ]
+    }
+  },
+  "new_major_findings": [],
+  "validation_limits": {
+    "full_trophy_interval_native_review": "NOT_TESTED",
+    "continuous_motion_playback_1x": "NOT_TESTED",
+    "audio_perception": "NOT_TESTED",
+    "projectile_retest": "OUT_OF_THIS_REPORT_SCOPE",
+    "full_episode_gate": "NOT_APPROVED_BY_THIS_REPORT",
+    "final_render_release": "NOT_APPROVED_BY_THIS_REPORT"
+  }
+}

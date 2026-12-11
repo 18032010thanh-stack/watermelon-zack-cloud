@@ -1,0 +1,836 @@
+{
+  "schema_version": 1,
+  "assessment": "G3_R06_CHAIN_EXIT_ACTUAL_NATIVE_VISUAL",
+  "created_utc": "2026-12-11T17:01:00.107520+00:00",
+  "result": "PASS_SCOPED_FRAME_INSPECTION",
+  "target_revision": "r06",
+  "issue_status": {
+    "V06": "CLOSED_FOR_INSPECTED_FRAME_SEQUENCE_ONLY",
+    "closure_basis": "Actual r06 PNGs retain the chain after the previous783 cutoff, show connected and loose links leaving through the lower image boundary, and are already clear at797 while the extended visible predicate is still active. Unchanged boundary frame798 remains clear."
+  },
+  "scope": {
+    "frames_inspected": [
+      782,
+      783,
+      784,
+      785,
+      786,
+      787,
+      788,
+      789,
+      790,
+      791,
+      792,
+      793,
+      794,
+      795,
+      796,
+      797,
+      798
+    ],
+    "modes": [
+      "beauty",
+      "no_fx"
+    ],
+    "png_count": 34,
+    "actual_r06_frames": [
+      783,
+      784,
+      785,
+      786,
+      787,
+      788,
+      789,
+      790,
+      791,
+      792,
+      793,
+      794,
+      795,
+      796,
+      797
+    ],
+    "unchanged_r05_boundary_frames": [
+      782,
+      798
+    ],
+    "all_r06_patch_frames_inspected": true,
+    "full_sequence_playback_performed": false
+  },
+  "source_binding": {
+    "r06_head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+    "r06_run_id": 48829764233,
+    "r06_render_dependencies": {
+      "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+      "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365",
+      "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+      "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+      "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+      "ep01_contract.py": "47d74d149c7c502349971c924973a107a20de9f4d02ffca25095e3fe370ad319",
+      "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+      "ep01_motion.py": "2c93d83c584557dc21276e7f95fc9eaa8d85064a045b7bb9936354946df9fafe",
+      "ep01_props.py": "7d49f54008cae7c05201622883dac7c06130827232a293a91de61e23f9933ead",
+      "render.py": "74089e66bc723a81863717451e51be1b3b46922d39725778e207cbbc8a307b6b"
+    },
+    "r05_boundary_head_sha": "6d41c2da624a76dee710dff9dd92cf18d8e6b01c",
+    "r05_boundary_run_id": 48827700580,
+    "r05_render_dependencies": {
+      "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+      "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365",
+      "base_motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+      "base_props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+      "renderer_base.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+      "ep01_contract.py": "8875560d62a83200d25ff68f508e2b9c2a88728540ae9882412f153ddb2a287e",
+      "ep01_stage.py": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
+      "ep01_motion.py": "437cf366fc94d4ea31faf32a10632bc25b4e454ab0f9580545b62e45508f9c6f",
+      "ep01_props.py": "7d49f54008cae7c05201622883dac7c06130827232a293a91de61e23f9933ead",
+      "render.py": "74089e66bc723a81863717451e51be1b3b46922d39725778e207cbbc8a307b6b"
+    },
+    "all_current_r06_source_bytes_match_proof": true,
+    "production_source_edits": false
+  },
+  "inspection_method": "Viewed full actual native540x960 PNGs in labeled full-frame boards, then viewed the bottom210 pixels at native size for every frame792..798 in both modes. All17 consecutive source frames782..798 were inspected in beauty/no_fx. The full lower image edge was retained throughout; no generated images or authoring raster substitutes were used.",
+  "observations": [
+    {
+      "frame_interval": [
+        782,
+        784
+      ],
+      "end_exclusive": true,
+      "observation": "The tail and loose links visible in unchanged r05F782 continue at actual r06F783 with a downward displacement. They no longer vanish at783."
+    },
+    {
+      "frame_interval": [
+        784,
+        791
+      ],
+      "end_exclusive": true,
+      "observation": "The connected tail progressively crosses the lower image edge. Its last visible portions reach the boundary rather than disappearing inside the frame; loose links continue rotating and descending independently."
+    },
+    {
+      "frame_interval": [
+        791,
+        796
+      ],
+      "end_exclusive": true,
+      "observation": "The connected tail is outside the view. Two remaining loose links descend near the far-left edge and around the lower center-left, approaching the bottom boundary in successive images."
+    },
+    {
+      "frame": 796,
+      "observation": "Only small upper portions of the final loose links remain at the bottom image boundary in both modes. The native-size bottom crop confirms edge clipping, not an in-frame disappearance."
+    },
+    {
+      "frame": 797,
+      "observation": "Actual r06 beauty/no_fx PNGs contain no remaining chain geometry. This is before the new798 visibility cutoff."
+    },
+    {
+      "frame": 798,
+      "actual_render_revision": "r05",
+      "observation": "The unchanged boundary-context PNGs remain clear; no reappearance or additional deletion is visible at the cutoff."
+    }
+  ],
+  "findings": [],
+  "new_blocker_or_major_observed_in_scope": false,
+  "boundary_reuse_proof": {
+    "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/R06_VISIBILITY_SCOPE.json",
+    "sha256": "6b597f13677e1799a3660219fe9eccde271df46f071cd32b0b72c3c6ff57cea7",
+    "frames": [
+      782,
+      798
+    ],
+    "basis": "Both frames lie outside all78 exact visibility-predicate difference frames. Whole-motion and other-dependency byte assertions plus the REVISION-only exception establish identical native inputs. Actual PNGs remain explicitly labeled r05; strict final merge verification is separate."
+  },
+  "prior_geometry_measurement": {
+    "file": "/workspace/scratch/0d8a68b1972a/ep01/qa/CHAIN_EXIT_CULL_SCOPE_R05.json",
+    "role": "Supporting endpoint prediction only; V06 closure here rests on the actual native image sequence."
+  },
+  "artifacts": [
+    {
+      "artifact_id": "16545084794",
+      "revision": "r06",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "request_id": "g3-r06-review-completion",
+      "selected_frames": [
+        783
+      ],
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545084794/render_manifest.json",
+      "manifest_sha256": "8ac88b367d658d47c79f1f370bd8f25daf8232c6a4f7127e442b77a7da06c4db",
+      "receipt": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545084794/receipt.json",
+      "receipt_sha256": "c017df9da18099b98f130ab4e2d18c7c9dce711c25c9a013182c34c203bc8ec4",
+      "source_dependencies_verified": true,
+      "source_inventory_self_digest_matches": true,
+      "original_v10_verification": "Completed by parent; not rerun in this visual task",
+      "profile": {
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "samples": 16,
+        "seed": 411201,
+        "render_engine": "BLENDER_CYCLES_CPU",
+        "blender_version": "5.0.1"
+      }
+    },
+    {
+      "artifact_id": "16546747806",
+      "revision": "r06",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "request_id": "g3-r06-review-completion",
+      "selected_frames": [
+        784,
+        785,
+        786,
+        787,
+        788,
+        789,
+        790,
+        791,
+        792,
+        793,
+        794,
+        795,
+        796,
+        797
+      ],
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/render_manifest.json",
+      "manifest_sha256": "7538bc21cfef5e5a68cec90f06d90ab2e30f7b498bb04518ef1670d44483f6b2",
+      "receipt": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/receipt.json",
+      "receipt_sha256": "a63678bdb0b9a8630c36292735403ce767d00fae2460cb82191a553e33df934d",
+      "source_dependencies_verified": true,
+      "source_inventory_self_digest_matches": true,
+      "original_v10_verification": "Completed by parent; not rerun in this visual task",
+      "profile": {
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "samples": 16,
+        "seed": 411201,
+        "render_engine": "BLENDER_CYCLES_CPU",
+        "blender_version": "5.0.1"
+      }
+    },
+    {
+      "artifact_id": "16545647359",
+      "revision": "r05",
+      "head_sha": "6d41c2da624a76dee710dff9dd92cf18d8e6b01c",
+      "run_id": 48827700580,
+      "request_id": "g2-r05-repair-pairs",
+      "selected_frames": [
+        782,
+        798
+      ],
+      "manifest": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545647359/render_manifest.json",
+      "manifest_sha256": "d05c2ad0cdde2e337a831388c007c318aae979fb2bf7319e5e8b6fc56eba681e",
+      "receipt": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545647359/receipt.json",
+      "receipt_sha256": "d7f26ed72f3bc99dd66a1255ecd57dea0b6c66e1f7c05c374a03afb2ae5f70e4",
+      "source_dependencies_verified": true,
+      "source_inventory_self_digest_matches": true,
+      "original_v10_verification": "Completed by parent; not rerun in this visual task",
+      "profile": {
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "samples": 16,
+        "seed": 411201,
+        "render_engine": "BLENDER_CYCLES_CPU",
+        "blender_version": "5.0.1"
+      }
+    }
+  ],
+  "boards": [
+    {
+      "board": "/workspace/scratch/0d8a68b1972a/ep01/qa/G3_r06_chain_exit_boards/A_beauty.jpg",
+      "frames": [
+        782,
+        783,
+        784,
+        785,
+        786,
+        787
+      ],
+      "mode": "beauty",
+      "view": "full frame resized360x640",
+      "sha256": "eda662ebe919cac44f7832314a0c03c6690502841e2dcc6b8ab357b0ac6eb56e",
+      "viewed": true
+    },
+    {
+      "board": "/workspace/scratch/0d8a68b1972a/ep01/qa/G3_r06_chain_exit_boards/A_no_fx.jpg",
+      "frames": [
+        782,
+        783,
+        784,
+        785,
+        786,
+        787
+      ],
+      "mode": "no_fx",
+      "view": "full frame resized360x640",
+      "sha256": "8db875ca0fea65ff0160c120a81eede8cc375fc5e7c31b28f91dd826e3131e5e",
+      "viewed": true
+    },
+    {
+      "board": "/workspace/scratch/0d8a68b1972a/ep01/qa/G3_r06_chain_exit_boards/B_beauty.jpg",
+      "frames": [
+        788,
+        789,
+        790,
+        791,
+        792,
+        793
+      ],
+      "mode": "beauty",
+      "view": "full frame resized360x640",
+      "sha256": "99c22941e4998f711985ac260789dcb22b2f27299f880f96ef95403a99ab4578",
+      "viewed": true
+    },
+    {
+      "board": "/workspace/scratch/0d8a68b1972a/ep01/qa/G3_r06_chain_exit_boards/B_no_fx.jpg",
+      "frames": [
+        788,
+        789,
+        790,
+        791,
+        792,
+        793
+      ],
+      "mode": "no_fx",
+      "view": "full frame resized360x640",
+      "sha256": "8e93e396736670fa50f8d39d5fbc40435b9d74ee8862ca6086df2c8965ffcc0d",
+      "viewed": true
+    },
+    {
+      "board": "/workspace/scratch/0d8a68b1972a/ep01/qa/G3_r06_chain_exit_boards/C_beauty.jpg",
+      "frames": [
+        794,
+        795,
+        796,
+        797,
+        798
+      ],
+      "mode": "beauty",
+      "view": "full frame resized360x640",
+      "sha256": "b420835a4f40821d7170b105a561e686dfc6aa77ca3b89acee809fd5e567a9d2",
+      "viewed": true
+    },
+    {
+      "board": "/workspace/scratch/0d8a68b1972a/ep01/qa/G3_r06_chain_exit_boards/C_no_fx.jpg",
+      "frames": [
+        794,
+        795,
+        796,
+        797,
+        798
+      ],
+      "mode": "no_fx",
+      "view": "full frame resized360x640",
+      "sha256": "9d3804ae53e8a9f879d336f720db66b7e2abd1d888c5825a8f4b13e196744201",
+      "viewed": true
+    },
+    {
+      "board": "/workspace/scratch/0d8a68b1972a/ep01/qa/G3_r06_chain_exit_boards/D_bottom_edge_pairs.jpg",
+      "frames": [
+        792,
+        793,
+        794,
+        795,
+        796,
+        797,
+        798
+      ],
+      "modes": [
+        "beauty",
+        "no_fx"
+      ],
+      "view": "native size bottom band crop(0,750,540,960)",
+      "sha256": "1de826fba90a1ac4210f1584898b99fe8361dabbfabf712fb4679eab4c9100b6",
+      "viewed": true
+    }
+  ],
+  "inspected_images": [
+    {
+      "frame": 782,
+      "mode": "beauty",
+      "actual_render_revision": "r05",
+      "artifact_id": "16545647359",
+      "head_sha": "6d41c2da624a76dee710dff9dd92cf18d8e6b01c",
+      "run_id": 48827700580,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545647359/frame_000782.png",
+      "sha256": "4288394a8ea4c0c9081237ffe1e03c03961857b19c103eb3f18e82fc31e59492",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": true
+    },
+    {
+      "frame": 782,
+      "mode": "no_fx",
+      "actual_render_revision": "r05",
+      "artifact_id": "16545647359",
+      "head_sha": "6d41c2da624a76dee710dff9dd92cf18d8e6b01c",
+      "run_id": 48827700580,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545647359/no_fx/frame_000782.png",
+      "sha256": "c9426daa8af3512c5912be2f5cb619ff2e4958552880a51d3ccd7031fab6faba",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": true
+    },
+    {
+      "frame": 783,
+      "mode": "beauty",
+      "actual_render_revision": "r06",
+      "artifact_id": "16545084794",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545084794/frame_000783.png",
+      "sha256": "0c993846bb5a602141ba87de30d602c9d02f56b3ef580d498b0c96ff48fa9ee0",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 783,
+      "mode": "no_fx",
+      "actual_render_revision": "r06",
+      "artifact_id": "16545084794",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545084794/no_fx/frame_000783.png",
+      "sha256": "ebd8c9a2752f1e3f6282916cbea245ef8c1d8d7bbe647f88f8a4d161d9d5d85c",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 784,
+      "mode": "beauty",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/frame_000784.png",
+      "sha256": "201514cb9790c002d2b6db11714d1b305e61b683ee1f74f8529943aca036ee48",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 784,
+      "mode": "no_fx",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/no_fx/frame_000784.png",
+      "sha256": "edbfa0ea2b67d9ac8f23457351b374de9bbf21c85c55c5008204f36fcf6b5f36",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 785,
+      "mode": "beauty",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/frame_000785.png",
+      "sha256": "5273074d72decb6dcd884627e10b0f45c4d3e063b8a7d8253c8a4c90982cb80e",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 785,
+      "mode": "no_fx",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/no_fx/frame_000785.png",
+      "sha256": "7f0cdf24d6094da7aa1e134246e8d9a6a105da5514e41093efa1e2b5ff12e2e9",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 786,
+      "mode": "beauty",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/frame_000786.png",
+      "sha256": "f613b5edf3f6a13d8a54e1302ea7ccaf599bd58b28c7c9dd1d3bb5abffc802e3",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 786,
+      "mode": "no_fx",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/no_fx/frame_000786.png",
+      "sha256": "95484f07504d0c30d280f0d5f913d12d7680a325a72e9aca834b5c56b7a68a27",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 787,
+      "mode": "beauty",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/frame_000787.png",
+      "sha256": "1ee2b374fc507e5f2b2fae8c5f6eb17f71382d54c536a606288fcf3eaa2dcfd2",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 787,
+      "mode": "no_fx",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/no_fx/frame_000787.png",
+      "sha256": "402da2fbd7e0437a6aa383965511b601fb2d0f59807e05635b38fb57eee46a5f",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 788,
+      "mode": "beauty",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/frame_000788.png",
+      "sha256": "05e66b2436587259ddd483fa111c6c350efa0fb42b25f15b7a4d191cb01d1856",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 788,
+      "mode": "no_fx",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/no_fx/frame_000788.png",
+      "sha256": "f043df6332ca2929da871234926d17f365b86f3961969edc8542bdbdc43aab49",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 789,
+      "mode": "beauty",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/frame_000789.png",
+      "sha256": "d88821ba78fe9ddc81645751f5a6e5065ec56878378f51b9cbed38f745b056b2",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 789,
+      "mode": "no_fx",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/no_fx/frame_000789.png",
+      "sha256": "6e834ef7f569ce6208acf69af83705260efeae1d3acd7d2b63aad40025443a54",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 790,
+      "mode": "beauty",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/frame_000790.png",
+      "sha256": "3e8955b58f1bba3298cc3d73ae1d3c6384e44f22a1e760d82555300749420dde",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 790,
+      "mode": "no_fx",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/no_fx/frame_000790.png",
+      "sha256": "4fb139505bf7117e7f8060471ee3469f7f2103c8fa6fab02c61f661d380dcfc7",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 791,
+      "mode": "beauty",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/frame_000791.png",
+      "sha256": "6276e6dce4c1ab253cb60b78d6cd3ede5be288f4a773743b07d5c898ae740cc3",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 791,
+      "mode": "no_fx",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/no_fx/frame_000791.png",
+      "sha256": "a7dbf4c2e6028f326189195001f63643a34b570c69f7cbe806d4e7d4c2bd3c7b",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 792,
+      "mode": "beauty",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/frame_000792.png",
+      "sha256": "7e6d9ed3ec0d1b716717e9eee49a4e9d6ce04dc092fc21783cb0e95a91292ac9",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 792,
+      "mode": "no_fx",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/no_fx/frame_000792.png",
+      "sha256": "9edb3bf227b2983e02f751a20a716a8fc7b81a5d35dfd9edaa4c33670c613fce",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 793,
+      "mode": "beauty",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/frame_000793.png",
+      "sha256": "e360ea37b9722356baf1920522d43a1cd5391edf266f6cbb462a6218d3b99d78",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 793,
+      "mode": "no_fx",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/no_fx/frame_000793.png",
+      "sha256": "f35815c5f4ee8a2e800811c376298561ac754019afb285de0a2d0f7f1ee279ca",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 794,
+      "mode": "beauty",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/frame_000794.png",
+      "sha256": "bf7f70004ec2570a275748eda9a1ee48b5ad4c306ecd5068532d6592f1c09e77",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 794,
+      "mode": "no_fx",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/no_fx/frame_000794.png",
+      "sha256": "8e311b2dc27934149697cc312fb278f769bc612110089afb8db1276775044fbd",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 795,
+      "mode": "beauty",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/frame_000795.png",
+      "sha256": "016f11e78cbdf0487bd7edf9d313ffdf1873bc1a6206411d7698a99cb7a87dd7",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 795,
+      "mode": "no_fx",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/no_fx/frame_000795.png",
+      "sha256": "1505b8e7d669ad8f29ba56605df1d096d65887a4a778a71744b67ad963790a81",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 796,
+      "mode": "beauty",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/frame_000796.png",
+      "sha256": "648a45405e8f7d831cb113ff8b9a273af59b2f06211775fdd63ab81b30d5dc1e",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 796,
+      "mode": "no_fx",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/no_fx/frame_000796.png",
+      "sha256": "c87658d501bd1fa8c21d6049fd8836b6fcd41a023810ab8adff4350a1130b544",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 797,
+      "mode": "beauty",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/frame_000797.png",
+      "sha256": "5b86381b1d910a76852ff3f1da53c5e938a725159cc59ad239042428498a607e",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 797,
+      "mode": "no_fx",
+      "actual_render_revision": "r06",
+      "artifact_id": "16546747806",
+      "head_sha": "ce0d53e6a46536237f26f1017cb5e97ced829650",
+      "run_id": 48829764233,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16546747806/no_fx/frame_000797.png",
+      "sha256": "7d00691d0972fc7c5c357dfee85a29e6bbe35ee01c2861b792ea3435444d9fcb",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": false
+    },
+    {
+      "frame": 798,
+      "mode": "beauty",
+      "actual_render_revision": "r05",
+      "artifact_id": "16545647359",
+      "head_sha": "6d41c2da624a76dee710dff9dd92cf18d8e6b01c",
+      "run_id": 48827700580,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545647359/frame_000798.png",
+      "sha256": "9ad66e2d7454c338c216f8e5466ccf5039c02031be63621854834693bf2c48c0",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": true
+    },
+    {
+      "frame": 798,
+      "mode": "no_fx",
+      "actual_render_revision": "r05",
+      "artifact_id": "16545647359",
+      "head_sha": "6d41c2da624a76dee710dff9dd92cf18d8e6b01c",
+      "run_id": 48827700580,
+      "file": "/workspace/scratch/0d8a68b1972a/ep01/artifact-frames/16545647359/no_fx/frame_000798.png",
+      "sha256": "860fb7bbaeb148099c465317aca50bbf4f48563a93afa2afe669a67f8ededbd0",
+      "manifest_sha256_match": true,
+      "manifest_byte_count_match": true,
+      "visually_inspected": true,
+      "unchanged_boundary_context": true
+    }
+  ],
+  "other_issues": {
+    "V07_wood_metal_exit": "OUTSIDE_SCOPE_PENDING_ACTUAL_ARTIFACT_REVIEW"
+  },
+  "playback_1x": "NOT_TESTED",
+  "slow_playback": "NOT_TESTED",
+  "audio_listening": "NOT_TESTED",
+  "full_g3_gate_approval": "NOT_ASSERTED",
+  "quality_limit": "Visual frame inspection of the chain exit only; this does not establish full-video rhythm, audio synchronization or final1080 delivery quality."
+}

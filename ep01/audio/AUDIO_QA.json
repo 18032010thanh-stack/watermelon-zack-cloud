@@ -1,6 +1,6 @@
 {
   "episode_id": "EP01_DISCIPLINE_MOTIVATION",
-  "revision": "r06",
+  "revision": "r07",
   "format": {
     "sample_rate": 48000,
     "channels": 2,
@@ -13,11 +13,11 @@
   "cue_status": "IMPLEMENTED_NOT_LISTENED",
   "event_sync": {
     "source": "ep01_contract.py",
-    "sha256": "47d74d149c7c502349971c924973a107a20de9f4d02ffca25095e3fe370ad319",
+    "sha256": "a928d3424359d91809d816045c571a4480156c54ab0cf1516e18cdf014fc4319",
     "primary_contacts": 21,
     "status": "SYNCED_TO_SHARED_EVENT_CONTRACT",
     "generated_from_contract_sha256": "8875560d62a83200d25ff68f508e2b9c2a88728540ae9882412f153ddb2a287e",
-    "revalidation": "All21 shared event values equal frozen r05; only contract revision metadata changed."
+    "revalidation": "All21 shared event values equal r06/r05; contract revision metadata changed."
   },
   "motion_sync": {
     "status": "SYNCED_TO_FOOT_CONTACT_STATES",
@@ -38,9 +38,9 @@
       ]
     },
     "stage_source_sha256": "1d155fc2d0e5cba77ad3b3705ff7fa5890f69075de150c7e5168c26c394ca12a",
-    "motion_source_sha256": "2c93d83c584557dc21276e7f95fc9eaa8d85064a045b7bb9936354946df9fafe",
+    "motion_source_sha256": "7c5d6c9234abdb49145db2829743355c862b4bdff3b295ac0f6a6ef1aa76c2db",
     "generated_from_motion_source_sha256": "437cf366fc94d4ea31faf32a10632bc25b4e454ab0f9580545b62e45508f9c6f",
-    "revalidation": "All1107 actor poses, foot/contact/grounded states and motion contact lists equal frozen r05."
+    "revalidation": "Recomputed86 contact-derived footsteps and all162 cue rendering fields from frozen r07. IDs, frames, stems, assets, gains, pans, offsets and foot identities match existing audio cues exactly. Actor poses are intentionally repaired, not claimed identical."
   },
   "technical_status": "PASS",
   "listening_status": "NOT_TESTED",
@@ -84,7 +84,7 @@
     "attributed_song": "X-COOL (Super Slowed Instrumental)",
     "attributed_artist": "tienanh109",
     "processed_music_reference_unchanged_sha256": "b9431d185b15a798221ce7a8c0fc9a2695432615fd8c17e5379887d8a85bc4ef",
-    "revalidated_for_revision": "r06"
+    "revalidated_for_revision": "r07"
   },
   "stats": {
     "FOLEY": {
@@ -239,13 +239,13 @@
     "Footstep sync is numerical and must be reviewed against actual motion playback."
   ],
   "delivery_verification": {
-    "revision": "r06",
-    "checked_at_bangkok": "2026-12-11T23:50:24+07:00",
-    "file": "qa/AUDIO_R06_DELIVERY_STATUS.json",
+    "revision": "r07",
+    "checked_at_utc": "2026-12-11T17:27:05.929550+00:00",
+    "file": "qa/AUDIO_R07_DELIVERY_STATUS.json",
     "audio_generation_revision": "r05",
     "measurement_revision": "r05",
     "waveforms_modified": false,
-    "change_scope": "Metadata only after unchanged events and all1107 actor/contact states were verified against frozen r05.",
+    "change_scope": "Metadata only after recomputing current frozen r07 event/contact-derived cue schedule and confirming all162 cue rendering fields unchanged.",
     "actual_listening": "NOT_TESTED"
   },
   "audio_generation_revision": "r05"

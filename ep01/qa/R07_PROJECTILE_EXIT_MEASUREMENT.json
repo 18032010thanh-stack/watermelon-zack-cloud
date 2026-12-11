@@ -1,0 +1,26 @@
+{
+  "wood": {
+    "last_command_emission": 334,
+    "first_permanent_zero_emission": 335,
+    "last_possible_viewport_bounds": 332,
+    "first_permanent_clear_viewport_bounds": 333,
+    "tested_through": 1106,
+    "visibility_guard_bypassed_for_exit_measurement": true
+  },
+  "stone": {
+    "last_command_emission": 324,
+    "first_permanent_zero_emission": 325,
+    "last_possible_viewport_bounds": 323,
+    "first_permanent_clear_viewport_bounds": 324,
+    "tested_through": 1106,
+    "visibility_guard_bypassed_for_exit_measurement": true
+  },
+  "metal": {
+    "last_command_emission": 400,
+    "first_permanent_zero_emission": 401,
+    "last_possible_viewport_bounds": 399,
+    "first_permanent_clear_viewport_bounds": 400,
+    "tested_through": 1106,
+    "visibility_guard_bypassed_for_exit_measurement": true
+  }
+}

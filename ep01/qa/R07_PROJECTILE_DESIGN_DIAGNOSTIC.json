@@ -1,0 +1,2018 @@
+{
+  "status": "FINAL_PROJECTILE_GEOMETRY_CANDIDATE_PASS_WITH_RECORDED_EXISTING_CONTACTS",
+  "parameters_relative_to_original_r06": {
+    "wood": [
+      -8,
+      -30,
+      0.32
+    ],
+    "stone": [
+      -110,
+      -55,
+      -20,
+      28,
+      0.06
+    ]
+  },
+  "point_literal_for_stone": [
+    -118,
+    -130
+  ],
+  "snippet_file": "qa/r07_projectile_patch.snippet.py",
+  "snippet_sha256": "39fb4ba8f611bc0975a9eb2c805f147059adb1ce408c361df0791fcfda54a79b",
+  "production_source_edited_by_props_agent": false,
+  "candidate_based_on_frozen_r06_motion_sha256": "2c93d83c584557dc21276e7f95fc9eaa8d85064a045b7bb9936354946df9fafe",
+  "geometry_method": "Every actual emitted draw_obstacle polygon/stroke versus all3 main actors plus all3 visible NPCs exact outer body/limb stroke capsules and head disks. Supplemental independent NPC test compares actual emitted paint primitives, including hair polygons and round stroke radii. Camera uniform transform applied to both. Integer frames plus quarter-frame supplemental sampling.",
+  "integer_frames": [
+    {
+      "kind": "wood",
+      "parameters": {
+        "wood": [
+          -8,
+          -30,
+          0.32
+        ],
+        "stone": [
+          -110,
+          -55,
+          -20,
+          28,
+          0.06
+        ]
+      },
+      "collisions": [
+        {
+          "frame": 264,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -11.7248
+        },
+        {
+          "frame": 264,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -11.7248
+        },
+        {
+          "frame": 265,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -11.7218
+        },
+        {
+          "frame": 265,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -11.7218
+        },
+        {
+          "frame": 266,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -10.2135
+        },
+        {
+          "frame": 266,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -10.2135
+        },
+        {
+          "frame": 267,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -7.0393
+        },
+        {
+          "frame": 267,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -7.0393
+        },
+        {
+          "frame": 268,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -2.6366
+        },
+        {
+          "frame": 268,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -2.6366
+        },
+        {
+          "frame": 284,
+          "actor": "discipline",
+          "part": "near_arm1",
+          "gap": -3.0523
+        },
+        {
+          "frame": 285,
+          "actor": "discipline",
+          "part": "near_arm1",
+          "gap": -13.9721
+        },
+        {
+          "frame": 286,
+          "actor": "discipline",
+          "part": "near_arm1",
+          "gap": -1.4388
+        }
+      ],
+      "minimum_clearance_by_part": {
+        "discipline/head": {
+          "frame": 286,
+          "gap": 46.9832
+        },
+        "motivation/head": {
+          "frame": 289,
+          "gap": 18.4227
+        },
+        "distraction/head": {
+          "frame": 264,
+          "gap": 311.0164
+        },
+        "distraction/near_leg1": {
+          "frame": 264,
+          "gap": 41.4835
+        },
+        "distraction/near_leg2": {
+          "frame": 264,
+          "gap": 41.4835
+        },
+        "npc_left/head": {
+          "frame": 285,
+          "gap": 319.6999
+        },
+        "npc_high/head": {
+          "frame": 264,
+          "gap": 223.3064
+        },
+        "npc_high/near_leg1": {
+          "frame": 264,
+          "gap": 47.2117
+        },
+        "npc_high/near_leg2": {
+          "frame": 264,
+          "gap": 47.2117
+        },
+        "npc_high/far_leg0": {
+          "frame": 264,
+          "gap": 55.4128
+        },
+        "npc_high/far_leg1": {
+          "frame": 264,
+          "gap": -11.7248
+        },
+        "npc_high/far_leg2": {
+          "frame": 264,
+          "gap": -11.7248
+        },
+        "npc_right/head": {
+          "frame": 264,
+          "gap": 243.3285
+        },
+        "discipline/near_arm1": {
+          "frame": 285,
+          "gap": -13.9721
+        },
+        "motivation/near_arm0": {
+          "frame": 285,
+          "gap": 38.2086
+        },
+        "motivation/near_arm1": {
+          "frame": 285,
+          "gap": 38.2086
+        },
+        "discipline/near_arm0": {
+          "frame": 286,
+          "gap": 49.9448
+        },
+        "motivation/torso": {
+          "frame": 287,
+          "gap": 61.4683
+        },
+        "motivation/neck0": {
+          "frame": 288,
+          "gap": 55.1955
+        },
+        "motivation/neck1": {
+          "frame": 288,
+          "gap": 47.9145
+        }
+      },
+      "first_emitted": 264,
+      "last_emitted": 334,
+      "centers": {
+        "264": [
+          676.883,
+          962.341
+        ],
+        "265": [
+          665.697,
+          963.328
+        ],
+        "266": [
+          654.512,
+          964.231
+        ],
+        "267": [
+          643.33,
+          965.052
+        ],
+        "268": [
+          632.15,
+          965.79
+        ],
+        "269": [
+          620.973,
+          966.444
+        ],
+        "270": [
+          609.8,
+          967.016
+        ],
+        "271": [
+          598.631,
+          967.506
+        ],
+        "272": [
+          587.467,
+          967.912
+        ],
+        "273": [
+          576.309,
+          968.236
+        ],
+        "274": [
+          565.156,
+          968.478
+        ],
+        "275": [
+          554.01,
+          968.636
+        ],
+        "276": [
+          542.87,
+          968.713
+        ],
+        "277": [
+          531.738,
+          968.707
+        ],
+        "278": [
+          520.614,
+          968.619
+        ],
+        "279": [
+          509.497,
+          968.448
+        ],
+        "280": [
+          498.389,
+          968.196
+        ],
+        "281": [
+          487.289,
+          967.862
+        ],
+        "282": [
+          476.199,
+          967.445
+        ],
+        "283": [
+          465.118,
+          966.947
+        ],
+        "284": [
+          454.047,
+          966.368
+        ],
+        "285": [
+          442.986,
+          965.707
+        ],
+        "286": [
+          432.606,
+          936.564
+        ],
+        "287": [
+          422.236,
+          908.11
+        ],
+        "288": [
+          411.876,
+          880.344
+        ],
+        "289": [
+          401.527,
+          853.264
+        ],
+        "290": [
+          391.188,
+          826.87
+        ],
+        "291": [
+          380.86,
+          801.163
+        ],
+        "292": [
+          370.542,
+          776.14
+        ],
+        "293": [
+          360.236,
+          751.801
+        ],
+        "294": [
+          349.94,
+          728.145
+        ],
+        "295": [
+          339.656,
+          705.172
+        ],
+        "296": [
+          329.384,
+          682.88
+        ],
+        "297": [
+          319.122,
+          661.268
+        ],
+        "298": [
+          308.872,
+          640.335
+        ],
+        "299": [
+          298.634,
+          620.081
+        ],
+        "300": [
+          288.407,
+          600.504
+        ],
+        "301": [
+          278.192,
+          581.603
+        ],
+        "302": [
+          267.988,
+          563.376
+        ],
+        "303": [
+          257.796,
+          545.822
+        ],
+        "304": [
+          247.615,
+          528.941
+        ],
+        "305": [
+          237.445,
+          512.731
+        ],
+        "306": [
+          227.287,
+          497.19
+        ],
+        "307": [
+          217.14,
+          482.317
+        ],
+        "308": [
+          207.004,
+          468.111
+        ],
+        "309": [
+          196.88,
+          454.57
+        ],
+        "310": [
+          186.766,
+          441.693
+        ],
+        "311": [
+          177.117,
+          429.18
+        ],
+        "312": [
+          167.479,
+          417.329
+        ],
+        "313": [
+          157.851,
+          406.137
+        ],
+        "314": [
+          148.232,
+          395.605
+        ],
+        "315": [
+          138.622,
+          385.729
+        ],
+        "316": [
+          129.022,
+          376.509
+        ],
+        "317": [
+          119.431,
+          367.943
+        ],
+        "318": [
+          109.848,
+          360.03
+        ],
+        "319": [
+          100.274,
+          352.768
+        ],
+        "320": [
+          90.708,
+          346.156
+        ],
+        "321": [
+          81.149,
+          340.193
+        ],
+        "322": [
+          71.599,
+          334.877
+        ],
+        "323": [
+          62.055,
+          330.207
+        ],
+        "324": [
+          52.518,
+          326.181
+        ],
+        "325": [
+          42.987,
+          322.799
+        ],
+        "326": [
+          33.463,
+          320.058
+        ],
+        "327": [
+          23.944,
+          317.959
+        ],
+        "328": [
+          14.43,
+          316.498
+        ],
+        "329": [
+          4.92,
+          315.676
+        ],
+        "330": [
+          -4.585,
+          315.491
+        ],
+        "331": [
+          -14.086,
+          315.941
+        ],
+        "332": [
+          -23.584,
+          317.027
+        ],
+        "333": [
+          -33.079,
+          318.747
+        ],
+        "334": [
+          -42.572,
+          321.099
+        ]
+      }
+    },
+    {
+      "kind": "stone",
+      "parameters": {
+        "wood": [
+          -8,
+          -30,
+          0.32
+        ],
+        "stone": [
+          -110,
+          -55,
+          -20,
+          28,
+          0.06
+        ]
+      },
+      "collisions": [],
+      "minimum_clearance_by_part": {
+        "discipline/head": {
+          "frame": 312,
+          "gap": 115.0444
+        },
+        "motivation/head": {
+          "frame": 308,
+          "gap": 16.5778
+        },
+        "distraction/head": {
+          "frame": 295,
+          "gap": 182.8963
+        },
+        "npc_left/head": {
+          "frame": 318,
+          "gap": 38.0138
+        },
+        "npc_high/head": {
+          "frame": 298,
+          "gap": 172.6176
+        },
+        "npc_right/head": {
+          "frame": 296,
+          "gap": 314.3556
+        },
+        "motivation/neck1": {
+          "frame": 308,
+          "gap": 51.0769
+        },
+        "motivation/neck0": {
+          "frame": 308,
+          "gap": 54.6078
+        },
+        "motivation/near_arm0": {
+          "frame": 309,
+          "gap": 62.5106
+        },
+        "motivation/far_arm0": {
+          "frame": 309,
+          "gap": 62.5106
+        },
+        "motivation/torso": {
+          "frame": 309,
+          "gap": 60.3764
+        },
+        "npc_left/near_arm0": {
+          "frame": 317,
+          "gap": 63.1081
+        },
+        "npc_left/near_arm1": {
+          "frame": 317,
+          "gap": 63.1081
+        },
+        "npc_left/far_arm0": {
+          "frame": 320,
+          "gap": 13.8859
+        },
+        "npc_left/far_arm1": {
+          "frame": 320,
+          "gap": 13.8859
+        }
+      },
+      "first_emitted": 289,
+      "last_emitted": 324,
+      "centers": {
+        "289": [
+          735.469,
+          307.253
+        ],
+        "290": [
+          712.631,
+          335.227
+        ],
+        "291": [
+          689.816,
+          363.298
+        ],
+        "292": [
+          667.023,
+          391.466
+        ],
+        "293": [
+          644.253,
+          419.73
+        ],
+        "294": [
+          621.506,
+          448.089
+        ],
+        "295": [
+          598.783,
+          476.543
+        ],
+        "296": [
+          576.084,
+          505.09
+        ],
+        "297": [
+          553.409,
+          533.73
+        ],
+        "298": [
+          530.759,
+          562.463
+        ],
+        "299": [
+          508.134,
+          591.287
+        ],
+        "300": [
+          485.533,
+          620.203
+        ],
+        "301": [
+          462.957,
+          649.21
+        ],
+        "302": [
+          440.406,
+          678.307
+        ],
+        "303": [
+          417.881,
+          707.494
+        ],
+        "304": [
+          395.381,
+          736.771
+        ],
+        "305": [
+          372.906,
+          766.137
+        ],
+        "306": [
+          350.456,
+          795.593
+        ],
+        "307": [
+          328.031,
+          825.137
+        ],
+        "308": [
+          305.631,
+          854.771
+        ],
+        "309": [
+          283.256,
+          884.493
+        ],
+        "310": [
+          260.905,
+          914.304
+        ],
+        "311": [
+          239.034,
+          943.905
+        ],
+        "312": [
+          217.186,
+          973.596
+        ],
+        "313": [
+          195.362,
+          1003.375
+        ],
+        "314": [
+          173.56,
+          1033.245
+        ],
+        "315": [
+          151.781,
+          1063.203
+        ],
+        "316": [
+          130.025,
+          1093.252
+        ],
+        "317": [
+          108.29,
+          1123.391
+        ],
+        "318": [
+          86.576,
+          1153.621
+        ],
+        "319": [
+          64.883,
+          1183.941
+        ],
+        "320": [
+          43.211,
+          1214.353
+        ],
+        "321": [
+          21.558,
+          1244.857
+        ],
+        "322": [
+          -0.076,
+          1275.454
+        ],
+        "323": [
+          -21.692,
+          1306.144
+        ],
+        "324": [
+          -43.29,
+          1336.928
+        ]
+      }
+    },
+    {
+      "kind": "metal",
+      "parameters": {
+        "wood": [
+          -8,
+          -30,
+          0.32
+        ],
+        "stone": [
+          -110,
+          -55,
+          -20,
+          28,
+          0.06
+        ]
+      },
+      "collisions": [
+        {
+          "frame": 337,
+          "actor": "discipline",
+          "part": "near_leg2",
+          "gap": -6.4393
+        },
+        {
+          "frame": 338,
+          "actor": "discipline",
+          "part": "near_leg2",
+          "gap": -14.9418
+        },
+        {
+          "frame": 339,
+          "actor": "discipline",
+          "part": "near_leg2",
+          "gap": -6.4334
+        }
+      ],
+      "minimum_clearance_by_part": {
+        "discipline/head": {
+          "frame": 338,
+          "gap": 195.5844
+        },
+        "motivation/head": {
+          "frame": 344,
+          "gap": 235.6939
+        },
+        "distraction/head": {
+          "frame": 351,
+          "gap": 484.4778
+        },
+        "npc_left/head": {
+          "frame": 338,
+          "gap": 253.1943
+        },
+        "npc_high/head": {
+          "frame": 358,
+          "gap": 390.8807
+        },
+        "npc_right/head": {
+          "frame": 362,
+          "gap": 423.1984
+        },
+        "motivation/far_leg2": {
+          "frame": 338,
+          "gap": 13.4996
+        },
+        "discipline/near_leg2": {
+          "frame": 338,
+          "gap": -14.9418
+        },
+        "discipline/near_leg1": {
+          "frame": 338,
+          "gap": 9.1255
+        },
+        "motivation/far_leg1": {
+          "frame": 338,
+          "gap": 29.0651
+        },
+        "motivation/near_leg0": {
+          "frame": 338,
+          "gap": 48.0803
+        },
+        "motivation/near_leg1": {
+          "frame": 338,
+          "gap": 47.929
+        },
+        "motivation/far_leg0": {
+          "frame": 340,
+          "gap": 43.3022
+        },
+        "motivation/near_leg2": {
+          "frame": 346,
+          "gap": 26.5478
+        }
+      },
+      "first_emitted": 317,
+      "last_emitted": 400,
+      "centers": {
+        "317": [
+          653.269,
+          1184.113
+        ],
+        "318": [
+          643.915,
+          1183.908
+        ],
+        "319": [
+          634.573,
+          1183.624
+        ],
+        "320": [
+          625.241,
+          1183.26
+        ],
+        "321": [
+          615.921,
+          1182.817
+        ],
+        "322": [
+          606.612,
+          1182.295
+        ],
+        "323": [
+          597.314,
+          1181.694
+        ],
+        "324": [
+          588.026,
+          1181.015
+        ],
+        "325": [
+          578.75,
+          1180.257
+        ],
+        "326": [
+          569.483,
+          1179.42
+        ],
+        "327": [
+          560.227,
+          1178.506
+        ],
+        "328": [
+          550.981,
+          1177.513
+        ],
+        "329": [
+          541.745,
+          1176.443
+        ],
+        "330": [
+          532.519,
+          1175.295
+        ],
+        "331": [
+          523.302,
+          1174.069
+        ],
+        "332": [
+          514.094,
+          1172.766
+        ],
+        "333": [
+          504.896,
+          1171.385
+        ],
+        "334": [
+          495.706,
+          1169.927
+        ],
+        "335": [
+          486.524,
+          1168.392
+        ],
+        "336": [
+          477.35,
+          1166.781
+        ],
+        "337": [
+          468.184,
+          1165.092
+        ],
+        "338": [
+          459.026,
+          1163.326
+        ],
+        "339": [
+          464.812,
+          1156.681
+        ],
+        "340": [
+          470.596,
+          1150.684
+        ],
+        "341": [
+          476.378,
+          1145.334
+        ],
+        "342": [
+          482.159,
+          1140.63
+        ],
+        "343": [
+          487.939,
+          1136.572
+        ],
+        "344": [
+          493.719,
+          1133.158
+        ],
+        "345": [
+          499.498,
+          1130.389
+        ],
+        "346": [
+          505.277,
+          1128.263
+        ],
+        "347": [
+          511.057,
+          1126.781
+        ],
+        "348": [
+          516.838,
+          1125.942
+        ],
+        "349": [
+          522.62,
+          1125.746
+        ],
+        "350": [
+          528.403,
+          1126.192
+        ],
+        "351": [
+          534.189,
+          1127.281
+        ],
+        "352": [
+          539.977,
+          1129.012
+        ],
+        "353": [
+          545.768,
+          1131.385
+        ],
+        "354": [
+          551.562,
+          1134.401
+        ],
+        "355": [
+          557.36,
+          1138.06
+        ],
+        "356": [
+          563.161,
+          1142.361
+        ],
+        "357": [
+          568.963,
+          1147.302
+        ],
+        "358": [
+          574.766,
+          1152.886
+        ],
+        "359": [
+          580.572,
+          1159.111
+        ],
+        "360": [
+          586.38,
+          1165.978
+        ],
+        "361": [
+          592.936,
+          1172.997
+        ],
+        "362": [
+          599.495,
+          1180.659
+        ],
+        "363": [
+          606.057,
+          1188.964
+        ],
+        "364": [
+          612.622,
+          1197.913
+        ],
+        "365": [
+          619.189,
+          1207.505
+        ],
+        "366": [
+          625.76,
+          1217.741
+        ],
+        "367": [
+          632.334,
+          1228.623
+        ],
+        "368": [
+          638.912,
+          1240.15
+        ],
+        "369": [
+          645.493,
+          1252.323
+        ],
+        "370": [
+          652.078,
+          1265.142
+        ],
+        "371": [
+          658.667,
+          1278.609
+        ],
+        "372": [
+          665.26,
+          1292.723
+        ],
+        "373": [
+          671.857,
+          1307.486
+        ],
+        "374": [
+          678.458,
+          1322.898
+        ],
+        "375": [
+          685.064,
+          1338.96
+        ],
+        "376": [
+          691.674,
+          1355.672
+        ],
+        "377": [
+          698.289,
+          1373.036
+        ],
+        "378": [
+          704.908,
+          1391.051
+        ],
+        "379": [
+          711.532,
+          1409.719
+        ],
+        "380": [
+          718.161,
+          1429.041
+        ],
+        "381": [
+          724.795,
+          1449.016
+        ],
+        "382": [
+          731.433,
+          1469.646
+        ],
+        "383": [
+          738.076,
+          1490.932
+        ],
+        "384": [
+          744.725,
+          1512.874
+        ],
+        "385": [
+          751.378,
+          1535.474
+        ],
+        "386": [
+          758.036,
+          1558.731
+        ],
+        "387": [
+          764.699,
+          1582.646
+        ],
+        "388": [
+          771.367,
+          1607.221
+        ],
+        "389": [
+          778.04,
+          1632.455
+        ],
+        "390": [
+          784.718,
+          1658.35
+        ],
+        "391": [
+          791.992,
+          1684.519
+        ],
+        "392": [
+          799.271,
+          1711.35
+        ],
+        "393": [
+          806.555,
+          1738.843
+        ],
+        "394": [
+          813.844,
+          1766.998
+        ],
+        "395": [
+          821.138,
+          1795.818
+        ],
+        "396": [
+          828.438,
+          1825.301
+        ],
+        "397": [
+          835.743,
+          1855.449
+        ],
+        "398": [
+          843.052,
+          1886.263
+        ],
+        "399": [
+          850.367,
+          1917.742
+        ],
+        "400": [
+          857.687,
+          1949.887
+        ]
+      }
+    }
+  ],
+  "quarter_frames": [
+    {
+      "kind": "wood",
+      "parameters": {
+        "wood": [
+          -8,
+          -30,
+          0.32
+        ],
+        "stone": [
+          -110,
+          -55,
+          -20,
+          28,
+          0.06
+        ]
+      },
+      "collisions": [
+        {
+          "frame": 263.25,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -11.7277
+        },
+        {
+          "frame": 263.25,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -11.7277
+        },
+        {
+          "frame": 263.5,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -11.7277
+        },
+        {
+          "frame": 263.5,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -11.7277
+        },
+        {
+          "frame": 263.75,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -11.7277
+        },
+        {
+          "frame": 263.75,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -11.7277
+        },
+        {
+          "frame": 264.0,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -11.7248
+        },
+        {
+          "frame": 264.0,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -11.7248
+        },
+        {
+          "frame": 264.25,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -11.7248
+        },
+        {
+          "frame": 264.25,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -11.7248
+        },
+        {
+          "frame": 264.5,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -11.7248
+        },
+        {
+          "frame": 264.5,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -11.7248
+        },
+        {
+          "frame": 264.75,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -11.7248
+        },
+        {
+          "frame": 264.75,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -11.7248
+        },
+        {
+          "frame": 265.0,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -11.7218
+        },
+        {
+          "frame": 265.0,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -11.7218
+        },
+        {
+          "frame": 265.25,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -11.7218
+        },
+        {
+          "frame": 265.25,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -11.7218
+        },
+        {
+          "frame": 265.5,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -11.5304
+        },
+        {
+          "frame": 265.5,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -11.5304
+        },
+        {
+          "frame": 265.75,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -10.8963
+        },
+        {
+          "frame": 265.75,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -10.8963
+        },
+        {
+          "frame": 266.0,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -10.2135
+        },
+        {
+          "frame": 266.0,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -10.2135
+        },
+        {
+          "frame": 266.25,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -9.4881
+        },
+        {
+          "frame": 266.25,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -9.4881
+        },
+        {
+          "frame": 266.5,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -8.7174
+        },
+        {
+          "frame": 266.5,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -8.7174
+        },
+        {
+          "frame": 266.75,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -7.9017
+        },
+        {
+          "frame": 266.75,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -7.9017
+        },
+        {
+          "frame": 267.0,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -7.0393
+        },
+        {
+          "frame": 267.0,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -7.0393
+        },
+        {
+          "frame": 267.25,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -6.1349
+        },
+        {
+          "frame": 267.25,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -6.1349
+        },
+        {
+          "frame": 267.5,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -5.1737
+        },
+        {
+          "frame": 267.5,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -5.1737
+        },
+        {
+          "frame": 267.75,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -3.9973
+        },
+        {
+          "frame": 267.75,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -3.9973
+        },
+        {
+          "frame": 268.0,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -2.6366
+        },
+        {
+          "frame": 268.0,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -2.6366
+        },
+        {
+          "frame": 268.25,
+          "actor": "npc_high",
+          "part": "far_leg1",
+          "gap": -1.1608
+        },
+        {
+          "frame": 268.25,
+          "actor": "npc_high",
+          "part": "far_leg2",
+          "gap": -1.1608
+        },
+        {
+          "frame": 283.75,
+          "actor": "discipline",
+          "part": "near_arm1",
+          "gap": -0.1916
+        },
+        {
+          "frame": 284.0,
+          "actor": "discipline",
+          "part": "near_arm1",
+          "gap": -3.0523
+        },
+        {
+          "frame": 284.25,
+          "actor": "discipline",
+          "part": "near_arm1",
+          "gap": -5.8204
+        },
+        {
+          "frame": 284.5,
+          "actor": "discipline",
+          "part": "near_arm1",
+          "gap": -8.5385
+        },
+        {
+          "frame": 284.75,
+          "actor": "discipline",
+          "part": "near_arm1",
+          "gap": -11.2463
+        },
+        {
+          "frame": 285.0,
+          "actor": "discipline",
+          "part": "near_arm1",
+          "gap": -13.9721
+        },
+        {
+          "frame": 285.25,
+          "actor": "discipline",
+          "part": "near_arm1",
+          "gap": -13.9721
+        },
+        {
+          "frame": 285.5,
+          "actor": "discipline",
+          "part": "near_arm1",
+          "gap": -13.9721
+        },
+        {
+          "frame": 285.75,
+          "actor": "discipline",
+          "part": "near_arm1",
+          "gap": -9.9412
+        },
+        {
+          "frame": 286.0,
+          "actor": "discipline",
+          "part": "near_arm1",
+          "gap": -1.4388
+        }
+      ],
+      "minimum_clearance_by_part": {
+        "discipline/head": {
+          "frame": 286.0,
+          "gap": 46.9832
+        },
+        "motivation/head": {
+          "frame": 288.75,
+          "gap": 17.996
+        },
+        "distraction/head": {
+          "frame": 263.25,
+          "gap": 308.1744
+        },
+        "distraction/near_leg1": {
+          "frame": 263.25,
+          "gap": 36.6356
+        },
+        "distraction/near_leg2": {
+          "frame": 263.25,
+          "gap": 36.6356
+        },
+        "npc_left/head": {
+          "frame": 285.0,
+          "gap": 319.6999
+        },
+        "npc_high/head": {
+          "frame": 263.25,
+          "gap": 222.0548
+        },
+        "npc_high/near_leg1": {
+          "frame": 263.25,
+          "gap": 40.2588
+        },
+        "npc_high/near_leg2": {
+          "frame": 263.25,
+          "gap": 40.2588
+        },
+        "npc_high/far_leg0": {
+          "frame": 263.25,
+          "gap": 52.9532
+        },
+        "npc_high/far_leg1": {
+          "frame": 263.75,
+          "gap": -11.7277
+        },
+        "npc_high/far_leg2": {
+          "frame": 263.75,
+          "gap": -11.7277
+        },
+        "npc_right/head": {
+          "frame": 263.25,
+          "gap": 237.4289
+        },
+        "discipline/near_arm1": {
+          "frame": 285.0,
+          "gap": -13.9721
+        },
+        "motivation/near_arm0": {
+          "frame": 285.0,
+          "gap": 38.2086
+        },
+        "motivation/near_arm1": {
+          "frame": 285.0,
+          "gap": 38.2086
+        },
+        "discipline/near_arm0": {
+          "frame": 286.25,
+          "gap": 49.1962
+        },
+        "motivation/neck1": {
+          "frame": 288.0,
+          "gap": 47.9145
+        },
+        "motivation/neck0": {
+          "frame": 287.75,
+          "gap": 54.3957
+        },
+        "motivation/torso": {
+          "frame": 287.0,
+          "gap": 61.4683
+        },
+        "motivation/far_arm0": {
+          "frame": 287.25,
+          "gap": 61.5246
+        }
+      },
+      "first_emitted": 263.25,
+      "last_emitted": 334.75
+    },
+    {
+      "kind": "stone",
+      "parameters": {
+        "wood": [
+          -8,
+          -30,
+          0.32
+        ],
+        "stone": [
+          -110,
+          -55,
+          -20,
+          28,
+          0.06
+        ]
+      },
+      "collisions": [],
+      "minimum_clearance_by_part": {
+        "discipline/head": {
+          "frame": 312.0,
+          "gap": 115.0444
+        },
+        "motivation/head": {
+          "frame": 307.75,
+          "gap": 14.957
+        },
+        "distraction/head": {
+          "frame": 295.0,
+          "gap": 182.8963
+        },
+        "npc_left/head": {
+          "frame": 318.0,
+          "gap": 38.0138
+        },
+        "npc_high/head": {
+          "frame": 297.5,
+          "gap": 171.8131
+        },
+        "npc_right/head": {
+          "frame": 296.0,
+          "gap": 314.3556
+        },
+        "motivation/neck1": {
+          "frame": 308.25,
+          "gap": 50.9484
+        },
+        "motivation/neck0": {
+          "frame": 308.5,
+          "gap": 52.59
+        },
+        "motivation/torso": {
+          "frame": 309.0,
+          "gap": 60.3764
+        },
+        "motivation/near_arm0": {
+          "frame": 309.0,
+          "gap": 62.5106
+        },
+        "motivation/far_arm0": {
+          "frame": 309.0,
+          "gap": 62.5106
+        },
+        "npc_left/near_arm0": {
+          "frame": 317.0,
+          "gap": 63.1081
+        },
+        "npc_left/near_arm1": {
+          "frame": 317.0,
+          "gap": 63.1081
+        },
+        "npc_left/far_arm0": {
+          "frame": 319.5,
+          "gap": 9.1031
+        },
+        "npc_left/far_arm1": {
+          "frame": 319.5,
+          "gap": 9.1031
+        }
+      },
+      "first_emitted": 288.25,
+      "last_emitted": 324.0
+    },
+    {
+      "kind": "metal",
+      "parameters": {
+        "wood": [
+          -8,
+          -30,
+          0.32
+        ],
+        "stone": [
+          -110,
+          -55,
+          -20,
+          28,
+          0.06
+        ]
+      },
+      "collisions": [
+        {
+          "frame": 336.5,
+          "actor": "discipline",
+          "part": "near_leg2",
+          "gap": -1.3883
+        },
+        {
+          "frame": 336.75,
+          "actor": "discipline",
+          "part": "near_leg2",
+          "gap": -3.9836
+        },
+        {
+          "frame": 337.0,
+          "actor": "discipline",
+          "part": "near_leg2",
+          "gap": -6.4393
+        },
+        {
+          "frame": 337.25,
+          "actor": "discipline",
+          "part": "near_leg2",
+          "gap": -8.7601
+        },
+        {
+          "frame": 337.5,
+          "actor": "discipline",
+          "part": "near_leg2",
+          "gap": -10.948
+        },
+        {
+          "frame": 337.75,
+          "actor": "discipline",
+          "part": "near_leg2",
+          "gap": -13.0079
+        },
+        {
+          "frame": 338.0,
+          "actor": "discipline",
+          "part": "near_leg2",
+          "gap": -14.9418
+        },
+        {
+          "frame": 338.25,
+          "actor": "discipline",
+          "part": "near_leg2",
+          "gap": -12.7082
+        },
+        {
+          "frame": 338.5,
+          "actor": "discipline",
+          "part": "near_leg2",
+          "gap": -10.533
+        },
+        {
+          "frame": 338.75,
+          "actor": "discipline",
+          "part": "near_leg2",
+          "gap": -8.4358
+        },
+        {
+          "frame": 339.0,
+          "actor": "discipline",
+          "part": "near_leg2",
+          "gap": -6.4334
+        },
+        {
+          "frame": 339.25,
+          "actor": "discipline",
+          "part": "near_leg2",
+          "gap": -4.549
+        },
+        {
+          "frame": 339.5,
+          "actor": "discipline",
+          "part": "near_leg2",
+          "gap": -2.4432
+        }
+      ],
+      "minimum_clearance_by_part": {
+        "discipline/head": {
+          "frame": 338.25,
+          "gap": 195.5381
+        },
+        "motivation/head": {
+          "frame": 344.0,
+          "gap": 235.6939
+        },
+        "distraction/head": {
+          "frame": 351.25,
+          "gap": 484.443
+        },
+        "npc_left/head": {
+          "frame": 338.0,
+          "gap": 253.1943
+        },
+        "npc_high/head": {
+          "frame": 357.75,
+          "gap": 390.7811
+        },
+        "npc_right/head": {
+          "frame": 362.0,
+          "gap": 423.1984
+        },
+        "motivation/far_leg2": {
+          "frame": 338.0,
+          "gap": 13.4996
+        },
+        "discipline/near_leg2": {
+          "frame": 338.0,
+          "gap": -14.9418
+        },
+        "discipline/near_leg1": {
+          "frame": 338.0,
+          "gap": 9.1255
+        },
+        "motivation/far_leg1": {
+          "frame": 338.0,
+          "gap": 29.0651
+        },
+        "motivation/far_leg0": {
+          "frame": 340.0,
+          "gap": 43.3022
+        },
+        "motivation/near_leg0": {
+          "frame": 338.0,
+          "gap": 48.0803
+        },
+        "motivation/near_leg1": {
+          "frame": 346.5,
+          "gap": 47.9086
+        },
+        "motivation/near_leg2": {
+          "frame": 345.75,
+          "gap": 26.3926
+        }
+      },
+      "first_emitted": 316.25,
+      "last_emitted": 400.25
+    }
+  ],
+  "exact_npc_primitive_intersections_quarter_frames": {
+    "wood": [
+      {
+        "frame": 263.25,
+        "npc": "npc_high"
+      },
+      {
+        "frame": 263.5,
+        "npc": "npc_high"
+      },
+      {
+        "frame": 263.75,
+        "npc": "npc_high"
+      },
+      {
+        "frame": 264.0,
+        "npc": "npc_high"
+      },
+      {
+        "frame": 264.25,
+        "npc": "npc_high"
+      },
+      {
+        "frame": 264.5,
+        "npc": "npc_high"
+      },
+      {
+        "frame": 264.75,
+        "npc": "npc_high"
+      },
+      {
+        "frame": 265.0,
+        "npc": "npc_high"
+      },
+      {
+        "frame": 265.25,
+        "npc": "npc_high"
+      },
+      {
+        "frame": 265.5,
+        "npc": "npc_high"
+      },
+      {
+        "frame": 265.75,
+        "npc": "npc_high"
+      },
+      {
+        "frame": 266.0,
+        "npc": "npc_high"
+      },
+      {
+        "frame": 266.25,
+        "npc": "npc_high"
+      },
+      {
+        "frame": 266.5,
+        "npc": "npc_high"
+      },
+      {
+        "frame": 266.75,
+        "npc": "npc_high"
+      },
+      {
+        "frame": 267.0,
+        "npc": "npc_high"
+      },
+      {
+        "frame": 267.25,
+        "npc": "npc_high"
+      },
+      {
+        "frame": 267.5,
+        "npc": "npc_high"
+      },
+      {
+        "frame": 267.75,
+        "npc": "npc_high"
+      },
+      {
+        "frame": 268.0,
+        "npc": "npc_high"
+      },
+      {
+        "frame": 268.25,
+        "npc": "npc_high"
+      }
+    ],
+    "stone": [],
+    "metal": []
+  },
+  "accepted_existing_contact_exceptions": [
+    {
+      "kind": "wood",
+      "frames_integer": [
+        264,
+        265,
+        266,
+        267,
+        268
+      ],
+      "actor": "npc_high",
+      "part": "lower leg/boot",
+      "status": "MINOR_ORIGIN_READABILITY_ACCEPTED_BY_ROOT",
+      "evidence_actual_native": [
+        "artifact-frames/16544209599/frame_000264.png",
+        "artifact-frames/16544209599/frame_000268.png"
+      ],
+      "reason": "Unchanged original incoming route emerges adjacent to upper NPC boot and departs downhill. Actual native inspected by props and root; not a new head/torso strike."
+    },
+    {
+      "kind": "wood",
+      "frames_integer": [
+        284,
+        285,
+        286
+      ],
+      "actor": "discipline",
+      "part": "near forearm/hand",
+      "reason": "Intentional parry event285"
+    },
+    {
+      "kind": "metal",
+      "frames_integer": [
+        337,
+        338,
+        339
+      ],
+      "actor": "discipline",
+      "part": "near ankle/toe",
+      "reason": "Intentional kick event338"
+    }
+  ],
+  "exit_measurement": {
+    "wood": {
+      "last_command_emission": 334,
+      "first_permanent_zero_emission": 335,
+      "last_possible_viewport_bounds": 332,
+      "first_permanent_clear_viewport_bounds": 333,
+      "tested_through": 1106,
+      "visibility_guard_bypassed_for_exit_measurement": true
+    },
+    "stone": {
+      "last_command_emission": 324,
+      "first_permanent_zero_emission": 325,
+      "last_possible_viewport_bounds": 323,
+      "first_permanent_clear_viewport_bounds": 324,
+      "tested_through": 1106,
+      "visibility_guard_bypassed_for_exit_measurement": true
+    },
+    "metal": {
+      "last_command_emission": 400,
+      "first_permanent_zero_emission": 401,
+      "last_possible_viewport_bounds": 399,
+      "first_permanent_clear_viewport_bounds": 400,
+      "tested_through": 1106,
+      "visibility_guard_bypassed_for_exit_measurement": true
+    }
+  },
+  "state_preservation_assertions": "Offline snippet evaluated every263..400: all actors, all NPCs, all foot poses and metal prop exactly equal frozenr06. Wood incoming before285 and exact impact285 unchanged. Event times, lifetimes, rotation, opacity unchanged. Root applies snippet; no production edit by this agent.",
+  "known_renderer_followup": {
+    "status": "ROOT_NOTIFIED_REPAIR_PENDING",
+    "issue": "Stone intersects pre-repair label boxes304..308",
+    "frames": {
+      "MOTIVATION": [
+        304,
+        306,
+        307,
+        308
+      ],
+      "DISCIPLINE": [
+        305,
+        306
+      ]
+    },
+    "note": "Primitive geometry PASS does not close native label-readability QA."
+  },
+  "rejected_provisional_candidate": {
+    "report": "qa/R07_PROJECTILE_DESIGN_PROVISIONAL_MAIN3_REJECTED.json",
+    "reason": "Main-three-only route would hit lower-left NPC near316..318; do not reuse its PASS/exit numbers."
+  },
+  "authoring_boards": [
+    "qa/r07_projectile_authoring_v2/route_and_duck.jpg",
+    "qa/r07_projectile_authoring_v2/npc_clear_exit.jpg"
+  ],
+  "native_new_path_inspection": "PENDING",
+  "playback_1x": "NOT_TESTED",
+  "slow_playback": "NOT_TESTED",
+  "audio_listening": "NOT_TESTED",
+  "observed_integrated_live_source": {
+    "motion_sha256": "7c5d6c9234abdb49145db2829743355c862b4bdff3b295ac0f6a6ef1aa76c2db",
+    "obstacle_block_exact_snippet": true,
+    "evaluated_frames": [
+      263,
+      400
+    ],
+    "actors_npcs_metal_exact_frozen_r06": true,
+    "wood_stone_positions_match_independent_diagnostic": true,
+    "visibility_opacity_rotation_events_unchanged": true,
+    "note": "Read-only verification of root-applied integration. Renderer label repair remains independently owned by root."
+  }
+}
