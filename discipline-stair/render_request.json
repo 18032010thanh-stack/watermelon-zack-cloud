@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "discipline-stair-20261211",
-  "request_id": "final-f01-v004",
-  "stage": "final",
+  "request_id": "v2-visual-gate-01",
+  "stage": "stills",
   "reference_sha256": "60daf1dc799d2a551fc5537a9dcc15e79a811c395009470425843bf305fa5605",
   "width": 1080,
   "height": 1920,
@@ -10,87 +10,47 @@
   "frame_count": 1107,
   "samples": 32,
   "seed": 20261211,
-  "max_parallel": 16,
+  "max_parallel": 4,
   "matrix": [
     {
-      "id": "final-00",
-      "start": 0,
-      "end_exclusive": 70
+      "id": "opening",
+      "frames": [
+        60,
+        85,
+        149,
+        300,
+        342
+      ]
     },
     {
-      "id": "final-01",
-      "start": 70,
-      "end_exclusive": 140
+      "id": "props",
+      "frames": [
+        420,
+        480,
+        720,
+        750,
+        834
+      ]
     },
     {
-      "id": "final-02",
-      "start": 140,
-      "end_exclusive": 210
+      "id": "grapple",
+      "frames": [
+        534,
+        594,
+        600,
+        608,
+        636
+      ]
     },
     {
-      "id": "final-03",
-      "start": 210,
-      "end_exclusive": 280
-    },
-    {
-      "id": "final-04",
-      "start": 280,
-      "end_exclusive": 350
-    },
-    {
-      "id": "final-05",
-      "start": 350,
-      "end_exclusive": 420
-    },
-    {
-      "id": "final-06",
-      "start": 420,
-      "end_exclusive": 490
-    },
-    {
-      "id": "final-07",
-      "start": 490,
-      "end_exclusive": 560
-    },
-    {
-      "id": "final-08",
-      "start": 560,
-      "end_exclusive": 630
-    },
-    {
-      "id": "final-09",
-      "start": 630,
-      "end_exclusive": 700
-    },
-    {
-      "id": "final-10",
-      "start": 700,
-      "end_exclusive": 770
-    },
-    {
-      "id": "final-11",
-      "start": 770,
-      "end_exclusive": 840
-    },
-    {
-      "id": "final-12",
-      "start": 840,
-      "end_exclusive": 910
-    },
-    {
-      "id": "final-13",
-      "start": 910,
-      "end_exclusive": 980
-    },
-    {
-      "id": "final-14",
-      "start": 980,
-      "end_exclusive": 1050
-    },
-    {
-      "id": "final-15",
-      "start": 1050,
-      "end_exclusive": 1107
+      "id": "finish",
+      "frames": [
+        870,
+        942,
+        1018,
+        1032,
+        1104
+      ]
     }
   ]
 }

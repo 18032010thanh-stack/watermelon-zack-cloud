@@ -728,9 +728,9 @@ def _draw_actor(canvas,p,style='hero',layer=70,opacity=1,label=None,
                 shirt=None,hair=None,hair_style=0,scale=1,pants=None,label_offset=(0,-82)):
     if opacity<=.002:return
     if style=='hero':
-        fill='#f9faff';far='#b7bcc8';outline='#03050a';body_width=21
+        fill='#e9eef2';far='#657b8d';outline='#101923';body_width=23
     elif style=='distraction':
-        fill='#625875';far='#453c58';outline='#312b46';body_width=22
+        fill='#725a91';far='#3e325c';outline='#22192f';body_width=24
     elif style=='spirit':
         fill='#10111d';far='#0e101b';outline='#8170c7';body_width=14
     else:
@@ -739,13 +739,46 @@ def _draw_actor(canvas,p,style='hero',layer=70,opacity=1,label=None,
     # Feet and arms behind the body are always drawn first.
     for which,color,lev in [('far',far,layer),('near',fill,layer+3)]:
         leg=[p['hip'],p[which+'_knee'],p[which+'_ankle'],p[which+'_toe']]
-        _stroke(canvas,leg,color,outline,body_width,lev,opacity)
+        leg_color = ('#304452' if which == 'far' else '#526c7f') if style == 'hero' else color
+        _stroke(canvas,leg,leg_color,outline,body_width,lev,opacity)
         arm=[p['shoulder'],p[which+'_elbow'],p[which+'_hand']]
         _stroke(canvas,arm,color,outline,body_width*.84,lev+.5,opacity)
+        if style == 'hero':
+            ankle, toe = leg[-2:]
+            canvas.line([mix(ankle, toe, .1), toe], '#dce6eb' if which == 'near' else '#8da1ae',
+                        10 * scale, layer=lev+.24, opacity=opacity)
+            canvas.line([mix(ankle, toe, .18), toe], '#284a50', 3 * scale,
+                        layer=lev+.25, opacity=opacity)
+            cuff = mix(arm[1], arm[2], .84)
+            canvas.line([cuff, arm[2]], '#2b555b', 11 * scale, layer=lev+.7, opacity=opacity)
+        elif style == 'distraction':
+            canvas.line([mix(arm[1], arm[2], .72), arm[2]], '#ab83d7',
+                        4 * scale, layer=lev+.7, opacity=opacity*.62)
     _stroke(canvas,[p['hip'],p['shoulder']],fill,outline,body_width+1,layer+2,opacity)
     _stroke(canvas,[p['shoulder'],p['neck'],add(p['head'],(0,24*scale))],
             fill,outline,body_width*.69,layer+2.1,opacity)
-    # Clothing belongs to the stylized NPCs only; their faces remain featureless.
+    if style == 'hero':
+        shoulder, hip = p['shoulder'], p['hip']
+        axis = sub(hip, shoulder)
+        length = max(1.0, math.hypot(*axis))
+        across = mul((axis[1], -axis[0]), scale / length)
+
+        def jacket_point(height, width):
+            return add(mix(shoulder, hip, height), mul(across, width))
+
+        torso = [jacket_point(t, w) for t, w in [(-.02, -23), (.02, 25),
+                 (.29, 27), (.96, 17), (1.02, -17), (.45, -23)]]
+        canvas.polygon(torso, '#e1edf1', outline, 3, layer=layer+2.32, opacity=opacity)
+        canvas.polygon([jacket_point(t, w) for t,w in
+                        [(.04, -23), (.17, -9), (.87, -8), (1.02, -17), (.45, -23)]],
+                       '#8199a9', layer=layer+2.36, opacity=opacity)
+        canvas.polygon([jacket_point(t,w) for t,w in [(.035, -22), (.09, 1),
+                        (.02, 24), (.22, 22), (.23, -.5), (.19, -22)]],
+                       '#376b71', layer=layer+2.4, opacity=opacity)
+        canvas.line([jacket_point(.08, 5), jacket_point(.94, 3)],
+                    '#5d7a88', 1.7*scale, layer=layer+2.44, opacity=opacity)
+        canvas.line([jacket_point(.78, 9), jacket_point(.75, 20)],
+                    '#b87943', 3.2*scale, layer=layer+2.46, opacity=opacity)
     if style=='npc':
         canvas.line([p['hip'],mix(p['hip'],p['shoulder'],.62)],pants or '#1b1d26',
                     body_width+1,layer=layer+3.5,opacity=opacity)
@@ -759,9 +792,38 @@ def _draw_actor(canvas,p,style='hero',layer=70,opacity=1,label=None,
                         layer=layer+3.7,opacity=opacity)
     hr=(28 if style!='spirit' else 29)*scale
     hx,hy=p['head']
-    face=fill if style!='npc' else '#dad9da'
-    canvas.circle(hx,hy,hr,face,stroke=outline,width=3.5 if style!='spirit' else 3,
-                  layer=layer+5,opacity=opacity)
+    face = {'hero': '#dbaf8e', 'npc': ('#ddb89c', '#e9c6a6', '#bc8b72', '#dfae8d')[hair_style]}.get(style, fill)
+    canvas.ellipse(hx, hy, hr * .91, hr * 1.06, face, stroke=outline,
+                   width=3.5 if style != 'spirit' else 3, layer=layer+5, opacity=opacity)
+    if style == 'hero':
+        def head_point(x, y):
+            return hx+x*scale, hy+y*scale
+
+        canvas.ellipse(*head_point(-11, 3), 14*scale, 23*scale, '#b37d64',
+                       layer=layer+5.06, opacity=opacity*.62)
+        canvas.ellipse(*head_point(-17, 6), 5*scale, 7*scale, '#d69b7d',
+                       layer=layer+5.08, opacity=opacity)
+        canvas.polygon([head_point(x,y) for x,y in [
+            (-25, 1), (-27, -13), (-22, -24), (-9, -32), (8, -33),
+            (20, -26), (26, -15), (19, -13), (14, -18), (3, -12),
+            (-9, -13), (-12, -3), (-17, -6), (-18, 4)]],
+                       '#20252c', outline, 2.2*scale, layer=layer+5.2, opacity=opacity)
+        canvas.line([head_point(-21,-15), head_point(-13,-24), head_point(1,-28), head_point(13,-26)],
+                    '#49505a', 2.5*scale, layer=layer+5.23, opacity=opacity)
+        canvas.line([head_point(4,-8), head_point(15,-9)], '#583e37',
+                    2.2*scale, layer=layer+5.3, opacity=opacity)
+        canvas.ellipse(*head_point(12,-3), 4.5*scale, 2.6*scale, '#f7e5d6',
+                       layer=layer+5.32, opacity=opacity)
+        canvas.circle(*head_point(14,-3), 1.8*scale, '#352c30', layer=layer+5.34, opacity=opacity)
+        canvas.line([head_point(17,1), head_point(22,7), head_point(18,9)],
+                    '#9f6856', 1.45*scale, layer=layer+5.31, opacity=opacity)
+        canvas.line([head_point(12,15), head_point(20,14)], '#815146',
+                    1.65*scale, layer=layer+5.32, opacity=opacity)
+    elif style == 'distraction':
+        canvas.ellipse(hx-6*scale, hy-6*scale, hr*.68, hr*.75, '#9b76af',
+                       layer=layer+5.08, opacity=opacity*.42)
+        canvas.line([(hx+3*scale, hy-4*scale), (hx+14*scale, hy-5*scale)],
+                    '#dbc0ff', 2.7*scale, layer=layer+5.16, opacity=opacity*.90)
     if style=='spirit':
         # Small highlights evoke the reference's dark, glowing orb heads.
         canvas.ellipse(hx-10*scale,hy-7*scale,7*scale,8*scale,'#bdb0ff',
@@ -796,6 +858,10 @@ def _draw_actor(canvas,p,style='hero',layer=70,opacity=1,label=None,
                             (hx+12,hy-hr-7),(hx+hr+4,hy-4),(hx+12,hy-7),
                             (hx+4,hy+15),(hx-hr+4,hy+29)],hair,
                            stroke=outline,width=3,layer=layer+5.4,opacity=opacity)
+        canvas.ellipse(hx+10*scale, hy+1*scale, 3.4*scale, 2.1*scale,
+                       '#3a3336', layer=layer+5.7, opacity=opacity)
+        canvas.line([(hx+10*scale, hy+13*scale), (hx+15*scale, hy+12*scale)],
+                    '#8e5e52', 1.6*scale, layer=layer+5.7, opacity=opacity)
     if label and opacity>.18:
         # Text primitive must transform its anchor but not its font size.
         canvas.text(hx+label_offset[0],hy+label_offset[1],label,36,'#fafaff',layer=150,anchor='center',

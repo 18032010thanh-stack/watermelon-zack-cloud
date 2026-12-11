@@ -145,6 +145,11 @@ def draw_door(c,frame,closed=0):
     c.rect(-107,-407,17,411,"#5E3C28",INK,2,.81)
     c.rect(82,-407,15,421,"#6D4732",INK,2,.82)
     c.line([(-91,-407),(-91,-10),(82,-10)],"#B77C52",1,.83)
+    c.line([(-99,-412),(-99,-32)], "#DCB478", 2.2, .84, opacity=.74)
+    c.line([(88,-415),(88,-21)], "#D49E66", 2.2, .84, opacity=.74)
+    for y in (-391,-212,-23):
+        c.circle(-98,y,2.8,"#EAD19F","#705134",.8,.86)
+        c.circle(89,y,2.8,"#EAD19F","#705134",.8,.86)
     c.polygon([(-111,-10),(96,0),(111,12),(91,23),(-116,8)],"#422B20",INK,2.5,.85)
     c.line([(-111,-8),(95,2)],"#94694D",1.8,.86)
     # Projected hinged leaf.  closed=0 points left; closed=1 covers opening.
@@ -190,6 +195,10 @@ def draw_tv_screen(c,broken=False):
     for i in range(4):
         c.polygon([(-114+i*60,-242),(-65+i*60,-241),(-64+i*60,-217),(-113+i*60,-219)],
                   mix("#60508A","#66558F",i/4),layer=.7)
+    c.line([(-129,-357),(130,-351),(136,-200)], "#8A9BAF", 1.8, .85, opacity=.66)
+    c.polygon([(-116,-348),(-73,-347),(-112,-257),(-121,-257)],
+              "#BBA1EF", layer=.85, opacity=.19)
+    c.circle(120,-194,2.4,"#60D6CB",layer=.9)
     c.line([(-121,-206),(130,-199)],"#181522",2,1)
     c.polygon([(-17,-191),(18,-190),(18,-166),(-17,-167)],"#3C3449",INK,1.6,0)
     c.polygon([(-65,-162),(-15,-169),(20,-168),(66,-159),(57,-155),(-65,-157)],
@@ -214,7 +223,11 @@ def draw_tv_cabinet(c):
 def draw_phone(c,broken=False):
     c.polygon([(-77,-280),(70,-288),(90,-7),(-57,3)],"#171A25","#090B13",3,0)
     c.polygon([(-69,-269),(62,-276),(80,-19),(-51,-10)],"#242A3C",layer=.1)
-    c.line([(-73,-278),(66,-285),(86,-8)],"#343C52",1.7,.2)
+    c.line([(-73,-278),(66,-285),(86,-8)],"#8C9CAF",2.3,.23)
+    c.line([(78,-176),(80,-151)],"#B7C9D4",2.7,.24)
+    c.polygon([(-63,-262),(-40,-264),(-30,-173),(-46,-172)],
+              "#E7F8FF", layer=.36, opacity=.21)
+    c.line([(-2,-16),(28,-18)], "#C9DAE6", 2, .42, opacity=.66)
     c.line([(-13,-276),(8,-277)],"#D9E1E5",3,.4)
     c.circle(16,-278,2.1,"#4B5569",layer=.4)
     # Social media cards, profile dots and caption bars.
@@ -316,6 +329,10 @@ def draw_slot(c,frame):
         c.text(xx+22,-201,"7",42,"#D46262",layer=.9,stroke="#EA8D82",stroke_width=.5)
         c.line([(xx+3,-231),(xx+40,-231)],"#E6B7AE",1.2,.85)
         c.line([(xx+3,-173),(xx+40,-173)],"#DD918A",1.3,.85)
+    for row_y in (-246, -161, -73):
+        c.line([(-82,row_y),(79,row_y-1)],"#E9BE6B",2.1,.95,opacity=.75)
+    c.polygon([(-74,-240),(-51,-240),(-60,-165),(-72,-165)],
+              "#FFF7D2", layer=.86, opacity=.38)
     c.polygon([(-66,-140),(68,-141),(68,-114),(-64,-111)],"#441D22",INK,2,.8)
     c.line([(-58,-132),(59,-134)],"#1A151A",7,.9)
     c.rect(-71,-28,151,4,"#DAB344",layer=.9)
@@ -375,6 +392,11 @@ def draw_bed(c):
     c.polygon([(-18,-123),(91,-134),(131,-129),(20,-115)],"#849ACE",INK,1.7,.8)
     c.polygon([(-18,-123),(20,-115),(20,-99),(-18,-106)],"#91A7DB",INK,1.7,.8)
     c.polygon([(20,-115),(131,-129),(129,-112),(20,-99)],"#A3B5E0",INK,1.7,.8)
+    for u in (.2,.43,.66,.86):
+        x = -116 + u*274
+        y = -132 + u*8
+        c.line([(x,y),(x+17,y+14)],"#A6BCE1",1.4,.85,opacity=.62)
+    c.line([(-113,-116),(25,-91),(162,-108)],"#C2D1EC",1.65,.86,opacity=.65)
     # Low foot board behind near bed edge.
     c.polygon([(-131,-139),(-119,-136),(-119,-8),(-131,-7)],"#69462D",INK,2.2,.9)
 
@@ -394,7 +416,10 @@ def draw_clock(c,ring=False,frame=0):
     c.line([(-12,20),(-18,28)],"#55505D",4,0)
     c.line([(13,20),(18,28)],"#55505D",4,0)
     c.ellipse(0,0,24,25,"#A12635",INK,2.4,.1)
+    c.ellipse(0,0,23,24,"#BC7844",layer=.2)
     c.ellipse(1,-1,20,21,"#FFFCEB","#E2C9BA",1.4,.3)
+    c.polygon([(-13,-15),(5,-21),(11,-19),(-13,7)],
+              "#FFFFFF",layer=.46,opacity=.59)
     for i in range(12):
         a=i*math.pi/6
         c.line([(1+15*math.sin(a),-1-16*math.cos(a)),(1+18*math.sin(a),-1-19*math.cos(a))],
@@ -649,15 +674,15 @@ def _impact_burst(canvas,x,y,age,event_frame,kind):
     if age<3:
         alpha=[1.0,.87,.34][int(age)]
         expansion=[1.0,1.08,1.15][int(age)]
-        radius=87*power*expansion
-        canvas.glow(x,y,65*power+age*9,halo,.76*alpha,119)
+        radius=71*power*expansion
+        canvas.glow(x,y,54*power+age*8,halo,.52*alpha,119)
         angles=(-2.99,-2.60,-1.79,-1.09,-.53,.34,.86,1.47,2.28)
         lengths=(.76,1.00,.94,.97,1.12,1.25,1.22,1.22,.86)
         for i,(theta,mult) in enumerate(zip(angles,lengths)):
             theta+=.035*math.sin(event_frame*.19+i*1.7)
             reach=radius*mult
             start=reach*(.37+.055*noise(i+event_frame))
-            width=(8.2+1.4*noise(i+event_frame+3))*power
+            width=(4.4+1.2*noise(i+event_frame+3))*power
             a=(x+start*math.cos(theta),y+start*math.sin(theta))
             b=(x+reach*math.cos(theta),y+reach*math.sin(theta))
             # Soft cream fringe plus one displaced translucent prior ray give
@@ -669,7 +694,7 @@ def _impact_burst(canvas,x,y,age,event_frame,kind):
             canvas.line([lag_a,lag_b],"#C8CAC2",width+1.5,120.1+i*.001,alpha*.28)
             canvas.line([a,b],"#FFFEF2",width,121+i*.001,alpha)
         star(canvas,x,y,13*power,"#FFFDF0",122,alpha)
-        canvas.circle(x,y,7*power,"#FFFFFF",layer=123,opacity=alpha)
+        canvas.circle(x,y,4*power,"#FFFFFF",layer=123,opacity=alpha)
         _ring(canvas,x,y,(23+age*7)*power,halo,1.2,122,alpha*.18)
     else:
         # The reference does not hold a large bright wheel on screen.

@@ -190,7 +190,7 @@ class Stage:
 
     def _draw_background(self, canvas):
         canvas.polygon([(-2400, -2000), (3500, -2000), (3500, 3500),
-                        (-2400, 3500)], "#070b12", layer=-120)
+                        (-2400, 3500)], "#08131c", layer=-120)
 
         # Faint cool illumination preserves details in the nearly black set.
         for i in range(30):
@@ -224,6 +224,24 @@ class Stage:
                 (xx + bend * 0.5, 3000), (xx - bend, 700),
             ], _mix(shade, "#02050b", 0.32), layer=-114)
             x += width
+
+        # Distant steel ribs and mullioned panels stay behind the action plane.
+        for i in range(-7, 10):
+            x = i * 385 - self.progress * 11.5
+            canvas.polygon([(x, -1600), (x+102, -1600), (x+122, 3100), (x-22, 3100)],
+                           '#11262e', layer=-113, opacity=.88)
+            canvas.line([(x+83, -1600), (x+101, 3100)], '#35525a', 5,
+                        layer=-112.8, opacity=.60)
+            canvas.line([(x+8, -1600), (x-12, 3100)], '#061018', 12,
+                        layer=-112.7, opacity=.93)
+            for y in (365, 910, 1455):
+                canvas.polygon([(x+116,y),(x+356,y-24),(x+356,y+186),(x+116,y+226)],
+                               '#10242e', '#294751', 2, layer=-112.6, opacity=.75)
+                canvas.line([(x+130,y+206),(x+346,y+168)], '#42636a', 1.6,
+                            layer=-112.5, opacity=.55)
+            canvas.line([(x+94, -340), (x+99, 935)], '#70b2b4', 2,
+                        layer=-112.4, opacity=.40)
+        canvas.glow(668, 730, 670, '#4a838d', intensity=.16, layer=-112.2)
 
         # Soft low-frequency shading over the bands keeps them from reading as
         # uniformly coloured cut paper.  Small opacity increments avoid the
@@ -343,7 +361,7 @@ class Stage:
             t0, t1 = i / strips, (i + 1) / strips
             tm = (t0 + t1) / 2
             light = 0.22 + 0.59 * math.sin(math.pi * (tm * 0.88 + 0.08))
-            shade = _mix("#424550", "#8b8589", light)
+            shade = _mix("#2e4451", "#6c8a92", light)
             canvas.polygon([_point(bl, br, t0), _point(bl, br, t1),
                             _point(fl, fr, t1), _point(fl, fr, t0)],
                            shade, layer=layer)
@@ -361,17 +379,22 @@ class Stage:
             next_bl, _, _, next_fl = self.tread(k + 1)
             for i in range(7):
                 t0, t1 = i / 7, (i + 1) / 7
-                shade = _mix("#48464a", "#141920", i / 6)
+                shade = _mix("#42616d", "#142530", i / 6)
                 canvas.polygon([_point(next_bl, br, t0),
                                 _point(next_fl, fr, t0),
                                 _point(next_fl, fr, t1),
                                 _point(next_bl, br, t1)],
                                shade, layer=layer + 0.02)
 
-        # Cream nosing and a cool fine line on the visible front edge.
-        canvas.line([bl, fl], "#aaa38f", 5.4, layer=layer + 0.04, opacity=0.55)
-        canvas.line([bl, fl], "#e4dfca", 2.2, layer=layer + 0.05)
-        canvas.line([fl, fr], "#a2a4ad", 1.4, layer=layer + 0.06, opacity=0.85)
+        # Inset anti-slip plates and a narrow bronze nosing follow the tread plane.
+        for depth in (.15, .48, .82):
+            a = _point(bl, fl, depth)
+            b = _point(br, fr, depth)
+            canvas.line([_point(a, b, .18), _point(a, b, .82)], '#253d48', 1,
+                        layer=layer+.036, opacity=.48)
+        canvas.line([bl, fl], "#aa794f", 5.2, layer=layer + 0.04, opacity=0.79)
+        canvas.line([bl, fl], "#e8bc83", 2.1, layer=layer + 0.05)
+        canvas.line([fl, fr], "#7e9a9f", 1.4, layer=layer + 0.06, opacity=0.86)
         canvas.line([br, fr], "#121820", 1.0, layer=layer + 0.06, opacity=0.75)
 
     def _draw_landing(self, canvas):
@@ -409,8 +432,21 @@ class Stage:
                             (x + width * 0.82, bottom_y),
                             (x - width * 0.86, bottom_y + 22)],
                            col, opacity=alpha * fade * 0.18, layer=-27)
-        canvas.ellipse(center_x, bottom_y - 3, 360, 35, "#d7d4d3",
-                       opacity=0.055 * fade, layer=-26)
+        # The wide landing reveals an architectural opening and its reflected light.
+        door_x = bl[0] + 440
+        door_y = _point(bl, fl, .36)[1] - (door_x-bl[0])/16
+        amber = "#ffd293"
+        canvas.glow(door_x, door_y-225, 450, "#f0ac65", intensity=.29*fade, layer=-31)
+        aperture = [(door_x-132,door_y),(door_x-132,door_y-309),(door_x-98,door_y-385),
+                    (door_x-41,door_y-429),(door_x+41,door_y-429),(door_x+98,door_y-385),
+                    (door_x+132,door_y-309),(door_x+132,door_y)]
+        canvas.polygon(aperture, '#996c50', '#d1a280', 7, layer=-29, opacity=fade*.85)
+        inner = [(door_x+(x-door_x)*.89, door_y+(y-door_y)*.95) for x,y in aperture]
+        canvas.polygon(inner, amber, '#ffe3b6', 3, layer=-28, opacity=fade*.96)
+        canvas.glow(door_x, door_y-230, 228, '#fff4ce', intensity=.62*fade, layer=-25)
+        front = (door_x, fl[1]-(door_x-fl[0])/16)
+        canvas.polygon([(door_x-115,door_y),(door_x+115,door_y),(front[0]+220,front[1]-2),
+                        (front[0]-310,front[1]-2)], amber, layer=-24, opacity=.24*fade)
 
     def draw(self, canvas):
         """Draw the stage.  Characters, effects and labels belong to caller."""
