@@ -1,14 +1,40 @@
 {
   "schema_version": 1,
-  "request_id": "weights-blender-r01-walk-stills",
+  "request_id": "weights-blender-r02-walk-motion",
   "engine": "CYCLES",
   "fps": 30,
-  "resolution": [1920, 1080],
+  "resolution": [
+    1920,
+    1080
+  ],
   "samples": 16,
-  "max_parallel": 1,
+  "max_parallel": 3,
   "ai_images_allowed": false,
   "source_video_as_render_input": false,
   "tasks": [
-    {"id": "walk-stills-r01", "shot": "walk", "frames": [903, 975, 1019]}
+    {
+      "id": "walk-motion-r02-a",
+      "shot": "walk",
+      "range": [
+        903,
+        942
+      ]
+    },
+    {
+      "id": "walk-motion-r02-b",
+      "shot": "walk",
+      "range": [
+        942,
+        981
+      ]
+    },
+    {
+      "id": "walk-motion-r02-c",
+      "shot": "walk",
+      "range": [
+        981,
+        1020
+      ]
+    }
   ]
 }

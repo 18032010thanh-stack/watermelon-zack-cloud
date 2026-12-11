@@ -1,0 +1,372 @@
+{
+  "schema_version": 1,
+  "shot_group": "C01",
+  "source_fps": 30,
+  "source_frame_convention": "zero-based; all intervals end-exclusive",
+  "source_sha256": "5aeb18fa0e67f064bcbac5d7203fad4098ffc1d41a2ff15351cb1aa77a33eb04",
+  "excerpt_source_frames": [
+    300,
+    600
+  ],
+  "implementation": {
+    "module": "shots.cuff",
+    "build": "build_scene() -> context",
+    "evaluate": "evaluate(context, source_frame) -> frame_receipt",
+    "camera": "context[\"camera\"]",
+    "implemented_source_frames": [
+      308,
+      387
+    ],
+    "unsupported_frame_behavior": "ValueError: separate scenes required",
+    "image_textures": [],
+    "ai_images_used": false,
+    "geometry": "Thick hinged mesh cuff, extruded label geometry, independently posed 3D hands, physical stadium and track, deterministic mesh dust"
+  },
+  "cuts": [
+    {
+      "frames": [
+        300,
+        308
+      ],
+      "type": "continued close-up",
+      "subject": "Hero angry face in stadium",
+      "implementation_status": "not implemented by cuff.py"
+    },
+    {
+      "frames": [
+        308,
+        387
+      ],
+      "type": "hard cut at 308",
+      "subject": "Wrist weight, latch unlock and removal",
+      "implementation_status": "implemented; visual and motion QA pending"
+    },
+    {
+      "frames": [
+        387,
+        536
+      ],
+      "type": "hard cut at 387",
+      "subject": "Hand holds open weight; stadium and animated white exercise diagram; weight released",
+      "implementation_status": "not implemented by cuff.py"
+    },
+    {
+      "frames": [
+        536,
+        584
+      ],
+      "type": "hard cut at 536",
+      "subject": "High wide stadium, impact flash, expanding shockwave and damage; camera push toward scoreboard",
+      "implementation_status": "not implemented by cuff.py"
+    },
+    {
+      "frames": [
+        584,
+        600
+      ],
+      "type": "hard cut at 584; shot continues beyond excerpt",
+      "subject": "Empty hand against sky and damaged scoreboard",
+      "implementation_status": "not implemented by cuff.py"
+    }
+  ],
+  "events": [
+    {
+      "frames": [
+        308,
+        325
+      ],
+      "event": "Helper hand clasps latch; cool lavender skin and dark steel",
+      "evidence": "F308, F324; observed source"
+    },
+    {
+      "frames": [
+        324,
+        343
+      ],
+      "event": "Skin and metal brighten from shaded lavender toward sunlit white",
+      "evidence": "F324, F340, F350; interpolation is authored approximation"
+    },
+    {
+      "frames": [
+        357,
+        364
+      ],
+      "event": "Latch flips outward",
+      "evidence": "F357, F358, F362, F364; subframe curve authored"
+    },
+    {
+      "frames": [
+        359,
+        382
+      ],
+      "event": "Small dust/oxidation fragments fall below the latch",
+      "evidence": "F362, F369, F374, F378; particle trajectories are authored approximation"
+    },
+    {
+      "frames": [
+        364,
+        375
+      ],
+      "event": "Helper fingers withdraw and leave view",
+      "evidence": "F364, F369, F374; exit interpolation authored"
+    },
+    {
+      "frames": [
+        374,
+        383
+      ],
+      "event": "Wearing hand opens, wrist turns, cuff clears wrist",
+      "evidence": "F374, F378, F382; articulated pose still under visual QA"
+    },
+    {
+      "frames": [
+        381,
+        387
+      ],
+      "event": "Wearing hand grips open cuff near upper rim",
+      "evidence": "F382, F386; contact still under visual QA"
+    },
+    {
+      "frames": [
+        387,
+        513
+      ],
+      "event": "Wide composition holds open cuff on left; white exercise figure animates center-right",
+      "evidence": "F387, F405, F420, F450, F480, F510, F512"
+    },
+    {
+      "frames": [
+        513,
+        528
+      ],
+      "event": "White exercise diagram dissolves",
+      "evidence": "Every frame 512–535 inspected"
+    },
+    {
+      "frames": [
+        518,
+        520
+      ],
+      "event": "Fingers begin opening at F518; extension established F519",
+      "evidence": "Exact adjacent source frames F517, F518, F519"
+    },
+    {
+      "frames": [
+        519,
+        526
+      ],
+      "event": "Open fingers while cuff remains at fixed height, thumb still contacts cuff",
+      "evidence": "Every source frame F519–525"
+    },
+    {
+      "frames": [
+        526,
+        531
+      ],
+      "event": "Cuff begins falling at F526 and is fully below view at F531",
+      "evidence": "Exact adjacent source frames F525–531"
+    },
+    {
+      "frames": [
+        538,
+        540
+      ],
+      "event": "Dark sepia impact flash/radial speed lines; an effect inside the stadium shot, not a scene cut",
+      "evidence": "Exact source frames F537, F538, F539, F540"
+    },
+    {
+      "frames": [
+        540,
+        584
+      ],
+      "event": "Expanding shockwave and subsequent damage; camera pushes in",
+      "evidence": "F540, F570, F583"
+    }
+  ],
+  "visual_targets": {
+    "hand_anatomy": "Five fingers per hand; continuous fingertip ends; independent palm articulation; helper fingers wrap latch, then withdraw before cuff opens",
+    "metal": "Dark grey-blue thick curved band; beveled edge; blue interior; raised 1000 LB; brown rust flakes and sparse scoring",
+    "camera": "Perspective close-up with diagonal upper-left forearm to lower-right wrist; later wrist rotation while camera widens; source framing needs independent visual comparison",
+    "background": "Green grass, red track with pale diagonal border; distant soft stadium crowd and blue/cream equipment visible as camera lifts",
+    "style": "Dark purple contour, stepped lavender/white hand shading and softened background; geometry, not image planes"
+  },
+  "qa": {
+    "round_1_technical": {
+      "status": "LOCAL_PREFLIGHT_PASS",
+      "runtime": "Blender 4.3.2 local Cycles CPU; production 5.0.1 GitHub render remains required",
+      "tests": [
+        "Scene builds",
+        "Source frames 324 and 378 rendered as PNG",
+        "No image textures are loaded"
+      ]
+    },
+    "round_2_visual": {
+      "status": "IN_PROGRESS",
+      "findings": [
+        "Initial helper hand silhouette and fingertip seam incorrect; revised",
+        "Initial palm direction at F378 incorrect; revised",
+        "Label relief and track diagonal revised",
+        "F386 hand-to-rim contact must be inspected before render gate"
+      ]
+    },
+    "round_3_motion": {
+      "status": "PENDING",
+      "required": [
+        "Compare all79 close-up frames at 30fps",
+        "No fingertip teleport or cuff penetration",
+        "Latch-contact point stability before release",
+        "Cuff ring clears wrist and retained grip touches rim",
+        "No cut timing drift"
+      ]
+    },
+    "approval": false,
+    "full_C01_coverage": false
+  },
+  "references": [
+    {
+      "source_frame": 307,
+      "file": "work/cuff_conform/F000307.jpg",
+      "sha256": "3b427a6844cb0049705ba90d1dc4aa420bcdc58c3c4e4c4b893476b4ad67251f"
+    },
+    {
+      "source_frame": 308,
+      "file": "work/cuff_conform/F000308.jpg",
+      "sha256": "2997aa55cd8aa66ed8ad175ee2c3755469d50c69f0d87bfb6582ab5a1b558f11"
+    },
+    {
+      "source_frame": 324,
+      "file": "work/cuff_conform/F000324.jpg",
+      "sha256": "5862508fa77d3d9d7046fc83ef6b012c585fa6ccc8094b7d2ac2f545d2dc2c29"
+    },
+    {
+      "source_frame": 350,
+      "file": "work/cuff_conform/F000350.jpg",
+      "sha256": "faf98dc471c7b649ed25491001a395d7665acbb5e36a2d858ae9cf57bc5a337c"
+    },
+    {
+      "source_frame": 357,
+      "file": "work/cuff_conform/F000357.jpg",
+      "sha256": "5ca0f1cd0489a95157d6254f1ebef0d39375eba529983b7cad1613d3480c35dd"
+    },
+    {
+      "source_frame": 358,
+      "file": "work/cuff_conform/F000358.jpg",
+      "sha256": "bf3ebb082e5cee9229f8546563e5f716520c8b4e0bc2dc6ab88f4f00a657cafd"
+    },
+    {
+      "source_frame": 362,
+      "file": "work/cuff_conform/F000362.jpg",
+      "sha256": "14c4a35ee87df296be26a487f79c94a23076b1a1ac3cc2a32839eed2443f61a9"
+    },
+    {
+      "source_frame": 364,
+      "file": "work/cuff_conform/F000364.jpg",
+      "sha256": "e27b630eccb653d528a5fd26b61d23e62d4bfebebc7b901ede239ba36199d66b"
+    },
+    {
+      "source_frame": 369,
+      "file": "work/cuff_conform/F000369.jpg",
+      "sha256": "a2673b892f13bad2e3cb3d55b7447184720685fa3b2b97823e4e2205dfc88054"
+    },
+    {
+      "source_frame": 374,
+      "file": "work/cuff_conform/F000374.jpg",
+      "sha256": "ad2445fb3fdef83ffce537ba17b51da955b63febb9757bf43c65d330f3204427"
+    },
+    {
+      "source_frame": 378,
+      "file": "work/cuff_conform/F000378.jpg",
+      "sha256": "0a322bba40f57570e7da63805efe0464c55f5b53ca57be95786a53d220a654ff"
+    },
+    {
+      "source_frame": 382,
+      "file": "work/cuff_conform/F000382.jpg",
+      "sha256": "711a6f96bdb5f15a002cb5a2c765a89b6f43cdd97de93d76802c55291eb66185"
+    },
+    {
+      "source_frame": 386,
+      "file": "work/cuff_conform/F000386.jpg",
+      "sha256": "cff4e029a38f16e1fabc8b9fa2278700e1bd67f0ab3b33f5b05aac7e711a0e12"
+    },
+    {
+      "source_frame": 387,
+      "file": "work/cuff_conform/F000387.jpg",
+      "sha256": "08be41866fd9207b6ad778d1ae5f9aae2ec6206bf37a01812aa11919a52af11c"
+    },
+    {
+      "source_frame": 512,
+      "file": "work/cuff_conform/F000512.jpg",
+      "sha256": "150780e18eff62648b4c59097eab37d2e3818a4be3e694e9893fb44dd1f08c93"
+    },
+    {
+      "source_frame": 518,
+      "file": "work/cuff_conform/F000518.jpg",
+      "sha256": "bccbc171aa672a6d2202f0df2b06eb42ba47f8f9d54d4fca4ebf20dd3b84cb51"
+    },
+    {
+      "source_frame": 519,
+      "file": "work/cuff_conform/F000519.jpg",
+      "sha256": "ea8b0fa69ff42990128812a8a0394c3316b0f5b9b42169f0536759d7dbd1f974"
+    },
+    {
+      "source_frame": 525,
+      "file": "work/cuff_conform/F000525.jpg",
+      "sha256": "c139c51f4cdfe300e3a54aa78222585b314f5e37ceae96129a310b9d52d58ab6"
+    },
+    {
+      "source_frame": 526,
+      "file": "work/cuff_conform/F000526.jpg",
+      "sha256": "607788aee9c94ae5f65a15c1d0130b47aeaa9b1ee3fc5ad06c2b554b994d8a7e"
+    },
+    {
+      "source_frame": 530,
+      "file": "work/cuff_conform/F000530.jpg",
+      "sha256": "09b8678acc17cdeffe99d596759ceef6a9f5bc587e9a330bd67110a9806becc6"
+    },
+    {
+      "source_frame": 531,
+      "file": "work/cuff_conform/F000531.jpg",
+      "sha256": "aa64987bc58bfb3a95c1349e1398bae6dc48a432751e5eef0ac5291989cafe86"
+    },
+    {
+      "source_frame": 535,
+      "file": "work/cuff_conform/F000535.jpg",
+      "sha256": "9a80b59761d4020b4c1d80f3cf68dcea64c021c483e1358a2e51c0133bc7bbe8"
+    },
+    {
+      "source_frame": 536,
+      "file": "work/cuff_conform/F000536.jpg",
+      "sha256": "93259c3db0797b543d76ae0d448aa4334fcd2d8ab5b81b37a0f71f8835ed7ed6"
+    },
+    {
+      "source_frame": 538,
+      "file": "work/cuff_conform/F000538.jpg",
+      "sha256": "eb731221a7d0cf883ab8326ca263ff0ff3bcfcb16eb8fea8d28a647fe6c2b8c8"
+    },
+    {
+      "source_frame": 539,
+      "file": "work/cuff_conform/F000539.jpg",
+      "sha256": "7b8e1bc91a1f7e8974a563b3d303c22b04476428c81efb481a03c03b66c08dfe"
+    },
+    {
+      "source_frame": 540,
+      "file": "work/cuff_conform/F000540.jpg",
+      "sha256": "352b28d5e1bf812382a584cfe80207bdc6b1fd70ed8b05c208dc76d5e2d3859e"
+    },
+    {
+      "source_frame": 583,
+      "file": "work/cuff_conform/F000583.jpg",
+      "sha256": "910a3a6187b0ed86bbf363241bc5597b73051398e2e13dd345fbc2366df68e97"
+    },
+    {
+      "source_frame": 584,
+      "file": "work/cuff_conform/F000584.jpg",
+      "sha256": "7a4431c529a5133ac8531533e714b8b99af42cdc6dba6c093b04676adc9944e4"
+    },
+    {
+      "source_frame": 599,
+      "file": "work/cuff_conform/F000599.jpg",
+      "sha256": "a6da6bb5ad0ffba112b94c93fd56c339484a6a5a4cec034b92548b7400bb34ae"
+    }
+  ]
+}

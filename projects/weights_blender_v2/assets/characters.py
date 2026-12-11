@@ -30,7 +30,7 @@ def mats():
         'gold_dark':material('Tank neck shadow','#b47b20'),
         'navy':material('Dark blue cloth','#263b65','#182847'),
         'navy_light':material('Blue cloth folds','#3d4f78'),
-        'metal':material('Worn iron weights','#53565e','#353442'),
+        'metal':material('Worn iron weights','#42434e','#292936'),
         'metal_edge':material('Cuff edge wear','#89909a'),
         'rust':material('Iron rust patches','#8e5b47'),
         'label':material('Worn weight engraving','#cbc8c1'),
@@ -74,6 +74,12 @@ def _hero_face(parent,m):
     teeth=patch('Clenched teeth',[(-.030,mouth_y-.006,.015),(.030,mouth_y-.006,.015),
                 (.027,mouth_y-.006,-.004),(-.027,mouth_y-.006,-.004)],m['skin_flat'],mouth)
     teeth.hide_render=True
+    clenched=empty('Hero clenched rectangular mouth',parent,(0,0,-.082))
+    box('Rounded black clenched lip',(0,mouth_y-.003,0),(.112,.008,.050),m['ink'],clenched,.009,0)
+    for row in (-1,1):
+        for col in (-1,0,1):
+            box('Individual white clenched tooth',(col*.032,mouth_y-.009,row*.009),(.026,.003,.013),m['skin_flat'],clenched,.0023,0)
+    set_visible(clenched,False)
     closed=stroke('Closed mouth',[(-.032,mouth_y-.009,0),(.032,mouth_y-.009,0)],m['ink'],parent,.006)
     closed.location.z=-.082;closed.hide_render=True
     for x,z,sz in [(-.175,.170,.026),(.208,.125,.030),(.240,.067,.024),(.235,-.043,.023)]:
@@ -84,7 +90,7 @@ def _hero_face(parent,m):
     stroke('Single curl',[(.014,-.015,.294),(.025,-.016,.339),(.017,-.015,.371),
                          (-.013,-.016,.383),(-.042,-.016,.365),(-.041,-.017,.341),
                          (-.016,-.019,.337),(-.004,-.018,.350)],m['ink'],parent,.008)
-    return {'head':head,'eyes':eyes,'mouth':mouth,'teeth':teeth,'closed_mouth':closed}
+    return {'head':head,'eyes':eyes,'mouth':mouth,'teeth':teeth,'closed_mouth':closed,'clenched_mouth':clenched}
 
 def _ring_half(name,parent,start,end,m,outer=.102,inner=.073,height=.115):
     segments=24;verts=[]
@@ -100,6 +106,8 @@ def _ring_half(name,parent,start,end,m,outer=.102,inner=.073,height=.115):
                       (i+1,i,n+i,n+i+1)])
     faces.extend([(0,2*n,3*n,n),(segments,n+segments,3*n+segments,2*n+segments)])
     obj=mesh_object(name,verts,faces,m['metal'],parent)
+    bevel=obj.modifiers.new('Rounded worn iron edges','BEVEL');bevel.width=.0038;bevel.segments=3
+    bpy.context.view_layer.objects.active=obj;bpy.ops.object.modifier_apply(modifier=bevel.name)
     for p in obj.data.polygons:p.use_smooth=True
     # Thin authored edge curves make the mechanical outline independent of lighting.
     for z in (-height/2,height/2):
@@ -164,17 +172,34 @@ def build_hero(name='Hero'):
     face=empty(name+' head control',body,(0,0,1.638));features=_hero_face(face,m)
     pelvis=sphere('Navy hip', (0,.005,.658),(.184,.114,.108),m['navy'],body,.004,32,20)
     rig={'kind':'hero','root':root,'body':body,'head_control':face,'features':features,
-         'arms':{},'legs':{},'hands':{},'feet':{},'cuffs':{},'shoulders':{},'joint_positions':{},'pose_cache':{},'height':2.025}
+         'arms':{},'legs':{},'hands':{},'feet':{},'cuffs':{},'shoulders':{},'knee_details':{},'arm_details':{},'joint_positions':{},'pose_cache':{},'height':2.025}
+    prints=empty('Optional cottage white handprints',body)
+    for side in (-1,1):
+        hand=empty('Cloth handprint',prints,(side*.094,-.145,1.020+(.015 if side==1 else 0)))
+        hand.rotation_euler.y=side*.12
+        white=material('Cottage chalk handprints','#efdfb4')
+        ellipse('Chalk palm',0,0,0,.034,.030,white,hand)
+        for xx,zz in [(-.025,.056),(-.008,.065),(.009,.066),(.025,.055)]:
+            stroke('Chalk finger',[(xx,0,.020),(xx*1.18,0,zz)],white,hand,.007)
+        stroke('Chalk thumb',[(.025,0,.001),(.046,0,.026)],white,hand,.008)
+    rig['prints']=prints
     for side,label in ((1,'left'),(-1,'right')):
         rig['arms'][label]=tube(name+' '+label+' continuous arm',root,m['skin'],(.060,.051,.037),.007)
         rig['legs'][label]=tube(name+' '+label+' continuous trouser',root,m['navy'],(.084,.076,.069),.006)
         rig['shoulders'][label]=sphere(name+' '+label+' round shoulder',(side*.275,0,1.245),(.061,.059,.062),m['skin'],root,.006,24,18)
+        crease=empty(name+' '+label+' knee folds',root)
+        stroke('Trouser knee fold',[(-.055,-.080,.012),(-.018,-.083,-.004),(.036,-.080,.004)],m['navy_light'],crease,.003)
+        stroke('Trouser lower fold',[(-.030,-.078,-.027),(.006,-.081,-.037),(.045,-.077,-.029)],material('Trouser fold shadow','#192a4b'),crease,.002)
+        rig['knee_details'][label]=crease
+        detail=empty(name+' '+label+' upper arm contour',root)
+        stroke('Upper arm muscle',[(-.020,-.059,.048),(-.028,-.060,.018),(-.012,-.059,-.013)],m['shade'],detail,.002)
+        rig['arm_details'][label]=detail
         rig['hands'][label]=_hand(root,name+' '+label+' hand',m)
         rig['feet'][label]=_shoe(root,name+' '+label+' shoe',m)
         ankle=sphere(name+' '+label+' exposed ankle',(side*.13,0,.213),(.059,.057,.087),m['skin'],root,.003,24,16)
         rig.setdefault('ankles',{})[label]=ankle
-        rig['cuffs']['wrist_'+('L' if side==1 else 'R')]=build_cuff(root,name+' '+label+' wrist weight',m,.096,.112)
-        rig['cuffs']['ankle_'+('L' if side==1 else 'R')]=build_cuff(root,name+' '+label+' ankle weight',m,.108,.120)
+        rig['cuffs']['wrist_'+('L' if side==1 else 'R')]=build_cuff(root,name+' '+label+' wrist weight',m,.096,.120)
+        rig['cuffs']['ankle_'+('L' if side==1 else 'R')]=build_cuff(root,name+' '+label+' ankle weight',m,.108,.130)
     rig['deform_meshes']=[ob for entry in list(rig['arms'].values())+list(rig['legs'].values()) for ob in (entry['object'],entry['ink']) if ob]
     rig['objects']=_children(root);pose_hero(rig,{})
     return rig
@@ -190,14 +215,17 @@ def pose_hero(rig,pose):
         foot=Vector(pose.get(label+'_foot',(side*.13,0,0)));ankle=foot+Vector((0,.025,.195))
         hip=Vector((side*.13,.015,.670+bob));knee=two_bone(hip,ankle,.315,.315,(side*.16,-.45,.4+bob))
         pant_end=ankle+Vector((0,0,.057));update_tube(rig['legs'][label],hip,knee,pant_end)
+        rig['knee_details'][label].location=knee
         rig['feet'][label].location=foot;rig['feet'][label].rotation_euler.x=pose.get(label+'_foot_roll',0)
         rig['ankles'][label].location=ankle+Vector((0,0,.010))
         cuff=rig['cuffs']['ankle_'+('L' if side==1 else 'R')];cuff['root'].location=foot+Vector((0,.015,.135))
         shoulder=Vector((side*.275,0,1.245+bob))
         rig['shoulders'][label].location=shoulder
         wrist=Vector(pose.get(label+'_hand',(side*.335,-.012,.785+bob)))
-        elbow=two_bone(shoulder,wrist,.265,.255,(side*.40,-.13,.98+bob))
+        elbow_pole=pose.get(label+'_elbow_pole',(side*.30,-.45,.98+bob))
+        elbow=two_bone(shoulder,wrist,.265,.255,elbow_pole)
         update_tube(rig['arms'][label],shoulder,elbow,wrist)
+        rig['arm_details'][label].location=(shoulder+elbow)*.5;orient_z(rig['arm_details'][label],shoulder-elbow)
         rig['hands'][label].location=wrist;orient_z(rig['hands'][label],elbow-wrist)
         cuff=rig['cuffs']['wrist_'+('L' if side==1 else 'R')];cuff['root'].location=wrist+((elbow-wrist).normalized()*.016)
         orient_z(cuff['root'],elbow-wrist)
@@ -207,9 +235,13 @@ def pose_hero(rig,pose):
         cuff['hinge'].rotation_euler.z=pose.get('cuff_open',{}).get(name,0)
         set_visible(cuff['root'],pose.get('cuff_visible',{}).get(name,True))
     features=rig['features'];blink=max(0,min(1,pose.get('blink',0)))
+    set_visible(rig['prints'],pose.get('shirt_handprints',False))
     features['eyes'].scale.z=max(.06,1-blink)
-    mode=pose.get('mouth','O');features['mouth'].scale.z=.58 if mode=='tense' else 1
-    set_visible(features['mouth'],mode!='closed');set_visible(features['teeth'],mode=='tense');features['closed_mouth'].hide_render=mode!='closed'
+    mode=pose.get('mouth','O');features['mouth'].scale.z=1
+    set_visible(features['mouth'],mode not in ('closed','tense','clenched'))
+    set_visible(features['teeth'],False)
+    set_visible(features['clenched_mouth'],mode in ('tense','clenched'))
+    set_visible(features['closed_mouth'],mode=='closed')
     return rig
 
 def build_passer(name='Passer'):

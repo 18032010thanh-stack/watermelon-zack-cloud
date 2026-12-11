@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT))
 
 def arguments():
     p = argparse.ArgumentParser()
-    p.add_argument('--shot', choices=['walk'], default='walk')
+    p.add_argument('--shot', choices=['walk','cuff','fire'], default='walk')
     f = p.add_mutually_exclusive_group(required=True)
     f.add_argument('--frames')
     f.add_argument('--frame-list')
@@ -48,7 +48,7 @@ def sample(points, frame):
 
 
 def hero_root(frame):
-    return sample([(883,-.74,6.38,0),(903,-.70,4.80,0),
+    return sample([(883,-.74,6.12,0),(903,-.70,4.80,0),
                    (960,-.54,1.05,0),(975,-.50,0.,0),
                    (1019,-.46,-2.96,0),(1039,-.44,-4.3,0)],frame)
 
@@ -59,18 +59,19 @@ def passer_root(frame):
                    (1004,-2.10,-4.30,0),(1024,-2.10,-8.,0)],frame)
 
 
-def foot_target(frame, side, root_fn, cycle=20, stance=.51, stride=.24, lift=.05, scale=1.0):
-    phase=0 if side=='left' else cycle/2
-    start=903+phase+math.floor((frame-903-phase)/cycle)*cycle
+def foot_target(frame, side, root_fn, cycle=20, stance=.51, stride=.33, lift=.05, scale=1.0):
+    phase=cycle/2 if side=='left' else 0
+    start=900+phase+math.floor((frame-900-phase)/cycle)*cycle
     u=(frame-start)/cycle
     root_now=Vector(root_fn(frame))
     contact=Vector(root_fn(start))+Vector((.135 if side=='left' else -.135,-stride,0))
     if u > stance:
         t=(u-stance)/(1-stance)
-        next_contact=Vector(root_fn(start+cycle))+Vector((.135 if side=='left' else -.135,-stride,0))
+        at_lift=contact-Vector(root_fn(start+stance*cycle))
+        at_land=Vector((.135 if side=='left' else -.135,-stride,0))
         ease=t*t*(3-2*t)
-        contact=contact.lerp(next_contact,ease)
-        contact.z=lift*math.sin(math.pi*t)**1.3
+        contact=root_now+at_lift.lerp(at_land,ease)
+        contact.z=root_now.z+lift*math.sin(math.pi*t)**1.3
     local=(contact-root_now)/scale
     return tuple(local)
 
@@ -97,18 +98,18 @@ def pose_scene(frame,hero,passer,camera,pose_hero,pose_passer):
     for rig in (hero,passer):
         for obj in rig_objects(rig):
             obj.hide_render=rig['base_visibility'][obj.name]
-    phase=(frame-903)*math.tau/20
+    phase=(frame-900)*math.tau/20
     pose_hero(hero,dict(root=hero_root(frame),hip_bob=.025-.008*math.cos(phase*2),
         left_foot=foot_target(frame,'left',hero_root),
         right_foot=foot_target(frame,'right',hero_root),
-        left_hand=(.30,-.035+.045*math.sin(phase),.78+.014*math.cos(phase)),
-        right_hand=(-.30,-.035-.045*math.sin(phase),.78-.014*math.cos(phase)),
-        head_tilt=.014*math.sin(phase/2),mouth='O',blink=0.0))
+        left_hand=(.30,-.065-.035*math.cos(phase),.90-.09*math.cos(phase)),
+        right_hand=(-.30,-.035+.025*math.cos(phase),.79+.01*math.cos(phase)),
+        head_tilt=.014*math.sin(phase/2),mouth='tense' if frame>=981 else 'O',blink=0.0))
     phase2=(frame-930)*math.tau/15
-    pose_passer(passer,dict(root=passer_root(frame),scale=1.2,hip_bob=.025*math.sin(phase2*2),
-        left_foot=foot_target(frame,'left',passer_root,cycle=15,stance=.45,stride=.38,lift=.19,scale=1.2),
-        right_foot=foot_target(frame,'right',passer_root,cycle=15,stance=.45,stride=.38,lift=.19,scale=1.2),
-        left_hand=(.23,-.18,.98+.045*math.sin(phase2)),mouth='closed',blink=0.0))
+    pose_passer(passer,dict(root=passer_root(frame),scale=1.2,hip_bob=.012*math.sin(phase2*2),
+        left_foot=foot_target(frame,'left',passer_root,cycle=15,stance=.21,stride=.48,lift=.19,scale=1.2),
+        right_foot=foot_target(frame,'right',passer_root,cycle=15,stance=.21,stride=.48,lift=.19,scale=1.2),
+        left_hand=(.06,-.16,1.10+.01*math.sin(phase2)),mouth='closed',blink=0.0))
     if frame<932 or frame>1006:
         for obj in rig_objects(passer):
             obj.hide_render=True
@@ -125,7 +126,14 @@ def configure(args):
     scene.cycles.samples=args.samples
     scene.cycles.use_adaptive_sampling=True
     scene.cycles.adaptive_threshold=.03
-    scene.cycles.use_denoising=False
+    scene.cycles.use_denoising=True
+    try:
+        scene.cycles.denoiser='OPENIMAGEDENOISE'
+    except TypeError:
+        if bpy.app.version_string=='5.0.1':
+            raise RuntimeError('The pinned production runtime must expose OpenImageDenoise')
+        scene.cycles.use_denoising=False
+        print('LOCAL_PREFLIGHT: this Blender build has no OpenImageDenoise; receipt records denoising=false',flush=True)
     scene.cycles.max_bounces=4
     scene.cycles.diffuse_bounces=1
     scene.cycles.glossy_bounces=2
@@ -162,32 +170,50 @@ def main():
         frames=list(range(first,end))
     else:
         frames=list(map(int,args.frame_list.split(',')))
-    if not frames or len(set(frames))!=len(frames) or min(frames)<903 or max(frames)>1019:
-        raise ValueError('walk shot accepts exact source frames 903..1019 only')
+    if not frames or len(set(frames))!=len(frames):
+        raise ValueError('Frame selection must be nonempty and unique')
     args.output.mkdir(parents=True,exist_ok=True)
     scene=configure(args)
-    from assets.characters import build_hero,pose_hero,build_passer,pose_passer,bake_pose,finalize_bake
-    from assets.environments import build_academy_track
-    env=build_academy_track()
-    hero=build_hero('Hero')
-    passer=build_passer('Cup runner')
-    for rig in (hero,passer):
-        rig['base_visibility']={o.name:o.hide_render for o in rig_objects(rig)}
-    cam_data=bpy.data.cameras.new('Matched walk camera')
-    camera=bpy.data.objects.new('Matched walk camera',cam_data)
-    scene.collection.objects.link(camera)
-    scene.camera=camera
-    scene.frame_start=904
-    scene.frame_end=1020
-    if args.bake or args.save_blend:
-        for frame in range(903,1020):
-            scene.frame_set(frame+1)
+    if args.shot=='walk':
+        if min(frames)<903 or max(frames)>1019:
+            raise ValueError('walk implements source [903,1020)')
+        from assets.characters import build_hero,pose_hero,build_passer,pose_passer,bake_pose,finalize_bake
+        from assets.environments import build_academy_track
+        from shots import walk_fx
+        env=build_academy_track()
+        hero=build_hero('Hero');passer=build_passer('Cup runner')
+        for rig in (hero,passer):
+            rig['base_visibility']={o.name:o.hide_render for o in rig_objects(rig)}
+        camera=bpy.data.objects.new('Matched walk camera',bpy.data.cameras.new('Matched walk camera'))
+        scene.collection.objects.link(camera)
+        water=walk_fx.build(hero_root)
+        def evaluate(frame):
             pose_scene(frame,hero,passer,camera,pose_hero,pose_passer)
-            bake_pose(hero,frame+1)
-            bake_pose(passer,frame+1)
-            for obj in [camera]:
-                for field in ['location','rotation_euler','scale','hide_render']:
-                    obj.keyframe_insert(data_path=field,frame=frame+1)
+            walk_fx.evaluate(water,frame)
+        def bake(frame):
+            bake_pose(hero,frame);bake_pose(passer,frame);walk_fx.bake(water,frame)
+            for field in ['location','rotation_euler','scale','hide_render']:
+                camera.keyframe_insert(data_path=field,frame=frame)
+        def finalize():
+            finalize_bake(hero);finalize_bake(passer)
+        bake_frames=list(range(903,1020))
+    else:
+        import importlib
+        module=importlib.import_module('shots.'+args.shot)
+        ctx=module.build_scene()
+        camera=ctx['camera']
+        evaluate=lambda frame:module.evaluate(ctx,frame)
+        bake=lambda frame:module.bake(ctx,frame)
+        finalize=lambda:module.finalize(ctx)
+        bake_frames=frames
+    scene.camera=camera
+    scene.frame_start=min(bake_frames)+1
+    scene.frame_end=max(bake_frames)+1
+    if args.bake or args.save_blend:
+        for frame in bake_frames:
+            scene.frame_set(frame+1)
+            evaluate(frame)
+            bake(frame+1)
     external=[im.filepath for im in bpy.data.images if im.filepath]
     if external:
         raise RuntimeError('This authored-geometry gate must not load external images: '+repr(external))
@@ -195,7 +221,7 @@ def main():
     start=time.monotonic()
     for frame in frames:
         scene.frame_set(frame+1)
-        pose_scene(frame,hero,passer,camera,pose_hero,pose_passer)
+        evaluate(frame)
         path=args.output/f'F{frame:06d}.png'
         scene.render.filepath=str(path)
         before=time.monotonic()
@@ -204,14 +230,14 @@ def main():
                        'bytes':path.stat().st_size,'sha256':hashlib.sha256(path.read_bytes()).hexdigest()})
         print('FRAME_RECEIPT '+json.dumps(output[-1]),flush=True)
     if args.save_blend:
-        finalize_bake(hero)
-        finalize_bake(passer)
+        finalize()
         scene.frame_set(frames[-1]+1)
         args.save_blend.parent.mkdir(parents=True,exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=str(args.save_blend))
     code={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest()
           for p in sorted(ROOT.rglob('*.py')) if 'vendor' not in p.parts and 'existing_source' not in p.parts}
     receipt={'blender_version':bpy.app.version_string,'engine':scene.render.engine,'device':scene.cycles.device,
+             'samples':scene.cycles.samples,'denoising':scene.cycles.use_denoising,
              'fps':30,'resolution':[scene.render.resolution_x,scene.render.resolution_y],
              'rendered_frames':frames,'outputs':output,'external_image_files':external,'ai_images_used':False,
              'asset_origin':'Authored Blender mesh/curve geometry and procedural materials',

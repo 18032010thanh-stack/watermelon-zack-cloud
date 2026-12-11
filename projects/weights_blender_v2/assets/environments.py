@@ -33,13 +33,13 @@ def palette():
     return {k:material(k,v) for k,v in colors.items()}
 
 
-def _sky(coll,parent):
+def _sky(coll,parent,colors=('#d6d5c8','#8799b2')):
     mat=bpy.data.materials.new('ENV.HandAuthoredOvercastSky');mat.use_nodes=True
     n=mat.node_tree.nodes;n.clear();l=mat.node_tree.links
     out=n.new('ShaderNodeOutputMaterial');em=n.new('ShaderNodeEmission')
     tc=n.new('ShaderNodeTexCoord');sep=n.new('ShaderNodeSeparateXYZ');l.new(tc.outputs['Generated'],sep.inputs[0])
-    ramp=n.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].position=.45;ramp.color_ramp.elements[0].color=(*rgb('#d6d5c8'),1)
-    ramp.color_ramp.elements[1].position=.66;ramp.color_ramp.elements[1].color=(*rgb('#8799b2'),1)
+    ramp=n.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].position=.45;ramp.color_ramp.elements[0].color=(*rgb(colors[0]),1)
+    ramp.color_ramp.elements[1].position=.66;ramp.color_ramp.elements[1].color=(*rgb(colors[1]),1)
     l.new(sep.outputs['Z'],ramp.inputs[0])
     mapping=n.new('ShaderNodeVectorMath');mapping.operation='MULTIPLY';mapping.inputs[1].default_value=(3,3,27)
     l.new(tc.outputs['Generated'],mapping.inputs[0]);noise=n.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=3.5
@@ -91,12 +91,12 @@ def _school(batch,lines,p,coll,parent):
         t=a/10
         yy=yf-.4+(49.5-yf+.4)*t;zz=z+(12.2-z)*t
         lines.add([(xl-.3+1.7*t,yy,zz+.01),(xr+.3-1.7*t,yy,zz+.01)],p['roof_line'],.008)
-    g=21.3;gy=yf-.44
+    g=20.75;gy=yf-.44
     batch.poly([(g-6.4,gy,9.23),(g,gy,13.35),(g+6.4,gy,9.23)],p['cream'])
     batch.poly([(g-5.75,gy-.035,9.43),(g,gy-.035,12.96),(g+5.75,gy-.035,9.43)],p['brick_light'])
     lines.add([(g-6.4,gy-.07,9.23),(g,gy-.07,13.35),(g+6.4,gy-.07,9.23)],p['cream'],.047)
-    batch.cylinder((g,gy-.07,10.55),(g,gy-.14,10.55),.57,p['cream_shade'],32)
-    batch.cylinder((g,gy-.15,10.55),(g,gy-.18,10.55),.43,p['cream'],32)
+    batch.cylinder((g,gy-.07,10.22),(g,gy-.14,10.22),.57,p['cream_shade'],32)
+    batch.cylinder((g,gy-.15,10.22),(g,gy-.18,10.22),.43,p['cream'],32)
     # Traditional dormers on the left roof wing.
     for x in (6.4,12.5):
         yy=46.6;zz=10.15
@@ -108,7 +108,7 @@ def _school(batch,lines,p,coll,parent):
     for x in (5.9,28.):
         batch.box((x,49.8,12.35),(.70,.90,2.7),p['brick_light'],p['brick_side'])
         batch.box((x,49.8,13.72),(.92,1.08,.17),p['cream_shade'])
-    dx,dy=20.8,49.1
+    dx,dy=22.15,49.1
     batch.cylinder((dx,dy,12.15),(dx,dy,14.55),.91,p['cream_shade'],16)
     for j in range(10):
         a=j*math.tau/10
@@ -314,38 +314,176 @@ def build_academy_track(collection_name='Academy',detail='final'):
             'source_camera_note':'F975 reference-inspired 35mm perspective; actual visual QA required.'}
 
 
+def _bamboo_forest(b,lines,colors,count=85,seed=812):
+    rng=random.Random(seed)
+    bamboo=[material('Bamboo'+str(i),c) for i,c in enumerate(colors)]
+    leaf=material('BambooLeaf','#8b9a69');node=material('BambooNode','#b2ac82')
+    for i in range(count):
+        x=rng.uniform(-23,13);y=rng.uniform(15,34);h=rng.uniform(8,16);r=rng.uniform(.045,.115)
+        bend=rng.uniform(-1.0,1.0);base=(x,y,.0);tip=(x+bend,y+rng.uniform(-.3,.4),h)
+        b.cylinder(base,tip,r,bamboo[i%len(bamboo)],7)
+        for k in range(1,int(h/.48)):
+            zz=k*.48;u=zz/h;xx=x+bend*u
+            b.cylinder((xx,y,zz-.025),(xx,y,zz+.025),r*1.08,node,7)
+            if k%5==0:
+                side=-1 if (i+k)%2 else 1
+                branch=[(xx,y,zz),(xx+side*.4,y-.07,zz+.17),(xx+side*.8,y-.10,zz+.25)]
+                lines.add(branch,bamboo[(i+1)%len(bamboo)],.008)
+                for j in range(4):
+                    lx=xx+side*(.22+.14*j);lz=zz+.12+.035*j
+                    b.poly([(lx,y-.14,lz),(lx+side*.18,y-.17,lz+.18),(lx+side*.31,y-.14,lz+.22),(lx+side*.10,y-.13,lz+.03)],leaf)
+
+
+def _well(b,lines,p,wx=-4.8,wy=-.8):
+    dark=material('WellVoid','#252734');wood=material('WellRoof','#8e765b')
+    wooddark=material('WellRoofDark','#51474a');mortar=material('WellMortar','#5f6770')
+    b.cylinder((wx,wy,.91),(wx,wy,.94),1.05,dark,28)
+    for row in range(3):
+        z=.2+row*.32
+        for j in range(12):
+            aa=(j+(row%2)*.5)*math.tau/12;bb=aa+math.tau/12-.012
+            pts=[(wx+r*math.cos(a),wy+r*math.sin(a),zz) for zz,r,a in ((z-.15,1.12,aa),(z-.15,1.12,bb),(z+.15,1.12,bb),(z+.15,1.12,aa))]
+            b.poly(pts,p['stone'] if j%3 else p['stone_light']);lines.add(pts,mortar,.013,True)
+            b.poly([(wx+rr*math.cos(a),wy+rr*math.sin(a),z+.15) for rr,a in ((1.12,aa),(1.12,bb),(.88,bb),(.88,aa))],p['stone_light'])
+    for dx in (-1.1,1.1):
+        b.box((wx+dx,wy,1.6),(.17,.21,3.2),wooddark)
+        lines.add([(wx+dx-.04,wy-.12,.05),(wx+dx-.04,wy-.12,3.18)],wood,.018)
+    b.box((wx,wy,2.9),(2.6,.19,.17),wooddark)
+    for sy in (-1,1):
+        b.poly([(wx-1.5,wy,3.6),(wx+1.5,wy,3.6),(wx+1.5,wy+sy*1.1,2.95),(wx-1.5,wy+sy*1.1,2.95)],wood)
+        for j in range(9):
+            xx=wx-1.5+j*.375;lines.add([(xx,wy,3.62),(xx,wy+sy*1.1,2.97)],wooddark,.021)
+    b.cylinder((wx,wy-.04,.48),(wx,wy-.04,2.95),.015,p['cream_shade'],7)
+    for dx,dy in ((1.55,-.8),(.8,.0)):
+        b.cylinder((wx+dx,wy+dy,.06),(wx+dx,wy+dy,.49),.23,wood,12,wooddark)
+        for zz in (.13,.38):
+            path=[(wx+dx+.235*math.cos(j*math.tau/16),wy+dy+.235*math.sin(j*math.tau/16),zz) for j in range(16)]
+            lines.add(path,wooddark,.019,True)
+        lines.add([(wx+dx-.21,wy+dy,.45),(wx+dx-.17,wy+dy,.70),(wx+dx+.17,wy+dy,.70),(wx+dx+.21,wy+dy,.45)],wooddark,.016)
+
+
 def build_cottage_courtyard(collection_name='Cottage',state='intact'):
-    """Reusable real geometry set; shot matching still requires per-shot camera QA."""
+    """Japanese timber/plaster cottage, bamboo, stone well and training monolith.
+
+    Asset geometry is source-led. Per-shot camera/motion matching is a separate gate.
+    state='burning' deliberately retains structure; the shot supplies fire FX/bakes.
+    """
+    if state not in ('intact','burning','ruins'):raise ValueError('Unknown cottage state')
     coll=collection(collection_name);root=empty('ENV.Cottage.Root',coll);p=palette()
     b=Batch('ENV.Cottage.Structures',coll,root);lines=Lines('ENV.Cottage.Ink',coll,root)
-    b.box((0,5,-.12),(32,35,.24),p['soil'])
+    timber=material('CottageTimber','#6e4b44');timberdark=material('CottageTimberShadow','#473446')
+    plaster=material('CottagePlaster','#b294a0');thatch=material('MossyThatch','#979160')
+    straw=material('ThatchStraw','#baa272');moss=material('RoofMoss','#7d8457')
+    pane=material('WarmShoji','#f4cc94');char=material('CharredTimber','#3c3a45')
+    ground=material('CourtyardSoil','#aa9078' if state!='ruins' else '#a29b9f')
+    b.box((0,7,-.10),(45,45,.2),ground)
+    rng=random.Random(812)
+    for i in range(70):
+        x=rng.uniform(-17,17);y=rng.uniform(-8,23)
+        c=p['soil'] if i%2 else p['cream_shade']
+        points=[(x,y,.009),(x+rng.uniform(.2,1.3),y-.1,.009),(x+rng.uniform(.4,1.4),y+.05,.009),(x+.1,y+.13,.009)]
+        b.poly(points,c)
+    _bamboo_forest(b,lines,('#6f7655','#858966','#949071','#72745f'),100)
+    cx,fy,back=-2.5,8.,14.
+    b.box((cx,11,.3),(10.1,7.4,.60),timberdark)
     if state!='ruins':
-        b.box((-3,10,1.9),(8,5.3,3.8),p['house_wood'],p['house_wood_dark'])
-        for x in [i*.42-7 for i in range(20)]:lines.add([(x,7.32,.1),(x,7.32,3.78)],p['house_wood_dark'],.018)
-        for z in (.15,3.6):b.box((-3,7.27,z),(8.3,.18,.14),p['house_wood_dark'])
-        b.box((-2,7.20,1.25),(1.4,.15,2.50),p['house_wood_dark'])
-        for x in (-5.2,.0):
-            b.box((x,7.19,2.2),(1.3,.12,1.1),p['cream_shade'])
-            b.box((x,7.10,2.2),(1.1,.05,.9),p['glass_dark'])
-        b.poly([(-7.6,6.75,3.9),(1.6,6.75,3.9),(1.6,10,5.65),(-7.6,10,5.65)],p['roof'])
-        b.poly([(-7.6,10,5.65),(1.6,10,5.65),(1.6,13.25,3.9),(-7.6,13.25,3.9)],p['roof_shade'])
-        for x in [i*.5-7.4 for i in range(18)]:lines.add([(x,6.75,3.92),(x,10,5.67),(x,13.25,3.92)],p['roof_line'],.012)
+        b.box((cx,11,2.35),(9.5,6.0,3.5),plaster,plaster)
+        b.box((cx,fy-.28,.58),(10.4,1.25,.15),timber)
+        for i in range(26):b.box((cx-5+i*.4,fy-.28,.67),(.37,1.3,.035),timber)
+        for x in (-7.25,-5.15,-2.9,.1,2.25):
+            for y in (fy-.18,back):
+                b.cylinder((x,y,.1),(x-.07,y,4.2),.12,timber,7,timberdark)
+                lines.add([(x-.09,y-.13,.7),(x-.08,y-.13,2.1),(x-.17,y-.13,3.5)],timberdark,.018)
+        for z in (.8,1.55,3.85,4.15):b.box((cx,fy-.1,z),(9.8,.21,.14),timberdark)
+        for x in (-7.25,2.25):
+            b.box((x,11,2.3),(.16,6.2,3.8),plaster)
+            b.box((x,11,1.1),(.19,6.2,.8),timber)
+            for yy in (8,11,14):b.box((x,yy,2.3),(.22,.16,3.8),timberdark)
+            for zz in (.8,3.85):b.box((x,11,zz),(.22,6.2,.16),timberdark)
+        # Wooden lower wainscot and warm gridded shoji panes.
+        for x in [-7.1+i*.23 for i in range(41)]:b.box((x,fy-.13,1.12),(.20,.055,.72),timber)
+        for x in (-4.6,.55):
+            w=1.8;h=2.15;z=2.61
+            b.box((x,fy-.21,z),(w+.18,.12,h+.17),timberdark)
+            b.box((x,fy-.29,z),(w,.035,h),pane)
+            for j in range(5):b.box((x-w/2+j*w/4,fy-.32,z),(.042,.045,h),timberdark)
+            for j in range(7):b.box((x,fy-.32,z-h/2+j*h/6),(w,.045,.042),timberdark)
+        b.box((-2.1,fy-.20,2.12),(1.5,.09,2.8),timberdark)
+        # Thick moss-and-straw hipped roof with an authored curved eave profile.
+        roof_x0,roof_x1=-8.2,3.2;ridge_y=11.;ridge_z=6.2
+        for sy in (-1,1):
+            for j in range(16):
+                t0=j/16;t1=(j+1)/16
+                y0=ridge_y+sy*t0*4.1;y1=ridge_y+sy*t1*4.1
+                z0=ridge_z-2.05*t0+.18*t0**5;z1=ridge_z-2.05*t1+.18*t1**5
+                b.poly([(roof_x0,y0,z0),(roof_x1,y0,z0),(roof_x1,y1,z1),(roof_x0,y1,z1)],thatch if j%4 else moss)
+        for xx in (roof_x0,roof_x1):
+            b.poly([(xx,ridge_y-4.1,4.33),(xx,ridge_y,6.2),(xx,ridge_y+4.1,4.33)],moss)
+        for sy in (-1,1):
+            ey=ridge_y+sy*4.1
+            b.box((cx,ey,4.20),(11.5,.28,.32),moss)
+            for i in range(135):
+                x=roof_x0+.08+i*(11.35/135);drop=rng.uniform(.16,.45)
+                lines.add([(x,ey-.04*sy,4.22),(x+rng.uniform(-.05,.05),ey+.13*sy,4.02-drop)],straw,.010)
+            for i in range(34):
+                x=roof_x0+i*.345
+                lines.add([(x,ey,4.32),(x,ridge_y+sy*1.7,5.35),(x,ridge_y,6.23)],straw,.012)
+        # Lantern: real ribbed vessel with emissive paper, not an image card.
+        lx,ly,lz=1.3,fy-.6,3.30
+        lines.add([(lx,ly,4.15),(lx,ly,3.70)],timberdark,.013)
+        b.ellipsoid((lx,ly,lz),(.32,.32,.47),[pane],18,10)
+        for k in range(5):
+            z=lz-.38+k*.19;radius=.32*math.sqrt(max(0,1-((z-lz)/.47)**2))
+            lines.add([(lx+radius*math.cos(j*math.tau/18),ly+radius*math.sin(j*math.tau/18),z) for j in range(18)],timberdark,.016,True)
+        for j in range(8):
+            a=j*math.tau/8
+            lines.add([(lx+.32*math.cos(t)*math.cos(a),ly+.32*math.cos(t)*math.sin(a),lz+.47*math.sin(t)) for t in [-math.pi/2+k*math.pi/16 for k in range(17)]],timberdark,.012)
+        # Stacked firewood at the right-side wall, cut rings facing the courtyard.
+        for row in range(8):
+            for j in range(6):
+                x=2.7+j*.29+(row%2)*.12;z=.22+row*.28
+                b.cylinder((x,8.5,z),(x,11.5,z),.135,timber,10,timberdark)
+                b.cylinder((x,8.48,z),(x,8.49,z),.116,straw,10)
+                path=[(x+.08*math.cos(k*math.tau/10),8.465,z+.08*math.sin(k*math.tau/10)) for k in range(10)]
+                lines.add(path,timberdark,.010,True)
+        # Petal geometry and grasses remain separate from the characters.
+        petal=material('FallenPetal','#c38c9e')
+        for i in range(100):
+            x=rng.uniform(-11,10);y=rng.uniform(-5,13);r=rng.uniform(.025,.06)
+            b.poly([(x-r,y,.02),(x,y+r*.6,.02),(x+r,y,.02),(x,y-r*.6,.02)],petal)
     else:
-        rng=random.Random(2003)
-        for i in range(60):
-            x=rng.uniform(-7,1);y=rng.uniform(7,13);z=rng.uniform(.08,.5)
-            a=(x,y,z);end=(x+rng.uniform(-1.5,1.5),y+rng.uniform(-1.5,1.5),z+rng.uniform(0,.35))
-            b.cylinder(a,end,rng.uniform(.05,.14),p['house_wood_dark'],6)
-    # Broken training monolith, a real irregular stone with seam curves.
-    pts=[(2.5,5.3,.03),(4.1,5.2,.03),(4.4,6.5,.03),(2.7,6.6,.03),
-         (2.6,5.4,3.5),(4.0,5.3,3.1),(4.2,6.3,3.45),(2.9,6.45,3.65)]
-    for ids,m in [((0,1,5,4),p['stone']),((1,2,6,5),p['stone_dark']),((2,3,7,6),p['stone']),((3,0,4,7),p['stone_dark']),((4,5,6,7),p['stone_light'])]:b.poly([pts[i] for i in ids],m)
-    lines.add([(3.2,5.29,3.4),(3.0,5.25,2.7),(3.4,5.23,2.0),(3.2,5.21,1.2),(3.55,5.19,.3)],p['stone_dark'],.022)
-    b.cylinder((-6,3,.0),(-6,3,1),.85,p['stone'],16,p['stone_dark'])
-    for j,(x,y) in enumerate(((6,10),(-11,8),(8,17),(-9,17))):_tree(b,p,x,y,7,1.5,300+j)
-    _sky(coll,root);o=b.finish();lines.finish()
+        for i in range(85):
+            x=rng.uniform(-7,2);y=rng.uniform(8,14);z=rng.uniform(.08,.40)
+            b.cylinder((x,y,z),(x+rng.uniform(-1.8,1.8),y+rng.uniform(-1.8,1.8),z+rng.uniform(0,.28)),rng.uniform(.06,.13),char,6)
+        for x,z in ((-7.2,3.7),(-5.1,4.1),(-2.8,3.4),(.1,3.1),(2.2,2.4)):
+            b.cylinder((x,8,.15),(x+.15,8.1,z),.11,char,7)
+        for x in (-6.8,-4.2,-1.6):lines.add([(x,8,3.5),(x+.5,11,5.1),(x+1,14,3.2)],char,.065)
+        # Burned tree silhouette kept at the same location across scene states.
+        b.cylinder((4.6,10,0),(4.8,10,3.7),.20,char,7)
+        for end in ((3.4,10,5.2),(6.4,10,4.7),(4.2,10,6.1)):
+            b.cylinder((4.8,10,2.5),end,.11,char,6)
+    # Broad, chipped monolith with a major fissure and subsidiary fractures.
+    mx,my=6.4,8.;ring=[(-1.45,-1.15),(1.15,-1.2),(1.65,-.72),(1.7,.8),(.95,1.35),(-1.3,1.3),(-1.7,.6),(-1.7,-.65)]
+    levels=[(.0,1.0),(.6,1.0),(3.75,.93),(4.25,.73)]
+    stone=material('MonolithGrey','#77818d');stone_dark=material('MonolithShade','#65707c');stone_top=material('MonolithTop','#8b9697')
+    for k in range(len(levels)-1):
+        z0,s0=levels[k];z1,s1=levels[k+1]
+        for j in range(8):
+            a=ring[j];c=ring[(j+1)%8]
+            b.poly([(mx+a[0]*s0,my+a[1]*s0,z0),(mx+c[0]*s0,my+c[1]*s0,z0),(mx+c[0]*s1,my+c[1]*s1,z1),(mx+a[0]*s1,my+a[1]*s1,z1)],stone if j<3 else stone_dark)
+    b.poly([(mx+x*.73,my+y*.73,4.25) for x,y in ring],stone_top)
+    crack=[(mx+.3,my-1.18,3.93),(mx+.25,my-1.20,3.55),(mx-.02,my-1.21,3.19),(mx+.01,my-1.21,2.85),(mx-.4,my-1.20,2.32),(mx-.39,my-1.20,2.1),(mx-.65,my-1.18,1.6)]
+    lines.add(crack,p['ink_soft'],.024)
+    lines.add([(mx-1.30,my-1.15,3.75),(mx-.8,my-1.22,3.40),(mx-.75,my-1.23,2.7),(mx-.25,my-1.23,2.2)],stone_dark,.014)
+    _well(b,lines,p)
+    if state!='ruins':_tree(b,p,5.4,14.,8,1.6,300)
+    _sky(coll,root,('#e5d3c5','#b9a8ad') if state=='ruins' else ('#ddd1b3','#aa9c8c'))
+    o=b.finish();lines.finish()
     return {'root':root,'collection':coll,'structures':o,'state':state,
-            'anchors':{'hero':(0,0,0),'door':(-2,7,0),'monolith':(3.4,5.2,0)}}
+            'anchors':{'hero':(0,0,0),'door':(-2.1,7.7,.65),'teacher':(-4.2,7.2,.65),
+                       'monolith_front':(6.4,6.8,0),'well':(-4.8,-.8,0)},
+            'camera':camera('ENV.Camera.Cottage',(10,-12,2.0),(-1,8,2.0),42,coll),
+            'qa_status':'Geometry built from source features; per-shot composition not approved.'}
 
 
 def build_corridor(collection_name='Corridor',state='intact'):
@@ -368,4 +506,53 @@ def build_corridor(collection_name='Corridor',state='intact'):
             b.box((x,y,.06+rng.random()*.1),(.15+rng.random()*.3,.1+rng.random()*.35,.12+rng.random()*.15),p['stone'])
         for x in (-3.38,3.38):
             lines.add([(x,4,.2),(x,4.3,1),(x,3.7,2),(x,4.6,3),(x,4.4,4.3)],p['ink_soft'],.025)
-    o=b.finish();lines.finish();return {'root':root,'collection':coll,'structures':o,'state':state}
+    o=b.finish();lines.finish()
+    return {'root':root,'collection':coll,'structures':o,'state':state,
+            'camera':camera('ENV.Camera.Corridor',(0,-7,1.25),(0,12,1.25),32,coll),
+            'anchors':{'hero':(0,0,0)},
+            'qa_status':'Geometry scaffold only; final corridor source shot not matched.'}
+
+
+def build_locker_room(collection_name='LockerRoom',open_locker=22):
+    """Long grey-blue ventilated locker wall and cream/blue checker floor."""
+    coll=collection(collection_name);root=empty('ENV.LockerRoom.Root',coll);p=palette()
+    b=Batch('ENV.LockerRoom.Structures',coll,root);lines=Lines('ENV.LockerRoom.Ink',coll,root)
+    wall=material('LockerWall','#d7c9a8');door=material('LockerDoor','#9aabbc')
+    side=material('LockerSide','#7c8e9f');recess=material('LockerRecess','#414c61')
+    label=material('LockerLabel','#e7e2d4');floorblue=material('FloorBlue','#b7c1d0')
+    floorgold=material('FloorGold','#d6c8a4');floorcream=material('FloorCream','#e8e1ca')
+    b.box((0,8.50,2.6),(27,.3,5.2),wall)
+    b.box((0,8.30,2.98),(27,.08,.19),p['blue'])
+    b.box((0,8.18,.065),(27,.11,.13),recess)
+    for ix in range(-15,16):
+        for iy in range(-12,10):
+            mat=(floorcream,floorgold,floorblue)[(ix+2*iy)%3]
+            b.box((ix*.85,iy*.85,-.035),(.846,.846,.07),mat)
+    for i in range(42):
+        x=-12.8+i*.61;w=.58;h=2.7;y=8.08
+        b.box((x,y+.08,h/2+.12),(w,.43,h),side,recess)
+        if i==open_locker:
+            b.box((x,y-.15,h/2+.12),(w-.04,.08,h-.06),recess)
+            doorbatch=Batch('ENV.LockerRoom.OpenDoor',coll,root)
+            # Local hinge at left edge, real door rotated out into the room.
+            doorbatch.box((w/2,-.025,h/2),(.57,.05,h-.03),door,side)
+            for z in (h-.18,h-.24,h-.30,h-.36,.18,.24,.30,.36):doorbatch.box((w/2,-.055,z),(.35,.025,.022),recess)
+            doorbatch.box((w/2,-.055,h-.52),(.33,.025,.085),label)
+            doorbatch.box((w-.08,-.065,1.25),(.045,.045,.25),recess)
+            obj=doorbatch.finish();obj.location=(x-w/2,y-.19,.12);obj.rotation_euler.z=-.95
+        else:
+            b.box((x,y-.18,h/2+.12),(w-.045,.055,h-.035),door,side)
+            for z in (h-.18,h-.24,h-.30,h-.36,.18,.24,.30,.36):b.box((x,y-.225,z+.12),(.35,.025,.022),recess)
+            b.box((x,y-.224,h-.40),(.33,.024,.09),label if i%9 else p['gold'])
+            b.box((x+w/2-.10,y-.235,1.36),(.045,.035,.25),recess)
+            b.box((x+w/2-.10,y-.258,1.36),(.015,.025,.20),label)
+            lines.add([(x-w/2+.02,y-.216,.14),(x-w/2+.02,y-.216,h+.10)],recess,.010)
+    b.box((0,4,5.18),(28,13,.15),floorcream)
+    for x in (-8,-3,2,7):
+        b.box((x,4.5,5.06),(2.5,.24,.09),label)
+        b.box((x,4.5,5.13),(2.7,.35,.08),side)
+    o=b.finish();lines.finish()
+    return {'root':root,'collection':coll,'structures':o,'open_locker_index':open_locker,
+            'camera':camera('ENV.Camera.LockerReference',(-3.0,-2,.48),(.8,7,1.25),35,coll),
+            'anchors':{'giant':(0,2.6,0),'thrower':(4.0,5.5,0)},
+            'qa_status':'Actual vented locker geometry and open door; camera and actors not yet matched.'}
