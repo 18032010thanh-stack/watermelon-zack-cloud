@@ -12,6 +12,7 @@ from assets import rig_helpers as H
 from assets.environment_helpers import Batch,Lines,material,collection,empty,rgb
 from assets.environments import palette,_school,_sky
 from assets.characters import build_hero,pose_hero,bake_pose,finalize_bake
+from assets.bake_helpers import keyframe_samples
 from assets.rivals import build_giant,pose_giant
 
 SUPPORTED_RANGES=((17712,18473),)
@@ -26,6 +27,8 @@ def aim(camera,location,target,lens=35):
 
 def _crowd(coll,parent):
     b=Batch('Railway grandstand and audience',coll,parent)
+    outlines=Lines('Audience clothing and face contours',coll)
+    from shots.train_audience import person
     steel=material('Grandstand steel','#6c7797');ivory=material('Grandstand panels','#a9acc3')
     blue=material('Grandstand blue','#21498b');shadow=material('Seat shadow','#484d71')
     tops=[material('Audience shirt '+str(i),c) for i,c in enumerate(('#e2ddc9','#4f9dbd','#5da487','#9a4051','#cec589','#345b86','#b36e56','#75617f'))]
@@ -39,16 +42,7 @@ def _crowd(coll,parent):
         for col in range(82):
             y=-14+col*.88+rng.uniform(-.1,.1);h=rng.uniform(.88,1.12)
             shirt=tops[rng.randrange(len(tops))];skin=skins[rng.randrange(len(skins))];hair=hairs[rng.randrange(len(hairs))]
-            b.box((x,y,z+.60*h),(.23,.34,.48*h),shirt)
-            for sign in (-1,1):
-                b.box((x,y+sign*.11,z+.22*h),(.17,.12,.43*h),pants[(row+col)%len(pants)])
-                b.cylinder((x,y+sign*.24,z+.77*h),(x+.1,y+sign*.30,z+.45*h),.06,skin,6)
-            b.ellipsoid((x+.035,y,z+1.03*h),(.13,.14,.17),[skin],10,5)
-            b.ellipsoid((x+.01,y,z+1.12*h),(.13,.145,.10),[hair],10,4)
-            # Two face dots on the visible X side; actual geometry at close range.
-            ink=material('Audience face ink','#3b3448')
-            for sign in (-1,1):b.ellipsoid((x+.174,y+sign*.048,z+1.06*h),(.009,.010,.012),[ink],6,3)
-            b.ellipsoid((x+.175,y,z+1.00*h),(.009,.025,.014),[ink],6,3)
+            person(b,outlines,x,y,z,h,rng,shirt,skin,hair,pants[(row+col)%len(pants)],row*82+col)
     for y in range(-14,61,3):
         b.box((-3.65,y,.72),(.09,.09,1.44),steel)
     for z in (.38,.96,1.38):b.box((-3.65,22,z),(.08,74,.07),steel)
@@ -60,13 +54,15 @@ def _crowd(coll,parent):
                 for col in range(5):
                     b.box((-3.86,y+.10+col*.19,5.65-row*.19),(.025,.19,.19),blue if (row+col)%2 else ivory)
         else:b.box((-3.86,y+.44,4.6),(.025,.78,2.35),blue if i%3==1 else material('Train gold flag','#bda24e'))
-    return b.finish()
+    mesh=b.finish()
+    for obj in outlines.finish():obj.parent=mesh
+    return mesh
 
 def _railway(coll,parent):
     b=Batch('Sleepers ballast and rail fasteners',coll,parent)
     ballast=material('Rail gravel','#5c5c72');stone=[material('Ballast facet '+str(i),c) for i,c in enumerate(('#777383','#58576d','#98908f','#6b687c'))]
     n=ballast.node_tree.nodes;l=ballast.node_tree.links
-    coord=n.new('ShaderNodeTexCoord');vor=n.new('ShaderNodeTexVoronoi');vor.voronoi_dimensions='2D';vor.feature='DISTANCE_TO_EDGE';vor.inputs['Scale'].default_value=32
+    coord=n.new('ShaderNodeTexCoord');vor=n.new('ShaderNodeTexVoronoi');vor.voronoi_dimensions='2D';vor.feature='DISTANCE_TO_EDGE';vor.inputs['Scale'].default_value=8
     l.new(coord.outputs['Object'],vor.inputs['Vector'])
     ramp=n.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].position=.018;ramp.color_ramp.elements[0].color=(*rgb('#4b485a'),1)
     ramp.color_ramp.elements[1].position=.11;ramp.color_ramp.elements[1].color=(*rgb('#817a7e'),1)
@@ -83,6 +79,13 @@ def _railway(coll,parent):
     for x in (-.72,.72):
         b.box((x,0,.11),(.07,320,.22),raildark)
         b.box((x,0,.215),(.11,320,.035),rail)
+    # Large shaded area under the carriage: a native mesh surface following
+    # the source's broad painted shadow, with the gravel pattern preserved.
+    shaded=ballast.copy();shaded.name='Rail gravel in carriage shadow'
+    shade_ramp=next(v for v in shaded.node_tree.nodes if v.bl_idname=='ShaderNodeValToRGB')
+    shade_ramp.color_ramp.elements[0].color=(*rgb('#202039'),1)
+    shade_ramp.color_ramp.elements[1].color=(*rgb('#3f3f59'),1)
+    b.poly([(-5.4,-.95,-.004),(1.5,-1.5,-.004),(1.5,110,-.004),(-5.4,110,-.004)],shaded)
     rng=random.Random(18060)
     for j in range(900):
         x=rng.uniform(-3.3,3.3);y=rng.uniform(-12,70)
@@ -111,6 +114,13 @@ def _wagons(coll,parent):
             for x in (-.94,.94):
                 b.cylinder((x,yy-.12,.96),(x,yy-.36,.96),.08,p['steel'],10)
                 b.cylinder((x,yy-.34,.96),(x,yy-.41,.96),.25,p['wheel'],18,p['train_rib'])
+            # End ladders and octagonal valve housings are visible during
+            # the source lateral reveal and cannot be replaced by a blank box.
+            for x in (-.39,-.03):b.cylinder((x,yy-.17,.78),(x,yy-.17,2.89),.026,p['steel'],8)
+            for z in (.92,1.18,1.44,1.70,1.96,2.22,2.48,2.74):b.cylinder((-.40,yy-.18,z),(-.02,yy-.18,z),.024,p['steel'],8)
+            ring=[(.64+.25*math.cos(k*math.tau/8),yy-.17,1.75+.25*math.sin(k*math.tau/8)) for k in range(8)]
+            lines.add(ring,p['steel'],.018,True)
+            lines.add([(.64+.21*math.cos(k*math.tau/8),yy-.19,1.75+.21*math.sin(k*math.tau/8)) for k in range(8)],p['train_rib'],.012,True)
         for yy in (y+.70,end-.70):
             b.cylinder((-.72,yy,.1025),(.72,yy,.1025),.055,p['train_dark'],12)
             for x in (-.72,.72):
@@ -141,7 +151,9 @@ def _wagons(coll,parent):
             yy=y+.2+(j*.393)%6.8;zz=.96+(j*.371)%1.90
             for sign in (-1,1):
                 b.poly([(sign*1.294,yy,zz),(sign*1.296,yy+.13,zz+.04),(sign*1.296,yy+.20,zz-.16),(sign*1.294,yy+.08,zz-.23)],p['train_rust'])
-    body=b.finish();body.location.z=.60;lines.finish();return root,wheels
+    body=b.finish();body.location.z=.60
+    for obj in lines.finish():obj.location.z=.60
+    return root,wheels
 
 def _harness(hero):
     parent=hero['body'];brown=H.material('Pull harness worn leather','#926545','#694b3f');steel=H.material('Harness silver buckle','#c5c6ce','#606473')
@@ -158,7 +170,7 @@ def _harness(hero):
     back=H.profile('Yellow shirt rear cloth',[(-.215,1.20),(-.13,1.24),(-.105,1.17),(0,1.145),(.105,1.17),(.13,1.24),(.215,1.20),(.19,.80),(-.19,.80)],.040,H.material('Hero rear shirt cloth','#d7ad42','#ad792f'),parent,.006,.003)
     back.location.y=.17
 
-def build_scene():
+def build_scene(early_props=None):
     coll=collection('TRAIN_C04');root=empty('Railway set root',coll)
     hero=build_hero('Rail pull hero');_harness(hero)
     determined=H.empty('Rail hero determined brows',hero['head_control'])
@@ -183,6 +195,7 @@ def build_scene():
     montage=train_montage.build(coll)
     from shots import train_entry
     entry=train_entry.build(coll,montage)
+    extra=early_props(coll,hero,montage) if early_props else None
     p=palette();sky=_sky(coll,root,('#62a7d5','#277cb9'))
     for node in sky.data.materials[0].node_tree.nodes:
         if node.bl_idname=='ShaderNodeValToRGB' and abs(node.color_ramp.elements[0].position-.43)<1e-4:
@@ -191,7 +204,7 @@ def build_scene():
     ground.box((10,0,-.12),(27,360,.18),material('Dry track red','#a44d47'))
     ground.box((17,0,-.01),(12,360,.07),material('Stadium green','#75a43e'))
     for x in (4.,5.5,7,8.5,10):ground.box((x,0,.035),(.055,360,.008),material('Dry track lines','#e8dfcc'))
-    ground.finish();_railway(coll,root);crowd=_crowd(coll,root)
+    ground.finish();railway=_railway(coll,root);crowd=_crowd(coll,root)
     # Separate field for reaction cuts: podium, tiled cream wall and cloud mass.
     field=Batch('Giant podium and stadium wall',coll,root)
     cream=material('Stadium wall cream','#d5c8b2');line=material('Wall block joints','#b5aa99');gold=material('Podium top yellow','#edc72f');blue=material('Podium blue','#275590')
@@ -217,7 +230,8 @@ def build_scene():
     cam.data.sensor_width=36;cam.data.sensor_fit='HORIZONTAL';cam.data.clip_start=.025;cam.data.clip_end=1000
     from shots.train_reaction_set import build as build_reaction_set
     reaction_set=build_reaction_set(coll)
-    ctx={'camera':cam,'root':root,'reaction_set':reaction_set,'school':schoolroot,'field':field_mesh,'crowd':crowd,'train':train,'wheels':wheels,'hero':hero,'giant':giant,'profile_face':profile,'determined_brows':determined,'chain':chain,'montage':montage,'entry':entry,'supported_ranges':SUPPORTED_RANGES,'bake_frames':[]}
+    ctx={'camera':cam,'root':root,'reaction_set':reaction_set,'school':schoolroot,'field':field_mesh,'railway':railway,'crowd':crowd,'train':train,'wheels':wheels,'hero':hero,'giant':giant,'profile_face':profile,'determined_brows':determined,'chain':chain,'montage':montage,'entry':entry,'supported_ranges':SUPPORTED_RANGES,'bake_frames':[]}
+    ctx['extra_props']=extra
     evaluate(ctx,18060);return ctx
 
 def _chain(ctx,a,b,sag):
@@ -241,6 +255,7 @@ def evaluate(ctx,source_frame):
     f=source_frame
     if not any(a<=f<b for a,b in SUPPORTED_RANGES):raise ValueError('Train reaction cut not authored for frame '+str(f))
     hero=ctx['hero'];cam=ctx['camera'];train=ctx['train']
+    ctx['railway'].location.x=0.;cam.data.dof.use_dof=False
     from shots import train_montage
     train_montage.reset(ctx)
     # No shutter samples cross a source edit. Neighbour frames are baked for
@@ -319,7 +334,8 @@ def evaluate(ctx,source_frame):
     skin=hero['features']['head'].data.materials[0]
     for node in skin.node_tree.nodes:
         if node.bl_idname=='ShaderNodeVectorMath' and node.operation=='DOT_PRODUCT':
-            node.inputs[1].default_value=Vector((.80,-.35,.9) if profile_shot else (-.55,-.8,1.)).normalized()
+            direction=(.50,.40,-1.) if skin.get('hero_screen_light') else (.80,-.35,.9) if profile_shot else (.65,-.8,1.) if f<17783 else (-.55,-.8,1.)
+            node.inputs[1].default_value=Vector(direction).normalized()
     a=hero['root'].matrix_world@Vector((0,.17,1.14))
     b=train.matrix_world@Vector((0,1.72,1.56))
     _chain(ctx,a,b,.90 if lean==0 else .90-.65*min(1,lean/math.radians(28)))
@@ -331,18 +347,19 @@ def bake(ctx,blender_frame):
     bake_pose(ctx['hero'],blender_frame)
     bake_pose(ctx['giant'],blender_frame)
     train_montage.bake(ctx,blender_frame)
-    objects=[ctx['train'],ctx['camera'],ctx['school'],ctx['crowd'],*ctx['wheels'],*ctx['chain']]
-    for link in ctx['chain']:objects.extend(link.children_recursive)
-    for obj in objects:
-        for field in ('location','rotation_euler','rotation_quaternion','scale','hide_render'):
-            obj.keyframe_insert(data_path=field,frame=blender_frame)
-    for root in (ctx['root'],ctx['reaction_set']):
-        for obj in (root,*root.children_recursive):obj.keyframe_insert(data_path='hide_render',frame=blender_frame)
-    ctx['camera'].data.keyframe_insert(data_path='lens',frame=blender_frame)
-    bpy.context.scene.render.keyframe_insert(data_path='motion_blur_shutter',frame=blender_frame)
+    if 'native_props' not in ctx:
+        objects=[ctx['camera']]
+        for root in (ctx['root'],ctx['reaction_set'],*ctx['chain']):objects.extend((root,*root.children_recursive))
+        objects=list({o.name:o for o in objects}.values())
+        ctx['native_props']={'objects':objects,'deform_meshes':[],'pose_cache':{}}
+        ctx['native_controls']={}
+    bake_pose(ctx['native_props'],blender_frame)
     skin=ctx['hero']['features']['head'].data.materials[0]
+    direction=[]
     for node in skin.node_tree.nodes:
-        if node.bl_idname=='ShaderNodeVectorMath' and node.operation=='DOT_PRODUCT':node.inputs[1].keyframe_insert(data_path='default_value',frame=blender_frame)
+        if node.bl_idname=='ShaderNodeVectorMath' and node.operation=='DOT_PRODUCT':direction.append((node.inputs[1],tuple(node.inputs[1].default_value)))
+    d=ctx['camera'].data.dof
+    ctx['native_controls'][blender_frame]=(ctx['camera'].data.lens,bpy.context.scene.render.motion_blur_shutter,direction,d.use_dof,d.focus_distance,d.aperture_fstop)
     ctx['bake_frames'].append(blender_frame)
 
 def finalize(ctx):
@@ -350,6 +367,15 @@ def finalize(ctx):
     finalize_bake(ctx['hero'])
     finalize_bake(ctx['giant'])
     train_montage.finalize(ctx)
+    if 'native_props' in ctx:
+        finalize_bake(ctx['native_props']);states=ctx['native_controls']
+        keyframe_samples(ctx['camera'].data,'lens',[(f,s[0]) for f,s in states.items()])
+        keyframe_samples(bpy.context.scene.render,'motion_blur_shutter',[(f,s[1]) for f,s in states.items()])
+        for i,name in enumerate(('use_dof','focus_distance','aperture_fstop'),3):
+            keyframe_samples(ctx['camera'].data.dof,name,[(f,s[i]) for f,s in states.items()],interpolation='CONSTANT' if i==3 else 'LINEAR')
+        first=next(iter(states.values()))
+        for i,(inp,value) in enumerate(first[2]):
+            keyframe_samples(inp,'default_value',[(f,s[2][i][1]) for f,s in states.items()])
 
 def bake_frame_selection(frames):
     selected=set(frames)

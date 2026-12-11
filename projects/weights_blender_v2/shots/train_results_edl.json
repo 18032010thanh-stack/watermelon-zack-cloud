@@ -1,0 +1,57 @@
+{
+  "source_range": [
+    18473,
+    18904
+  ],
+  "confirmed_hard_cuts": [
+    18473,
+    18561,
+    18607,
+    18725,
+    18767,
+    18904
+  ],
+  "continuous_events": [
+    {
+      "range": [
+        18616,
+        18632
+      ],
+      "type": "vertical camera transition from ranking to plaque, no hardcut"
+    },
+    {
+      "range": [
+        18696,
+        18702
+      ],
+      "type": "optical bridge bronze wrist to white wrist, not hardcuts"
+    }
+  ],
+  "following_confirmed_cuts": [
+    18919,
+    18953,
+    18995,
+    19033,
+    19057,
+    19091
+  ],
+  "false_cut_candidates": [
+    18564,
+    18622,
+    18695,
+    18727,
+    18772,
+    18907,
+    18926,
+    18954,
+    19001,
+    19029,
+    19080
+  ],
+  "evidence": "work/train_results_conform/CUTS_0..3.jpg and WIPE_WRIST.jpg; source prev/cut/next visually reviewed",
+  "implemented_range": [
+    18473,
+    18725
+  ],
+  "visual_approved": false
+}

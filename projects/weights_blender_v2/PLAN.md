@@ -102,26 +102,14 @@ verified downloads, source-frame coverage and all three review results.
 Unfinished geometry, an output hash or a successful workflow is not a completed
 reference-matched film. Open visual failures must remain explicit.
 
-## Actual checkpoint after R03
+## Current verified checkpoint and next integration
 
-- R01 run 48809711071: three 1080p walk stills; technically successful, visual FAIL.
-- R02 run 48812753610: all117 frames of `[903,1020)` rendered on GitHub at1080p.
-  All six media/receipt ZIPs were verified and ingested with the original V10
-  tool. The English clip is3.9s/117 frames and fully decodes. Source comparison
-  still fails hand/cup poses, artwork detail, water shapes and gait appearance.
-- R03 run 48817614472: sixteen1080p stills across walk, cuff, fire, train and
-  opening. All ten artifacts verified and ingested. No scene has visual approval.
-- Local repairs after R03 include hand/arm phase and cuff-facing direction in
-  the walk, cuff hinge/palm geometry, fire hip roof and actor timing, opening
-  giant translation and plate trajectories, train camera direction and a
-  source-contour reaction drawing. These changes are not present in R03 media.
-- EEVEE feasibility run48821693833 uses actual frozen R03 geometry and the
-  same pinned Blender runtime. This is a bounded renderer check, not a production
-  engine switch. The walk output runs on Mesa llvmpipe; reflection softness
-  differs from Cycles, so production remains Cycles pending evidence.
-- Next R04: complete authored motion windows at960x540, then selected1080p
-  image gates. A fresh-process native replay of the last requested frame checks
-  whether the saved `.blend` reproduces the procedural output without importing
-  the generator. Numerical tolerance and any nonidentical pixels are recorded.
-- The remaining chapters of the891.8s source are not authored. No full-film
-  assembly or full-film third QA round has been completed.
+R06 run48834704257 completed eight tasks with541frames. All16artifact ZIPs
+were verified and all13 fresh native boundary images matched exactly.
+The English opening excerpt is584frames/19.4667seconds, using verifiedR06
+opening and cuff extension with the priorR05 cuff close-up. Source/audio
+checks passed; visual approval remains false.
+
+See R07_REVIEW.md and SHOT_COVERAGE.json for the current concrete source
+freeze,229frame integration request, exact coverage and open failures.
+No completed full-film assembly or full-film third QA is claimed.

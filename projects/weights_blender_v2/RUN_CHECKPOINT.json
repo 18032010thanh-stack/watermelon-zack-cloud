@@ -1,0 +1,117 @@
+{
+  "repository": "18032010thanh-stack/watermelon-zack-cloud",
+  "branch": "video/weights-1000lb-reference-v1",
+  "source": {
+    "frames": 26754,
+    "fps": 30,
+    "duration_seconds": 891.8,
+    "english": true,
+    "sha256": "5aeb18fa0e67f064bcbac5d7203fad4098ffc1d41a2ff15351cb1aa77a33eb04"
+  },
+  "full_film_complete": false,
+  "visual_approved": false,
+  "render_runs": [
+    {
+      "id": 48809711071,
+      "revision": "R01",
+      "conclusion": "success",
+      "scope": "3 walk stills 1080p",
+      "visual": "FAIL"
+    },
+    {
+      "id": 48812753610,
+      "revision": "R02",
+      "conclusion": "success",
+      "scope": "walk [903,1020), 117 frames at1080p",
+      "downloads_verified": true,
+      "english_clip": "deliverables/WEIGHTS_BLENDER_WALK_R02_1080P_EN.mp4",
+      "assembly_technical": "PASS",
+      "visual": "FAIL"
+    },
+    {
+      "id": 48817614472,
+      "revision": "R03",
+      "conclusion": "success",
+      "scope": "16 stills, five authored scenes, 1080p",
+      "downloads_verified": true,
+      "visual": "FAIL"
+    },
+    {
+      "id": 48821693833,
+      "revision": "engine feasibility",
+      "conclusion": "success",
+      "scope": "actual R03 walk/fire geometry, EEVEE software OpenGL; production engine unchanged"
+    },
+    {
+      "id": 48824177949,
+      "revision": "R04",
+      "commit": "5b835e81a799d8b492a9fd86819185ccbf2a65bf",
+      "conclusion": "failure",
+      "scope": "284 rendered frames:67 opening,210 fire,7 train stills; walk setup failed before Blender",
+      "visual": "FAIL",
+      "artifacts_verified": 14
+    },
+    {
+      "id": 48827586146,
+      "revision": "R05",
+      "commit": "cb368f84931e9c26467fc82e5a44ec0a9c401705",
+      "conclusion": "success",
+      "scope": "196 continuous frames:117walk+79cuff;10stills;540p30fpsCycles16",
+      "artifacts_verified": 10,
+      "native_replay": "PASS within committed tolerance; not all tested frames pixel-identical",
+      "visual": "FAIL"
+    },
+    {
+      "id": 48834704257,
+      "revision": "R06",
+      "commit": "e212b5559da89e608c36cbfac117f856d40e15b6",
+      "conclusion": "success",
+      "scope": "541frames:505motion and36cut stills;540p30fpsCycles16",
+      "artifacts_verified": 16,
+      "native_fresh_boundary_images_exact": 13,
+      "visual": "FAIL"
+    }
+  ],
+  "next_request": "weights-blender-r07-integrated-cuts-and-award-motion",
+  "open_visual_findings": [
+    "Cuff hand contour, metal cross-section, highlights and background differ from source",
+    "Walk musculature/garment contours, runner motion and splash detail differ",
+    "Fire actor proportions/flame repetition and whip blur still differ",
+    "Opening frame194 color assignment, hero close lighting and wide shot blur under repair",
+    "Train crowd anatomy/style and source contact/entry timing under repair",
+    "Most source chapters not authored; no full-film visual QA completed"
+  ],
+  "r05": {
+    "run_id": 48827586146,
+    "commit": "cb368f84931e9c26467fc82e5a44ec0a9c401705",
+    "request": "weights-blender-r05-cuff-walk-and-art-repairs",
+    "status": "completed",
+    "motion_frames": 196,
+    "stills": 10,
+    "conclusion": "success",
+    "artifacts_verified": 10,
+    "visual_approved": false
+  },
+  "r06": {
+    "run_id": 48834704257,
+    "commit": "e212b5559da89e608c36cbfac117f856d40e15b6",
+    "status": "completed",
+    "motion_frames": 505,
+    "stills": 36,
+    "visual_approved": false,
+    "conclusion": "success",
+    "artifacts_verified": 16,
+    "native_fresh_boundary_images_exact": 13
+  },
+  "latest_verified_request": "weights-blender-r06-opening-cuff-and-train-expansion",
+  "last_verified_head": "e212b5559da89e608c36cbfac117f856d40e15b6",
+  "r07": {
+    "state": "prepared_for_integration_QA",
+    "tasks": 16,
+    "frames": 229,
+    "motion_frames": 143,
+    "cut_stills": 86,
+    "full_film_complete": false,
+    "visual_approved": false
+  }
+}

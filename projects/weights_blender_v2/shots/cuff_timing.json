@@ -24,7 +24,9 @@
     "bake": "bake(context, blender_frame); call after evaluate; source_frame+1",
     "finalize": "finalize(context); call after all procedural renders, then save .blend",
     "shape_key_baking": "All deform meshes cached per requested pose, object transforms/visibility/colors, material sockets, camera transform/lens/DOF/clip end. No generator needed for native replay.",
-    "revision": "R06 continuation; R05 close-up logic preserved"
+    "revision": "R07 targeted visual corrections to held-cuff hand and exercise diagram; R05 close-up and R06 impact function bodies unchanged",
+    "code_sha256": "1db18965fd91deaa4c3cf5e6b4b910284dc2ed4be006d8acd3938c15f7f7ae5c",
+    "diagram_grains": "6500 native diamond meshes attach to authored chalk-path coordinates, then detach. Independent short tube sections break into gaps; no source frame, AI image or image texture is used."
   },
   "cuts": [
     {
@@ -151,15 +153,15 @@
         513,
         528
       ],
-      "event": "White exercise diagram dissolves",
-      "evidence": "Every frame 512\u2013535 inspected"
+      "event": "Legs and plates fragment first; head/torso remain readable at513, then become a grain silhouette by518. Residual specks fade before526.",
+      "evidence": "Actual source510/513/516/518 plus every512..535 inspected; per-stroke start times are authored approximation, not frame-perfect source measurement."
     },
     {
       "frames": [
         518,
         520
       ],
-      "event": "Fingers begin opening at F518; extension established F519",
+      "event": "F517 still grips. F518 longer fingers reach forward with bent tips; F519 establishes the flatter open-hand pose. Each finger has separate controls and visible surface creases.",
       "evidence": "Exact adjacent source frames F517, F518, F519"
     },
     {
@@ -352,7 +354,168 @@
     "authored_module_coverage": [
       308,
       584
-    ]
+    ],
+    "r07_targeted_technical": {
+      "status": "LOCAL_NATIVE_PASS_GITHUB_5_0_1_PENDING",
+      "runtime": "Blender4.3.2 Cycles CPU,960x540,16samples,denoisingfalse",
+      "baked_source_frames": [
+        308,
+        386,
+        387,
+        405,
+        410,
+        420,
+        430,
+        480,
+        500,
+        506,
+        507,
+        508,
+        509,
+        510,
+        511,
+        512,
+        513,
+        514,
+        515,
+        516,
+        517,
+        518,
+        519,
+        520,
+        521,
+        522,
+        523,
+        524,
+        525,
+        526,
+        535,
+        536,
+        583
+      ],
+      "baked_frame_count": 33,
+      "independent_fresh_procedural_reference": true,
+      "native_process_imports_generator": false,
+      "native_process_calls_evaluate": false,
+      "pose_checked_frames": [
+        308,
+        386,
+        387,
+        405,
+        410,
+        420,
+        430,
+        480,
+        510,
+        513,
+        518,
+        525,
+        526,
+        535,
+        536,
+        583
+      ],
+      "max_vertex_error": 2.384185791015625e-07,
+      "max_object_matrix_error": 0.0,
+      "max_material_socket_error": 0.0,
+      "material_inventory": "actual slots on all scene objects, including hidden objects; material.users is not used",
+      "native_pixels": [
+        {
+          "source_frame": 387,
+          "comparison_result": "EXACT_MATCH",
+          "pixel_identical": true,
+          "max_abs_error_8bit": 0,
+          "mean_abs_error_8bit": 0.0,
+          "pixels_with_channel_error_over_8_percent": 0.0
+        },
+        {
+          "source_frame": 410,
+          "comparison_result": "TOLERATED_SPARSE_DIFFERENCE",
+          "pixel_identical": false,
+          "max_abs_error_8bit": 2,
+          "mean_abs_error_8bit": 3.858024691358025e-06,
+          "pixels_with_channel_error_over_8_percent": 0.0
+        },
+        {
+          "source_frame": 513,
+          "comparison_result": "EXACT_MATCH",
+          "pixel_identical": true,
+          "max_abs_error_8bit": 0,
+          "mean_abs_error_8bit": 0.0,
+          "pixels_with_channel_error_over_8_percent": 0.0
+        },
+        {
+          "source_frame": 518,
+          "comparison_result": "EXACT_MATCH",
+          "pixel_identical": true,
+          "max_abs_error_8bit": 0,
+          "mean_abs_error_8bit": 0.0,
+          "pixels_with_channel_error_over_8_percent": 0.0
+        },
+        {
+          "source_frame": 526,
+          "comparison_result": "EXACT_MATCH",
+          "pixel_identical": true,
+          "max_abs_error_8bit": 0,
+          "mean_abs_error_8bit": 0.0,
+          "pixels_with_channel_error_over_8_percent": 0.0
+        },
+        {
+          "source_frame": 535,
+          "comparison_result": "EXACT_MATCH",
+          "pixel_identical": true,
+          "max_abs_error_8bit": 0,
+          "mean_abs_error_8bit": 0.0,
+          "pixels_with_channel_error_over_8_percent": 0.0
+        }
+      ],
+      "evidence": [
+        "work/cuff_r07_visual/qa/NATIVE_POSE_VALIDATION.json",
+        "work/cuff_r07_visual/qa/NATIVE_PIXEL_VALIDATION.json"
+      ],
+      "dependencies": {
+        "cuff.py": "1db18965fd91deaa4c3cf5e6b4b910284dc2ed4be006d8acd3938c15f7f7ae5c",
+        "assets/bake_helpers.py": "0ecff6fcc21481a49f016eb1d3b32d844ca156cf3f68de102a65b3a34d4074ca",
+        "assets/characters.py": "bfaae782520bed3aa176a4a36a9a69a7b5950b1977c158b2475c6fe6e7fab37f",
+        "assets/environment_helpers.py": "ff2942aa0bf0e3c93e926a444e62a4bb622dc606b4590a4f4742737fe98df69d",
+        "assets/environments.py": "4dc39345d79894532e5d2a41fc8bb39990d2767e66a67f1570ff73773c61e163",
+        "assets/rig_helpers.py": "7c06e24f50685cd0f1787d0a3c232fb8c47fc19304d0ef6aee8a86d629cda268",
+        "main.py": "f77f575823cc017fde62f1aa5dc8d71ae666a218b1c17faac0572f25a268e210"
+      },
+      "scope": "These stated poses and renders only; no full276-frame rerender, no full source-motion or visual approval."
+    },
+    "r07_targeted_visual": {
+      "status": "FAIL_REQUIRES_FURTHER_SOURCE_MATCH",
+      "comparison": "work/cuff_r07_visual/SOURCE_COMPARE_R07.jpg",
+      "improvements": [
+        "Clasped hands read in front of the diagram chest at410, including the fists by410.",
+        "513 keeps the upper figure line drawing while lower portions scatter;518 becomes actual particles from the paths.",
+        "Continuous hand loft fills finger roots and narrows the wrist. Separate reaching and straightening poses avoid a uniform white fan at518."
+      ],
+      "remaining": [
+        "Hand/fingertip anatomy and contour are still approximate, especially the flat pose519..526.",
+        "Cuff bevel, lower-ring thickness, hinge/rivets and the anticipatory rotation before falling are still unlike source. Release526 timing is retained, but trajectory and orientation are not approved.",
+        "Sketch proportions, plate angle, grain trajectories and fine chalk texture remain approximate.",
+        "Clouds are simple rounded forms; wall/tree shadows, crowd density and background structure remain visibly wrong.",
+        "High stadium/impact and close-up have their existing visual backlog; this change does not approve them."
+      ],
+      "visual_approved": false
+    },
+    "r07_targeted_motion": {
+      "status": "PENDING_GITHUB_SHORT_CLIP_SOURCE_REVIEW",
+      "suggested_range": [
+        510,
+        527
+      ],
+      "full_scene_rerender_authorized_by_this_handoff": false,
+      "motion_approved": false
+    },
+    "r06_actual_github_provenance": {
+      "parent_reported_commit": "e212b5559da89e608c36cbfac117f856d40e15b6",
+      "native_endpoints_387_535_536_583": "EXACT_MATCH reported by root from downloaded R06 artifacts",
+      "visual_approved": false,
+      "source_qa": "work/github_r06/source_qa/CUFF_QA_0.jpg through CUFF_QA_2.jpg"
+    }
   },
   "references": [
     {

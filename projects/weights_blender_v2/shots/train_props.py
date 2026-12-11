@@ -35,10 +35,11 @@ def scoreboard(coll):
     def lamp(batch,x,z):
         batch.cylinder((x,-.202,z),(x,-.225,z),.025,led,8)
     # The train pictogram has a roof, paneled carriage and two round wheels.
-    for row in range(21):
+    for row in range(22):
         for col in range(24):
-            on=(row in (1,2) or 4<=row<=14 and (col in (2,3,20,21) or row in (4,13,14)) or
-                5<=row<=12 and col in (7,8,14,15) or 16<=row<=19 and (3<=col<=6 or 17<=col<=20))
+            windows=5<=row<=11 and (5<=col<=8 or 13<=col<=16)
+            wheels=any((col-cx)**2+(row-18.5)**2<8.5 for cx in (5.5,18.0))
+            on=(row in (1,2) or 3<=row<=15 and 1<=col<=22 and not windows or row==16 and 3<=col<=20 or wheels)
             if on:lamp(dots,-2.50+col*.066,.83-row*.066)
     for col in range(75):lamp(dots,-2.55+col*.068,-.88)
     dots.finish();numbers={}
@@ -103,16 +104,46 @@ def official(name='Wagon event official'):
     H.box(name+' tablet clip',(0,-.036,.205),(.12,.016,.045),dark,tablet,.002,.001)
     H.stroke(name+' approval oval',[(.09*math.cos(k*math.tau/28),-.039,-.025+.035*math.sin(k*math.tau/28)) for k in range(28)],cap,tablet,.005,True)
     for z in (.09,.065):H.stroke(name+' printed tablet line',[(-.105,-.039,z),(.105,-.039,z)],dark,tablet,.0015)
-    rig['tablet']=tablet;rig['objects']=[rig['root'],*rig['root'].children_recursive]
+    rig['tablet']=tablet
+    # The red-cap harness/award marshal wears a different uniform from the
+    # green-cap tablet official. Keep separate native meshes and visibility,
+    # so a material swap cannot leak across source shots or native replay.
+    cream_uniform=H.material(name+' marshal cream uniform','#d4cbb5','#a6a395')
+    blue_uniform=H.material(name+' marshal blue trousers','#36577c','#273d5c')
+    rig['red_uniform']=[]
+    sources=[obj for obj in rig['objects'] if obj.type=='MESH' and obj.name.startswith(('Blue tracksuit jacket','Cream shirt insert'))]
+    sources += [rig[part][label]['object'] for part in ('arms','legs') for label in ('left','right')]
+    deform_names={obj.name for obj in rig['deform_meshes']}
+    for original in sources:
+        copy=original.copy();copy.data=original.data.copy();copy.name=name+' marshal '+original.name
+        for collection in original.users_collection:collection.objects.link(copy)
+        copy.data.materials.clear();copy.data.materials.append(blue_uniform if 'trouser leg' in original.name else cream_uniform)
+        copy.hide_render=True;rig['red_uniform'].append((original,copy))
+        if original.name in deform_names:rig['deform_meshes'].append(copy)
+    scarf=H.empty(name+' marshal neck scarf',rig['body'])
+    H.profile(name+' red scarf tie',[(-.07,1.68),(.07,1.68),(.027,1.56),(.018,1.29),(-.018,1.29),(-.027,1.56)],.014,H.material(name+' scarf crimson','#8b3c4e'),scarf,.002,0).location.y=-.14
+    H.set_visible(scarf,False);rig['red_scarf']=scarf
+    rig['objects']=[rig['root'],*rig['root'].children_recursive]
     rig['base_visibility']={o.name:o.hide_render for o in rig['objects']}
     pose_official(rig,{})
     return rig
 
 def pose_official(rig,pose):
-    for obj in rig['objects']:obj.hide_render=rig['base_visibility'][obj.name]
+    for obj in rig['objects']:
+        obj.hide_render=rig['base_visibility'][obj.name];obj.hide_viewport=obj.hide_render
+    H.set_visible(rig['red_scarf'],False)
     settings=dict(left_hand=(.16,-.31,1.25),right_hand=(-.16,-.31,1.25));settings.update(pose)
     pose_passer(rig,settings)
     H.set_visible(rig['cup'],False)
+    if pose.get('costume')=='red':
+        for obj in rig['green_cap']:obj.hide_render=True;obj.hide_viewport=True
+        for obj in rig['red_cap']:obj.hide_render=False;obj.hide_viewport=False
+        for original,variant in rig['red_uniform']:
+            original.hide_render=True;original.hide_viewport=True;variant.hide_render=False;variant.hide_viewport=False
+            if original in rig['deform_meshes']:
+                for dst,src in zip(variant.data.vertices,original.data.vertices):dst.co=src.co
+                variant.data.update()
+        H.set_visible(rig['red_scarf'],True);H.set_visible(rig['tablet'],False)
 
 def spectator(name,shirt_color,skin_color,shorts_color,headband=False,skirt=False):
     """A foreground spectator with articulated bare forearms and knees.
@@ -146,12 +177,14 @@ def spectator(name,shirt_color,skin_color,shorts_color,headband=False,skirt=Fals
         for x in (-.12,-.04,.04,.12):H.stroke(name+' skirt pleat',[(x,-.13,1.09),(x*1.5,-.132,.68)],H.material(name+' skirt shadow','#bdb596'),rig['body'],.002)
         cap=H.material(name+' teal cap','#39796f')
         H.sphere(name+' teal cap crown',(0,0,.135),(.13,.11,.045),cap,rig['head_control'],.002,24,12)
+    H.set_visible(rig['cup'],False)
     rig['objects']=[rig['root'],*rig['root'].children_recursive]
     rig['base_visibility']={obj.name:obj.hide_render for obj in rig['objects']}
     return rig
 
 def pose_spectator(rig,pose):
-    for obj in rig['objects']:obj.hide_render=rig['base_visibility'][obj.name]
+    for obj in rig['objects']:
+        obj.hide_render=rig['base_visibility'][obj.name];obj.hide_viewport=obj.hide_render
     settings=dict(left_hand=(.07,-.24,1.43),right_hand=(-.10,-.24,1.34))
     settings.update(pose);pose_passer(rig,settings)
     H.set_visible(rig['cup'],False)

@@ -1,0 +1,716 @@
+{
+  "schema_version": 1,
+  "shot": "training_failures",
+  "implementation": "Native Blender meshes, curves, text, physical reflective water and procedural shader materials. No external image file is read and no source frame or AI image is embedded.",
+  "english_audio": "Reuse aligned original English track during parent assembly; no audio synthesized by this module.",
+  "module_api": [
+    "build_scene() -> ctx",
+    "evaluate(ctx, source_frame) -> receipt",
+    "bake(ctx, blender_frame)",
+    "finalize(ctx)",
+    "ctx[camera]"
+  ],
+  "source_ranges": [
+    [
+      584,
+      903
+    ],
+    [
+      1020,
+      1500
+    ]
+  ],
+  "source_frame_count": 799,
+  "existing_walk_excluded": [
+    903,
+    1020
+  ],
+  "source_cut1023_preserved": true,
+  "render_chunks": [
+    {
+      "id": "training_a",
+      "range": [
+        584,
+        678
+      ],
+      "frames": 94,
+      "native_replay_frames": [
+        584,
+        677
+      ]
+    },
+    {
+      "id": "training_b",
+      "range": [
+        678,
+        808
+      ],
+      "frames": 130,
+      "native_replay_frames": [
+        678,
+        807
+      ]
+    },
+    {
+      "id": "training_c",
+      "range": [
+        808,
+        903
+      ],
+      "frames": 95,
+      "native_replay_frames": [
+        808,
+        902
+      ]
+    },
+    {
+      "id": "training_d",
+      "range": [
+        1020,
+        1197
+      ],
+      "frames": 177,
+      "native_replay_frames": [
+        1020,
+        1196
+      ]
+    },
+    {
+      "id": "training_e",
+      "range": [
+        1197,
+        1327
+      ],
+      "frames": 130,
+      "native_replay_frames": [
+        1197,
+        1326
+      ]
+    },
+    {
+      "id": "training_f",
+      "range": [
+        1327,
+        1493
+      ],
+      "frames": 166,
+      "native_replay_frames": [
+        1327,
+        1492
+      ]
+    }
+  ],
+  "recommended_first_github_cutcheck_frames": [
+    584,
+    619,
+    638,
+    662,
+    677,
+    678,
+    689,
+    710,
+    737,
+    738,
+    746,
+    784,
+    785,
+    807,
+    808,
+    834,
+    902,
+    1020,
+    1022,
+    1023,
+    1042,
+    1043,
+    1110,
+    1196,
+    1197,
+    1218,
+    1236,
+    1254,
+    1272,
+    1308,
+    1326,
+    1327,
+    1344,
+    1407,
+    1452,
+    1492
+  ],
+  "runtime": "Production Blender5.0.1 Cycles CPU pinned by existing workflow; local preflight4.3.2 only. 960x540 16samples motion preview, final-resolution decision remains parent-owned.",
+  "native_capture": "Cache all transforms, visibility, camera optics and curve bevel without writing any action during procedural evaluation. Finalize writes sparse hold-preserving keys and deduplicated native mesh shape keys using shared bake_helpers. Lazy object visibility has a hidden observation at Blender frame1. The previous immediate-key version failed native transform checks and is archived as a negative control.",
+  "initial_native_failure_evidence": "work/training_conform/native_validation_initial_failed/FAILURE_SUMMARY.json",
+  "motion_model": "Side walk uses20-source-frame cycles with world-fixed stance offsets that cancel root travel; splash rings remain at the contact event position instead of following the moving hero. Exact source gait phase still requires motion comparison.",
+  "qa": {
+    "round_1_technical": {
+      "status": "LOCAL_STATE_PASS_DECLARED_SAMPLE_PROBES_PASS_GITHUB_PENDING",
+      "runtime": "Blender4.3.2 Cycles CPU,640x360,4samples baseline plus explicitly recorded16sample convergence probes,denoisefalse",
+      "available_source_ranges": [
+        [
+          584,
+          903
+        ],
+        [
+          1020,
+          1500
+        ]
+      ],
+      "baked_frame_count": 190,
+      "baked_selection": "risk",
+      "baked_source_frames": [
+        584,
+        602,
+        603,
+        604,
+        605,
+        606,
+        607,
+        608,
+        609,
+        610,
+        611,
+        612,
+        613,
+        614,
+        615,
+        616,
+        617,
+        618,
+        619,
+        620,
+        621,
+        622,
+        623,
+        624,
+        625,
+        626,
+        627,
+        628,
+        629,
+        630,
+        631,
+        646,
+        647,
+        677,
+        678,
+        685,
+        686,
+        687,
+        688,
+        689,
+        690,
+        691,
+        692,
+        693,
+        694,
+        695,
+        710,
+        734,
+        735,
+        736,
+        737,
+        738,
+        739,
+        740,
+        782,
+        783,
+        784,
+        785,
+        786,
+        787,
+        788,
+        789,
+        790,
+        791,
+        792,
+        793,
+        794,
+        795,
+        796,
+        797,
+        798,
+        799,
+        800,
+        801,
+        802,
+        803,
+        804,
+        805,
+        806,
+        807,
+        808,
+        809,
+        810,
+        811,
+        816,
+        817,
+        818,
+        819,
+        820,
+        821,
+        822,
+        823,
+        824,
+        825,
+        826,
+        827,
+        828,
+        829,
+        830,
+        831,
+        832,
+        833,
+        834,
+        835,
+        836,
+        837,
+        838,
+        839,
+        840,
+        841,
+        842,
+        843,
+        844,
+        845,
+        846,
+        847,
+        848,
+        849,
+        850,
+        851,
+        852,
+        853,
+        854,
+        855,
+        856,
+        857,
+        858,
+        859,
+        860,
+        861,
+        862,
+        863,
+        864,
+        902,
+        1020,
+        1021,
+        1022,
+        1023,
+        1024,
+        1042,
+        1043,
+        1047,
+        1061,
+        1062,
+        1196,
+        1197,
+        1223,
+        1224,
+        1243,
+        1244,
+        1245,
+        1246,
+        1247,
+        1248,
+        1249,
+        1250,
+        1251,
+        1252,
+        1253,
+        1254,
+        1255,
+        1265,
+        1266,
+        1291,
+        1292,
+        1298,
+        1299,
+        1300,
+        1301,
+        1302,
+        1303,
+        1304,
+        1305,
+        1306,
+        1307,
+        1308,
+        1309,
+        1310,
+        1311,
+        1326,
+        1327,
+        1373,
+        1374,
+        1421,
+        1422,
+        1470,
+        1471,
+        1492,
+        1493,
+        1499
+      ],
+      "dependency_snapshot": "work/training_candidate_r07/SNAPSHOT.json",
+      "dependencies_stable_during_bake": true,
+      "full799_fix_regression": "work/training_conform/native_validation/NATIVE_POSE_VALIDATION.json passed57 states after capture/finalize fix; dependencies were unpinned during shared-anatomy work, so that scene is not the release baseline. Stable R03 dependency risk selection is authoritative for this handoff.",
+      "independent_procedural_build": true,
+      "fresh_process_native_replay": true,
+      "native_generator_imported": false,
+      "native_evaluate_called": false,
+      "pose_checked_source_frames": [
+        584,
+        602,
+        603,
+        612,
+        618,
+        619,
+        630,
+        631,
+        646,
+        647,
+        677,
+        678,
+        689,
+        690,
+        692,
+        693,
+        710,
+        737,
+        738,
+        784,
+        785,
+        807,
+        808,
+        834,
+        902,
+        1020,
+        1022,
+        1023,
+        1042,
+        1043,
+        1047,
+        1061,
+        1062,
+        1196,
+        1197,
+        1223,
+        1224,
+        1245,
+        1246,
+        1254,
+        1265,
+        1266,
+        1291,
+        1292,
+        1309,
+        1310,
+        1326,
+        1327,
+        1373,
+        1374,
+        1421,
+        1422,
+        1470,
+        1471,
+        1492,
+        1493,
+        1499
+      ],
+      "maximum_vertex_error": 2.384185791015625e-07,
+      "maximum_object_matrix_error": 0.0,
+      "maximum_camera_matrix_error": 0.0,
+      "visibility_camera_curve_bevel_failures": false,
+      "native_pixels_raw_four_samples": [
+        {
+          "source_frame": 584,
+          "comparison_result": "EXACT_MATCH",
+          "pixel_identical": true,
+          "max_abs_error_8bit": 0,
+          "mean_abs_error_8bit": 0.0,
+          "pixels_with_channel_error_over_8_percent": 0.0
+        },
+        {
+          "source_frame": 677,
+          "comparison_result": "TOLERATED_SPARSE_DIFFERENCE",
+          "pixel_identical": false,
+          "max_abs_error_8bit": 76,
+          "mean_abs_error_8bit": 0.007507233796296297,
+          "pixels_with_channel_error_over_8_percent": 0.032552083333333336
+        },
+        {
+          "source_frame": 678,
+          "comparison_result": "EXACT_MATCH",
+          "pixel_identical": true,
+          "max_abs_error_8bit": 0,
+          "mean_abs_error_8bit": 0.0,
+          "pixels_with_channel_error_over_8_percent": 0.0
+        },
+        {
+          "source_frame": 710,
+          "comparison_result": "EXACT_MATCH",
+          "pixel_identical": true,
+          "max_abs_error_8bit": 0,
+          "mean_abs_error_8bit": 0.0,
+          "pixels_with_channel_error_over_8_percent": 0.0
+        },
+        {
+          "source_frame": 807,
+          "comparison_result": "EXACT_MATCH",
+          "pixel_identical": true,
+          "max_abs_error_8bit": 0,
+          "mean_abs_error_8bit": 0.0,
+          "pixels_with_channel_error_over_8_percent": 0.0
+        },
+        {
+          "source_frame": 808,
+          "comparison_result": "EXACT_MATCH",
+          "pixel_identical": true,
+          "max_abs_error_8bit": 0,
+          "mean_abs_error_8bit": 0.0,
+          "pixels_with_channel_error_over_8_percent": 0.0
+        },
+        {
+          "source_frame": 902,
+          "comparison_result": "TOLERATED_SPARSE_DIFFERENCE",
+          "pixel_identical": false,
+          "max_abs_error_8bit": 1,
+          "mean_abs_error_8bit": 1.4467592592592592e-06,
+          "pixels_with_channel_error_over_8_percent": 0.0
+        },
+        {
+          "source_frame": 1020,
+          "comparison_result": "FAIL",
+          "pixel_identical": false,
+          "max_abs_error_8bit": 110,
+          "mean_abs_error_8bit": 0.26394241898148146,
+          "pixels_with_channel_error_over_8_percent": 0.3094618055555556
+        },
+        {
+          "source_frame": 1196,
+          "comparison_result": "TOLERATED_SPARSE_DIFFERENCE",
+          "pixel_identical": false,
+          "max_abs_error_8bit": 21,
+          "mean_abs_error_8bit": 0.015396412037037037,
+          "pixels_with_channel_error_over_8_percent": 0.052083333333333336
+        },
+        {
+          "source_frame": 1197,
+          "comparison_result": "EXACT_MATCH",
+          "pixel_identical": true,
+          "max_abs_error_8bit": 0,
+          "mean_abs_error_8bit": 0.0,
+          "pixels_with_channel_error_over_8_percent": 0.0
+        },
+        {
+          "source_frame": 1254,
+          "comparison_result": "EXACT_MATCH",
+          "pixel_identical": true,
+          "max_abs_error_8bit": 0,
+          "mean_abs_error_8bit": 0.0,
+          "pixels_with_channel_error_over_8_percent": 0.0
+        },
+        {
+          "source_frame": 1326,
+          "comparison_result": "TOLERATED_SPARSE_DIFFERENCE",
+          "pixel_identical": false,
+          "max_abs_error_8bit": 59,
+          "mean_abs_error_8bit": 0.008628472222222221,
+          "pixels_with_channel_error_over_8_percent": 0.06553819444444445
+        },
+        {
+          "source_frame": 1327,
+          "comparison_result": "EXACT_MATCH",
+          "pixel_identical": true,
+          "max_abs_error_8bit": 0,
+          "mean_abs_error_8bit": 0.0,
+          "pixels_with_channel_error_over_8_percent": 0.0
+        },
+        {
+          "source_frame": 1492,
+          "comparison_result": "EXACT_MATCH",
+          "pixel_identical": true,
+          "max_abs_error_8bit": 0,
+          "mean_abs_error_8bit": 0.0,
+          "pixels_with_channel_error_over_8_percent": 0.0
+        },
+        {
+          "source_frame": 1493,
+          "comparison_result": "EXACT_MATCH",
+          "pixel_identical": true,
+          "max_abs_error_8bit": 0,
+          "mean_abs_error_8bit": 0.0,
+          "pixels_with_channel_error_over_8_percent": 0.0
+        },
+        {
+          "source_frame": 1499,
+          "comparison_result": "EXACT_MATCH",
+          "pixel_identical": true,
+          "max_abs_error_8bit": 0,
+          "mean_abs_error_8bit": 0.0,
+          "pixels_with_channel_error_over_8_percent": 0.0
+        }
+      ],
+      "raw_four_sample_status": "FAIL",
+      "qualification": "work/training_candidate_r07/NATIVE_QUALIFICATION.json",
+      "sixteen_sample_probes": {
+        "car_native16": {
+          "evidence": "work/training_candidate_r07/car_native16/NATIVE_PIXEL_VALIDATION.json",
+          "checks": [
+            {
+              "source_frame": 1062,
+              "comparison_result": "TOLERATED_SPARSE_DIFFERENCE",
+              "pixel_identical": false,
+              "max_abs_error_8bit": 5,
+              "mean_abs_error_8bit": 3.472222222222222e-05,
+              "pixels_with_channel_error_over_8_percent": 0.0
+            },
+            {
+              "source_frame": 1196,
+              "comparison_result": "TOLERATED_SPARSE_DIFFERENCE",
+              "pixel_identical": false,
+              "max_abs_error_8bit": 1,
+              "mean_abs_error_8bit": 2.8935185185185184e-06,
+              "pixels_with_channel_error_over_8_percent": 0.0
+            }
+          ]
+        },
+        "bridge_native16": {
+          "evidence": "work/training_candidate_r07/bridge_native16/NATIVE_PIXEL_VALIDATION.json",
+          "checks": [
+            {
+              "source_frame": 1020,
+              "comparison_result": "EXACT_MATCH",
+              "pixel_identical": true,
+              "max_abs_error_8bit": 0,
+              "mean_abs_error_8bit": 0.0,
+              "pixels_with_channel_error_over_8_percent": 0.0
+            },
+            {
+              "source_frame": 1022,
+              "comparison_result": "TOLERATED_SPARSE_DIFFERENCE",
+              "pixel_identical": false,
+              "max_abs_error_8bit": 1,
+              "mean_abs_error_8bit": 2.8935185185185184e-06,
+              "pixels_with_channel_error_over_8_percent": 0.0
+            }
+          ]
+        },
+        "bridge_context16": {
+          "evidence": "work/training_candidate_r07/bridge_context16/NATIVE_PIXEL_VALIDATION.json",
+          "checks": [
+            {
+              "source_frame": 1020,
+              "comparison_result": "TOLERATED_SPARSE_DIFFERENCE",
+              "pixel_identical": false,
+              "max_abs_error_8bit": 3,
+              "mean_abs_error_8bit": 1.4467592592592593e-05,
+              "pixels_with_channel_error_over_8_percent": 0.0
+            }
+          ]
+        }
+      },
+      "scope": "Only the stated poses and render samples are checked. This does not certify every pixel, all source timing, full motion or visual fidelity.",
+      "evidence": [
+        "work/training_candidate_r07/qa/NATIVE_POSE_VALIDATION.json",
+        "work/training_candidate_r07/qa/NATIVE_PIXEL_VALIDATION.json",
+        "work/training_candidate_r07/NATIVE_QUALIFICATION.json"
+      ]
+    },
+    "round_2_visual": {
+      "status": "FAIL_NOT_FINAL",
+      "issues": [
+        "Character proportions, eye construction and facial style visibly differ from source; improved shared anatomy is a later dependency revision, not silently included in this snapshot.",
+        "F584 and F677 hand/forearm contours, knuckles and finger volume remain wrong despite corrected framing; held-shaft grip F710 is also approximate.",
+        "Academy and stadium architecture/crowds are too regular and simplified. F678 major camera landmarks have been refit, not approved as a visual match.",
+        "F807/808 have the correct one-sided eyelid, left-pupil reflection and cut, but eyebrows, eyes, facial contour, shadow and sweat styling are not matched.",
+        "F902 shows the correct high-angle pullback and phone foreground, but spectator/hand anatomy and background detail remain simplified.",
+        "F1196 stands, splash distribution and lingering car-outline graphic differ visibly. Exact car fade and walking source phase still need motion review.",
+        "F1197 tablet and hand framing, F1254 clipboard camera/hand/pencil, and F1326 bar camera plus green athlete silhouette still differ materially.",
+        "Rank-board typeface, small athlete icons, cell layout and camera perspective remain approximate at F1327 and F1492.",
+        "Whip blur, bar bow/contact/release and puddle/shoe event timing require the stated short motion checks; no full motion approval.",
+        "Training1493..1499 is evidence only. Q03 owns the complete stretching-students shot from1493, so that obsolete seven-frame crowd is not included in training assembly."
+      ]
+    },
+    "round_3_motion": {
+      "status": "PENDING_GITHUB_SHORT_RISK_CLIPS_FIRST",
+      "checks": [
+        "Source cut continuity including584,903,1020..1023,1492/1493.",
+        "Weighted gait/foot contact and continuous818..834 pullback.",
+        "Shaft throw/grip/lower action and overlap without visible mesh gaps.",
+        "Bar bow/contact/release/landing.",
+        "Puddle reflection and shoe/ripple timing."
+      ]
+    }
+  },
+  "recommended_short_motion_tasks": [
+    {
+      "id": "training-pan-r07",
+      "shot": "training_failures",
+      "range": [
+        603,
+        632
+      ]
+    },
+    {
+      "id": "training-eye-cuts-r07",
+      "shot": "training_failures",
+      "range": [
+        782,
+        812
+      ]
+    },
+    {
+      "id": "training-pullback-r07",
+      "shot": "training_failures",
+      "range": [
+        816,
+        845
+      ]
+    },
+    {
+      "id": "training-walk-seam-r07",
+      "shot": "training_failures",
+      "range": [
+        1020,
+        1025
+      ]
+    },
+    {
+      "id": "training-release-r07",
+      "shot": "training_failures",
+      "range": [
+        1298,
+        1312
+      ]
+    }
+  ],
+  "code_sha256": "c55aa33220c0713a4e1f74a026ebf0f2fa76e46549134e5a0773eaca8e9213d5",
+  "edl_sha256": "42b56fec6d522d0b740c17fb03b93aecb75825fa455dcf4bb8cf3c536d7541da",
+  "assembly_ranges": [
+    [
+      584,
+      903
+    ],
+    [
+      1020,
+      1493
+    ]
+  ],
+  "assembly_frame_count": 792,
+  "assembly_boundary_decision": "Parent assigned the whole stretching-students shot from actual cut1493 to rivals_intro. Training1493..1499 remains implemented/native-checked evidence only; do not assemble it across a false seam1500.",
+  "priority_cutcheck_frames": [
+    584,
+    677,
+    678,
+    710,
+    807,
+    808,
+    902,
+    1020,
+    1043,
+    1196,
+    1254,
+    1326,
+    1492
+  ]
+}

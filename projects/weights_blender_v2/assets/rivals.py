@@ -102,23 +102,37 @@ def build_giant(name='Giant'):
     root=empty(name);body=empty(name+' torso control',root)
     skin=material('Giant warm skin','#dfab86','#a97666');ink=material('Human fine ink',INK)
     blue=material('Giant cobalt singlet','#254b91','#1b2f62');blue_light=material('Singlet edge light','#6f88b2')
-    cream=material('Giant cream trim','#e8d9ba');redhair=material('Giant deep red hair','#973a2b','#642522')
+    cream=material('Giant cream trim','#e8d9ba');redhair=material('Giant deep red hair','#85382b','#57282a')
     gold=material('Giant gold wristband','#c99b35','#997221');glove=material('Giant white gloves','#f4eddf','#c6bac2')
     rig=_rig('giant',root,body,2.82);rig['shorts']={};rig['shoulders']={};rig['wraps']={};rig['gold_bands']={};rig['muscle_detail']={}
     _loft_torso('Giant tapered torso',body,skin,[(1.24,.295,.205),(1.55,.320,.220),(1.95,.390,.240),(2.14,.310,.190),(2.23,.150,.125)])
+    # Continuous chest volume: separate inflated pectoral spheres pierced the
+    # curved singlet and produced exposed lobes absent from the source.
+    sphere('Giant thick neck',(0,.018,2.220),(.145,.123,.190),skin,body,.003,32,22)
+    _giant_singlet(body,blue,ink)
+    def chest_front(x,z):
+        sections=((1.95,.390,.240),(2.14,.310,.190),(2.23,.150,.125))
+        for (z0,rx0,ry0),(z1,rx1,ry1) in zip(sections,sections[1:]):
+            if z0<=z<=z1:
+                u=(z-z0)/(z1-z0);rx=rx0+(rx1-rx0)*u;ry=ry0+(ry1-ry0)*u
+                return (x,-ry*math.sqrt(max(.02,1-(x/rx)**2))-.004,z)
+        return (x,-.19,z)
     for side in (-1,1):
-        sphere('Giant pectoral',(side*.172,-.145,1.974),(.236,.126,.175),skin,body,.001,28,20)
-        stroke('Pectoral lower edge',[(side*.06,-.249,1.865),(side*.19,-.264,1.827),(side*.31,-.221,1.868)],material('Giant muscle line','#a36b55'),body,.003)
-    sphere('Giant thick neck',(0,.018,2.245),(.163,.14,.225),skin,body,.004,28,20)
-    singlet=[(-.40,2.162),(-.285,2.162),(-.265,2.050),(-.173,1.945),(0,1.910),(.173,1.945),(.265,2.050),(.285,2.162),(.40,2.162),(.43,1.99),(.32,1.56),(.295,1.27),(-.295,1.27),(-.32,1.56),(-.43,1.99)]
-    profile('Deep U cobalt singlet',singlet,.560,blue,body,.018,.007)
-    for side in (-1,1):
-        stroke('Singlet side trim',[(side*.397,-.286,2.133),(side*.390,-.286,1.95),(side*.285,-.286,1.48),(side*.275,-.286,1.31)],cream,body,.010)
+        stroke('Giant clavicle definition',[chest_front(side*x,z) for x,z in ((.025,2.095),(.116,2.115),(.213,2.115))],material('Giant muscle line','#a36b55'),body,.0025)
+        stroke('Giant neck tendon',[(side*.061,-.096,2.289),(side*.076,-.096,2.216),chest_front(side*.105,2.163)],material('Giant muscle line','#a36b55'),body,.0021)
+    stroke('Giant sternum contour',[chest_front(x,z) for x,z in ((0,2.086),(.009,2.030),(.003,1.952))],material('Giant muscle line','#a36b55'),body,.0022)
     sphere('Giant pelvis',(0,.015,1.27),(.302,.225,.175),blue,body,.005,30,22)
     belt=box('Heavy brown lifting belt',(0,-.006,1.326),(.635,.590,.125),material('Lifting belt leather','#513629','#2e2526'),body,.035,.005)
     stroke('Steel belt buckle',[(.045,-.307,1.350),(.122,-.308,1.355),(.145,-.308,1.330),(.116,-.309,1.300),(.041,-.308,1.304),(.026,-.308,1.325)],material('Buckle steel','#b7b6ba'),body,.008,True)
     head=empty(name+' head control',body,(0,-.005,2.465));rig['head_control']=head
     face=_human_face(head,'Giant',skin,.173,.145,.217,'#655c55');rig['features']=face
+    # Source nose is a shallow drawn wedge, not a protruding box. Preserve
+    # editable facets while reducing projection before expression copies.
+    for nose in head.children:
+        if nose.name.startswith('Giant nose bridge'):
+            for v in nose.data.vertices:
+                if v.co.y<-.155:v.co.y=-.155+(v.co.y+.155)*.50
+            nose.data.update()
     sphere('Giant red back hair',(0,.075,.065),(.177,.084,.180),redhair,head,.002,32,22)
     for side in (-1,1):
         temple=patch('Giant red temple hair',[(side*.140,-.090,.180),(side*.180,-.020,.160),(side*.175,-.025,-.015),(side*.153,-.060,.013),(side*.147,-.085,.110)],redhair,head)
@@ -135,15 +149,14 @@ def build_giant(name='Giant'):
     for i in range(13):
         x=-.15+i*.025
         stroke('Red hair vertical grain',[(x,-.144,.270),(x+.003,-.145,.307)],material('Red hair narrow light','#aa5340'),head,.0013)
-    for side in (-1,1):
-        stroke('Blue chest fold',[(side*.03,-.287,1.88),(side*.12,-.287,1.85),(side*.24,-.287,1.88)],material('Singlet chest contour','#223f74'),body,.003)
-
-    beard_mat=material('Giant angular red beard','#7f3026','#542427')
+    beard_mat=material('Giant angular red beard','#743127','#50262b')
     beardpts=[(-.163,-.129,.006),(-.139,-.151,-.034),(-.105,-.155,-.076),(-.049,-.155,-.064),(0,-.159,-.080),(.049,-.155,-.064),(.105,-.155,-.076),(.139,-.151,-.034),(.163,-.129,.006),(.153,-.131,-.147),(.107,-.147,-.209),(0,-.154,-.232),(-.107,-.147,-.209),(-.153,-.131,-.147)]
     _rounded_beard(head,beard_mat)
     # Mouth moves in front of the beard rather than disappearing behind it.
     face['mouth'].location.y=-.163
     face['clenched']=_clenched_human_mouth(head,(0,-.172,-.112))
+    face['closed_lips']=stroke('Giant calm closed mouth',[(-.058,-.172,-.106),(-.025,-.178,-.111),(.027,-.178,-.110),(.058,-.172,-.104)],material('Giant expression ink','#37232c'),head,.0027)
+    set_visible(face['closed_lips'],False)
     for side in (-1,1):
         stroke('Giant thick red brow',[(side*.028,-.146,.094),(side*.075,-.148,.106),(side*.125,-.13,.079)],redhair,head,.010)
         stroke('Giant cheek crease',[(side*.100,-.146,-.055),(side*.115,-.143,-.081),(side*.10,-.146,-.104)],material('Giant cheek line','#9e6655'),head,.0025)
@@ -154,6 +167,7 @@ def build_giant(name='Giant'):
         _register_tube(rig,'arms',label,tube(name+' '+label+' muscular arm',root,skin,(.172,.126,.101),.006))
         _register_tube(rig,'legs',label,tube(name+' '+label+' muscular leg',root,skin,(.178,.146,.098),.005))
         shorts=tube(name+' '+label+' short leg',root,blue,(.201,.194,.184),.005);rig['shorts'][label]=shorts;rig['deform_meshes'] += [shorts['object'],shorts['ink']]
+        shorts['trim']=_cloth_band(root,name+' '+label+' cream shorts hem',.187,.020,cream)
         rig['shoulders'][label]=sphere(name+' '+label+' deltoid',(side*.43,0,2.09),(.205,.186,.176),skin,root,.006,30,22)
         rig['hands'][label]=_hand(root,name+' '+label+' glove',glove,1.28)
         if side<0:rig['hands'][label]['root'].scale.x*=-1
@@ -250,6 +264,25 @@ def build_mentor(name='Mentor'):
         stroke('Bald scalp wrinkle',[(-w,-.098,z),(0,-.107,z+.005),(w,-.098,z)],material('Mentor face wrinkles','#99664f'),head,.0018)
     tuft=profile('Mentor white tied tuft',[(-.024,.171),(-.031,.214),(-.029,.239),(-.006,.263),(.019,.257),(.033,.230),(.019,.189),(.020,.171)],.055,white,head,.009,.003)
     _cloth_band(head,'Tuft grey tie',.026,.020,material('Tuft ribbon','#5d6074')).location=(0,0,.176)
+    back_hair=empty('Mentor optional broad silver back hair',head);rig['back_hair_cap']=back_hair
+    hairmat=material('Mentor back silver hair','#e2d6ba','#9d91af');strand=material('Mentor back hair strands','#c4b7a2')
+    vertices=[];faces=[];rows=18;cols=32
+    for j in range(rows+1):
+        latitude=-1.22+2.43*j/rows
+        for i in range(cols+1):
+            longitude=.12+(math.pi-.24)*i/cols
+            vertices.append((.170*math.cos(latitude)*math.cos(longitude),.147*math.cos(latitude)*math.sin(longitude),.173*math.sin(latitude)))
+    for j in range(rows):
+        for i in range(cols):k=j*(cols+1)+i;faces.append((k,k+1,k+cols+2,k+cols+1))
+    cap=mesh_object('Mentor source-shaped back hair cap',vertices,faces,hairmat,back_hair)
+    for poly in cap.data.polygons:poly.use_smooth=True
+    for i in range(13):
+        longitude=.25+(math.pi-.5)*i/12;points=[]
+        for j in range(8):
+            latitude=1.04-1.96*j/7
+            points.append((.171*math.cos(latitude)*math.cos(longitude),.1485*math.cos(latitude)*math.sin(longitude),.174*math.sin(latitude)))
+        stroke('Mentor fine swept back strand',points,strand,back_hair,.0009)
+    set_visible(back_hair,False)
     for side,label in ((1,'left'),(-1,'right')):
         _register_tube(rig,'arms',label,tube(name+' '+label+' wide robe sleeve',root,robe,(.117,.126,.113),.0045))
         _register_tube(rig,'legs',label,tube(name+' '+label+' bare lower leg',root,skin,(.044,.039,.028),.0025))
@@ -262,6 +295,7 @@ def build_mentor(name='Mentor'):
 def pose_mentor(rig,pose):
     _pose_root(rig,pose);bob=pose.get('hip_bob',0);rig['body'].location.z=bob
     rig['head_control'].rotation_euler=(pose.get('head_pitch',.04),pose.get('head_tilt',0),pose.get('head_yaw',0))
+    set_visible(rig['back_hair_cap'],pose.get('back_hair_cap',False))
     for side,label in ((1,'left'),(-1,'right')):
         foot=Vector(pose.get(label+'_foot',(side*.105,0,0)));ankle=foot+Vector((0,.013,.070))
         hip=Vector((side*.112,.025,.527+bob));knee=two_bone(hip,ankle,*pose.get('leg_lengths',(.25,.24)),pose.get(label+'_knee_pole',(side*.12,-.20,.29)))
@@ -344,7 +378,7 @@ def pose_dog(rig,pose):
 
 def _visibility(entry,visible):
     if isinstance(entry,dict):
-        for key in ('object','ink'):
+        for key in ('object','ink','trim'):
             if entry.get(key):set_visible(entry[key],visible)
     else:set_visible(entry,visible)
 
@@ -656,10 +690,16 @@ def _follow_tube_segment(garment,anatomy,end_fraction):
             if garment['ink']:garment['ink'].data.vertices[k].co=center+direction*(radius+garment['thickness'])
     garment['object'].data.update()
     if garment['ink']:garment['ink'].data.update()
+    if garment.get('trim'):
+        ob=garment['trim'];vertices=garment['object'].data.vertices
+        end=sum((vertices[(count-1)*around+i].co for i in range(around)),Vector())/around
+        prev=sum((vertices[(count-2)*around+i].co for i in range(around)),Vector())/around
+        ob.location=end;orient_z(ob,end-prev)
 
 
 def _pose_human_expression(rig,pose,default_open=.4):
     f=rig['features'];mode=pose.get('expression',pose.get('mouth','talk'))
+    if mode=='neutral' and 'closed_lips' in f and pose.get('mouth_open',0)<=.20:mode='closed'
     f.setdefault('mouth_rest_location',tuple(f['mouth'].location))
     f['mouth'].location=Vector(f['mouth_rest_location'])+Vector(pose.get('mouth_offset',(0,0,0)))
     if 'clenched' in f:
@@ -683,7 +723,7 @@ def _pose_human_expression(rig,pose,default_open=.4):
         set_visible(f['laugh_tongue'],mode=='laugh')
         return
     if 'clenched' in f:
-        set_visible(f['mouth'],mode!='clenched');set_visible(f['clenched'],mode=='clenched')
+        set_visible(f['mouth'],mode!='clenched' and not (mode=='closed' and 'closed_lips' in f));set_visible(f['clenched'],mode=='clenched')
     set_visible(f['teeth'],pose.get('show_teeth',mode not in ('O','closed')))
 
 
@@ -697,12 +737,42 @@ def _loft_torso(name,parent,mat,sections):
     shell(obj,.006);return obj
 
 
+def _giant_singlet(parent,blue,ink):
+    def top(side,front):
+        knots=[(0,1.875),(.35,1.900),(.58,1.990),(.72,2.100),(.80,2.160),(.91,2.145),(1,1.840)] if front else [(0,2.16),(.72,2.17),(.91,2.145),(1,1.840)]
+        for (x0,z0),(x1,z1) in zip(knots,knots[1:]):
+            if x0<=side<=x1:
+                t=(side-x0)/(x1-x0);t=t*t*(3-2*t);return z0+(z1-z0)*t
+        return knots[-1][1]
+    def radii(z):
+        u=max(0.,min(1.,(z-1.27)/.89));return (.300+.104*u,.242+.033*math.sin(math.pi*u))
+    around=72;rings=16;vertices=[];faces=[];edge=[]
+    for j in range(rings):
+        for i in range(around):
+            a=i*math.tau/around;z=1.27+(top(abs(math.cos(a)),math.sin(a)<0)-1.27)*j/(rings-1);rx,ry=radii(z)
+            v=(rx*math.cos(a),ry*math.sin(a),z);vertices.append(v)
+            if j==rings-1:edge.append(v)
+    for j in range(rings-1):
+        for i in range(around):faces.append((j*around+i,j*around+(i+1)%around,(j+1)*around+(i+1)%around,(j+1)*around+i))
+    ob=mesh_object('Deep U cobalt singlet curved volume',vertices,faces,blue,parent)
+    for polygon in ob.data.polygons:polygon.use_smooth=True
+    shell(ob,.0045);stroke('Deep U cobalt singlet bound neck and armholes',edge,ink,parent,.0042,True)
+    contour=material('Singlet chest contour','#223f74')
+    def front(x,z):
+        rx,ry=radii(z);return (x,-ry*math.sqrt(max(.025,1-(x/rx)**2))-.004,z)
+    for points in [[(-.27,1.83),(-.20,1.806),(-.12,1.816)],[(.12,1.816),(.20,1.806),(.27,1.83)],
+                   [(-.25,1.50),(-.15,1.475),(-.08,1.486)],[(.07,1.49),(.18,1.51),(.28,1.50)],
+                   [(-.30,1.68),(-.285,1.62),(-.292,1.57)],[(.30,1.68),(.285,1.62),(.292,1.57)]]:
+        stroke('Blue chest fold',[front(x,z) for x,z in points],contour,parent,.0023)
+    return ob
+
+
 def _rounded_beard(parent,mat):
     around=64;rings=10;verts=[];faces=[];top=[]
     for j in range(rings):
-        u=j/(rings-1);rx=.077+(.175-.077)*math.sin(u*math.pi/2);ry=.071+(.155-.071)*math.sin(u*math.pi/2)
+        u=j/(rings-1);rx=.115+(.175-.115)*math.sin(u*math.pi/2);ry=.098+(.155-.098)*math.sin(u*math.pi/2)
         for i in range(around):
-            a=i*math.tau/around;front=max(0,-math.sin(a));ztop=.034-(.114*front)*(1-abs(math.cos(a))**3);z=-.232+(ztop+.232)*u
+            a=i*math.tau/around;front=max(0,-math.sin(a));ztop=.030-(.095*front)*(1-abs(math.cos(a))**3);z=-.232+(ztop+.232)*u
             v=(rx*math.cos(a),ry*math.sin(a),z);verts.append(v)
             if j==rings-1:top.append(v)
     for j in range(rings-1):
@@ -839,7 +909,7 @@ def _add_giant_front_profile(rig):
     _reaction_line('Giant source neck center',[(503,324),(507,335),(509,340)],line,root,.0018)
     _reaction_line('Giant source left singlet fold',[(443,467),(458,475),(478,476)],clothline,root,.0021)
     _reaction_line('Giant source right singlet fold',[(532,475),(546,477),(568,468)],clothline,root,.0021)
-    prefixes=('Giant tapered torso','Giant pectoral','Pectoral lower edge','Deep U cobalt singlet','Singlet side trim','Blue chest fold')
+    prefixes=('Giant tapered torso','Giant pectoral','Giant thick neck','Pectoral lower edge','Deep U cobalt singlet','Singlet side trim','Blue chest fold','Giant clavicle definition','Giant neck tendon','Giant sternum contour')
     rig['front_profile_volume_roots']=[o for o in rig['body'].children if o.name.startswith(prefixes)]
     root['source']='F018135 manual contour geometry';root['bitmap_used']=False
     set_visible(root,False)

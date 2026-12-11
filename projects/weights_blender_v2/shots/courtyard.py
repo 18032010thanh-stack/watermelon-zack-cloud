@@ -1,6 +1,6 @@
 """C05: source-conformed cottage arrival, gesture and conversation.
 
-Source [3330,4530), 23 shots. Every prop, actor and effect is native Blender
+Source [3326,4530), 23 shots. Every prop, actor and effect is native Blender
 geometry. The source video is a reference and is never loaded as a texture.
 Technical coverage is distinct from visual approval.
 """
@@ -15,15 +15,15 @@ from assets.rivals import build_mentor,pose_mentor,build_dog,pose_dog,_hand,hand
 from assets.rig_helpers import material,empty,box,sphere,stroke,patch,ellipse,profile,set_visible,tube,update_tube
 
 FPS=30
-SUPPORTED_RANGES=((3330,4530),)
-CUTS=(3330,3358,3426,3450,3476,3576,3619,3664,3707,3758,4030,4047,4076,4107,4137,4163,4173,4184,4209,4284,4378,4463,4524,4530)
+SUPPORTED_RANGES=((3326,4530),)
+CUTS=(3326,3358,3426,3450,3476,3576,3619,3664,3707,3758,4030,4047,4076,4107,4137,4163,4173,4184,4209,4284,4378,4463,4524,4530)
 LABELS=('stairs_detail_a','stairs_back','stairs_detail_b','court_establish','porch_reveal',
         'book_insert','cuff_row','mentor_gesture','mentor_flick','ground_recovery',
         'seed_approach','finger_catch','seed_reaction','jar_drop','sit_wide','two_close',
         'mentor_close','mentor_push','hero_reply','porch_side','two_medium','hero_close','two_return')
-CONFORM={'source_start_frame':3330,'source_end_exclusive':4530,'fps':30,'cuts':list(CUTS[1:-1]),
+CONFORM={'source_start_frame':3326,'source_end_exclusive':4530,'fps':30,'cuts':list(CUTS[1:-1]),
          'shots':[{'label':s,'start':a,'end_exclusive':b} for s,a,b in zip(LABELS,CUTS,CUTS[1:])],
-         'notes':'All adjacent cut pairs inspected. F3477 is continuation of the roof tilt, not a cut. Final shot continues beyond this owned range.'}
+         'notes':'All adjacent cut pairs inspected. F3477 is continuation of the roof tilt, not a cut. Final shot continues beyond this owned range. First cut verified at F3326 against F3325/F3326/F3329/F3330/F3331; the stairs motion preserves its original absolute-time phase.'}
 
 def clamp(x,a=0.,b=1.):return max(a,min(b,x))
 def smooth(x):x=clamp(x);return x*x*(3-2*x)
@@ -121,7 +121,7 @@ def _path_set():
     rng=random.Random(333041)
     for i in range(56):
         y=-1.3+i*.65;z=i*.18
-        b.box((0,y+.325,z-.12),(4.7,.65,.24),top,side,top)
+        b.box((0,y+.325,z-.10),(4.7,.65,.20),side,side,top)
         lines.add([(-2.35,y,z),(2.35,y,z)],edge,.016)
         for j in range(8):
             x=-2.3+j*.59+((i%2)*.17)
@@ -203,6 +203,8 @@ def _expression(rig,eyes='tired',mouth='closed',brow=0,blink=0):
     if mouth in ('smile','frown'):
         for name in ('mouth','clenched_mouth','closed_mouth'):_visible(f[name],False)
         _visible(alt[mouth],True)
+    else:
+        _visible(f['mouth'],mouth=='O');_visible(f['clenched_mouth'],mouth=='clenched');_visible(f['closed_mouth'],mouth=='closed')
     for side,o in zip((-1,1),rig['court_brows']):o.rotation_euler.y=side*brow
     for o in rig['court_old_brows']:o.hide_render=True
 
@@ -259,19 +261,35 @@ def _props(env,hero):
         b.cylinder((x,10.36,1.80),(x,10.36,1.88),.09,paper,14)
         b.cylinder((x,10.36,1.882),(x,10.36,1.887),.07,dark,14)
     for x in (-2.55,-2.28,-1.97):lines.add([(x,10.42,2.73),(x,10.4,2.36),(x-.07,10.35,2.20),(x+.07,10.35,2.20),(x,10.4,2.36)],dark,.018)
-    b.box((-2.1,9.45,.685),(1.80,1.55,.065),blue,dark)
-    b.box((-2.1,9.45,.722),(1.68,1.42,.025),paper)
-    for i in range(30):lines.add([(-2.9,8.77+i*.046,.74),(-1.30,8.77+i*.046,.74)],wood,.003)
-    hearth=env_empty('C05.InteriorHearth',coll,root);hearth.location=(-2.8,10.1,.70)
+    rng=random.Random(3599)
+    for i in range(105):
+        x=rng.uniform(-3.7,-.5);y=rng.uniform(8.16,10.75);length=rng.uniform(.02,.18)
+        lines.add([(x,y,.692),(x+length*.4,y+.012,.692),(x+length,y,.692)],env_material('C05.FloorFineGrain','#986e5d'),.0013)
+    b.box((-2.835,8.985,.86),(.55,.45,.34),wood,wood)
+    cup=env_empty('C05.TeaBowl',coll,root);cup.location=(-2.87,8.95,1.015)
+    _lathe('C05.FlaredTeaBowl',coll,cup,[(0,.037),(.07,.077)],paper,dark)
+    hearth=env_empty('C05.InteriorHearth',coll,root);hearth.location=(-3.51,10.14,.70);hearth.scale=(1.2,)*3;hearth.rotation_euler.z=1.20
     _lathe('C05.HearthDome',coll,hearth,[(0,.43),(.13,.45),(.48,.36),(.66,.19),(.69,.13)],env_material('CourtHearthClay','#a77d61'))
-    b.poly([(-3.01,9.705,.71),(-2.58,9.705,.71),(-2.61,9.70,.91),(-2.92,9.70,.99)],env_material('CourtHearthGlow','#ce778c'))
-    lines.add([(-2.96,10.1,1.40),(-2.94,10.1,1.62),(-2.68,10.1,1.62),(-2.65,10.1,1.40)],dark,.020)
+    fire=Batch('C05.HearthMouthAndKettle',coll,hearth)
+    fire.poly([(-.13,-.466,.02),(.19,-.466,.02),(.15,-.466,.26),(-.10,-.466,.26)],env_material('C05.HearthMouth','#75555d'))
+    fire.poly([(-.115,-.471,.028),(.177,-.471,.028),(.144,-.471,.125),(-.080,-.471,.125)],env_material('CourtHearthGlow','#df7e9d'))
+    fire.finish();hearthlines=Lines('C05.HearthSeams',coll,hearth)
+    for a in (0,.8,1.6,2.4,3.2,4.0,4.8,5.6):hearthlines.add([(r*math.cos(a),r*math.sin(a)-.002,z) for z,r in ((0,.431),(.13,.451),(.48,.361),(.66,.191))],dark,.0018)
+    for z,r in ((.13,.453),(.47,.365)):hearthlines.add([(r*math.cos(j*math.tau/36),r*math.sin(j*math.tau/36),z) for j in range(37)],dark,.0016)
+    kettle=env_empty('C05.HearthKettle',coll,hearth);kettle.location=(0,0,.69)
+    _lathe('C05.KettleBody',coll,kettle,[(0,.14),(.04,.17),(.17,.14),(.19,.08)],wood,dark)
+    kettlelines=Lines('C05.KettleHandle',coll,kettle);kettlelines.add([(-.12,0,.14),(-.10,0,.35),(.09,0,.35),(.13,0,.14)],dark,.012);kettlelines.finish()
+    spout=Batch('C05.KettleSpout',coll,kettle);spout.cylinder((.13,0,.06),(.25,0,.19),.026,wood,8);spout.finish();hearthlines.finish()
     b.finish();lines.finish()
-    book=empty('C05.FallingBlueBook');book.location=(-1.55,9.4,.77)
-    box('Book blue lower cover',(0,0,0),(.62,.48,.035),material('C05.BookCover','#556693'),book,.006,.002)
-    box('Book aged pages',(0,0,.065),(.58,.45,.10),material('C05.BookPages','#d4bea4'),book,.003,.002)
-    box('Book upper blue cover',(0,0,.128),(.62,.48,.035),material('C05.BookCover','#556693'),book,.006,.002)
-    box('Book title rectangle',(-.10,-.05,.149),(.23,.12,.006),material('C05.BookLabel','#d8c397'),book,.001,0)
+    book=empty('C05.FallingBlueBook');book.location=(-2.046,10.196,.705);book.scale=(1.6,)*3
+    cover=material('C05.BookCover','#626a9d');pages=material('C05.BookPages','#c7987c')
+    box('Book blue lower cover',(0,0,0),(.72,.48,.018),cover,book,.002,.001)
+    box('Book aged exposed page block',(0,0,.025),(.69,.455,.030),pages,book,.001,.001)
+    box('Book blue bound spine',(.353,0,.060),(.014,.48,.130),cover,book,.001,.001)
+    edges=Lines('C05.BookStraightEdges',coll,book)
+    for name,points,mat in (('Book raised rear blue cover',[(-.36,-.015,.085),(.36,-.015,.085),(.36,.24,.125),(-.36,.24,.125)],cover),('Book yellow title panel',[(-.25,.025,.094),(-.08,.025,.094),(-.08,.10,.106),(-.25,.10,.106)],material('C05.BookLabel','#d8c397')),('Book faded pink panel',[(.11,.095,.106),(.27,.095,.106),(.27,.17,.118),(.11,.17,.118)],material('C05.BookPinkLabel','#c79ca9'))):
+        patch(name,points,mat,book);edges.add(points,env_material('C05.BookOutline','#3c3554'),.0012,True)
+    edges.finish()
     loose=empty('C05.FourLooseCuffs')
     for i,r in enumerate((.17,.155,.125,.112)):
         cuff=build_cuff(loose,'C05.LooseCuff.'+str(i),radius=r,height=r*.9)
@@ -362,7 +380,7 @@ def build_scene():
         a=i*math.tau/42;r0=rng.uniform(.06,.14);r1=rng.uniform(.25,.43)
         stroke('C05.RadialReaction',[(r0*math.cos(a),r0*.60*math.sin(a),-1.2),(r1*math.cos(a),r1*.60*math.sin(a),-1.2)],white,fx,.00032)
     shadow=empty('C05.HeroGroundShadow');sphere('C05.AuthoredContactShadow',(0,0,0),(.65,.31,.008),material('C05.ContactShadow','#75645e'),shadow,0,40,12)
-    ctx={'environment':env,'path':path,'hero':hero,'mentor':mentor,'dog':dog,'props':props,'hero_insert':hand,'mentor_insert':oldhand,'birds':birds,'camera':cam,'reaction_lines':fx,'hero_shadow':shadow,'removable_facade':removable,'well_objects':well,'old_books':old_books,'reverse_landscape':reverse_landscape,'normal_lights':normal_lights,'baked_frames':set(),'finalized':False}
+    ctx={'environment':env,'path':path,'hero':hero,'mentor':mentor,'dog':dog,'props':props,'hero_insert':hand,'mentor_insert':oldhand,'birds':birds,'camera':cam,'reaction_lines':fx,'hero_shadow':shadow,'removable_facade':removable,'well_objects':well,'old_books':old_books,'reverse_landscape':reverse_landscape,'normal_lights':normal_lights,'hero_screen_light':bool(skin.get('hero_screen_light',False)),'baked_frames':set(),'finalized':False}
     ctx['objects']=list(bpy.context.scene.objects)
     ctx['base_visibility']={o.name:bool(o.hide_render) for o in ctx['objects']}
     ctx['base_viewport']={o.name:bool(o.hide_viewport) for o in ctx['objects']}
@@ -395,12 +413,12 @@ def _face_hand_to_camera(hand,rig,cam,direction):
 
 
 def _walk_pose(f):
-    phase=(f-3330)/28.;rooty=.32+phase*.64;rootz=max(0,math.floor((rooty+1.3)/.65)*.18)
-    pose={'root':(0,rooty,rootz),'yaw':math.pi,'mouth':'closed','hip_bob':-.045+.018*math.sin(phase*math.tau*2),'left_hand':(.32,-.02,.86),'right_hand':(-.32,-.01,.79)}
+    phase=(f-3330)/28.+.18;rooty=.32+phase*.64;rootz=max(0,math.floor((rooty+1.3)/.65)*.18)
+    pose={'root':(0,rooty,rootz),'yaw':math.pi,'mouth':'closed','hip_bob':.10+.010*math.sin(phase*math.tau*2),'left_hand':(.32,-.02,.96),'right_hand':(-.32,-.01,.89)}
     for label,offset in (('left',0),('right',.5)):
         t=phase+offset;k=math.floor(t);u=t-k;worldy=.32+k*.64+(.32 if label=='right' else 0)
         if u>.62:worldy+=.64*smooth((u-.62)/.38)
-        worldz=max(0,math.floor((worldy+1.3)/.65)*.18)+(.17*math.sin(math.pi*clamp((u-.62)/.38)) if u>.62 else 0)
+        worldz=max(0,math.floor((worldy+1.3)/.65)*.18)+(.07*math.sin(math.pi*clamp((u-.62)/.38)) if u>.62 else 0)
         pose[label+'_foot']=((.13 if label=='left' else -.13),-(worldy-rooty),worldz-rootz)
         pose[label+'_knee_pole']=((.16 if label=='left' else -.16),-.5,.4)
     return pose
@@ -428,7 +446,7 @@ def _blend_hand(hand,a,b,t):
 
 def evaluate(ctx,source_frame):
     f=int(source_frame)
-    if not 3330<=f<4530:raise ValueError('courtyard supports source [3330,4530)')
+    if not 3326<=f<4530:raise ValueError('courtyard supports source [3326,4530)')
     if ctx.get('finalized'):raise RuntimeError('Evaluate procedural poses before finalize; use native frame_set after bake.')
     idx=shot_index(f);label=LABELS[idx];env=ctx['environment'];hero=ctx['hero'];mentor=ctx['mentor'];dog=ctx['dog'];p=ctx['props']
     for obj in ctx['objects']:
@@ -449,7 +467,7 @@ def evaluate(ctx,source_frame):
     # Every state is assigned from absolute source time; no previous-frame state.
     hp={'root':(-1.6,5.5,0),'yaw':math.pi,'mouth':'closed'};mp=_mentor_seated();dp={'root':(.30,7.35,.69),'yaw':-math.pi/2,'lying':True,'scale':1.0}
     hero_on=False;mentor_on=False;dog_on=False;eyes='tired';mouth='closed';brow=0.;hero_roll=0.;head_pitch=0.;shadow_on=False
-    p['book'].location=(-1.55,9.4,.77);p['book'].rotation_euler=(0,0,-.08)
+    p['book'].location=(-2.046,10.196,.705);p['book'].rotation_euler=(0,0,-.08)
     p['loose_cuffs'].location=(-.60,7.25,.71);p['loose_cuffs'].rotation_euler=(0,0,math.pi);p['loose_cuffs'].scale=(1.1,)*3
     p['jar'].location=(-1.2,7.1,.67);p['jar'].rotation_euler=(0,0,0);p['jar'].scale=(1,1,1)
     p['bag_on_porch'].location=(1.75,7.04,.96);p['bag_on_porch'].rotation_euler=(0,0,-.12)
@@ -462,7 +480,7 @@ def evaluate(ctx,source_frame):
         y,z=hp['root'][1:]
         if label=='stairs_back':
             t=smooth((f-3358)/67);_cam(ctx,(.90,y-mix(4.10,5.60,t),z+1.05),(.62,y+2.5,z+1.05),38)
-        elif idx==0:_cam(ctx,(1.55,y-2.25,z+1.25),(0,y+.10,z+.40),54)
+        elif idx==0:_cam(ctx,(1.10,y-1.55,z+.75),(0,y+.10,z+.20),58)
         else:_cam(ctx,(-1.2,y-1.85,z+1.55),(0,y+.15,z+.45),58)
     elif label=='court_establish':
         t=smooth((f-3450)/25);_cam(ctx,(-10,mix(-23,-21,t),5.0),(-1.1,8,2.55),34)
@@ -472,8 +490,8 @@ def evaluate(ctx,source_frame):
         mentor_on=True;dog_on=True
         mp['scale']=1.32
     elif label=='book_insert':
-        _cam(ctx,(-.25,7.75,1.55),(-2.1,9.6,.85),44);_visible(p['book'],True)
-        t=smooth((f-3587)/11);p['book'].location=(-1.55,9.4,mix(1.75,.77,t));p['book'].rotation_euler=(0,mix(-.70,0,t),-.08)
+        _cam(ctx,(-.25,7.75,1.10),(-2.1,9.6,.85),44);_visible(p['book'],True)
+        t=smooth((f-3587)/11);p['book'].location=(-2.046,10.196,mix(1.75,.705,t));p['book'].rotation_euler=(0,mix(-.70,0,t),-.08)
     elif label=='cuff_row':
         _cam(ctx,(0,10.2,1.18),(0,3,.95),45);_visible(p['loose_cuffs'],True)
         p['loose_cuffs'].location=(-.83,7.25,.71);p['loose_cuffs'].rotation_euler.z=math.pi;p['loose_cuffs'].scale=(1.1,)*3
@@ -487,26 +505,27 @@ def evaluate(ctx,source_frame):
         _cam(ctx,(-1.6,10.1,1.60),(-1.6,1.0,1.0),46,2.0,7)
         hp={'root':(-3.2,-5.6,0),'yaw':math.pi,'mouth':'closed'};hero_on=True;eyes='open'
     elif label=='ground_recovery':
-        cam=_cam(ctx,(8,-4,.5),(-1.6,8,1.42),37);mentor_on=True;dog_on=True;hero_on=True;shadow_on=True
+        cam=_cam(ctx,(8,-4,.25),(-1.6,8,1.42),37);mentor_on=True;dog_on=True;hero_on=True;shadow_on=True
         mp['scale']=1.32
         t=smooth((f-3890)/14);stand=smooth((f-3933)/12)
         lying_rot=Euler((0,math.pi*.5,.675)).to_matrix()
-        lying_root=_camera_point(cam,505,640,2.80)-lying_rot@Vector((0,0,1.638))
-        hand_a=lying_rot.inverted()@(_camera_point(cam,230,835,2.98)-lying_root)
-        hand_b=lying_rot.inverted()@(_camera_point(cam,850,800,3.00)-lying_root)
+        lying_root=_camera_point(cam,505,640,2.55)-lying_rot@Vector((0,0,1.638))
+        hand_a=lying_rot.inverted()@(_camera_point(cam,230,830,2.00)-lying_root)
+        hand_b=lying_rot.inverted()@(_camera_point(cam,850,800,2.50)-lying_root)
         hp={'root':vecmix(lying_root,(2.6,-.3,0),t),'yaw':.675,'mouth':'O' if f<3894 else 'closed',
             'left_hand':vecmix(hand_a,(.31,-.16,.58),t),
             'right_hand':vecmix(hand_b,(-.31,-.16,.58),t),
-            'left_elbow_pole':(.52,-.08,1.25),'right_elbow_pole':(-.44,-.12,1.49),
-            'left_foot':(.14,0,0),'right_foot':(-.14,0,0),'hip_bob':-.32*t*(1-stand),'hand_mode':'open','head_tilt':-.61*(1-t)}
+            'left_elbow_pole':(.20,-.25,1.20),'right_elbow_pole':(-.10,-.35,1.24),
+            'left_foot':(.14,0,0),'right_foot':(-.14,0,0),'hip_bob':-.32*t*(1-stand),'hand_mode':'relaxed','left_hand_mode':'V' if f<3890 else 'relaxed','head_tilt':-.61*(1-t)}
         hero_roll=math.pi*.5*(1-t);eyes='angry' if 3770<=f<3818 or 3894<=f<3933 else 'tired';mouth=hp['mouth']
         if 3894<=f<3933:
             hp['right_hand']=(-.27,-.24,1.48-.22*(1-stand));hp['right_elbow_pole']=(-.50,-.12,1.11)
             hp['left_hand']=(.30,-.15,.53);hp['mouth']='clenched';mouth='clenched';brow=.35
         if f>=3945:
-            hp.update(hip_bob=0,left_hand=(.32,-.02,.79),right_hand=(-.32,-.02,.79),shirt_handprints=f>=4000)
+            hp.update(yaw=1.35,hip_bob=0,leg_lengths=(.25,.25),left_hand=(.305,-.02,.735),right_hand=(-.305,-.02,.735),left_elbow_pole=(.33,-.03,1.05),right_elbow_pole=(-.33,-.03,1.05),shirt_handprints=f>=4000)
             if f>=3996:hp['right_hand']=vecmix((-.32,-.02,.79),(-.25,-.27,1.17),smooth((f-3996)/10))
             eyes='tired';mouth='closed'
+        if f>=3894:mp.update(right_hand=(-.42,-.18,.48),right_elbow_pole=(-.36,-.08,.43),right_hand_mode='point')
         if 3845<=f<3945:
             walk=smooth((f-3845)/39) if f<3888 else 1-smooth((f-3888)/57)
             dp.update(root=vecmix((.30,7.35,.69),(3.0,.25,0),walk),yaw=.5+math.pi,lying=False,scale=.65,tail_wag=.13*math.sin(f*.5))
@@ -536,10 +555,11 @@ def evaluate(ctx,source_frame):
             t=smooth((f-4137)/14);hp['hip_bob']=mix(-.15,-.56,t);hp['left_hand']=vecmix((.32,0,.58),(.32,-.02,.10),t);hp['right_hand']=vecmix((-.32,0,.58),(-.32,-.02,.10),t)
             _cam(ctx,(-1.6,-1.4,1.95),(-1.6,7.4,1.95),42)
         elif label=='two_close':_cam(ctx,(-1.7,3.7,1.65),(-1.75,7.2,1.5),55,3.5,4.0)
-        elif label=='mentor_close':_cam(ctx,(-2.55,5.4,1.54),(-2.55,7.15,1.54),55,1.75,3.2);mp['head_yaw']=.25
+        elif label=='mentor_close':
+            _cam(ctx,(-2.55,5.4,1.54),(-2.55,7.15,1.54),55,1.75,3.2);mp['head_yaw']=.25;hp['root']=(-1.75,7.15,.65)
         elif label=='mentor_push':
-            t=smooth((f-4184)/24);_cam(ctx,(-2.50,mix(6.05,6.14,t),1.56),(-2.55,7.15,1.49),mix(100,112,t),1.03,3.0)
-            mp['head_yaw']=.25;_visible(ctx['reaction_lines'],f>=4191)
+            t=smooth((f-4184)/24);_cam(ctx,(-2.48,mix(5.97,6.03,t),1.54),(-2.50,7.15,1.333),mix(96,104,t),1.17,3.0)
+            mp['head_yaw']=.25;hp['root']=(-1.87,7.48,.65);_visible(ctx['reaction_lines'],f>=4191)
         elif label=='hero_reply':
             _cam(ctx,(-1.4,3.8,1.8),(-1.5,7.2,1.5),50,3.4,4.0)
             hp['head_yaw']=mix(0,-.22,smooth((f-4220)/12));mouth='O' if 4212<=f<4220 else 'smile'
@@ -556,13 +576,17 @@ def evaluate(ctx,source_frame):
             mouth='O' if (4467<=f<4476 or 4491<=f<4497) else 'frown' if f>=4500 else 'smile'
             brow=-.16 if f>=4500 else 0;hp['head_tilt']=.035*math.sin((f-4463)*.10)
         else:
-            _cam(ctx,(-1.9,2.1,1.9),(-1.8,7.2,1.42),45,5.0,4)
-            mp['head_yaw']=.32;hp['head_yaw']=.18;mouth='smile'
+            hp={'root':(-1.55,7.05,0),'yaw':0,'scale':1.,'hip_bob':0,'leg_lengths':(.25,.25),'left_hand':(.335,-.012,.785),'right_hand':(-.335,-.012,.785),'shirt_handprints':True,'head_yaw':-.15}
+            _cam(ctx,(-1.9,1.95,1.9),(-1.8,7.2,1.85),45,5.0,4)
+            mp.update(root=(-2.25,7.24,.75),scale=.9,yaw=.25,head_yaw=.55);mouth='smile'
     # Apply complete poses before prop attachment and visibility masking.
     hp['mouth']=mouth;pose_hero(hero,hp);hero['root'].rotation_euler.y=hero_roll
     hero['head_control'].rotation_euler.x=head_pitch;_hero_hands(hero,hp)
     if label=='ground_recovery' and f<3890:
         for side in ('left','right'):_face_hand_to_camera(hero['court_hands'][side],hero,ctx['camera'],(1,.12))
+        camera_forward=ctx['camera'].rotation_euler.to_quaternion()@Vector((0,0,-1));rotation=hero['root'].rotation_euler.to_matrix()
+        for key in ('wrist_L','wrist_R'):
+            cuff=hero['cuffs'][key]['root'];axis=(rotation@cuff.rotation_euler.to_matrix()@Vector((0,0,1))).normalized();yy=(camera_forward-axis*camera_forward.dot(axis)).normalized();xx=yy.cross(axis).normalized();cuff.rotation_euler=(rotation.inverted()@Matrix((xx,yy,axis)).transposed()).to_euler()
     elif label in ('seed_reaction','jar_drop'):
         _face_hand_to_camera(hero['court_hands']['right'],hero,ctx['camera'],(0,1))
     blink=1.0 if (label=='cuff_row' and f<3623) or f in (3520,3521,3991,3992,4270,4271,4407,4408) else 0.
@@ -585,10 +609,10 @@ def evaluate(ctx,source_frame):
     if shadow_on:
         cam=ctx['camera'];ray=_camera_point(cam,760,931,1)-cam.location;contact=cam.location+ray*((.022-cam.location.z)/ray.z)
         ctx['hero_shadow'].location=vecmix(contact,(2.6,-.3,.022),smooth((f-3890)/14))
-        ctx['hero_shadow'].rotation_euler.z=.675;ctx['hero_shadow'].scale=(1.25 if f<3894 else .6,1,1)
+        ctx['hero_shadow'].rotation_euler.z=.675;ctx['hero_shadow'].scale=(.55 if f<3894 else .6,.8,1)
     bpy.context.view_layer.update()
     seed=p['seed'];cam=ctx['camera']
-    cq=cam.rotation_euler.to_quaternion();light=(cq@Vector((-.40,.70,1.0))).normalized()
+    cq=cam.rotation_euler.to_quaternion();light=Vector((.50,.40,-1.0)).normalized() if ctx.get('hero_screen_light') else (cq@Vector((-.40,.70,1.0))).normalized()
     for node in ctx['normal_lights']:node.inputs[1].default_value=light
     if label=='mentor_flick':
         hand=ctx['mentor_insert'];_visible(hand['root'],True);_orient_insert(hand,cam,200,500,2.0,3.0,'right')

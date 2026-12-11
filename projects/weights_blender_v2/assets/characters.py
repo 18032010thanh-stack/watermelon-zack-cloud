@@ -20,7 +20,7 @@ from rig_helpers import (material,outline_material,empty,mesh_object,sphere,box,
 SKIN='#f8f5fc';SHADE='#c3b6d8';INK='#1d192a'
 
 def mats():
-    return {
+    result={
         'skin':material('Hero porcelain white',SKIN,SHADE),
         'skin_flat':material('Hero face white',SKIN),
         'shade':material('Lavender accents',SHADE),
@@ -40,6 +40,85 @@ def mats():
         'tongue':material('Tongue muted pink','#dc7e9f'),
         'cheek':material('Soft pink cheeks','#efa2bf'),
     }
+    _hero_screen_light(result['skin'])
+    return result
+
+def _hero_screen_light(mat):
+    """Keep the source's small lavender rim readable in front/back camera cuts."""
+    if mat.get('hero_screen_light'):return
+    nodes=mat.node_tree.nodes;links=mat.node_tree.links
+    dot=next(n for n in nodes if n.bl_idname=='ShaderNodeVectorMath' and n.operation=='DOT_PRODUCT')
+    geom=next(n for n in nodes if n.bl_idname=='ShaderNodeNewGeometry')
+    transform=nodes.new('ShaderNodeVectorTransform');transform.vector_type='NORMAL';transform.convert_from='WORLD';transform.convert_to='CAMERA'
+    links.new(geom.outputs['Normal'],transform.inputs['Vector']);links.new(transform.outputs['Vector'],dot.inputs[0])
+    dot.inputs[1].default_value=Vector((.50,.40,-1.)).normalized()
+    ramp=next(n for n in nodes if n.bl_idname=='ShaderNodeValToRGB');ramp.color_ramp.elements[1].position=.10
+    mat['hero_screen_light']=True
+
+def _hero_chest(parent,m):
+    sections=[(1.105,.215,.112),(1.175,.251,.124),(1.223,.286,.128),
+              (1.250,.302,.126),(1.270,.280,.118),(1.290,.175,.098),
+              (1.310,.106,.081),(1.340,.087,.075)]
+    around=48;verts=[];faces=[]
+    for z,rx,ry in sections:
+        for i in range(around):
+            angle=i*math.tau/around;verts.append((rx*math.cos(angle),ry*math.sin(angle),z))
+    for j in range(len(sections)-1):
+        for i in range(around):faces.append((j*around+i,j*around+(i+1)%around,(j+1)*around+(i+1)%around,(j+1)*around+i))
+    ob=mesh_object('White upper chest continuous trapezius',verts,faces,m['skin'],parent)
+    for face in ob.data.polygons:face.use_smooth=True
+    shell(ob,.0035)
+    for side in (-1,1):
+        stroke('Collarbone',[(side*.024,-.129,1.245),(side*.079,-.132,1.253),(side*.143,-.128,1.248)],m['shade'],parent,.0025)
+        stroke('Neck tendon',[(side*.063,-.079,1.336),(side*.075,-.091,1.302),(side*.105,-.109,1.284)],m['shade'],parent,.0015)
+    return ob
+
+def _hero_tank(parent,m):
+    """Thin curved cloth with a rounded U neck and real side armholes."""
+    def mix(a,b,t):return a+(b-a)*t
+    def top_height(side,front):
+        knots=[(0,1.155),(.30,1.158),(.60,1.179),(.78,1.217),(.88,1.267),(.96,1.252),(1,1.100)] if front else [(0,1.266),(.60,1.279),(.88,1.267),(.96,1.252),(1,1.100)]
+        for (xa,za),(xb,zb) in zip(knots,knots[1:]):
+            if xa<=side<=xb:
+                t=(side-xa)/(xb-xa);return mix(za,zb,t*t*(3-2*t))
+        return knots[-1][1]
+    def radius(z):return .212+.068*max(0.,min(1.,(z-.72)/.55))
+    def front_point(x,z,extra=.003):return (x,-.141*math.sqrt(max(.04,1-(x/radius(z))**2))-extra,z)
+    around=72;rings=16;verts=[];faces=[];top=[]
+    for j in range(rings):
+        u=j/(rings-1)
+        for i in range(around):
+            angle=i*math.tau/around;z=mix(.682,top_height(abs(math.cos(angle)),math.sin(angle)<0),u)
+            v=(radius(z)*math.cos(angle),.139*math.sin(angle),z);verts.append(v)
+            if j==rings-1:top.append(v)
+    for j in range(rings-1):
+        for i in range(around):faces.append((j*around+i,j*around+(i+1)%around,(j+1)*around+(i+1)%around,(j+1)*around+i))
+    garment=mesh_object('Yellow tank top curved cloth',verts,faces,m['gold'],parent)
+    for face in garment.data.polygons:face.use_smooth=True
+    shell(garment,.004)
+    stroke('Tank neck and armhole binding',top,m['ink'],parent,.0036,True)
+    shadow=material('Tank narrow neck fold','#c79431');points=[]
+    for i in range(33):
+        x=-.205+i*.410/32;u=abs(x)/.274;z=top_height(u,True);points.extend([front_point(x,z-.004),front_point(x,z-.024)])
+    mesh_object('Neck shadow narrow curved band',points,[(i*2,i*2+1,i*2+3,i*2+2) for i in range(32)],shadow,parent)
+    for points,width in [([(-.195,1.077),(-.171,1.028),(-.174,.962)],.0023),
+                         ([(.195,1.079),(.170,1.020),(.174,.979)],.0021),
+                         ([(-.162,.801),(-.106,.773),(-.031,.764)],.0024),
+                         ([(.090,.785),(.144,.802),(.183,.838)],.0021),
+                         ([(-.160,.720),(-.070,.706),(.042,.712),(.145,.729)],.0025)]:
+        stroke('Tank natural cloth fold',[front_point(x,z,.005) for x,z in points],shadow,parent,width)
+    light=material('Tank broad golden highlight','#f0bd40')
+    patch('Tank lit panel',[front_point(x,z,.004) for x,z in [(-.120,1.100),(-.118,.984),(-.092,.915),(.020,.903),(.101,.948),(.136,1.096),(.078,1.121),(-.041,1.122)]],light,parent)
+    return garment
+
+def _arm_surface_line(name,parent,arm,controls,mat,width=.0018):
+    path=[]
+    for a,b in zip(controls,controls[1:]):
+        for i in range(6):
+            t=i/6;t=t*t*(3-2*t);path.append((a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t))
+    path.append(controls[-1]);ob=mesh_object(name,[(0,0,0)]*(len(path)*2),[(j*2,j*2+1,j*2+3,j*2+2) for j in range(len(path)-1)],mat,parent)
+    arm.setdefault('surface_lines',[]).append({'object':ob,'path':path,'width':width,'offset':.002})
+    return ob
 
 def _children(root):
     result=[root]
@@ -60,12 +139,17 @@ def _hero_face(parent,m):
         stroke('Tired eyebrow',brow,m['ink'],parent,.006)
         cheek_x=side*.160;cheek_z=-.045
         ellipse('Pink cheek',cheek_x,_face_y(cheek_x,cheek_z)-.005,cheek_z,.040,.019,m['cheek'],parent)
-    eyes=empty('Eyelids and half closed eyes',parent)
+    eyes=empty('Eyelids and half closed eyes',parent);eye_controls={}
     for side in (-1,1):
-        x=side*.112;y=_face_y(x,.025)-.01
-        patch('Half closed black eye',[(x-.035,y,.045),(x+.034,y,.045),
-              (x+.025,y,.009),(x+.009,y,-.007),(x-.010,y,-.008),(x-.028,y,.012)],m['ink'],eyes)
-        stroke('Upper eyelid',[(x-.038,y-.002,.047),(x,y-.004,.046),(x+.035,y-.002,.046)],m['ink'],eyes,.004)
+        x=side*.112;contour=[];control=empty('Hero individual eyelid tilt '+str(side),eyes,(x,0,.015));eye_controls[side]=control
+        for i in range(25):
+            angle=i*math.pi/24;xx=x+.026*math.cos(angle);zz=.044-.063*math.sin(angle)
+            contour.append((xx-x,_face_y(xx,zz)-.012,zz-.015))
+        patch('Half closed black eye',contour,m['ink'],control)
+        lid=[(dx,_face_y(x+dx,.046)-.016,.031+.002*math.cos(dx/.036*math.pi/2)) for dx in (-.036,-.018,0,.018,.036)]
+        stroke('Upper eyelid',lid,m['ink'],control,.0036)
+        xx=x-.006;zz=.026
+        ellipse('Half closed eye catchlight',xx-x,_face_y(xx,zz)-.016,zz-.015,.0065,.0082,m['skin_flat'],control)
     mouth=empty('Hero mouth expression',parent,(0,0,-.082))
     mouth_y=_face_y(0,-.082)-.015
     ellipse('Mouth outline',0,mouth_y,0,.044,.044,m['ink'],mouth)
@@ -90,7 +174,7 @@ def _hero_face(parent,m):
     stroke('Single curl',[(.014,-.015,.294),(.025,-.016,.339),(.017,-.015,.371),
                          (-.013,-.016,.383),(-.042,-.016,.365),(-.041,-.017,.341),
                          (-.016,-.019,.337),(-.004,-.018,.350)],m['ink'],parent,.008)
-    return {'head':head,'eyes':eyes,'mouth':mouth,'teeth':teeth,'closed_mouth':closed,'clenched_mouth':clenched}
+    return {'head':head,'eyes':eyes,'eye_controls':eye_controls,'mouth':mouth,'teeth':teeth,'closed_mouth':closed,'clenched_mouth':clenched}
 
 def _ring_half(name,parent,start,end,m,outer=.102,inner=.073,height=.115):
     segments=24;verts=[]
@@ -158,21 +242,11 @@ def build_hero(name='Hero'):
     m=mats();root=empty(name);body=empty(name+' torso control',root)
     sphere('White torso under garment',(0,.012,1.005),(.242,.123,.285),m['skin'],body,.004)
     sphere('White neck',(0,0,1.300),(.105,.087,.115),m['skin'],body,.004)
-    profile('White upper chest',[(-.236,1.253),(-.10,1.305),(.10,1.305),(.236,1.253),
-            (.170,1.167),(0,1.112),(-.170,1.167)],.246,m['skin'],body,.009,.003)
-    tank=[(-.248,1.267),(-.202,1.265),(-.175,1.173),(-.105,1.129),(0,1.105),
-          (.105,1.129),(.175,1.173),(.202,1.265),(.248,1.267),(.250,1.157),
-          (.212,.944),(.211,.707),(.166,.666),(-.166,.666),(-.211,.707),(-.212,.944),(-.250,1.157)]
-    garment=profile('Yellow tank top',tank,.258,m['gold'],body,.009,.008)
-    patch('Neck shadow',[(x,-.140,z) for x,z in [(-.171,1.170),(-.100,1.129),(0,1.105),(.100,1.129),(.171,1.170),(.119,1.063),(.041,1.019),(-.036,1.018),(-.113,1.065)]],m['gold_dark'],body)
-    patch('Tank lit panel',[(x,-.141,z) for x,z in [(-.148,1.054),(-.116,.976),(-.138,.820),(-.103,.728),(.063,.703),(.183,.736),(.171,.696),(.127,.685),(-.146,.700),(-.182,.751),(-.177,.950)]],m['gold_light'],body)
-    stroke('Tank lower fold',[(-.11,-.145,.749),(-.02,-.149,.723),(.10,-.145,.735)],m['gold_dark'],body,.004)
-    for side in (-1,1):
-        stroke('Collarbone',[(side*.025,-.129,1.235),(side*.095,-.130,1.258),(side*.145,-.128,1.265)],m['shade'],body,.003)
+    _hero_chest(body,m);garment=_hero_tank(body,m)
     face=empty(name+' head control',body,(0,0,1.638));features=_hero_face(face,m)
     pelvis=sphere('Navy hip', (0,.005,.658),(.184,.114,.108),m['navy'],body,.004,32,20)
     rig={'kind':'hero','root':root,'body':body,'head_control':face,'features':features,
-         'arms':{},'legs':{},'hands':{},'feet':{},'cuffs':{},'shoulders':{},'knee_details':{},'arm_details':{},'joint_positions':{},'pose_cache':{},'height':2.025}
+         'arms':{},'legs':{},'hands':{},'feet':{},'cuffs':{},'shoulders':{},'knee_details':{},'arm_details':{},'forearm_details':{},'joint_positions':{},'pose_cache':{},'height':2.025,'garment':garment}
     prints=empty('Optional cottage white handprints',body)
     for side in (-1,1):
         hand=empty('Cloth handprint',prints,(side*.094,-.145,1.020+(.015 if side==1 else 0)))
@@ -184,16 +258,24 @@ def build_hero(name='Hero'):
         stroke('Chalk thumb',[(.025,0,.001),(.046,0,.026)],white,hand,.008)
     rig['prints']=prints
     for side,label in ((1,'left'),(-1,'right')):
-        rig['arms'][label]=tube(name+' '+label+' continuous arm',root,m['skin'],(.060,.051,.037),.007)
+        arm=tube(name+' '+label+' continuous arm',root,m['skin'],(.060,.041,.035),.0055,count=33,around=20)
+        arm['start_extension']=.035
+        arm['radius_profile']=((0,.012),(.060,.043),(.140,.066),(.230,.061),(.350,.052),(.500,.039),(.640,.047),(.780,.042),(1,.035))
+        rig['arms'][label]=arm
         rig['legs'][label]=tube(name+' '+label+' continuous trouser',root,m['navy'],(.084,.076,.069),.006)
-        rig['shoulders'][label]=sphere(name+' '+label+' round shoulder',(side*.275,0,1.245),(.061,.059,.062),m['skin'],root,.006,24,18)
+        rig['shoulders'][label]=empty(name+' '+label+' shoulder landmark',root,(side*.304,0,1.245))
         crease=empty(name+' '+label+' knee folds',root)
         stroke('Trouser knee fold',[(-.055,-.080,.012),(-.018,-.083,-.004),(.036,-.080,.004)],m['navy_light'],crease,.003)
         stroke('Trouser lower fold',[(-.030,-.078,-.027),(.006,-.081,-.037),(.045,-.077,-.029)],material('Trouser fold shadow','#192a4b'),crease,.002)
         rig['knee_details'][label]=crease
         detail=empty(name+' '+label+' upper arm contour',root)
-        stroke('Upper arm muscle',[(-.020,-.059,.048),(-.028,-.060,.018),(-.012,-.059,-.013)],m['shade'],detail,.002)
         rig['arm_details'][label]=detail
+        forearm=empty(name+' '+label+' forearm definition',root)
+        rig['forearm_details'][label]=forearm
+        anatomy=material('Hero anatomy contour','#aaa0b8');front=math.pi*1.5
+        _arm_surface_line('Hero source deltoid groove '+label,root,arm,[(.14,front-side*.58),(.23,front-side*.52),(.31,front-side*.16)],anatomy,.0020)
+        _arm_surface_line('Hero source inner bicep '+label,root,arm,[(.26,front+side*.28),(.34,front+side*.36),(.43,front+side*.15)],anatomy,.0018)
+        _arm_surface_line('Hero source long forearm '+label,root,arm,[(.59,front-side*.22),(.73,front-side*.31),(.88,front-side*.10)],anatomy,.0017)
         rig['hands'][label]=_hand(root,name+' '+label+' hand',m)
         rig['feet'][label]=_shoe(root,name+' '+label+' shoe',m)
         ankle=sphere(name+' '+label+' exposed ankle',(side*.13,0,.213),(.059,.057,.087),m['skin'],root,.003,24,16)
@@ -201,6 +283,7 @@ def build_hero(name='Hero'):
         rig['cuffs']['wrist_'+('L' if side==1 else 'R')]=build_cuff(root,name+' '+label+' wrist weight',m,.096,.120)
         rig['cuffs']['ankle_'+('L' if side==1 else 'R')]=build_cuff(root,name+' '+label+' ankle weight',m,.108,.130)
     rig['deform_meshes']=[ob for entry in list(rig['arms'].values())+list(rig['legs'].values()) for ob in (entry['object'],entry['ink']) if ob]
+    rig['deform_meshes'] += [line['object'] for arm in rig['arms'].values() for line in arm.get('surface_lines',[])]
     rig['objects']=_children(root);pose_hero(rig,{})
     return rig
 
@@ -219,13 +302,14 @@ def pose_hero(rig,pose):
         rig['feet'][label].location=foot;rig['feet'][label].rotation_euler.x=pose.get(label+'_foot_roll',0)
         rig['ankles'][label].location=ankle+Vector((0,0,.010))
         cuff=rig['cuffs']['ankle_'+('L' if side==1 else 'R')];cuff['root'].location=foot+Vector((0,.015,.135))
-        shoulder=Vector((side*.275,0,1.245+bob))
+        shoulder=Vector((side*pose.get('shoulder_width',.304),0,1.245+bob))
         rig['shoulders'][label].location=shoulder
         wrist=Vector(pose.get(label+'_hand',(side*.335,-.012,.785+bob)))
         elbow_pole=pose.get(label+'_elbow_pole',(side*.30,-.45,.98+bob))
         elbow=two_bone(shoulder,wrist,.265,.255,elbow_pole)
         update_tube(rig['arms'][label],shoulder,elbow,wrist)
         rig['arm_details'][label].location=(shoulder+elbow)*.5;orient_z(rig['arm_details'][label],shoulder-elbow)
+        rig['forearm_details'][label].location=(elbow+wrist)*.5;orient_z(rig['forearm_details'][label],elbow-wrist)
         rig['hands'][label].location=wrist;orient_z(rig['hands'][label],elbow-wrist)
         cuff=rig['cuffs']['wrist_'+('L' if side==1 else 'R')];cuff['root'].location=wrist+((elbow-wrist).normalized()*.016)
         orient_z(cuff['root'],elbow-wrist)
@@ -236,7 +320,8 @@ def pose_hero(rig,pose):
         set_visible(cuff['root'],pose.get('cuff_visible',{}).get(name,True))
     features=rig['features'];blink=max(0,min(1,pose.get('blink',0)))
     set_visible(rig['prints'],pose.get('shirt_handprints',False))
-    features['eyes'].scale.z=max(.06,1-blink)
+    features['eyes'].scale.z=max(.06,1-blink)*pose.get('eye_squint',rig.get('eye_squint',1.))
+    for side,control in features['eye_controls'].items():control.rotation_euler.y=-side*pose.get('eye_tilt',rig.get('eye_tilt',0.))
     mode=pose.get('mouth','O');features['mouth'].scale.z=1
     set_visible(features['mouth'],mode not in ('closed','tense','clenched'))
     set_visible(features['teeth'],False)

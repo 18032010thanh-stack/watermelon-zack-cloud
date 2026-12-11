@@ -38,7 +38,7 @@ def build(coll):
     b.finish()
     landscape=empty('Counter shot opposite track layout',coll)
     b=Batch('Counter shot field and wall',coll,landscape)
-    b.box((-16,15,.005),(27,160,.05),material('Counter red running track','#9f4f47'))
+    b.box((-16,15,.005),(20.4,160,.05),material('Counter red running track','#9f4f47'))
     b.box((-30,15,.03),(12,160,.06),material('Counter field green','#77a23c'))
     for x in (-6,-8,-10,-12,-14,-16,-18):b.box((x,15,.04),(.045,160,.008),white)
     b.box((-15,35,1.7),(30,.25,3.4),material('Counter tiled cream wall','#d3c6ae'))
@@ -57,10 +57,11 @@ def build(coll):
             'roots':[board['root'],ranking,backdrop,landscape,confetti[0],belt]}
 
 def hide_rig(rig):
-    for obj in rig['objects']:obj.hide_render=True
+    for obj in rig['objects']:obj.hide_render=True;obj.hide_viewport=True
 
 def show_person(rig,pose):
-    for obj in rig['objects']:obj.hide_render=rig['base_visibility'][obj.name]
+    for obj in rig['objects']:
+        obj.hide_render=rig['base_visibility'][obj.name];obj.hide_viewport=obj.hide_render
     pose_athlete(rig,pose)
 
 def reset(ctx):
@@ -80,10 +81,13 @@ def crowd_reaction(ctx,f):
     m=ctx['montage'];H.set_visible(ctx['field'],False)
     for index,(rig,y) in enumerate(zip(m['spectators'],(11.45,12.55,14.0))):
         root=(-2.8 if index<2 else -3.7,y,.04)
-        P.pose_spectator(rig,dict(root=root,scale=.98 if index<2 else .80,yaw=math.pi/2,
-            left_hand=(.02,-.25,1.45+.025*math.sin((f-17828)*.18)),
-            right_hand=(-.19,-.21,1.25) if index==1 else (-.05,-.28,1.40)))
+        settings=dict(root=root,scale=.98 if index<2 else .80,yaw=math.pi/2)
+        if index==0:settings.update(left_hand=(.22,-.21,1.36),right_hand=(-.22,-.21,1.36))
+        elif index==1:settings.update(left_hand=(.03,-.21,1.53+.025*math.sin((f-17828)*.18)),right_hand=(-.30,-.01,1.02))
+        else:settings.update(left_hand=(.04,-.21,1.26),right_hand=(-.18,-.20,1.24))
+        P.pose_spectator(rig,settings)
     aim(ctx['camera'],(2.2,12.35,1.72),(-3.5,12.35,1.48),48)
+    ctx['camera'].data.dof.use_dof=True;ctx['camera'].data.dof.focus_distance=5.1;ctx['camera'].data.dof.aperture_fstop=2.4
 
 def pose_walk(ctx,f,start,side_view=False):
     t=f-start;phase=t*math.tau/20
@@ -143,7 +147,7 @@ def evaluate(ctx,f):
         ctx['hero']['root'].rotation_euler.x=math.radians(10)
         train.location.y=-.055*(f-18301)
         board=m['board']['root'];board.location=(12,-24,4.6);board.rotation_euler.z=math.pi
-        show_board(m,3 if f<18306 else 4 if f<18311 else 5)
+        show_board(m,3 if f<18304 else 4 if f<18311 else 5)
         dy=-.055*(f-18301)
         aim(cam,(-2.4,2.8+dy,1.8),(0,-.2+dy,1.45),45)
     elif 18315<=f<18327:
@@ -209,11 +213,12 @@ def bake(ctx,frame):
     bake_pose(m['official'],frame)
     for rig in m['spectators']:bake_pose(rig,frame)
     for rig in m['people'].values():bake_pose(rig,frame)
-    for root in m['roots']:
-        for obj in [root,*root.children_recursive]:
-            for channel in ('location','rotation_euler','scale','hide_render'):obj.keyframe_insert(data_path=channel,frame=frame)
+    if 'props_native' not in m:
+        m['props_native']={'objects':[obj for root in m['roots'] for obj in [root,*root.children_recursive]],'deform_meshes':[],'pose_cache':{}}
+    bake_pose(m['props_native'],frame)
 
 def finalize(ctx):
     m=ctx['montage'];finalize_bake(m['official'])
     for rig in m['spectators']:finalize_bake(rig)
     for rig in m['people'].values():finalize_bake(rig)
+    if 'props_native' in m:finalize_bake(m['props_native'])

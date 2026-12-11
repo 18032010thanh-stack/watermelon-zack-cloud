@@ -1,0 +1,460 @@
+{
+  "schema_version": 1,
+  "source": "Supplied MP4 only; no editable source assets",
+  "source_sha256": "5aeb18fa0e67f064bcbac5d7203fad4098ffc1d41a2ff15351cb1aa77a33eb04",
+  "fps": 30,
+  "frame_convention": "zero-based, end-exclusive; Blender frame=source+1",
+  "source_ranges": [
+    [
+      584,
+      903
+    ],
+    [
+      1020,
+      1500
+    ]
+  ],
+  "frame_count": 799,
+  "shots": [
+    {
+      "range": [
+        584,
+        603
+      ],
+      "frame_count": 19,
+      "name": "Hanging uncovered hand; damaged stadium board",
+      "visual_reference_frames": [
+        583,
+        584,
+        602
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        603,
+        631
+      ],
+      "frame_count": 28,
+      "name": "Reverse uncovered hand, then whip down to weighted wrist",
+      "visual_reference_frames": [
+        603,
+        610,
+        612,
+        614,
+        618,
+        624,
+        628,
+        630
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        631,
+        647
+      ],
+      "frame_count": 16,
+      "name": "Both ankle weights and cream shoes in grass",
+      "visual_reference_frames": [
+        631,
+        646
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        647,
+        678
+      ],
+      "frame_count": 31,
+      "name": "Uncovered wrist compresses and flexes",
+      "visual_reference_frames": [
+        647,
+        650,
+        652,
+        660,
+        674,
+        677
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        678,
+        690
+      ],
+      "frame_count": 12,
+      "name": "Distant figure throws a pale pointed shaft toward camera",
+      "visual_reference_frames": [
+        678,
+        679,
+        683,
+        685,
+        687,
+        688,
+        689
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        690,
+        693
+      ],
+      "frame_count": 3,
+      "name": "Radial navy and cream eye zoom",
+      "visual_reference_frames": [
+        690,
+        691,
+        692
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        693,
+        738
+      ],
+      "frame_count": 45,
+      "name": "Extreme glossy eyes and dorsal hand gripping horizontal shaft",
+      "visual_reference_frames": [
+        693,
+        694,
+        710,
+        737
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        738,
+        785
+      ],
+      "frame_count": 47,
+      "name": "Cut to wider round face; held shaft is already below chin",
+      "visual_reference_frames": [
+        738,
+        746,
+        784
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        785,
+        808
+      ],
+      "frame_count": 23,
+      "name": "Cut back to eye-only close-up; left pupil reflection and one-sided blink",
+      "visual_reference_frames": [
+        785,
+        807
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        808,
+        903
+      ],
+      "frame_count": 95,
+      "name": "Tired face continuously pulls back to side weighted walk; people record",
+      "visual_reference_frames": [
+        808,
+        818,
+        822,
+        824,
+        826,
+        828,
+        830,
+        832,
+        834,
+        902
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        1020,
+        1023
+      ],
+      "frame_count": 3,
+      "name": "Three-frame continuation of existing walk before actual cut1023",
+      "visual_reference_frames": [
+        1019,
+        1020,
+        1021,
+        1022,
+        1023
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        1023,
+        1062
+      ],
+      "frame_count": 39,
+      "name": "Coach holding cup; digital timer40 changes41",
+      "visual_reference_frames": [
+        1023,
+        1044,
+        1047,
+        1048,
+        1050,
+        1061
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        1062,
+        1197
+      ],
+      "frame_count": 135,
+      "name": "Wet-track side walk; white car diagram draws around hero",
+      "visual_reference_frames": [
+        1062,
+        1196
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        1197,
+        1224
+      ],
+      "frame_count": 27,
+      "name": "Foreground recording device with target/coin graphic",
+      "visual_reference_frames": [
+        1197,
+        1204,
+        1205,
+        1211,
+        1223
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        1224,
+        1246
+      ],
+      "frame_count": 22,
+      "name": "Hero hangs from blue pull-up apparatus with perched bird",
+      "visual_reference_frames": [
+        1224,
+        1245
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        1246,
+        1266
+      ],
+      "frame_count": 20,
+      "name": "Foreground tally clipboard; writing hand draws C grade",
+      "visual_reference_frames": [
+        1246,
+        1251,
+        1252,
+        1265
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        1266,
+        1292
+      ],
+      "frame_count": 26,
+      "name": "Closer angry pull-up attempt bends the bar",
+      "visual_reference_frames": [
+        1266,
+        1291
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        1292,
+        1310
+      ],
+      "frame_count": 18,
+      "name": "Expression releases; failed landing and white puffs",
+      "visual_reference_frames": [
+        1292,
+        1298,
+        1300,
+        1302,
+        1304,
+        1306,
+        1308,
+        1309
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        1310,
+        1327
+      ],
+      "frame_count": 17,
+      "name": "Wide bar apparatus; green-shirt athlete foreground right",
+      "visual_reference_frames": [
+        1310,
+        1326
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        1327,
+        1374
+      ],
+      "frame_count": 47,
+      "name": "Gold rank board in front of red academy; gathered students",
+      "visual_reference_frames": [
+        1327,
+        1373
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        1374,
+        1422
+      ],
+      "frame_count": 48,
+      "name": "Board reflected upside-down in actual puddle; shoes enter",
+      "visual_reference_frames": [
+        1374,
+        1379,
+        1385,
+        1392,
+        1407,
+        1421
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        1422,
+        1471
+      ],
+      "frame_count": 49,
+      "name": "Hero reads412 of412 YOU; passer crosses foreground",
+      "visual_reference_frames": [
+        1422,
+        1450,
+        1470
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        1471,
+        1493
+      ],
+      "frame_count": 22,
+      "name": "Camera approaches/tilts up rank board and school",
+      "visual_reference_frames": [
+        1471,
+        1480,
+        1492
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    },
+    {
+      "range": [
+        1493,
+        1500
+      ],
+      "frame_count": 7,
+      "name": "Hard cut to stretching students under umbrellas on grass",
+      "visual_reference_frames": [
+        1492,
+        1493,
+        1499
+      ],
+      "boundary_status": "adjacent source samples viewed; nested effects/camera moves are stated separately"
+    }
+  ],
+  "events": [
+    {
+      "source_range": [
+        613,
+        619
+      ],
+      "event": "Whip/pan from uncovered hand to other wrist",
+      "verification": "Source613/614 starts blurred movement; every frame615..622 viewed in PAN_615_622.jpg. Weighted wrist first resolves at619. Not an extra hard cut."
+    },
+    {
+      "source_frame": 1043,
+      "event": "Digital counter40 becomes41",
+      "verification": "Every source frame1023..1044 viewed in COUNTER_1023_1044.jpg. First41 is source1043. White-flash duration is bounded by1044 white and1047 amber; intermediate colour timing remains approximation."
+    },
+    {
+      "source_range": [
+        818,
+        835
+      ],
+      "event": "Continuous camera pullback and yaw from tired face into side walk",
+      "verification": "Frames818,822,824,826,828,830,832,834 viewed. No invented hard cut828. Camera continues widening834..902; it is not held at one distant size."
+    },
+    {
+      "source_range": [
+        1097,
+        1197
+      ],
+      "event": "Progressive white car outline",
+      "verification": "Overall diagram confirmed; stroke onset/reveal curves remain authored approximation between sampled frames."
+    },
+    {
+      "source_range": [
+        1205,
+        1224
+      ],
+      "event": "Recording-device target and coin graphics",
+      "verification": "Source1204/1205/1211/1223 available; detailed onset and all icon positions need motion comparison. Current target1205/coins1211 are not certified exact."
+    },
+    {
+      "source_range": [
+        1301,
+        1310
+      ],
+      "event": "Bar release, drop and landing puffs",
+      "verification": "Source1298..1309 samples confirm release and dust; contact curve is authored and requires motion review."
+    },
+    {
+      "source_frame": 1493,
+      "event": "Hard cut from rank board to stretching students",
+      "verification": "Adjacent1492 and1493 viewed. This cut is actual, not an assumed camera move."
+    }
+  ],
+  "uncertainty": "Shot labels describe visible geometry. The long pale object is called a pointed shaft because a specific tool/sport identity was not established from the MP4. Individual animation curves and scene dimensions are authored approximations, not recovered original assets.",
+  "evidence": [
+    {
+      "file": "work/training_conform/SOURCE_INDEX.json",
+      "sha256": "7568d09a2b5efacbe62fb7301cd0d8ac78df9c681e5e07da55f77912a4c4d942"
+    },
+    {
+      "file": "work/training_conform/SOURCE_EXTRA_INDEX.json",
+      "sha256": "2e546a3ae11fac94d9ecf841e4c64a2919f7f0e85c55a014fc67c451c37062c8"
+    },
+    {
+      "file": "work/training_conform/COUNTER_1023_1044.jpg",
+      "sha256": "bc68f4f75eaa142e19b25a01ec8f06481cb8ddcce1f3bbb106a61dd3ebb91e74"
+    },
+    {
+      "file": "work/training_conform/PAN_615_622.jpg",
+      "sha256": "dd55a6a4206d02f4ff8c749e252ac6bd151df9413f43699446a662955ef246d9"
+    },
+    {
+      "file": "work/training_conform/REF_PULLBACK_818_834.jpg",
+      "sha256": "2603131d2efd1e7a30a8c12332652c0d150357b385804b7b1422f146b8e1236d"
+    }
+  ]
+}

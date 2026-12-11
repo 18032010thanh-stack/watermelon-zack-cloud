@@ -1,69 +1,137 @@
 {
   "source_frames": 26754,
   "fps": 30,
+  "source_sha256": "5aeb18fa0e67f064bcbac5d7203fad4098ffc1d41a2ff15351cb1aa77a33eb04",
   "implemented_module_ranges": [
     {
       "shot": "opening",
       "start": 0,
       "end_exclusive": 308,
       "frame_count": 308,
-      "state": "IMPLEMENTED_WITH_OPEN_VISUAL_FAILURES",
-      "evidence_scope": "local full308 legacy +35 current sparse samples native pass"
+      "state": "PROCEDURAL_CANDIDATE_WITH_OPEN_VISUAL_FAILURES"
     },
     {
       "shot": "cuff",
       "start": 308,
       "end_exclusive": 584,
       "frame_count": 276,
-      "state": "IMPLEMENTED_WITH_OPEN_VISUAL_FAILURES",
-      "evidence_scope": "R05 closeup actual GitHub; extension197 local native pass"
+      "state": "PROCEDURAL_CANDIDATE_WITH_OPEN_VISUAL_FAILURES"
+    },
+    {
+      "shot": "training_failures",
+      "start": 584,
+      "end_exclusive": 903,
+      "frame_count": 319,
+      "state": "PROCEDURAL_CANDIDATE_WITH_OPEN_VISUAL_FAILURES"
     },
     {
       "shot": "walk",
       "start": 903,
       "end_exclusive": 1020,
       "frame_count": 117,
-      "state": "IMPLEMENTED_WITH_OPEN_VISUAL_FAILURES",
-      "evidence_scope": "R05 actual GitHub117frames"
+      "state": "PROCEDURAL_CANDIDATE_WITH_OPEN_VISUAL_FAILURES"
+    },
+    {
+      "shot": "training_failures",
+      "start": 1020,
+      "end_exclusive": 1493,
+      "frame_count": 473,
+      "state": "PROCEDURAL_CANDIDATE_WITH_OPEN_VISUAL_FAILURES"
+    },
+    {
+      "shot": "rivals_intro",
+      "start": 1493,
+      "end_exclusive": 2393,
+      "frame_count": 900,
+      "state": "PROCEDURAL_CANDIDATE_WITH_OPEN_VISUAL_FAILURES"
     },
     {
       "shot": "courtyard",
-      "start": 3330,
+      "start": 3326,
       "end_exclusive": 4530,
-      "frame_count": 1200,
-      "state": "IMPLEMENTED_WITH_OPEN_VISUAL_FAILURES",
-      "evidence_scope": "23 shots;111 sampled local native states passed; no full1200 motion proof"
+      "frame_count": 1204,
+      "state": "PROCEDURAL_CANDIDATE_WITH_OPEN_VISUAL_FAILURES"
+    },
+    {
+      "shot": "courtyard_training",
+      "start": 4530,
+      "end_exclusive": 6984,
+      "frame_count": 2454,
+      "state": "PROCEDURAL_CANDIDATE_WITH_OPEN_VISUAL_FAILURES"
     },
     {
       "shot": "fire",
       "start": 7980,
       "end_exclusive": 8190,
       "frame_count": 210,
-      "state": "IMPLEMENTED_WITH_OPEN_VISUAL_FAILURES",
-      "evidence_scope": "R04 actual GitHub210frames"
+      "state": "PROCEDURAL_CANDIDATE_WITH_OPEN_VISUAL_FAILURES"
     },
     {
       "shot": "train",
       "start": 17712,
       "end_exclusive": 18473,
       "frame_count": 761,
-      "state": "IMPLEMENTED_WITH_OPEN_VISUAL_FAILURES",
-      "evidence_scope": "entry/montage local cut stills and sparse native two-frame pass; not continuous-render verified"
+      "state": "PROCEDURAL_CANDIDATE_WITH_OPEN_VISUAL_FAILURES"
+    },
+    {
+      "shot": "train_results",
+      "start": 18473,
+      "end_exclusive": 18725,
+      "frame_count": 252,
+      "state": "PROCEDURAL_CANDIDATE_WITH_OPEN_VISUAL_FAILURES"
+    },
+    {
+      "shot": "train_school",
+      "start": 18725,
+      "end_exclusive": 18904,
+      "frame_count": 179,
+      "state": "PROCEDURAL_CANDIDATE_WITH_OPEN_VISUAL_FAILURES"
+    },
+    {
+      "shot": "train_flashback",
+      "start": 18904,
+      "end_exclusive": 18919,
+      "frame_count": 15,
+      "state": "PROCEDURAL_CANDIDATE_WITH_OPEN_VISUAL_FAILURES"
+    },
+    {
+      "shot": "train_awards",
+      "start": 18919,
+      "end_exclusive": 18995,
+      "frame_count": 76,
+      "state": "PROCEDURAL_CANDIDATE_WITH_OPEN_VISUAL_FAILURES"
+    },
+    {
+      "shot": "train_award_close",
+      "start": 18995,
+      "end_exclusive": 19033,
+      "frame_count": 38,
+      "state": "PROCEDURAL_CANDIDATE_WITH_OPEN_VISUAL_FAILURES"
+    },
+    {
+      "shot": "train_awards_crowd",
+      "start": 19033,
+      "end_exclusive": 19057,
+      "frame_count": 24,
+      "state": "PROCEDURAL_CANDIDATE_WITH_OPEN_VISUAL_FAILURES"
+    },
+    {
+      "shot": "train_award_close",
+      "start": 19057,
+      "end_exclusive": 19091,
+      "frame_count": 34,
+      "state": "PROCEDURAL_CANDIDATE_WITH_OPEN_VISUAL_FAILURES"
     }
   ],
-  "implemented_frames": 2872,
-  "implemented_seconds": 95.73333333333333,
-  "not_authored_ranges": [
+  "implemented_frames": 7640,
+  "implemented_seconds": 254.66666666666666,
+  "not_authored_in_this_frozen_release": [
     [
-      584,
-      903
+      2393,
+      3326
     ],
     [
-      1020,
-      3330
-    ],
-    [
-      4530,
+      6984,
       7980
     ],
     [
@@ -71,21 +139,17 @@
       17712
     ],
     [
-      18473,
+      19091,
       26754
     ]
   ],
   "additional_modules_in_local_QA": [
-    "training_failures584-903and1020-1500"
+    "academy_departure2393-3326; not included until validated handoff"
   ],
   "actual_continuous_github_ranges": [
     [
-      195,
-      262
-    ],
-    [
-      308,
-      387
+      0,
+      584
     ],
     [
       903,
@@ -96,8 +160,12 @@
       8190
     ]
   ],
-  "actual_continuous_github_unique_frames": 473,
+  "actual_continuous_github_unique_frames": 911,
+  "actual_continuous_github_seconds": 30.366666666666667,
+  "latest_verified_github_run": 48834704257,
   "visually_approved_frames": 0,
   "full_film_complete": false,
-  "note": "Implemented procedural candidates are separate from actual continuous render coverage and from visual approval. No placeholder or source-frame playback is used to fill missing footage."
+  "third_full_film_QA_complete": false,
+  "pending_request": "weights-blender-r07-integrated-cuts-and-award-motion",
+  "note": "Candidate coverage is not actual rendered coverage or visual acceptance. R07 is a targeted integration review; no source frames, holds or duplicated footage fill missing intervals."
 }

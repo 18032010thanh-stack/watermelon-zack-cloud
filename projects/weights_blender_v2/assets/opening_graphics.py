@@ -149,10 +149,18 @@ def build_windup(camera):
 
 
 def _reaction_warp(x,y,name):
+    # Only the forearms/held rods rise in the downward glance. The old
+    # left/right split deformed the tank's centre into an impossible notch.
+    if any(word in name for word in ('singlet','tank','neck and chest','collarbone','center chest')):return x,y
+    if 'left broken' in name or 'left rod' in name:
+        u=min(1,max(0,(y-360)/745));return x+84*(1-u)+4*u,y-60*(1-u)
+    if 'neck shoulders arms silhouette' in name:
+        weight=min(1,max(0,(760-x)/100)) if x<950 else min(1,max(0,(x-1190)/100))
+    else:weight=1.
     if x<950 and y>660:
-        k=min(1,max(0,(y-660)/170));return x+24*k,y-112*k
+        k=min(1,max(0,(y-660)/170))*weight;return x+24*k,y-126*k
     if x>=950 and y>660:
-        k=min(1,max(0,(y-660)/140));return x+4*k,y-45*k
+        k=min(1,max(0,(y-660)/140))*weight;return x+4*k,y-70*k
     return x,y
 
 
@@ -204,7 +212,8 @@ def build_reaction(camera):
     for i in range(34):
         x=rng.uniform(455,660) if i%2 else rng.uniform(1250,1390);y=rng.uniform(973,1058) if i%2 else rng.uniform(882,1000)
         d.ellipse('white chalk chip'+str(i),x,y,rng.uniform(2,5),rng.uniform(2,5),p['dust'])
-    head=build_front_head(camera,'C00.ReactionHead',(940,310),1.,3.6)
+    from .opening_reaction_profile import build_head
+    head=build_head(camera)
     return {'body':d,'head':head,'roots':[d.root,head.root]}
 
 
@@ -337,7 +346,14 @@ def evaluate(graphics,frame):
         for root in r['roots']:H.set_visible(root,True)
         phase=(f-262)/20;nod=abs(2*phase-1)**1.7
         for key in r['body'].keys:key.value=nod
-        set_head_expression(r['head'],'smile',nod)
+        from .opening_reaction_profile import evaluate_head
+        end_mouth=max(0,min(1,(f-276)/6));evaluate_head(r['head'],nod,end_mouth)
+        # The source reaction camera advances after the first downward glance.
+        z=max(0,min(1,(f-272)/10));zoom=1.+.24*z*z*(3-2*z)
+        for drawing in (r['body'],r['head']):
+            drawing.root.scale=(zoom,zoom,1.)
+            ax,ay=drawing.anchor;drawing.root.location.x=((940-960)+(ax-940)*zoom)*drawing.depth/FOCAL
+            drawing.root.location.y=((540-540)+(540-ay)*zoom)*drawing.depth/FOCAL
     elif 192<=f<195:
         H.set_visible(graphics['impact'][1 if f==194 else 0].root,True)
     elif 92<=f<160:

@@ -106,6 +106,7 @@ def _stadium():
 def _hero_opening_details(rig):
     """Same hero, source opening face and repaired shirt/sash continuity."""
     ink=H.material('C00.HeroInk','#211b2d');burgundy=H.material('C00.WornBurgundySash','#884261','#522c4c')
+    rig['eye_tilt']=.24;rig['eye_squint']=.90
     # Face has no blush or sweat in this scene.
     for obj in rig['objects']:
         if obj.name.startswith(('Tired eyebrow','Pink cheek','Sweat drop')):H.set_visible(obj,False)
@@ -150,21 +151,28 @@ def _hero_opening_details(rig):
                 for slot in obj.material_slots:
                     if slot.material==old:slot.material=new
         ramp=next(node for node in new.node_tree.nodes if node.bl_idname=='ShaderNodeValToRGB')
-        rig['opening_skin_controls'].append({'elements':list(ramp.color_ramp.elements),
+        light=next(node for node in new.node_tree.nodes if node.bl_idname=='ShaderNodeVectorMath' and node.operation=='DOT_PRODUCT').inputs[1]
+        rig['opening_skin_controls'].append({'elements':list(ramp.color_ramp.elements),'light':light,'normal_light':tuple(light.default_value),
             'normal':[tuple(e.color) for e in ramp.color_ramp.elements],
             'close':[H.rgba('#a99fc1'),H.rgba('#ccc6de')]})
     marks=H.empty('C00.Hero post-impact throat marks',body)
-    gray=H.material('C00 contact graphite','#67647e');darkgray=H.material('C00 contact dark flecks','#505066')
+    gray=H.material('C00 contact graphite','#8c899e');darkgray=H.material('C00 contact fine abrasion','#77758b')
     def neck_point(x,z,offset=.004):
         y=-.087*math.sqrt(max(.08,1-(x/.105)**2-((z-1.30)/.115)**2))-offset
         return (x,y,z)
-    shape=[(-.093,1.327),(-.077,1.322),(-.063,1.325),(-.048,1.316),(-.029,1.321),
-           (-.010,1.314),(.008,1.317),(.029,1.312),(.050,1.318),(.063,1.315),
-           (.054,1.298),(.038,1.289),(.021,1.293),(.007,1.286),(-.013,1.291),
-           (-.032,1.286),(-.054,1.291),(-.076,1.293),(-.091,1.304)]
-    H.patch('Throat horizontal bar-contact abrasion',[neck_point(x,z,.006) for x,z in shape],gray,marks)
-    for i,(x,z) in enumerate([(-.083,1.326),(-.051,1.330),(-.027,1.332),(.012,1.327),(.040,1.325),(-.018,1.278),(.020,1.273)]):
-        H.sphere('Small throat contact fleck '+str(i),neck_point(x,z,.008),(.0019,.0012,.0026),darkgray,marks,0,8,6)
+    # Surface-following quads keep the rubbed strip above the convex neck.
+    # A single non-planar polygon previously cut into the neck and made a
+    # sawtooth edge; the reference is a soft band with short horizontal marks.
+    vertices=[]
+    for i in range(29):
+        u=i/28;x=-.091+.153*u;center=1.318-.009*math.sin(u*math.pi*.75)
+        width=.006+.004*math.sin(u*math.pi)
+        vertices.extend([neck_point(x,center+width,.007),neck_point(x,center-width,.007)])
+    H.mesh_object('Throat soft rubbed horizontal strip',vertices,[(i*2,i*2+1,i*2+3,i*2+2) for i in range(28)],gray,marks)
+    for points in [[(-.079,1.316),(-.046,1.312),(-.011,1.309)],
+                   [(-.064,1.322),(-.037,1.319),(-.010,1.317)],
+                   [(-.021,1.307),(.007,1.305),(.037,1.309)]]:
+        H.stroke('Throat short horizontal abrasion',[neck_point(x,z,.010) for x,z in points],darkgray,marks,.0011)
     tendon=H.material('C00 lavender neck tendons','#9386b0')
     for side in (-1,1):
         H.stroke('Front neck tendon',[(side*.058,-.088,1.317),(side*.052,-.095,1.282),
@@ -181,7 +189,9 @@ def _plate(name,parent,radius=.435,thickness=.065):
         k=(j+1)%len(cross)
         for i in range(n):faces.append((j*n+i,j*n+(i+1)%n,k*n+(i+1)%n,k*n+i))
     obj=H.mesh_object(name+' solid iron ring',verts,faces,mat,root);H.shell(obj,.003)
-    for p in obj.data.polygons:p.use_smooth=True
+    # The two broad annular faces are planar. Smooth normals across the bore
+    # had produced a false dark blob across the centre of the flying plate.
+    for p in obj.data.polygons:p.use_smooth=(p.index//n not in (0,6))
     for side in (-1,1):
         x=side*(thickness*.5+.001)
         for r in (.075,radius*.79,radius*.92):H.stroke(name+' circular groove',[(x,r*math.cos(i*math.tau/64),r*math.sin(i*math.tau/64)) for i in range(64)],ink,root,.0025,True)
@@ -324,17 +334,33 @@ def _sample_world_track(keys,frame):
 
 
 _PLATE_TRACKS=[
-    [(225,430,450,195),(240,525,95,110),(261,660,735,65)],
-    [(225,210,390,215),(240,-370,250,240),(261,-1200,600,280)],
+    [(225,430,450,195),(228,436,316,180),(230,438,254,170),(234,466,166,145),(238,510,104,128),(242,540,102,108),(249,590,220,95),(261,660,735,65)],
+    [(225,210,390,215),(228,-260,360,235),(234,-1200,300,280),(261,-2800,600,350)],
     [(225,-100,380,230),(240,-800,100,260),(261,-1300,-500,300)],
     [(225,-400,520,250),(240,-1100,900,280),(261,-1700,1800,310)],
-    [(210,1470,745,175),(225,1230,830,210),(240,1300,1450,250),(261,1600,2300,290)],
-    [(210,1600,850,205),(225,1940,600,320),(240,2700,650,360),(261,4000,850,450)],
-    [(210,1780,1050,210),(225,1680,1200,310),(240,1950,2100,390),(261,2500,3400,460)],
+    # The lower-right disc crosses leftward toward the lens and exits by234.
+    # Centers/radii are measured in the1920x1080 supplied source, not guessed
+    # ballistic directions. Its depth is a genuine perspective mesh placement.
+    [(210,1470,745,175),(225,1230,830,210),(228,960,760,310),(230,608,740,450),(232,-210,750,670),(234,-1600,800,900),(240,-4300,950,1000),(261,-6500,1700,1100)],
+    [(210,1600,850,205),(225,1940,600,320),(228,2680,600,370),(240,4400,650,430),(261,6500,850,500)],
+    [(210,1780,1050,210),(225,1680,1200,310),(228,2050,1800,360),(240,2800,2900,430),(261,4000,4400,500)],
     [(210,2000,780,200),(225,2220,800,270),(240,3200,1000,340),(261,4500,1200,430)],
 ]
 _PLATE_NORMALS=[(.92,-.36,.10),(.87,-.20,-.44),(.80,-.43,.40),(.80,-.30,.51),
-                (.10,-.55,.83),(.50,-.82,.30),(.10,-.50,.86),(.72,-.60,.35)]
+                (.10,-.68,.73),(.50,-.82,.30),(.10,-.50,.86),(.72,-.60,.35)]
+_PLATE_NORMAL_TRACKS={
+    0:[(225,(.92,-.36,.10)),(228,(.99,-.08,.10)),(234,(.87,-.48,.10)),(238,(.72,-.69,.08)),(242,(.60,-.80,.05)),(261,(.88,-.45,.12))],
+    4:[(225,(.10,-.68,.73)),(228,(.28,-.85,.44)),(230,(.10,-.97,.20)),(234,(-.20,-.94,.28))],
+}
+
+
+def _plate_normal(index,frame):
+    keys=_PLATE_NORMAL_TRACKS.get(index)
+    if not keys:return Vector(_PLATE_NORMALS[index]).normalized()
+    if frame<=keys[0][0]:return Vector(keys[0][1]).normalized()
+    if frame>=keys[-1][0]:return Vector(keys[-1][1]).normalized()
+    for (fa,a),(fb,b) in zip(keys,keys[1:]):
+        if fa<=frame<=fb:return Vector(a).lerp(Vector(b),(frame-fa)/(fb-fa)).normalized()
 
 
 def evaluate(ctx,source_frame):
@@ -351,6 +377,7 @@ def evaluate(ctx,source_frame):
     close=283<=f<308
     for control in ctx['hero'].get('opening_skin_controls',[]):
         for element,color in zip(control['elements'],control['close' if close else 'normal']):element.color=color
+        control['light'].default_value=Vector((-.72,.36,-1.)).normalized() if close else control['normal_light']
     if ctx['hero'].get('opening_throat_marks'):H.set_visible(ctx['hero']['opening_throat_marks'],close)
     if ctx.get('giant_profile'):
         H.set_visible(ctx['giant_profile']['root'],False)
@@ -397,7 +424,7 @@ def _evaluate_impact(ctx,f):
             start=start+axis*((j-1.5)*.073)
             keys=[(release,start)]+[(fr,_screen_point(cam,x,y,r)) for fr,x,y,r in _PLATE_TRACKS[i] if fr>release]
             plate.location=_sample_world_track(keys,f)
-            startrot=axis.to_track_quat('X','Z');endrot=Vector(_PLATE_NORMALS[i]).normalized().to_track_quat('X','Z')
+            startrot=axis.to_track_quat('X','Z');endrot=_plate_normal(i,f).to_track_quat('X','Z')
             plate.rotation_mode='QUATERNION';plate.rotation_quaternion=startrot.slerp(endrot,smooth((f-release)/9.)) @ Quaternion((1,0,0),dt*(1.6+j*.4))
             if leftside:
                 # Drawn source discs cross in front of the arm; retain their
@@ -455,6 +482,7 @@ def bake(ctx,blender_frame):
         'focus_distance':ctx['camera'].data.dof.focus_distance,'exposure':bpy.context.scene.view_settings.exposure,
         'flash_strength':ctx['flash']['strength'].default_value,
         'hero_skin':[[tuple(e.color) for e in c['elements']] for c in ctx['hero'].get('opening_skin_controls',[])],
+        'hero_light':[tuple(c['light'].default_value) for c in ctx['hero'].get('opening_skin_controls',[])],
         'profile_weights':ctx['giant_profile']['weights'] if ctx.get('giant_profile') else None,
         'graphics_weights':opening_graphics.cache(ctx['extra']['graphics']) if ctx.get('extra') else None}
     ctx['baked_frames'].append(frame-1)
@@ -482,6 +510,7 @@ def finalize(ctx):
     write(bpy.context.scene.view_settings,'exposure',[(f,s['exposure']) for f,s in cache])
     write(ctx['flash']['strength'],'default_value',[(f,s['flash_strength']) for f,s in cache])
     for ci,control in enumerate(ctx['hero'].get('opening_skin_controls',[])):
+        write(control['light'],'default_value',[(f,s['hero_light'][ci]) for f,s in cache])
         for ei,element in enumerate(control['elements']):
             write(element,'color',[(f,s['hero_skin'][ci][ei]) for f,s in cache])
     if ctx.get('giant_profile'):
@@ -496,37 +525,14 @@ def finalize(ctx):
 
 
 def _opening_tank(rig):
-    """A rounded cloth volume avoids an extruded silhouette in the profile shot."""
-    body=rig['body'];gold=H.material('Opening curved yellow cloth','#e1b951','#b79951');ink=H.material('Opening tank edge','#272232')
-    for obj in rig['objects']:
-        if obj.name.startswith(('Yellow tank top','Neck shadow','Tank lit panel','Tank lower fold','White upper chest','Collarbone')):H.set_visible(obj,False)
-    H.sphere('Opening clavicle volume',(0,0,1.195),(.235,.119,.115),H.material('Opening chest porcelain','#f8f5fc','#c3b6d8'),body,.004,36,24)
-    around=72;rings=12;verts=[];faces=[];toppts=[]
-    for j in range(rings):
-        u=j/(rings-1)
-        for i in range(around):
-            a=math.tau*i/around;front=max(0,-math.sin(a));side=abs(math.cos(a))
-            knots=[(0,1.105),(.423,1.129),(.706,1.173),(.815,1.265),(1,1.135)] if math.sin(a)<0 else [(0,1.225),(.70,1.255),(.815,1.265),(1,1.135)]
-            top=knots[-1][1]
-            for (qa,za),(qb,zb) in zip(knots,knots[1:]):
-                if qa<=side<=qb:top=mix(za,zb,smooth((side-qa)/(qb-qa)));break
-            z=.683+(top-.683)*u;rx=.211+.039*max(0,(z-1.1)/.17);ry=.138
-            point=(rx*math.cos(a),ry*math.sin(a),z);verts.append(point)
-            if j==rings-1:toppts.append(point)
-    for j in range(rings-1):
-        for i in range(around):faces.append((j*around+i,j*around+(i+1)%around,(j+1)*around+(i+1)%around,(j+1)*around+i))
-    cloth=H.mesh_object('Opening real rounded tank',verts,faces,gold,body)
-    solid=cloth.modifiers.new('Actual cloth thickness','SOLIDIFY');solid.thickness=.005
-    bpy.context.view_layer.objects.active=cloth;bpy.ops.object.modifier_apply(modifier=solid.name)
-    for p in cloth.data.polygons:p.use_smooth=True
-    H.shell(cloth,.005)
-    H.stroke('Opening rounded tank neck and arms',toppts,ink,body,.004,True)
-    H.stroke('Opening cloth hem',[(.213*math.cos(i*math.tau/72),.141*math.sin(i*math.tau/72),.684) for i in range(72)],ink,body,.003,True)
-    for side in (-1,1):
-        pts=[(side*.021,-.121,1.234),(side*.091,-.113,1.251),(side*.145,-.096,1.238)]
-        H.stroke('Opening collarbone',pts,H.material('Opening collarbone shade','#b4a8cc'),body,.003)
-    # Curved triangular fan follows the front cloth surface rather than a floating flat patch.
-    border=[(-.150,1.145),(-.105,1.119),(-.05,1.107),(0,1.105),(.05,1.107),(.105,1.119),(.15,1.145),(.115,1.080),(.06,1.034),(0,1.022),(-.06,1.034),(-.115,1.080)]
-    def loc(x,z):return (x,-.143*math.sqrt(max(.05,1-(x/.219)**2))-.004,z)
-    v=[loc(0,1.077)]+[loc(x,z) for x,z in border];f=[(0,i+1,(i+1)%len(border)+1) for i in range(len(border))]
-    H.mesh_object('Opening soft neckline cloth shadow',v,f,H.material('Opening cloth neck shadow','#b2924c'),body)
+    """Use the shared curved U-neck instead of reintroducing a deep V shadow."""
+    gold=H.material('Opening curved yellow cloth','#e1b951','#b79951')
+    if rig.get('garment'):rig['garment'].data.materials[0]=gold
+    replacements={'Tank broad golden highlight':H.material('Opening warm cloth highlight','#e8c56b'),
+                  'Tank narrow neck fold':H.material('Opening fine cloth folds','#b2924c')}
+    for obj in _children(rig['body']):
+        if obj.type not in ('MESH','CURVE'):continue
+        for slot in obj.material_slots:
+            if slot.material:
+                for prefix,new in replacements.items():
+                    if slot.material.name.startswith(prefix):slot.material=new;break

@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT))
 
 def arguments():
     p = argparse.ArgumentParser()
-    p.add_argument('--shot', choices=['walk','cuff','fire','train','opening','courtyard'], default='walk')
+    p.add_argument('--shot', choices=['walk','cuff','fire','train','opening','courtyard','train_results','train_school','train_flashback','train_award_close','train_awards_crowd','train_awards','rivals_intro','training_failures','courtyard_training'], default='walk')
     f = p.add_mutually_exclusive_group(required=True)
     f.add_argument('--frames')
     f.add_argument('--frame-list')
@@ -169,6 +169,8 @@ def configure(args):
 
 
 def main():
+    initial_code={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest()
+                  for p in sorted(ROOT.rglob('*.py')) if 'vendor' not in p.parts and 'existing_source' not in p.parts}
     args=arguments()
     if args.frames:
         first,end=map(int,args.frames.split(':'))
@@ -238,7 +240,7 @@ def main():
         finalize()
         scene.frame_set(frames[-1]+1)
         args.save_blend.parent.mkdir(parents=True,exist_ok=True)
-        bpy.ops.wm.save_as_mainfile(filepath=str(args.save_blend))
+        bpy.ops.wm.save_as_mainfile(filepath=str(args.save_blend),compress=True)
     code={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest()
           for p in sorted(ROOT.rglob('*.py')) if 'vendor' not in p.parts and 'existing_source' not in p.parts}
     receipt={'blender_version':bpy.app.version_string,'engine':scene.render.engine,'device':scene.cycles.device,
@@ -246,7 +248,10 @@ def main():
              'fps':30,'resolution':[scene.render.resolution_x,scene.render.resolution_y],
              'rendered_frames':frames,'outputs':output,'external_image_files':external,'ai_images_used':False,
              'asset_origin':'Authored Blender mesh/curve geometry and procedural materials',
-             'code_sha256':code,'scene_objects':len(scene.objects),'render_seconds':round(time.monotonic()-start,3),
+             'code_sha256':initial_code,'code_sha256_at_completion':code,
+             'source_inventory_stable':initial_code==code,
+             'code_modified_during_run':sorted(k for k in set(initial_code)|set(code) if initial_code.get(k)!=code.get(k)),
+             'scene_objects':len(scene.objects),'render_seconds':round(time.monotonic()-start,3),
              'source_sha256':'5aeb18fa0e67f064bcbac5d7203fad4098ffc1d41a2ff15351cb1aa77a33eb04',
              'visual_approved':False,'full_film_complete':False}
     dest=args.receipt or args.output/'render_receipt.json'

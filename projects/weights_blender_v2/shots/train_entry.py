@@ -62,6 +62,9 @@ def evaluate(ctx,f):
     if f<17848:
         for link in ctx['chain']:H.set_visible(link,False)
     if f<17783:
+        # In the arrival insert the boy stands on the gravel beside the
+        # first carriage. The camera must not look through a foreground rail.
+        ctx['railway'].location.x=1.25;train.location.x=1.25
         ctx['crowd'].scale.x=-1
         H.set_visible(m['landscape'],True)
         m['board']['root'].location=(-14,28,4.6);H.set_visible(m['board']['root'],True);P.counter(m['board'],0)
@@ -71,7 +74,7 @@ def evaluate(ctx,f):
             pose_hero(hero,dict(root=(0,-.16*smooth((f-17717)/14),.10),mouth='closed',left_foot=(.13,-.10,lift),right_foot=(-.13,0,0),left_hand=(.275,-.01,.732),right_hand=(-.275,-.01,.732)))
         t=smooth((f-17730)/48)
         hero['head_control'].rotation_euler.z=.35
-        aim(cam,(1.4,-3.1,.24+1.45*t),(.05,0,.35+1.24*t),54+2*t)
+        aim(cam,(1.4,-3.1,.75+.94*t),(-.08,0,.45+1.35*t),54+2*t)
         if f>=17730:H.set_visible(e['landing'],True)
         if 17729<=f<17743:
             H.set_visible(e['dust'],True);u=(f-17729)/14;e['dust'].scale=(1+u*3,1+u*3,1-u*.8)
@@ -97,7 +100,7 @@ def evaluate(ctx,f):
         left=inv@Vector((.24,-.12,z));right=inv@Vector((-.24,-.12,z))
         left=left.lerp(Vector((.08,-.20,1.27)),retreat)
         right=right.lerp(Vector((-.10,-.20,1.27)),retreat)
-        P.pose_official(m['official'],dict(root=root,scale=.92,yaw=-.38,left_hand=tuple(left),right_hand=tuple(right)))
+        P.pose_official(m['official'],dict(root=root,scale=.92,yaw=-.38,left_hand=tuple(left),right_hand=tuple(right),costume='red'))
         if f<17878:
             H.set_visible(e['collar'],True);e['collar'].location=(0,-.12,z);e['collar'].rotation_euler.x=.25*(1-close)
         H.set_visible(m['official']['tablet'],False)

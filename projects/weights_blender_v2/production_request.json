@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "request_id": "weights-blender-r06-opening-cuff-and-train-expansion",
+  "request_id": "weights-blender-r07-integrated-cuts-and-award-motion",
   "engine": "CYCLES",
   "fps": 30,
   "resolution": [
@@ -13,99 +13,197 @@
   "source_video_as_render_input": false,
   "tasks": [
     {
-      "id": "opening-a-r06",
+      "id": "opening-anatomy-r07",
       "shot": "opening",
-      "range": [
-        0,
-        92
-      ]
-    },
-    {
-      "id": "opening-b-r06",
-      "shot": "opening",
-      "range": [
-        92,
-        195
-      ]
-    },
-    {
-      "id": "opening-c-r06",
-      "shot": "opening",
-      "range": [
+      "frames": [
         195,
-        308
+        225,
+        230,
+        234,
+        262,
+        272,
+        282,
+        283,
+        307
       ]
     },
     {
-      "id": "cuff-wide-r06",
+      "id": "cuff-clasp-r07",
+      "shot": "cuff",
+      "frames": [
+        410
+      ]
+    },
+    {
+      "id": "cuff-grains-release-r07",
       "shot": "cuff",
       "range": [
-        387,
-        536
+        510,
+        527
       ]
     },
     {
-      "id": "cuff-impact-r06",
-      "shot": "cuff",
+      "id": "training-cuts-r07",
+      "shot": "training_failures",
+      "frames": [
+        584,
+        677,
+        678,
+        710,
+        902,
+        1020,
+        1043,
+        1196,
+        1254,
+        1326,
+        1492
+      ]
+    },
+    {
+      "id": "training-eye-reaction-r07",
+      "shot": "training_failures",
       "range": [
-        536,
-        584
+        782,
+        812
       ]
     },
     {
-      "id": "train-entry-r06",
+      "id": "rivals-cameras-r07",
+      "shot": "rivals_intro",
+      "frames": [
+        1493,
+        1631,
+        1649,
+        1693,
+        1714,
+        1789,
+        1874,
+        1969,
+        2023,
+        2063,
+        2265,
+        2323,
+        2344,
+        2370,
+        2392
+      ]
+    },
+    {
+      "id": "courtyard-contact-r07",
+      "shot": "courtyard",
+      "frames": [
+        3326,
+        3455,
+        3599,
+        3778,
+        3825,
+        3950,
+        4195,
+        4529
+      ]
+    },
+    {
+      "id": "courtyard-training-cuts-r07",
+      "shot": "courtyard_training",
+      "frames": [
+        4530,
+        4595,
+        4596,
+        4620,
+        4870,
+        5509,
+        5511,
+        5512,
+        6148,
+        6154,
+        6764,
+        6800,
+        6900,
+        6983
+      ]
+    },
+    {
+      "id": "train-anatomy-r07",
       "shot": "train",
       "frames": [
         17712,
         17776,
-        17820,
         17835,
-        17850,
         17866,
-        17880,
-        17936,
-        18045
-      ]
-    },
-    {
-      "id": "train-montage-r06",
-      "shot": "train",
-      "frames": [
-        18228,
+        18135,
         18270,
-        18280,
         18295,
         18305,
-        18320,
-        18330,
-        18340,
-        18346,
-        18357,
-        18374,
-        18390,
-        18405,
-        18435,
         18450
       ]
     },
     {
-      "id": "courtyard-cuts-r06",
-      "shot": "courtyard",
+      "id": "train-results-cuts-r07",
+      "shot": "train_results",
       "frames": [
-        3330,
-        3455,
-        3599,
-        3640,
-        3688,
-        3825,
-        3950,
-        4055,
-        4120,
-        4195,
-        4400,
-        4529
+        18473,
+        18580,
+        18632,
+        18701,
+        18705,
+        18724
+      ]
+    },
+    {
+      "id": "train-school-seasons-r07",
+      "shot": "train_school",
+      "frames": [
+        18725,
+        18766,
+        18767,
+        18833,
+        18851,
+        18903
+      ]
+    },
+    {
+      "id": "train-memory-contact-r07",
+      "shot": "train_flashback",
+      "frames": [
+        18904,
+        18918
+      ]
+    },
+    {
+      "id": "train-award-return-r07",
+      "shot": "train_awards",
+      "frames": [
+        18919,
+        18926,
+        18952,
+        18953,
+        18994
+      ]
+    },
+    {
+      "id": "award-hand-opening-r07",
+      "shot": "train_award_close",
+      "range": [
+        18995,
+        19033
+      ]
+    },
+    {
+      "id": "award-grandstand-r07",
+      "shot": "train_awards_crowd",
+      "range": [
+        19033,
+        19057
+      ]
+    },
+    {
+      "id": "award-metal-ground-r07",
+      "shot": "train_award_close",
+      "range": [
+        19057,
+        19091
       ]
     }
   ],
-  "scope_note": "505 continuous new-request frames and24 cut stills. Opening full0-308 plus cuff387-584 connect to prior R05 cuff308-387. All visual approvals remain false. Source film26754frames remains incomplete. Sparse animation helper verified in actual local C00 and9-rig train scenes; official5.0.1 fresh replay gates apply on GitHub. Courtyard has12 high-risk cut stills;111 sampled local native states passed, continuous40s motion has not been rendered."
+  "scope_note": "16 internal QA tasks, 229 source-indexed frames: 143 actual motion frames and 86 cut stills. No scene has visual approval. This is not the completed26754-frame film. Opening R10 trajectory/reaction handoff was validated and incorporated before publication; shared anatomy R03, Q03 extension R06, cuff handoff R07, C05R10 and C06 standing R09 are frozen. New award hand/crowd/ground motion is96 contiguous frames; original English audio is assembled privately after verified downloads."
 }

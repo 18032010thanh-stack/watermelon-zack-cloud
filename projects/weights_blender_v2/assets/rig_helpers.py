@@ -123,10 +123,9 @@ def profile(name,points_xz,depth,mat,parent=None,bevel=.008,outline=.005):
     if outline:shell(o,outline)
     return o
 
-def tube(name,parent,mat,radii=(.06,.055,.04),outline=.005):
+def tube(name,parent,mat,radii=(.06,.055,.04),outline=.005,count=17,around=16):
     """Continuous deforming tube through shoulder/elbow/wrist or hip/knee/ankle."""
     # 17 rings; corners are smoothed by Hermite interpolation instead of rigid pieces.
-    count=17;around=16
     faces=[]
     for j in range(count-1):
         for i in range(around):
@@ -144,10 +143,11 @@ def hermite(p0,p1,m0,m1,t):
 
 def update_tube(tube,a,b,c):
     a,b,c=map(Vector,(a,b,c));centers=[]
+    start=a+(a-b).normalized()*tube.get('start_extension',0.)
     for j in range(tube['count']):
         u=j/(tube['count']-1)
-        if u<=.5:pt=hermite(a,b,b-a,(c-a)*.48,u*2)
-        else:pt=hermite(b,c,(c-a)*.48,c-b,(u-.5)*2)
+        if u<=.5:pt=hermite(start,b,b-start,(c-start)*.48,u*2)
+        else:pt=hermite(b,c,(c-start)*.48,c-b,(u-.5)*2)
         centers.append(pt)
     for j,center in enumerate(centers):
         tangent=(centers[min(j+1,len(centers)-1)]-centers[max(0,j-1)]).normalized()
@@ -156,12 +156,30 @@ def update_tube(tube,a,b,c):
         axis1=tangent.cross(ref).normalized();axis2=tangent.cross(axis1).normalized()
         u=j/(len(centers)-1);rr=tube['radii']
         radius=(rr[0]*(1-u*2)+rr[1]*u*2) if u<=.5 else rr[1]*(2-u*2)+rr[2]*(u*2-1)
+        if tube.get('radius_profile'):
+            profile=tube['radius_profile'];radius=profile[-1][1]
+            for (ua,ra),(ub,rb) in zip(profile,profile[1:]):
+                if ua<=u<=ub:
+                    f=(u-ua)/(ub-ua);f=f*f*(3-2*f);radius=ra+(rb-ra)*f;break
         for i in range(tube['around']):
             angle=math.tau*i/tube['around'];direction=math.cos(angle)*axis1+math.sin(angle)*axis2
             k=j*tube['around']+i;tube['object'].data.vertices[k].co=center+direction*radius
             if tube['ink']:tube['ink'].data.vertices[k].co=center+direction*(radius+tube['thickness'])
     tube['object'].data.update()
     if tube['ink']:tube['ink'].data.update()
+    for entry in tube.get('surface_lines',[]):
+        points=[];normals=[]
+        for u,angle in entry['path']:
+            row=max(0.,min(tube['count']-1.,u*(tube['count']-1)));a=min(tube['count']-2,int(row));t=row-a
+            ring=(angle%math.tau)/math.tau*tube['around'];i=int(ring);v=ring-i
+            def at(j):return tube['object'].data.vertices[j*tube['around']+i%tube['around']].co.lerp(tube['object'].data.vertices[j*tube['around']+(i+1)%tube['around']].co,v)
+            p=at(a).lerp(at(a+1),t);center=centers[a].lerp(centers[a+1],t);normal=(p-center).normalized()
+            points.append(p+normal*entry.get('offset',.002));normals.append(normal)
+        ob=entry['object']
+        for j,p in enumerate(points):
+            tangent=(points[min(j+1,len(points)-1)]-points[max(0,j-1)]).normalized();cross=tangent.cross(normals[j]).normalized()*entry['width']
+            ob.data.vertices[j*2].co=p-cross;ob.data.vertices[j*2+1].co=p+cross
+        ob.data.update()
 
 def two_bone(a,c,length1,length2,pole):
     a,c,pole=Vector(a),Vector(c),Vector(pole);delta=c-a;distance=delta.length

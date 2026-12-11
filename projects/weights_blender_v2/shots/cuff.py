@@ -918,13 +918,16 @@ def _diagram_paths(frame):
         (493,168,253,410,501,631,78,506,143,70),
         (503,168,253,410,501,631,78,506,143,70),
         (513,260,320,470,547,665,100,584,143,70),
-        (535,260,320,470,547,665,100,584,143,70)],frame)
+        (516,392,457,567,626,688,116,704,143,70),
+        (535,392,457,567,626,688,116,704,143,70)],frame)
     cx=1468;paths=[]
-    def line(name,pts,width=2.2,closed=False,start=390,end=408):paths.append((name,pts,width,closed,start,end))
+    def line(name,pts,width=2.2,closed=False,start=390,end=408):
+        if start<=410 and name!='head':end=min(end,410)
+        paths.append((name,pts,width*1.35,closed,start,end))
     def oval(name,x,y,rx,ry,start=390,end=408,width=2.3):
         line(name,[(x+rx*math.cos(j*math.tau/24),y+ry*math.sin(j*math.tau/24)) for j in range(24)],width,True,start,end)
     # Bald head with ear lobes and a broad moustache.
-    line('head',[(cx-51,head_y+18),(cx-51,head_y-26),(cx-31,head_y-60),(cx+1,head_y-67),(cx+37,head_y-53),(cx+52,head_y-14),(cx+50,head_y+28),(cx+28,head_y+58),(cx-3,head_y+65),(cx-33,head_y+47)],2.5,True,387,405)
+    line('head',[(cx-51,head_y+18),(cx-51,head_y-26),(cx-31,head_y-60),(cx+1,head_y-67),(cx+37,head_y-53),(cx+52,head_y-14),(cx+50,head_y+28),(cx+28,head_y+58),(cx-3,head_y+65),(cx-33,head_y+47)],2.5,True,400,410)
     oval('left ear',cx-53,head_y+8,8,19,397,412);oval('right ear',cx+54,head_y+8,8,19,397,412)
     line('neck left',[(cx-35,head_y+52),(cx-35,shoulder_y-26)],2.1,False,398,412)
     line('neck right',[(cx+35,head_y+52),(cx+35,shoulder_y-26)],2.1,False,398,412)
@@ -952,15 +955,31 @@ def _diagram_paths(frame):
     # Strongman tank, trapezius and large upper-arm contours.
     for side in [-1,1]:
         sx=cx+side*88;hx=cx+side*hand_spread
-        elbow_y=(shoulder_y+hand_y)/2+24;elbow_x=cx+side*(170 if frame<425 else 170)
+        clasp=1-ease((frame-420)/10)
+        elbow_y=interp((shoulder_y+hand_y)/2+24,shoulder_y+127,clasp);elbow_x=cx+side*170
         line('shoulder'+str(side),[(cx+side*39,shoulder_y-28),(sx,shoulder_y-7),(cx+side*135,shoulder_y-4),(cx+side*161,shoulder_y+27),(cx+side*166,shoulder_y+65)],2.6,False,392,405)
-        line('arm outer'+str(side),[(cx+side*166,shoulder_y+65),(elbow_x+side*5,elbow_y),(hx+side*19,hand_y-18)],2.5,False,395,407)
-        line('arm inner'+str(side),[(cx+side*109,shoulder_y+66),(elbow_x-side*31,elbow_y-4),(hx-side*18,hand_y-20)],2.3,False,395,407)
+        outer=[(cx+side*166,shoulder_y+65),(elbow_x+side*5,elbow_y),(hx+side*19,hand_y-18)]
+        inner=[(cx+side*109,shoulder_y+66),(elbow_x-side*31,elbow_y-4),(hx-side*18,hand_y-20)]
+        if clasp:
+            # At F405..420 the forearms fold inward and the fists meet at the
+            # sternum. The elbow is well below the fist, not beside it.
+            folded_outer=[(cx+side*166,shoulder_y+65),(cx+side*174,shoulder_y+111),(cx+side*153,shoulder_y+142),(cx+side*114,shoulder_y+147),(hx+side*10,hand_y+21)]
+            folded_inner=[(cx+side*109,shoulder_y+66),(cx+side*132,shoulder_y+85),(cx+side*91,hand_y+3),(hx+side*11,hand_y-8)]
+            def morph_points(a,b):
+                aa=_stroke_samples(a,len(b))
+                return [(interp(p.x,q[0],clasp),interp(p.y,q[1],clasp)) for p,q in zip(aa,b)]
+            outer=morph_points(outer,folded_outer);inner=morph_points(inner,folded_inner)
+        line('arm outer'+str(side),outer,2.5,False,395,407)
+        line('arm inner'+str(side),inner,2.3,False,395,407)
         line('bicep'+str(side),[(cx+side*164,shoulder_y+66),(cx+side*133,shoulder_y+77),(cx+side*109,shoulder_y+64)],2.1,False,401,411)
         line('deltoid'+str(side),[(sx,shoulder_y-7),(sx+side*15,shoulder_y+10),(sx+side*24,shoulder_y+34)],1.9,False,400,411)
-        line('forearm crease'+str(side),[(elbow_x-side*15,elbow_y-7),(elbow_x-side*8,elbow_y+3),(elbow_x-side*15,elbow_y+13)],1.6,False,402,414)
-        oval('fist'+str(side),hx,hand_y,18,19,408,421,2.3)
-        for j in [-1,0,1]:line('fingers'+str(side)+str(j),[(hx+j*7,hand_y-13),(hx+j*7,hand_y+12)],1.6,False,410,422)
+        crease=[(elbow_x-side*15,elbow_y-7),(elbow_x-side*8,elbow_y+3),(elbow_x-side*15,elbow_y+13)]
+        if clasp:
+            folded=[(cx+side*120,shoulder_y+88),(cx+side*143,shoulder_y+92),(cx+side*130,shoulder_y+115),(cx+side*120,shoulder_y+88)]
+            crease=morph_points(crease,folded)
+        line('forearm crease'+str(side),crease,1.6,False,402,414)
+        oval('fist'+str(side),hx,hand_y,18,23,405,410,2.3)
+        for j in [-1,0,1]:line('fingers'+str(side)+str(j),[(hx+j*7,hand_y-13),(hx+j*7,hand_y+12)],1.6,False,406,410)
         line('torso side'+str(side),[(cx+side*110,shoulder_y+68),(cx+side*91,waist_y-15),(cx+side*100,hip_y-12)],2.4,False,395,408)
     line('tank neck',[(cx-74,shoulder_y-14),(cx-62,shoulder_y+39),(cx-31,shoulder_y+66),(cx,shoulder_y+76),(cx+34,shoulder_y+64),(cx+59,shoulder_y+37),(cx+73,shoulder_y-16)],2.5,False,398,412)
     line('belt top',[(cx-89,waist_y-18),(cx,waist_y-9),(cx+91,waist_y-18)],2.5,False,401,413)
@@ -991,12 +1010,12 @@ def _diagram_paths(frame):
     return paths
 
 
-def _chalk_material():
-    mat=H.material('C01 chalk white geometry','#f8fbef');n=mat.node_tree.nodes;l=mat.node_tree.links
+def _chalk_material(label='line'):
+    mat=H.material('C01 chalk white geometry '+label,'#f8fbef');n=mat.node_tree.nodes;l=mat.node_tree.links
     out=next(q for q in n if q.bl_idname=='ShaderNodeOutputMaterial');em=next(q for q in n if q.bl_idname=='ShaderNodeEmission')
     geo=n.new('ShaderNodeNewGeometry');noise=n.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=1300.;noise.inputs['Detail'].default_value=1.7
     l.new(geo.outputs['Position'],noise.inputs['Vector'])
-    threshold=n.new('ShaderNodeMath');threshold.operation='GREATER_THAN';threshold.inputs[1].default_value=.34;l.new(noise.outputs['Fac'],threshold.inputs[0])
+    threshold=n.new('ShaderNodeMath');threshold.operation='GREATER_THAN';threshold.inputs[1].default_value=0. if label=='detached grains' else .34;l.new(noise.outputs['Fac'],threshold.inputs[0])
     fade=n.new('ShaderNodeMath');fade.operation='MULTIPLY';fade.name='C01 chalk opacity';fade.inputs[1].default_value=1;l.new(threshold.outputs[0],fade.inputs[0])
     trans=n.new('ShaderNodeBsdfTransparent');mix=n.new('ShaderNodeMixShader');l.new(fade.outputs[0],mix.inputs[0]);l.new(trans.outputs[0],mix.inputs[1]);l.new(em.outputs[0],mix.inputs[2]);l.new(mix.outputs[0],out.inputs[0])
     return mat,fade.inputs[1]
@@ -1005,6 +1024,7 @@ def _chalk_material():
 def _build_diagram(ctx):
     root=H.empty('C01 chalk exercise diagram',ctx['viewroot'])
     mat,fade=_chalk_material();ctx['animated_sockets'].append(fade)
+    gritmat,gritfade=_chalk_material('detached grains');ctx['animated_sockets'].append(gritfade)
     # Union of all expression paths guarantees constant topology across poses.
     layout={}
     for frame in [405,420,438,480,500,513]:
@@ -1012,16 +1032,25 @@ def _build_diagram(ctx):
     objects={};count,around=36,6
     faces=[]
     for j in range(count-1):
-        for k in range(around):faces.append((j*around+k,j*around+(k+1)%around,(j+1)*around+(k+1)%around,(j+1)*around+k))
+        base=j*2*around
+        for k in range(around):faces.append((base+k,base+(k+1)%around,base+around+(k+1)%around,base+around+k))
     for name,entry in layout.items():
-        obj=H.mesh_object('C01 chalk '+name,[(0,0,0)]*(count*around),faces,mat,root)
+        # Independent short tube sections can disappear without leaving a
+        # long connector triangle between surviving points of a stroke.
+        obj=H.mesh_object('C01 chalk '+name,[(0,0,0)]*((count-1)*2*around),faces,mat,root)
         objects[name]=obj;ctx['deform_meshes'].append(obj)
-    # Draw/dissolve grit is authored tiny diamond mesh, at actual 3D positions.
+    # Grains detach from actual authored chalk paths. A uniform rectangle of
+    # random specks does not preserve the strongman's dissolving silhouette.
     rng=random.Random(405420);vertices=[];faces=[];particles=[]
-    for i in range(900):
-        px=rng.uniform(1080,1840);py=rng.uniform(100,795);r=rng.uniform(.45,1.5)
-        start=len(vertices);vertices.extend([(0,0,0)]*4);faces.append((start,start+1,start+2,start+3));particles.append((px,py,r,rng.random(),rng.uniform(-1,1)))
-    grit=H.mesh_object('C01 chalk moving grains',vertices,faces,mat,root);ctx['deform_meshes'].append(grit)
+    anchor_paths={entry[0]:entry for entry in _diagram_paths(510)}
+    anchor_samples={name:_stroke_samples(entry[1],count,entry[3]) for name,entry in anchor_paths.items()}
+    names=list(anchor_samples);lengths=[sum((b-a).length for a,b in zip(anchor_samples[name],anchor_samples[name][1:])) for name in names]
+    for name in rng.choices(names,weights=lengths,k=6500):
+        t=rng.random();j=min(count-2,int(t*(count-1)));u=t*(count-1)-j
+        anchor=anchor_samples[name][j].lerp(anchor_samples[name][j+1],u)
+        start=len(vertices);vertices.extend([(0,0,0)]*4);faces.append((start,start+1,start+2,start+3))
+        particles.append((name,t,rng.uniform(.9,2.7),rng.random(),rng.uniform(-1,1),rng.uniform(-1,1),anchor.y,rng.uniform(-3.8,3.8)))
+    grit=H.mesh_object('C01 chalk moving grains',vertices,faces,gritmat,root);ctx['deform_meshes'].append(grit)
     # A transparent blue-dark scrim follows the diagram side of the source.
     scrim=H.material('C01 diagram blue scrim','#233e79');n=scrim.node_tree.nodes;l=scrim.node_tree.links
     out=next(q for q in n if q.bl_idname=='ShaderNodeOutputMaterial');em=next(q for q in n if q.bl_idname=='ShaderNodeEmission')
@@ -1033,35 +1062,56 @@ def _build_diagram(ctx):
     amount=n.new('ShaderNodeMath');amount.operation='MULTIPLY';amount.inputs[1].default_value=0.;l.new(soft.outputs[0],amount.inputs[0]);l.new(amount.outputs[0],mix.inputs[0])
     veil=H.patch('C01 diagram backdrop tint',p,scrim,ctx['viewroot'])
     ctx['animated_sockets'].append(amount.inputs[1])
-    ctx['diagram']={'root':root,'objects':objects,'layout':layout,'count':count,'around':around,'fade':fade,'grit':grit,'particles':particles,'veil':veil,'veil_factor':amount.inputs[1]}
+    ctx['diagram']={'root':root,'objects':objects,'layout':layout,'count':count,'around':around,'fade':fade,'grit_fade':gritfade,'grit':grit,'particles':particles,'anchor_samples':anchor_samples,'veil':veil,'veil_factor':amount.inputs[1]}
 
 
 def _evaluate_diagram(ctx,frame):
     d=ctx['diagram'];paths={p[0]:p for p in _diagram_paths(frame)}
-    dissolve=ease((frame-513)/14);d['fade'].default_value=1-dissolve
+    dissolve=ease((frame-506)/13);d['fade'].default_value=1.
+    d['grit_fade'].default_value=1-ease((frame-520)/6)
     d['veil_factor'].default_value=.23*ease((frame-387)/20)*(1-ease((frame-513)/13))
     H.set_visible(d['root'],frame<528);H.set_visible(d['veil'],frame<528)
+    samples={}
     for name,obj in d['objects'].items():
-        entry=paths.get(name);H.set_visible(obj,entry is not None and frame<528)
+        entry=paths.get(name);H.set_visible(obj,entry is not None and frame<520)
         if entry is None:entry=d['layout'][name]
         _,pts,width,closed,start,end=entry;progress=ease((frame-start)/max(1,end-start))
-        centers=_stroke_samples(pts,d['count'],closed)
-        for j,p in enumerate(centers):
-            direction=(centers[min(j+1,len(centers)-1)]-centers[max(0,j-1)]).normalized()
-            sideways=Vector((-direction.y,direction.x));rr=width*(.87+.13*math.sin(j*7.13+len(name)))
-            if j/(d['count']-1)>progress:rr=0.
-            if dissolve:rr*=max(0,1-dissolve*(1+.5*math.sin(j*5.2+len(name))))
-            for k in range(d['around']):
-                angle=k*math.tau/d['around'];q=p+sideways*(math.cos(angle)*rr)
-                w=_wide_point(q.x,q.y,-.40+math.sin(angle)*rr*(15.6/WIDE_FOCAL_PX))
-                obj.data.vertices[j*d['around']+k].co=w
+        centers=_stroke_samples(pts,d['count'],closed);samples[name]=centers
+        anchor=d['anchor_samples'].get(name,centers)
+        for j,(a,b) in enumerate(zip(centers,centers[1:])):
+            direction=(b-a).normalized();sideways=Vector((-direction.y,direction.x))
+            yy=(anchor[j].y+anchor[j+1].y)*.5
+            facial=name=='head' or any(name.startswith(label) for label in ('eye','pupil','brow','nose','mouth','moustache','left ear','right ear'))
+            torso=name.startswith(('neck','shoulder','arm outer','arm inner','bicep','deltoid','forearm','torso side','tank neck','belt'))
+            # Source F513 keeps the head and torso drawing readable while the
+            # plates and legs have already scattered. Upper-body pieces break
+            # later; the cloud of detached grains does not erase the torso early.
+            start_break=506+(790-yy)*.013+(2. if facial else 2.5 if torso else 0.)
+            destruction=ease((frame-start_break)/4)
+            seed=(math.sin(j*12.9898+sum(ord(c) for c in name)*.78233)*43758.5453)%1
+            rr=width*(.87+.13*math.sin(j*7.13+len(name)))
+            visible=(j/(d['count']-1)<=progress and (destruction==0 or destruction<seed) and frame<520)
+            if not visible:rr=0.
+            # Hairline gaps emerge before pieces detach, rather than fading
+            # an intact continuous drawing until the release frame.
+            inset=.22*destruction
+            ends=[a.lerp(b,inset),b.lerp(a,inset)]
+            for end,p in enumerate(ends):
+                for k in range(d['around']):
+                    angle=k*math.tau/d['around'];q=p+sideways*(math.cos(angle)*rr)
+                    w=_wide_point(q.x,q.y,-.40+math.sin(angle)*rr*(15.6/WIDE_FOCAL_PX))
+                    obj.data.vertices[j*2*d['around']+end*d['around']+k].co=w
         obj.data.update()
-    for i,(px,py,r,seed,wind) in enumerate(d['particles']):
-        onset=(frame-387)/30;draw=frame<433
-        active=(draw and abs(py-(100+onset*400))<140) or dissolve>seed*.78
-        drift=max(0,frame-513)*seed
-        sx=px+drift*(wind*5);sy=py+drift*(seed-1)*3
-        rr=r*(1-dissolve*.7) if active and frame<528 else 0
+    for i,(name,t,r,seed,wind_x,wind_y,anchor_y,jitter) in enumerate(d['particles']):
+        centers=samples.get(name,d['anchor_samples'][name]);j=min(d['count']-2,int(t*(d['count']-1)));u=t*(d['count']-1)-j
+        p=centers[j].lerp(centers[j+1],u)
+        entry=paths.get(name,d['layout'].get(name));progress=ease((frame-entry[4])/max(1,entry[5]-entry[4]))
+        drawing=frame<433 and .005<progress<.995 and abs(t-progress)<.17 and seed<.6
+        release=506+(790-anchor_y)*.013+seed*2-1
+        age=max(0,frame-release);detached=frame>=release
+        drift=age*(.75+seed*1.6)
+        sx=p.x+jitter+drift*wind_x*1.6;sy=p.y+jitter*.6+drift*wind_y
+        rr=r*(.65+.35*seed) if (drawing or detached) and frame<526 else 0
         for j,(dx,dy) in enumerate([(0,-1),(1,0),(0,1),(-1,0)]):d['grit'].data.vertices[i*4+j].co=_wide_point(sx+dx*rr,sy+dy*rr,-.38)
     d['grit'].data.update()
 
@@ -1075,7 +1125,9 @@ def _wide_hand(ctx,frame):
     rig['palm'].location=(0,0,0);rig['palm'].scale=(1,1,1)
     bpy.context.view_layer.update()
     def w(p,depth=-.70):return _wide_point(p[0],p[1]+dy,depth)
-    sections=[(375,390,0,-54,.15),(421,385,0,-69,.18),(468,385,0,-69,.22),(523,383,8,-65,.24),(580,379,20,-67,.23),(638,393,25,-61,.20)]
+    # A continuous dorsal loft widens gradually from the narrow wrist into
+    # the knuckles. It also covers the finger roots, avoiding floating forks.
+    sections=[(355,399,0,-45,.22),(406,389,0,-58,.27),(468,379,6,-56,.30),(535,369,16,-57,.30),(604,378,24,-69,.27),(667,405,25,-58,.24)]
     palm=rig['palm'];around=32
     for k,(cx,cy,dx,dy2,depth) in enumerate(sections):
         for j in range(around):
@@ -1088,17 +1140,47 @@ def _wide_hand(ctx,frame):
         tube['radii']=rr;tube['thickness']=.023 if not rounded else .018;inv=tube['object'].matrix_world.inverted();pp=[inv@w(p,depth) for p in pts]
         if rounded:rounded_finger(tube,pp[0],pp[1],pp[-1],pp[2] if len(pp)==4 else None)
         else:H.update_tube(tube,*pp)
-    tube_pose(rig['forearm'],[(388,390),(132,425),(-250,446)],(.28,.40,.46),False)
-    tube_pose(rig['wrist'],[(369,391),(410,387),(461,386)],(.26,.29,.32),False)
-    closed=[[(576,341),(638,365),(659,410),(626,455)],[(606,345),(679,387),(685,433),(649,476)],[(651,368),(709,408),(705,449),(674,484)],[(682,393),(735,426),(723,459),(695,478)]]
+    tube_pose(rig['forearm'],[(350,400),(132,425),(-250,446)],(.22,.40,.46),False)
+    tube_pose(rig['wrist'],[(341,402),(382,398),(428,388)],(.21,.24,.27),False)
+    closed=[[(584,333),(638,365),(659,410),(626,455)],[(614,340),(679,387),(685,433),(649,476)],[(647,364),(709,408),(705,449),(674,484)],[(671,388),(735,426),(723,459),(695,478)]]
+    partial=[[(584,333),(680,344),(779,372),(842,413)],[(614,340),(685,365),(752,402),(800,438)],[(647,364),(709,396),(735,432),(735,461)],[(671,388),(720,414),(723,453),(700,477)]]
     opened=[[(583,352),(684,340),(774,324),(844,326)],[(609,375),(700,365),(783,350),(849,354)],[(635,393),(713,387),(779,379),(816,387)],[(652,410),(705,409),(754,405),(783,418)]]
+    finger_weights=[]
     for i,finger in enumerate(rig['fingers']):
-        pts=[(interp(a[0],b[0],opening),interp(a[1],b[1],opening)) for a,b in zip(closed[i],opened[i])]
-        rr=(.087,.086,.075) if i<2 else (.081,.079,.066)
+        # F517 still grips the rim. At F518 the index and middle fingers
+        # already reach forward while the two outer fingers finish unfolding.
+        amount=ease((frame-(517+.15*i))/(1.+.15*i));finger_weights.append(amount)
+        # In the source's one-frame opening pose the longer fingers have
+        # reached forward but their tips still bend down. They straighten on
+        # the next frame; a direct blend to the flat end pose makes a fan.
+        reach=ease(frame-517);straighten=ease(frame-518)
+        reached=[(interp(a[0],b[0],reach),interp(a[1],b[1],reach)) for a,b in zip(closed[i],partial[i])]
+        pts=[(interp(a[0],b[0],straighten),interp(a[1],b[1],straighten)) for a,b in zip(reached,opened[i])]
+        base_rr=(.087,.086,.075) if i<2 else (.081,.079,.066)
+        open_rr=(.082,.076,.062) if i<2 else (.074,.068,.055) if i==2 else (.066,.060,.050)
+        rr=tuple(interp(a,b,amount) for a,b in zip(base_rr,open_rr))
         tube_pose(finger['tube'],pts,rr,depth=-.87-i*.025)
         H.set_visible(rig['nails'][i],False)
-    thumb_closed=[(519,405),(555,465),(597,501)]
-    thumb_open=[(520,414),(560,458),(616,493)]
+    ctx['wide_finger_open_weights']=finger_weights
+    # Three narrow surface ribbons follow the actual finger tubes. They mark
+    # the skin creases between adjoining extended fingers instead of merging
+    # the hand into one unbroken white shape.
+    for i,(ribbon,finger) in enumerate(zip(ctx['wide_finger_seams'],rig['fingers'][1:])):
+        tube=finger['tube'];obj=tube['object'];around=tube['around'];count=tube['count']
+        centers=[sum((obj.data.vertices[j*around+k].co for k in range(around)),Vector())/around for j in range(count)]
+        transform=ctx['viewroot'].matrix_world.inverted()@obj.matrix_world
+        H.set_visible(ribbon,finger_weights[i+1]>.3)
+        for k,j in enumerate(range(4,16)):
+            tangent=(centers[min(j+1,count-1)]-centers[max(0,j-1)]).normalized()
+            normal=Vector((0,-.95,.35));normal=(normal-tangent*normal.dot(tangent)).normalized()
+            radius=sum((obj.data.vertices[j*around+l].co-centers[j]).length for l in range(around))/around
+            p=centers[j]+normal*(radius+.005)
+            width=.0068*math.sin(math.pi*(k+.3)/12)*finger_weights[i+1]
+            side=tangent.cross(normal).normalized()*width
+            ribbon.data.vertices[k*2].co=transform@(p-side);ribbon.data.vertices[k*2+1].co=transform@(p+side)
+        ribbon.data.update()
+    thumb_closed=[(548,434),(567,477),(604,501)]
+    thumb_open=[(548,434),(574,465),(616,493)]
     tpts=[(interp(a[0],b[0],opening),interp(a[1],b[1],opening)) for a,b in zip(thumb_closed,thumb_open)]
     tube_pose(rig['thumb'],tpts,(.115,.104,.087),depth=-1.0)
     mid,tip=w(tpts[1],-1),w(tpts[2],-1);direction=(tip-mid).normalized();normal=Vector((0,-1,0));side=normal.cross(direction).normalized()
@@ -1116,7 +1198,12 @@ def _build_wide(ctx):
     H.box('C01 wide latch inset',(-.40,-.115,0),(.60,.015,.12),ctx['letters'],lever,.008,.004)
     for zz in [-.19,.19]:H.sphere('C01 wide latch barrel',(-.02,-.01,zz),(.14,.13,.10),ctx['metal'],lever,.009,16,10)
     ctx['wide_lever']=lever
-    ctx['wide_objects']=_descendants(ctx['wide_background'])+_descendants(ctx['diagram']['root'])+[ctx['diagram']['veil']]+_descendants(ctx['wide_lever'])
+    crease=H.material('C01 extended finger crease','#62586f');seams=[]
+    for i in range(3):
+        mesh=H.mesh_object('C01 extended finger seam '+str(i),[(0,0,0)]*24,[(2*j,2*j+1,2*j+3,2*j+2) for j in range(11)],crease,ctx['viewroot'])
+        seams.append(mesh);ctx['deform_meshes'].append(mesh)
+    ctx['wide_finger_seams']=seams
+    ctx['wide_objects']=_descendants(ctx['wide_background'])+_descendants(ctx['diagram']['root'])+[ctx['diagram']['veil']]+_descendants(ctx['wide_lever'])+seams
     for o in ctx['wide_objects']:o.hide_render=True;o.hide_viewport=True
 
 
@@ -1148,7 +1235,7 @@ def _evaluate_wide(ctx,frame):
         obj.location=_wide_point(620+velocity[0]*300,700+age*280,0)
         obj.rotation_euler=(age*5+i*.7,age*3,age*6);obj.scale=(.65,.65,.65)
     bpy.context.view_layer.update()
-    return {'source_frame':frame,'coverage':'wide hand, exercise diagram and release','hand_open_weight':opening,'fall_start_source_frame':526,'fall_frame_age':fall,
+    return {'source_frame':frame,'coverage':'wide hand, exercise diagram and release','hand_open_weight':opening,'individual_finger_open_weights':ctx['wide_finger_open_weights'],'fall_start_source_frame':526,'fall_frame_age':fall,
             'visual_approved':False,'contact_status':'source-conformed grip, visual review required'}
 
 
