@@ -40,6 +40,32 @@ def _hex(s):
     return tuple(int(s[i:i + 2], 16) / 255 for i in (0, 2, 4))
 
 
+def vertical_grade(name, stops, z_min=0., z_max=2.75):
+    """Soft wall/window value variation in world Z, independent of actor color."""
+    mat=emission(name,_hex(stops[0][1]))
+    nodes=mat.node_tree.nodes
+    if nodes.get('ArchitectureHeight'):
+        return mat
+    geo=nodes.new('ShaderNodeNewGeometry')
+    xyz=nodes.new('ShaderNodeSeparateXYZ');xyz.name='ArchitectureHeight'
+    map_z=nodes.new('ShaderNodeMapRange');map_z.clamp=True
+    map_z.inputs['From Min'].default_value=z_min
+    map_z.inputs['From Max'].default_value=z_max
+    ramp=nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.interpolation='EASE'
+    while len(ramp.color_ramp.elements)>1:ramp.color_ramp.elements.remove(ramp.color_ramp.elements[-1])
+    for i,(position,color) in enumerate(stops):
+        element=ramp.color_ramp.elements[0] if i==0 else ramp.color_ramp.elements.new(position)
+        element.position=position
+        element.color=tuple(_linear(v) for v in _hex(color))+(1.,)
+    links=mat.node_tree.links
+    links.new(geo.outputs['Position'],xyz.inputs[0])
+    links.new(xyz.outputs['Z'],map_z.inputs['Value'])
+    links.new(map_z.outputs[0],ramp.inputs['Fac'])
+    links.new(ramp.outputs['Color'],next(n for n in nodes if n.type=='EMISSION').inputs['Color'])
+    return mat
+
+
 def polygon(name, points, mat, y=.8):
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata([(x, y, z) for x, z in points], [], [tuple(range(len(points)))])
@@ -85,7 +111,10 @@ def import_asset(model, name, x=0, z=0, y=.25, height=None, width=None,
     meshes = [o for o in added if o.type == 'MESH']
     if not meshes:
         raise ValueError(f'GLB has no meshes: {path}')
-    coords = [o.matrix_world @ v.co for o in meshes for v in o.data.vertices]
+    # Child door/drawer matrices must be captured before their parent mesh is
+    # changed, otherwise a parent's baked transform can be applied twice/lost.
+    worlds={o:o.matrix_world.copy() for o in meshes}
+    coords = [worlds[o] @ v.co for o in meshes for v in o.data.vertices]
     lo = Vector(tuple(min(v[i] for v in coords) for i in range(3)))
     hi = Vector(tuple(max(v[i] for v in coords) for i in range(3)))
     dims = hi - lo
@@ -99,7 +128,7 @@ def import_asset(model, name, x=0, z=0, y=.25, height=None, width=None,
     mats = [emission(name+'_face',rgb), emission(name+'_top',tuple(min(1,v*1.15) for v in rgb)),
             emission(name+'_side',tuple(v*.78 for v in rgb))]
     for ob in meshes:
-        world = ob.matrix_world.copy()
+        world = worlds[ob]
         ob.parent = None
         ob.data = ob.data.copy()
         ob.data.transform(Matrix.Scale(scale,4) @ Matrix.Translation(-base) @ world)
@@ -132,6 +161,7 @@ def _duplicate(root, name, x, z=0):
 
 
 def _architecture_slab(name, width=1.8, height=.44, color='68625E'):
+    """Broken structural concrete with beveled edges and hairline fractures."""
     root = _empty(name)
     outline = [(-width/2,-height/2),(width/2-.12,-height/2),
                (width/2,height/2-.06),(width/2-.05,height/2),
@@ -142,21 +172,91 @@ def _architecture_slab(name, width=1.8, height=.44, color='68625E'):
                                 (width/2-.05,height/2),(-width/2+.13,height/2)],
                    emission('slab_edge',_hex('8D8279')),y=-.17)
     line.parent = root
+    face = polygon(name+'_upper_facet',
+                   [(-width/2+.13,height/2-.03),(width/2-.05,height/2-.03),
+                    (width/2-.12,height*.11),(-width/2+.04,height*.14)],
+                   emission('slab_facet',_hex('746D63')),y=-.155)
+    face.parent=root
+    lower = polygon(name+'_lower_edge',
+                    [(-width/2,-height/2),(width/2-.12,-height/2),
+                     (width/2-.10,-height/2+.025),(-width/2+.025,-height/2+.025)],
+                    emission('slab_lower_edge',_hex('30261D')),y=-.175)
+    lower.parent=root
+    # These are cracks in structural concrete, not small freestanding props.
+    for i,fx in enumerate([-.19,.27]):
+        x=width*fx
+        pts=[(x-.035,height*.48),(x+.025,height*.16),(x-.02,-height*.06),
+             (x+.03,-height*.45)]
+        _line_path(name+'_crack_'+str(i),pts,.012,root,emission('crack',_hex('30271F')),y=-.19)
+    return root
+
+
+def _line_path(name, points, width, parent, mat, y=-.19):
+    """Narrow planar segments so fracture width stays stable at a side camera."""
+    for i,(a,b) in enumerate(zip(points[:-1],points[1:])):
+        dx,dz=b[0]-a[0],b[1]-a[1]
+        length=max(.0001,math.hypot(dx,dz))
+        nx,nz=-dz/length*width/2,dx/length*width/2
+        ob=polygon(name+'_'+str(i),[(a[0]+nx,a[1]+nz),(b[0]+nx,b[1]+nz),
+                                   (b[0]-nx,b[1]-nz),(a[0]-nx,a[1]-nz)],mat,y=y)
+        ob.parent=parent
+
+
+def _stone_fragment(name,width,height,index):
+    """Irregular architectural rubble, repeatable without random process state."""
+    root=_empty(name)
+    jitter=.035*math.sin(index*2.17)
+    outline=[(-.50,-.24),(-.31,-.50),(.24+jitter,-.46),(.49,-.18),
+             (.44,.28),(.14-jitter,.50),(-.32,.43),(-.51,.12)]
+    points=[(x*width,z*height) for x,z in outline]
+    tones=['70685B','655D54','807566','5D574E','746D61','8A7C67']
+    base=_hex(tones[index%len(tones)])
+    border=polygon(name+'_outline',points,emission('stone_outline',_hex('352A21')),y=-.13)
+    border.parent=root
+    front=polygon(name+'_face',[(x*.95,z*.95)for x,z in points],
+                  emission('stone_'+str(index%6),base),y=-.145)
+    front.parent=root
+    facet=polygon(name+'_facet',[points[0],points[6],points[7],(-width*.20,height*.05)],
+                  emission('stone_dark_'+str(index%6),tuple(c*.81 for c in base)),y=-.155)
+    facet.parent=root
+    _line_path(name+'_rim',[points[4],points[5],points[6]],.012,root,
+               emission('stone_rim',_hex('9B8A73')),y=-.16)
+    fracture=[(points[5][0],points[5][1]),(-width*.03,height*.12),
+              (width*.07,-height*.05),(points[1][0],points[1][1])]
+    _line_path(name+'_fracture',fracture,.014,root,emission('crack',_hex('30271F')),y=-.17)
+    root['fragment_half_height']=height*.50
+    root['fragment_half_width']=width*.51
     return root
 
 
 def _pile(name):
     root = _empty(name)
-    pieces = [(-.52,.18,1.1,.37,-.10),(.38,.2,1.0,.42,.18),
-              (-.26,.58,1.25,.4,.16),(.48,.68,.68,.5,-.24),
-              (-.2,1.02,1.3,.42,-.1),(.2,1.4,.8,.42,.32),
-              (-.33,1.75,1.0,.4,.1),(.3,2.05,.9,.4,-.25),
-              (-.08,2.43,1.25,.4,.08)]
+    pieces = [(-.56,.18,.65,.35,-.10),(.35,.20,.75,.39,.18),
+              (-.26,.48,.85,.53,.19),(.51,.64,.62,.50,-.24),
+              (-.48,.91,.70,.61,-.19),(.08,1.15,.78,.48,.30),
+              (.51,1.43,.65,.55,-.28),(-.32,1.50,.72,.55,-.18),
+              (-.52,1.96,.65,.53,.28),(.17,2.05,.79,.58,-.15),
+              (.48,2.48,.71,.52,-.21),(-.24,2.58,.82,.48,.12)]
     for i,(x,z,w,h,a) in enumerate(pieces):
-        piece = _architecture_slab(name+str(i),w,h,'625B56' if i%2 else '746B61')
+        piece = _stone_fragment(name+'_stone_'+str(i),w,h,i)
         piece.parent = root
-        piece.location = (x,0,z)
+        piece.location = (x,.025*(i%3),z)
         piece.rotation_euler[1] = -a
+    # Short brick courses embedded within the collapsed wall, preserving the
+    # source's mixture of concrete and red masonry instead of uniform bars.
+    for i,(x,z,a) in enumerate([(-.24,.25,.12),(-.16,.88,-.22),(.24,1.57,.13),(-.29,2.24,-.16)]):
+        group=_empty(name+'_brick_course_'+str(i));group.parent=root
+        group.location=(x,.11,z);group.rotation_euler[1]=-a
+        group['fragment_half_height']=.1
+        group['fragment_half_width']=.375
+        for j in range(3):
+            bx=(j-1)*.25
+            brick=rectangle(name+'_brick_'+str(i)+'_'+str(j),bx,0,.235,.17,
+                            emission('masonry_'+str(j%2),_hex('925631' if j%2 else 'A16A40')),y=-.14)
+            brick.parent=group
+            rim=rectangle(name+'_mortar_'+str(i)+'_'+str(j),bx,.08,.235,.012,
+                          emission('mortar',_hex('BB9771')),y=-.16)
+            rim.parent=group
     return root
 
 
@@ -164,8 +264,9 @@ def _fire(name,x,z,size,phase):
     root = _empty(name)
     root.location = (x,-.035,z)
     colors = ['B52A0C','F56208','FFAE13','FFE576']
-    profiles = [(-.52,0),(-.46,.25),(-.3,.55),(-.2,.24),(-.1,.88),
-                (.08,.61),(.16,1.13),(.32,.76),(.41,.35),(.52,.12),(.5,0)]
+    profiles = [(-.57,0),(-.54,.22),(-.43,.47),(-.36,.30),(-.24,.72),
+                (-.15,.52),(-.08,.95),(.08,.72),(.10,.48),(.22,.86),
+                (.38,.61),(.42,.34),(.56,.16),(.57,0)]
     children=[]
     for i,color in enumerate(colors):
         fac=1-i*.20
@@ -183,9 +284,11 @@ def build_environment(lane_id, config=None):
         lane=['madness','obsession','discipline','motivation'][int(lane)]
     config = config or {}
     exit_x = LANES[lane]
-    env={'lane':lane,'props':{},'fires':[],'embers':[],'exit_x':exit_x}
-    wall=emission('wall',_hex('432F24')); low=emission('lowwall',_hex('35281E'))
-    dark=emission('windowframe',_hex('231712')); glass=emission('windowglass',_hex('453641'))
+    env={'lane':lane,'props':{},'fires':[],'embers':[],'impact_chips':[],'exit_x':exit_x}
+    wall=vertical_grade('wall',[(0.,'3E2D23'),(.32,'432F24'),(.65,'432F24'),(1.,'241913')])
+    low=vertical_grade('lowwall',[(0.,'32241C'),(.45,'372A21'),(1.,'3C2C22')],0.,.85)
+    dark=emission('windowframe',_hex('231712'))
+    glass=vertical_grade('windowglass',[(0.,'49373D'),(.55,'453641'),(1.,'342936')],.9,2.25)
     trim=emission('trim',_hex('69513A'))
     # Long wall and floor are architecture. Outside is separate from hallway.
     rectangle('outside',40,1.3,110,8,emission('outside',_hex('17131B')),y=3)
@@ -198,22 +301,23 @@ def build_environment(lane_id, config=None):
         rgb=tuple(v*k+.017*(1-k) for v in _hex('503C31'))
         rectangle('floor_band_'+str(i),40,z,110,.07,emission('floor_band_'+str(i),rgb),y=-.8)
     rectangle('floor_top',40,.0,110,.025,emission('floorlight',_hex('9C8D77')),y=-.9)
-    for i in range(-2,math.ceil(exit_x/4.65)):
-        x=1.8+i*4.65
+    for i in range(0,math.ceil(exit_x/4.65)):
+        x=2.05+i*4.65
         if x>exit_x-1.1:continue
         rectangle('window_frame_'+str(i),x,1.55,1.6,1.27,dark,y=1.8)
         rectangle('window_pane_'+str(i),x,1.55,1.43,1.12,glass,y=1.77)
         rectangle('window_mullion_v_'+str(i),x,1.55,.035,1.12,trim,y=1.74)
         rectangle('window_mullion_h_'+str(i),x,1.55,1.43,.025,trim,y=1.74)
     # Genuine imported furnishings, normalised uniformly and instanced.
-    table=import_asset('table','table_master',x=.7,height=.59,tint='765235')
-    chair=import_asset('chair','chair_master',x=1.65,height=.68,tint='807C72',rotation=math.pi/2)
-    cabinet=import_asset('cabinetBedDrawer','cabinet_master',x=2.84,height=.58,tint='858184')
-    _duplicate(cabinet,'cabinet_upper_0',2.84,.58)
-    shelves=import_asset('bookcaseOpen','shelf_master',x=7.6,height=1.37,tint='5F4C3C')
-    for n in range(-2,math.ceil(exit_x/6.4)):
+    table=import_asset('table','table_master',x=1.05,height=.59,tint='765235')
+    chair=import_asset('chair','chair_master',x=2.0,height=.68,tint='807C72',rotation=math.pi/2)
+    cabinet=import_asset('kitchenCabinetDrawer','cabinet_master',x=3.19,height=.58,tint='858184')
+    _duplicate(cabinet,'cabinet_upper_0',3.19,.58)
+    _duplicate(table,'table_right_0',4.4)
+    shelves=import_asset('bookcaseOpen','shelf_master',x=7.95,height=1.37,tint='5F4C3C')
+    for n in range(0,math.ceil(exit_x/6.4)):
         if n==0:continue
-        x=.7+n*6.4
+        x=1.05+n*6.4
         if x>exit_x-2.5:continue
         _duplicate(table,'table_'+str(n),x)
         _duplicate(chair,'chair_'+str(n),x+.95)
@@ -237,6 +341,10 @@ def build_environment(lane_id, config=None):
     elif lane=='obsession':
         env['props']['pile_first']=_pile('first_pile')
         env['props']['pile_second']=_pile('second_pile')
+        for i in range(8):
+            chip=_stone_fragment('impact_chip_'+str(i),.035+(i%3)*.015,.035+(i%2)*.02,i)
+            env['impact_chips'].append(chip)
+            _visible(chip,False)
     elif lane=='discipline':
         env['props']['slab']=_architecture_slab('discipline_slab',1.8,.4)
         env['props']['fulcrum']=_architecture_slab('fulcrum',.33,.3)
@@ -251,7 +359,7 @@ def build_environment(lane_id, config=None):
         env['props']['beam']=_architecture_slab('ceiling_beam',3.7,.35,'534D45')
     for obj in env['props'].values():_visible(obj,False)
     # Animated stylized flames; absolute-time evaluation, no physics reset.
-    positions=[(.9,.6,.51),(5.2,.0,.68),(9.0,.0,.45),(13.0,.0,.65),(17.4,.0,.52),
+    positions=[(1.25,.6,.51),(5.2,.0,.68),(9.0,.0,.45),(13.0,.0,.65),(17.4,.0,.52),
                (22.1,.0,.57),(26.0,.0,.63),(30.2,.0,.50),(34.8,.0,.65),
                (39.8,.0,.48),(44.4,.0,.67),(48.0,.0,.54),(52.6,.0,.6),
                (57.0,.0,.64),(62.0,.0,.56),(66.2,.0,.61)]
@@ -277,8 +385,13 @@ def update_environment(env, pose, t):
         ob=env['props'].get(key)
         if ob is None:continue
         visible=state.get('visible',True)
+        # Keep the first pile's fallen structural pieces as persistent debris;
+        # the second pile has an independent state and never inherits this.
+        if key=='pile_first' and state.get('destruction',0)>=.999:
+            visible=True
         _visible(ob,visible)
-        ob.location=(float(state.get('x',0)),float(state.get('y',-.18)),float(state.get('z',0)))
+        ob.location=(float(state.get('x',0)),float(state.get('y',-.18)),
+                     float(state.get('z',0))+float(state.get('drop',0)))
         ob.rotation_euler[1]=-float(state.get('angle',0))
         scale=state.get('scale',1.)
         ob.scale=(scale,scale,scale) if isinstance(scale,(int,float)) else tuple(scale)
@@ -294,12 +407,34 @@ def update_environment(env, pose, t):
                     child['_rest_x']=child.location.x
                     child['_rest_z']=child.location.z
                     child['_rest_angle']=child.rotation_euler[1]
-                child.location.x=child['_rest_x']+(1 if i%2 else -1)*amount*(.7+i*.08)
-                child.location.z=max(.1,child['_rest_z']*(1-amount))
-                child.rotation_euler[1]=child['_rest_angle']+amount*(i%3-1)*.7
+                turn=child['_rest_angle']+amount*(i%5-2)*.46
+                half_w=child.get('fragment_half_width',.3)
+                half_h=child.get('fragment_half_height',.2)
+                resting_z=abs(math.sin(turn))*half_w+abs(math.cos(turn))*half_h+.015*(i%3)
+                child.location.x=child['_rest_x']+(1 if i%2 else -1)*amount*(.45+i*.08)
+                child.location.z=child['_rest_z']*(1-amount)+resting_z*amount+.21*math.sin(math.pi*amount)
+                child.rotation_euler[1]=turn
+    punch=pose.get('events',{}).get('punch',{})
+    phase=float(punch.get('phase',0)) if isinstance(punch,dict) else 0.
+    # Emit chips only after fist contact. Absolute phase makes recovery/shards
+    # identical to an uninterrupted timeline without a mutable particle cache.
+    active=isinstance(punch,dict) and .31<=phase<=.75 and 'point' in punch
+    for i,chip in enumerate(env['impact_chips']):
+        _visible(chip,active)
+        if active:
+            age=(phase-.31)/.44
+            x,z=punch['point'];direction=1 if t<24 else -1
+            chip.location=(x+direction*(.04+age*(.13+.065*i)),.015,
+                           z+.04+age*(.15+.06*(i%4))-age*age*.62)
+            chip.rotation_euler[1]=age*(i-3)*1.15
+            s=max(.25,1-age*.75)
+            chip.scale=(s,s,s)
     for fire in env['fires']:
         phase=fire['phase']
         root=fire['root']
+        # The first source frame has a small tabletop flame; the larger floor
+        # fire enters later as the runners progress down the hallway.
+        _visible(root,not (abs(fire['base'][0]-5.2)<.01 and t<1.))
         root.scale=(.94+.08*math.sin(t*13+phase),1.,.90+.15*math.sin(t*11+phase))
         for i,ch in enumerate(fire['children']):
             ch.rotation_euler[1]=.07*math.sin(t*8+phase+i*.8)

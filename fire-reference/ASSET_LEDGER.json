@@ -19,17 +19,17 @@
       "license_file": "assets/KENNEY_FURNITURE_CC0.txt"
     },
     {
-      "id": "cabinetBedDrawer",
-      "file": "assets/models/cabinetBedDrawer.glb",
-      "bytes": 16088,
-      "sha256": "e3dfd2e120af3d4d29b66509e317452cd15bd3f57ac8945575462c582adc6de8",
+      "id": "kitchenCabinetDrawer",
+      "file": "assets/models/kitchenCabinetDrawer.glb",
+      "bytes": 15384,
+      "sha256": "6f784807e3cadb15b4d2d3db726d93357ea5e6c4f2b6e4c9c064048a2d1d9cfc",
       "license": "CC0-1.0",
-      "verified": "Downloaded file hash checked. Imported successfully into Blender 4.3.2 without rendering; GitHub Blender 5.0.1 proof remains to run.",
+      "verified": "Original file copied from verified Kenney archive; source preview inspected; Blender 4.3.2 import and environment evaluation passed without local render. GitHub 5.0.1 image comparison pending.",
       "author": "Kenney",
       "source_url": "https://kenney.nl/assets/furniture-kit",
       "download_url": "https://github.com/WaviestSun/atelier-packs/releases/download/packs-2/kenney_furniture-kit.zip",
       "pack_sha256": "e67652d0932cee41683f74711c03d3e192a2af9979ef8e6b237711f5482d46b0",
-      "source_path": "Models/GLTF format/cabinetBedDrawer.glb",
+      "source_path": "Models/GLTF format/kitchenCabinetDrawer.glb",
       "modifications": "Original GLB bytes unchanged. Scene applies uniform scale, placement, and low contrast material override.",
       "license_file": "assets/KENNEY_FURNITURE_CC0.txt"
     },
@@ -88,5 +88,20 @@
     "The official Kenney download link returned HTTP 403. The publicly redistributed unchanged CC0 archive was acquired and its hash matched the published value; the embedded original author license was verified.",
     "A supplemental download from Hidencod/tge-assets was rejected by automatic approval review. None of its model bytes were created or used.",
     "The lever source was acquired instead from the original KayKit author repository at an immutable commit, with its CC0 license."
-  ]
+  ],
+  "architectural_photo_reference": {
+    "title": "Informatics General corridor at night",
+    "author": "Jonathan Schilling",
+    "date": "October 1983",
+    "url": "https://commons.wikimedia.org/wiki/File:Informatics_General_corridor_at_night.jpg",
+    "license": "CC-BY-SA-4.0",
+    "use": "Visually inspected architectural and lighting reference only. No photograph pixels are used as scene textures.",
+    "influence": [
+      "Repeated vertical partition and door-jamb rhythm",
+      "Clear continuous walking strip",
+      "Dim furniture silhouettes separated from the walking path",
+      "Value contrast between dark foreground and lighter corridor depth"
+    ],
+    "limits": "Brown palette, crossbar windows and side-view composition come from the supplied video. This photograph is not represented as the original location or a photogrammetry source."
+  }
 }

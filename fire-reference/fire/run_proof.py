@@ -30,6 +30,7 @@ def main():
       'run_id':os.environ.get('GITHUB_RUN_ID'),'run_attempt':os.environ.get('GITHUB_RUN_ATTEMPT'),
       'elapsed_s':round(time.monotonic()-started,3),'file':result.name,
       'sha256':hashlib.sha256(result.read_bytes()).hexdigest(),
+      'font_sha256':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in Path('/usr/share/fonts/truetype/dejavu').glob('DejaVuSans*.ttf')},
       'audio':'not included in image proof','quality_status':'AWAITING_VISUAL_REVIEW'}
     (output/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
     print(json.dumps(receipt,indent=2))

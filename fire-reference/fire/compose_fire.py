@@ -112,15 +112,15 @@ def lane_overlays(im,lane,frame,state=None):
     d.ellipse((16,17,30,31),fill=color,outline='#1C140E',width=1)
     overlay_text(im,label,36,4,30,color,3,tracking=1.2)
     if lane=='obsession' and frame>=1483:
-        overlay_text(im,'1ST',988,4,32,'#FFDA63',3,False,alpha=rank_fade(frame,1483))
+        overlay_text(im,'· 1ST',258,4,30,'#FFB1B1',3,False,alpha=rank_fade(frame,1483))
     if lane=='madness' and frame>=2413:
-        overlay_text(im,'2ND',984,4,32,'#E3E2E5',3,alpha=rank_fade(frame,2413))
+        overlay_text(im,'· 2ND',232,4,30,'#E5F3A4',3,alpha=rank_fade(frame,2413))
     if lane=='discipline' and frame>=2692:
-        overlay_text(im,'3RD  ·  1 SAVED',742,4,30,'#E4B487',3,alpha=rank_fade(frame,2692))
+        overlay_text(im,'· 3RD · 1 SAVED',252,4,30,'#AAD3FF',3,alpha=rank_fade(frame,2692))
     if lane=='motivation' and frame>=2370:
         crossings=[2370,2490,2550,2670,2695,2890]
         n=sum(frame>=i for i in crossings)
-        overlay_text(im,f'{n} SAVED',904,4,29,'#FBEFA6',3)
+        overlay_text(im,f'· {n} SAVED',218,4,29,'#FBEFA6',3)
     dialog=screen_dialogue(lane,t)
     if dialog:
         overlay_text(im,dialog,570,57,25,'#FFFFFF',3,True)

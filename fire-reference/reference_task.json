@@ -1,7 +1,7 @@
 {
   "task_id": "fire-reference-20261211",
   "mode": "stills",
-  "revision": 1,
+  "revision": 2,
   "fps": 60,
   "duration_s": 48.5,
   "frame_count": 2910,
@@ -16,7 +16,12 @@
     "motivation"
   ],
   "proof_frames": [
-    0
+    0,
+    945,
+    1380,
+    1698,
+    2388,
+    2909
   ],
   "engine": "BLENDER_EEVEE",
   "taa_samples": 16,

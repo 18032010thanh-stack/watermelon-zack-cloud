@@ -97,11 +97,13 @@ class StickFigure:
             _disc(vertices,faces,p['head'],head_radius*1.08,y+.012,40)
         self._set('glow',vertices,faces,pose.get('glow_color','FDC325'))
         vertices=[];faces=[]
-        for path in far_paths:_stroke(vertices,faces,path,radius,y+.006)
+        for index,path in enumerate(far_paths):
+            path_y=.03 if index==0 and pose.get('pinned_leg') in ('l','both') else y+.006
+            _stroke(vertices,faces,path,radius,path_y)
         self._set('far',vertices,faces,color if outline else far)
         vertices=[];faces=[]
         for index,path in enumerate(near_paths):
-            path_y=.03 if index==1 and pose.get('pinned_leg')=='r' else y
+            path_y=.03 if index==1 and pose.get('pinned_leg') in ('r','both') else y
             _stroke(vertices,faces,path,radius,path_y)
         self._set('near',vertices,faces,color)
         vertices=[];faces=[]
@@ -109,17 +111,19 @@ class StickFigure:
             for path in far_paths+near_paths:_stroke(vertices,faces,path,radius*.48,y-.006)
         self._set('outline_inner',vertices,faces,'171218')
         vertices=[];faces=[]
-        _disc(vertices,faces,p['head'],head_radius*1.025,y-.008,40)
-        self._set('head_border',vertices,faces,color if outline or glow else '302A2B')
+        _disc(vertices,faces,p['head'],head_radius,y-.008,40)
+        light_rim='D6CFD0' if color=='A59DA2' else ''.join(f'{round(int(color[i:i+2],16)*.65+255*.35):02X}' for i in (0,2,4))
+        self._set('head_border',vertices,faces,color if outline or glow else light_rim)
         vertices=[];faces=[]
-        _disc(vertices,faces,p['head'],head_radius*(.82 if outline else .975),y-.012,40)
+        _disc(vertices,faces,p['head'],head_radius*(.82 if outline else .93),y-.012,40)
         self._set('head',vertices,faces,'171218' if outline else color)
         vertices=[];faces=[]
         if pose.get('injured',False):
             a,b=p['knee_r'],p['foot_r']
             c=(a[0]+.28*(b[0]-a[0]),a[1]+.28*(b[1]-a[1]))
             d=(a[0]+.73*(b[0]-a[0]),a[1]+.73*(b[1]-a[1]))
-            _stroke(vertices,faces,[c,d],radius*1.03,y-.014)
+            injury_y=.025 if pose.get('pinned_leg') in ('r','both') else y-.014
+            _stroke(vertices,faces,[c,d],radius*1.03,injury_y)
             if pose['id']=='hero':
                 h=p['head'];_stroke(vertices,faces,[(h[0]+.035,h[1]+.085),(h[0]+.064,h[1]-.025)],.019,y-.016)
         self._set('injury',vertices,faces,'EA302A')

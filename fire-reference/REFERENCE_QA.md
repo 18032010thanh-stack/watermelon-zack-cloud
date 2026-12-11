@@ -81,6 +81,33 @@ The existing spec suggests a sustained contact gap larger than roughly a quarter
 
 The result fade starts are distinct from physical threshold crossings. Purpose saved-count timings currently have0.25s observation intervals, not exact source frames. The final count must be6 and the victim paths must explain that count.
 
-## Production review status
+## Production image review R1
 
-No GitHub production image was supplied to this review yet. Therefore no silhouette, contact, camera, temporal, asset or overall visual pass is claimed. Root should attach actual commit/run/artifact/frame identifiers to subsequent findings and preserve already-good output when only one part changes.
+Actual GitHub run: `48738398150`. Inspected output: `output/r1_f0/FIRE_F000000.png`, source frameF0. This confirms that an actual four-lane frame was produced; it does not establish a motion or complete visual match.
+
+Layout, ground placement, principal headX positions and hero palette are already close enough to preserve while correcting more visible differences. Required fixes for the matching goal, in priority order:
+
+1. Stride and torso phases differ from source. Obsession/Discipline currently look closer to walking or crouching, whereas source uses elongated running steps. Madness and Motivation also have different elbow/knee directions atF0. Change pose endpoints/phase, not a global scale.
+2. Furniture occludes gray NPCs, while source actors are in front of that furniture. The repeated cabinet approximation reads as stacked nightstands. Root has already identified both issues.
+3. Obsession's first pile is visible on the right atF0; source has not yet introduced it. Huge floor flames at the far right are also absent at this time in source.
+4. Flat unmodulated wall colors lack the source's broad soft shadows and gradients. Flames are narrower and more regular/needle-like than the source's wider irregular tongues.
+5. Text weight, character head edge and mascot line treatment need later polish. Current mascot has repeated thin parallel strokes instead of the source's more compact outlined stick figure.
+
+Measured dominant-color head core centroids, in full1080×1920 pixels:
+
+| Lane | Source center | R1 center | Vertical offset of R1 |
+|---|---|---|---:|
+| Madness |460.2,369.3|459.5,359.9|9.4px too high|
+| Obsession |458.8,747.9|458.5,731.4|16.5px too high|
+| Discipline |493.5,1109.6|494.5,1110.0|0.4px too low|
+| Motivation |463.5,1486.6|463.5,1493.9|7.3px too low|
+
+These were measured by dominant-color connected components in a small head crop, not by an opaque whole-image similarity score. R1 core diameter is approximately34px; source solid core approximately32px plus its thin outer edge. The geometry scale is broadly appropriate.
+
+SourceF0 main-joint coordinates were separately sent to the motion author, with about2px visual reading uncertainty. No contact, temporal or overall visual pass is claimed from one opening still. Subsequent findings should carry actual run/artifact/frame identifiers, and already-good output should be retained when only one dependency changes.
+
+## Real-photo architecture reference inspected
+
+Photo: **Informatics General corridor at night**, Jonathan Schilling, October1983, own work, CC BY-SA4.0. Primary description: <https://commons.wikimedia.org/wiki/File:Informatics_General_corridor_at_night.jpg>. License: <https://creativecommons.org/licenses/by-sa/4.0/>. Inspected preview: <https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Informatics_General_corridor_at_night.jpg/960px-Informatics_General_corridor_at_night.jpg>.
+
+Concrete observed cues: repeated tall dark partition/doorjamb rhythm, continuous clear walking strip, darker foreground and brighter distant area, subdued furniture silhouettes separated from the walking path, and low contrast between wall and floor. These are applicable structural/lighting references for the next scene revision. The source video's side view, brown palette and crossbar windows remain video-derived; they are not attributed to this photo. No photo pixels are used as a render texture, and the first frame was not retrospectively described as built from this photo.
