@@ -1,0 +1,68 @@
+name: Kay mascot - five Blender renders
+on:
+  push:
+    branches: [kay-mascot-5-poses-20261212]
+    paths: ['kay_mascot/render.py', '.github/workflows/kay-mascot.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: kay-mascot-20261212
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/kay-mascot-5-poses-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 1
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Install verified Blender
+        timeout-minutes: 8
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+          GH_TOKEN: ${{ github.token }}
+        run: bash shredder/render_control/runtime/setup-blender.sh
+      - name: Render five actual Blender poses
+        env:
+          KAY_OUT: output/kay_mascot
+        run: |
+          python3 -m py_compile kay_mascot/render.py
+          xvfb-run -a blender -b --threads 4 -t 4 --python-exit-code 1 --python kay_mascot/render.py
+      - name: Assemble contact sheet and validate images
+        run: |
+          python3 - <<'PY'
+          import json, struct, pathlib
+          root=pathlib.Path('output/kay_mascot')
+          for pattern,expected in [('header_*.png',(1080,205)),('mascot_*.png',(960,820))]:
+            fs=sorted(root.glob(pattern))
+            assert len(fs)==5
+            for f in fs:
+              with f.open('rb') as r: h=r.read(24)
+              assert h[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',h[16:24])==expected,(f,h)
+          print((root/'receipt.json').read_text())
+          PY
+          ffmpeg -v error -y -i output/kay_mascot/mascot_01_relaxed.png -i output/kay_mascot/mascot_02_lean_back.png -i output/kay_mascot/mascot_03_thoughtful.png -i output/kay_mascot/mascot_04_crossed_ankles.png -i output/kay_mascot/mascot_05_one_leg_extended.png -filter_complex "[0:v][1:v][2:v][3:v][4:v]hstack=inputs=5,scale=2400:410" -frames:v 1 output/kay_mascot/CONTACT_SHEET.png
+          ffmpeg -v error -y -i output/kay_mascot/header_01_relaxed.png -i output/kay_mascot/header_02_lean_back.png -i output/kay_mascot/header_03_thoughtful.png -i output/kay_mascot/header_04_crossed_ankles.png -i output/kay_mascot/header_05_one_leg_extended.png -filter_complex "[0:v][1:v][2:v][3:v][4:v]vstack=inputs=5" -frames:v 1 output/kay_mascot/HEADER_COMPARISON.png
+      - name: Upload actual rendered images and editable Blender scenes
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: KAY_MASCOT_5_BLENDER_PREVIEWS
+          path: output/kay_mascot/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish only preview images to isolated branch for viewing
+        run: |
+          mkdir -p kay_mascot/previews
+          cp output/kay_mascot/*.png output/kay_mascot/receipt.json kay_mascot/previews/
+          git config user.name "Kay preview render"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kay_mascot/previews
+          git commit -m "Publish five actual Kay Blender preview renders" || exit 0
+          git push origin HEAD:refs/heads/kay-mascot-5-poses-20261212

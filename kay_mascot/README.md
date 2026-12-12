@@ -1,0 +1,2 @@
+# Kay mascot pose study
+Five separate seated poses, all manually authored planar Blender geometry. No image generation and no demo geometry used. Reference ratios from EP01 documentation (40px head diameter, 79px torso, 48px upper/lower legs, 8-9px stroke). No original rig exists. Header 1080x205, no micro-caption, no punctuation after Kay; retained orange title and scarf. Output: five full headers, five enlarged exact crops, five editable .blend files, contact sheets and render receipt. Source project EP01 is untouched.
