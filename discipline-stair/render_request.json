@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task_id": "discipline-stair-20261211",
-  "request_id": "summit-dawn-stills-r01",
+  "request_id": "summit-dawn-stills-r02",
   "stage": "stills",
   "reference_sha256": "60daf1dc799d2a551fc5537a9dcc15e79a811c395009470425843bf305fa5605",
   "width": 1080,
@@ -10,38 +10,24 @@
   "frame_count": 1107,
   "samples": 16,
   "seed": 20261211,
-  "max_parallel": 5,
+  "max_parallel": 3,
   "matrix": [
     {
-      "id": "dawn-1",
+      "id": "reveal-a",
       "frames": [
         0,
-        120
+        300
       ]
     },
     {
-      "id": "dawn-2",
-      "frames": [
-        300,
-        576
-      ]
-    },
-    {
-      "id": "dawn-3",
+      "id": "reveal-b",
       "frames": [
         750,
         870
       ]
     },
     {
-      "id": "dawn-4",
-      "frames": [
-        1021,
-        1050
-      ]
-    },
-    {
-      "id": "dawn-5",
+      "id": "reveal-c",
       "frames": [
         1080,
         1089

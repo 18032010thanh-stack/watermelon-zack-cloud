@@ -19,17 +19,14 @@
       0.43,
       0.64
     ],
-    "brand": "not applied"
+    "brand": "not applied",
+    "review": "R01 summit rooflines were largely obscured by the stair mass. Static distant/middle skyline projection offsets were recalibrated across the entire timeline; all building heights remain fixed below the summit. Sky banding and hard elliptical clouds were reduced. This revision is a six-frame targeted verification, not full render."
   },
   "requested_frames": [
     0,
-    120,
     300,
-    576,
     750,
     870,
-    1021,
-    1050,
     1080,
     1089
   ],

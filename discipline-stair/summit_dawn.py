@@ -44,7 +44,7 @@ def city_layout(group):
 
 def draw_city(stage,c,group,day):
     d=(.24,.43,.64)[group]
-    offset=(-325,-285,-215)[group]
+    offset=(-500,-425,-215)[group]
     col_a=('#8295a5','#526b7d','#344959')[group]
     col_b=('#9ca8b0','#71818b','#4f6573')[group]
     side_a=('#748795','#435966','#293b4b')[group]
@@ -96,20 +96,21 @@ def draw_background(stage,c):
     zen=mix('#20344b','#344b65',day*.38)
     horizon=mix('#8195a4','#e0b39a',.32+.62*day)
     low=mix('#60798c','#a99693',day*.48)
-    for i in range(80):
-        t=(i+.5)/80
+    for i in range(192):
+        t=(i+.5)/192
         col=mix(zen,horizon,smooth(t/.65)) if t<.65 else mix(horizon,low,smooth((t-.65)/.35))
-        screen_rect(c,-5,i*24-1,1090,25.2,col,-120)
+        screen_rect(c,-5,i*10-1,1090,11.2,col,-120)
     # Warm sunrise: analytic shader glow, not raster artwork. The sun stays on
     # the horizon during camera zoom; its brightness rises gradually.
     sx,sy=865,515-70*day
     c.emit('glow',-119,.50+.13*day,x=sx,y=sy,radius=600,color='#ffd4a9')
     screen_disc(c,sx,sy,65,'#ffdfb9',-118,.68+.21*day)
     c.emit('glow',-117,.22,x=sx,y=sy,radius=210,color='#ffe6c8')
-    # Wide wisps in the upper sky; fixed seed, subtle opacity.
-    for i,(x,y,rx,ry) in enumerate([(105,485,220,17),(480,347,290,12),(790,662,290,20),(195,690,190,16)]):
-        pts=[(x+rx*math.cos(a*math.tau/50),y+ry*math.sin(a*math.tau/50)) for a in range(50)]
-        c.emit('poly',-116,.09,points=pts,color='#e3c8bc')
+    # Airborne mist has feathered edges; avoid hard graphic ellipse clouds.
+    for cy,spread,strength in [(440,32,.025),(688,48,.035),(835,66,.055)]:
+        for j in range(24):
+            t=(j+.5)/24
+            screen_rect(c,-4,cy-spread+j*spread/12,1088,spread/12+.8,'#e2c8ba',-116,strength*math.sin(math.pi*t)**2)
     for g in range(3):
         draw_city(stage,c,g,day)
         # Atmospheric separation at each depth. Light mist is a continuous
