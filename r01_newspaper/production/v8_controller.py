@@ -62,7 +62,7 @@ def verify_lock(entry):
 
 
 def check_gates(stage, gates, source_hash):
-    needed = [] if stage == "still" else ["still"] if stage == "motion" else ["still", "motion"]
+    needed = [] if stage in ("still", "motion_diagnostic") else ["still"] if stage == "motion" else ["still", "motion"]
     for name in needed:
         require(name in gates, "Missing actual visual-review evidence: " + name)
         path = verify_lock(gates[name])
@@ -85,7 +85,7 @@ def load_request(path):
             "V8 request must target the dedicated R01 branch")
     require(request.get("execution_authorized") is True and bool(request.get("authorization_basis")),
             "Current user authorization must be recorded")
-    require(request.get("stage") in ("still", "motion", "final"), "An explicit stage is required")
+    require(request.get("stage") in ("still", "motion_diagnostic", "motion", "final"), "An explicit stage is required")
     require(1 <= request["max_parallel"] <= 20, "Concurrency must be between 1 and 20")
     require(10 <= request["timeout_minutes"] <= 60, "Unexpected job timeout")
     if os.environ.get("GITHUB_ACTIONS") == "true":
@@ -115,6 +115,12 @@ def load_request(path):
         require(not config.get("assemble"), "Still stage cannot assemble a video")
     else:
         require(all(j.get("frame_list") is None for j in config["jobs"]), "Motion needs contiguous native frames")
+    if request["stage"] == "motion_diagnostic":
+        require(config.get("phase") == "native_motion_diagnostic", "Explicit diagnostic phase required")
+        require(not config.get("assemble") and not request.get("assemble"), "Diagnostic may never assemble a final film")
+        require(config.get("resolution") == "1080x1920" and config.get("quality") == "final", "Keep native delivery settings")
+        require(len(config["jobs"]) <= 12 and sum(int(j["end"])-int(j["start"])+1 for j in config["jobs"]) <= 180, "Bound diagnostic to 12 jobs and 180 frames")
+        require(request.get("visual_status") == "NOT_REVIEWED" and not request.get("user_approved"), "Diagnostic cannot declare visual approval")
     if request["stage"] == "final":
         validate_snapshot(config)
         verify_workspace_inputs(config)
@@ -260,7 +266,7 @@ def main():
     f = sub.add_parser("freeze", help="Freeze an explicit config locally; never push or render")
     f.add_argument("--config", type=Path, required=True)
     f.add_argument("--request", type=Path, required=True)
-    f.add_argument("--stage", choices=["still", "motion", "final"], required=True)
+    f.add_argument("--stage", choices=["still", "motion_diagnostic", "motion", "final"], required=True)
     f.add_argument("--author-root", type=Path, required=True)
     f.add_argument("--max-parallel", type=int, default=8)
     f.add_argument("--timeout-minutes", type=int, default=45)

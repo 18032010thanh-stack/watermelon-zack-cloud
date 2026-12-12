@@ -1,15 +1,15 @@
 {
   "schema": "r01-v8-request/v1",
-  "stage": "still",
+  "stage": "motion_diagnostic",
   "repository": "18032010thanh-stack/watermelon-zack-cloud",
   "branch": "r01-newspaper-final-v8",
-  "created_at": "2026-12-11T16:22:53.979160+00:00",
+  "created_at": "2026-12-12",
   "execution_authorized": true,
-  "authorization_basis": "The user explicitly requested Blender reconstruction, GitHub rendering through the complete final video and repeated review. This request renders only the next actual native still review; it does not certify exact reference fidelity.",
+  "authorization_basis": "Current user explicitly requests immediate application of optimization and continued R01 production. Bounded native motion diagnostics in parallel, no visual approval or assembly.",
   "config": {
-    "repo_path": "r01_newspaper/production/v8_gate3b_config.json",
-    "sha256": "a6c6bfe3bff9cc15ae4f8fd25d4f9961ea417b102a9f3413c30ce1cf78ddceb7",
-    "bytes": 9676
+    "repo_path": "r01_newspaper/production/v8_motion_diagnostic_config.json",
+    "sha256": "795200f212e004273b160f32a6689f09b2e008abe751bb3b0219e2305956cd54",
+    "bytes": 4926
   },
   "render_inputs_sha256": "b9d42309efc87436d183683a510ac0390c0929986a5c8ed96ea32ec33d7606b8",
   "author_source": {
@@ -20,42 +20,24 @@
     "lock_sha256": "bb4091e48aff67163b67a926a0af104a50e39f0ebe2eada4a92e2ee7fa9eac0b"
   },
   "expected_render_identities": {
-    "gate3b_opening": "7a2c5a5958bc2370c812d662a8e36bc088c5ab1c1ca72e7288def269c7fd596b",
-    "gate3b_baker": "47c35390ed1c0e4f330af81a5c95c8c0270bfcec662b42230f50bfc7eba77f49",
-    "gate3b_F0282": "fc03fdce2815ed9f3880f2ea9bc780d57823bd48b757c55ce7a2b8e3a09b797d",
-    "gate3b_F0322": "39228d6dcf6ede822c71c212935bb5ecedf06ed72c1148c31d9b096497a40289",
-    "gate3b_F1855": "7ff5db9635acc255928c6abc79400bee35b6a16aebdedd7bd61f2535d3f70e07",
-    "gate3b_F2310": "2612227821c9e4459d23cc066f9aea450a4f0584bb019b14c26676f31383ba36",
-    "gate3b_F2535": "86b7e5381f8aee8bd0b52b9a5ba3bda4289ca71f1bc09ea72f542a0d85d3f161",
-    "gate3b_F3025": "7d9871e9e8f2246c807f232fb966d9efcf0ee44f13f8c0ad920807aca853e831",
-    "gate3b_F3135": "d526ccf09186b3b2247349131621debca19d8fb4a2f53bd658261c2a53fde443",
-    "gate3b_F4462": "38c4a07c6d50210ede479edc6b1f6f96cac0e157f28771b607e23f67d3a72afd",
-    "gate3b_F4125": "ab80cf6cf5951a941fbb163fd4a61cf6571f0398402950a31ae4f649c2111119",
-    "gate3b_climax_0115": "e7b45ff0b868a672a8fc4e6b88f7bc2e1ce5abf27fd1d669db79592d824b4798",
-    "gate3b_climax_0160": "e7b45ff0b868a672a8fc4e6b88f7bc2e1ce5abf27fd1d669db79592d824b4798",
-    "gate3b_climax_0190": "e7b45ff0b868a672a8fc4e6b88f7bc2e1ce5abf27fd1d669db79592d824b4798",
-    "gate3b_climax_0210": "e7b45ff0b868a672a8fc4e6b88f7bc2e1ce5abf27fd1d669db79592d824b4798",
-    "gate3b_F1546": "56de3dcc3f3397e0e417ab1a9194f26fe804373110e63cc9eaf5e66d95fee05d",
-    "gate3b_F2695": "efabb1d19e357424fd71e3a03446a4846afee7af9b517cd4b670a84eec7c9a76"
+    "motion_breakfast": "7a2c5a5958bc2370c812d662a8e36bc088c5ab1c1ca72e7288def269c7fd596b",
+    "motion_lottery_reaction": "39228d6dcf6ede822c71c212935bb5ecedf06ed72c1148c31d9b096497a40289",
+    "motion_pool_reaction": "7ff5db9635acc255928c6abc79400bee35b6a16aebdedd7bd61f2535d3f70e07",
+    "motion_editor_contact": "2612227821c9e4459d23cc066f9aea450a4f0584bb019b14c26676f31383ba36",
+    "motion_ticket_handoff": "efabb1d19e357424fd71e3a03446a4846afee7af9b517cd4b670a84eec7c9a76",
+    "motion_dam_contact": "ab80cf6cf5951a941fbb163fd4a61cf6571f0398402950a31ae4f649c2111119",
+    "motion_flood": "e7b45ff0b868a672a8fc4e6b88f7bc2e1ce5abf27fd1d669db79592d824b4798",
+    "motion_wet_reaction": "38c4a07c6d50210ede479edc6b1f6f96cac0e157f28771b607e23f67d3a72afd"
   },
   "render_profiles": {
-    "gate3b_opening": "shadow_budget_1_6",
-    "gate3b_baker": "shadow_budget_1_6",
-    "gate3b_F0282": "shadow_budget_1_6",
-    "gate3b_F0322": "shadow_budget_1_6",
-    "gate3b_F1855": "shadow_budget_1_6",
-    "gate3b_F2310": "shadow_budget_1_6",
-    "gate3b_F2535": "shadow_budget_1_6",
-    "gate3b_F3025": "shadow_budget_1_6",
-    "gate3b_F3135": "shadow_budget_1_6",
-    "gate3b_F4462": "shadow_budget_1_6",
-    "gate3b_F4125": "shadow_budget_1_6",
-    "gate3b_climax_0115": "shadow_budget_1_6",
-    "gate3b_climax_0160": "shadow_budget_1_6",
-    "gate3b_climax_0190": "shadow_budget_1_6",
-    "gate3b_climax_0210": "shadow_budget_1_6",
-    "gate3b_F1546": "shadow_budget_1_6",
-    "gate3b_F2695": "shadow_budget_1_6"
+    "motion_breakfast": "shadow_budget_1_6",
+    "motion_lottery_reaction": "shadow_budget_1_6",
+    "motion_pool_reaction": "shadow_budget_1_6",
+    "motion_editor_contact": "shadow_budget_1_6",
+    "motion_ticket_handoff": "shadow_budget_1_6",
+    "motion_dam_contact": "shadow_budget_1_6",
+    "motion_flood": "shadow_budget_1_6",
+    "motion_wet_reaction": "shadow_budget_1_6"
   },
   "inputs": [
     {
@@ -1195,8 +1177,8 @@
     },
     {
       "repo_path": "r01_newspaper/production/v8_controller.py",
-      "sha256": "51f6f9c93574d61aa0acac8e5f5a7d5726369167fc6593b3671e94e328df98d6",
-      "bytes": 15552
+      "sha256": "beefdd9c68cc619f936d93eb5fd3b6836dbdc1f1cd4958692d59300405f8ab17",
+      "bytes": 16326
     },
     {
       "repo_path": "r01_newspaper/scene/acquired_hair_v8.py",
@@ -1376,129 +1358,66 @@
   ],
   "gates": {},
   "dispatch_job_ids": [
-    "gate3b_opening",
-    "gate3b_baker",
-    "gate3b_F0282",
-    "gate3b_F0322",
-    "gate3b_F1855",
-    "gate3b_F2310",
-    "gate3b_F2535",
-    "gate3b_F3025",
-    "gate3b_F3135",
-    "gate3b_F4462",
-    "gate3b_F4125",
-    "gate3b_climax_0115",
-    "gate3b_climax_0160",
-    "gate3b_climax_0190",
-    "gate3b_climax_0210",
-    "gate3b_F1546",
-    "gate3b_F2695"
+    "motion_breakfast",
+    "motion_lottery_reaction",
+    "motion_pool_reaction",
+    "motion_editor_contact",
+    "motion_ticket_handoff",
+    "motion_dam_contact",
+    "motion_flood",
+    "motion_wet_reaction"
   ],
   "batches": [
     {
-      "id": "gate3b_01",
+      "id": "motion_diag_01",
       "jobs": [
-        "gate3b_opening"
+        "motion_breakfast"
       ]
     },
     {
-      "id": "gate3b_02",
+      "id": "motion_diag_02",
       "jobs": [
-        "gate3b_baker"
+        "motion_lottery_reaction"
       ]
     },
     {
-      "id": "gate3b_03",
+      "id": "motion_diag_03",
       "jobs": [
-        "gate3b_F0282"
+        "motion_pool_reaction"
       ]
     },
     {
-      "id": "gate3b_04",
+      "id": "motion_diag_04",
       "jobs": [
-        "gate3b_F0322"
+        "motion_editor_contact"
       ]
     },
     {
-      "id": "gate3b_05",
+      "id": "motion_diag_05",
       "jobs": [
-        "gate3b_F1855"
+        "motion_ticket_handoff"
       ]
     },
     {
-      "id": "gate3b_06",
+      "id": "motion_diag_06",
       "jobs": [
-        "gate3b_F2310"
+        "motion_dam_contact"
       ]
     },
     {
-      "id": "gate3b_07",
+      "id": "motion_diag_07",
       "jobs": [
-        "gate3b_F2535"
+        "motion_flood"
       ]
     },
     {
-      "id": "gate3b_08",
+      "id": "motion_diag_08",
       "jobs": [
-        "gate3b_F3025"
-      ]
-    },
-    {
-      "id": "gate3b_09",
-      "jobs": [
-        "gate3b_F3135"
-      ]
-    },
-    {
-      "id": "gate3b_10",
-      "jobs": [
-        "gate3b_F4462"
-      ]
-    },
-    {
-      "id": "gate3b_11",
-      "jobs": [
-        "gate3b_F4125"
-      ]
-    },
-    {
-      "id": "gate3b_12",
-      "jobs": [
-        "gate3b_climax_0115"
-      ]
-    },
-    {
-      "id": "gate3b_13",
-      "jobs": [
-        "gate3b_climax_0160"
-      ]
-    },
-    {
-      "id": "gate3b_14",
-      "jobs": [
-        "gate3b_climax_0190"
-      ]
-    },
-    {
-      "id": "gate3b_15",
-      "jobs": [
-        "gate3b_climax_0210"
-      ]
-    },
-    {
-      "id": "gate3b_16",
-      "jobs": [
-        "gate3b_F1546"
-      ]
-    },
-    {
-      "id": "gate3b_17",
-      "jobs": [
-        "gate3b_F2695"
+        "motion_wet_reaction"
       ]
     }
   ],
-  "max_parallel": 20,
+  "max_parallel": 8,
   "timeout_minutes": 60,
   "assemble": false,
   "visual_status": "NOT_REVIEWED",

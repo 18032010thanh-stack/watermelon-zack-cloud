@@ -1,0 +1,170 @@
+{
+  "task_id": "r01_v8_fidelity_gate3b",
+  "phase": "native_motion_diagnostic",
+  "draft_status": "FROZEN_UNREVIEWED_MOTION_DIAGNOSTIC",
+  "fps": 30,
+  "resolution": "1080x1920",
+  "samples": 24,
+  "quality": "final",
+  "dof": 0,
+  "blur": 0,
+  "render_profile": "shadow_budget_1_6",
+  "profile_review_status": "CANDIDATE_REQUIRES_THIS_NATIVE_REVIEW_AND_CLEAN_COMPLETION",
+  "assemble": false,
+  "execution_authorized": true,
+  "final_video_authorized": true,
+  "authorization_basis": "The user explicitly requested Blender reconstruction, GitHub rendering through the complete final video and repeated review. This request renders only the next actual native still review; it does not certify exact reference fidelity.",
+  "keep_frames": true,
+  "artifact_keep_proof_frames": true,
+  "visual_status": "NOT_REVIEWED",
+  "user_approved": false,
+  "purpose": "Use the exact Gate3B scene snapshot and native profile for bounded contiguous motion checks. No visual gate approval or full-film assembly. Preserve native PNGs and clips for later exact-identity reuse.",
+  "shots_per_batch": 1,
+  "parallel_batches": 8,
+  "batch_strategy": "explicit",
+  "planned_request": {
+    "stage": "motion_diagnostic",
+    "max_parallel": 8,
+    "timeout_minutes": 60,
+    "runtime_setup_timeout_minutes": 20,
+    "freeze_performed": true
+  },
+  "jobs": [
+    {
+      "id": "motion_breakfast",
+      "proof": "opening",
+      "bake": "bakes/opening.json",
+      "bake_sha256": "bb18c6cc73a8217327725ae84f106aef97c3c64c9cedd2ba87e87aa6d98a1e99",
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "native_motion_diagnostic",
+      "start": 96,
+      "end": 112
+    },
+    {
+      "id": "motion_lottery_reaction",
+      "proof": "story",
+      "bake": "bakes/story/F0322.json",
+      "bake_sha256": "9a7fd4f8a082c700b8f71473b95c6dbe585dc2b4f75d1ed6e7bb390acdc8d268",
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "native_motion_diagnostic",
+      "shot_id": "F0322",
+      "start": 17,
+      "end": 32
+    },
+    {
+      "id": "motion_pool_reaction",
+      "proof": "story",
+      "bake": "bakes/story/F1855.json",
+      "bake_sha256": "31462e9cac013a08b57a11c0e1e9bb80a624a2830530a38625040721ed5e65b3",
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "native_motion_diagnostic",
+      "shot_id": "F1855",
+      "start": 17,
+      "end": 33
+    },
+    {
+      "id": "motion_editor_contact",
+      "proof": "story",
+      "bake": "bakes/story/F2310.json",
+      "bake_sha256": "52937bba3db36df27f63f37348dfcec067d1d2f98d36c87da00c3348b36bbb85",
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "native_motion_diagnostic",
+      "shot_id": "F2310",
+      "start": 9,
+      "end": 24
+    },
+    {
+      "id": "motion_ticket_handoff",
+      "proof": "story",
+      "bake": "bakes/story/F2695.json",
+      "bake_sha256": "3e3d1a7c9fce0834798e66475d23dfd556aa0e5da1ed9280115c8c2a027ea5b4",
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "native_motion_diagnostic",
+      "shot_id": "F2695",
+      "start": 13,
+      "end": 28
+    },
+    {
+      "id": "motion_dam_contact",
+      "proof": "story",
+      "bake": "bakes/story/F4125.json",
+      "bake_sha256": "e19bd814ccd3fa5a551cca7e0eff20b10ded6455d31da21fbe4395e1c86e139a",
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "native_motion_diagnostic",
+      "shot_id": "F4125",
+      "start": 11,
+      "end": 25
+    },
+    {
+      "id": "motion_flood",
+      "proof": "climax",
+      "bake": "bakes/climax.json",
+      "bake_sha256": "38a38e010044a4429d54abc123d86d7462c3eb055fe323bdc4f4e0989661cfa1",
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "native_motion_diagnostic",
+      "start": 153,
+      "end": 166
+    },
+    {
+      "id": "motion_wet_reaction",
+      "proof": "story",
+      "bake": "bakes/story/F4462.json",
+      "bake_sha256": "4b5d4457d33f3093050b0f6652052e7a3a84a5bb589f9691e8095f1e6436bbf7",
+      "render_profile": "shadow_budget_1_6",
+      "review_role": "native_motion_diagnostic",
+      "shot_id": "F4462",
+      "start": 11,
+      "end": 24
+    }
+  ],
+  "batches": [
+    {
+      "id": "motion_diag_01",
+      "jobs": [
+        "motion_breakfast"
+      ]
+    },
+    {
+      "id": "motion_diag_02",
+      "jobs": [
+        "motion_lottery_reaction"
+      ]
+    },
+    {
+      "id": "motion_diag_03",
+      "jobs": [
+        "motion_pool_reaction"
+      ]
+    },
+    {
+      "id": "motion_diag_04",
+      "jobs": [
+        "motion_editor_contact"
+      ]
+    },
+    {
+      "id": "motion_diag_05",
+      "jobs": [
+        "motion_ticket_handoff"
+      ]
+    },
+    {
+      "id": "motion_diag_06",
+      "jobs": [
+        "motion_dam_contact"
+      ]
+    },
+    {
+      "id": "motion_diag_07",
+      "jobs": [
+        "motion_flood"
+      ]
+    },
+    {
+      "id": "motion_diag_08",
+      "jobs": [
+        "motion_wet_reaction"
+      ]
+    }
+  ]
+}
