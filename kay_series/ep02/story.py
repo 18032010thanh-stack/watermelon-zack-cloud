@@ -2,22 +2,22 @@
 import math,bisect
 from core.geometry import smooth,clamp
 FPS=60;FRAMES=2508;DURATION=41.8
-DECKS=[(-500,1350),(1590,3800),(4120,6400),(6660,8800),(9300,10600)]
+DECKS=[(-500,1350),(1590,3800),(4120,6400),(6660,8800),(9300,11400)]
 # Every node specifies the action used until the following node. Never return to the old lift.
 TRACKS=[
-[(0,460,0,'run'),(2.6,1300,0,'jump'),(3.55,1640,0,'run'),(9.9,3750,0,'swing'),(11.3,4170,54.3,'land'),(11.65,4240,0,'run'),(18.15,6350,0,'jump'),(19.1,6710,0,'sprint'),(25.65,8680,0,'pry'),(27.1,8680,0,'run'),(27.45,8760,0,'pull'),(29,8760,0,'stumble'),(29.45,8785,0,'look'),(30.05,8785,0,'jump'),(30.8,8900,0,'swing'),(32.65,9340,105.8,'land'),(33.05,9420,0,'sprint'),(35.35,10000,0,'slide'),(36.30,10170,0,'sprint'),(37.6,10400,0,'exit'),(41.8,10400,0,'exit')],
-[(0,445,0,'sprint'),(2.45,1300,0,'jump'),(3.35,1640,0,'sprint'),(9.65,3750,0,'jump'),(10.55,4090,-80,'hang_edge'),(11.85,4170,0,'run'),(18.75,6350,0,'jump'),(19.7,6710,0,'run'),(26.45,8720,0,'pull'),(28.0,8720,0,'stumble'),(28.6,8740,0,'pull'),(30.1,8740,0,'balance'),(31.65,9340,0,'sprint'),(34.6,10400,0,'exit'),(41.8,10400,0,'exit')],
-[(0,410,0,'run'),(2.9,1300,0,'jump'),(3.9,1640,0,'run'),(10.55,3720,0,'lever'),(11.2,3720,0,'balance'),(12.45,4160,0,'run'),(19.3,6350,0,'jump'),(20.25,6710,0,'run'),(26.0,8680,0,'lever'),(26.8,8680,0,'brace'),(28.2,8760,0,'balance'),(29.7,9340,0,'sprint'),(32.6,10400,0,'exit'),(41.8,10400,0,'exit')],
-[(0,510,0,'sprint'),(2.25,1300,0,'jump'),(3.1,1640,0,'sprint'),(9.2,3750,0,'jump'),(10.0,3940,-65,'fall'),(10.7,3970,-170,'hurt'),(11.45,3970,-170,'crawl'),(12.35,4110,-170,'climb'),(14.0,4120,0,'limp'),(15.5,4480,0,'run'),(21.2,6350,0,'jump'),(22.2,6710,0,'run'),(28.6,8680,0,'jump'),(29.2,8820,0,'swing'),(31.2,9340,105.8,'land'),(31.65,9410,0,'stumble'),(32.2,9440,0,'limp'),(34.5,10080,0,'crawl'),(36.4,10400,0,'exit'),(41.8,10400,0,'exit')]
+[(0,460,0,'run'),(2.6,1300,0,'jump'),(3.55,1640,0,'run'),(9.9,3750,0,'swing'),(11.3,4170,54.3,'land'),(11.65,4240,0,'run'),(18.15,6350,0,'jump'),(19.1,6710,0,'sprint'),(25.65,8680,0,'pry'),(27.1,8680,0,'run'),(27.45,8760,0,'pull'),(29,8760,0,'stumble'),(29.45,8785,0,'look'),(30.05,8785,0,'jump'),(30.8,8900,0,'swing'),(32.65,9340,105.8,'land'),(33.05,9420,0,'sprint'),(36.95,10620,0,'slide'),(38.05,10830,0,'sprint'),(39.6,11180,0,'exit'),(41.8,11180,0,'exit')],
+[(0,445,0,'sprint'),(2.45,1300,0,'jump'),(3.35,1640,0,'sprint'),(9.65,3750,0,'jump'),(10.55,4090,-80,'hang_edge'),(11.85,4170,0,'run'),(18.75,6350,0,'jump'),(19.7,6710,0,'run'),(26.45,8720,0,'pull'),(28.0,8720,0,'stumble'),(28.6,8740,0,'pull'),(30.1,8740,0,'balance'),(31.65,9340,0,'sprint'),(36.4,11180,0,'exit'),(41.8,11180,0,'exit')],
+[(0,410,0,'run'),(2.9,1300,0,'jump'),(3.9,1640,0,'run'),(10.55,3720,0,'lever'),(11.2,3720,0,'balance'),(12.45,4160,0,'run'),(18.9,6350,0,'jump'),(19.85,6710,0,'sprint'),(25.2,8680,0,'lever'),(26.0,8680,0,'brace'),(27.4,8760,0,'balance'),(28.9,9340,0,'sprint'),(33.7,11180,0,'exit'),(41.8,11180,0,'exit')],
+[(0,510,0,'sprint'),(2.25,1300,0,'jump'),(3.1,1640,0,'sprint'),(9.2,3750,0,'jump'),(10.0,3940,-65,'fall'),(10.7,3970,-170,'hurt'),(11.45,3970,-170,'crawl'),(12.35,4110,-170,'climb'),(13.8,4120,-20,'land'),(14.1,4180,0,'limp'),(15.5,4480,0,'run'),(21.2,6350,0,'jump'),(22.2,6710,0,'run'),(28.6,8680,0,'jump'),(29.2,8820,0,'swing'),(31.2,9340,105.8,'land'),(31.65,9410,0,'stumble'),(32.2,9440,0,'limp'),(33.8,9810,0,'run'),(37.25,10940,0,'stumble'),(37.65,11000,0,'crawl'),(39.0,11180,0,'exit'),(41.8,11180,0,'exit')]
 ]
-RANK_TIMES={2:32.6,1:34.6,3:36.4,0:37.6}
+RANK_TIMES={2:33.7,1:36.4,3:39.0,0:39.6}
 RANKS={2:'1ST',1:'2ND',3:'3RD',0:'4TH'}
 INSANITY=29.45
 CAPTIONS=[
-[(25.7,27.05,'MOVE!'),(27.5,29,'BREAK IT!'),(29.5,30.75,'NO WAY BACK.'),(35.1,36.3,'NOW!'),(37.6,41.8,'STILL ALIVE.')],
+[(25.7,27.05,'MOVE!'),(27.5,29,'BREAK IT!'),(29.5,30.75,'NO WAY BACK.'),(36.9,38.05,'NOW!')],
 [(10.55,11.8,'HOLD ON!'),(26.5,27.9,'PULL!'),(28.6,30.1,'AGAIN!')],
-[(10.55,11.2,'EXTEND.'),(26.8,28.2,'FIX THE LOCK.')],
-[(0.3,1.7,'EASY!'),(10.7,11.45,'NO...'),(12.0,13.5,'GET UP!'),(34.5,36.35,'KEEP GOING.')]
+[(10.55,11.2,'EXTEND.'),(26.0,27.4,'FIX THE LOCK.')],
+[(0.3,1.7,'EASY!'),(10.7,11.45,'NO...'),(12.0,13.5,'GET UP!'),(37.65,39.0,'KEEP GOING.')]
 ]
 def interp(knots,t):
     if t<=knots[0][0]:return knots[0][1]
@@ -56,14 +56,18 @@ def state(i,t):
 # The same rules apply to all four characters, with a scripted last-plate break
 # tied to Madness's failed pull. Cache the deterministic result once, not per render.
 def make_front(i):
-    f=state(i,0)['x']-180;rows=[]
+    f=state(i,0)['x']-235;rows=[]
     for n in range(FRAMES+1):
         t=n/FPS;s=state(i,t);x=s['x']
-        cap=x-128
-        target=x-185
-        f=max(f,min(cap,max(target,f+68/FPS)))
+        cap=x-112
+        # Deck failures follow load with variable delay; the crack continues
+        # to gain during stops instead of staying glued to the runner.
+        delay=.43+.16*math.sin(t*1.57+i*.61)+.085*math.sin(t*3.2)
+        past=state(i,max(0,t-delay))['x']
+        target=past-56
+        f=max(f,min(cap,max(target,f+(92+22*math.sin(t*1.1))/FPS)))
         if i==0 and t>=30.05:f=max(f,8755)
-        f=min(f,10220)
+        f=min(f,11010)
         rows.append(f)
     return rows
 FRONTS=[make_front(i) for i in range(4)]
@@ -83,13 +87,13 @@ def camera(i,t,s):
     # Small zoom-out only during an arc so both ledges remain legible.
     if s['mode']=='swing':z-=.035*math.sin(math.pi*s['u'])**2
     y=e*.84
-    lead=555 if not s['rank'] else 610
+    lead=485+40*math.sin(t*.78+i*.85)+min(105,max(0,(s['x']-front(t,i)-170)*.22)) if not s['rank'] else 600
     return x-lead/z,y,z
 def bridge_angle(i,t):
-    if i==2:return interp([(0,65),(26,65),(26.65,0),(26.8,-15),(28.1,0),(41.8,0)],t)
+    if i==2:return interp([(0,65),(25.2,65),(25.85,0),(26.0,-15),(27.3,0),(41.8,0)],t)
     if i==1:return interp([(0,65),(26.45,65),(27.95,27),(28.6,57),(30.1,0),(41.8,0)],t)
     if i==0:return interp([(0,65),(27.45,65),(28.98,38),(29.05,-72),(41.8,-72)],t)
     return 65
 def gate_clearance(t):
-    return interp([(0,228),(35.05,228),(35.8,67),(37.1,67),(38.2,25),(41.8,25)],t)
+    return interp([(0,242),(37.05,242),(37.64,108),(38.18,108),(38.65,28),(41.8,28)],t)
 def lift_height(i,t):return -170 # deprecated, retained for old generic caller

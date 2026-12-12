@@ -21,7 +21,7 @@ def shard(frames,out,a,b):
     run(['ffmpeg','-nostdin','-v','error','-y','-framerate','60','-start_number',a,'-i',frames/'%06d.png','-frames:v',b-a+1,'-an','-c:v','libx264rgb','-preset','fast','-crf','0','-threads','4','-g','120','-movflags','+faststart',video])
     verify_video(video,b-a+1)
     qa=out/'qa';qa.mkdir(exist_ok=True)
-    for n in sorted(set([a,b]+[j for j in (0,60,180,480,540,780,1128,1390,1590,1790,2040,2130,2220,2430,2519) if a<=j<=b])):
+    for n in sorted(set([a,b]+[j for j in (0,60,156,210,570,645,735,825,845,1150,1515,1570,1650,1770,1805,1900,2022,2184,2245,2295,2340,2376,2507) if a<=j<=b])):
         shutil.copyfile(frames/f'{n:06d}.png',qa/f'{n:06d}.png')
     shutil.copyfile(frames/'receipt.json',out/'render_receipt.json')
     d={'first':a,'last':b,'count':b-a+1,'sha256':sha(video),'bytes':video.stat().st_size,'commit':rec['commit'],'run_id':rec['run_id'],'blender':rec['blender'],'render_seconds':rec['seconds']}

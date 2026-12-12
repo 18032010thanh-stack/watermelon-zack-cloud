@@ -59,14 +59,14 @@ def compose(t,txt):
     for i in range(4):
         s=state(i,t);pose=pose_at(i,t);err=validate(pose);assert err<1e-5,(i,t,err)
         cx,cy,z=camera(i,t,s);l=Lane(b,i,cx,cy,z)
-        b.fade=.48 if s['rank'] and i!=0 else 0
+        b.fade=.48 if s['rank'] and (i!=0 or t>=RANK_TIMES[0]+.3) else 0
         background(l,t,front(t,i))
         machinery(l,i,t,s,bridge_angle(i,t),lift_height(i,t),pose)
         collapse(l,t,front(t,i),lambda x:fall_time(x,i))
         if not s['rank']:
             draw(l,pose,PALETTE[i],s['outline'],s['injured'])
-        elif i==0:
-            # Final white outlined silhouette at the same normal exit.
+        elif i==0 and t<RANK_TIMES[0]+.3:
+            # Brief visible outline at the door; fade after the actor has escaped.
             draw(l,pose,PALETTE[i],True,False)
         b.fade=0
         y=l.top;h=l.height

@@ -36,8 +36,11 @@ def solve(s,i=0):
     hip=(x,g+85);lean=0;headtilt=0;feet=[(x-19,g),(x+19,g)];hand_targets=None
     if kind in ('run','sprint','walk','limp','balance','carry'):
         feet,p=gait_targets(x,g,travel,kind,f)
-        hip=(x,g+(83 if kind in ('run','sprint') else 84)+2*math.cos(4*math.pi*p))
-        lean=f*({'run':14,'sprint':23,'walk':3,'limp':10,'balance':2,'carry':9}[kind]+([5,6,-4,3][i] if kind in ('run','sprint') else 0))
+        # Extend the supporting leg while keeping exact foot contact.
+        h0=(88.5 if kind=='run' else 87 if kind=='sprint' else 84)+2*math.cos(4*math.pi*p)
+        limit=min((q[1]-g)+math.sqrt(max(1,95.4**2-(q[0]-x)**2)) for q in feet)
+        hip=(x,g+min(h0,limit))
+        lean=f*({'run':17,'sprint':28,'walk':3,'limp':10,'balance':2,'carry':9}[kind]+([5,6,-4,3][i] if kind in ('run','sprint') else 0))
         if kind=='limp':hip=add(hip,(0,-5));headtilt=-6*f
     elif kind=='jump':
         hip=(x,g+82);lean=f*19
@@ -58,7 +61,7 @@ def solve(s,i=0):
             n=math.floor((base+170)/27);u=(base+170)/27-n
             return -170+27*(n+smooth(clamp((u-phase)/.50)))
         feet=[(ladder_x-14,rung(g+10,.32)),(ladder_x+14,rung(g+23,.05))]
-        hand_targets=[(ladder_x+14,rung(g+171,.1)),(ladder_x-14,rung(g+157,.36))]
+        hand_targets=[(ladder_x+14,min(108,rung(g+171,.1))),(ladder_x-14,min(108,rung(g+157,.36)))]
     elif kind in ('fall','stumble'):
         hip=(x,g+70-33*math.sin(math.pi*u/2));lean=f*(18+55*math.sin(math.pi*u/2))
         feet=[(x-38*f,g+12),(x+20*f,g+18)]
@@ -93,7 +96,7 @@ def solve(s,i=0):
             if kind=='carry':hand_targets=[(x+57*f,g+111),(x+35*f,g+106)]
             elif kind=='balance':hand_targets=[(shoulder[0]+75*f,shoulder[1]-10),(shoulder[0]-70*f,shoulder[1]-13)]
             else:
-                a=math.sin(2*math.pi*p);hand_targets=[(shoulder[0]+f*(39*a+9),shoulder[1]-70+14*a),(shoulder[0]-f*(39*a-9),shoulder[1]-70-14*a)]
+                a=math.sin(2*math.pi*p);amp=44 if kind=='sprint' else 38 if kind=='run' else 25;low=55 if kind in ('run','sprint') else 73;hand_targets=[(shoulder[0]+f*(amp*a+10),shoulder[1]-low+18*a),(shoulder[0]-f*(amp*a-10),shoulder[1]-low-18*a)]
         elif kind=='jump':hand_targets=[(shoulder[0]+41*f,shoulder[1]+18),(shoulder[0]-38*f,shoulder[1]+14)]
         elif kind=='land':hand_targets=[(shoulder[0]+45*f,shoulder[1]-55),(shoulder[0]-39*f,shoulder[1]-63)]
         elif kind in ('fall','stumble'):hand_targets=[(shoulder[0]+64*f,shoulder[1]-12),(shoulder[0]-37*f,shoulder[1]+14)]

@@ -8,46 +8,51 @@ def rotated(p,c,a):
     a=math.radians(a);x,y=p[0]-c[0],p[1]-c[1]
     return (c[0]+x*math.cos(a)-y*math.sin(a),c[1]+x*math.sin(a)+y*math.cos(a))
 def background(l,t,front):
+    # Panel-based industrial wall with subtle bevels and local soft red bounce.
+    # Nested ellipses are clipped to each recessed panel; not flat red blocks.
     b=l.b;x0,y0,x1,y1=l.box
-    b.rect(x0,y0,x1-x0,y1-y0,'#12171E')
-    # Deep shaft silhouette, parallax ribs, cold wall panels and highlight seams.
-    k0=int((l.cam_x*.62-350)//360);k1=k0+7
-    for k in range(k0,k1):
+    b.rect(x0,y0,x1-x0,y1-y0,'#11161D')
+    fx,fy=l.xy((front,0));k0=int((l.cam_x*.62-350)//360)
+    for k in range(k0,k0+7):
         x=x0+(k*360-l.cam_x*.62)*l.scale;w=360*l.scale
-        heat=clamp(1-abs((x-x0)/l.scale+l.cam_x-front)/360)*.44
-        c=mix(WALL,'#60302A',heat)
-        b.rect(x+17,y0+10,w-26,y1-y0-16,c,l.box)
-        inner=mix(c,'#111821',.17)
-        ih=max(30,y1-y0-119)
-        # Localized warm bounce near failure, not a full flat red panel.
-        for band in range(7):
-            cc=mix(inner,'#71402E',heat*(band/6)**2*2.4)
-            b.rect(x+22,y0+31+band*ih/7,w-40,ih/7+.1,cc,l.box)
+        b.rect(x+17,y0+10,w-26,y1-y0-16,'#141A22',l.box)
+        px=x+26;py=y0+31;pw=w-49;ph=max(34,y1-y0-112)
+        b.rect(px-2,py-2,pw+4,ph+4,'#10151D',l.box)
+        b.rect(px,py,pw,ph,'#1B2029',l.box)
+        clip=(max(px,x0),max(py,y0),min(px+pw,x1),min(py+ph,y1))
+        if clip[0]<clip[2] and clip[1]<clip[3] and fx+180>clip[0] and fx-220<clip[2]:
+            # A compact glow, comparable to EP01's red halo. 20 softly
+            # increasing levels, with an elliptical rather than rectangular edge.
+            for j in range(20,0,-1):
+                u=j/20;rx=236*u;ry=210*u;cx=fx-24;cy=fy-36
+                heat=.58*math.exp(-3.4*u*u)
+                c=mix('#1B2029','#D04C26',heat)
+                pts=[(cx+rx*math.cos(q*math.tau/32),cy+ry*math.sin(q*math.tau/32)) for q in range(32)]
+                b.poly(pts,c,clip)
+        b.rect(px,py,pw,1.5,'#2B323C',l.box)
+        b.rect(px,py+ph-2,pw,2,'#282E36',l.box)
+        b.rect(px-1,py,2,ph,'#10151C',l.box)
         if k%3==0:
-            vx=x+w*.7;vy=y0+45
-            b.rect(vx,vy,48*l.scale,29*l.scale,'#111820',l.box)
-            b.rect(vx+3,vy+3,42*l.scale,23*l.scale,'#333E49',l.box)
-            for slit in range(4):b.rect(vx+7,vy+6+slit*4*l.scale,34*l.scale,2*l.scale,'#141D26',l.box)
-        if heat>.045:
-            vx=x+30*l.scale;vy=y0+17
-            b.rect(vx-5,vy-5,17,14,'#13181F',l.box)
-            b.disk(vx+3,vy+2,4.3,'#C86B3B' if int(t*4)%2==0 else '#F4B65B',l.box,16)
-        b.rect(x+22,y0+31,w-40,2,mix(c,'#56606D',.18),l.box)
-        b.rect(x+22,y1-90,w-40,2,'#29313A',l.box)
+            vx=x+w*.7;vy=y0+46
+            b.rect(vx-2,vy-2,50*l.scale,31*l.scale,'#0D1219',l.box)
+            b.rect(vx,vy,46*l.scale,27*l.scale,'#333D49',l.box)
+            for slit in range(4):b.rect(vx+5,vy+4+slit*5*l.scale,36*l.scale,2.5*l.scale,'#141B24',l.box)
         b.rect(x,y0,23*l.scale,y1-y0,BEAM,l.box)
-        b.rect(x+23*l.scale,y0,4*l.scale,y1-y0,'#2B333D',l.box)
-        for Y in (y0+15,y1-35):b.disk(x+12*l.scale,Y,2.6,'#414A54',l.box,12)
-    # Top conduit and light fixtures with depth-separated color bands.
-    b.rect(x0,y0,x1-x0,10,'#0F1319',l.box)
-    b.rect(x0,y0+11,x1-x0,3,'#3A424B',l.box)
-    for x in range(-200,11000,560):
+        b.rect(x+23*l.scale,y0,4*l.scale,y1-y0,'#303843',l.box)
+        for Y in (y0+15,y1-35):b.disk(x+12*l.scale,Y,2.5,'#444F5C',l.box,12)
+        if abs(x-fx)<230:
+            b.disk(x+35*l.scale,y0+18,4.4,'#EC7D39' if int(t*5)%2==0 else '#A9472C',l.box,16)
+    b.rect(x0,y0,x1-x0,9,'#0F1319',l.box)
+    b.rect(x0,y0+10,x1-x0,2,'#39414A',l.box)
+    # Recessed ceiling conduits and hanger fittings.
+    for x in range(-200,11600,560):
         if not l.visible(x,170):continue
         X,Y=l.xy((x,305))
         if y0+5<Y<y1-25:
             b.rect(X,Y,100*l.scale,9,'#0B0E14',l.box)
             b.rect(X+4,Y+2,92*l.scale,3,'#626C76',l.box)
             b.rect(X+9,Y+5,82*l.scale,2,'#343F49',l.box)
-    b.rect(x0,y1-29,x1-x0,29,'#0A0D12',l.box)
+    b.rect(x0,y1-22,x1-x0,22,'#0A0D12',l.box)
 def steel_tile(l,x,w,dt,t):
     # Draw a mechanical panel with a truss and bolted edges. Actual rigid rotation of all parts.
     if dt>1.55:return
@@ -159,7 +164,7 @@ def machinery(l,i,t,s,ang,lift_y,pose):
         extension=62+290*smooth((t-10.55)/.65) if i==2 else 62
         rail_platform(l,3780,0,extension)
         control_box(l,3747,57,i==2 and t>=11.2)
-        rail_platform(l,3840,-170,280);ladder(l,4110,-170,0)
+        rail_platform(l,3840,-170,280);ladder(l,4110,-170,112)
         for x in (3840,3980,4120):l.line((x,-170),(x,-124),3,'#3E4B58')
         l.line((3840,-124),(4120,-124),3,'#414D58')
     for ax,ay,L in ((3960,460,270),(9050,595,385)):
@@ -171,9 +176,9 @@ def machinery(l,i,t,s,ang,lift_y,pose):
             # Hanging chain/rope is pre-established before it is needed.
             sw=8*math.sin(t*2+ax);l.line((ax,ay),(ax+sw,ay-L),5,'#B67A44');l.disk(ax+sw,ay-L,6,'#A4ADB5')
     if l.visible(8580,790):
-        control_box(l,8710,73,(i==2 and t>=28.2) or (i==1 and t>=30.1))
-        bridge_new(l,ang,i==2 and t>=28.2,i==2 and t>=28.2)
-        if i==2 and t<26.8:l.line((8630,15),(8740,15),8,'#93A0AC')
+        control_box(l,8710,73,(i==2 and t>=27.4) or (i==1 and t>=30.1))
+        bridge_new(l,ang,i==2 and t>=27.4,i==2 and t>=27.4)
+        if i==2 and t<26.0:l.line((8630,15),(8740,15),8,'#93A0AC')
         if s['mode']=='brace':
             w=pose['arms'][0][-1];l.line((w[0]-45,w[1]+15),(8787,1),11,'#8797A6')
         if s['mode'] in ('pull','pry'):
@@ -184,16 +189,16 @@ def machinery(l,i,t,s,ang,lift_y,pose):
             for j in range(13):
                 a=j*.483;d=10+150*u;X=8780+math.cos(a)*d;Y=65+math.sin(a)*d-130*u*u
                 l.line((X,Y),(X+12*math.cos(a),Y+12*math.sin(a)),3,'#FFC477')
-    if l.visible(10070,380):
+    if l.visible(10710,500):
         # Single readable closing gate, then the familiar glowing exit.
         g=gate_clearance(t)
-        l.box_outline(10082,0,32,263,'#52606D',th=3)
-        l.box_outline(10155,0,29,263,'#52606D',th=3)
-        l.box_outline(10105,g,61,265-g,'#58636F',th=3)
-        hazard_stripe(l,10110,g+4,50,14)
-        l.line((10108,g),(10165,g),4,'#D4D8DA')
-        l.disk(10165,250,6,'#EB5140' if g<180 else '#A4D9A9',20)
-        door(l,10310,0)
+        l.box_outline(10712,0,32,263,'#52606D',th=3)
+        l.box_outline(10785,0,29,263,'#52606D',th=3)
+        l.box_outline(10735,g,61,265-g,'#58636F',th=3)
+        hazard_stripe(l,10740,g+4,50,14)
+        l.line((10738,g),(10795,g),4,'#D4D8DA')
+        l.disk(10795,250,6,'#EB5140' if g<180 else '#A4D9A9',20)
+        door(l,11090,0)
 def collapse(l,t,front,fall_time):
     from ep02.story import DECKS
     b=l.b
@@ -201,10 +206,7 @@ def collapse(l,t,front,fall_time):
     fx,fy=l.xy((front,0));x0,y0,x1,y1=l.box
     if fx>x0:
         b.rect(x0,max(y0,fy+2),min(x1,fx)-x0,max(0,y1-max(y0,fy+2)),'#07090D',l.box)
-    # Red heat at failure lip, with strong warning and visible jagged seam.
-    for j in range(9,0,-1):
-        w=j*17;c=mix('#171C24','#A32F22',(10-j)*.067)
-        b.rect(fx-w,fy-65-j*3,w,max(0,65+j*3),c,l.box)
+    # No rectangular glow overlay: the wall already carries the localized soft halo.
     for start,end in DECKS:
         x=start
         while x<end:
@@ -223,7 +225,7 @@ def collapse(l,t,front,fall_time):
                         c=('#FFC87C','#F48A36','#8B96A3','#46515C')[j%4]
                         l.poly([(X,Y),(X+9,Y+4),(X+12,Y-5),(X+1,Y-11)],c)
             x+=w
-    if l.visible(front,150) and front<10219:
+    if l.visible(front,150) and front<11009:
         # Sparks move continuously during their short lifetime instead of
         # random screen-wide flashing. High-contrast debris stays by the crack.
         for j in range(23):

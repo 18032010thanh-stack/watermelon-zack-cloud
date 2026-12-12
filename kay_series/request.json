@@ -1,5 +1,5 @@
 {
-  "mode": "preview",
+  "mode": "full",
   "episode": "EP02_THE_COLLAPSE_REBUILD",
   "fps": 60,
   "frames": 2508,
@@ -7,7 +7,7 @@
     1080,
     1920
   ],
-  "version": "REBUILD_V1",
+  "version": "REBUILD_V2",
   "audio": "approved EP01 V5 AAC, mux locally",
-  "supersedes": "R4 rejected"
+  "supersedes": "R4 rejected; rebuild V1 visual gate reviewed"
 }
