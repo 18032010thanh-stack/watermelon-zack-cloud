@@ -91,9 +91,16 @@ def solve(s,i=0):
         else:hand_targets=[(shoulder[0]+14*f,shoulder[1]-84),(shoulder[0]-12*f,shoulder[1]-82)]
     legs=[];arms=[];errors=[]
     for j,target in enumerate(feet):
-        knee,ankle,err=ik(hip,target,THIGH,SHIN,f);legs.append((hip,knee,ankle));errors.append(err)
+        knee,ankle,err=ik(hip,target,THIGH,SHIN,f)
+        if kind=='crawl':
+            alt=ik(hip,target,THIGH,SHIN,-f)
+            if alt[0][1]>knee[1]:knee,ankle,err=alt
+        legs.append((hip,knee,ankle));errors.append(err)
     for j,target in enumerate(hand_targets):
         elbow,wrist,err=ik(shoulder,target,UPPER_ARM,FOREARM,-f if kind not in ('swing','hang_edge','climb') else (-1 if j==0 else 1))
+        if kind=='crawl':
+            alt=ik(shoulder,target,UPPER_ARM,FOREARM,f)
+            if elbow[1]<g and alt[0][1]>elbow[1]:elbow,wrist,err=alt
         arms.append((shoulder,elbow,wrist));errors.append(err)
     return {'hip':hip,'shoulder':shoulder,'head':head,'legs':legs,'arms':arms,'mode':kind,'errors':errors,'facing':f}
 def draw(l,p,color,outline=False,injured=False):

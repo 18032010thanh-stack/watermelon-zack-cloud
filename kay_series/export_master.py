@@ -108,6 +108,7 @@ def bake_actions(rig):
         steps=max(2,round((end-a)*30)+1);first=state(i,a);origin=(first['x'],first['elev'])
         for j in range(steps):
             t=a+(end-a)*j/(steps-1);p=pose_at(i,t)
+            bpy.context.scene.frame_set(1+j*2)
             mats=apply_pose(rig,p,origin,1+j*2)
             if j==0 or j==steps-1:max_error=max(max_error,check_pose(rig,mats))
         action=rig.animation_data.action;action.name='KAY_'+mode.upper();action.use_fake_user=True
@@ -125,7 +126,7 @@ class WorldLane(Lane):
 def export_asset(name,fn,pos):
     c=collection(name,False);b=Batch();l=WorldLane(b);fn(l)
     for color,(verts,faces) in b.data.items():
-        m=bpy.data.meshes.new(name+color[1:]);m.from_pydata(verts,[],faces);m.update();ob=bpy.data.objects.new(name+'_'+color[1:],m);ob.color=rgb(color);m.materials.append(material(color));c.objects.link(ob)
+        m=bpy.data.meshes.new(name+color[1:]);m.from_pydata([(x-(2790 if 'Bridge_375' in name else 0),y,z) for x,y,z in verts],[],faces);m.update();ob=bpy.data.objects.new(name+'_'+color[1:],m);ob.color=rgb(color);m.materials.append(material(color));c.objects.link(ob)
     ob=bpy.data.objects.new(name+'_Showcase',None);ob.instance_type='COLLECTION';ob.instance_collection=c;ob.location=pos;bpy.context.scene.collection.objects.link(ob)
     return {'name':name,'parts':len(c.objects),'polygons':b.shapes}
 def main():
@@ -139,7 +140,7 @@ def main():
         c,rig,skin=create_rig('KAY_'+name,col,outline)
         if j==0:actions,err=bake_actions(rig)
         rig.location=(j*220,0,0);rigs.append({'collection':c.name,'rig':rig.name,'bones':len(rig.data.bones),'skin':skin.name,'outline':outline})
-    specs=[('Deck_100',lambda l:steel_tile(l,0,100,-100,0),(0,-220,0)),('Deck_Falling',lambda l:steel_tile(l,0,100,.3,0),(180,-220,0)),('Ladder_170',lambda l:ladder(l,0,0,170),(380,-420,0)),('Crate',lambda l:crate(l,0,0),(520,-220,0)),('Exit_Door',lambda l:door(l,0,0),(690,-420,0)),('Control_Box',lambda l:control_box(l,0,0),(890,-220,0)),('Pulley',lambda l:wheel(l,0,0,23),(1080,-220,0)),('Service_Platform',lambda l:rail_platform(l,0,0,160),(0,-500,0)),('Bridge_375',lambda l:bridge(l,0,True,True),(-2440,-520,0))]
+    specs=[('Deck_100',lambda l:steel_tile(l,0,100,-100,0),(0,-220,0)),('Deck_Falling',lambda l:steel_tile(l,0,100,.3,0),(180,-220,0)),('Ladder_170',lambda l:ladder(l,0,0,170),(380,-420,0)),('Crate',lambda l:crate(l,0,0),(520,-220,0)),('Exit_Door',lambda l:door(l,0,0),(690,-420,0)),('Control_Box',lambda l:control_box(l,0,0),(890,-220,0)),('Pulley',lambda l:wheel(l,0,0,23),(1080,-220,0)),('Service_Platform',lambda l:rail_platform(l,0,0,160),(0,-500,0)),('Bridge_375',lambda l:bridge(l,0,True,True),(350,-520,0))]
     assets=[export_asset('KAY_'+name,fn,pos) for name,fn,pos in specs]
     # Set an orthographic inspection camera and color viewport, no textures.
     cam=bpy.data.cameras.new('Library_Orthographic');ob=bpy.data.objects.new(cam.name,cam);s.collection.objects.link(ob);ob.location=(600,-100,1000);cam.type='ORTHO';cam.ortho_scale=1550;s.camera=ob

@@ -1,0 +1,10 @@
+KAY — EP02 THE COLLAPSE
+42 s / 2520 frames / 1080x1920 / 60fps
+Visual identity: approved Kay V5; no VARKYN or MINDSET TEST; white Madness, black/white Insanity; original other colors. Four lanes, 205 px header, 200 px footer.
+
+0–8s: Failure begins behind all four. Motivation sprints ahead, Discipline reads the gaps, Obsession attempts a fast jump, Madness uses the suspended cable.
+8–14s: Motivation falls to maintenance platform and is hurt. Obsession grabs the far edge and pulls up. Discipline deploys a narrow telescoping beam. Madness reaches the next mechanism.
+14–23s: Madness attempts to pry the mechanism then swings across. Obsession repeatedly pulls the jammed bridge cable. Discipline deploys the bridge; latch fails; he retrieves a brace and repairs it. Motivation crawls, climbs, then limps.
+23–31.65s: Discipline crosses and exits FIRST (26.6). Madness reaches normal exit, refuses it, turns back; transforms into INSANITY at 28.25. Motivation swings and stumbles, crawls into exit SECOND (30.8). Obsession forces bridge down, traverses it and exits THIRD (31.65).
+29.3–42s: Madness returns to a collapsing platform, falls onto service lift, notices the counterweight. Releases it at 34.2. Weight drops, lift rises and fictional emergency catch arrests the failure front. Takes upper walkway and alternate exit at 40.6. End caption GRAVITY WORKS BOTH WAYS.
+Source of exact positions, all events and captions: ep02/story.py. Original story and soundtrack; no reuse of old video frames. Asset dimensions are artistic, not real engineering designs.

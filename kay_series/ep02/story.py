@@ -73,7 +73,7 @@ def camera(i,t,s):
     z=.9 if i!=1 else .85
     wide=0
     if i==0:
-        wide=smooth((t-31.7)/1.4)*(1-smooth((t-38.3)/1.3))
+        wide=smooth((t-31.7)/1.4)*(1-smooth((t-36.8)/1.35))
         z=.9-.46*wide
     cam_y=elev*.78*(1-wide)-48*wide
     # Show the actual failure edge whenever it is within practical range of a lane.

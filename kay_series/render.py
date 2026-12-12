@@ -81,7 +81,7 @@ def compose(t,txt):
         else:
             if i==0:txt.text('ins_outline','',0,0,42,'#FFFFFF')
             txt.text('label'+str(i),name,l.margin+44,y+37,42,PALETTE[i],z=90)
-        txt.text('rank'+str(i),('· '+s['rank']) if s['rank'] else '',W-l.margin-16,y+36,31,'#FFFFFF','RIGHT',90)
+        txt.text('rank'+str(i),('· '+s['rank']) if s['rank'] else '',l.margin+44+[211,239,247,275][i],y+36,29,'#FFFFFF','LEFT',90)
         txt.caption('speech'+str(i),s['caption'],W/2,y+80,PALETTE[i],32 if s['caption']=='INSANITY' else 27 if len(s['caption'])<25 else 23)
         states.append({'lane':i,'x':round(s['x'],3),'elev':round(s['elev'],3),'mode':s['mode'],'rank':s['rank'],'bone_error':err,'ik_clamp':max(pose['errors'])})
     return b,states

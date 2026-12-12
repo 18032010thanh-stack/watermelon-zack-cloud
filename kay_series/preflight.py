@@ -21,6 +21,8 @@ def main():
             previous[i]=joints
             assert err<1e-6 and all(math.isfinite(v) for k in ('hip','shoulder','head') for v in p[k])
             mode=s['mode'];mode_counts[mode]=mode_counts.get(mode,0)+1
+            if mode=='crawl':
+                assert min(q[1] for k in ('legs','arms') for chain in p[k] for q in chain[1:])>=s['elev']-.05,(i,t,p)
             if mode=='swing':max_swing=max(max_swing,max(p['errors'][2:]))
             if mode in ('run','sprint','walk','balance','limp','carry'):
                 max_stance=max(max_stance,max(p['errors'][:2]))

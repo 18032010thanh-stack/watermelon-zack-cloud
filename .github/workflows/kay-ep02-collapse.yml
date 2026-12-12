@@ -68,3 +68,104 @@ jobs:
             motion/receipt.json
           retention-days: 14
           if-no-files-found: error
+
+  production:
+    needs: plan
+    if: needs.plan.outputs.mode == 'full'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {start: 0, end: 629}
+          - {start: 630, end: 1259}
+          - {start: 1260, end: 1889}
+          - {start: 1890, end: 2519}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Install verified Blender runtime
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+          GH_TOKEN: ${{ github.token }}
+        run: bash shredder/render_control/runtime/setup-blender.sh
+      - name: Render original EP02 geometry at native resolution
+        run: |
+          xvfb-run -a blender -b -t 4 --python-exit-code 1 --python kay_series/render.py -- --out frames --start ${{ matrix.start }} --end ${{ matrix.end }}
+      - name: Verify PNGs and encode lossless RGB shard
+        run: python3 kay_series/production.py shard frames output ${{ matrix.start }} ${{ matrix.end }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: EP02_NATIVE_SHARD_${{ matrix.start }}
+          path: output/
+          retention-days: 14
+          if-no-files-found: error
+          overwrite: true
+  master-library:
+    needs: plan
+    if: needs.plan.outputs.mode == 'full'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Install verified Blender runtime
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+          GH_TOKEN: ${{ github.token }}
+        run: bash shredder/render_control/runtime/setup-blender.sh
+      - name: Export and verify native armatures, Actions, modular asset collections
+        run: |
+          mkdir -p master_pkg
+          xvfb-run -a blender -b -t 4 --python-exit-code 1 --python kay_series/export_master.py -- --out master_pkg
+          git archive "$GITHUB_SHA" kay_series kay_mascot/render.py shredder/render_control .github/workflows/kay-ep02-collapse.yml | tar -x -C master_pkg
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: STICKMAN_SERIES_MASTER_V1
+          path: master_pkg/
+          retention-days: 30
+          if-no-files-found: error
+          overwrite: true
+  assemble:
+    needs: [plan, production]
+    if: needs.plan.outputs.mode == 'full'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Install codec and original audio synthesis dependencies
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg; fi
+          python3 -m venv .audioenv
+          .audioenv/bin/pip install --disable-pip-version-check --quiet numpy==2.2.6
+      - name: Assemble verified current run and synthesize original synchronized soundtrack
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'EP02_NATIVE_SHARD_*' --dir shards
+          .audioenv/bin/python kay_series/production.py assemble shards deliverables "$GITHUB_RUN_ID" "$GITHUB_SHA"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: KAY_EP02_FULL_1080P60
+          path: |
+            deliverables/KAY_EP02_THE_COLLAPSE_1080P60.mp4
+            deliverables/receipt.json
+            deliverables/original_score.json
+            deliverables/qa/
+          retention-days: 30
+          if-no-files-found: error
+          overwrite: true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: KAY_EP02_RGB_LOSSLESS_MASTER
+          path: deliverables/KAY_EP02_MASTER_RGB.mp4
+          retention-days: 14
+          if-no-files-found: error
+          overwrite: true

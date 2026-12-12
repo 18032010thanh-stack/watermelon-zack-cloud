@@ -1,5 +1,5 @@
 {
-  "mode": "preview",
+  "mode": "full",
   "episode": "EP02_THE_COLLAPSE",
   "fps": 60,
   "frames": 2520,
@@ -8,5 +8,8 @@
     1920
   ],
   "header": 205,
-  "bottom": 200
+  "bottom": 200,
+  "visual_gate_run": 48965304379,
+  "visual_gate_commit": "bda2d7125cd7cb7510ae71b262e2532b6fed1c9c",
+  "version": "R3"
 }
