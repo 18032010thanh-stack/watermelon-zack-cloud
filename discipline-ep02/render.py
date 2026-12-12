@@ -157,6 +157,20 @@ def assemble_canvas(frame):
     lift=_smooth_keys(frame,[(0,0),(30,0),(45,42),(85,54),(99,0),(112,48),(149,62),(174,0),(378,0),(390,32),(420,44),(435,0),(684,0),(709,42),(762,60),(775,0),(791,48),(834,48),(850,0),(866,48),(906,50),(923,0),(1106,0)])
     for q in names:
         if q['text']=='DISCIPLINE':q['y']-=lift
+    # R03: isolate final title clearance to three prop shot intervals.
+    # Outside these windows the command stream is identical to preview R01.
+    clearance=0.0
+    if 140 < frame < 174:
+        clearance=_smooth_keys(frame,[(140,0),(148,1),(158,1),(174,0)])
+    elif 700 < frame < 769:
+        clearance=_smooth_keys(frame,[(700,0),(720,1),(762,1),(769,0)])
+    elif 888 < frame < 936:
+        clearance=_smooth_keys(frame,[(888,0),(903,1),(924,1),(936,0)])
+    if clearance>0:
+        for q in names:
+            if q['text']=='DISCIPLINE':
+                q['x']-=42*clearance
+                q['y']-=72*clearance
     names.sort(key=lambda q:0 if q['text']=='DISCIPLINE' else 1)
     placed=[]
     for q in names:

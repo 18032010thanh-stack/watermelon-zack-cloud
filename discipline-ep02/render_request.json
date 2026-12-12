@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "discipline-ep02-tomorrow",
-  "request_id": "ep02-preview-r01",
-  "stage": "preview",
+  "request_id": "ep02-preview-r02-clearance",
+  "stage": "recovery",
   "reference_sha256": "60daf1dc799d2a551fc5537a9dcc15e79a811c395009470425843bf305fa5605",
   "width": 540,
   "height": 960,
@@ -10,67 +10,17 @@
   "frame_count": 1107,
   "samples": 16,
   "seed": 20261212,
-  "max_parallel": 16,
+  "max_parallel": 4,
   "matrix": [
-    {
-      "id": "preview-00",
-      "start": 0,
-      "end_exclusive": 70
-    },
-    {
-      "id": "preview-01",
-      "start": 70,
-      "end_exclusive": 140
-    },
     {
       "id": "preview-02",
       "start": 140,
       "end_exclusive": 210
     },
     {
-      "id": "preview-03",
-      "start": 210,
-      "end_exclusive": 280
-    },
-    {
-      "id": "preview-04",
-      "start": 280,
-      "end_exclusive": 350
-    },
-    {
-      "id": "preview-05",
-      "start": 350,
-      "end_exclusive": 420
-    },
-    {
-      "id": "preview-06",
-      "start": 420,
-      "end_exclusive": 490
-    },
-    {
-      "id": "preview-07",
-      "start": 490,
-      "end_exclusive": 560
-    },
-    {
-      "id": "preview-08",
-      "start": 560,
-      "end_exclusive": 630
-    },
-    {
-      "id": "preview-09",
-      "start": 630,
-      "end_exclusive": 700
-    },
-    {
       "id": "preview-10",
       "start": 700,
       "end_exclusive": 770
-    },
-    {
-      "id": "preview-11",
-      "start": 770,
-      "end_exclusive": 840
     },
     {
       "id": "preview-12",
@@ -81,16 +31,11 @@
       "id": "preview-13",
       "start": 910,
       "end_exclusive": 980
-    },
-    {
-      "id": "preview-14",
-      "start": 980,
-      "end_exclusive": 1050
-    },
-    {
-      "id": "preview-15",
-      "start": 1050,
-      "end_exclusive": 1107
     }
-  ]
+  ],
+  "ops": {
+    "preview_patch": true,
+    "base_preview_run": 48997328520,
+    "base_preview_head": "911cade5aa5aef7011911c401fea48150e013fbb"
+  }
 }

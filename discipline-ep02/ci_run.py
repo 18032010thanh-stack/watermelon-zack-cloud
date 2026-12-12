@@ -109,7 +109,7 @@ def main():
     success = (returncode == 0 and not receipt["missing_frames"]
                and not receipt["unexpected_pngs"] and not invalid and receipt["media_decode"] == "PASS")
 
-    if success and cfg["stage"] == "preview":
+    if success and (cfg["stage"] == "preview" or (cfg["stage"] == "recovery" and cfg.get("ops", {}).get("preview_patch") is True)):
         clip=out/"preview.mp4"
         args2=["ffmpeg","-v","error","-y","-framerate","30","-start_number",str(shard["frames"][0]),"-i",str(out/"frame_%06d.png"),"-frames:v",str(len(found)),"-c:v","libx264","-preset","fast","-crf","15","-vf","scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p","-color_range","tv","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-bsf:v","h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=0","-movflags","+faststart+write_colr",str(clip)]
         subprocess.run(args2,check=True)
