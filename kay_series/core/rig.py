@@ -99,8 +99,8 @@ def solve(s,i=0):
     for j,target in enumerate(hand_targets):
         elbow,wrist,err=ik(shoulder,target,UPPER_ARM,FOREARM,-f if kind not in ('swing','hang_edge','climb') else (-1 if j==0 else 1))
         if kind=='crawl':
-            alt=ik(shoulder,target,UPPER_ARM,FOREARM,f)
-            if elbow[1]<g and alt[0][1]>elbow[1]:elbow,wrist,err=alt
+            # Stable elbow bend branch: never switch based on a single-frame ground test.
+            elbow,wrist,err=ik(shoulder,target,UPPER_ARM,FOREARM,f)
         arms.append((shoulder,elbow,wrist));errors.append(err)
     return {'hip':hip,'shoulder':shoulder,'head':head,'legs':legs,'arms':arms,'mode':kind,'errors':errors,'facing':f}
 def draw(l,p,color,outline=False,injured=False):

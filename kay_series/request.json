@@ -1,5 +1,5 @@
 {
-  "mode": "full",
+  "mode": "repair",
   "episode": "EP02_THE_COLLAPSE",
   "fps": 60,
   "frames": 2520,
@@ -7,9 +7,18 @@
     1080,
     1920
   ],
-  "header": 205,
-  "bottom": 200,
-  "visual_gate_run": 48965304379,
-  "visual_gate_commit": "bda2d7125cd7cb7510ae71b262e2532b6fed1c9c",
-  "version": "R3"
+  "version": "R4",
+  "prior_run": 48965597698,
+  "prior_commit": "54f91f3080d22e9ba27cfc3f1de28dad1ccc0892",
+  "patch_ranges": [
+    [
+      653,
+      847
+    ],
+    [
+      1661,
+      1853
+    ]
+  ],
+  "reused_frames": 2132
 }
