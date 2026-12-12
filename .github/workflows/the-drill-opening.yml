@@ -1,8 +1,5 @@
 name: The Drill - opening preview R2
 on:
-  push:
-    branches: [kay-the-drill-production-20261212]
-    paths: ['the_drill/opening.py','.github/workflows/the-drill-opening.yml']
   workflow_dispatch:
 permissions:
   contents: read
