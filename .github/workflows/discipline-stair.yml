@@ -1,10 +1,10 @@
-name: STILL RISE — night stair V1 / V2
+name: STILL RISE — EP01 black and gold city preview
 
 # The connector can start this workflow by a single commit on the task branch.
 # Other workflows inherited from main only listen to pushes on main.
 on:
   push:
-    branches: [discipline-still-rise-v1-v2-preview]
+    branches: [discipline-still-rise-ep01-black-preview]
     paths:
       - '.github/workflows/discipline-stair.yml'
       - 'discipline-stair/**'
@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   plan:
-    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/discipline-still-rise-v1-v2-preview'
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/discipline-still-rise-ep01-black-preview'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
