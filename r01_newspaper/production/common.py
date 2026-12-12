@@ -78,6 +78,7 @@ def load_config(path=None):
     if not jobs or len({job["id"] for job in jobs}) != len(jobs):
         raise ValueError("Job IDs must be present and unique")
     bakes = {}
+    bake_digests = {}
     coverage = {}
     for job in jobs:
         if job["proof"] not in RENDER_MODES:
@@ -86,7 +87,9 @@ def load_config(path=None):
             raise ValueError("Job IDs may contain letters, digits, underscore and hyphen")
         bake_path = project_path(job["bake"])
         expected = job.get("bake_sha256")
-        actual = digest(bake_path)
+        if job["bake"] not in bake_digests:
+            bake_digests[job["bake"]] = digest(bake_path)
+        actual = bake_digests[job["bake"]]
         if not expected or actual != expected:
             raise ValueError(f"Bake hash mismatch or missing in {job['id']}: {actual}")
         if job["bake"] not in bakes:
@@ -158,7 +161,8 @@ def verify_author(author_root):
             "code_files_verified": len(lock["files"]), "lock_sha256": digest(lock_path)}
 
 
-def render_identity(config, job, author_receipt):
+def collect_render_inputs():
+    """One immutable workspace snapshot per planning/validation phase."""
     inputs = {}
     for folder in ("scene", "assets", "graphics"):
         path = ROOT / folder
@@ -178,6 +182,13 @@ def render_identity(config, job, author_receipt):
         if actual != asset["sha256"]:
             raise ValueError(f"Reused source asset mismatch: {file}")
         inputs["../ep01_gravity/assets/" + asset["file"]] = actual
+    return inputs
+
+
+def render_identity(config, job, author_receipt, *, input_snapshot=None):
+    # The caller may reuse a freshly verified snapshot inside ONE operation.
+    # Never persist this dictionary across changes or independent invocations.
+    inputs = collect_render_inputs() if input_snapshot is None else input_snapshot
     settings = {key: job.get(key, config.get(key, default)) for key, default in
                 (("resolution", "540x960"), ("samples", 16), ("quality", "preview"), ("dof", 0), ("blur", 0),
                  ("render_profile", "author_final"))}

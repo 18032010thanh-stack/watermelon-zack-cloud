@@ -20,7 +20,7 @@ import sys
 import time
 
 from common import (ROOT, AUTHOR_PIN, canonical_digest, digest, load_config,
-                    project_path, render_identity, verify_author)
+                    project_path, collect_render_inputs, render_identity, verify_author)
 
 SCHEMA = "r01-final-config/v1"
 BLENDER_VERSION = "5.0.1"
@@ -331,6 +331,7 @@ def build(args):
                            "timing_evidence_sha256": canonical_digest(profile)},
               "jobs": [], "batches": []}
     author = verify_author(args.author_root)
+    input_snapshot = collect_render_inputs()
     config["author_source"] = author
     if args.phase == "final":
         clips = [{"id": bakes[rel]["r01"].get("shot_id", bakes[rel]["r01"]["proof"]),
@@ -427,7 +428,7 @@ def build(args):
                    "estimated_seconds": round(25 + frame_cost, 3)}
             if meta["proof"] == "story":
                 job.update(shot_id=meta["shot_id"], set_variant=meta["set_variant"])
-            identity, identity_inputs, _ = render_identity(config, job, author)
+            identity, identity_inputs, _ = render_identity(config, job, author, input_snapshot=input_snapshot)
             job["expected_render_identity"] = identity
             inputs_hash = canonical_digest(identity_inputs["render_inputs"])
             if "render_inputs_sha256" not in config:
@@ -524,8 +525,9 @@ def run_batch(args):
     if not batch_jobs:
         raise ValueError("This batch has no explicitly dispatched jobs")
     author = verify_author(args.author_root)
+    input_snapshot = collect_render_inputs()
     for job_id in batch_jobs:
-        if render_identity(config, jobs[job_id], author)[0] != jobs[job_id]["expected_render_identity"]:
+        if render_identity(config, jobs[job_id], author, input_snapshot=input_snapshot)[0] != jobs[job_id]["expected_render_identity"]:
             raise ValueError(f"Frozen scene/render identity changed: {job_id}")
     args.out.mkdir(parents=True, exist_ok=True)
     receipt = {"schema": "r01-final-batch/v1", "batch": args.batch, "task_id": config["task_id"],

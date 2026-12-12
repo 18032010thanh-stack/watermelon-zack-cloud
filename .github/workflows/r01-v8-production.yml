@@ -75,7 +75,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RC1_BLENDER_ARTIFACT_ID: '0'
         run: |
-          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 --error-on=any update
           bash ep01_gravity/render_v10/runtime/setup-blender.sh
       - name: Image verification dependency
         run: python -m pip install --disable-pip-version-check Pillow==11.3.0

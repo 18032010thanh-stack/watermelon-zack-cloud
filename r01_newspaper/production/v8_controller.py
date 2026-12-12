@@ -14,7 +14,7 @@ import subprocess
 import sys
 import time
 
-from common import ROOT, canonical_digest, digest, load_config, render_identity, verify_author
+from common import ROOT, canonical_digest, collect_render_inputs, digest, load_config, render_identity, verify_author
 from build_final_config import validate_snapshot, verify_workspace_inputs, write_json
 from preview_batch import batch_groups
 
@@ -137,8 +137,13 @@ def freeze(args):
     profiles = {}
     source_hash = None
     inputs = {}
+    input_snapshot = collect_render_inputs()
+    for relative, expected in input_snapshot.items():
+        entry = lock(ROOT / relative)
+        require(entry["sha256"] == expected, "Source changed during freeze")
+        inputs[entry["repo_path"]] = entry
     for job in config["jobs"]:
-        identity, values, settings = render_identity(config, job, author)
+        identity, values, settings = render_identity(config, job, author, input_snapshot=input_snapshot)
         profiles[job["id"]] = settings["render_profile"]
         if config.get("schema") == "r01-final-config/v1":
             require(job.get("expected_render_identity") == identity,
@@ -147,12 +152,9 @@ def freeze(args):
         got_hash = canonical_digest(values["render_inputs"])
         require(source_hash in (None, got_hash), "Source changed during freeze")
         source_hash = got_hash
-        for relative, expected in values["render_inputs"].items():
-            entry = lock(ROOT / relative)
-            require(entry["sha256"] == expected, "Source changed during freeze")
-            inputs[entry["repo_path"]] = entry
         entry = lock(ROOT / job["bake"])
         inputs[entry["repo_path"]] = entry
+    require(collect_render_inputs() == input_snapshot, "Source changed during freeze")
     for relative in EXECUTION_FILES:
         inputs[relative] = lock(repo_path(relative))
     gates = {}
@@ -213,8 +215,9 @@ def run_batch(args):
     author = verify_author(args.author_root)
     batch = next(b for b in request["batches"] if b["id"] == args.batch)
     jobs = {j["id"]: j for j in config["jobs"]}
+    input_snapshot = collect_render_inputs()
     for job_id in batch["jobs"]:
-        require(render_identity(config, jobs[job_id], author)[0] == request["expected_render_identities"][job_id],
+        require(render_identity(config, jobs[job_id], author, input_snapshot=input_snapshot)[0] == request["expected_render_identities"][job_id],
                 "Render identity changed: " + job_id)
     args.out.mkdir(parents=True, exist_ok=True)
     receipt = {"schema": "r01-v8-batch/v1", "stage": request["stage"], "batch": args.batch,
