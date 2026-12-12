@@ -1,0 +1,33 @@
+name: The Drill R7 - motion and scene gate
+on:
+  push:
+    branches: [kay-the-drill-r7-foundation-20261213]
+    paths: ['the_drill/r7_*.py','.github/workflows/the-drill-r7-gate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: the-drill-r7-gate
+  cancel-in-progress: true
+jobs:
+  motion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Install numerical test dependency
+        run: |
+          python3 -m venv .r7env
+          .r7env/bin/pip install --disable-pip-version-check --quiet numpy==2.2.6
+      - name: Evaluate all 2508 frames before Blender
+        run: |
+          .r7env/bin/python -m py_compile the_drill/r7_motion.py
+          .r7env/bin/python the_drill/r7_motion.py --out output/motion
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: THE_DRILL_R7_MOTION_GATE
+          path: output/motion/
+          if-no-files-found: error
+          retention-days: 14

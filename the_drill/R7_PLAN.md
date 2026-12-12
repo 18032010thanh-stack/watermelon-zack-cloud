@@ -1,0 +1,9 @@
+# THE DRILL R7 — production plan
+Baseline locked: approved Kay V5 run 48963333215, EP01 geometry run 48823917685, R6 commit a2018af325664c6693163ea9e9524de18171e9cf and run 49003937139. No edits to earlier branches.
+Audit F01-F28 -> five workstreams:
+1. Motion: retain the four source-digitized skeletons and 42 running samples. New deterministic clip evaluator, phase-continuous gait, world foot anchors, explicit reach residuals and actor-specific action clips. The additional transform pose keys are visual estimates from EP01 f1697/1713/1725/1737/1751/1791, not recovered original rig data.
+2. Camera: four independent orthographic lane scenes, real camera transform for all meshes, exact composition into approved Kay header and four panels. No screen-space translation of world props. UI uses Blender geometry.
+3. Story causality: independent scripted hazard paths; contact-gated valve, pickup/placement, latch, fictional bar interaction, injury, exit and ending. Record action/event/target/clearance every frame. This is an authored animation system, not a physics simulation of real machinery.
+4. Design: reuse existing cone/helix, rig, mascot and useful props; improve machine silhouette/metal contrast, distinct corridor zones, rigid shutter, rotating rollers, persistent debris; stronger decision/reveal; original stereo event-driven score.
+5. QA: full 2508-frame numerical evaluator before Blender, camera projection and evaluated bone errors, actual gate stills and microclips, then full render 12 shards at 1080x1920/60 fps. Verify cadence and decoded audio. Technical tests do not certify subjective parity; review gates separately. No AI-generated images or source footage in output. 
+Gate run renders only chosen high-risk ranges; full workflow remains disabled until gate inspected. Retain all previous files. Final target 41.8s, D/O/Mot finish order, white Madness, Kay V5 safe area.
