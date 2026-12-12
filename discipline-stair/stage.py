@@ -189,8 +189,132 @@ class Stage:
         }
 
     def _draw_background(self, canvas):
-        from summit_dawn import draw_background
-        draw_background(self, canvas)
+        canvas.polygon([(-2400, -2000), (3500, -2000), (3500, 3500),
+                        (-2400, 3500)], "#070b12", layer=-120)
+
+        # Faint cool illumination preserves details in the nearly black set.
+        for i in range(30):
+            y0 = -1200 + i * 160
+            y1 = y0 + 162
+            t = abs((y0 + 80 - 950) / 2100)
+            color = _mix("#0d121b", "#050810", min(1.0, t) * 0.65)
+            canvas.polygon([(-2400, y0), (3500, y0), (3500, y1),
+                            (-2400, y1)], color, layer=-119)
+
+        # Faceted upright dark bands: source-like atmosphere without furniture.
+        # Slow parallax uses absolute progress, and never randomizes per frame.
+        scroll = -self.progress * 7.0
+        rng = random.Random(20031)
+        x = -2400.0
+        while x < 3600:
+            width = rng.uniform(70, 215)
+            bend = rng.uniform(-28, 28)
+            shade = rng.choice(("#010711", "#0b111b", "#10151f",
+                                "#020a12", "#040b14", "#0d131d"))
+            xx = x + scroll
+            canvas.polygon([
+                (xx, -1800), (xx + width, -1800),
+                (xx + width + bend, 600), (xx + width - bend * 0.7, 3000),
+                (xx + bend * 0.5, 3000), (xx - bend, 700),
+            ], shade, layer=-115)
+            slim = max(7.0, width * rng.uniform(0.09, 0.25))
+            canvas.polygon([
+                (xx, -1800), (xx + slim, -1800),
+                (xx + slim - bend, 700), (xx + slim + bend * 0.5, 3000),
+                (xx + bend * 0.5, 3000), (xx - bend, 700),
+            ], _mix(shade, "#02050b", 0.32), layer=-114)
+            x += width
+
+        # Soft low-frequency shading over the bands keeps them from reading as
+        # uniformly coloured cut paper.  Small opacity increments avoid the
+        # visible horizontal stripes present in the initial backend proof.
+        for i in range(110):
+            y0 = -600 + i * 30.0
+            y1 = y0 + 30.1
+            center_distance = abs((y0 + 15.0 - 1050.0) / 1750.0)
+            alpha = min(0.31, 0.07 + 0.22 * center_distance ** 1.5)
+            canvas.polygon([(-2400, y0), (3500, y0), (3500, y1),
+                            (-2400, y1)], "#01040a", opacity=alpha, layer=-111)
+        for i in range(35):
+            width = 12.0
+            left = i * width
+            alpha = 0.28 * (1.0 - i / 35.0) ** 2
+            canvas.polygon([(left, -1700), (left + width + 0.1, -1700),
+                            (left + width + 0.1, 3100), (left, 3100)],
+                           "#010309", opacity=alpha, layer=-110)
+            right = 1080.0 - left
+            canvas.polygon([(right - width - 0.1, -1700), (right, -1700),
+                            (right, 3100), (right - width - 0.1, 3100)],
+                           "#010309", opacity=alpha, layer=-110)
+
+        # Sparse floating dust, deterministic over the whole production.
+        rng = random.Random(707)
+        for i in range(230):
+            x = rng.uniform(-1000, 2200)
+            y = rng.uniform(-700, 2800)
+            speed = rng.uniform(0.07, 0.22)
+            radius = rng.uniform(0.65, 2.1)
+            x += math.sin(self.frame * 0.006 + i * 1.71) * 6.0
+            y -= self.frame * speed
+            y = ((y + 900) % 3900) - 900
+            color = rng.choice(("#687079", "#707680", "#96979a"))
+            canvas.circle(x, y, radius, color, opacity=rng.uniform(0.17, 0.38),
+                          layer=-105)
+
+        self._draw_black_city(canvas)
+
+    def _draw_black_city(self, c):
+        """Original EP01 atmosphere, near-black high-rise silhouettes and warm yellow windows."""
+        q=self.progress
+        def rect(x,y,w,h,color,z,opacity=1.0):
+            c.polygon([(x,y),(x+w,y),(x+w,y+h),(x,y+h)],color,layer=z,opacity=opacity)
+        for g in (0,1):
+            z=-109+g*2
+            rng=random.Random(31289+g*731)
+            xx=-2200.0
+            while xx<3850:
+                w=rng.uniform(112,220) if g==0 else rng.uniform(150,290)
+                roof=rng.uniform(-160,410) if g==0 else rng.uniform(-100,520)
+                if rng.random()<.22: roof-=230
+                side=w*rng.uniform(.075,.15)
+                t=rng.random();seed=rng.randrange(1<<30);cap=rng.randrange(3)
+                x=xx-q*(9.5 if g==0 else 16.0)
+                xx+=w+side+rng.uniform(32,104)
+                y=roof+q*(15.2 if g==0 else 20.7)
+                if c.point((x+w+side,y))[0]<-80 or c.point((x,y))[0]>1160:continue
+                if c.point((x,y-35))[1]>1900:continue
+                front=_mix('#0b0d11','#16171b',t) if g==0 else _mix('#06080b','#101216',t)
+                flank=_mix(front,'#020305',.54)
+                roofcolor=_mix(front,'#23242a',.18)
+                setback=side*.42
+                bottom=3500
+                c.polygon([(x,y),(x+w,y),(x+w,bottom),(x,bottom)],front,layer=z)
+                c.polygon([(x+w,y),(x+w+side,y-setback),(x+w+side,bottom),(x+w,bottom)],flank,layer=z+.01)
+                c.polygon([(x,y),(x+side,y-setback),(x+w+side,y-setback),(x+w,y)],roofcolor,layer=z+.02)
+                if cap:
+                    a=x+w*(.22 if cap==1 else .38);cw=w*(.52 if cap==1 else .24)
+                    ch=16 if cap==1 else 25
+                    rect(a,y-setback-ch,cw,ch,front,z+.03)
+                    if cap==2:c.line([(a+cw*.5,y-setback-ch),(a+cw*.5,y-setback-ch-20)],flank,1.3,layer=z+.031)
+                room=random.Random(seed)
+                cols=max(2,int((w-26)/(25 if g else 21)))
+                pitch=(w-28)/cols;rowpitch=34 if g else 29
+                ww=pitch*.47;hh=rowpitch*.47
+                for row in range(100):
+                    yy=y+24+row*rowpitch
+                    if yy>bottom or c.point((x,yy))[1]>1980:break
+                    for col in range(cols):
+                        u=room.random();v=room.random()
+                        wx=x+14+col*pitch
+                        if u<(.72 if g else .77):
+                            if u<.12:rect(wx,yy,ww,hh,_mix(front,'#010203',.4),z+.05,.8)
+                            continue
+                        amber=_mix('#9b7133','#efcc76',v)
+                        amber=_mix(front,amber,.80 if g else .58)
+                        rect(wx,yy,ww,hh,amber,z+.06)
+                        if v>.84 and g==1:
+                            c.glow(wx+ww*.5,yy+hh*.5,ww*1.65,'#e1ae50',intensity=.11,layer=z+.055)
+
 
     def _front_top_at(self, x):
         top_front = self.tread(self.world_top_step)[3]
