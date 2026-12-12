@@ -1,8 +1,5 @@
 name: The Drill R7 - motion and scene gate
 on:
-  push:
-    branches: [kay-the-drill-r7-foundation-20261213]
-    paths: ['the_drill/r7_*.py','.github/workflows/the-drill-r7-gate.yml']
   workflow_dispatch:
 permissions:
   contents: read
