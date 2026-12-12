@@ -1,0 +1,51 @@
+name: Discipline EP02 - R02 assembly recovery only
+on:
+  push:
+    branches: [discipline-ep02-independent-20261212]
+    paths: ['.github/workflows/discipline-ep02-recovery.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  assemble:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/discipline-ep02-independent-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact original preview commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'd314daf96ef0c76be57f96037b0aa184dbacc676'
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Install missing FFmpeg only
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 update -qq
+            sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+          ffprobe -version
+      - name: Verify original render commit and fetch same 16 shard ZIPs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = 'd314daf96ef0c76be57f96037b0aa184dbacc676'
+          GITHUB_RUN_ID=48984101509 GITHUB_SHA=d314daf96ef0c76be57f96037b0aa184dbacc676 python3 discipline-ep02/download_shards.py
+      - name: Assemble verified R02 preview
+        run: |
+          mkdir -p delivery
+          python3 discipline-ep02/preview_audio.py delivery/EP02_temp.wav
+          python3 discipline-ep02/assemble.py --artifacts verified_shards --audio delivery/EP02_temp.wav --output delivery/DISCIPLINE_EP02_PREVIEW_R02.mp4 --head-sha d314daf96ef0c76be57f96037b0aa184dbacc676
+          ffmpeg -v error -i delivery/DISCIPLINE_EP02_PREVIEW_R02.mp4 -vf "select=not(mod(n\,60)),scale=270:480,tile=5x4" -frames:v 1 delivery/EP02_R02_contact_sheet.jpg
+      - name: Upload R02 preview and verification
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: DISCIPLINE_EP02_PREVIEW_R02-d314daf96ef0c76be57f96037b0aa184dbacc676
+          path: |
+            delivery/DISCIPLINE_EP02_PREVIEW_R02.mp4
+            delivery/DISCIPLINE_EP02_PREVIEW_R02.verification.json
+            delivery/EP02_R02_contact_sheet.jpg
+          retention-days: 7
+          if-no-files-found: error
+          compression-level: 0
