@@ -39,7 +39,7 @@ class EpisodeStage(V1Stage):
         z=pk(f,[(0,1.04),(70,1.23),(102,1.05),(190,1.07),(235,1.25),(266,1.35),
         (320,1.0),(370,1.02),(402,1.2),(432,1.12),(480,1.0),(550,1.15),
         (585,1.30),(630,1.0),(685,1.08),(735,1.0),(810,.89),(870,1.02),
-        (925,1.40),(960,1.50),(980,1.16),(1040,.94),(1080,.78),(1106,.78)])
+        (925,1.48),(960,1.61),(980,1.16),(1040,.94),(1080,.78),(1106,.78)])
         # Maintain the V1 leading figure's position, retain room to see the obstacle.
         dx=pk(f,[(0,12),(235,53),(266,75),(402,65),(585,80),(810,-10),
         (870,10),(925,132),(960,166),(996,20),(1080,23),(1106,23)])
@@ -83,10 +83,12 @@ def module_anchor(f,s,first,lane=.45,offset=(0,0)):
     return transform_point(m.add(s.foot(first,lane),offset),transform_for(f,s,first))
 def ring(f,s):
     return module_anchor(f,s,40,.38,(0,-27))
+def handle(f,s):
+    return module_anchor(f,s,42,.1,(20,-153))
 def rock(f,s):
     q=pk(f,[(369,23.7),(385,22.5),(402,21.0),(419,19.3),(432,17.3)])
     x,y=s.foot(q,.52)
-    return (x+30*smooth(f,402,432),y-45+125*smooth(f,405,432)-16*abs(math.sin((f-369)*.30)))
+    return (x+30*smooth(f,402,432),y-45+125*smooth(f,405,432)-16*abs(math.sin((f-369)*.30))-75*ramp(f,385,402,402,417))
 def door_origin(s): return m.add(s.foot(32,0.05),(24,-8))
 def door_target(f,s):
     x,y=door_origin(s); close=smooth(f,696,714)
@@ -140,8 +142,10 @@ def hero(f,s):
         start=gait(402,s,q=19.45);end=gait(450,s,q=18.1)
         hit=shape(start,(0,20),25);feet(hit,s,19)
         a=m.add(rock(402,s),(-40,-12));reach(hit,a);hands(hit,a,m.add(a,(4,-30)))
-        low=shape(end,(-18,73),-46);feet(low,s,18)
-        m.set_arm(low,'near',s.foot(19,.65),-1);m.set_arm(low,'far',m.add(low['shoulder'],(-52,38)),1)
+        low=deepcopy(end);feet(low,s,18)
+        low['hip']=m.add(s.foot(18.75),(-10,-82));low['shoulder']=m.add(low['hip'],(-70,-72));low['neck']=m.add(low['shoulder'],(-14,-17));low['head']=m.add(low['shoulder'],(-31,-46))
+        for side in ('near','far'): low[side+'_knee']=m.leg_knee(low['hip'],low[side+'_ankle'])
+        m.set_arm(low,'near',s.foot(17.95,.60),-1);m.set_arm(low,'far',m.add(low['shoulder'],(54,43)),1)
         if f<=432:
             w=smooth(f,402,432);p=m.blend_pose(hit,low,w)
             # trailing foot takes one recovery step back before leading foot.
@@ -163,12 +167,12 @@ def hero(f,s):
         feet(b,s,30);reach(b,a);m.set_arm(b,'near',a,-1)
         p=m.blend_pose(p,b,ramp(f,686,696,714,731))
     if 870<=f<=994:
-        b=shape(p,(-11,18),-26);feet(b,s,38)
+        b=shape(p,(-21,33),-58);feet(b,s,38)
         if f<889: a=m.mix(m.add(b['shoulder'],(-10,26)),m.add(b['shoulder'],(111,-18)),smooth(f,870,889))
         elif f<910: a=m.add(b['shoulder'],(105,62))
         else:
             pull=math.sin(math.pi*smooth(f,910,927))*.2 + pk(f,[(910,0),(921,0),(927,1),(937,.25),(948,1),(960,.8),(972,1),(978,0)])
-            a=m.add(b['shoulder'],(112-55*pull,52+23*pull))
+            a=m.add(b['shoulder'],(128-60*pull,30+38*pull))
         hands(b,a,m.add(a,(-28,14)))
         p=m.blend_pose(p,b,ramp(f,870,882,978,994))
     if f>=1078:
@@ -198,7 +202,7 @@ def antagonist(f,s):
         b=shape(p,(7,19),-25);a=m.add(b['shoulder'],(-116,66));hands(b,a,m.add(a,(25,12)))
         p=m.blend_pose(p,b,ramp(f,540,550,605,621))
     if 780<=f<=990:
-        b=shape(p,(10,24),-25);a=module_anchor(f,s,42,.1,(14,-39));reach(b,a);hands(b,a,m.add(a,(15,17)))
+        b=shape(p,(10,24),-25);a=handle(f,s);reach(b,a);hands(b,a,m.add(a,(15,0)))
         p=m.blend_pose(p,b,ramp(f,780,810,972,990))
     return p
 
@@ -213,6 +217,9 @@ def draw_module(c,s,f,first,count):
     if first==40:
         x,y=ring(f,s);c.circle(x,y,10,'#343747','#a8a1b6',3,layer=45)
         c.circle(x,y,5,'#101520',layer=45.1)
+        a=module_anchor(f,s,42,.1,(20,-9));b=handle(f,s)
+        c.line([a,b],'#272b39',8,layer=45.0);c.line([a,b],'#8a8294',4,layer=45.1)
+        c.line([m.add(b,(-15,0)),m.add(b,(23,0))],'#b5a3c9',9,layer=45.2)
 def draw_rock(c,f,s):
     if not 351<=f<=432:return
     x,y=rock(max(369,f),s);ang=-(max(369,f)-369)*.105
@@ -296,7 +303,7 @@ def assemble_canvas(f):
     draw_cable(c,f,s,h,e)
     # Draw the exact approved character ink, not a new rig.
     m._draw_actor(c,e,'distraction',layer=60,opacity=1-smooth(f,996,1040),label='RESISTANCE',label_offset=(0,-85))
-    m._draw_actor(c,h,'hero',layer=70,label='DISCIPLINE')
+    m._draw_actor(c,h,'hero',layer=70,label='DISCIPLINE',label_offset=(-55*ramp(f,666,680,720,750),-82-28*ramp(f,666,680,720,750)))
     for ef,step in [(78,5),(266,13),(972,40)]:
         spark(c,s,f,s.foot(step),ef,'#f2d7af')
     spark(c,s,f,m.add(rock(402,s),(-40,-12)),402,'#cab6df')
