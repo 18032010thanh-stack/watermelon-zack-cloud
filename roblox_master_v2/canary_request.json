@@ -1,0 +1,11 @@
+{
+  "stage": "native_canary",
+  "max_native_frames": 4,
+  "full_render": false,
+  "original_project_commit": "3384988bff211f40483c8842c21b7991a4257aaa",
+  "author_pin": "709befbdfc002d8065014fffa1e86fe174f5b930",
+  "visual_status": "NOT_REVIEWED",
+  "audio_status": "PENDING",
+  "user_approved_final": false,
+  "purpose": "Verify reuse in original 20-second schoolbag story without rendering all 600 frames."
+}

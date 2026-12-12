@@ -1,0 +1,101 @@
+name: Roblox Master V2 original story canary
+on:
+  push:
+    branches: [roblox-master-v2-learning]
+    paths: ['.github/workflows/roblox-master-v2-canary.yml', 'roblox_master_v2/canary_request.json']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: roblox-master-v2-learning
+  cancel-in-progress: false
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            roblox_master_v2
+            r01_newspaper
+            ep01_gravity/assets
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CocajolaOffical/town-story-engine
+          ref: 709befbdfc002d8065014fffa1e86fe174f5b930
+          path: author
+          persist-credentials: false
+      - name: Verify locked engine and build all 600 frames of NEW animation
+        run: |
+          git diff --exit-code 3384988bff211f40483c8842c21b7991a4257aaa -- r01_newspaper ep01_gravity
+          PYTHONPATH=r01_newspaper/production python -c "from pathlib import Path; from common import verify_author; print(verify_author(Path('author')))"
+          python roblox_master_v2/build_pilot.py --project r01_newspaper --author author --out r01_newspaper/master_v2_generated
+          PYTHONPATH=r01_newspaper/production python -c "from common import load_config; c,b=load_config('r01_newspaper/master_v2_generated/native_config.json'); assert len(b)==4; print('VALIDATED', len(c['jobs']), 'native stills')"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: master-v2-plan-${{ github.run_id }}
+          path: r01_newspaper/master_v2_generated
+          overwrite: true
+          retention-days: 30
+  native:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shot: [M2_001, M2_002, M2_003, M2_004]
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      OMP_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            r01_newspaper
+            ep01_gravity/assets
+            ep01_gravity/render_v10
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CocajolaOffical/town-story-engine
+          ref: 709befbdfc002d8065014fffa1e86fe174f5b930
+          path: author
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: master-v2-plan-${{ github.run_id }}
+          path: r01_newspaper/master_v2_generated
+      - run: python ep01_gravity/render_v10/VERIFY_SOURCE.py
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Pinned runtime, no redundant package refresh
+        timeout-minutes: 8
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RC1_BLENDER_ARTIFACT_ID: '0'
+        run: |
+          bash ep01_gravity/render_v10/runtime/setup-blender.sh
+          python -m pip install --disable-pip-version-check Pillow==11.3.0
+      - name: Native 1080x1920 still, one shot only
+        timeout-minutes: 9
+        run: |
+          mkdir -p proof
+          python r01_newspaper/production/render_job.py --config r01_newspaper/master_v2_generated/native_config.json --job "${{ matrix.shot }}" --author-root author --out proof
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: master-v2-${{ matrix.shot }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: proof
+          retention-days: 30
+          if-no-files-found: error
+          compression-level: 0
