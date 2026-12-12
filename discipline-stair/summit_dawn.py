@@ -1,4 +1,4 @@
-"""Summit Dawn: deterministic city in the original V1 stage coordinate system.
+"""Silent Summit: deterministic night city in the original V1 stage coordinate system.
 Only environment drawing. All original rig, gait, contacts and camera keys stay intact.
 Roof altitude is expressed in V1 stair steps; all roofs are below step 46.
 """
@@ -44,10 +44,10 @@ def city_layout(group):
 
 def draw_city(stage,c,group,day):
     d=(.24,.43,.64)[group]
-    offset=(-500,-425,-215)[group]
-    col_a=('#8295a5','#526b7d','#344959')[group]
-    col_b=('#9ca8b0','#71818b','#4f6573')[group]
-    side_a=('#748795','#435966','#293b4b')[group]
+    offset=(-560,-485,-300)[group]
+    col_a=('#2b3e55','#1b3045','#142437')[group]
+    col_b=('#394a61','#293f53','#23384b')[group]
+    side_a=('#25354a','#142336','#0d1928')[group]
     z=-112+group*4
     q=stage.progress
     for x,w,roof,shade,side,setback,cap,seed in city_layout(group):
@@ -58,9 +58,9 @@ def draw_city(stage,c,group,day):
         bottom=3350
         if c.point((x+w+side,y))[0]<-140 or c.point((x,y))[0]>1220:continue
         if c.point((x,y-38))[1]>2020:continue
-        front=mix(col_a,col_b,.25*shade+.17*day)
+        front=mix(col_a,col_b,.30*shade+.07*day)
         flank=mix(side_a,front,.12)
-        roofcol=mix(front,'#c3b4a6',.18+.17*day)
+        roofcol=mix(front,'#667b91',.23+.09*day)
         c.polygon([(x,y),(x+w,y),(x+w,bottom),(x,bottom)],front,layer=z)
         c.polygon([(x+w,y),(x+w+side,y-setback),(x+w+side,bottom),(x+w,bottom)],flank,layer=z+.08)
         c.polygon([(x,y),(x+side,y-setback),(x+w+side,y-setback),(x+w,y)],roofcol,layer=z+.1)
@@ -70,12 +70,14 @@ def draw_city(stage,c,group,day):
             c.polygon([(a,y-setback-ch),(a+cw,y-setback-ch),(a+cw+side*.5,y-setback-ch-8),(a+side*.5,y-setback-ch-8)],roofcol,layer=z+.15)
             if cap==2 and group>0:
                 c.line([(a+cw*.5,y-setback-ch),(a+cw*.5,y-setback-ch-18)],flank,1.7,layer=z+.16)
-        if group==0:continue
+        # Thin moonlit roof coping preserves perspective at night.
+        c.line([(x,y),(x+side,y-setback),(x+w+side,y-setback)],mix(roofcol,'#91a7ba',.22),1.2,layer=z+.17,opacity=.46)
         # Subdued, structured windows with stable building-local row/column IDs.
         rw=(27,26,31)[group];cw=(17,24,28)[group]
         rng=random.Random(seed)
-        win_dark=mix(front,'#132a3c',.25)
-        win_light=mix(front,'#dfc09a',.35)
+        win_dark=mix(front,'#0a1422',.35)
+        win_light=mix(front,'#e2b978',(.45,.64,.74)[group])
+        win_cool=mix(front,'#9bb9d0',(.36,.52,.63)[group])
         for row in range(72):
             yy=y+22+row*rw
             if yy>bottom or c.point((x,yy))[1]>1960:break
@@ -83,8 +85,12 @@ def draw_city(stage,c,group,day):
                 u=rng.random()
                 xx=x+11+col*cw
                 if xx+cw*.39>x+w-6:continue
-                if u<.21:continue
-                rect(c,xx,yy,cw*.39,rw*.46,win_light if u>.92 else win_dark,z+.12,.72 if u>.92 else .57)
+                if u<.40:continue
+                # Most windows are asleep; scattered occupied rooms provide depth.
+                color=win_light if u>.88 else (win_cool if u>.80 else win_dark)
+                rect(c,xx,yy,cw*.34,rw*.40,color,z+.12,.88 if u>.80 else .50)
+                if u>.965 and group>0:
+                    c.glow(xx+cw*.17,yy+rw*.20,13 if group==1 else 18,'#e3b979',intensity=.13,layer=z+.115)
         if group==2:
             for dx in (8,w-8):
                 c.line([(x+dx,y+8),(x+dx,min(bottom,y+1250))],mix(front,roofcol,.25),1.3,layer=z+.13,opacity=.48)
@@ -92,39 +98,35 @@ def draw_city(stage,c,group,day):
 def draw_background(stage,c):
     q=stage.progress
     day=smooth(q/45.25)
-    # Screen-space sky is distant enough to avoid drifting on close-ups.
-    zen=mix('#20344b','#344b65',day*.38)
-    horizon=mix('#8195a4','#e0b39a',.32+.62*day)
-    low=mix('#60798c','#a99693',day*.48)
-    finale=smooth((stage.frame-1032)/48.)
-    zen=mix(zen,'#182b43',.32*finale)
-    horizon=mix(horizon,'#b58d80',.19*finale)
+    # Remain night for the entire film. Only the destination is warm.
+    # A restrained blue-hour horizon separates the dark silhouette layers.
+    zen='#070c18'
+    horizon=mix('#22354b','#2d4057',day*.40)
+    low='#152638'
     for i in range(192):
         t=(i+.5)/192
-        col=mix(zen,horizon,smooth(t/.65)) if t<.65 else mix(horizon,low,smooth((t-.65)/.35))
+        col=mix(zen,horizon,smooth(t/.66)) if t<.66 else mix(horizon,low,smooth((t-.66)/.34))
         screen_rect(c,-5,i*10-1,1090,11.2,col,-120)
-    # Warm sunrise: analytic shader glow, not raster artwork. The sun stays on
-    # the horizon during camera zoom; its brightness rises gradually.
-    sx,sy=865,515-70*day
-    c.emit('glow',-119,.50+.13*day,x=sx,y=sy,radius=600,color='#ffd4a9')
-    screen_disc(c,sx,sy,65,'#ffdfb9',-118,.68+.21*day)
-    c.emit('glow',-117,.22,x=sx,y=sy,radius=210,color='#ffe6c8')
-    # Airborne mist has feathered edges; avoid hard graphic ellipse clouds.
-    for cy,spread,strength in [(440,32,.025),(688,48,.035),(835,66,.055)]:
+    c.emit('glow',-119,.25,x=430,y=930,radius=840,color='#415b76')
+    # Very few distant stars, no oversized moon or distracting sun.
+    rng=random.Random(7331)
+    for i in range(36):
+        x=rng.uniform(35,1045);y=rng.uniform(55,600)
+        radius=rng.uniform(.65,1.55)
+        screen_disc(c,x,y,radius,'#c7d4e4',-118,rng.uniform(.13,.40))
+    # Wide low-contrast haze: no opaque clouds across the action.
+    for cy,spread,strength in [(720,65,.025),(960,90,.032)]:
         for j in range(24):
             t=(j+.5)/24
-            screen_rect(c,-4,cy-spread+j*spread/12,1088,spread/12+.8,'#e2c8ba',-116,strength*math.sin(math.pi*t)**2)
+            screen_rect(c,-4,cy-spread+j*spread/12,1088,spread/12+.8,'#7388a1',-116,strength*math.sin(math.pi*t)**2)
     for g in range(3):
         draw_city(stage,c,g,day)
-        # Atmospheric separation at each depth. Light mist is a continuous
-        # set of shallow overlapping strips and never sits over the actors.
         if g<2:
-            y0=(1120 if g==0 else 1290)+q*(3.0 if g==0 else 5.0)
-            for j in range(24):
-                t=(j+.5)/24
-                screen_rect(c,-5,y0-150+j*12.5,1090,13.1,'#aab6ba',-108+g*4,.12*math.sin(math.pi*t)**2)
-    # A translucent layer of air at the skyline base, still behind staircase.
-    c.emit('glow',-99,.10+.06*day,x=760,y=1420,radius=660,color='#c9bab0')
+            y0=(1100 if g==0 else 1240)+q*(3.0 if g==0 else 5.0)
+            for j in range(20):
+                t=(j+.5)/20
+                screen_rect(c,-5,y0-125+j*12.5,1090,13.1,'#64798e',-108+g*4,.09*math.sin(math.pi*t)**2)
+    c.emit('glow',-99,.12,x=700,y=1380,radius=740,color='#3c5670')
 
 def draw_glass(stage,c):
     # Back-edge safety glass: sparse fixed modules, low contrast, no actor

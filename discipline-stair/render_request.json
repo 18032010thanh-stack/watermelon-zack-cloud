@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task_id": "discipline-stair-20261211",
-  "request_id": "summit-dawn-ending-r03",
+  "request_id": "silent-summit-night-r04",
   "stage": "stills",
   "reference_sha256": "60daf1dc799d2a551fc5537a9dcc15e79a811c395009470425843bf305fa5605",
   "width": 1080,
@@ -10,26 +10,36 @@
   "frame_count": 1107,
   "samples": 32,
   "seed": 20261211,
-  "max_parallel": 3,
+  "max_parallel": 4,
   "matrix": [
     {
-      "id": "light-approach",
+      "id": "night-start",
       "frames": [
-        1050
+        0,
+        120
       ]
     },
     {
-      "id": "light-near",
+      "id": "night-struggle",
       "frames": [
-        1070
+        300,
+        576
       ]
     },
     {
-      "id": "light-final",
+      "id": "night-climb",
       "frames": [
+        750,
+        870
+      ]
+    },
+    {
+      "id": "night-summit",
+      "frames": [
+        1050,
         1089
       ]
     }
   ],
-  "theme": "summit-dawn"
+  "theme": "silent-summit-night"
 }

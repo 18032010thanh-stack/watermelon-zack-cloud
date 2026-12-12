@@ -1,7 +1,7 @@
 {
   "status": "PREVIEW_ONLY",
   "baseline": "ec43a851996c767e95bfb10e3df790c719d95275",
-  "concept": "04 / SUMMIT DAWN",
+  "concept": "04 / SILENT SUMMIT — NIGHT",
   "unchanged": [
     "motion.py",
     "props.py",
@@ -20,12 +20,17 @@
       0.64
     ],
     "brand": "not applied",
-    "review": "R03 ending lighting only: animated world-anchored landing pool, soft continuous Blender emission-shader shafts, warm stone edge and sparse dust. R02 city and original character motion preserved. 32 samples, 3 native stills, not full video."
+    "review": "R04 user selected quiet effort in a city at night. Dark navy sky, sparse warm/cool lit windows, stable three-layer skyline, cool slate staircase, warm feathered destination shaft with landing pool. R03 light shader retained; no sunrise. V1 actor, animation, contacts and camera unchanged. Brand not applied."
   },
   "requested_frames": [
+    0,
+    120,
+    300,
+    576,
+    750,
+    870,
     1050,
-    1070,
     1089
   ],
-  "quality": "1080x1920, Blender Cycles CPU 16 samples. Stills only, not a full video."
+  "quality": "1080x1920, Blender Cycles CPU 32 samples. Eight stills only."
 }
