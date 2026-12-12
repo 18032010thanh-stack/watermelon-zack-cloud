@@ -66,7 +66,7 @@ class Lane:
         self.b=b;self.i=i;self.top=HEADER+sum(LANE_HEIGHTS[:i])+i*GAP
         self.height=LANE_HEIGHTS[i];self.margin=54
         self.box=(self.margin,self.top+48,W-self.margin,self.top+self.height)
-        self.scale=scale;self.cam_x=cam_x;self.cam_y=cam_y;self.floor=self.top+self.height-52
+        self.scale=scale;self.cam_x=cam_x;self.cam_y=cam_y;self.floor=self.top+self.height-85
     def xy(self,p):return (self.margin+(p[0]-self.cam_x)*self.scale,self.floor-(p[1]-self.cam_y)*self.scale)
     def poly(self,p,c):self.b.poly([self.xy(q) for q in p],c,self.box)
     def rect(self,x,y,w,h,c):self.poly([(x,y),(x+w,y),(x+w,y+h),(x,y+h)],c)

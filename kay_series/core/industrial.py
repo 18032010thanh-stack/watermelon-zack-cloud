@@ -14,10 +14,24 @@ def background(l,t,front):
     k0=int((l.cam_x*.62-350)//360);k1=k0+7
     for k in range(k0,k1):
         x=x0+(k*360-l.cam_x*.62)*l.scale;w=360*l.scale
-        heat=clamp(1-abs((x-x0)/l.scale+l.cam_x-front)/360)*.38
+        heat=clamp(1-abs((x-x0)/l.scale+l.cam_x-front)/360)*.13
         c=mix(WALL,'#60302A',heat)
         b.rect(x+17,y0+10,w-26,y1-y0-16,c,l.box)
-        b.rect(x+22,y0+31,w-40,max(30,y1-y0-119),mix(c,'#111821',.17),l.box)
+        inner=mix(c,'#111821',.17)
+        ih=max(30,y1-y0-119)
+        # Localized warm bounce near failure, not a full flat red panel.
+        for band in range(7):
+            cc=mix(inner,'#71402E',heat*(band/6)**2*2.4)
+            b.rect(x+22,y0+31+band*ih/7,w-40,ih/7+.1,cc,l.box)
+        if k%3==0:
+            vx=x+w*.7;vy=y0+45
+            b.rect(vx,vy,48*l.scale,29*l.scale,'#111820',l.box)
+            b.rect(vx+3,vy+3,42*l.scale,23*l.scale,'#333E49',l.box)
+            for slit in range(4):b.rect(vx+7,vy+6+slit*4*l.scale,34*l.scale,2*l.scale,'#141D26',l.box)
+        if heat>.045:
+            vx=x+30*l.scale;vy=y0+17
+            b.rect(vx-5,vy-5,17,14,'#13181F',l.box)
+            b.disk(vx+3,vy+2,4.3,'#C86B3B' if int(t*4)%2==0 else '#F4B65B',l.box,16)
         b.rect(x+22,y0+31,w-40,2,mix(c,'#56606D',.18),l.box)
         b.rect(x+22,y1-90,w-40,2,'#29313A',l.box)
         b.rect(x,y0,23*l.scale,y1-y0,BEAM,l.box)
@@ -125,7 +139,10 @@ def machinery(l,i,t,s,ang,lift_y,pose):
             # Recessed wall-mounted junction box; not a collision obstacle.
             crate(l,x,214,52,34)
     # Second-gap narrow girder and overhead rope.
-    rail_platform(l,1748,0,282)
+    # A narrow telescoping beam is an available tool in all lanes; only Discipline deploys it.
+    extension=62+220*smooth((t-8.4)/.65) if i==2 else 62
+    rail_platform(l,1748,0,extension)
+    if l.visible(1660,130):control_box(l,1695,50,i==2 and t>=9.05)
     # Lower maintenance deck catches Motivation; guard rail is in background.
     rail_platform(l,1815,-170,232);ladder(l,2030,-170,0)
     for x in (1820,1930,2040):l.line((x,-170),(x,-125),3,'#3E4B58')
@@ -172,15 +189,34 @@ def machinery(l,i,t,s,ang,lift_y,pose):
         control_box(l,2728,-99,i==0 and t>=34.2)
         rail_platform(l,2690,240,460)
         door(l,3050,240)
+    if l.visible(3250,280):
+        # The descending counterweight also engages a fictional emergency deck catch.
+        k=smooth((t-34.2)/1.25) if i==0 else 0
+        base=(3290,-162);end=(3290+110*k,-162+162*k)
+        l.line((3260,-162),(3430,-162),12,'#374451')
+        l.line(base,end,16,BLACK);l.line(base,end,9,'#8996A2');wheel(l,base[0],base[1],11)
+        l.box_outline(3376,-36,50,28,'#53616B',th=2)
+        l.disk(3401,-22,5,'#9CC8A5' if k>.98 else '#DB9D4E',16)
+        if i==0 and 35.1<t<35.6:
+            for j in range(10):
+                a=j*.628;d=15+50*(t-35.1);X=3400+math.cos(a)*d;Y=math.sin(a)*d;l.line((X,Y),(X+8*math.cos(a),Y+8*math.sin(a)),2.5,'#F5BE70')
     if l.visible(3500,200):door(l,3570,0)
 def collapse(l,t,front,fall_time):
     for start,end in ((0,800),(1000,1750),(2030,2800),(3150,3800)):
         x=start
         while x<end:
             w=min(100,end-x)
-            if l.visible(x,w):steel_tile(l,x,w,t-fall_time(x+w*.25),t)
+            if l.visible(x,w):
+                dt=t-fall_time(x+w*.25)
+                steel_tile(l,x,w,dt,t)
+                if 0<dt<1.3:
+                    for j in range(7):
+                        rng=random.Random(int(x)*101+j*19)
+                        px=x+w*rng.random()+rng.uniform(-100,80)*dt;py=-8+rng.uniform(40,170)*dt-330*dt*dt
+                        c=('#E2A64F','#F1C77B','#82909F','#3C4854')[j%4]
+                        l.poly([(px,py),(px+7,py+3),(px+9,py-4),(px+1,py-8)],c)
             x+=w
-    if l.visible(front,150):
+    if l.visible(front,150) and not (l.i==0 and t>35.5):
         # Deterministic sparks, flakes and silhouette fragments at the failure front.
         epoch=int(t*14)
         for j in range(17):

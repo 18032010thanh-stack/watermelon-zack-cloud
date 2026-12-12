@@ -43,7 +43,7 @@ jobs:
         run: |
           mkdir -p preview
           python3 kay_series/preflight.py > preview/preflight.json
-          xvfb-run -a blender -b -t 4 --python-exit-code 1 --python kay_series/render.py -- --out preview --frames 0,180,480,780,1128,1390,1590,1790,2040,2220,2430,2519 --blend
+          xvfb-run -a blender -b -t 4 --python-exit-code 1 --python kay_series/render.py -- --out preview --frames 0,60,180,480,540,780,1128,1390,1590,1790,2040,2130,2220,2430,2519 --blend
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: KAY_EP02_NATIVE_PREVIEW

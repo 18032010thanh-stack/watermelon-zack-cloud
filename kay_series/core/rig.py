@@ -32,12 +32,12 @@ def gait_targets(x,y,travel,kind,direction):
         feet.append((x+direction*dx,y+dy))
     return feet,phase
 def solve(s,i=0):
-    x=s['x'];g=s['elev'];kind=s['mode'];f=s.get('facing',1);travel=s.get('travel',0);u=s.get('u',0)
+    x=s['x'];g=s['elev'];kind=s['mode'];f=s.get('facing',1);travel=s.get('travel',0)+[0,41,76,18][i];u=s.get('u',0)
     hip=(x,g+85);lean=0;headtilt=0;feet=[(x-19,g),(x+19,g)];hand_targets=None
     if kind in ('run','sprint','walk','limp','balance','carry'):
         feet,p=gait_targets(x,g,travel,kind,f)
         hip=(x,g+(79 if kind in ('run','sprint') else 84)+3.5*math.cos(4*math.pi*p))
-        lean=f*{'run':13,'sprint':25,'walk':3,'limp':10,'balance':2,'carry':9}[kind]
+        lean=f*({'run':13,'sprint':25,'walk':3,'limp':10,'balance':2,'carry':9}[kind]+([5,6,-4,3][i] if kind in ('run','sprint') else 0))
         if kind=='limp':hip=add(hip,(0,-5));headtilt=-6*f
     elif kind=='jump':
         hip=(x,g+82);lean=f*19
@@ -47,8 +47,8 @@ def solve(s,i=0):
         feet=[(x-24*f,hip[1]-74),(x+27*f,hip[1]-57)]
         hand_targets=[(hand[0]-4,hand[1]),(hand[0]+4,hand[1])]
     elif kind=='hang_edge':
-        hand=s['hand'];hip=(x,-135+220*smooth(u));lean=f*(10+25*math.sin(math.pi*u))
-        feet=[(hip[0]-20*f,min(0,hip[1]-79)),(hip[0]+20*f,min(0,hip[1]-72))]
+        hand=s['hand'];hip=(x,-90+175*smooth(u));lean=f*(10+25*math.sin(math.pi*u))
+        feet=[(hip[0]-20*f,max(-168,min(0,hip[1]-79))),(hip[0]+20*f,max(-168,min(0,hip[1]-72)))]
         if u<.68:hand_targets=[hand,(hand[0]-10*f,hand[1])]
         else:
             k=smooth((u-.68)/.32);hand_targets=[(hand[0]*(1-k)+(x+16)*k,hand[1]*(1-k)+(hip[1]-4)*k),(hand[0]-10*(1-k),hand[1]*(1-k)+(hip[1]-3)*k)]
@@ -117,3 +117,25 @@ def validate(p):
     chains += [(a,b,n) for arm in p['arms'] for a,b,n in ((arm[0],arm[1],UPPER_ARM),(arm[1],arm[2],FOREARM))]
     chains += [(a,b,n) for leg in p['legs'] for a,b,n in ((leg[0],leg[1],THIGH),(leg[1],leg[2],SHIN))]
     return max(abs(length(sub(a,b))-n) for a,b,n in chains)
+
+def blend_pose(a,b,u):
+    """Blend the local joint angles, never bone lengths. Used at shot action transitions."""
+    u=smooth(u)
+    def lerp(p,q):return (p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u)
+    def end(root,A,B,C,D,L):
+        alpha=math.atan2(B[1]-A[1],B[0]-A[0])
+        beta=math.atan2(D[1]-C[1],D[0]-C[0])
+        delta=(beta-alpha+math.pi)%(2*math.pi)-math.pi
+        theta=alpha+delta*u
+        return root[0]+L*math.cos(theta),root[1]+L*math.sin(theta)
+    hip=lerp(a['hip'],b['hip'])
+    shoulder=end(hip,a['hip'],a['shoulder'],b['hip'],b['shoulder'],TORSO)
+    head=end(shoulder,a['shoulder'],a['head'],b['shoulder'],b['head'],HEAD_OFFSET)
+    def chains(key,root,l1,l2):
+        ret=[]
+        for A,B in zip(a[key],b[key]):
+            j=end(root,A[0],A[1],B[0],B[1],l1)
+            e=end(j,A[1],A[2],B[1],B[2],l2)
+            ret.append((root,j,e))
+        return ret
+    return {'hip':hip,'shoulder':shoulder,'head':head,'legs':chains('legs',hip,THIGH,SHIN),'arms':chains('arms',shoulder,UPPER_ARM,FOREARM),'mode':b['mode'] if u>.5 else a['mode'],'facing':b['facing'] if u>.5 else a['facing'],'errors':a['errors'] if u<.5 else b['errors'],'transition':True}

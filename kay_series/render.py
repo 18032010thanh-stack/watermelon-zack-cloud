@@ -8,6 +8,7 @@ from core.rig import solve,draw,validate
 from core.industrial import background,machinery,collapse
 from core.brand import build_brand
 from ep02.story import *
+from ep02.pose import pose_at
 def sha(p):
     with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def configure():
@@ -16,7 +17,7 @@ def configure():
     scene.render.engine='BLENDER_WORKBENCH';scene.render.resolution_x=W;scene.render.resolution_y=H;scene.render.resolution_percentage=100
     scene.render.fps=60;scene.render.fps_base=1;scene.frame_start=1;scene.frame_end=FRAMES
     sh=scene.display.shading;sh.light='FLAT';sh.color_type='OBJECT';sh.show_shadows=False;sh.show_cavity=False;sh.show_object_outline=False;sh.show_specular_highlight=False
-    sh.background_type='WORLD';scene.world.color=(0,0,0);scene.display.render_aa='8'
+    sh.background_type='WORLD';scene.world.color=(0,0,0);scene.display.render_aa='FXAA'
     scene.view_settings.view_transform='Raw';scene.view_settings.look='None';scene.view_settings.exposure=0;scene.view_settings.gamma=1
     scene.render.image_settings.file_format='PNG';scene.render.image_settings.color_mode='RGB';scene.render.image_settings.color_depth='8';scene.render.image_settings.compression=10
     scene.render.dither_intensity=0
@@ -56,12 +57,12 @@ class MeshPool:
 def compose(t,txt):
     b=Batch();b.rect(0,205,W,H-205,'#090A0D');states=[]
     for i in range(4):
-        s=state(i,t);pose=solve(s,i);err=validate(pose);assert err<1e-5,(i,t,err)
+        s=state(i,t);pose=pose_at(i,t);err=validate(pose);assert err<1e-5,(i,t,err)
         cx,cy,z=camera(i,t,s);l=Lane(b,i,cx,cy,z)
         b.fade=.48 if s['rank'] and i!=0 else 0
-        background(l,t,front(t))
+        background(l,t,front(t,i))
         machinery(l,i,t,s,bridge_angle(i,t),lift_height(i,t),pose)
-        collapse(l,t,front(t),fall_time)
+        collapse(l,t,front(t,i),lambda x:fall_time(x,i))
         if not s['rank']:
             draw(l,pose,PALETTE[i],s['outline'],s['injured'])
         elif i==0:
@@ -74,9 +75,14 @@ def compose(t,txt):
         b.rect(l.margin,y+h-2,W-2*l.margin,2,'#282E35')
         b.disk(l.margin+26,y+25,6,PALETTE[i],n=20)
         name='INSANITY' if i==0 and s['outline'] else NAMES[i]
-        txt.text('label'+str(i),name,l.margin+44,y+37,42,PALETTE[i],z=90)
+        if name=='INSANITY':
+            txt.text('ins_outline',name,l.margin+44,y+37,42,'#FFFFFF',z=89,offset=1.6)
+            txt.text('label'+str(i),name,l.margin+44,y+37,42,'#0B0D12',z=90)
+        else:
+            if i==0:txt.text('ins_outline','',0,0,42,'#FFFFFF')
+            txt.text('label'+str(i),name,l.margin+44,y+37,42,PALETTE[i],z=90)
         txt.text('rank'+str(i),('· '+s['rank']) if s['rank'] else '',W-l.margin-16,y+36,31,'#FFFFFF','RIGHT',90)
-        txt.caption('speech'+str(i),s['caption'],W/2,y+78,PALETTE[i],27 if len(s['caption'])<25 else 23)
+        txt.caption('speech'+str(i),s['caption'],W/2,y+80,PALETTE[i],32 if s['caption']=='INSANITY' else 27 if len(s['caption'])<25 else 23)
         states.append({'lane':i,'x':round(s['x'],3),'elev':round(s['elev'],3),'mode':s['mode'],'rank':s['rank'],'bone_error':err,'ik_clamp':max(pose['errors'])})
     return b,states
 def main():
