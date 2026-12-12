@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task_id": "discipline-ep02-tomorrow",
-  "request_id": "ep02-stills-r01",
+  "request_id": "ep02-stills-r02",
   "stage": "stills",
   "reference_sha256": "60daf1dc799d2a551fc5537a9dcc15e79a811c395009470425843bf305fa5605",
   "width": 1080,
@@ -10,60 +10,47 @@
   "frame_count": 1107,
   "samples": 16,
   "seed": 20261212,
-  "max_parallel": 7,
+  "max_parallel": 6,
   "matrix": [
     {
-      "id": "look-0",
+      "id": "fix-0",
       "frames": [
-        0,
-        45,
-        85
+        85,
+        120
       ]
     },
     {
-      "id": "look-1",
+      "id": "fix-1",
       "frames": [
-        120,
         149,
-        300
+        450
       ]
     },
     {
-      "id": "look-2",
+      "id": "fix-2",
       "frames": [
-        342,
-        390,
-        420
+        480,
+        492
       ]
     },
     {
-      "id": "look-3",
+      "id": "fix-3",
       "frames": [
-        450,
-        492,
-        576
-      ]
-    },
-    {
-      "id": "look-4",
-      "frames": [
-        600,
         750,
         810
       ]
     },
     {
-      "id": "look-5",
+      "id": "fix-4",
       "frames": [
-        870,
-        942,
-        1021
+        822,
+        834
       ]
     },
     {
-      "id": "look-6",
+      "id": "fix-5",
       "frames": [
-        1080
+        870
       ]
     }
   ]

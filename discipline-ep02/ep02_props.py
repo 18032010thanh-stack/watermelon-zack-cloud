@@ -80,8 +80,13 @@ def shoe(c,col='#E5EEF4'):
         xx=-30+i*8;line(c,[(xx,-18+i*1.5),(xx+8,-7+i*.8)],'#F6FAF8',2.1,.9)
     for i in range(8):line(c,[(-45+i*12,16),(-40+i*12,16)],'#263647',1,.9)
     line(c,[(-49,-30),(-46,-21)],'#C0D7E0',2,1)
-def shoe_box(c):
-    poly(c,[(-53,-29),(43,-25),(60,-38),(-38,-43)],'#E8A460')
+def shoe_box(c,opening=0):
+    # The lid hinges open continuously; the white interior becomes visible.
+    lift=17*opening
+    if opening>.01:
+        poly(c,[(-50,-30),(42,-26),(58,-37),(-37,-41)],'#FFF0D4',.12)
+        poly(c,[(-47,-31),(9,-29),(27,-35),(-20,-39)],'#E7D7C8',.18)
+    poly(c,[(-53,-29-lift),(43,-25-lift),(60,-38),(-38,-43)],'#E8A460',.25)
     poly(c,[(-53,-29),(43,-25),(43,8),(-53,4)],'#BE643F')
     poly(c,[(43,-25),(60,-38),(60,-6),(43,8)],'#854E3C')
     rect(c,-40,-15,29,12,'#F3EDE1',.5)
@@ -98,7 +103,8 @@ def gear_cabinet(c,f,broken=False):
     ellipse(c,1,-225,90,12,'#1B2732',.6)
     ellipse(c,1,-230,81,8,'#638998',.65)
     swing=math.sin(f*.075)*.08
-    shoe(TransformCanvas(c,-38,-248,angle=-.12+swing,scale=.89,layer=.9))
+    if not broken:
+        shoe(TransformCanvas(c,-38,-248,angle=-.12+swing,scale=.89,layer=.9))
     shoe(TransformCanvas(c,43,-277,angle=.09-swing,scale=.78,layer=.82))
     line(c,[(-111,-204),(-97,-204),(-97,-187),(-111,-187),(-111,-204)],'#C2F7F8',2,1)
     c.circle(-101,-196,6,'#F6AE5D',layer=1.2)
@@ -207,6 +213,16 @@ def check_ticket(c,i):
     box(c,-17,-11,34,22,'#F1D18A','#80643A',3)
     line(c,[(-9,-1),(-3,4),(9,-5)],'#5A927B',2.6,.4)
     line(c,[(-13,7),(12,7)],'#C6A260',1,.5)
+def reward_table(c):
+    # Original V1 tabletop and pedestal, with a visible reinforced side
+    # support passing through the first kick anchor (-84,-145).
+    draw_table(c)
+    for sign in (-1,1):
+        pts=[(sign*84,-180),(sign*84,-121),(sign*53,-44),(sign*27,-5)]
+        line(c,pts,'#2B2530',13,.25)
+        line(c,pts,'#967042',7,.26)
+        line(c,[(sign*84-2,-177),(sign*84-2,-123)],'#D8B16E',2,.27)
+    c.circle(-84,-145,5,'#E3C37C','#5C4231',1.3,.29)
 def trophy(c):
     # Cup, two handles, inset and plinth, all independently shaded.
     ellipse(c,-32,-69,19,23,'#D7AA4B',0,INK)
@@ -282,9 +298,9 @@ def draw_props(canvas,f,stage,anchors):
             cab=part(base,0,0,t,5,-9,-.031,.38,35)
             gear_cabinet(cab,f,d>0)
             gear_base(part(base,0,0,max(0,d-4),7,-2,.04,.58,37))
-            shoe_box(part(base,38,-110,t,8,-10,.12,.42,35,l=3))
+            shoe_box(part(base,38,-110,t,8,-10,.12,.42,35,l=3),ease((f-108)/12))
             if d>0:
-                shoe(part(base,-25,-235,t,10,-14,.11,.4,34,l=3,scale=.82))
+                shoe(TransformCanvas(part(base,-38,-248,t,10,-14,.11,.4,34,l=3,scale=.89),angle=-.12+math.sin(149*.075)*.08))
                 flecks(base,f,hit,(-101,-194),['#B1E7E9','#71848F','#E5B27C'],10)
         elif name=='phone':
             t=max(0,f-420)
@@ -299,11 +315,11 @@ def draw_props(canvas,f,stage,anchors):
         elif name=='burger':
             # Footrest is placed on the preceding contact; chair remains
             # intact until the second kick. Distinct object identities.
-            footrest(part(base,-74,-79,max(0,d),7,-6,.10,.48,38))
+            footrest(part(base,-112,-79,max(0,d),7,-6,.10,.48,38,l=3))
             t=max(0,f-492)
-            chair(part(base,0,0,t,7,-5,.046,.52,35,l=1))
-            cushion(part(base,2,-140,t,9,-10,-.08,.40,33,l=2))
-            lamp(part(base,103,-4,t,4,-2,.042,.35,36,l=-.1))
+            chair(part(base,-9,0,t,7,-5,.046,.52,35,l=1,scale=.88))
+            cushion(part(base,-7,-123,t,9,-10,-.08,.40,33,l=2,scale=.88))
+            lamp(part(base,97,-4,t,4,-2,.042,.35,36,l=-.1,scale=.78))
             if d>0:flecks(base,f,hit,(-74,-96),['#F2C595','#B17B5E'],6)
         elif name=='slot':
             launch=max(0,f-762)
@@ -323,7 +339,8 @@ def draw_props(canvas,f,stage,anchors):
         elif name=='drinks':
             t=max(0,d)
             td=max(0,f-834)
-            draw_table(part(base,0,0,td,8,-4,.08,.67,31))
+            wobble=.07*math.sin(math.pi*clamp(t/12))*math.sin(t*.7) if 0<t<12 else 0
+            reward_table(TransformCanvas(part(base,0,0,td,8,-4,.08,.67,31),angle=wobble))
             trophy(part(base,-30,-198,t,6,-10,-.055,.48,32,l=2))
             gift(part(base,59,-191,t,10,-8,.11,.46,32,l=1))
             medal(part(base,-86,-181,td,5,-13,.08,.41,30,l=2))

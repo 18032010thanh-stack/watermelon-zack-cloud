@@ -152,6 +152,11 @@ def assemble_canvas(frame):
     # Keep names readable during close interactions. Only move a secondary
     # label when its measured screen-space box overlaps another name.
     names=[q for q in c.commands if q['kind']=='text' and q['text'] in {'DISCIPLINE','DISTRACTION','FEAR','DOUBT'}]
+    # Smooth, shot-local label clearance for the taller EP02 prop silhouettes.
+    # This changes only text placement, not the actor pose, camera or stage.
+    lift=_smooth_keys(frame,[(0,0),(30,0),(45,42),(85,54),(99,0),(112,48),(149,62),(174,0),(378,0),(390,32),(420,44),(435,0),(684,0),(709,42),(762,60),(775,0),(791,48),(834,48),(850,0),(866,48),(906,50),(923,0),(1106,0)])
+    for q in names:
+        if q['text']=='DISCIPLINE':q['y']-=lift
     names.sort(key=lambda q:0 if q['text']=='DISCIPLINE' else 1)
     placed=[]
     for q in names:
