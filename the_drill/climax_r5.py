@@ -4,10 +4,12 @@ All new visual elements are original Blender mesh geometry; no image textures.
 import sys,math
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-import episode as E
 from episode import *
-base_build=E.build
-base_evaluate=E.evaluate
+import episode as _ep
+base_build=_ep.build
+base_evaluate=_ep.evaluate
+base_actor=_ep.actor_state
+base_door=_ep.door_progress
 def wreck_assets():
     def broken_cone():
         poly('BrokenConeDark',[(-65,-30),(-62,33),(-14,25),(13,18),(69,0),(14,-19),(-10,-22),(-33,-36)],'#161C24',108)
@@ -95,6 +97,48 @@ def evaluate(s,ls,n):
             dx=(46+5*j)*u*math.cos(ang);dy=(20+3*j)*u*math.sin(ang)-20*u*u
             place(ob,sx+dx,sy+dy,.85*strength,ang,visible=u<.74 and strength>.03)
     return report
-E.build=build
-E.evaluate=evaluate
-if __name__=='__main__':E.main()
+
+def corrected_door(i,t):
+    v=base_door(i,t)
+    # Open the visible shutter ahead of the injured actor, not through the actor.
+    return v+.33*env(t,20.92,21.16,22.35,22.76) if i==3 else v
+def corrected_actor(i,t,x):
+    p,h,mode=base_actor(i,t,x)
+    if i!=3:return p,h,mode
+    g=GAITS[i]
+    # Injured duck: keep the bad arm held, lower head/shoulders before the gate.
+    a=env(t,20.92,21.17,22.14,22.55)
+    if a>0:
+        q=make_pose(g,[34,53,-74,-104,-120,128,-35,-120,-137,-45])
+        p=blend_pose(g,p,q,a);h=height(p)
+        mode='hurt'
+    # Begin crawling before the low tunnel, rather than standing inside its roof.
+    b=ramp(t,23.7,24.18)
+    if b>0:
+        phase=((x-35.2)*H/72)%1
+        # A short weight-bearing reach followed by a recovery stroke.
+        if phase<.62:
+            handx=96-72*phase;handy=4.25
+        else:
+            u=(phase-.62)/.38
+            handx=(96-72*.62)+72*.62*ease(u)
+            handy=4.25+19*math.sin(math.pi*u)
+        ch=40+2*math.sin(phase*math.tau)
+        q=make_pose(g,[10,29,-76,-115,-154,15,-27,-135,-148,-36])
+        q=set_legs(g,q,ch,[-40-13*math.sin(phase*math.tau),-70+12*math.sin(phase*math.tau)])
+        q=grip(i,q,ch,handx,handy)
+        p=blend_pose(g,p,q,b)
+        h=(1-b)*h+b*ch
+        # Preserve bone lengths and keep both feet clear of the floor.
+        feet=[p[7][1].x,p[9][1].x]
+        p=set_legs(g,p,h,feet)
+        if b>.995:
+            p=grip(i,p,h,handx,handy)
+        mode='crawl'
+    return p,h,mode
+_ep.door_progress=corrected_door
+_ep.actor_state=corrected_actor
+_ep.build=build
+_ep.evaluate=evaluate
+if __name__=='__main__':_ep.main()
+

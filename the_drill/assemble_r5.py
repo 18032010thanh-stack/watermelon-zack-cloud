@@ -6,7 +6,7 @@ for f in p.rglob('receipt.json'):
     r=json.loads(f.read_text());assert r['no_images'] and r['mode']=='final';rs.append((r,f.parent))
 rs.sort(key=lambda t:t[0]['start']);assert len(rs)==12,len(rs)
 assert [n for r,_ in rs for n in r['frames']]==list(range(2508))
-assert all(r['commit']==(os.environ['GITHUB_SHA'] if r['start']>=2090 else '891260dc33dc2dfac8dbd7c600262c6922975a50') for r,_ in rs)
+assert all(r['commit']==(os.environ['GITHUB_SHA'] if r['start'] in (1254,1463,1672,2090,2299) else '891260dc33dc2dfac8dbd7c600262c6922975a50') for r,_ in rs)
 ls=o/'concat.txt';ls.write_text(''.join("file '"+str((d/'part.mp4').resolve())+"'\n"+f"duration {len(r['frames'])/60:.12f}\n" for r,d in rs))
 v=o/'THE_DRILL_KAY_V5_FINAL_1080P60.mp4'
 subprocess.run(['python3','the_drill/audio.py','output/score.wav'],check=True)
@@ -27,6 +27,6 @@ for r,d in rs:
 records=[m for r,_ in rs for m in r['motion']]
 assert [r['frame'] for r in records]==list(range(2508))
 (o/'motion_tracks.json').write_text(json.dumps(records,separators=(',',':')))
-report={'commit':os.environ['GITHUB_SHA'],'reused_commit':'891260dc33dc2dfac8dbd7c600262c6922975a50','reused_frames':2090,'rerendered_frames':418,'original_render_run':48999261284,'frames':2508,'fps':60,'duration':41.8,'width':1080,'height':1920,'audio':'original score and Foley, compressed and loudness-mastered with peak protection','sha256':hashlib.sha256(v.read_bytes()).hexdigest(),'bytes':v.stat().st_size,'technical':'PASS','visual':'requires post-render inspection','shards':[{'start':r['start'],'end':r['end'],'count':len(r['frames'])} for r,_ in rs]}
+report={'commit':os.environ['GITHUB_SHA'],'reused_commit':'891260dc33dc2dfac8dbd7c600262c6922975a50','reused_frames':1463,'rerendered_frames':1045,'reused_ranges':[[0,1253],[1881,2089]],'original_render_run':48999261284,'frames':2508,'fps':60,'duration':41.8,'width':1080,'height':1920,'audio':'original score and Foley, compressed and loudness-mastered with peak protection','sha256':hashlib.sha256(v.read_bytes()).hexdigest(),'bytes':v.stat().st_size,'technical':'PASS','visual':'requires post-render inspection','shards':[{'start':r['start'],'end':r['end'],'count':len(r['frames'])} for r,_ in rs]}
 (o/'receipt.json').write_text(json.dumps(report,indent=2))
 ls.unlink();print(json.dumps(report))

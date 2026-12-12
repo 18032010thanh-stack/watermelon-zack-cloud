@@ -1,4 +1,4 @@
-name: THE DRILL - R5 targeted ending and audio master
+name: THE DRILL - R6 targeted contact, ending and audio master
 on:
   push:
     branches: [kay-the-drill-production-20261212]
@@ -8,7 +8,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: the-drill-final-r5
+  group: the-drill-final-r6
   cancel-in-progress: false
 jobs:
   render:
@@ -17,9 +17,12 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 5
       matrix:
         include:
+          - {start: 1254, end: 1462}
+          - {start: 1463, end: 1671}
+          - {start: 1672, end: 1880}
           - {start: 2090, end: 2298}
           - {start: 2299, end: 2507}
     steps:
@@ -47,13 +50,13 @@ jobs:
           import pathlib,shutil
           p=pathlib.Path('output/shard')
           for f in (p/'frames').glob('*.png'):
-              if int(f.stem[2:]) in (0,60,180,300,479,510,600,720,798,840,960,1110,1230,1332,1440,1515,1590,1656,1705,1760,1794,1830,1872,1920,2040,2190,2265,2340,2410,2507,2232,2250,2270,2300,2370):shutil.copyfile(f,p/'qa'/f.name)
+              if int(f.stem[2:]) in (0,60,180,300,479,510,600,720,798,840,960,1110,1230,1332,1440,1515,1590,1656,1705,1760,1794,1830,1872,1920,2040,2190,2265,2340,2410,2507,1254,1278,1296,1320,1350,1440,1458,1470,1500,1530,1560,1620,1672,1740,1800,1860,2232,2250,2270,2300,2370):shutil.copyfile(f,p/'qa'/f.name)
           PY
           ffmpeg -v error -y -framerate 60 -start_number ${{ matrix.start }} -i output/shard/frames/f_%04d.png -c:v libx264 -preset fast -crf 13 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -g 120 -keyint_min 120 -sc_threshold 0 -movflags +faststart output/shard/part.mp4
           rm -rf output/shard/frames
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: drill-r5-shard-${{ matrix.start }}
+          name: drill-r6-shard-${{ matrix.start }}
           path: output/shard/
           if-no-files-found: error
           retention-days: 14
@@ -69,14 +72,14 @@ jobs:
         run: |
           if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg; fi
           gh run download 48999261284 --repo "$GITHUB_REPOSITORY" --pattern 'drill-final-shard-*' --dir shards
-          rm -rf shards/drill-final-shard-2090 shards/drill-final-shard-2299
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'drill-r5-shard-*' --dir shards
+          rm -rf shards/drill-final-shard-1254 shards/drill-final-shard-1463 shards/drill-final-shard-1672 shards/drill-final-shard-2090 shards/drill-final-shard-2299
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'drill-r6-shard-*' --dir shards
           test "$(find shards -name receipt.json | wc -l)" -eq 12
       - name: Assemble and independently verify frame cadence and audio
         run: python3 the_drill/assemble_r5.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: THE_DRILL_KAY_V5_FINAL_R5
+          name: THE_DRILL_KAY_V5_FINAL_R6
           path: output/final/
           if-no-files-found: error
           retention-days: 14
