@@ -7,6 +7,7 @@ from canvas import Canvas, TransformCanvas
 import motion as m
 from stage import Stage as V1Stage, _linear_keys, _smooth_keys, _mix
 from props import draw_door
+import temptations as art
 
 PROGRESS=[(0,0),(51,3.05),(60,3.25),(78,3.25),(96,4.3),(204,10.7),
 (217,11.45),(266,11.45),(318,14.85),(390,19.15),(402,19.45),(432,18.1),
@@ -175,7 +176,7 @@ def forward_target(p,target,limit=151):
     d=math.hypot(dx,dy)
     if d>limit:dx*=limit/d;dy*=limit/d
     return m.add(sh,(dx,dy))
-def hero(f,s):
+def _hero_r03(f,s):
     p=gait(f,s)
     if 384<=f<=500:
         w=ramp(f,384,390,480,500)
@@ -242,6 +243,9 @@ def hero(f,s):
         feet(b,s,46)
         p=m.blend_pose(p,b,smooth(f,1078,1090))
     return p
+
+def hero(f,s):
+    return art.gaze_pose(f,_hero_r03(f,s))
 
 ENEMY=[(0,6.2),(20,6.2),(78,8.0),(135,14.8),(183,15.5),(266,17.2),
 (318,23.1),(369,23.7),(432,25.8),(540,28.3),(570,29.1),(605,29.1),
@@ -360,15 +364,22 @@ def assemble_canvas(f):
             draw_module(c,s,f,first,n)
             x,y=module_anchor(f,s,first)
             c.glow(x,y-15,116,'#9672be',.12,layer=43)
-    draw_rock(c,f,s);draw_shortcut(c,f,s)
+    art.draw_comfort(c,f,s,module_anchor(f,s,5,.17,(0,0)))
+    art.draw_feed(c,f,s,module_anchor(f,s,13,.23,(16,-10)),hinge(f))
+    art.draw_gold(c,f,s,rock)
+    art.draw_food(c,f,s)
+    art.draw_portal(c,f,s,door_origin(s),door_close(f))
+    art.draw_exit(c,f,s)
+    art.draw_summit(c,f,s)
     h=hero(f,s);e=antagonist(f,s)
+    art.draw_approval(c,f,s,h,e)
     draw_cable(c,f,s,h,e)
     # Draw the exact approved character ink, not a new rig.
     m._draw_actor(c,e,'distraction',layer=60,opacity=1-smooth(f,996,1040),label='RESISTANCE',label_offset=(0,-85))
     m._draw_actor(c,h,'hero',layer=70,label='DISCIPLINE',label_offset=(-55*ramp(f,666,680,720,750),-82-28*ramp(f,666,680,720,750)))
     for ef,step in [(78,5),(266,13),(972,40)]:
         spark(c,s,f,s.foot(step),ef,'#f2d7af')
-    spark(c,s,f,m.add(rock(402,s),(-40,-12)),402,'#cab6df')
+    spark(c,s,f,m.add(rock(402,s),(-40,-12)),402,'#ffdc8e')
     # Reuse V1 label size, clamp only labels whose head is actually on-screen.
     names=[q for q in c.commands if q['kind']=='text' and q['text'] in ('DISCIPLINE','RESISTANCE','SHORTCUT')]
     names.sort(key=lambda q:q['text']!='DISCIPLINE');placed=[]

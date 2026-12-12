@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "discipline-ep02-independent-20261212",
-  "request_id": "ep02-preview-r03-patch",
-  "stage": "motion",
+  "request_id": "ep02-r04-art-gate",
+  "stage": "stills",
   "reference_sha256": "60daf1dc799d2a551fc5537a9dcc15e79a811c395009470425843bf305fa5605",
   "approved_source_commit": "ec43a851996c767e95bfb10e3df790c719d95275",
   "width": 540,
@@ -11,62 +11,91 @@
   "frame_count": 1107,
   "samples": 8,
   "seed": 20261212,
-  "max_parallel": 9,
+  "max_parallel": 12,
   "matrix": [
     {
-      "id": "fix-0384",
-      "start": 384,
-      "end_exclusive": 420
+      "id": "art-00",
+      "frames": [
+        12,
+        48
+      ]
     },
     {
-      "id": "fix-0420",
-      "start": 420,
-      "end_exclusive": 456
+      "id": "art-01",
+      "frames": [
+        72,
+        152
+      ]
     },
     {
-      "id": "fix-0456",
-      "start": 456,
-      "end_exclusive": 492
+      "id": "art-02",
+      "frames": [
+        183,
+        235
+      ]
     },
     {
-      "id": "fix-0492",
-      "start": 492,
-      "end_exclusive": 501
+      "id": "art-03",
+      "frames": [
+        260,
+        352
+      ]
     },
     {
-      "id": "fix-0675",
-      "start": 675,
-      "end_exclusive": 711
+      "id": "art-04",
+      "frames": [
+        380,
+        402
+      ]
     },
     {
-      "id": "fix-0711",
-      "start": 711,
-      "end_exclusive": 747
+      "id": "art-05",
+      "frames": [
+        426,
+        465
+      ]
     },
     {
-      "id": "fix-0747",
-      "start": 747,
-      "end_exclusive": 757
+      "id": "art-06",
+      "frames": [
+        486,
+        516
+      ]
     },
     {
-      "id": "fix-0770",
-      "start": 770,
-      "end_exclusive": 806
+      "id": "art-07",
+      "frames": [
+        550,
+        570
+      ]
     },
     {
-      "id": "fix-0806",
-      "start": 806,
-      "end_exclusive": 842
+      "id": "art-08",
+      "frames": [
+        600,
+        675
+      ]
     },
     {
-      "id": "fix-0842",
-      "start": 842,
-      "end_exclusive": 878
+      "id": "art-09",
+      "frames": [
+        690,
+        700
+      ]
     },
     {
-      "id": "fix-0878",
-      "start": 878,
-      "end_exclusive": 883
+      "id": "art-10",
+      "frames": [
+        810,
+        840
+      ]
+    },
+    {
+      "id": "art-11",
+      "frames": [
+        948,
+        1080
+      ]
     }
   ]
 }

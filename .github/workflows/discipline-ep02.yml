@@ -1,4 +1,4 @@
-name: Discipline EP02 - R03 contact correction
+name: Discipline EP02 - R04 visual gate
 
 # The connector can start this workflow by a single commit on the task branch.
 # Other workflows inherited from main only listen to pushes on main.
@@ -41,7 +41,7 @@ jobs:
         run: |
           python3 discipline-ep02/verify_origin.py
           python3 discipline-ep02/preflight.py
-          python3 discipline-ep02/qa_r03.py
+          python3 discipline-ep02/qa_r04.py
       - name: Upload preflight and V1 pose bank
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -125,35 +125,3 @@ jobs:
           }, sort_keys=True))
           PY
 
-
-  assemble:
-    needs: [plan, render]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - name: Checkout exact R03 source
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-          fetch-depth: 1
-      - name: Install FFmpeg only if missing
-        run: |
-          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
-            sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 update -qq
-            sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 install -y --no-install-recommends ffmpeg
-          fi
-      - name: Merge verified R02 and R03 PNGs and validate video
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 discipline-ep02/merge_r03.py
-      - name: Upload R03 MP4 and provenance
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: DISCIPLINE_EP02_PREVIEW_R03-${{ github.sha }}
-          path: |
-            delivery/DISCIPLINE_EP02_PREVIEW_R03.mp4
-            delivery/DISCIPLINE_EP02_PREVIEW_R03.verification.json
-          retention-days: 7
-          if-no-files-found: error
-          compression-level: 0
