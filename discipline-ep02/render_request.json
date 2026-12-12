@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "task_id": "discipline-ep02-independent-20261212",
+  "request_id": "ep02-p01-stills-r01",
+  "stage": "stills",
+  "reference_sha256": "60daf1dc799d2a551fc5537a9dcc15e79a811c395009470425843bf305fa5605",
+  "approved_source_commit": "ec43a851996c767e95bfb10e3df790c719d95275",
+  "width": 540,
+  "height": 960,
+  "fps": 30,
+  "frame_count": 1107,
+  "samples": 8,
+  "seed": 20261212,
+  "max_parallel": 8,
+  "matrix": [
+    {
+      "id": "gate-0",
+      "frames": [
+        20,
+        68
+      ]
+    },
+    {
+      "id": "gate-1",
+      "frames": [
+        78,
+        183
+      ]
+    },
+    {
+      "id": "gate-2",
+      "frames": [
+        235,
+        266
+      ]
+    },
+    {
+      "id": "gate-3",
+      "frames": [
+        402,
+        432
+      ]
+    },
+    {
+      "id": "gate-4",
+      "frames": [
+        570,
+        612
+      ]
+    },
+    {
+      "id": "gate-5",
+      "frames": [
+        684,
+        810
+      ]
+    },
+    {
+      "id": "gate-6",
+      "frames": [
+        901,
+        948
+      ]
+    },
+    {
+      "id": "gate-7",
+      "frames": [
+        972,
+        1080
+      ]
+    }
+  ]
+}

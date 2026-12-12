@@ -1,0 +1,2 @@
+# DISCIPLINE EP02 independent test
+Approved baseline: ec43a851996c767e95bfb10e3df790c719d95275. Original project directory remains untouched. Only original V1 code and its approved V10 runtime are reused; no other branch read. New episode.py, preflight.py and minimal renderer/CI adaptation authored in this conversation. This request is a sparse still gate, not full preview and not final. 10 planned scenes 0..1106, 30 fps. User approval required before native final.
