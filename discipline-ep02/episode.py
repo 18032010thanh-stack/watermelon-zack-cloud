@@ -376,7 +376,10 @@ def assemble_canvas(f):
     draw_cable(c,f,s,h,e)
     # Draw the exact approved character ink, not a new rig.
     m._draw_actor(c,e,'distraction',layer=60,opacity=1-smooth(f,996,1040),label='RESISTANCE',label_offset=(0,-85))
-    m._draw_actor(c,h,'hero',layer=70,label='DISCIPLINE',label_offset=(-55*ramp(f,666,680,720,750),-82-28*ramp(f,666,680,720,750)))
+    # Label moves only in presentation space, never changing character pose.
+    av=max(ramp(f,161,181,250,266),ramp(f,449,465,540,562),ramp(f,790,810,974,995))
+    dv=ramp(f,666,680,720,750)
+    m._draw_actor(c,h,'hero',layer=70,label='DISCIPLINE',label_offset=(-105*av-55*dv,-82-32*av-28*dv))
     for ef,step in [(78,5),(266,13),(972,40)]:
         spark(c,s,f,s.foot(step),ef,'#f2d7af')
     spark(c,s,f,m.add(rock(402,s),(-40,-12)),402,'#ffdc8e')

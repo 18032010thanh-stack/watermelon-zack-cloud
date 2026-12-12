@@ -40,7 +40,7 @@ def cup(c):
 def draw_comfort(c,f,s,anchor):
     w=1-sm(f,58,78)
     if f>=78:return
-    x,y=anchor;sc=.84*(.86+.14*sm(f,0,15))
+    x,y=anchor;sc=.91*(.86+.14*sm(f,0,15))*(1-.30*sm(f,58,78))
     # Real 2.5D lounge chair, cushion, lamp and cup. Anchored to extracted module.
     tint(c,s,5,'#ffb65a',w)
     c.glow(x+20,y-145,245,'#ffad55',.31*w,layer=16)
@@ -88,8 +88,12 @@ def draw_feed(c,f,s,anchor,amount):
     c.glow(x+25,y-155,260,'#58b5ff',.30*w,layer=17)
     c.glow(x+55,y-219,160,'#e13ac8',.20*w,layer=17.1)
     # Screen emerges from the hinge and retracts with it. Distinct moving feed.
-    sc=.84*(.76+.24*sm(f,135,170))*(.65+.35*(1-sm(f,241,266)))
-    tc=TransformCanvas(c,x+36,y-6,scale=sc,opacity=w,layer=35)
+    sc=.93*(.76+.24*sm(f,135,170))*(.65+.35*(1-sm(f,241,266)))
+    # Visible projector collar and beam connect the higher screen to the hinge.
+    c.ellipse(x+36,y-5,60,10,'#1c2840','#6de3f9',2,layer=34,opacity=.86*w)
+    c.polygon([(x+8,y-7),(x+66,y-7),(x+82,y-54),(x+1,y-54)],'#5be9f4',layer=34.1,opacity=.16*w)
+    c.line([(x+36,y-6),(x+36,y-47)],'#6defff',3.6,layer=34.2,opacity=w)
+    tc=TransformCanvas(c,x+36,y-48,scale=sc,opacity=w,layer=35)
     tc.ellipse(0,-1,72,12,'#1c2840','#61e7ff',2,layer=.1,opacity=.9)
     tc.line([(0,-4),(0,-39)],'#5bf2ff',4,layer=.2)
     rr(tc,-92,-327,184,300,18,'#202738','#8ab9ef',3,.3)
@@ -141,7 +145,7 @@ def draw_gold(c,f,s,rock_position):
         xx=x+64*math.cos(i*2.4)*u+24;yy=y-24-52*u+58*u*u
         coin(c,xx,yy,5+i%3,u*TAU+i,layer=52,opacity=math.sin(math.pi*u)*w*.8)
     if 351<=f<382:
-        tc2=TransformCanvas(c,x+12,y-106,opacity=env(f,351,358,375,382),layer=53)
+        tc2=TransformCanvas(c,x-47,y-106,opacity=env(f,351,358,375,382),layer=53)
         sign(tc2,0,0,'QUICK CASH','#ffe4a0',22,170)
 def burger(tc):
     burger_bottom(TransformCanvas(tc,0,-23,layer=.1))
@@ -150,14 +154,20 @@ def burger(tc):
     burger_lettuce(TransformCanvas(tc,0,-48,layer=.4))
     burger_bun_top(TransformCanvas(tc,0,-50,layer=.5))
 def draw_food(c,f,s):
-    if f<445 or f>540:return
-    w=env(f,445,462,523,540)
+    if f<445 or f>575:return
+    w=env(f,445,462,550,575)
     if w<.005:return
-    x,y=s.foot(23,-.48);x+=26;y-=9
+    x,y=s.foot(23,-1.06);x+=42;y-=9
     c.glow(x,y-122,225,'#ff8337',.26*w,layer=18)
     c.glow(x+20,y-169,105,'#ffd67f',.22*w,layer=18.1)
     tint(c,s,23,'#ffb35d',.8*w)
-    tc=TransformCanvas(c,x,y,scale=.80,opacity=w,layer=31)
+    # Physical cantilever behind the real tread; the cart is on a side landing.
+    bl,br,fr,fl=s.tread(23)
+    la=(x-112,y+7);ra=(x+112,y+7)
+    c.polygon([bl,br,ra,la],'#3b3036','#b68064',1.8,layer=26,opacity=w)
+    c.polygon([la,ra,m.add(ra,(0,12)),m.add(la,(0,12))],'#392731','#91614f',1.2,layer=26.1,opacity=w)
+    c.line([bl,la,ra,br],'#d3a176',1.6,layer=26.2,opacity=.85*w)
+    tc=TransformCanvas(c,x,y,scale=.94,opacity=w,layer=31)
     tc.ellipse(0,5,121,15,'#10121a',layer=-.1,opacity=.55)
     # Small premium food stand with visible support legs, trim and menu.
     tc.line([(-96,-5),(-96,-184)],'#4f3031',8,layer=.1)
@@ -187,7 +197,7 @@ def draw_approval(c,f,s,h,e):
     # The attention tether is still drawn by the exact R03 cable system.
     # This animated notification stream makes its origin and attraction visible.
     if f<608:
-        tc=TransformCanvas(c,e['head'][0]+102,e['head'][1]-6,scale=.90,opacity=w,layer=50)
+        tc=TransformCanvas(c,e['head'][0]+110,e['head'][1]-15,scale=1.04,opacity=w,layer=50)
         rr(tc,-67,-55,134,110,15,'#482a58','#ff8dc8',2,0)
         tc.circle(-39,-26,13,'#79d9ff','#c4edff',1.2,.1)
         tc.circle(-39,-30,4,'#e9fbff',layer=.15)
@@ -203,10 +213,10 @@ def draw_approval(c,f,s,h,e):
         a=m.add(a,(8*math.sin(u*TAU+i),-68*math.sin(math.pi*u)-20))
         al=w*.80*math.sin(math.pi*u)
         c.glow(a[0],a[1],23,'#ef58ab',.2*al,layer=56)
-        if i%2:heart(c,*a,10+i%3,'#ff85bf',layer=56.1,opacity=al)
+        if i%2:heart(c,*a,13+i%3,'#ff85bf',layer=56.1,opacity=al)
         else:
-            c.circle(*a,11,'#6f9fe8','#c5eaff',1.2,layer=56.1,opacity=al)
-            star(c,*a,8,'#eefbff',56.2,al)
+            c.circle(*a,13,'#6f9fe8','#c5eaff',1.2,layer=56.1,opacity=al)
+            star(c,*a,9,'#eefbff',56.2,al)
 def trophy(tc):
     tc.ellipse(0,3,40,8,'#8b6340',layer=.1)
     rr(tc,-23,-10,46,14,5,'#dca047','#fff0af',1.3,.2)
@@ -249,6 +259,12 @@ def draw_exit(c,f,s):
     # Cool violet lounge / elevator invites surrender, unlike golden shortcut.
     c.glow(x,y-166,245,'#9d75e7',.30*w,layer=16)
     tint(c,s,39,'#caa7ff',.72*w)
+    # Side branch is physically joined to tread 39, rather than floating.
+    bl,br,fr,fl=s.tread(39)
+    la=(x-71,y-12);ra=(x+68,y-12)
+    c.polygon([bl,br,ra,la],'#45405a','#a699c7',1.8,layer=26,opacity=w)
+    c.line([bl,la,ra,br],'#b9a5de',2.1,layer=26.1,opacity=w*.75)
+    c.polygon([la,ra,m.add(ra,(0,12)),m.add(la,(0,12))],'#272436','#655779',1.2,layer=26.2,opacity=w)
     tc=TransformCanvas(c,x,y,scale=.82,opacity=w,layer=30)
     tc.polygon([(-88,-15),(82,-15),(124,6),(-45,6)],'#514561','#a6a0c9',2,0)
     tc.polygon([(-45,6),(124,6),(124,20),(-45,20)],'#2b243d','#4c405e',1.5,.1)

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "discipline-ep02-independent-20261212",
-  "request_id": "ep02-r04-art-gate",
-  "stage": "stills",
+  "request_id": "ep02-preview-r04",
+  "stage": "preview",
   "reference_sha256": "60daf1dc799d2a551fc5537a9dcc15e79a811c395009470425843bf305fa5605",
   "approved_source_commit": "ec43a851996c767e95bfb10e3df790c719d95275",
   "width": 540,
@@ -11,91 +11,87 @@
   "frame_count": 1107,
   "samples": 8,
   "seed": 20261212,
-  "max_parallel": 12,
+  "max_parallel": 16,
   "matrix": [
     {
-      "id": "art-00",
-      "frames": [
-        12,
-        48
-      ]
+      "id": "r04-00",
+      "start": 0,
+      "end_exclusive": 70
     },
     {
-      "id": "art-01",
-      "frames": [
-        72,
-        152
-      ]
+      "id": "r04-01",
+      "start": 70,
+      "end_exclusive": 140
     },
     {
-      "id": "art-02",
-      "frames": [
-        183,
-        235
-      ]
+      "id": "r04-02",
+      "start": 140,
+      "end_exclusive": 210
     },
     {
-      "id": "art-03",
-      "frames": [
-        260,
-        352
-      ]
+      "id": "r04-03",
+      "start": 210,
+      "end_exclusive": 280
     },
     {
-      "id": "art-04",
-      "frames": [
-        380,
-        402
-      ]
+      "id": "r04-04",
+      "start": 280,
+      "end_exclusive": 350
     },
     {
-      "id": "art-05",
-      "frames": [
-        426,
-        465
-      ]
+      "id": "r04-05",
+      "start": 350,
+      "end_exclusive": 420
     },
     {
-      "id": "art-06",
-      "frames": [
-        486,
-        516
-      ]
+      "id": "r04-06",
+      "start": 420,
+      "end_exclusive": 490
     },
     {
-      "id": "art-07",
-      "frames": [
-        550,
-        570
-      ]
+      "id": "r04-07",
+      "start": 490,
+      "end_exclusive": 560
     },
     {
-      "id": "art-08",
-      "frames": [
-        600,
-        675
-      ]
+      "id": "r04-08",
+      "start": 560,
+      "end_exclusive": 630
     },
     {
-      "id": "art-09",
-      "frames": [
-        690,
-        700
-      ]
+      "id": "r04-09",
+      "start": 630,
+      "end_exclusive": 700
     },
     {
-      "id": "art-10",
-      "frames": [
-        810,
-        840
-      ]
+      "id": "r04-10",
+      "start": 700,
+      "end_exclusive": 770
     },
     {
-      "id": "art-11",
-      "frames": [
-        948,
-        1080
-      ]
+      "id": "r04-11",
+      "start": 770,
+      "end_exclusive": 840
+    },
+    {
+      "id": "r04-12",
+      "start": 840,
+      "end_exclusive": 910
+    },
+    {
+      "id": "r04-13",
+      "start": 910,
+      "end_exclusive": 980
+    },
+    {
+      "id": "r04-14",
+      "start": 980,
+      "end_exclusive": 1050
+    },
+    {
+      "id": "r04-15",
+      "start": 1050,
+      "end_exclusive": 1107
     }
   ]
 }
