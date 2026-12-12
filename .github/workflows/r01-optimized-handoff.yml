@@ -1,0 +1,118 @@
+name: R01 source handoff and bounded runtime benchmark
+on:
+  push:
+    branches: [r01-production-optimized]
+    paths: ['.github/workflows/r01-optimized-handoff.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            r01_newspaper
+            ep01_gravity/assets
+            ep01_gravity/render_v10
+            .github/workflows
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CocajolaOffical/town-story-engine
+          ref: 709befbdfc002d8065014fffa1e86fe174f5b930
+          path: author
+          persist-credentials: false
+      - name: Export exact tracked production inputs and licensed source
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/handoff/project /tmp/handoff/author
+          git archive 134b47e60d2064915c4182b4a1b334feb69a6d4a r01_newspaper ep01_gravity/assets ep01_gravity/render_v10 .github/workflows/r01-v8-production.yml | tar -x -C /tmp/handoff/project
+          git -C author archive 709befbdfc002d8065014fffa1e86fe174f5b930 LICENSE assets avatars avatars_classic blender bounce rbx requirements.txt settings.py | tar -x -C /tmp/handoff/author
+          cd /tmp/handoff
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=project/r01_newspaper/production python -c "from pathlib import Path; from common import verify_author; print(verify_author(Path('author')))"
+          python -m compileall -q project/r01_newspaper author/bounce author/blender
+          find . -type d -name __pycache__ -prune -exec rm -rf '{}' +
+          printf '%s\n' '134b47e60d2064915c4182b4a1b334feb69a6d4a' > PROJECT_REVISION
+          printf '%s\n' '709befbdfc002d8065014fffa1e86fe174f5b930' > AUTHOR_REVISION
+          find . -type f ! -name FILES.sha256 -print0 | sort -z | xargs -0 sha256sum > FILES.sha256
+          mkdir -p "$GITHUB_WORKSPACE/handoff"
+          tar -czf "$GITHUB_WORKSPACE/handoff/r01_source_snapshot.tar.gz" .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: r01-optimized-source-${{ github.run_id }}
+          path: handoff/r01_source_snapshot.tar.gz
+          compression-level: 0
+          retention-days: 14
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 134b47e60d2064915c4182b4a1b334feb69a6d4a
+          persist-credentials: false
+          sparse-checkout: |
+            r01_newspaper
+            ep01_gravity/assets
+            ep01_gravity/render_v10
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CocajolaOffical/town-story-engine
+          ref: 709befbdfc002d8065014fffa1e86fe174f5b930
+          path: author
+          persist-credentials: false
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Compare unconditional refresh overhead and install with conditional runtime
+        timeout-minutes: 12
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RC1_BLENDER_ARTIFACT_ID: '0'
+        run: |
+          mkdir -p evidence
+          /usr/bin/time -f '%e' -o evidence/removed_apt_seconds.txt sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 --error-on=any update
+          /usr/bin/time -f '%e' -o evidence/conditional_runtime_seconds.txt bash ep01_gravity/render_v10/runtime/setup-blender.sh | tee evidence/runtime.log
+          python -m pip install --disable-pip-version-check Pillow==11.3.0
+      - name: Native renderer validation and repeated same-frame timing
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          OMP_NUM_THREADS: '4'
+        run: |
+          blender --version | head -1
+          ffmpeg -version | head -1
+          python ep01_gravity/render_v10/VERIFY_SOURCE.py
+          for tag in a b; do
+            /usr/bin/time -f '%e' -o "evidence/native_${tag}_seconds.txt" python r01_newspaper/production/render_job.py --config r01_newspaper/production/v8_gate3b_config.json --job gate3b_F2310 --author-root author --out "evidence/${tag}"
+          done
+          python - <<'PY'
+          import pathlib, json, hashlib
+          from PIL import Image, ImageChops
+          p=pathlib.Path('evidence')
+          a=sorted((p/'a').rglob('*.png'))
+          b=sorted((p/'b').rglob('*.png'))
+          assert a and len(a)==len(b)
+          comparisons=[]
+          for x,y in zip(a,b):
+              im1,im2=Image.open(x).convert('RGB'),Image.open(y).convert('RGB')
+              assert im1.size==im2.size==(1080,1920)
+              d=ImageChops.difference(im1,im2)
+              comparisons.append({'frame':x.name,'same_pixels':not d.getbbox(),'size':im1.size,'a_sha256':hashlib.sha256(x.read_bytes()).hexdigest(),'b_sha256':hashlib.sha256(y.read_bytes()).hexdigest()})
+          report={'method':'same worker; unchanged renderer and settings; removed redundant command timed separately','apt_refresh_seconds':float((p/'removed_apt_seconds.txt').read_text()),'conditional_runtime_seconds':float((p/'conditional_runtime_seconds.txt').read_text()),'native_a_seconds':float((p/'native_a_seconds.txt').read_text()),'native_b_seconds':float((p/'native_b_seconds.txt').read_text()),'frames':comparisons}
+          (p/'benchmark.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: r01-runtime-benchmark-${{ github.run_id }}
+          path: evidence
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
