@@ -1,35 +1,31 @@
-"""EP01 camera and world settings over the verified staircase geometry."""
-import math
+"""R08 camera: V1-style selective coverage, with independent EP01 framing."""
 from stage import Stage, _smooth_keys
 
 class EP01Stage(Stage):
-    world_top_step = 32
-
-    def __init__(self, frame, progress):
-        self.frame = int(frame)
-        self.progress = float(progress)
-        # Preserve the same projection throughout; late V1 projection keys
-        # were specific to that film and would move treads under EP01 feet.
-        self._projection_back_lift = 0.0
-        self._projection_front_offset = (0.0, 0.0)
-
-    def camera(self, frame=None):
-        f = self.frame if frame is None else frame
-        keys = [
-            (0, .99, 4, 0), (60, 1.00, 4, 0),
-            (165, 1.06, 12, 5), (210, 1.12, 25, 18),
-            (250, 1.04, 10, 8), (355, 1.00, 4, 4),
-            (450, 1.02, 5, 5), (510, 1.08, 20, 15),
-            (550, 1.10, 28, 12), (600, 1.19, 78, 12),
-            (700, 1.20, 82, 15), (755, 1.13, 43, 12),
-            (795, 1.07, 18, 10), (845, 1.04, 8, 5),
-            (875, 1.02, 6, 2), (940, 1.02, 6, 2),
-            (960, 1.05, 12, 8), (1000, 1.08, 22, 14),
-            (1040, 1.02, 15, 8), (1050, 1.00, 10, 0),
-            (1090, .83, 0, -14), (1106, .83, 0, -14),
-        ]
-        zoom = _smooth_keys(f, [(v[0],v[1]) for v in keys])
-        dx = _smooth_keys(f, [(v[0],v[2]) for v in keys])
-        dy = _smooth_keys(f, [(v[0],v[3]) for v in keys])
-        return dict(zoom=zoom,cx=510.0,cy=1100.0,dx=dx,dy=dy,
-                    shake_x=0.0,shake_y=0.0,roll=0.0)
+    world_top_step=46
+    def __init__(self,frame,progress):
+        self.frame=int(frame);self.progress=float(progress)
+        self._projection_back_lift=0.;self._projection_front_offset=(0.,0.)
+    def camera(self,frame=None):
+        f=self.frame if frame is None else frame
+        # Focal positions in unzoomed V1 stage coordinates; this is a new shot
+        # map, not a replay of the V1 story camera. No zoom is applied twice.
+        keys=[(0,1.00,505,1040),(24,1.06,460,1040),(58,1.18,420,1020),
+              (75,1.07,500,1040),(112,1.22,540,1000),(128,1.36,510,990),(160,1.08,500,1040),
+              (185,1.30,455,1010),(208,1.55,400,1040),(230,1.55,425,1050),(253,1.10,510,1040),
+              (272,1.22,410,1040),(285,1.45,385,1040),(310,1.55,365,1060),(338,1.45,385,1060),(360,1.08,490,1040),
+              (386,1.30,310,1070),(429,1.55,240,1085),(450,1.13,485,1040),(470,1.13,500,1040),
+              (498,1.36,395,1070),(516,1.56,360,1090),(540,1.10,460,1040),
+              (560,1.35,290,1070),(575,1.58,220,1090),(600,1.72,225,1090),
+              (619,1.86,210,1080),(638,1.58,185,1100),(660,1.76,220,1090),
+              (680,1.90,220,1070),(694,1.62,190,1110),(720,1.78,225,1065),
+              (740,1.42,270,1070),(756,1.27,340,1040),(780,1.14,500,1040),
+              (805,1.48,390,1040),(836,1.61,430,1040),(855,1.03,510,1040),
+              (878,1.04,500,1040),(892,1.44,350,1030),(906,1.15,490,1000),
+              (918,1.48,565,1000),(924,1.72,680,960),(933,1.67,665,1040),
+              (953,1.27,500,1040),(969,1.12,485,1040),(984,1.50,460,1040),
+              (1013,1.76,430,1060),(1035,1.32,360,1080),(1050,1.00,500,1040),
+              (1084,.84,510,1030),(1106,.82,510,1030)]
+        z=_smooth_keys(f,[(k[0],k[1]) for k in keys]);x=_smooth_keys(f,[(k[0],k[2]) for k in keys]);y=_smooth_keys(f,[(k[0],k[3]) for k in keys])
+        cx,cy=540.,1080.
+        return dict(zoom=z,cx=cx,cy=cy,dx=540-cx-(x-cx)*z,dy=1080-cy-(y-cy)*z,shake_x=0.,shake_y=0.,roll=0.)

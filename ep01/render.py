@@ -23,80 +23,36 @@ def _font_dimensions(text, size):
         return widths.get(text, len(text)*size*.64)*(size/36),size*.76
 
 def layout_labels(c, state, frame):
-    labels = [q for q in c.commands if q['kind']=='text' and q['text'] in LABELS]
-    labels.sort(key=lambda q: {'DISCIPLINE':0,'MOTIVATION':1,'DISTRACTION':2}[q['text']])
-    occupied=[]
-    body_boxes=[]
-    for a in state.get('actors',{}).values():
-        if a.get('opacity',1)<.05: continue
-        p=a['pose'];hx,hy=c.point(p['head']);r=31*c.zoom
+    # Labels belong to a visible actor, never a detached fixed column.
+    occupied=[];body_boxes=[];heads={}
+    for name,a in state.get('actors',{}).items():
+        if a.get('opacity',1)<.05:continue
+        hx,hy=c.point(a['pose']['head']);r=32*c.zoom
+        heads[name.upper()]=(hx,hy)
         body_boxes.append((hx-r,hy-r,hx+r,hy+r))
-    # Reserve a stable band above the entire clock callback. A short smooth
-    # transition happens before the throw and after the prop has fallen away;
-    # labels must not chase the spinning clock or jump at each overlap.
-    def ease(u):
-        u=max(0,min(1,u));return u*u*(3-2*u)
-    clock_band=ease((frame-838)/17)*(1-ease((frame-1008)/22))
-    mirror_band=ease((frame-155)/10)*(1-ease((frame-245)/30))
-    # Raise the companion label before the false reward materializes, then
-    # return it smoothly after the cup has dissolved. The solid cup and its
-    # handles also participate in the native glyph-bound avoidance.
-    trophy_band=ease((frame-63)/12)*(1-ease((frame-140)/25))
-    projectile_band=ease((frame-250)/13)*(1-ease((frame-335)/25))
-    trophy=state.get('props',{}).get('trophy',{})
-    trophy_top=None
-    if trophy_band>0 and trophy.get('center') is not None:
-        tx,ty=c.point(trophy['center'])
-        trophy_top=ty-50*c.zoom
-        if trophy.get('visible') and trophy.get('opacity',1)>.05 and frame<128:
-            body_boxes.append((tx-69*c.zoom,ty-50*c.zoom,tx+69*c.zoom,ty+91*c.zoom))
-    if projectile_band>0:
-        for obstacle in state.get('props',{}).get('obstacles',[]):
-            if obstacle.get('visible') and obstacle.get('opacity',1)>.05:
-                ox,oy=c.point(obstacle['center']);radius=40*c.zoom
-                if ox+radius>=0 and ox-radius<=1080 and oy+radius>=0 and oy-radius<=1920:
-                    body_boxes.append((ox-radius,oy-radius,ox+radius,oy+radius))
-    if mirror_band>0:
-        mirror=state.get('props',{}).get('mirror',{})
-        if mirror.get('visible') and frame<=238:
-            mx,my=c.point(mirror['center'])
-            body_boxes.append((mx-110*c.zoom,my-154*c.zoom,mx+110*c.zoom,my+178*c.zoom))
-    if clock_band>0:
-        clock=state.get('props',{}).get('clock',{})
-        if clock.get('visible') and clock.get('opacity',1)>.05:
-            px,py=c.point(clock['center']);pr=67*c.zoom
-            body_boxes.append((px-pr,py-pr,px+pr,py+pr))
+    for name,prop in state.get('props',{}).items():
+        seq=prop if isinstance(prop,list) else [prop]
+        for q in seq:
+            if not isinstance(q,dict) or not q.get('visible') or q.get('opacity',1)<.05 or 'center' not in q:continue
+            if name not in ('clock','trophy','mirror','obstacles'):continue
+            x,y=c.point(q['center']);rx,ry={'clock':(67,67),'trophy':(69,91),'mirror':(110,178),'obstacles':(40,40)}[name]
+            body_boxes.append((x-rx*c.zoom,y-ry*c.zoom,x+rx*c.zoom,y+ry*c.zoom))
     def collision(box):
         l,t,r,b=box
-        return any(l<rr+10 and r>ll-10 and t<bb+9 and b>tt-9 for ll,tt,rr,bb in occupied+body_boxes)
-    for q in labels:
-        q['size']=34
+        return any(l<rr+8 and r>ll-8 and t<bb+8 and b>tt-8 for ll,tt,rr,bb in occupied+body_boxes)
+    for q in list(c.commands):
+        if q['kind']!='text' or q['text'] not in LABELS:continue
+        hx,hy=heads.get(q['text'],(-10000,-10000))
+        if not (0<hx<1080 and 0<hy<1920):c.commands.remove(q);continue
+        q['size']=36
         w,h=_font_dimensions(q['text'],q['size']);w+=6;h+=6
-        q['x']=max(24+w/2,min(980-w/2,q['x']))
-        if trophy_top is not None and q['text']=='MOTIVATION':
-            band=trophy_top-h/2-24
-            q['y']+=(min(q['y'],band)-q['y'])*trophy_band
-        if mirror_band>0 and q['text'] in {'DISCIPLINE','MOTIVATION'}:
-            band={'DISCIPLINE':650,'MOTIVATION':580}[q['text']]
-            q['y']+=(min(q['y'],band)-q['y'])*mirror_band
-        if clock_band>0:
-            band={'DISCIPLINE':690,'MOTIVATION':550,'DISTRACTION':420}[q['text']]
-            q['y']+=(min(q['y'],band)-q['y'])*clock_band
-        if projectile_band>0 and q['text'] in {'DISCIPLINE','MOTIVATION'}:
-            # A short, stable left-side column keeps names near the climbers
-            # while the three projectile routes cross their usual head labels.
-            band={'DISCIPLINE':790,'MOTIVATION':720}[q['text']]
-            target_x=max(24+w/2,140)
-            q['x']+=(target_x-q['x'])*projectile_band
-            q['y']+=(band-q['y'])*projectile_band
-        origin=q['y']
-        for d in (0,-42,-84,-126,-168,-210,-252,-294,-336,-378,-420,42,84):
-            y=max(50,min(1680,origin+d));box=(q['x']-w/2,y-h/2,q['x']+w/2,y+h/2)
-            if not collision(box):q['y']=y;occupied.append(box);break
-        else:
-            q['y']=110+len(occupied)*45
-            box=(q['x']-w/2,q['y']-h/2,q['x']+w/2,q['y']+h/2)
-            occupied.append(box)
+        x=max(22+w/2,min(1010-w/2,hx));origin=hy-55*c.zoom-12
+        candidates=[(x,origin+d) for d in (0,-40,-80,-120,-160,-200,-240)]
+        candidates += [(max(22+w/2,min(1010-w/2,x+dx)),origin+dy) for dx,dy in ((-100,-40),(100,-40),(-150,-80),(150,-80))]
+        for x,y in candidates:
+            y=max(42,min(1750,y));box=(x-w/2,y-h/2,x+w/2,y+h/2)
+            if not collision(box):q['x']=x;q['y']=y;occupied.append(box);break
+        else:c.commands.remove(q)
     c.label_avoid_boxes=body_boxes
 
 def assemble_canvas(frame, no_fx=False):

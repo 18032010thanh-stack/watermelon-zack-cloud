@@ -271,7 +271,7 @@ def cues_base():
     cue("mirror_lure",190,"mirror_reflection_readable","MAGIC","sparkle",-25,.3)
     cue("shoulder_assist",208,"mirror_shoulder_assist","FOLEY","body_catch",-22,-.1)
     cue("mirror_punch_air",225,"mirror_punch","FOLEY","whoosh",-17,0)
-    cue("mirror_shatter",230,"mirror_contact","IMPACT","glass_break",-8,.2)
+    cue("mirror_shatter",230,"mirror_contact","IMPACT","glass_break",-5,.2)
     cue("mirror_shards_1",236,"mirror_shards_fall","IMPACT","glass_tinkle",-22,.2)
     cue("mirror_shards_2",245,"mirror_shards_fall","IMPACT","glass_tinkle",-26,-.05,
         "Airborne glass cascade; no unmeasured stair landing is asserted")
@@ -299,13 +299,15 @@ def cues_base():
     cue("discipline_catch_friend",516,"trip_catch","FOLEY","body_catch",-16,-.05)
     cue("chain_summon",545,"chain_spawn","MAGIC","summon",-19,.4)
     cue("chain_attach",560,"chain_ankle_attach","IMPACT","chain_rattle",-15,.0)
-    for i,frame in enumerate((577,590,614,640,673,699)):
-        cue(f"chain_drag_{i}",frame,"chain_pull","IMPACT","chain_rattle",-24,-.2)
+    for i,frame in enumerate((575,590,619,638,680,694)):
+        cue(f"chain_drag_{i}",frame,"chain_pull","IMPACT","chain_rattle",-19,-.2)
     cue("rescue_grab",600,"rescue_hand_attach","FOLEY","body_catch",-20,-.25)
     cue("rescue_brace",607,"rescue_foot_brace","FOLEY","scuff",-23,-.15)
-    cue("chain_tension_1",646,"chain_tension","IMPACT","chain_tension",-25,-.15)
-    cue("chain_tension_2",684,"chain_tension","IMPACT","chain_tension",-21,-.1)
-    cue("chain_snap",720,"chain_break","IMPACT","chain_snap",-9,-.05)
+    cue("chain_tension_1",665,"chain_tension","IMPACT","chain_tension",-19,-.15)
+    cue("chain_tension_2",714,"chain_tension","IMPACT","chain_tension",-16,-.1)
+    for i,frame in enumerate((575,613,638,676,694,720)):
+        cue(f"chain_brace_{i}",frame,"chain_heave","FOLEY","scuff",-16,-.22)
+    cue("chain_snap",720,"chain_break","IMPACT","chain_snap",-5,-.05)
     cue("chain_drop_1",725,"chain_broken_end_fall","IMPACT","chain_drop",-22,-.35)
     cue("chain_drop_2",737,"chain_links_fall_rattle","IMPACT","chain_drop",-25,-.55)
     cue("rescue_recovery",748,"motivation_recovery","FOLEY","breath",-30,.0)
@@ -318,15 +320,15 @@ def cues_base():
     cue("shadow_dissolve",838,"shadow_dissolve","MAGIC","energy_dissolve",-20,.4)
     cue("clock_alarm_callback",857,"clock_callback","COMEDY_SFX","alarm",-16,.5)
     cue("clock_incoming",878,"clock_antagonist_release","FOLEY","whoosh_throw",-16,.2)
-    cue("clock_duck",890,"clock_motivation_duck","FOLEY","scuff",-25,-.05)
-    cue("clock_catch",897,"clock_hero_attach","IMPACT","body_catch",-16,-.1)
-    cue("clock_catch_tick",899,"clock_hero_hold","COMEDY_SFX","tick",-26,-.1)
-    cue("clock_throw_return",929,"clock_hero_release","FOLEY","whoosh_throw",-14,.25)
-    cue("clock_BONG",946,"clock_head_contact","COMEDY_SFX","bong",-3.8,.40,
+    cue("clock_duck",884,"clock_motivation_duck","FOLEY","scuff",-25,-.05)
+    cue("clock_catch",892,"clock_hero_attach","IMPACT","body_catch",-16,-.1)
+    cue("clock_catch_tick",894,"clock_hero_hold","COMEDY_SFX","tick",-26,-.1)
+    cue("clock_throw_return",906,"clock_hero_release","FOLEY","whoosh_throw",-10,.25)
+    cue("clock_BONG",918,"clock_head_contact","COMEDY_SFX","bong",-1.8,.40,
         "Exact head contact, no pre-hit sound; 1.62s metallic bowl decay, not an explosion")
-    cue("clock_bounce",957,"clock_rebound","COMEDY_SFX","metal_hit",-21,.45)
-    cue("distraction_gag_fall",960,"clock_distraction_fall","IMPACT","body_hit",-20,.4)
-    cue("clock_fall_rattle",967,"clock_airborne_rattle","COMEDY_SFX","tick",-29,.55,
+    cue("clock_bounce",924,"clock_rebound","COMEDY_SFX","metal_hit",-21,.45)
+    cue("distraction_gag_fall",933,"clock_distraction_fall","IMPACT","body_hit",-15,.4)
+    cue("clock_fall_rattle",940,"clock_airborne_rattle","COMEDY_SFX","tick",-29,.55,
         "Loose clock mechanism rattles during fall; no ground-contact cue without a landing event")
     cue("distraction_last_swing",979,"distraction_last_attack","FOLEY","whoosh",-21,.4)
     cue("motivation_last_block",984,"motivation_final_block","IMPACT","body_hit",-13,.1)
@@ -357,9 +359,9 @@ def motion_steps(cues):
     stage_module=importlib.import_module('ep01_stage')
     stage_class=stage_module.EP01Stage
     count = 0
-    cast=(("discipline","step_solid",-20,-.22),
-          ("motivation","step_light",-22,.08),
-          ("distraction","step_dull",-29,.55))
+    cast=(("discipline","step_solid",-15,-.22),
+          ("motivation","step_light",-18,.08),
+          ("distraction","step_dull",-24,.55))
     previous=motion.scene_state(0,stage_class(0,progress=motion.root_progress(0)))['actors']
     previous_hit={actor:-999 for actor,_,_,_ in cast}
     jump_start=jump_landing=None
@@ -532,7 +534,9 @@ def run(args):
     if args.reference:
         ref=Path(args.reference).resolve()
         music=read_audio(ref)
-        music_gain=db(-7.0)
+        music_gain=db(-2.3)
+        # Mild smooth peak compression; no time change.
+        music=np.tanh(music*1.4)/1.4
         duck=np.ones(N)
         bong_frame=next(q["frame"] for q in cue_list if q["id"]=="clock_BONG")
         center=round(bong_frame/FPS*SR)
@@ -558,7 +562,7 @@ def run(args):
         stats["PRIVATE_MUSIC_REFERENCE_NOT_CLEAN"]=audio_stats(music*private_gain)
         source_ref={"file_name":ref.name,"sha256":sha(ref),"edit_start_s":0,"duration_s":DURATION,
                     "generation_revision":args.revision,
-                    "gain_db":-7.0,"clean_music":False,"tempo_changed":False,"time_stretch":False,
+                    "gain_db":-2.3,"clean_music":False,"tempo_changed":False,"time_stretch":False,
                     "private_only":True,"publication_rights":"UNVERIFIED",
                     "legacy_sfx_presence":"POSSIBLE_NOT_LISTENED","music_identity":"ATTRIBUTION_IDENTIFIED_EXACT_AUDIO_MATCH_UNVERIFIED",
                     "music_provenance_file":"audio/MUSIC_PROVENANCE.json","clean_recording_edit_start_s":None,
@@ -593,7 +597,7 @@ def run(args):
         "SFX_ONLY.wav includes original procedural effects; no music.\n"
         "PRIVATE_ files contain supplied source audio: internal cue comparison only. Never upload them to public GitHub.\n"
         "They are not clean music stems. See MUSIC_PROVENANCE.json for identified attribution; exact audio match, clean recording offset and publication rights remain unverified.\n"
-        "BONG is synthesized metallic resonance at F946 (unless event override changes it), with decay.\n"
+        "BONG is synthesized metallic resonance at F918 (unless event override changes it), with decay.\n"
         "No real listening or picture-plus-sound playback review has occurred: NOT_TESTED.\n"
         "This package is not release approved. See AUDIO_QA.json for measured technical values.\n"
         "Rebuild: python build_audio.py --sync-motion --revision <revision>\n"

@@ -3,7 +3,7 @@ FPS = 30
 FRAME_COUNT = 1107
 TASK_ID = 'stair-forward-ep01-20261211'
 BRANCH = 'stair-forward-ep01-20261211'
-REVISION = 'r07'
+REVISION = 'r08'
 SEED = 411201
 EVENTS = {
     'trophy_touch': 128,
@@ -22,9 +22,9 @@ EVENTS = {
     'shadow_contact': 805,
     'shadow_repel': 836,
     'clock_throw': 878,
-    'clock_catch': 897,
-    'clock_return': 929,
-    'clock_hit': 946,
+    'clock_catch': 892,
+    'clock_return': 906,
+    'clock_hit': 918,
     'final_block': 984,
     'final_push': 1013,
 }
