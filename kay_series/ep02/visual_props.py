@@ -44,23 +44,23 @@ class Rigid:
     def box_outline(self,x,y,w,h,c,edge='#15191F',th=2):
         self.rect(x,y,w,h,edge);self.rect(x+th,y+th,w-2*th,h-2*th,c)
 def pallet(l,x,w):
-    l.box_outline(x,0,w,7,'#88613A',th=1)
-    for k in (0,.47,.87):l.box_outline(x+w*k,7,w*.13,14,'#80552E',th=1)
-    l.box_outline(x,21,w,7,'#AD8250',th=1)
+    l.box_outline(x,0,w,8,'#88613A',th=1)
+    for k in (0,.47,.87):l.box_outline(x+w*k,8,w*.13,17,'#80552E',th=1)
+    l.box_outline(x,25,w,9,'#AD8250',th=1)
     for j in range(5):
         xx=x+5+j*(w-10)/5
-        l.line((xx,24),(xx+9,24),1.3,'#D3AF76')
+        l.line((xx,29),(xx+9,29),1.3,'#D3AF76')
     for xx in (x+7,x+w-8):
-        l.disk(xx,25,1.8,'#33312B',10)
+        l.disk(xx,31,1.8,'#33312B',10)
 def motor(l,x,w):
-    l.box_outline(x+5,0,w-10,8,'#516471',th=2)
-    l.box_outline(x+9,8,w-24,40,'#47768F',th=3)
-    l.rect(x+13,44,w-32,5,'#8DA8B7')
+    l.box_outline(x+5,0,w-10,10,'#516471',th=2)
+    l.box_outline(x+9,10,w-24,48,'#47768F',th=3)
+    l.rect(x+13,52,w-32,6,'#8DA8B7')
     for j in range(6):
-        l.box_outline(x+16+j*8,12,4,29,'#345A72',th=1)
-    l.disk(x+w-18,28,22,'#1B303D',32);l.disk(x+w-18,28,18,'#718B9B',32)
-    l.disk(x+w-18,28,9,'#344A57',20);l.disk(x+w-18,28,5,'#C4CDD2',16)
-    l.box_outline(x+28,48,27,5,'#698D9D',th=1)
+        l.box_outline(x+16+j*10,15,5,36,'#345A72',th=1)
+    l.disk(x+w-20,33,26,'#1B303D',32);l.disk(x+w-20,33,22,'#718B9B',32)
+    l.disk(x+w-20,33,9,'#344A57',20);l.disk(x+w-20,33,5,'#C4CDD2',16)
+    l.box_outline(x+28,58,32,7,'#698D9D',th=1)
     for xx in (x+13,x+w-13):l.disk(xx,4,2.5,'#BBC4CA',10)
 def saw(l,t):
     x,y,r=SAW
@@ -135,7 +135,7 @@ def cargo_transfer(l,i,t):
             l.line((x,y),(x+9,y-5),2.4,'#F4BF78')
 def draw_course_props(l,i,t,s,pose):
     from ep02.story import fall_time
-    if l.visible(1360,220):saw(l,t)
+    if l.visible(1350,240):saw(l,t)
     for _,_,x0,x1,_,name in HURDLES:
         if not l.visible(x0,x1-x0):continue
         dt=max(0,t-fall_time((x0+x1)/2,i))

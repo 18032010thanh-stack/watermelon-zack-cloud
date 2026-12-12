@@ -24,7 +24,7 @@ def configure():
     scene.render.image_settings.file_format='PNG';scene.render.image_settings.color_mode='RGB';scene.render.image_settings.color_depth='8';scene.render.image_settings.compression=10
     scene.render.dither_intensity=0
     cam=bpy.data.cameras.new('FullCanvas_Orthographic');ob=bpy.data.objects.new(cam.name,cam);scene.collection.objects.link(ob);ob.location=(W/2,H/2,500);cam.type='ORTHO';cam.ortho_scale=H;cam.clip_end=1000;scene.camera=ob
-    scene['project']='KAY EP02 THE COLLAPSE FOUNDATION V3';scene['method']='Procedural articulated stick figures and deterministic planar machinery; original story and assets'
+    scene['project']='KAY EP02 THE COLLAPSE FOUNDATION V4';scene['method']='Procedural articulated stick figures and deterministic planar machinery; original story and assets'
     build_brand('THE COLLAPSE')
     return scene
 class TextPool:
@@ -100,8 +100,8 @@ def compose(t,txt):
         txt.caption('speech'+str(i),speech,sx,sy,PALETTE[i],size)
         if i==0:
             title='INSANITY' if fx['black']>.62 else ''
-            txt.text('state_reveal_outline',title,l.margin+35,y+h*.63,106,'#F4F4F4',z=94,offset=2.1)
-            txt.text('state_reveal_inner',title,l.margin+35,y+h*.63,106,'#030405',z=95)
+            txt.text('state_reveal_outline',title,l.margin+35,y+h*.63,112,'#F4F4F4',z=94,offset=2.1)
+            txt.text('state_reveal_inner',title,l.margin+35,y+h*.63,112,'#030405',z=95)
         states.append({'lane':i,'x':round(s['x'],3),'elev':round(s['elev'],3),'mode':s['mode'],'rank':s['rank'],'bone_error':err,'ik_clamp':max(pose['errors']),'zone':zone_at(s['x'])['id'],'visual_outline':s['visual_outline'],'state_black':round(fx['black'],4)})
     return b,states
 def main():

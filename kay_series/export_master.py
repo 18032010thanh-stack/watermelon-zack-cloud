@@ -8,6 +8,7 @@ from core.rig import solve,validate
 from core.industrial import steel_tile,rail_platform,bridge,control_box,door,crate,ladder,wheel,hazard_stripe
 from ep02.story import TRACKS,state
 from ep02.pose import pose_at
+from ep02.visual_props import pallet,motor,rope,saw,mounted_junction,steel_rod
 def xyz(p,z=0):return Vector((p[0],p[1],z))
 def pairs(p):
     d={'Root':(p['hip'],(p['hip'][0],p['hip'][1]+25)),'Torso':(p['hip'],p['shoulder']),'Head':(p['shoulder'],p['head'])}
@@ -126,14 +127,14 @@ class WorldLane(Lane):
 def export_asset(name,fn,pos):
     c=collection(name,False);b=Batch();l=WorldLane(b);fn(l)
     for color,(verts,faces) in b.data.items():
-        m=bpy.data.meshes.new(name+color[1:]);m.from_pydata([(x-(2790 if 'Bridge_375' in name else 0),y,z) for x,y,z in verts],[],faces);m.update();ob=bpy.data.objects.new(name+'_'+color[1:],m);ob.color=rgb(color);m.materials.append(material(color));c.objects.link(ob)
+        m=bpy.data.meshes.new(name+color[1:]);m.from_pydata([(x-(2790 if 'Bridge_375' in name else 1470 if 'Saw_86' in name else 0),y,z) for x,y,z in verts],[],faces);m.update();ob=bpy.data.objects.new(name+'_'+color[1:],m);ob.color=rgb(color);m.materials.append(material(color));c.objects.link(ob)
     ob=bpy.data.objects.new(name+'_Showcase',None);ob.instance_type='COLLECTION';ob.instance_collection=c;ob.location=pos;bpy.context.scene.collection.objects.link(ob)
     return {'name':name,'parts':len(c.objects),'polygons':b.shapes}
 def main():
     p=argparse.ArgumentParser();p.add_argument('--out',required=True);a=p.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
     out=Path(a.out).resolve();out.mkdir(parents=True,exist_ok=True)
     bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
-    s=bpy.context.scene;s.render.fps=60;s.frame_end=2520;s.unit_settings.system='NONE'
+    s=bpy.context.scene;s.render.fps=60;s.frame_end=2508;s.unit_settings.system='NONE'
     variants=[('MADNESS','#FFFFFF',False),('INSANITY','#FFFFFF',True),('OBSESSION','#DA1452',False),('OBSESSION_OUTLINE','#DA1452',True),('DISCIPLINE','#3F7FE9',False),('MOTIVATION','#F6C93A',False)]
     rigs=[];actions=[];err=0
     for j,(name,col,outline) in enumerate(variants):
@@ -141,13 +142,19 @@ def main():
         if j==0:actions,err=bake_actions(rig)
         rig.location=(j*220,0,0);rigs.append({'collection':c.name,'rig':rig.name,'bones':len(rig.data.bones),'skin':skin.name,'outline':outline})
     specs=[('Deck_100',lambda l:steel_tile(l,0,100,-100,0),(0,-220,0)),('Deck_Falling',lambda l:steel_tile(l,0,100,.3,0),(180,-220,0)),('Ladder_170',lambda l:ladder(l,0,0,170),(380,-420,0)),('Crate',lambda l:crate(l,0,0),(520,-220,0)),('Exit_Door',lambda l:door(l,0,0),(690,-420,0)),('Control_Box',lambda l:control_box(l,0,0),(890,-220,0)),('Pulley',lambda l:wheel(l,0,0,23),(1080,-220,0)),('Service_Platform',lambda l:rail_platform(l,0,0,160),(0,-500,0)),('Bridge_375',lambda l:bridge(l,0,True,True),(350,-520,0))]
+    specs += [('Pallet_Wood',lambda l:pallet(l,0,100),(30,-670,0)),
+              ('Motor_Painted',lambda l:motor(l,0,114),(220,-670,0)),
+              ('Rope_Braided',lambda l:rope(l,(0,140),(122,20),8,10),(440,-800,0)),
+              ('Saw_86',lambda l:saw(l,0),(680,-710,0)),
+              ('Junction_Mounted',lambda l:mounted_junction(l,0,0),(880,-770,0)),
+              ('Steel_Rod',lambda l:steel_rod(l,(0,0),(145,95),12),(1020,-700,0))]
     assets=[export_asset('KAY_'+name,fn,pos) for name,fn,pos in specs]
     # Set an orthographic inspection camera and color viewport, no textures.
-    cam=bpy.data.cameras.new('Library_Orthographic');ob=bpy.data.objects.new(cam.name,cam);s.collection.objects.link(ob);ob.location=(600,-100,1000);cam.type='ORTHO';cam.ortho_scale=1550;s.camera=ob
+    cam=bpy.data.cameras.new('Library_Orthographic');ob=bpy.data.objects.new(cam.name,cam);s.collection.objects.link(ob);ob.location=(620,-280,1000);cam.type='ORTHO';cam.ortho_scale=2050;s.camera=ob
     s.render.engine='BLENDER_WORKBENCH';s.render.resolution_x=1600;s.render.resolution_y=960;s.render.resolution_percentage=100;s.display.shading.light='FLAT';s.display.shading.color_type='MATERIAL';s.display.shading.show_shadows=False;s.display.shading.show_cavity=False;s.display.shading.show_specular_highlight=False;s.view_settings.view_transform='Raw';s.view_settings.look='None';s.display.render_aa='FXAA'
     bpy.ops.object.select_all(action='DESELECT')
-    s['library_version']='STICKMAN_SERIES_MASTER_V1';s['action_note']='Actions are compatible with identical bone names. Episode rendering uses the same procedural joint solver; baked Actions are independent editable exports.'
-    bpy.ops.wm.save_as_mainfile(filepath=str(out/'STICKMAN_SERIES_MASTER_V1.blend'),compress=True)
+    s['library_version']='STICKMAN_SERIES_MASTER_FOUNDATION_V4';s['action_note']='Actions are compatible with identical bone names. Episode rendering uses the same procedural joint solver; baked Actions are independent editable exports.'
+    bpy.ops.wm.save_as_mainfile(filepath=str(out/'STICKMAN_SERIES_MASTER_FOUNDATION_V4.blend'),compress=True)
     s.render.filepath=str(out/'MASTER_LIBRARY.png');bpy.ops.render.render(write_still=True)
     receipt={'blender':bpy.app.version_string,'rigs':rigs,'actions':actions,'assets':assets,'max_armature_joint_error_px':err,'method':'native Blender armatures, vertex groups, skinned meshes, editable Actions and reusable collection assets'}
     (out/'master_receipt.json').write_text(json.dumps(receipt,indent=2));print(json.dumps(receipt),flush=True)

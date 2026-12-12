@@ -20,8 +20,8 @@ MATERIALS={
 def zone_at(x):
     return next((z for z in ZONES if x<z['end']),ZONES[-1])
 # New grounded hurdles; bounds are also used in swept-contact QA.
-HURDLES=((2530,2850,2644,2724,28,'wood'),(5080,5450,5236,5330,53,'motor'))
-SAW=(1470,-32,76)
+HURDLES=((2530,2850,2634,2734,34,'wood'),(5080,5450,5226,5340,65,'motor'))
+SAW=(1470,-20,86)
 STABLE_INSANITY=29.72
 def madness_fx(t):
     focus=smooth((t-25.05)/.70)*(1-smooth((t-26.72)/.62))

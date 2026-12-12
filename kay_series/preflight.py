@@ -9,7 +9,7 @@ from ep02.pose import pose_at
 from core.design_system import HURDLES,SAW,madness_fx
 from ep02.visual_props import rope_endpoint
 def main():
-    speeds=[];max_bone=max_root=max_joint=max_swing=0;prev={};gaps=[];warnings=[];max_ground_reach=0;gate_min_clearance=1000;min_hurdle=1000;min_saw=1000;max_rope_delta=0;zones=set()
+    speeds=[];max_bone=max_root=max_joint=max_swing=0;prev={};gaps=[];warnings=[];max_ground_reach=0;gate_min_clearance=1000;min_hurdle=1000;min_saw=1000;max_rope_delta=0;zones=set();bridge_intrusions=[];head_top=1000;head_bottom=1000;swing_wrist_top=1000
     for i,tr in enumerate(TRACKS):
         assert tr[0][0]==0 and tr[-1][0]==DURATION
         assert all(b[0]>a[0] and b[1]>=a[1] for a,b in zip(tr,tr[1:]))
@@ -42,6 +42,16 @@ def main():
                 ax,ay=s['anchor'];L=s['rope_length'];end,held=rope_endpoint(i,t,ax,ay,L,s,p)
                 assert held
                 max_rope_delta=max(max_rope_delta,abs(math.hypot(end[0]-ax,end[1]-ay)-L))
+            # Verify angled bridge against core and legs, excluding hinge and intentional arm contact.
+            ang=bridge_angle(i,t)
+            if abs(ang)>8 and abs(s['x']-8780)<700 and not s['rank']:
+                theta=-math.radians(ang);co,si=math.cos(theta),math.sin(theta)
+                core=[(p['hip'],p['shoulder'])]+[(a,b) for chain in p['legs'] for a,b in zip(chain,chain[1:])]
+                for a,b in core:
+                    for k in range(13):
+                        u=k/12;x=a[0]+(b[0]-a[0])*u-8780;y=a[1]+(b[1]-a[1])*u
+                        xx=x*co-y*si;yy=x*si+y*co
+                        if 36<xx<568 and -17<yy<-2:bridge_intrusions.append((i,n,round(xx,2),round(yy,2)))
             if s['mode'] in ('run','sprint'):speeds.append(s['speed'])
             if s['mode'] in ('run','sprint','walk','limp','balance','carry'):
                 actual=solve(s,i);max_ground_reach=max(max_ground_reach,max(actual['errors'][:2]))
@@ -55,6 +65,13 @@ def main():
                 actual=solve(s,i);max_swing=max(max_swing,max(actual['errors'][2:]))
             if not s['rank']:
                 cam_x,cam_y,z=camera(i,t,s)
+                lane_top=HEADER+sum(LANE_HEIGHTS[:i])+i*GAP;floor=lane_top+LANE_HEIGHTS[i]-90
+                hy=floor-(p['head'][1]-cam_y)*z
+                head_top=min(head_top,hy-20*z-lane_top-61)
+                head_bottom=min(head_bottom,lane_top+LANE_HEIGHTS[i]-(hy+20*z))
+                if s['mode']=='swing':
+                    wy=min(floor-(chain[-1][1]-cam_y)*z for chain in p['arms'])
+                    swing_wrist_top=min(swing_wrist_top,wy-lane_top-61)
                 screen_edge=54+(front(t,i)-cam_x)*z
                 gaps.append(s['x']-front(t,i))
                 assert 54<=screen_edge<=1026,(i,n,screen_edge)
@@ -67,8 +84,11 @@ def main():
     assert min_hurdle>=-3,('hurdle penetration',min_hurdle)
     assert min_saw>=-3,('saw penetration',min_saw)
     assert max_rope_delta<2.5,('grip rope length',max_rope_delta)
+    assert not bridge_intrusions,('angled bridge core overlap',bridge_intrusions[:10])
+    assert swing_wrist_top>=16,('swing grip clipped',swing_wrist_top)
+    assert head_top>=-3 and head_bottom>=-3,('head crop',head_top,head_bottom)
     assert madness_fx(25.8)['focus']>.9 and madness_fx(30.1)['black']>.97
     assert RANK_TIMES[2]<RANK_TIMES[1]<RANK_TIMES[3]<RANK_TIMES[0]
     assert sum(LANE_HEIGHTS)+GAP*3+HEADER+BOTTOM==1920
-    print(json.dumps({'frames':FRAMES,'seconds':DURATION,'actors':FRAMES*4,'median_running_speed':statistics.median(speeds),'minimum_running_speed':min(speeds),'max_root_delta':max_root,'max_joint_delta':max_joint,'max_bone_error':max_bone,'max_swing_reach_clamp':max_swing,'max_ground_reach_clamp':max_ground_reach,'minimum_gate_clearance':gate_min_clearance,'hurdle_min_clearance':min_hurdle,'saw_min_clearance':min_saw,'rope_length_max_error':max_rope_delta,'hazard_edge_in_camera':'PASS','no_reverse_root':'PASS','rank_order':'PASS','layout':'PASS','warning':'Joint/visibility checks only; still and motion review required.'},indent=2))
+    print(json.dumps({'frames':FRAMES,'seconds':DURATION,'actors':FRAMES*4,'median_running_speed':statistics.median(speeds),'minimum_running_speed':min(speeds),'max_root_delta':max_root,'max_joint_delta':max_joint,'max_bone_error':max_bone,'max_swing_reach_clamp':max_swing,'max_ground_reach_clamp':max_ground_reach,'minimum_gate_clearance':gate_min_clearance,'hurdle_min_clearance':min_hurdle,'saw_min_clearance':min_saw,'rope_length_max_error':max_rope_delta,'bridge_core_intrusions':len(bridge_intrusions),'head_top_clearance_px':head_top,'head_bottom_clearance_px':head_bottom,'swing_wrist_top_clearance_px':swing_wrist_top,'hazard_edge_in_camera':'PASS','no_reverse_root':'PASS','rank_order':'PASS','layout':'PASS','warning':'Joint/visibility checks only; still and motion review required.'},indent=2))
 if __name__=='__main__':main()

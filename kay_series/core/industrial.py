@@ -28,7 +28,7 @@ def background(l,t,front):
             for j in range(20,0,-1):
                 u=j/20;rx=236*u;ry=210*u;cx=fx-24;cy=fy-36
                 heat=.58*math.exp(-3.4*u*u)
-                c=mix(panel,'#D04C26',heat)
+                c=mix(panel,{'LOADING':'#D04C26','SERVICE':'#B9592F','FREIGHT':'#BA6335','FAILSAFE':'#D23F2B'}[theme['id']],heat)
                 pts=[(cx+rx*math.cos(q*math.tau/32),cy+ry*math.sin(q*math.tau/32)) for q in range(32)]
                 b.poly(pts,c,clip)
         b.rect(px,py,pw,1.5,'#2B323C',l.box)
@@ -82,7 +82,8 @@ def steel_tile(l,x,w,dt,t):
     def poly(p,c):l.poly([P(v) for v in p],c)
     def line(a,b,width,c):l.line(P(a),P(b),width,c)
     warning=0<(-dt)<.45
-    fill=mix('#3C4653','#D66B36',.78) if warning else '#3C4653'
+    deck={'LOADING':'#434B52','SERVICE':'#374C51','FREIGHT':'#3A4D60','FAILSAFE':'#444650'}[zone_at(x)['id']]
+    fill=mix(deck,'#D66B36',.78) if warning else deck
     poly([(x,0),(x+w-2,0),(x+w-2,-19),(x,-19)],BLACK)
     poly([(x+2,-2),(x+w-4,-2),(x+w-4,-16),(x+2,-16)],fill)
     line((x+1,0),(x+w-3,0),2.2,'#8B96A0')
@@ -199,8 +200,8 @@ def machinery(l,i,t,s,ang,lift_y,pose):
             if s['mode']=='pry':
                 a=(8780,-3);dx=w[0]-a[0];dy=w[1]-a[1];d=max(1,math.hypot(dx,dy));steel_rod(l,a,(w[0]+24*dx/d,w[1]+24*dy/d),12)
             else:rope(l,w,e,2.5,8)
-        if i==0 and 28.98<=t<29.65:
-            u=t-28.98
+        if (i==0 and 28.98<=t<29.65) or (i==3 and 27.85<=t<28.55):
+            u=t-(28.98 if i==0 else 27.85)
             for j in range(13):
                 a=j*.483;d=10+150*u;X=8780+math.cos(a)*d;Y=65+math.sin(a)*d-130*u*u
                 l.line((X,Y),(X+12*math.cos(a),Y+12*math.sin(a)),3,'#FFC477')

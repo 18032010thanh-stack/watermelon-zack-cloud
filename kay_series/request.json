@@ -1,7 +1,7 @@
 {
-  "mode": "preview",
+  "mode": "full",
   "episode": "EP02_THE_COLLAPSE_FOUNDATION",
-  "version": "FOUNDATION_V3",
+  "version": "FOUNDATION_V4",
   "fps": 60,
   "frames": 2508,
   "canvas": [
@@ -9,5 +9,5 @@
     1920
   ],
   "audio": "approved EP01 Kay V5 AAC, stream-copy locally",
-  "supersedes": "V2 technical pass, creative revision"
+  "supersedes": "V3 native visual gate: bridge, jump identity, rope framing, asset silhouettes"
 }

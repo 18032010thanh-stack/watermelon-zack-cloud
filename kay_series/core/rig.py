@@ -36,15 +36,23 @@ def solve(s,i=0):
     hip=(x,g+85);lean=0;headtilt=0;feet=[(x-19,g),(x+19,g)];hand_targets=None
     if kind in ('run','sprint','walk','limp','balance','carry'):
         feet,p=gait_targets(x,g,travel,kind,f)
+        if s.get('injured') and kind in ('run','sprint'):
+            feet[1]=(feet[1][0],g+(feet[1][1]-g)*.58)
         # Extend the supporting leg while keeping exact foot contact.
         h0=(88.5 if kind=='run' else 87 if kind=='sprint' else 84)+2*math.cos(4*math.pi*p)
         limit=min((q[1]-g)+math.sqrt(max(1,95.4**2-(q[0]-x)**2)) for q in feet)
         hip=(x,g+min(h0,limit))
         lean=f*({'run':17,'sprint':28,'walk':3,'limp':10,'balance':2,'carry':9}[kind]+([5,6,-4,3][i] if kind in ('run','sprint') else 0))
         if kind=='limp':hip=add(hip,(0,-5));headtilt=-6*f
+        elif s.get('injured') and kind in ('run','sprint'):headtilt=7+4*math.sin(math.tau*p)
     elif kind=='jump':
-        hip=(x,g+82);lean=f*19
-        feet=[(x-27*f,g+25+16*math.sin(math.pi*u)),(x+25*f,g+9)]
+        # Same rig, distinct effort language for the four mindsets.
+        lean=f*[27,35,10,18][i]
+        hip=(x,g+[82,79,84,81][i])
+        lift=math.sin(math.pi*u)
+        dx1,dx2,dy1,dy2=[(36,30,27,15),(25,23,36,23),(22,25,26,12),(28,25,20,18)][i]
+        if s.get('injured'):dy1=14;dx1=31
+        feet=[(x-dx1*f,g+dy1+14*lift),(x+dx2*f,g+dy2)]
     elif kind=='swing':
         hand=s['hand'];hip=(x,hand[1]-151);lean=0
         feet=[(x-24*f,hip[1]-74),(x+27*f,hip[1]-57)]
@@ -89,9 +97,9 @@ def solve(s,i=0):
     elif kind=='rage':
         # A planted, tense pose with restrained shoulder tremor.
         wave=math.sin(math.tau*3*u)
-        hip=(x,g+82+1.7*wave);lean=8+4*wave;headtilt=-8+3*wave
+        hip=(x,g+83+1.5*wave);lean=5+4*wave;headtilt=12+3*wave
         feet=[(x-24,g),(x+23,g)]
-        hand_targets=[(x+42,g+125+4*wave),(x-30,g+125-4*wave)]
+        hand_targets=[(x+18,g+88+3*wave),(x-16,g+90-3*wave)]
     elif kind in ('look','turn','lift','wait','exit'):
         hip=(x,g+85+1.4*math.sin(travel/20));lean=f*(2 if kind!='turn' else -7)
         if kind=='lift':feet=[(x-22,g),(x+21,g)];lean=-8
@@ -103,7 +111,10 @@ def solve(s,i=0):
             elif kind=='balance':hand_targets=[(shoulder[0]+75*f,shoulder[1]-10),(shoulder[0]-70*f,shoulder[1]-13)]
             else:
                 a=math.sin(2*math.pi*p);amp=44 if kind=='sprint' else 38 if kind=='run' else 25;low=55 if kind in ('run','sprint') else 73;hand_targets=[(shoulder[0]+f*(amp*a+10),shoulder[1]-low+18*a),(shoulder[0]-f*(amp*a-10),shoulder[1]-low-18*a)]
-        elif kind=='jump':hand_targets=[(shoulder[0]+41*f,shoulder[1]+18),(shoulder[0]-38*f,shoulder[1]+14)]
+        elif kind=='jump':
+            arm=[((60,18),(-42,-12)),((57,7),(32,25)),((46,9),(-50,4)),((38,30),(-32,22))][i]
+            if s.get('injured'):arm=((40,16),(-20,-26))
+            hand_targets=[(shoulder[0]+a*f,shoulder[1]+b) for a,b in arm]
         elif kind=='land':hand_targets=[(shoulder[0]+45*f,shoulder[1]-55),(shoulder[0]-39*f,shoulder[1]-63)]
         elif kind in ('fall','stumble'):hand_targets=[(shoulder[0]+64*f,shoulder[1]-12),(shoulder[0]-37*f,shoulder[1]+14)]
         else:hand_targets=[(shoulder[0]+14*f,shoulder[1]-84),(shoulder[0]-12*f,shoulder[1]-82)]
