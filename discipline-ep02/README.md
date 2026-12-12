@@ -1,0 +1,2 @@
+# EP02 — DISCIPLINE DOESN'T WAIT FOR TOMORROW
+Approved production: preview only. Base V1 render commit ec43a851996c767e95bfb10e3df790c719d95275. V1 rig/gait/stage/canvas and original prop/effect module inherited. New prop geometry and contacts are isolated in ep02_props.py and ep02_layout.py. Preview 1107 frames at 30 fps; no final before user approval. Use V10 verify and render workflow. Preview shards encode verified PNG sequences with H.264 CRF15 and retain representative PNGs; final uses PNG receipts. No source video pixels or AI-generated images.

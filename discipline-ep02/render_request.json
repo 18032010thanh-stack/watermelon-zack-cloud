@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "task_id": "discipline-ep02-tomorrow",
+  "request_id": "ep02-stills-r01",
+  "stage": "stills",
+  "reference_sha256": "60daf1dc799d2a551fc5537a9dcc15e79a811c395009470425843bf305fa5605",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "frame_count": 1107,
+  "samples": 16,
+  "seed": 20261212,
+  "max_parallel": 7,
+  "matrix": [
+    {
+      "id": "look-0",
+      "frames": [
+        0,
+        45,
+        85
+      ]
+    },
+    {
+      "id": "look-1",
+      "frames": [
+        120,
+        149,
+        300
+      ]
+    },
+    {
+      "id": "look-2",
+      "frames": [
+        342,
+        390,
+        420
+      ]
+    },
+    {
+      "id": "look-3",
+      "frames": [
+        450,
+        492,
+        576
+      ]
+    },
+    {
+      "id": "look-4",
+      "frames": [
+        600,
+        750,
+        810
+      ]
+    },
+    {
+      "id": "look-5",
+      "frames": [
+        870,
+        942,
+        1021
+      ]
+    },
+    {
+      "id": "look-6",
+      "frames": [
+        1080
+      ]
+    }
+  ]
+}
