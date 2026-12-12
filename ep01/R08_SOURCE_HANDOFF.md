@@ -1,0 +1,1 @@
+R07 is rejected. Export existing checked-in source for local R08 numerical and visual development; do not run R07 render_request, do not authorize native. Preserve V10 checks. User authorized EP01 R08 correction and GitHub standard public CPU rendering. This job is source-only, no render.

@@ -1,0 +1,29 @@
+name: EP01 R08 source handoff
+on:
+  push:
+    branches: [stair-forward-ep01-20261211]
+    paths: ['ep01/R08_SOURCE_HANDOFF.md']
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/stair-forward-ep01-20261211'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Package existing episode sources only
+        run: |
+          python3 ep01/ops/render-control-v10/VERIFY_SOURCE.py
+          mkdir -p export
+          tar -czf export/ep01-source.tar.gz ep01 .github/workflows/ep01.yml
+          sha256sum export/ep01-source.tar.gz > export/SHA256.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ep01-r08-source-handoff-${{ github.sha }}
+          path: export/
+          if-no-files-found: error
+          retention-days: 7
