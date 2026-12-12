@@ -5,6 +5,7 @@ Coordinates in nominal EP01 pixels (H=218). Animation is deterministic.
 import os,sys,json,math,argparse,hashlib
 from pathlib import Path
 from mathutils import Vector
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 from preview import *
 from rig import *
 SCALE=[.9,.72,.9,.9]
@@ -59,7 +60,8 @@ def key_obj(ob,n,location=None,rotation=None,scale=None,visible=None):
     if rotation is not None:ob.rotation_euler=rotation;ob.keyframe_insert(data_path='rotation_euler',frame=n)
     if scale is not None:ob.scale=scale;ob.keyframe_insert(data_path='scale',frame=n)
     if visible is not None:
-        ob.hide_render=not visible;ob.keyframe_insert(data_path='hide_render',frame=n)
+        for child in [ob,*ob.children_recursive]:
+            child.hide_render=not visible;child.keyframe_insert(data_path='hide_render',frame=n)
 def panel_asset(name,x,y,w,h):
     bevelbox(name,x,y,w,h,'#4B5765',88);bolts(x,y,w,h,90)
 def scrap_asset():
@@ -185,7 +187,7 @@ def actor_pose(i,r):
     if i==2 and t>=7.55:
         a=ramp(t,7.55,7.9);q=make_pose(g,[119,90,147,82,32,74,-54,-108,-129,-54]);p=blend_pose(g,p,q,a);h=height(p)
     # roller support is a shallow continuous lift; no hard height snap
-    support=5*ramp(x,B0-18,B0+18)*(1-ramp(x,B1-18,B1+18))
+    support=8*ramp(x,B0-18,B0+18)*(1-ramp(x,B1-18,B1+18))
     return p,h+support
 def scene_opening(s,start,end):
     rigs,lanes=layout(s)
@@ -214,12 +216,12 @@ def scene_opening(s,start,end):
             if hz>A0-18:
                 a=clamp((hz-(A0-18))/(.38*H));tilt=-1.3*ease(a);drop=14*ease(a)
             key_obj(plate,f,(screen(A0),floor-drop,0),rotation=(0,0,tilt),scale=(sc,sc,1))
-            key_obj(roll,f,(screen(B0),floor,0),scale=(sc,sc,1))
+            key_obj(roll,f,(screen(B0),floor-15*sc,0),scale=(sc,sc,1))
             # Gate shuts as the actor approaches, leaving a narrow crouch passage.
             a=ramp(x,C0-1.2*H,C0-.4*H)*(1-ramp(x,C1+.25*H,C1+.8*H))
             clear=244-98*a
             key_obj(gate,f,(screen(C0),floor,0),scale=(sc,sc,1))
-            key_obj(blade,f,(screen(C0),floor+clear*sc,0),scale=(sc,sc,1))
+            key_obj(blade,f,(screen(C0),floor+clear*sc,0),scale=(sc,(286-clear)/136*sc,1))
             key_obj(rack,f,(screen(18.6*H),floor,0),scale=(sc,sc,1))
             if i==2:
                 wx=r['wedge_world'];wy=0;rot=0
