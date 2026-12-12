@@ -1,6 +1,7 @@
 """Reusable modular factory, steel deck, bridge, counterweight, doors, and FX."""
 import math,random
 from .geometry import mix,clamp,smooth
+from .design_system import zone_at
 # Shared palette sampled from EP01 documentation.
 WALL='#1B1F2A';BEAM='#0D1015';DARK='#0A0D12';STEEL='#424D59';EDGE='#697583';HILITE='#88939E';BLACK='#080A0E'
 ORANGE='#E89B43';GOLD='#E5C16A';CABLE='#B67A44'
@@ -15,10 +16,11 @@ def background(l,t,front):
     fx,fy=l.xy((front,0));k0=int((l.cam_x*.62-350)//360)
     for k in range(k0,k0+7):
         x=x0+(k*360-l.cam_x*.62)*l.scale;w=360*l.scale
+        theme=zone_at((k*360+180)/.62);panel=theme['wall']
         b.rect(x+17,y0+10,w-26,y1-y0-16,'#141A22',l.box)
         px=x+26;py=y0+31;pw=w-49;ph=max(34,y1-y0-112)
         b.rect(px-2,py-2,pw+4,ph+4,'#10151D',l.box)
-        b.rect(px,py,pw,ph,'#1B2029',l.box)
+        b.rect(px,py,pw,ph,panel,l.box)
         clip=(max(px,x0),max(py,y0),min(px+pw,x1),min(py+ph,y1))
         if clip[0]<clip[2] and clip[1]<clip[3] and fx+180>clip[0] and fx-220<clip[2]:
             # A compact glow, comparable to EP01's red halo. 20 softly
@@ -26,7 +28,7 @@ def background(l,t,front):
             for j in range(20,0,-1):
                 u=j/20;rx=236*u;ry=210*u;cx=fx-24;cy=fy-36
                 heat=.58*math.exp(-3.4*u*u)
-                c=mix('#1B2029','#D04C26',heat)
+                c=mix(panel,'#D04C26',heat)
                 pts=[(cx+rx*math.cos(q*math.tau/32),cy+ry*math.sin(q*math.tau/32)) for q in range(32)]
                 b.poly(pts,c,clip)
         b.rect(px,py,pw,1.5,'#2B323C',l.box)
@@ -37,7 +39,23 @@ def background(l,t,front):
             b.rect(vx-2,vy-2,50*l.scale,31*l.scale,'#0D1219',l.box)
             b.rect(vx,vy,46*l.scale,27*l.scale,'#333D49',l.box)
             for slit in range(4):b.rect(vx+5,vy+4+slit*5*l.scale,36*l.scale,2.5*l.scale,'#141B24',l.box)
-        b.rect(x,y0,23*l.scale,y1-y0,BEAM,l.box)
+        # Each zone uses a distinct, mounted background structure and accent.
+        if theme['id']=='LOADING':
+            b.rect(px+8,py+ph-16,min(64,pw-16),9,'#8D6B3C',l.box)
+            for j in range(3):
+                b.line((px+12+j*18,py+ph-8),(px+20+j*18,py+ph-16),3,'#1B2026',l.box)
+        elif theme['id']=='SERVICE':
+            b.line((px+18,py+8),(px+18,py+ph-8),9,'#0D1A20',l.box)
+            b.line((px+18,py+8),(px+18,py+ph-8),5,'#97724E',l.box)
+            for yy in (py+24,py+ph-21):b.rect(px+9,yy,18,5,'#7C8990',l.box)
+        elif theme['id']=='FREIGHT':
+            b.rect(px+8,py+12,5,ph-22,'#47667C',l.box)
+            b.rect(px+13,py+12,2,ph-22,'#8397A5',l.box)
+            b.rect(px+24,py+ph-18,65,8,'#48677E',l.box)
+        else:
+            b.rect(px+10,py+10,57,11,'#171A21',l.box)
+            b.rect(px+13,py+13,51,5,'#A54D32',l.box)
+        b.rect(x,y0,23*l.scale,y1-y0,theme['beam'],l.box)
         b.rect(x+23*l.scale,y0,4*l.scale,y1-y0,'#303843',l.box)
         for Y in (y0+15,y1-35):b.disk(x+12*l.scale,Y,2.5,'#444F5C',l.box,12)
         if abs(x-fx)<230:
@@ -135,8 +153,10 @@ def control_box(l,x,y,active=False):
     l.box_outline(x,y,45,63,'#414C58',th=3)
     l.rect(x+7,y+40,31,15,'#141C24')
     l.disk(x+22,y+48,4,'#8ED1A4' if active else '#E8A348',16)
-    l.line((x+22,y+21),(x+43,y+39 if active else y+6),5,'#A1AAB4')
-    l.disk(x+43,y+39 if active else y+6,6,'#E4AC50',16)
+    yy=y+6+33*float(active)
+    l.line((x+22,y+21),(x+43,yy),7,'#222A33')
+    l.line((x+22,y+21),(x+43,yy),4,'#B9C0C5')
+    l.disk(x+43,yy,6,'#E4AC50',16)
 
 def bridge_new(l,ang,locked=False,braced=False):
     cx,cy,L=8780,0,570
@@ -157,33 +177,28 @@ def bridge_new(l,ang,locked=False,braced=False):
     if locked:l.disk(cx-12,29,6,'#8FD1A4',20)
 def machinery(l,i,t,s,ang,lift_y,pose):
     from ep02.story import gate_clearance
+    from ep02.visual_props import mounted_junction,rope,steel_rod
     # Same modular steel deck, ladder, control, rope and truss assets as R4.
     for x in (700,2050,3100,4600,5900,7050,7900,9600):
-        if l.visible(x,70):crate(l,x,212,52,34)
+        if l.visible(x,70):mounted_junction(l,x,212)
     if l.visible(3750,440):
         extension=62+290*smooth((t-10.55)/.65) if i==2 else 62
         rail_platform(l,3780,0,extension)
-        control_box(l,3747,57,i==2 and t>=11.2)
+        control_box(l,3747,57,smooth((t-10.55)/.65) if i==2 else False)
         rail_platform(l,3840,-170,280);ladder(l,4110,-170,112)
         for x in (3840,3980,4120):l.line((x,-170),(x,-124),3,'#3E4B58')
         l.line((3840,-124),(4120,-124),3,'#414D58')
-    for ax,ay,L in ((3960,460,270),(9050,595,385)):
-        if not l.visible(ax-110,220):continue
-        l.line((ax-72,ay+23),(ax+72,ay+23),10,'#495563');wheel(l,ax,ay,16)
-        if s.get('anchor')==(ax,ay):
-            hx,hy=s['hand'];l.line((ax,ay),(hx,hy),8,BLACK);l.line((ax,ay),(hx,hy),4.2,'#C28C53');l.disk(hx,hy,6,'#ADB5BD')
-        else:
-            # Hanging chain/rope is pre-established before it is needed.
-            sw=8*math.sin(t*2+ax);l.line((ax,ay),(ax+sw,ay-L),5,'#B67A44');l.disk(ax+sw,ay-L,6,'#A4ADB5')
     if l.visible(8580,790):
-        control_box(l,8710,73,(i==2 and t>=27.4) or (i==1 and t>=30.1))
+        control_box(l,8710,73,smooth((t-25.2)/.65) if i==2 else (i==1 and t>=30.1))
         bridge_new(l,ang,i==2 and t>=27.4,i==2 and t>=27.4)
         if i==2 and t<26.0:l.line((8630,15),(8740,15),8,'#93A0AC')
         if s['mode']=='brace':
-            w=pose['arms'][0][-1];l.line((w[0]-45,w[1]+15),(8787,1),11,'#8797A6')
+            w=pose['arms'][0][-1];steel_rod(l,(w[0]-20,w[1]+8),(8787,1),11)
         if s['mode'] in ('pull','pry'):
             w=pose['arms'][0][-1];e=rotated((8970,-5),(8780,0),ang)
-            l.line(w,e,5,'#B6BFC7')
+            if s['mode']=='pry':
+                a=(8780,-3);dx=w[0]-a[0];dy=w[1]-a[1];d=max(1,math.hypot(dx,dy));steel_rod(l,a,(w[0]+24*dx/d,w[1]+24*dy/d),12)
+            else:rope(l,w,e,2.5,8)
         if i==0 and 28.98<=t<29.65:
             u=t-28.98
             for j in range(13):
@@ -197,6 +212,8 @@ def machinery(l,i,t,s,ang,lift_y,pose):
         l.box_outline(10735,g,61,265-g,'#58636F',th=3)
         hazard_stripe(l,10740,g+4,50,14)
         l.line((10738,g),(10795,g),4,'#D4D8DA')
+        for yy in range(int(g+24),259,26):l.line((10743,yy),(10788,yy),2.3,'#303B46')
+        l.rect(10720,5,5,248,'#A4AEB8');l.rect(10801,5,5,248,'#818D99')
         l.disk(10795,250,6,'#EB5140' if g<180 else '#A4D9A9',20)
         door(l,11090,0)
 def collapse(l,t,front,fall_time):

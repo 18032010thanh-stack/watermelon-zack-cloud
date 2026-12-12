@@ -86,6 +86,12 @@ def solve(s,i=0):
         feet=[(x-40*f,g),(x+34*f,g)]
         target=s.get('target',(x+78*f,g+112))
         hand_targets=[target,(target[0]-10*f,target[1]-10)]
+    elif kind=='rage':
+        # A planted, tense pose with restrained shoulder tremor.
+        wave=math.sin(math.tau*3*u)
+        hip=(x,g+82+1.7*wave);lean=8+4*wave;headtilt=-8+3*wave
+        feet=[(x-24,g),(x+23,g)]
+        hand_targets=[(x+42,g+125+4*wave),(x-30,g+125-4*wave)]
     elif kind in ('look','turn','lift','wait','exit'):
         hip=(x,g+85+1.4*math.sin(travel/20));lean=f*(2 if kind!='turn' else -7)
         if kind=='lift':feet=[(x-22,g),(x+21,g)];lean=-8

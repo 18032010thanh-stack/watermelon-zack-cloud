@@ -1,14 +1,14 @@
-name: Kay EP02 REBUILD quality gates and production
+name: Kay EP02 FOUNDATION V3 quality gates and production
 on:
   push:
-    branches: [kay-ep02-rebuild-v1-20261212]
+    branches: [kay-ep02-foundation-v3]
     paths: ['kay_series/**', '.github/workflows/kay-ep02-rebuild.yml']
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: kay-ep02-rebuild-v1
+  group: kay-ep02-foundation-v3
   cancel-in-progress: false
 jobs:
   plan:
@@ -44,7 +44,7 @@ jobs:
         run: |
           mkdir -p preview
           python3 kay_series/preflight.py > preview/preflight.json
-          xvfb-run -a blender -b -t 4 --python-exit-code 1 --python kay_series/render.py -- --out preview --frames 0,60,156,210,570,645,735,825,845,1150,1515,1570,1650,1770,1805,1900,2022,2184,2245,2295,2340,2376,2507 --blend
+          xvfb-run -a blender -b -t 4 --python-exit-code 1 --python kay_series/render.py -- --out preview --frames 0,60,156,180,210,390,420,445,570,594,620,645,735,825,900,960,990,1030,1089,1120,1150,1272,1332,1515,1548,1570,1605,1650,1728,1746,1764,1785,1806,1825,1840,1866,1900,1960,2022,2184,2245,2295,2340,2376,2507 --blend
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: KAY_EP02_REBUILD_NATIVE_PREVIEW

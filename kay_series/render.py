@@ -9,6 +9,8 @@ from core.industrial import background,machinery,collapse
 from core.brand import build_brand
 from ep02.story import *
 from ep02.pose import pose_at
+from core.design_system import madness_fx,zone_at
+from ep02.visual_props import draw_course_props,madness_particles
 def sha(p):
     with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def configure():
@@ -22,7 +24,7 @@ def configure():
     scene.render.image_settings.file_format='PNG';scene.render.image_settings.color_mode='RGB';scene.render.image_settings.color_depth='8';scene.render.image_settings.compression=10
     scene.render.dither_intensity=0
     cam=bpy.data.cameras.new('FullCanvas_Orthographic');ob=bpy.data.objects.new(cam.name,cam);scene.collection.objects.link(ob);ob.location=(W/2,H/2,500);cam.type='ORTHO';cam.ortho_scale=H;cam.clip_end=1000;scene.camera=ob
-    scene['project']='KAY EP02 THE COLLAPSE REBUILD V1';scene['method']='Procedural articulated stick figures and deterministic planar machinery; original story and assets'
+    scene['project']='KAY EP02 THE COLLAPSE FOUNDATION V3';scene['method']='Procedural articulated stick figures and deterministic planar machinery; original story and assets'
     build_brand('THE COLLAPSE')
     return scene
 class TextPool:
@@ -59,14 +61,20 @@ def compose(t,txt):
     for i in range(4):
         s=state(i,t);pose=pose_at(i,t);err=validate(pose);assert err<1e-5,(i,t,err)
         cx,cy,z=camera(i,t,s);l=Lane(b,i,cx,cy,z)
-        b.fade=.48 if s['rank'] and (i!=0 or t>=RANK_TIMES[0]+.3) else 0
+        fx=madness_fx(t) if i==0 else {'black':0,'tremor':0}
+        rank_fade=.48 if s['rank'] and (i!=0 or t>=RANK_TIMES[0]+.3) else 0
+        b.fade=1-(1-rank_fade)*(1-fx['black'])
         background(l,t,front(t,i))
         machinery(l,i,t,s,bridge_angle(i,t),lift_height(i,t),pose)
         collapse(l,t,front(t,i),lambda x:fall_time(x,i))
+        draw_course_props(l,i,t,s,pose)
+        b.fade=rank_fade
+        if fx['black']>.97:
+            b.fade=0;b.rect(l.box[0],l.box[1],l.box[2]-l.box[0],l.box[3]-l.box[1],'#030405',l.box)
         if not s['rank']:
-            draw(l,pose,PALETTE[i],s['outline'],s['injured'])
+            if i==0:madness_particles(l,pose,t,fx)
+            draw(l,pose,PALETTE[i],s['visual_outline'],s['injured'])
         elif i==0 and t<RANK_TIMES[0]+.3:
-            # Brief visible outline at the door; fade after the actor has escaped.
             draw(l,pose,PALETTE[i],True,False)
         b.fade=0
         y=l.top;h=l.height
@@ -82,8 +90,19 @@ def compose(t,txt):
             if i==0:txt.text('ins_outline','',0,0,58,'#FFFFFF')
             txt.text('label'+str(i),name,l.margin+44,y+46,58,PALETTE[i],z=90)
         txt.text('rank'+str(i),s['rank'],W-l.margin-25,y+45,53,'#FFFFFF','RIGHT',90)
-        txt.text('speech'+str(i),s['caption'] if not s['rank'] else '',W-l.margin-25,y+43,44,PALETTE[i],'RIGHT',91)
-        states.append({'lane':i,'x':round(s['x'],3),'elev':round(s['elev'],3),'mode':s['mode'],'rank':s['rank'],'bone_error':err,'ik_clamp':max(pose['errors'])})
+        # Speech belongs near the actor; the label strip remains a clear scoreboard.
+        speech=s['caption'] if not s['rank'] and fx['black']<.25 else ''
+        hx,hy=l.xy(pose['head']);size=43
+        half=min(315,max(80,len(speech)*size*.29))
+        sx=clamp(hx+135,l.margin+half+12,W-l.margin-half-12)
+        sy=clamp(hy-27,y+102,y+h-27)
+        if hy<y+119:sy=clamp(hy+21,y+112,y+h-27)
+        txt.caption('speech'+str(i),speech,sx,sy,PALETTE[i],size)
+        if i==0:
+            title='INSANITY' if fx['black']>.62 else ''
+            txt.text('state_reveal_outline',title,l.margin+35,y+h*.63,106,'#F4F4F4',z=94,offset=2.1)
+            txt.text('state_reveal_inner',title,l.margin+35,y+h*.63,106,'#030405',z=95)
+        states.append({'lane':i,'x':round(s['x'],3),'elev':round(s['elev'],3),'mode':s['mode'],'rank':s['rank'],'bone_error':err,'ik_clamp':max(pose['errors']),'zone':zone_at(s['x'])['id'],'visual_outline':s['visual_outline'],'state_black':round(fx['black'],4)})
     return b,states
 def main():
     p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--frames',default='');p.add_argument('--start',type=int,default=0);p.add_argument('--end',type=int,default=0);p.add_argument('--step',type=int,default=1);p.add_argument('--scale',type=int,default=100);p.add_argument('--blend',action='store_true');a=p.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
