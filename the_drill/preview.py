@@ -78,7 +78,7 @@ def drill_model(name):
     """Stylized fictional machine, visible independently rotating conical helix."""
     before=set(bpy.data.objects)
     # Body side plates and rails.
-    glow(118,112,245,150,-40)
+    glow(118,112,245,150,-69.5)
     bevelbox('Underframe',-140,16,232,31,'#353E4B',68)
     bevelbox('BodyBack',-118,44,178,211,'#303945',69)
     poly('ArmorFace',[(-106,55),(22,55),(74,96),(74,214),(20,244),(-106,244)],'#414D5B',70)
@@ -156,7 +156,7 @@ def layout(s,asset=False):
                 x=x0+k*58
                 rect('Tie',x,bottom+3,31,5,'#343E4B',85.2)
         ties=snapgroup('RailTies_'+str(i),railties)
-        machine,rotor=drill_model('THE_DRILL_'+str(i));machine.scale=(.9,.9,.9);machine.location=(x0-45,floor,0)
+        machine,rotor=drill_model('THE_DRILL_'+str(i));machine.scale=(1.09,1.09,1.09);machine.location=(x0+76,floor,0)
         coll=bpy.data.collections.new('Actor_'+GAITS[i]['name']);s.collection.children.link(coll);r=Rig(i,coll);rigs.append(r)
         # Overlay masks enforce approved Kay V5 lane bounds.
         rect('LaneLabelBG',x0,top-labelh,w,labelh,'#090A0D',202)
@@ -180,7 +180,7 @@ def build_preview(s,rigs,lanes,frames):
             wall.location.x=-(px%325);ties.location.x=-(px%58)
             wall.keyframe_insert(data_path='location',frame=n+1);ties.keyframe_insert(data_path='location',frame=n+1)
             rotor.rotation_euler.x=n*math.tau*3.0/60;rotor.keyframe_insert(data_path='rotation_euler',frame=n+1)
-            x=[527,585,527,527][i];sc=.9*(.80 if i==1 else 1)
+            x=[620,665,620,620][i];sc=.9*(.80 if i==1 else 1)
             p,h,c=r.set_pose(n,x,floor,sc,keyframe=n+1)
             # Space and camera move at the same scale as the character.
             wall.location.x=-(GAITS[i]['speed_Hps']*H*n/60*sc%325);ties.location.x=-(GAITS[i]['speed_Hps']*H*n/60*sc%58)

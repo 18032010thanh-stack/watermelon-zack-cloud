@@ -1,8 +1,5 @@
 name: The Drill - recovered EP01 rig preview gate
 on:
-  push:
-    branches: [kay-the-drill-production-20261212]
-    paths: ['the_drill/**','.github/workflows/the-drill-preview.yml']
   workflow_dispatch:
 permissions:
   contents: read

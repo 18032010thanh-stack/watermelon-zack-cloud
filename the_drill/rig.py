@@ -121,7 +121,10 @@ class Rig:
         ob['source_frames']=str(self.g['source_frames']);ob['reference']='EP01 manually digitized, hidden joints estimated'
         ob['speed_H_per_s']=self.g['speed_Hps'];ob['nominal_height_px']=H;ob['cycle_frames']=self.g['period']
     def set_pose(self,frame,screen_x,floor_y,scale=.9,z=100,keyframe=None):
-        p,h,contacts=contact_pose(self.i,frame);ob=self.ob
+        p,h,contacts=contact_pose(self.i,frame)
+        return self.apply_pose(p,h,screen_x,floor_y,scale,z,keyframe,contacts)
+    def apply_pose(self,p,h,screen_x,floor_y,scale=.9,z=100,keyframe=None,contacts=None):
+        ob=self.ob
         ob.location=(screen_x,floor_y+h*scale,z);ob.scale=(scale,scale,scale)
         targets={}
         for k,name in enumerate(BONE_NAMES):

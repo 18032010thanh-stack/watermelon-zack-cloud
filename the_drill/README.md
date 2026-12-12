@@ -1,3 +1,6 @@
 # THE DRILL — production gate 1
 
 User approved concept and preview production only, not final render. Baseline EP01 source-derived mesh render, approved Kay V5 header and layout. Original EP01 lacks a reposable rig. 42 manually digitized joint samples from the approved final MP4 have been converted to angle keys and fixed bone lengths; occluded joints and contact intervals are estimates. The source frames, periods and speeds are recorded in gait_data.json. Four individual editable Blender armatures, color-layered capsules, source-derived angle interpolation, stance IK and measured nominal root velocity. Real 3D drill cone/helix, flat vertex-color Workbench rendering, approved V5 mascot code reused without texture or generated image. R1 is a 2-second steady gait proof and machine visual gate, not the complete episode, not an accepted rig yet. Need verify visual fidelity, camera, contact quality and full episode timing before proceeding.
+
+## R2 opening preview
+0–8 seconds, native stills plus 540x960 60fps playback; four deterministic shards. Actual new obstacle geometry, source-constrained running, distance-triggered jump/crouch and prototype Discipline rail-chock interaction. Improved machine framing and warning glow. This is a partial animatic, not the full 41.8-second episode. R1 gait preview retained. No full render authorized.

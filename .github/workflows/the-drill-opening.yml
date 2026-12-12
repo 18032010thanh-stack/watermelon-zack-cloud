@@ -1,0 +1,109 @@
+name: The Drill - opening preview R2
+on:
+  push:
+    branches: [kay-the-drill-production-20261212]
+    paths: ['the_drill/opening.py','.github/workflows/the-drill-opening.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: the-drill-opening-r2
+  cancel-in-progress: false
+jobs:
+  opening:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/kay-the-drill-production-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - start: 0
+            end: 119
+          - start: 120
+            end: 239
+          - start: 240
+            end: 359
+          - start: 360
+            end: 479
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Install verified Blender
+        timeout-minutes: 8
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+          GH_TOKEN: ${{ github.token }}
+        run: bash shredder/render_control/runtime/setup-blender.sh
+      - name: Prepare FFmpeg and validate Python
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! test -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf; then sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core; fi
+          python3 -m py_compile the_drill/rig.py the_drill/preview.py the_drill/opening.py
+      - name: Render opening scene actual Blender geometry
+        env:
+          DRILL_OUT: output/opening
+        run: xvfb-run -a blender -b --threads 4 -t 4 --python-exit-code 1 --python the_drill/opening.py -- --start ${{ matrix.start }} --end ${{ matrix.end }}
+      - name: Verify and encode shard
+        run: |
+          python3 - <<'PY'
+          import pathlib, json, struct, hashlib
+          p=pathlib.Path('output/opening');r=json.loads((p/'receipt.json').read_text())
+          fs=sorted((p/'frames').glob('f_*.png'));assert len(fs)==r['frames']==120;assert r['no_images']
+          for i,f in enumerate(fs,1):
+            assert f.name==f'f_{i:04d}.png'
+            b=f.read_bytes();assert struct.unpack('>II',b[16:24])==(540,960)
+          r['frame_sha256']=[hashlib.sha256(f.read_bytes()).hexdigest() for f in fs]
+          (p/'receipt.json').write_text(json.dumps(r,indent=2))
+          PY
+          ffmpeg -v error -y -framerate 60 -i output/opening/frames/f_%04d.png -c:v libx264 -preset fast -crf 15 -pix_fmt yuv420p -g 120 -keyint_min 120 -sc_threshold 0 -movflags +faststart output/opening/part.mp4
+          rm -rf output/opening/frames
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: drill-opening-${{ matrix.start }}
+          path: output/opening/
+          if-no-files-found: error
+          retention-days: 14
+  assemble:
+    needs: opening
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Restore and join verified previews
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg; fi
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'drill-opening-*' --dir opening_shards
+          mkdir -p output/final
+          python3 - <<'PY'
+          import pathlib,json,shutil
+          root=pathlib.Path('opening_shards');out=pathlib.Path('output/final');rows=[]
+          for p in root.rglob('receipt.json'):
+            d=json.loads(p.read_text());assert d['no_images'] and d['frames']==120
+            rows.append((d['start'],d,p.parent))
+          rows.sort();assert [n for _,d,_ in rows for n in range(d['start'],d['end']+1)]==list(range(480))
+          (out/'concat.txt').write_text(''.join("file '"+str((p/'part.mp4').resolve())+"'\n" for _,d,p in rows))
+          for _,d,p in rows:
+            for im in p.glob('*.png'):shutil.copyfile(im,out/im.name)
+            shutil.copyfile(p/'opening_motion.json',out/f"motion_{d['start']}.json")
+          (out/'receipts.json').write_text(json.dumps([d for _,d,p in rows],indent=2))
+          PY
+          ffmpeg -v error -y -f concat -safe 0 -i output/final/concat.txt -c copy -movflags +faststart output/final/THE_DRILL_OPENING_R2_60FPS.mp4
+          ffmpeg -v error -i output/final/THE_DRILL_OPENING_R2_60FPS.mp4 -f null -
+          ffprobe -v error -show_entries stream=width,height,r_frame_rate,nb_frames,duration -of json output/final/THE_DRILL_OPENING_R2_60FPS.mp4 > output/final/probe.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open('output/final/probe.json'))['streams'][0]
+          assert int(d['nb_frames'])==480 and d['r_frame_rate']=='60/1' and abs(float(d['duration'])-8)<.001,d
+          PY
+          rm output/final/concat.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: THE_DRILL_OPENING_R2
+          path: output/final/
+          if-no-files-found: error
+          retention-days: 14
