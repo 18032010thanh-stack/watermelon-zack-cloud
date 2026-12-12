@@ -141,7 +141,7 @@ def hand_fit(i,p,h,x,goals,weight):
     a[0]=pref+dangle(pref,best[1])*weight
     p=make(i,a);s=p[0][1];rows=[]
     for j,target in goals:
-        local=target-V([x,h]);goal=p[j+1][1]*(1-weight)+local*weight
+        local=target-V([x,h]);snap=ease(clamp(weight/.95));goal=p[j+1][1]*(1-snap)+local*snap
         bend=-1 if j==2 else 1
         e,w=ik(s,goal,L[i][j],L[i][j+1],bend);p[j]=[s,e];p[j+1]=[e,w]
         rows.append({'kind':'hand','limb':j,'target':target.tolist(),'weight':weight,'error':float(np.linalg.norm(w-local))})
@@ -254,9 +254,9 @@ def generate():
                 if 10.45<t<12.65 or 34<t<37.15:
                     if bar_state!='contact':bar_state='contact';event('bar_contact')
                     contact_count+=1
-                    if t>35.5 and contact_count>90 and broken is None:
+                    if t>=36.7 and contact_count>90 and broken is None:
                         broken=n;event('fictional_machine_break')
-            if i==0 and 12.76<=t<14.1 and bar_state=='contact':bar_state='dropped';event('bar_release')
+            if i==0 and 12.76<=t<14.1 and bar_state=='contact':bar_state='dropped';contact_count=0;event('bar_release')
             if i==0 and t>=15.4 and bar_state=='dropped':bar_state='held';event('recover_bar')
             if i==3:
                 if drop_at is None and x/H>=29.65:drop_at=n;event('crate_release')
@@ -276,6 +276,18 @@ def generate():
             if not np.isfinite(np.asarray(joints)).all():qa['nonfinite']+=1
             rows.append({'n':n,'x':x,'h':h,'hz':hz,'v':v,'mode':mode,'p':joints,'contacts':contacts,'wheel':wheel,'wheel_angle':wheel_angle,'wedge':wedge_state,'latch1':latch1,'latch2':latch2,'bar':bar_state,'broken':broken,'injured':injured,'drop_at':drop_at,'finished':finished,'direction':direction,'air':air})
         tracks.append(rows)
+    # Recompute final residuals from saved joints.
+    qa['final_foot_max']=0.;qa['final_hand_max']=0.;qa['final_hand_bad']=0
+    for rows in tracks:
+        for r in rows:
+            for c in r['contacts']:
+                if c['kind']=='foot':j=7+2*c['limb']
+                elif c['kind']=='hand' and c['weight']>=.95 and r['mode']!='crawl':j=c['limb']+1
+                else:continue
+                end=r['p'][j][1];err=math.dist([r['x']+end[0],r['h']+end[1]],c['target'])
+                k='final_foot_max' if c['kind']=='foot' else 'final_hand_max'
+                qa[k]=max(qa[k],err)
+                if c['kind']=='hand':qa['final_hand_bad']+=err>5
     events.sort(key=lambda v:(v['frame'],v['actor'],v['event']))
     qa.update({'frames':N,'actor_frames':4*N,'event_counts':{k:sum(e['event']==k for e in events) for k in sorted(set(e['event'] for e in events))},'source_running_samples':sum(len(g['keys']) for g in G),'source_transform_estimate_frames':TRANSFORM_SOURCE_FRAMES})
     return tracks,events,qa
@@ -288,6 +300,6 @@ def main():
     print(json.dumps(qa,indent=2),flush=True)
     assert qa['nonfinite']==0 and qa['bone_max']<.05 and qa['min_gap_H']>.25
     if a.strict:
-        assert qa['foot_bad']==0 and qa['hand_bad']==0,qa
-        assert qa['event_counts'].get('exit_crossing')==3 and qa['event_counts'].get('fictional_machine_break')==1,qa
+        assert qa['foot_bad']==0 and qa['hand_bad']==0 and qa['final_foot_max']<=1 and qa['final_hand_bad']==0,qa
+        assert qa['event_counts'].get('exit_crossing')==3 and qa['event_counts'].get('fictional_machine_break')==1 and all(qa['event_counts'].get(k)==1 for k in ('pickup_wedge','place_wedge','latch1_engaged','latch2_engaged','crate_impact')),qa
 if __name__=='__main__':main()
