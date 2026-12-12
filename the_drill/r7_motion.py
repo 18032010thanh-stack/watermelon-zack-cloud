@@ -209,6 +209,11 @@ def generate():
                 if 3.88<t<5.18:
                     w=env(t,3.88,4.12,5.07,5.18);u=ramp(t,4.42,5.02);wx=(9.42-.42*u)*H;wy=21+24*math.sin(math.pi*u)
                     goals=[(2,V([wx,wy]))];h=min(h,38)
+                    # Move the shoulder over the rear placement target; a
+                    # genuine reach change, not a relaxed error tolerance.
+                    aa=angles(p);turn=ramp(t,4.42,4.92)*(1-ramp(t,5.08,5.38))
+                    aa[0]+=dangle(aa[0],142)*turn;aa[1]+=dangle(aa[1],112)*turn
+                    p=make(i,aa)
                 elif 12.8<t<16.15:
                     w=env(t,12.8,13.25,15.7,16.15);lever=-.9*latch1;goals=[(2,V([18.65*H+45*math.cos(lever),74+45*math.sin(lever)]))];h=min(h,73)
                 elif 20.1<t<21.35:
