@@ -1,0 +1,39 @@
+{
+  "revision": "R02",
+  "native": [
+    "M2_001",
+    "M2_002",
+    "M2_003",
+    "M2_004"
+  ],
+  "motion": {
+    "M2_002": [
+      34,
+      69
+    ],
+    "M2_003": [
+      74,
+      103
+    ],
+    "M2_004": [
+      75,
+      110
+    ]
+  },
+  "native_limit": 4,
+  "preview_limit": 102,
+  "base_commit": "3384988bff211f40483c8842c21b7991a4257aaa",
+  "source_trees": {
+    "ep01_gravity": "41443a54ec7a0d2671d3f720b1d6038cbfbd0e76",
+    "r01_newspaper": "2c8bbe7d6d839123fa361b3a830330c9a149ab73"
+  },
+  "expected_bakes": {
+    "M2_001": "85e7020bf5bbc1c743547b2e327c8c8e1f42cbb1ac95376e8ab36762ae900d2f",
+    "M2_002": "8b24e3a906d92fcc7afb6bfd76dc27800d591ededfb54d000d3627cac26798d9",
+    "M2_003": "47b1b72578b2b02a54f94412d08dae82bde700260f400dbec2e5de2cffbe6356",
+    "M2_004": "d93f8e3a30ef7e52e97b30703aa8f42467565a29d53b91b8b254a1f4f65534d0"
+  },
+  "native_status": "NOT_REVIEWED",
+  "motion_status": "DIAGNOSTIC_ONLY",
+  "full_render": false
+}

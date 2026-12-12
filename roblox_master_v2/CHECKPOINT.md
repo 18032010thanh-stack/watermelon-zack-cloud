@@ -1,7 +1,7 @@
-# Roblox Master V2 — original story learning
-
-Original R01 branch remains untouched at 3384988bff211f40483c8842c21b7991a4257aaa. Preserve all artifacts including partial 07/08 (12 frames each verified locally). No new R01 full render.
-
-Pilot: four original shots / 600 baked frames / 20 seconds, same pinned author rig, school sets and acquired backpack. First stage is four native stills, not full video. Local bake checks passed, including nominal grip coordinates and maximum prop displacement; visual mesh contact, camera framing and movement remain unreviewed. Coarse talking-face cues are NOT verified phoneme lip-sync. Audio pending.
-
-Next: inspect actual native stills, fix framing/contact, render bounded continuous preview of pickup and transfer, verify sound/expressions, then render only as much of the complete original pilot as necessary for a genuine end-to-end proof. Do not label final until whole video and audio are reviewed. Keep missing effects (water/fire/smoke) separate; use existing R01 proofs first. No full render by default.
+# Master V2 R02 checkpoint
+- Original R01 V8 branch and asset trees preserved. 24 partial PNGs from cancelled R01 jobs verified individually; no full re-render.
+- Original 20-second schoolbag pilot: 600 baked frames, GitHub plan artifact 16613175752 exactly matches local bakes. First native run 48964735012 returned four valid 1080x1920 Blender stills.
+- Visual review R01 pilot: M2_001 clips the departing actor; M2_002 bends too deeply; M2_003 desk obscures bag; M2_004 hands meet but corridor desk is distracting and faces are profile. No visual pass.
+- R02: reframe opening and carry; use 25-degree torso and calibrated leg swing on pickup; head turn at handoff; remove unrelated corridor desk ONLY in copied pilot workspace. All 600 local bakes pass bounded displacement and nominal grip checks. New plan locks exact tested bake hashes.
+- Audio diagnostic local: 20s 48kHz mono, 960000 samples, 13 footstep events, two espeak Vietnamese lines, 37 speech-energy mouth frames; not production-quality TTS or phoneme lip-sync. Face cues not integrated into R02 render; audio source/evidence retained separately.
+- New workflow: only 4 native images and 102 contiguous low-resolution motion frames; no full video dispatch. Keep valid artifacts and compare stills/motion. Review real images before any full render; check mesh contacts, continuity, lipsync/audio and effects separately. No claim of finished Master V2.

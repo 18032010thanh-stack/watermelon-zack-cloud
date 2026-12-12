@@ -40,7 +40,7 @@ def main():
     def grip(actor,t,side="Right Arm"):
         return F.part_anchor(actor,t,side)
     def grip_pose(actor,duration):
-        actor.nospring(["torso","arms","head"],0,duration)
+        actor.nospring(["torso","arms","head","legs"],0,duration)
     def dist(a,b):return math.sqrt(sum((x-y)**2 for x,y in zip(a,b)))
     def attach(actor,t,side="Right Arm",yaw=None):
         if yaw is None:yaw=math.degrees(actor.world(t)["yaw"])
@@ -52,18 +52,18 @@ def main():
         # Solve bend so native grip reaches top of real 1.7-unit bag at .8 scale.
         # Fixed pose calibration is an offline solver, not a visual approval.
         temp=make(1);probe=person(temp,"friend",(-7.5,3.0,0))
-        lo,hi=30.,65.
+        lo,hi=-60.,0.
         for _ in range(24):
             mid=(lo+hi)/2
-            probe.key(0,{"torso.pitch":mid,"rarm.swing":20,"rarm.raise":0})
+            probe.key(0,{"torso.pitch":25,"legs.swing":mid,"rarm.swing":20,"rarm.raise":0})
             temp.prepare()
-            if grip(probe,0)[2]>GRIP_Z+.004:lo=mid
-            else:hi=mid
+            if grip(probe,0)[2]>GRIP_Z+.004:hi=mid
+            else:lo=mid
         bend=(lo+hi)/2
-        reach={"torso.pitch":bend,"rarm.swing":20,"rarm.raise":0,"head.nod":15}
+        reach={"torso.pitch":25,"legs.swing":bend,"rarm.swing":20,"rarm.raise":0,"head.nod":9}
         friend.move(.35,1.0,reach)
         friend.key(CONTACT,reach)
-        friend.move(CONTACT+.1,.9,{"torso.pitch":0,"rarm.swing":82,"head.nod":0})
+        friend.move(CONTACT+.1,.9,{"torso.pitch":0,"legs.swing":0,"rarm.swing":82,"head.nod":0})
         friend.face(2.7,"happy")
         S.prepare()
         pos=grip(friend,CONTACT)
@@ -72,7 +72,7 @@ def main():
     second=make(1)
     friend,rest,bend=pick_setup(second)
     second.prop("schoolbag","backpack",lambda t:bag_world(rest) if t<CONTACT else attach(friend,t,yaw=0))
-    F.camera(second,(-6.7,3.0,2.7),(-3.5,11.2,6.4),52,(-6.7,3,2.8),(-3.5,10.8,6.2))
+    F.camera(second,(-6.7,3.0,2.4),(-3.7,13.5,5.3),52,(-6.7,3,2.6),(-3.7,13.1,5.2))
     first=make(0)
     owner=person(first,"owner",(-3.9,5.0,0),yaw=-90,face="happy")
     friend1=person(first,"friend",(-7.5,3.0,0))
@@ -81,7 +81,7 @@ def main():
     F.pose(friend1,2.1,{"head.turn":-23,"head.nod":20,"rarm.swing":15},face="shock",dur=.3)
     friend1.face(3.2,"worried")
     first.prop("schoolbag","backpack",lambda t:bag_world(rest))
-    F.camera(first,(-5.8,3.4,2.9),(-1.0,15,7.2),52,(-6.5,3.2,2.8),(-1.7,14.2,7))
+    F.camera(first,(-4.6,4.0,2.9),(-4.6,24.0,7.6),55,(-6.6,3.2,2.8),(-6.6,20.0,6.8))
     third=make(2)
     friend3=person(third,"friend",(-1.5,-14.0,0),face="worried")
     owner3=person(third,"owner",(1.5,-3.0,0),yaw=90)
@@ -91,13 +91,13 @@ def main():
     friend3.face(3.6,"happy")
     F.pose(owner3,2.8,{"head.turn":0,"head.nod":-3},face="shock",dur=.2)
     third.prop("schoolbag","backpack",lambda t:attach(friend3,t))
-    F.camera(third,(-.6,-9,3.0),(6.5,3.5,6.8),55,(0,-3.3,3.1),(6.5,8.5,6.8))
+    F.camera(third,(-.6,-9,3.0),(-2,5.5,6.2),55,(0,-3.3,3.1),(-2,10,6))
     fourth=make(3)
     giver=person(fourth,"friend",(-1.5,-3,0),yaw=-90,face="happy")
     receiver=person(fourth,"owner",(1.5,-3,0),yaw=90,face="worried")
     grip_pose(giver,fourth.duration);grip_pose(receiver,fourth.duration)
-    giver.key(0,{"rarm.swing":82,"rarm.raise":0})
-    receiver.key(0,{"larm.swing":0,"larm.raise":0})
+    giver.key(0,{"rarm.swing":82,"rarm.raise":0,"head.turn":-25})
+    receiver.key(0,{"larm.swing":0,"larm.raise":0,"head.turn":25})
     gp={"rarm.swing":90,"rarm.raise":0,"rarm.twist":0}
     rp={"larm.swing":90,"larm.raise":0,"larm.twist":0}
     giver.move(.8,1.4,gp);receiver.move(1.0,1.2,rp)
@@ -114,7 +114,7 @@ def main():
     assert handgap<.08,handgap
     report={"status":"BAKE_TECHNICAL_ONLY","source_pin":"709befbdfc002d8065014fffa1e86fe174f5b930","fps":FPS,
       "pickup_contact_gap":abs(rest[2]-GRIP_Z-.004),"handoff_contact_gap":handgap,
-      "pickup_bend_deg":bend,"reference_alignment":"NOT_APPLICABLE_NEW_STORY","visual":"NOT_REVIEWED",
+      "pickup_leg_swing_deg":bend,"pickup_torso_pitch_deg":25,"reference_alignment":"NOT_APPLICABLE_NEW_STORY","visual":"NOT_REVIEWED",
       "audio":"PENDING","shots":[]}
     jobs=[]
     for S,(ident,count,location,desc),key in zip([first,second,third,fourth],SHOTS,[18,49,85,91]):
@@ -129,7 +129,7 @@ def main():
         coords=[f["props"][0]["loc"] for f in props]
         assert all(math.isfinite(v) for xyz in coords for v in xyz)
         max_step=max(dist(x,y) for x,y in zip(coords,coords[1:]))
-        assert max_step<.85,(ident,max_step)
+        assert max_step<.35,(ident,max_step)
         path=out/"bakes"/(ident+".json")
         write_json(path,d)
         sha=hashlib.sha256(path.read_bytes()).hexdigest()
