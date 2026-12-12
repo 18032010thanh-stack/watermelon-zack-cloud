@@ -47,13 +47,18 @@ def solve(s,i=0):
         feet=[(x-24*f,hip[1]-74),(x+27*f,hip[1]-57)]
         hand_targets=[(hand[0]-4,hand[1]),(hand[0]+4,hand[1])]
     elif kind=='hang_edge':
-        hand=s['hand'];hip=(hand[0]-22*f,hand[1]-145+u*68)
-        lean=f*5;feet=[(hip[0]-20*f,hip[1]-79),(hip[0]+20*f,hip[1]-72)]
-        hand_targets=[hand,(hand[0]-10*f,hand[1])]
+        hand=s['hand'];hip=(x,-135+220*smooth(u));lean=f*(10+25*math.sin(math.pi*u))
+        feet=[(hip[0]-20*f,min(0,hip[1]-79)),(hip[0]+20*f,min(0,hip[1]-72))]
+        if u<.68:hand_targets=[hand,(hand[0]-10*f,hand[1])]
+        else:
+            k=smooth((u-.68)/.32);hand_targets=[(hand[0]*(1-k)+(x+16)*k,hand[1]*(1-k)+(hip[1]-4)*k),(hand[0]-10*(1-k),hand[1]*(1-k)+(hip[1]-3)*k)]
     elif kind=='climb':
         hip=(x,g+74);lean=f*8
-        feet=[(x-6,g+8+22*(.5+.5*math.sin(travel/18))),(x+10,g+8+22*(.5-.5*math.sin(travel/18)))]
-        hand_targets=[(x+16,g+185+12*math.sin(travel/18)),(x+8,g+185-12*math.sin(travel/18))]
+        def rung(base,phase):
+            n=math.floor((base+170)/27);u=(base+170)/27-n
+            return -170+27*(n+smooth(clamp((u-phase)/.50)))
+        feet=[(2030-14,rung(g+10,.32)),(2030+14,rung(g+23,.05))]
+        hand_targets=[(2030+14,rung(g+171,.1)),(2030-14,rung(g+157,.36))]
     elif kind in ('fall','stumble'):
         hip=(x,g+70-33*math.sin(math.pi*u/2));lean=f*(18+55*math.sin(math.pi*u/2))
         feet=[(x-38*f,g+12),(x+20*f,g+18)]

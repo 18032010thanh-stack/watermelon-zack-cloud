@@ -1,0 +1,95 @@
+"""Native Blender render of authored geometry. No source MP4, copied motion, movie texture or image generation."""
+import bpy,sys,os,math,json,argparse,hashlib,time
+from pathlib import Path
+HERE=Path(__file__).resolve().parent;ROOT=HERE.parent
+sys.path.insert(0,str(ROOT));sys.path.insert(0,str(HERE))
+from core.geometry import *
+from core.rig import solve,draw,validate
+from core.industrial import background,machinery,collapse
+from core.brand import build_brand
+from ep02.story import *
+def sha(p):
+    with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def configure():
+    bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
+    scene=bpy.context.scene
+    scene.render.engine='BLENDER_WORKBENCH';scene.render.resolution_x=W;scene.render.resolution_y=H;scene.render.resolution_percentage=100
+    scene.render.fps=60;scene.render.fps_base=1;scene.frame_start=1;scene.frame_end=FRAMES
+    sh=scene.display.shading;sh.light='FLAT';sh.color_type='OBJECT';sh.show_shadows=False;sh.show_cavity=False;sh.show_object_outline=False;sh.show_specular_highlight=False
+    sh.background_type='WORLD';scene.world.color=(0,0,0);scene.display.render_aa='8'
+    scene.view_settings.view_transform='Raw';scene.view_settings.look='None';scene.view_settings.exposure=0;scene.view_settings.gamma=1
+    scene.render.image_settings.file_format='PNG';scene.render.image_settings.color_mode='RGB';scene.render.image_settings.color_depth='8';scene.render.image_settings.compression=10
+    scene.render.dither_intensity=0
+    cam=bpy.data.cameras.new('FullCanvas_Orthographic');ob=bpy.data.objects.new(cam.name,cam);scene.collection.objects.link(ob);ob.location=(W/2,H/2,500);cam.type='ORTHO';cam.ortho_scale=H;cam.clip_end=1000;scene.camera=ob
+    scene['project']='KAY EP02 THE COLLAPSE';scene['method']='Procedural articulated stick figures and deterministic planar machinery; original story and assets'
+    build_brand('THE COLLAPSE')
+    return scene
+class TextPool:
+    def __init__(self):
+        paths=['/usr/share/fonts/truetype/lato/Lato-Black.ttf','/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf']
+        self.font=bpy.data.fonts.load(next(p for p in paths if Path(p).exists()))
+        self.objects={}
+    def text(self,key,body,x,y,size,color,align='LEFT',z=85,offset=0):
+        ob=self.objects.get(key)
+        if ob is None:
+            cu=bpy.data.curves.new(key,'FONT');cu.font=self.font;ob=bpy.data.objects.new(key,cu);bpy.context.collection.objects.link(ob);self.objects[key]=ob
+        cu=ob.data;cu.body=body;cu.size=size;cu.align_x=align;cu.offset=offset
+        ob.location=(x,H-y,z);ob.color=rgb(color);ob.hide_render=not bool(body)
+        return ob
+    def caption(self,key,body,x,y,color,size=26):
+        self.text(key+'_outline',body,x,y,size,'#06080A','CENTER',83,1.6)
+        self.text(key,body,x,y,size,color,'CENTER',84)
+class MeshPool:
+    def __init__(self):self.objects={}
+    def update(self,b):
+        for c,ob in self.objects.items():
+            if c not in b.data:ob.hide_render=True
+        for c,(verts,faces) in b.data.items():
+            me=bpy.data.meshes.new('Planar_'+c[1:]);me.from_pydata(verts,[],faces);me.update()
+            ob=self.objects.get(c)
+            if ob is None:
+                ob=bpy.data.objects.new('Material_'+c[1:],me);bpy.context.collection.objects.link(ob);self.objects[c]=ob;ob.color=rgb(c)
+            else:
+                old=ob.data;ob.data=me
+                if old.users==0:bpy.data.meshes.remove(old)
+            ob.hide_render=False
+def compose(t,txt):
+    b=Batch();b.rect(0,205,W,H-205,'#090A0D');states=[]
+    for i in range(4):
+        s=state(i,t);pose=solve(s,i);err=validate(pose);assert err<1e-5,(i,t,err)
+        cx,cy,z=camera(i,t,s);l=Lane(b,i,cx,cy,z)
+        b.fade=.48 if s['rank'] and i!=0 else 0
+        background(l,t,front(t))
+        machinery(l,i,t,s,bridge_angle(i,t),lift_height(i,t),pose)
+        collapse(l,t,front(t),fall_time)
+        if not s['rank']:
+            draw(l,pose,PALETTE[i],s['outline'],s['injured'])
+        elif i==0:
+            # End on alternate exit with a clear white outlined silhouette.
+            draw(l,pose,PALETTE[i],True,False)
+        b.fade=0
+        y=l.top;h=l.height
+        b.rect(l.margin,y,W-2*l.margin,48,'#0B0D12')
+        b.rect(l.margin,y+46,W-2*l.margin,2,'#242A33')
+        b.rect(l.margin,y+h-2,W-2*l.margin,2,'#282E35')
+        b.disk(l.margin+26,y+25,6,PALETTE[i],n=20)
+        name='INSANITY' if i==0 and s['outline'] else NAMES[i]
+        txt.text('label'+str(i),name,l.margin+44,y+37,42,PALETTE[i],z=90)
+        txt.text('rank'+str(i),('· '+s['rank']) if s['rank'] else '',W-l.margin-16,y+36,31,'#FFFFFF','RIGHT',90)
+        txt.caption('speech'+str(i),s['caption'],W/2,y+78,PALETTE[i],27 if len(s['caption'])<25 else 23)
+        states.append({'lane':i,'x':round(s['x'],3),'elev':round(s['elev'],3),'mode':s['mode'],'rank':s['rank'],'bone_error':err,'ik_clamp':max(pose['errors'])})
+    return b,states
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--frames',default='');p.add_argument('--start',type=int,default=0);p.add_argument('--end',type=int,default=0);p.add_argument('--step',type=int,default=1);p.add_argument('--scale',type=int,default=100);p.add_argument('--blend',action='store_true');a=p.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
+    out=Path(a.out).resolve();out.mkdir(parents=True,exist_ok=True)
+    ids=[int(n) for n in a.frames.split(',') if n] or list(range(a.start,a.end+1,a.step));assert ids and all(0<=n<FRAMES for n in ids)
+    scene=configure();scene.render.resolution_percentage=a.scale;txt=TextPool();mp=MeshPool();rows=[];t0=time.monotonic()
+    for n in ids:
+        scene.frame_set(n+1);b,states=compose(n/60,txt);mp.update(b)
+        scene.render.filepath=str(out/f'{n:06d}.png');bpy.ops.render.render(write_still=True)
+        rows.append({'frame':n,'shapes':b.shapes,'sha256':sha(scene.render.filepath),'states':states})
+        if len(rows)%60==0 or len(ids)<25:print('RENDERED',n,len(rows),round(time.monotonic()-t0,2),flush=True)
+    if a.blend:bpy.ops.wm.save_as_mainfile(filepath=str(out/'EP02_SCENE_SNAPSHOT.blend'),compress=True)
+    receipt={'blender':bpy.app.version_string,'engine':scene.render.engine,'commit':os.environ.get('GITHUB_SHA'),'run_id':os.environ.get('GITHUB_RUN_ID'),'fps':60,'scale':a.scale,'no_input_video':True,'frames':rows,'seconds':time.monotonic()-t0}
+    (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
+if __name__=='__main__':main()

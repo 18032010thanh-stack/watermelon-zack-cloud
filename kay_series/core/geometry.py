@@ -36,7 +36,7 @@ def capsule_pts(a,b,w,n=8):
     return [(X+r*math.cos(ang-math.pi/2+math.pi*j/n),Y+r*math.sin(ang-math.pi/2+math.pi*j/n)) for j in range(n+1)]+[(x+r*math.cos(ang+math.pi/2+math.pi*j/n),y+r*math.sin(ang+math.pi/2+math.pi*j/n)) for j in range(n+1)]
 class Batch:
     def __init__(self):
-        self.data=defaultdict(lambda:[[],[]]);self.z=0;self.shapes=0
+        self.data=defaultdict(lambda:[[],[]]);self.z=0;self.shapes=0;self.fade=0;self.fades={}
     def poly(self,pts,c,box=None):
         if len(pts)<3:return
         if box and (max(p[0] for p in pts)<box[0] or min(p[0] for p in pts)>box[2] or max(p[1] for p in pts)<box[1] or min(p[1] for p in pts)>box[3]):return
@@ -49,6 +49,10 @@ class Batch:
         if len(clean)>2 and abs(clean[0][0]-clean[-1][0])+abs(clean[0][1]-clean[-1][1])<1e-5:clean.pop()
         if len(clean)<3:return
         self.z+=.003;self.shapes+=1
+        if self.fade:
+            k=(c,self.fade)
+            if k not in self.fades:self.fades[k]=mix(c,'#080A0D',self.fade)
+            c=self.fades[k]
         vs,fs=self.data[c];i=len(vs)
         vs.extend((x,H-y,self.z) for x,y in clean);fs.append(tuple(range(i,i+len(clean))))
     def rect(self,x,y,w,h,c,box=None):

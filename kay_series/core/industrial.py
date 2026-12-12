@@ -118,12 +118,14 @@ def control_box(l,x,y,active=False):
     l.disk(x+22,y+48,4,'#8ED1A4' if active else '#E8A348',16)
     l.line((x+22,y+21),(x+43,y+39 if active else y+6),5,'#A1AAB4')
     l.disk(x+43,y+39 if active else y+6,6,'#E4AC50',16)
-def machinery(l,i,t,s,ang,lift_y):
+def machinery(l,i,t,s,ang,lift_y,pose):
     # Fixed, shared route options are visible to every contestant.
     for x in (585,1240,2310):
-        if l.visible(x,80):crate(l,x,-9,52,34)
+        if l.visible(x,80):
+            # Recessed wall-mounted junction box; not a collision obstacle.
+            crate(l,x,214,52,34)
     # Second-gap narrow girder and overhead rope.
-    rail_platform(l,1748,-35,282)
+    rail_platform(l,1748,0,282)
     # Lower maintenance deck catches Motivation; guard rail is in background.
     rail_platform(l,1815,-170,232);ladder(l,2030,-170,0)
     for x in (1820,1930,2040):l.line((x,-170),(x,-125),3,'#3E4B58')
@@ -143,13 +145,16 @@ def machinery(l,i,t,s,ang,lift_y):
         # Panel latch, removable support and real rotating truss.
         crate(l,2475,-6,65,31)
         l.line((2490,32),(2590,32),8,'#7D8C9C')
-        control_box(l,2688,72,i==2 and t>=23.1 or i==1 and t>=26.1)
+        control_box(l,2688,72,(i==2 and 16.8<=t<18.7) or (i==2 and t>=23.1) or (i==1 and t>=26.1))
         bridge(l,ang,i==2 and t>=23.1,i==2 and t>=23.1)
         if i==1 and 15.7<=t<26.1:
             end=rotated((2940,-4),(2790,0),ang)
-            l.line(end,s.get('target',(2740,114)),4,'#A4ADB5')
+            l.line(end,pose['arms'][0][-1] if s['mode']=='pull' else (2740,114),4,'#A4ADB5')
         if i==2 and 20.15<=t<23.1:
-            x,y=s['x'],s['elev'];l.line((x-34,y+104),(x+100,y+104),11,BLACK);l.line((x-34,y+104),(x+100,y+104),7,'#96A4B0')
+            x,y=pose['arms'][0][-1];q=(x+105,y-37) if s['mode']=='brace' else (x+87,y+5);a=(x-43,y+15)
+            l.line(a,q,11,BLACK);l.line(a,q,7,'#96A4B0')
+        if i==0 and s['mode']=='pry':
+            w=pose['arms'][0][-1];l.line(w,(2788,4),11,BLACK);l.line(w,(2788,4),7,'#A4B1BC')
         # Separate maintenance lift, overhead pulleys and counterweight.
         for X in (2620,2760):l.line((X,-190),(X,465),7,'#343E49');l.line((X+4,-190),(X+4,465),1.5,'#737D88')
         for X in (2690,2500):wheel(l,X,465,23)
