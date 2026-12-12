@@ -189,77 +189,8 @@ class Stage:
         }
 
     def _draw_background(self, canvas):
-        canvas.polygon([(-2400, -2000), (3500, -2000), (3500, 3500),
-                        (-2400, 3500)], "#070b12", layer=-120)
-
-        # Faint cool illumination preserves details in the nearly black set.
-        for i in range(30):
-            y0 = -1200 + i * 160
-            y1 = y0 + 162
-            t = abs((y0 + 80 - 950) / 2100)
-            color = _mix("#0d121b", "#050810", min(1.0, t) * 0.65)
-            canvas.polygon([(-2400, y0), (3500, y0), (3500, y1),
-                            (-2400, y1)], color, layer=-119)
-
-        # Faceted upright dark bands: source-like atmosphere without furniture.
-        # Slow parallax uses absolute progress, and never randomizes per frame.
-        scroll = -self.progress * 7.0
-        rng = random.Random(20031)
-        x = -2400.0
-        while x < 3600:
-            width = rng.uniform(70, 215)
-            bend = rng.uniform(-28, 28)
-            shade = rng.choice(("#010711", "#0b111b", "#10151f",
-                                "#020a12", "#040b14", "#0d131d"))
-            xx = x + scroll
-            canvas.polygon([
-                (xx, -1800), (xx + width, -1800),
-                (xx + width + bend, 600), (xx + width - bend * 0.7, 3000),
-                (xx + bend * 0.5, 3000), (xx - bend, 700),
-            ], shade, layer=-115)
-            slim = max(7.0, width * rng.uniform(0.09, 0.25))
-            canvas.polygon([
-                (xx, -1800), (xx + slim, -1800),
-                (xx + slim - bend, 700), (xx + slim + bend * 0.5, 3000),
-                (xx + bend * 0.5, 3000), (xx - bend, 700),
-            ], _mix(shade, "#02050b", 0.32), layer=-114)
-            x += width
-
-        # Soft low-frequency shading over the bands keeps them from reading as
-        # uniformly coloured cut paper.  Small opacity increments avoid the
-        # visible horizontal stripes present in the initial backend proof.
-        for i in range(110):
-            y0 = -600 + i * 30.0
-            y1 = y0 + 30.1
-            center_distance = abs((y0 + 15.0 - 1050.0) / 1750.0)
-            alpha = min(0.31, 0.07 + 0.22 * center_distance ** 1.5)
-            canvas.polygon([(-2400, y0), (3500, y0), (3500, y1),
-                            (-2400, y1)], "#01040a", opacity=alpha, layer=-111)
-        for i in range(35):
-            width = 12.0
-            left = i * width
-            alpha = 0.28 * (1.0 - i / 35.0) ** 2
-            canvas.polygon([(left, -1700), (left + width + 0.1, -1700),
-                            (left + width + 0.1, 3100), (left, 3100)],
-                           "#010309", opacity=alpha, layer=-110)
-            right = 1080.0 - left
-            canvas.polygon([(right - width - 0.1, -1700), (right, -1700),
-                            (right, 3100), (right - width - 0.1, 3100)],
-                           "#010309", opacity=alpha, layer=-110)
-
-        # Sparse floating dust, deterministic over the whole production.
-        rng = random.Random(707)
-        for i in range(230):
-            x = rng.uniform(-1000, 2200)
-            y = rng.uniform(-700, 2800)
-            speed = rng.uniform(0.07, 0.22)
-            radius = rng.uniform(0.65, 2.1)
-            x += math.sin(self.frame * 0.006 + i * 1.71) * 6.0
-            y -= self.frame * speed
-            y = ((y + 900) % 3900) - 900
-            color = rng.choice(("#687079", "#707680", "#96979a"))
-            canvas.circle(x, y, radius, color, opacity=rng.uniform(0.17, 0.38),
-                          layer=-105)
+        from summit_dawn import draw_background
+        draw_background(self, canvas)
 
     def _front_top_at(self, x):
         top_front = self.tread(self.world_top_step)[3]
@@ -287,7 +218,7 @@ class Stage:
             a = profile[-1]
             profile.append((3500, a[1]))
         wall = profile + [(3500, 3500), (-2400, 3500)]
-        canvas.polygon(wall, "#1d2028", layer=-75)
+        canvas.polygon(wall, "#53646e", layer=-75)
 
         # Smooth falloff sampled every 16 px (not the initial 130 px bands).
         # Source face is around #1d2028 in the middle and almost black at foot.
@@ -296,7 +227,7 @@ class Stage:
             y1 = y0 + 16.2
             t = max(0.0, min(1.0, (y0 - 1380.0) / 620.0))
             t = t * t * (3.0 - 2.0 * t)
-            shade = _mix("#1d2028", "#070c14", t)
+            shade = _mix("#53646e", "#242e39", t)
             xs = list(range(-2000, 3401, 40))
             pts = [(x, max(y0, self._front_top_at(x) + 2)) for x in xs
                    if self._front_top_at(x) < y1]
@@ -315,12 +246,12 @@ class Stage:
                 if y > self._front_top_at(x) + 6:
                     pts.append((x, y))
                 elif len(pts) > 1:
-                    canvas.line(pts, "#0c1119", 2.1, layer=-70, opacity=0.8)
+                    canvas.line(pts, "#354752", 2.1, layer=-70, opacity=0.8)
                     pts = []
                 else:
                     pts = []
             if len(pts) > 1:
-                canvas.line(pts, "#0c1119", 2.1, layer=-70, opacity=0.8)
+                canvas.line(pts, "#354752", 2.1, layer=-70, opacity=0.8)
 
             offset = (row % 2) * 235 - (self.progress * 64.0) % 470
             for col in range(-6, 10):
@@ -329,7 +260,7 @@ class Stage:
                 bottom_y = top_y + 200
                 top_y = max(top_y + 1.0, self._front_top_at(x) + 5.0)
                 if bottom_y > top_y:
-                    canvas.line([(x, top_y), (x, bottom_y)], "#10151d", 2.0,
+                    canvas.line([(x, top_y), (x, bottom_y)], "#35434d", 2.0,
                                 layer=-69, opacity=0.85)
 
     def _draw_step(self, canvas, k):
@@ -343,7 +274,7 @@ class Stage:
             t0, t1 = i / strips, (i + 1) / strips
             tm = (t0 + t1) / 2
             light = 0.22 + 0.59 * math.sin(math.pi * (tm * 0.88 + 0.08))
-            shade = _mix("#424550", "#8b8589", light)
+            shade = _mix("#77858d", "#c2c3ba", light)
             canvas.polygon([_point(bl, br, t0), _point(bl, br, t1),
                             _point(fl, fr, t1), _point(fl, fr, t0)],
                            shade, layer=layer)
@@ -353,7 +284,7 @@ class Stage:
             t0, t1 = j * 0.014, (j + 1) * 0.014
             canvas.polygon([_point(bl, fl, t0), _point(br, fr, t0),
                             _point(br, fr, t1), _point(bl, fl, t1)],
-                           "#343842", layer=layer + 0.01,
+                           "#52626c", layer=layer + 0.01,
                            opacity=0.25 * (1 - j / 4))
 
         # Vertical riser between the lower tread and its higher neighbour.
@@ -361,7 +292,7 @@ class Stage:
             next_bl, _, _, next_fl = self.tread(k + 1)
             for i in range(7):
                 t0, t1 = i / 7, (i + 1) / 7
-                shade = _mix("#48464a", "#141920", i / 6)
+                shade = _mix("#798891", "#52626c", i / 6)
                 canvas.polygon([_point(next_bl, br, t0),
                                 _point(next_fl, fr, t0),
                                 _point(next_fl, fr, t1),
@@ -369,10 +300,10 @@ class Stage:
                                shade, layer=layer + 0.02)
 
         # Cream nosing and a cool fine line on the visible front edge.
-        canvas.line([bl, fl], "#aaa38f", 5.4, layer=layer + 0.04, opacity=0.55)
-        canvas.line([bl, fl], "#e4dfca", 2.2, layer=layer + 0.05)
-        canvas.line([fl, fr], "#a2a4ad", 1.4, layer=layer + 0.06, opacity=0.85)
-        canvas.line([br, fr], "#121820", 1.0, layer=layer + 0.06, opacity=0.75)
+        canvas.line([bl, fl], "#b8a899", 5.4, layer=layer + 0.04, opacity=0.55)
+        canvas.line([bl, fl], "#ead9c4", 2.2, layer=layer + 0.05)
+        canvas.line([fl, fr], "#b7c0c3", 1.4, layer=layer + 0.06, opacity=0.85)
+        canvas.line([br, fr], "#40535e", 1.0, layer=layer + 0.06, opacity=0.75)
 
     def _draw_landing(self, canvas):
         bl, br, fr, fl = self.tread(self.world_top_step)
@@ -384,12 +315,12 @@ class Stage:
         strips = 14
         for i in range(strips):
             t0, t1 = i / strips, (i + 1) / strips
-            shade = _mix("#494e60", "#8a8791", math.sin(math.pi * (i + 0.5) / strips) * 0.53)
+            shade = _mix("#77858d", "#c2c3ba", math.sin(math.pi * (i + 0.5) / strips) * 0.53)
             canvas.polygon([_point(bl, fl, t0), _point(end_back, end_front, t0),
                             _point(end_back, end_front, t1), _point(bl, fl, t1)],
                            shade, layer=-35)
-        canvas.line([bl, fl], "#d4cdb7", 2.2, layer=-34)
-        canvas.line([fl, end_front], "#6c6f7c", 1.5, layer=-34)
+        canvas.line([bl, fl], "#ead9c4", 2.2, layer=-34)
+        canvas.line([fl, end_front], "#86979f", 1.5, layer=-34)
 
         # End light grows into frame only when the final landing is near.
         if self.frame < 1010:
@@ -422,6 +353,8 @@ class Stage:
             self._draw_step(canvas, k)
         if last >= self.world_top_step:
             self._draw_landing(canvas)
+        from summit_dawn import draw_glass
+        draw_glass(self, canvas)
 
 
 def draw_stage(canvas, frame, progress=None):

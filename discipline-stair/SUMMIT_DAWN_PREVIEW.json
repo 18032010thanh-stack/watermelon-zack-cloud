@@ -1,0 +1,37 @@
+{
+  "status": "PREVIEW_ONLY",
+  "baseline": "ec43a851996c767e95bfb10e3df790c719d95275",
+  "concept": "04 / SUMMIT DAWN",
+  "unchanged": [
+    "motion.py",
+    "props.py",
+    "canvas.py",
+    "Stage.foot",
+    "Stage.tread",
+    "Stage.camera",
+    "1107-frame timeline"
+  ],
+  "design": {
+    "highest_roof_step": 35,
+    "top_step": 46,
+    "parallax": [
+      0.24,
+      0.43,
+      0.64
+    ],
+    "brand": "not applied"
+  },
+  "requested_frames": [
+    0,
+    120,
+    300,
+    576,
+    750,
+    870,
+    1021,
+    1050,
+    1080,
+    1089
+  ],
+  "quality": "1080x1920, Blender Cycles CPU 16 samples. Stills only, not a full video."
+}

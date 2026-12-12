@@ -142,7 +142,7 @@ def assemble_canvas(frame):
     from stage import _smooth_keys
     strength=_smooth_keys(frame,[(0,.04),(245,.08),(300,.64),(342,.64),(366,.10),(522,.10),(576,.50),(600,.66),(642,.58),(684,.08),(968,.08),(990,.4),(1021,.68),(1050,.35),(1080,.35),(1106,.35)])
     for j in range(60):
-        y=1200+j*12;t=(j+.5)/60;alpha=round(strength*t**1.25*255)/255
+        y=1200+j*12;t=(j+.5)/60;alpha=round(strength*.30*t**1.25*255)/255
         c.emit('poly',-10,alpha,points=[(-2,y),(1082,y),(1082,y+12.1),(-2,y+12.1)],color='#000208')
     # Explicit per-object layers make draw order independent of call order.
     anchors=draw_characters(c,frame,stage)

@@ -1,10 +1,10 @@
-name: Discipline Stair — isolated render
+name: Discipline Summit Dawn — stills
 
 # The connector can start this workflow by a single commit on the task branch.
 # Other workflows inherited from main only listen to pushes on main.
 on:
   push:
-    branches: [discipline-stair-20261211]
+    branches: [discipline-summit-dawn-preview]
     paths:
       - '.github/workflows/discipline-stair.yml'
       - 'discipline-stair/**'
@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   plan:
-    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/discipline-stair-20261211'
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/discipline-summit-dawn-preview'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:

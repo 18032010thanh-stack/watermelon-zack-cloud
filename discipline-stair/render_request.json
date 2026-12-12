@@ -1,96 +1,52 @@
 {
   "schema_version": 1,
   "task_id": "discipline-stair-20261211",
-  "request_id": "final-f01-v004",
-  "stage": "final",
+  "request_id": "summit-dawn-stills-r01",
+  "stage": "stills",
   "reference_sha256": "60daf1dc799d2a551fc5537a9dcc15e79a811c395009470425843bf305fa5605",
   "width": 1080,
   "height": 1920,
   "fps": 30,
   "frame_count": 1107,
-  "samples": 32,
+  "samples": 16,
   "seed": 20261211,
-  "max_parallel": 16,
+  "max_parallel": 5,
   "matrix": [
     {
-      "id": "final-00",
-      "start": 0,
-      "end_exclusive": 70
+      "id": "dawn-1",
+      "frames": [
+        0,
+        120
+      ]
     },
     {
-      "id": "final-01",
-      "start": 70,
-      "end_exclusive": 140
+      "id": "dawn-2",
+      "frames": [
+        300,
+        576
+      ]
     },
     {
-      "id": "final-02",
-      "start": 140,
-      "end_exclusive": 210
+      "id": "dawn-3",
+      "frames": [
+        750,
+        870
+      ]
     },
     {
-      "id": "final-03",
-      "start": 210,
-      "end_exclusive": 280
+      "id": "dawn-4",
+      "frames": [
+        1021,
+        1050
+      ]
     },
     {
-      "id": "final-04",
-      "start": 280,
-      "end_exclusive": 350
-    },
-    {
-      "id": "final-05",
-      "start": 350,
-      "end_exclusive": 420
-    },
-    {
-      "id": "final-06",
-      "start": 420,
-      "end_exclusive": 490
-    },
-    {
-      "id": "final-07",
-      "start": 490,
-      "end_exclusive": 560
-    },
-    {
-      "id": "final-08",
-      "start": 560,
-      "end_exclusive": 630
-    },
-    {
-      "id": "final-09",
-      "start": 630,
-      "end_exclusive": 700
-    },
-    {
-      "id": "final-10",
-      "start": 700,
-      "end_exclusive": 770
-    },
-    {
-      "id": "final-11",
-      "start": 770,
-      "end_exclusive": 840
-    },
-    {
-      "id": "final-12",
-      "start": 840,
-      "end_exclusive": 910
-    },
-    {
-      "id": "final-13",
-      "start": 910,
-      "end_exclusive": 980
-    },
-    {
-      "id": "final-14",
-      "start": 980,
-      "end_exclusive": 1050
-    },
-    {
-      "id": "final-15",
-      "start": 1050,
-      "end_exclusive": 1107
+      "id": "dawn-5",
+      "frames": [
+        1080,
+        1089
+      ]
     }
-  ]
+  ],
+  "theme": "summit-dawn"
 }
