@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task_id": "discipline-stair-20261211",
-  "request_id": "still-rise-v2-night-preview",
+  "request_id": "still-rise-ep01-black-city-preview",
   "stage": "stills",
   "reference_sha256": "60daf1dc799d2a551fc5537a9dcc15e79a811c395009470425843bf305fa5605",
   "width": 1080,
@@ -13,24 +13,24 @@
   "max_parallel": 3,
   "matrix": [
     {
-      "id": "v2-f0000",
+      "id": "black-f0000",
       "frames": [
         0
       ]
     },
     {
-      "id": "v2-f0750",
+      "id": "black-f0750",
       "frames": [
         750
       ]
     },
     {
-      "id": "v2-f1089",
+      "id": "black-f1089",
       "frames": [
         1089
       ]
     }
   ],
-  "theme": "silent-summit-night",
+  "theme": "ep01-black-gold-city",
   "variant": "V2"
 }
