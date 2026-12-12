@@ -17,8 +17,8 @@ def ik(root,target,a,b,bend=1):
     joint=add(root,add(mul(u,along),(-u[1]*side,u[0]*side)))
     return joint,end,max(0,d-dd)
 def gait_targets(x,y,travel,kind,direction):
-    stride={'run':128,'sprint':142,'walk':92,'limp':83,'balance':74,'carry':88}.get(kind,112)
-    stance=.60 if kind in ('walk','limp','carry','balance') else .54
+    stride={'run':166,'sprint':184,'walk':92,'limp':83,'balance':74,'carry':88}.get(kind,112)
+    stance=.60 if kind in ('walk','limp','carry','balance') else .48
     phase=(travel/stride)%1
     feet=[]
     for i in range(2):
@@ -36,8 +36,8 @@ def solve(s,i=0):
     hip=(x,g+85);lean=0;headtilt=0;feet=[(x-19,g),(x+19,g)];hand_targets=None
     if kind in ('run','sprint','walk','limp','balance','carry'):
         feet,p=gait_targets(x,g,travel,kind,f)
-        hip=(x,g+(79 if kind in ('run','sprint') else 84)+3.5*math.cos(4*math.pi*p))
-        lean=f*({'run':13,'sprint':25,'walk':3,'limp':10,'balance':2,'carry':9}[kind]+([5,6,-4,3][i] if kind in ('run','sprint') else 0))
+        hip=(x,g+(83 if kind in ('run','sprint') else 84)+2*math.cos(4*math.pi*p))
+        lean=f*({'run':14,'sprint':23,'walk':3,'limp':10,'balance':2,'carry':9}[kind]+([5,6,-4,3][i] if kind in ('run','sprint') else 0))
         if kind=='limp':hip=add(hip,(0,-5));headtilt=-6*f
     elif kind=='jump':
         hip=(x,g+82);lean=f*19
@@ -53,15 +53,23 @@ def solve(s,i=0):
         else:
             k=smooth((u-.68)/.32);hand_targets=[(hand[0]*(1-k)+(x+16)*k,hand[1]*(1-k)+(hip[1]-4)*k),(hand[0]-10*(1-k),hand[1]*(1-k)+(hip[1]-3)*k)]
     elif kind=='climb':
-        hip=(x,g+74);lean=f*8
+        hip=(x,g+74);lean=f*8;ladder_x=s.get('ladder_x',2030)
         def rung(base,phase):
             n=math.floor((base+170)/27);u=(base+170)/27-n
             return -170+27*(n+smooth(clamp((u-phase)/.50)))
-        feet=[(2030-14,rung(g+10,.32)),(2030+14,rung(g+23,.05))]
-        hand_targets=[(2030+14,rung(g+171,.1)),(2030-14,rung(g+157,.36))]
+        feet=[(ladder_x-14,rung(g+10,.32)),(ladder_x+14,rung(g+23,.05))]
+        hand_targets=[(ladder_x+14,rung(g+171,.1)),(ladder_x-14,rung(g+157,.36))]
     elif kind in ('fall','stumble'):
         hip=(x,g+70-33*math.sin(math.pi*u/2));lean=f*(18+55*math.sin(math.pi*u/2))
         feet=[(x-38*f,g+12),(x+20*f,g+18)]
+    elif kind=='land':
+        hip=(x,g+80-10*math.sin(math.pi*u));lean=f*17
+        feet=[(x-28*f,g+2),(x+22*f,g+2)]
+    elif kind=='slide':
+        # Compact dive under a closing gate. Fixed limbs, no return movement.
+        hip=(x,g+24);lean=f*76
+        feet=[(x-87*f,g+3),(x-70*f,g+8)]
+        hand_targets=[(x+83*f,g+14),(x+64*f,g+10)]
     elif kind=='hurt':
         hip=(x,g+28);lean=-f*28;headtilt=f*17
         feet=[(x+86*f,g+3),(x+62*f,g+6)]
@@ -85,8 +93,9 @@ def solve(s,i=0):
             if kind=='carry':hand_targets=[(x+57*f,g+111),(x+35*f,g+106)]
             elif kind=='balance':hand_targets=[(shoulder[0]+75*f,shoulder[1]-10),(shoulder[0]-70*f,shoulder[1]-13)]
             else:
-                a=math.sin(2*math.pi*p);hand_targets=[(shoulder[0]+f*(39*a+9),shoulder[1]-62+15*a),(shoulder[0]-f*(39*a-9),shoulder[1]-62-15*a)]
+                a=math.sin(2*math.pi*p);hand_targets=[(shoulder[0]+f*(39*a+9),shoulder[1]-70+14*a),(shoulder[0]-f*(39*a-9),shoulder[1]-70-14*a)]
         elif kind=='jump':hand_targets=[(shoulder[0]+41*f,shoulder[1]+18),(shoulder[0]-38*f,shoulder[1]+14)]
+        elif kind=='land':hand_targets=[(shoulder[0]+45*f,shoulder[1]-55),(shoulder[0]-39*f,shoulder[1]-63)]
         elif kind in ('fall','stumble'):hand_targets=[(shoulder[0]+64*f,shoulder[1]-12),(shoulder[0]-37*f,shoulder[1]+14)]
         else:hand_targets=[(shoulder[0]+14*f,shoulder[1]-84),(shoulder[0]-12*f,shoulder[1]-82)]
     legs=[];arms=[];errors=[]

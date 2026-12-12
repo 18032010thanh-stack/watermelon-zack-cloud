@@ -34,23 +34,22 @@ def assemble(root,out,run_id,commit):
         r=json.loads((p.parent/'render_receipt.json').read_text());assert [f['frame'] for f in r['frames']]==list(range(d['first'],d['last']+1))
         rows.append((d['first'],d,v.resolve()))
     rows.sort(key=lambda q:q[0]);assert len(rows)==4
-    assert [n for _,d,_ in rows for n in range(d['first'],d['last']+1)]==list(range(2520))
+    assert [n for _,d,_ in rows for n in range(d['first'],d['last']+1)]==list(range(2508))
     listing=out/'concat.txt';listing.write_text(''.join("file '"+str(v)+"'\n"+f"duration {d['count']/60:.12f}\n" for _,d,v in rows))
-    audio=out/'original_score.wav';run([sys.executable,Path(__file__).with_name('audio.py'),audio])
+    audio=None # Audio is muxed locally from the approved EP01 file after render.
     master=out/'KAY_EP02_MASTER_RGB.mp4'
-    run(['ffmpeg','-nostdin','-v','error','-y','-f','concat','-safe','0','-i',listing,'-i',audio,'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart',master])
-    final=out/'KAY_EP02_THE_COLLAPSE_1080P60.mp4'
-    run(['ffmpeg','-nostdin','-v','error','-y','-i',master,'-map','0:v:0','-map','0:a:0','-vf','scale=iw:ih:out_color_matrix=bt709:out_range=tv:flags=lanczos+accurate_rnd,format=yuv420p','-c:v','libx264','-preset','fast','-crf','11','-threads','4','-c:a','copy','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-movflags','+faststart',final])
-    v=verify_video(final,2520);verify_video(master,2520)
-    d=probe(final);a=next(s for s in d['streams'] if s['codec_type']=='audio')
-    assert a['codec_name']=='aac' and a['sample_rate']=='44100' and int(a['channels'])==2 and abs(float(a['duration'])-42)<.05
+    run(['ffmpeg','-nostdin','-v','error','-y','-f','concat','-safe','0','-i',listing,'-map','0:v:0','-c:v','copy','-an','-movflags','+faststart',master])
+    final=out/'KAY_EP02_REBUILD_SILENT.mp4'
+    run(['ffmpeg','-nostdin','-v','error','-y','-i',master,'-map','0:v:0','-vf','scale=iw:ih:out_color_matrix=bt709:out_range=tv:flags=lanczos+accurate_rnd,format=yuv420p','-c:v','libx264','-preset','fast','-crf','11','-threads','4','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-movflags','+faststart',final])
+    v=verify_video(final,2508);verify_video(master,2508)
+    assert not any(s['codec_type']=='audio' for s in probe(final)['streams'])
     f=json.loads(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_frames','-show_entries','frame=best_effort_timestamp','-of','json',str(final)]))['frames'];tb=Fraction(v['time_base'])
-    assert len(f)==2520 and all(abs(Fraction(q['best_effort_timestamp'])*tb-Fraction(i,60))<=tb for i,q in enumerate(f))
+    assert len(f)==2508 and all(abs(Fraction(q['best_effort_timestamp'])*tb-Fraction(i,60))<=tb for i,q in enumerate(f))
     run(['ffmpeg','-nostdin','-v','error','-i',final,'-f','null','-'])
     qa=out/'qa';qa.mkdir(exist_ok=True)
     for p in root.rglob('*.png'):shutil.copyfile(p,qa/p.name)
-    receipt={'commit':commit,'run_id':run_id,'frames':2520,'fps':60,'resolution':[1080,1920],'duration_seconds':42,'frame_coverage':'PASS','cadence':'PASS','decode':'PASS','audio':'original 42-second stereo AAC score','final_sha256':sha(final),'final_bytes':final.stat().st_size,'master_sha256':sha(master),'master_bytes':master.stat().st_size,'shards':[d for _,d,_ in rows]}
-    (out/'receipt.json').write_text(json.dumps(receipt,indent=2));listing.unlink();audio.unlink();print(json.dumps(receipt))
+    receipt={'commit':commit,'run_id':run_id,'frames':2508,'fps':60,'resolution':[1080,1920],'duration_seconds':41.8,'frame_coverage':'PASS','cadence':'PASS','decode':'PASS','audio':'silent GitHub output; exact EP01 AAC mux locally','final_sha256':sha(final),'final_bytes':final.stat().st_size,'master_sha256':sha(master),'master_bytes':master.stat().st_size,'shards':[d for _,d,_ in rows]}
+    (out/'receipt.json').write_text(json.dumps(receipt,indent=2));listing.unlink();print(json.dumps(receipt))
 if __name__=='__main__':
     if sys.argv[1]=='shard':shard(sys.argv[2],sys.argv[3],int(sys.argv[4]),int(sys.argv[5]))
     elif sys.argv[1]=='assemble':assemble(*sys.argv[2:6])

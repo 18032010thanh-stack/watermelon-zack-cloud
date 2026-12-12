@@ -1,10 +1,12 @@
-KAY — EP02 THE COLLAPSE
-42 s / 2520 frames / 1080x1920 / 60fps
-Visual identity: approved Kay V5; no VARKYN or MINDSET TEST; white Madness, black/white Insanity; original other colors. Four lanes, 205 px header, 200 px footer.
-
-0–8s: Failure begins behind all four. Motivation sprints ahead, Discipline reads the gaps, Obsession attempts a fast jump, Madness uses the suspended cable.
-8–14s: Motivation falls to maintenance platform and is hurt. Obsession grabs the far edge and pulls up. Discipline deploys a narrow telescoping beam. Madness reaches the next mechanism.
-14–23s: Madness attempts to pry the mechanism then swings across. Obsession repeatedly pulls the jammed bridge cable. Discipline deploys the bridge; latch fails; he retrieves a brace and repairs it. Motivation crawls, climbs, then limps.
-23–31.65s: Discipline crosses and exits FIRST (26.6). Madness reaches normal exit, refuses it, turns back; transforms into INSANITY at 28.25. Motivation swings and stumbles, crawls into exit SECOND (30.8). Obsession forces bridge down, traverses it and exits THIRD (31.65).
-29.3–42s: Madness returns to a collapsing platform, falls onto service lift, notices the counterweight. Releases it at 34.2. Weight drops, lift rises and fictional emergency catch arrests the failure front. Takes upper walkway and alternate exit at 40.6. End caption GRAVITY WORKS BOTH WAYS.
-Source of exact positions, all events and captions: ep02/story.py. Original story and soundtrack; no reuse of old video frames. Asset dimensions are artistic, not real engineering designs.
+KAY EP02 THE COLLAPSE — REBUILD V1
+STATUS: R1–R4 rejected for creative quality; preserved only as history/asset source. No old rendered frames are reused.
+Approved header Kay V5; no orange dot, no MINDSET TEST; fixed character colors; 205 px header, 200 px bottom. 1080x1920, 60fps, 2508 frames, 41.8 s.
+Audio: reuse exactly the AAC track from KAY_EP01_V5_FULL_1080P60.mp4 (1803 packets, 44.1kHz stereo), local stream copy after silent GitHub render. Never substitute R4 synthetic score. Preserve full audio tail (41.865578s). User must have appropriate rights for publication.
+0–3.9s: immediate fast pursuit, red cracking deck, first jump.
+3.9–14s: sprint to second gap; Madness grabs rope, Obsession fails jump and pulls up, Discipline extends beam, Motivation falls to lower maintenance deck and climbs.
+14–22.2s: longer running stretch and quick third jump, visible collapse lip behind every actor, Motivation limps then regains pace.
+22.2–32.6s: final gulf. Discipline tries latch, braces bridge and crosses. Obsession pulls twice, transforms and crosses. Motivation jumps to rope and lands badly. Madness pries, pulls and snaps bridge, last tile breaks.
+29.45–37.6s: Madness becomes Insanity, moves forward only, grabs rope, swings to far ledge, runs and slides beneath closing gate. No lift, no return to danger, no mechanical explanation. Ending hold 4.2 s with clear ranks.
+Ranks: Discipline 32.6s, Obsession 34.6s, Motivation 36.4s, Madness 37.6s. Captions short, uppercase, 44px right-aligned, names 58px, ranks 53px. Text values are Blender font size, actual glyph heights must be reviewed.
+Reuses core rig bone lengths, fixed IK, color and clipping, steel panels, trusses, ladder, door, chain, existing V5 brand geometry, pinned Blender runtime and RGB shard QA. Rebuilds all episode trajectory, geometry positions, failure schedule, mechanics and speech. No AI-generated imagery or mockup assets.
+QA1: 16 native stills across story incl start, jumps, injury, bridge, transformation, swing, gate, ending. QA2: native 30fps motion reel covering 0–4s and 28–38s. QA3: full 2508 frame coverage, cadence, decoded image check, exact EP01 AAC comparison. Do not mark visual quality accepted just because preflight passes.

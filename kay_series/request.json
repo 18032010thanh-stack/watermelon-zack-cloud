@@ -1,24 +1,13 @@
 {
-  "mode": "repair",
-  "episode": "EP02_THE_COLLAPSE",
+  "mode": "preview",
+  "episode": "EP02_THE_COLLAPSE_REBUILD",
   "fps": 60,
-  "frames": 2520,
+  "frames": 2508,
   "canvas": [
     1080,
     1920
   ],
-  "version": "R4",
-  "prior_run": 48965597698,
-  "prior_commit": "54f91f3080d22e9ba27cfc3f1de28dad1ccc0892",
-  "patch_ranges": [
-    [
-      653,
-      847
-    ],
-    [
-      1661,
-      1853
-    ]
-  ],
-  "reused_frames": 2132
+  "version": "REBUILD_V1",
+  "audio": "approved EP01 V5 AAC, mux locally",
+  "supersedes": "R4 rejected"
 }

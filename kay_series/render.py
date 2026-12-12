@@ -22,7 +22,7 @@ def configure():
     scene.render.image_settings.file_format='PNG';scene.render.image_settings.color_mode='RGB';scene.render.image_settings.color_depth='8';scene.render.image_settings.compression=10
     scene.render.dither_intensity=0
     cam=bpy.data.cameras.new('FullCanvas_Orthographic');ob=bpy.data.objects.new(cam.name,cam);scene.collection.objects.link(ob);ob.location=(W/2,H/2,500);cam.type='ORTHO';cam.ortho_scale=H;cam.clip_end=1000;scene.camera=ob
-    scene['project']='KAY EP02 THE COLLAPSE';scene['method']='Procedural articulated stick figures and deterministic planar machinery; original story and assets'
+    scene['project']='KAY EP02 THE COLLAPSE REBUILD V1';scene['method']='Procedural articulated stick figures and deterministic planar machinery; original story and assets'
     build_brand('THE COLLAPSE')
     return scene
 class TextPool:
@@ -66,23 +66,23 @@ def compose(t,txt):
         if not s['rank']:
             draw(l,pose,PALETTE[i],s['outline'],s['injured'])
         elif i==0:
-            # End on alternate exit with a clear white outlined silhouette.
+            # Final white outlined silhouette at the same normal exit.
             draw(l,pose,PALETTE[i],True,False)
         b.fade=0
         y=l.top;h=l.height
-        b.rect(l.margin,y,W-2*l.margin,48,'#0B0D12')
-        b.rect(l.margin,y+46,W-2*l.margin,2,'#242A33')
+        b.rect(l.margin,y,W-2*l.margin,61,'#0B0D12')
+        b.rect(l.margin,y+59,W-2*l.margin,2,'#242A33')
         b.rect(l.margin,y+h-2,W-2*l.margin,2,'#282E35')
-        b.disk(l.margin+26,y+25,6,PALETTE[i],n=20)
+        b.disk(l.margin+26,y+30,8,PALETTE[i],n=20)
         name='INSANITY' if i==0 and s['outline'] else NAMES[i]
         if name=='INSANITY':
-            txt.text('ins_outline',name,l.margin+44,y+37,42,'#FFFFFF',z=89,offset=1.6)
-            txt.text('label'+str(i),name,l.margin+44,y+37,42,'#0B0D12',z=90)
+            txt.text('ins_outline',name,l.margin+44,y+46,58,'#FFFFFF',z=89,offset=2.0)
+            txt.text('label'+str(i),name,l.margin+44,y+46,58,'#0B0D12',z=90)
         else:
-            if i==0:txt.text('ins_outline','',0,0,42,'#FFFFFF')
-            txt.text('label'+str(i),name,l.margin+44,y+37,42,PALETTE[i],z=90)
-        txt.text('rank'+str(i),('· '+s['rank']) if s['rank'] else '',l.margin+44+[211,239,247,275][i],y+36,29,'#FFFFFF','LEFT',90)
-        txt.caption('speech'+str(i),s['caption'],W/2,y+80,PALETTE[i],32 if s['caption']=='INSANITY' else 27 if len(s['caption'])<25 else 23)
+            if i==0:txt.text('ins_outline','',0,0,58,'#FFFFFF')
+            txt.text('label'+str(i),name,l.margin+44,y+46,58,PALETTE[i],z=90)
+        txt.text('rank'+str(i),s['rank'],W-l.margin-25,y+45,53,'#FFFFFF','RIGHT',90)
+        txt.text('speech'+str(i),s['caption'] if not s['rank'] else '',W-l.margin-25,y+43,44,PALETTE[i],'RIGHT',91)
         states.append({'lane':i,'x':round(s['x'],3),'elev':round(s['elev'],3),'mode':s['mode'],'rank':s['rank'],'bone_error':err,'ik_clamp':max(pose['errors'])})
     return b,states
 def main():

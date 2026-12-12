@@ -6,7 +6,7 @@ def pose_at(i,t):
     for k in range(1,len(TRACKS[i])-1):
         q=TRACKS[i][k][0]
         if TRACKS[i][k-1][3]==TRACKS[i][k][3]:continue
-        span=.12 if TRACKS[i][k][3]!='exit' else .085
+        span=.18 if TRACKS[i][k][3]!='exit' else .085
         if q-span<=t<q+span:
             return blend_pose(solve(state(i,q-span),i),solve(state(i,q+span),i),(t-(q-span))/(span*2))
     return p
