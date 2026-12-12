@@ -109,17 +109,21 @@ def main():
     success = (returncode == 0 and not receipt["missing_frames"]
                and not receipt["unexpected_pngs"] and not invalid and receipt["media_decode"] == "PASS")
 
-    if success and (cfg["stage"] == "preview" or (cfg["stage"] == "recovery" and cfg.get("ops", {}).get("preview_patch") is True)):
-        clip=out/"preview.mp4"
-        args2=["ffmpeg","-v","error","-y","-framerate","30","-start_number",str(shard["frames"][0]),"-i",str(out/"frame_%06d.png"),"-frames:v",str(len(found)),"-c:v","libx264","-preset","fast","-crf","15","-vf","scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p","-color_range","tv","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-bsf:v","h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=0","-movflags","+faststart+write_colr",str(clip)]
+    if success and (cfg["stage"] in {"preview","final"} or (cfg["stage"] == "recovery" and cfg.get("ops", {}).get("preview_patch") is True)):
+        clip=out/("final.mp4" if cfg["stage"]=="final" else "preview.mp4")
+        crf="14" if cfg["stage"]=="final" else "15"
+        args2=["ffmpeg","-v","error","-y","-framerate","30","-start_number",str(shard["frames"][0]),"-i",str(out/"frame_%06d.png"),"-frames:v",str(len(found)),"-c:v","libx264","-preset","fast","-g","70","-keyint_min","70","-sc_threshold","0","-crf",crf,"-vf","scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p","-color_range","tv","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-bsf:v","h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=0","-movflags","+faststart+write_colr",str(clip)]
         subprocess.run(args2,check=True)
         probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-count_frames","-select_streams","v:0","-show_streams","-of","json",str(clip)]))["streams"][0]
         assert int(probe["nb_read_frames"])==len(found) and probe["width"]==cfg["width"] and probe["height"]==cfg["height"] and probe["avg_frame_rate"]=="30/1"
         subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(clip),"-f","null","-"],check=True)
         receipt["clip"]={"file":clip.name,"sha256":hashlib.sha256(clip.read_bytes()).hexdigest(),"bytes":clip.stat().st_size,"frames":len(found),"decode":"PASS"}
         # Keep proof frames and preserve all individual PNG hashes in receipt.
-        # Preview output is a verified encoded shard, not final PNG cache.
+        # Each shard retains its verified encoded video, representative original PNGs and complete per-frame render hashes; no second lossy encode during final assembly.
+        proofs={0,14,45,65,78,84,85,86,90,102,120,148,149,150,156,180,200,240,270,300,342,360,376,390,395,396,408,419,420,449,479,480,481,491,492,493,510,530,552,570,575,576,587,588,589,599,600,612,625,636,654,672,690,698,720,735,736,749,750,761,762,780,810,821,822,829,833,834,839,840,870,888,900,906,918,924,925,926,930,941,942,943,950,960,980,983,984,990,1000,1021,1025,1034,1045,1050,1065,1080,1090,1106}
         keep={found[0]["frame"],found[len(found)//2]["frame"],found[-1]["frame"]}
+        if cfg["stage"]=="final":
+            keep.update(proofs.intersection(shard["frames"]))
         for e in found:
             if e["frame"] not in keep:(out/e["file"]).unlink()
         receipt["retained_png_frames"]=sorted(keep)

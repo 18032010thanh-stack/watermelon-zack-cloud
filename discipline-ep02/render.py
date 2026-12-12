@@ -160,10 +160,14 @@ def assemble_canvas(frame):
     # R03: isolate final title clearance to three prop shot intervals.
     # Outside these windows the command stream is identical to preview R01.
     clearance=0.0
-    if 140 < frame < 174:
+    if 46 < frame < 102:
+        clearance=_smooth_keys(frame,[(46,0),(65,1),(90,1),(102,0)])
+    elif 140 < frame < 174:
         clearance=_smooth_keys(frame,[(140,0),(148,1),(158,1),(174,0)])
     elif 700 < frame < 769:
         clearance=_smooth_keys(frame,[(700,0),(720,1),(762,1),(769,0)])
+    elif 818 < frame < 851:
+        clearance=_smooth_keys(frame,[(818,0),(829,.7),(839,.7),(851,0)])
     elif 888 < frame < 936:
         clearance=_smooth_keys(frame,[(888,0),(903,1),(924,1),(936,0)])
     if clearance>0:

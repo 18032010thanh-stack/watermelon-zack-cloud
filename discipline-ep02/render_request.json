@@ -1,41 +1,101 @@
 {
   "schema_version": 1,
   "task_id": "discipline-ep02-tomorrow",
-  "request_id": "ep02-preview-r02-clearance",
-  "stage": "recovery",
+  "request_id": "ep02-final-f01",
+  "stage": "final",
   "reference_sha256": "60daf1dc799d2a551fc5537a9dcc15e79a811c395009470425843bf305fa5605",
-  "width": 540,
-  "height": 960,
+  "width": 1080,
+  "height": 1920,
   "fps": 30,
   "frame_count": 1107,
-  "samples": 16,
+  "samples": 32,
   "seed": 20261212,
-  "max_parallel": 4,
+  "max_parallel": 16,
   "matrix": [
     {
-      "id": "preview-02",
+      "id": "final-00",
+      "start": 0,
+      "end_exclusive": 70
+    },
+    {
+      "id": "final-01",
+      "start": 70,
+      "end_exclusive": 140
+    },
+    {
+      "id": "final-02",
       "start": 140,
       "end_exclusive": 210
     },
     {
-      "id": "preview-10",
+      "id": "final-03",
+      "start": 210,
+      "end_exclusive": 280
+    },
+    {
+      "id": "final-04",
+      "start": 280,
+      "end_exclusive": 350
+    },
+    {
+      "id": "final-05",
+      "start": 350,
+      "end_exclusive": 420
+    },
+    {
+      "id": "final-06",
+      "start": 420,
+      "end_exclusive": 490
+    },
+    {
+      "id": "final-07",
+      "start": 490,
+      "end_exclusive": 560
+    },
+    {
+      "id": "final-08",
+      "start": 560,
+      "end_exclusive": 630
+    },
+    {
+      "id": "final-09",
+      "start": 630,
+      "end_exclusive": 700
+    },
+    {
+      "id": "final-10",
       "start": 700,
       "end_exclusive": 770
     },
     {
-      "id": "preview-12",
+      "id": "final-11",
+      "start": 770,
+      "end_exclusive": 840
+    },
+    {
+      "id": "final-12",
       "start": 840,
       "end_exclusive": 910
     },
     {
-      "id": "preview-13",
+      "id": "final-13",
       "start": 910,
       "end_exclusive": 980
+    },
+    {
+      "id": "final-14",
+      "start": 980,
+      "end_exclusive": 1050
+    },
+    {
+      "id": "final-15",
+      "start": 1050,
+      "end_exclusive": 1107
     }
   ],
   "ops": {
-    "preview_patch": true,
     "base_preview_run": 48997328520,
-    "base_preview_head": "911cade5aa5aef7011911c401fea48150e013fbb"
+    "preview_patch_run": 48998310907,
+    "final_authorized": true
   }
 }

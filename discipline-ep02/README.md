@@ -1,2 +1,5 @@
 # EP02 — DISCIPLINE DOESN'T WAIT FOR TOMORROW
 Approved production: preview only. Base V1 render commit ec43a851996c767e95bfb10e3df790c719d95275. V1 rig/gait/stage/canvas and original prop/effect module inherited. New prop geometry and contacts are isolated in ep02_props.py and ep02_layout.py. Preview 1107 frames at 30 fps; no final before user approval. Use V10 verify and render workflow. Preview shards encode verified PNG sequences with H.264 CRF15 and retain representative PNGs; final uses PNG receipts. No source video pixels or AI-generated images.
+
+## Final production
+The user's latest instruction supersedes preview-only approval. Render native 1080x1920, 30 fps, 32 Cycles CPU samples. Keep V1 immutable. Each contiguous final shard validates every PNG, encodes high-quality H.264 CRF 14 BT.709 with complete frame hash receipt, preserves original proof PNGs; concatenate without re-encoding. User-provided V1 guide audio and original foley are mixed locally, never committed to a public repository. Publication license for guide audio remains unverified. Final status requires actual artifacts and independent verification, not merely workflow success.
