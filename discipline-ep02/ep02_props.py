@@ -336,7 +336,7 @@ def draw_props(canvas,f,stage,anchors):
                 rect(p,-2,-5,4,10,['#E9C36B','#D76F91','#FFF1BC'][i%3],0)
         elif name=='bed':
             t=max(0,d)
-            calendar(part(base,0,-16,t,6,-19,-.043,.42,52))
+            calendar(part(base,0,-16,t,6,-19,-.043,.42,52),f)
             td=max(0,f-906)
             calendar_stand(part(base,-100,7,td,11,-2,.08,.7,38,l=1))
             for i in range(4):
