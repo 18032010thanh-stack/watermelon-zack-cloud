@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "task_id": "discipline-ep02-independent-20261212",
-  "request_id": "ep02-preview-r02",
-  "stage": "preview",
+  "request_id": "ep02-preview-r03-patch",
+  "stage": "motion",
   "reference_sha256": "60daf1dc799d2a551fc5537a9dcc15e79a811c395009470425843bf305fa5605",
   "approved_source_commit": "ec43a851996c767e95bfb10e3df790c719d95275",
   "width": 540,
@@ -11,87 +11,62 @@
   "frame_count": 1107,
   "samples": 8,
   "seed": 20261212,
-  "max_parallel": 16,
+  "max_parallel": 9,
   "matrix": [
     {
-      "id": "preview-00",
-      "start": 0,
-      "end_exclusive": 70
-    },
-    {
-      "id": "preview-01",
-      "start": 70,
-      "end_exclusive": 140
-    },
-    {
-      "id": "preview-02",
-      "start": 140,
-      "end_exclusive": 210
-    },
-    {
-      "id": "preview-03",
-      "start": 210,
-      "end_exclusive": 280
-    },
-    {
-      "id": "preview-04",
-      "start": 280,
-      "end_exclusive": 350
-    },
-    {
-      "id": "preview-05",
-      "start": 350,
+      "id": "fix-0384",
+      "start": 384,
       "end_exclusive": 420
     },
     {
-      "id": "preview-06",
+      "id": "fix-0420",
       "start": 420,
-      "end_exclusive": 490
+      "end_exclusive": 456
     },
     {
-      "id": "preview-07",
-      "start": 490,
-      "end_exclusive": 560
+      "id": "fix-0456",
+      "start": 456,
+      "end_exclusive": 492
     },
     {
-      "id": "preview-08",
-      "start": 560,
-      "end_exclusive": 630
+      "id": "fix-0492",
+      "start": 492,
+      "end_exclusive": 501
     },
     {
-      "id": "preview-09",
-      "start": 630,
-      "end_exclusive": 700
+      "id": "fix-0675",
+      "start": 675,
+      "end_exclusive": 711
     },
     {
-      "id": "preview-10",
-      "start": 700,
-      "end_exclusive": 770
+      "id": "fix-0711",
+      "start": 711,
+      "end_exclusive": 747
     },
     {
-      "id": "preview-11",
+      "id": "fix-0747",
+      "start": 747,
+      "end_exclusive": 757
+    },
+    {
+      "id": "fix-0770",
       "start": 770,
-      "end_exclusive": 840
+      "end_exclusive": 806
     },
     {
-      "id": "preview-12",
-      "start": 840,
-      "end_exclusive": 910
+      "id": "fix-0806",
+      "start": 806,
+      "end_exclusive": 842
     },
     {
-      "id": "preview-13",
-      "start": 910,
-      "end_exclusive": 980
+      "id": "fix-0842",
+      "start": 842,
+      "end_exclusive": 878
     },
     {
-      "id": "preview-14",
-      "start": 980,
-      "end_exclusive": 1050
-    },
-    {
-      "id": "preview-15",
-      "start": 1050,
-      "end_exclusive": 1107
+      "id": "fix-0878",
+      "start": 878,
+      "end_exclusive": 883
     }
   ]
 }

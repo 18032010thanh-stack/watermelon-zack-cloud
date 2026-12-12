@@ -15,7 +15,23 @@ PROGRESS=[(0,0),(51,3.05),(60,3.25),(78,3.25),(96,4.3),(204,10.7),
 (1090,45.25),(1106,45.25)]
 # Only the progress injection is new: preserve the original gait body exactly.
 V1_PROGRESS=m.root_progress
-def progress(f): return _linear_keys(f,PROGRESS)
+def progress_r02(f): return _linear_keys(f,PROGRESS)
+def hermite(f,a,b,x,y,da,db):
+    t=m.clamp((f-a)/(b-a));h=b-a
+    return (2*t**3-3*t*t+1)*x+(t**3-2*t*t+t)*h*da+(-2*t**3+3*t*t)*y+(t**3-t*t)*h*db
+def progress(f):
+    # R03: remove only the scripted negative world travel and fractional
+    # pause at the door. Match old positions and velocities at the joins.
+    if 384<f<500:
+        if f<390:return hermite(f,384,390,progress_r02(384),19.,(19.15-14.85)/72,0.)
+        if f<=418:return 19.
+        return hermite(f,418,500,19.,progress_r02(500),0.,.06)
+    if 675<f<756:
+        d1=(30.25-28.1)/36;d2=(34.2-30.25)/66
+        if f<694:return hermite(f,675,694,progress_r02(675),30.,d1,0.)
+        if f<=706:return 30.
+        return hermite(f,706,756,30.,progress_r02(756),0.,d2)
+    return progress_r02(f)
 def smooth(f,a,b): return m.smooth((f-a)/max(1,b-a))
 def ramp(f,a,b,c,d): return smooth(f,a,b)*(1-smooth(f,c,d))
 def pk(f,keys): return _smooth_keys(f,keys)
@@ -86,13 +102,22 @@ def ring(f,s):
 def handle(f,s):
     return module_anchor(f,s,42,.1,(20,-153))
 def rock(f,s):
-    q=pk(f,[(369,23.7),(385,22.5),(402,21.0),(419,19.3),(432,17.3)])
-    x,y=s.foot(q,.52)
-    return (x+30*smooth(f,402,432),y-45+125*smooth(f,405,432)-16*abs(math.sin((f-369)*.30))-75*ramp(f,385,402,402,417))
+    if f<=402:
+        q=pk(f,[(369,23.7),(385,22.5),(402,21.0),(419,19.3),(432,17.3)])
+        x,y=s.foot(q,.52)
+        return (x,y-45-16*abs(math.sin((f-369)*.30))-75*ramp(f,385,402,402,417))
+    # Same rock and same contact at F402; guide it down the near face,
+    # away from the hero's planted feet. It exits by gravity, not a backward roll.
+    x,y=rock(402,s);u=m.clamp((f-402)/43)
+    return (x+110*u+24*math.sin(math.pi*u),y+110*u+1040*u*u)
 def door_origin(s): return m.add(s.foot(32,0.05),(24,-8))
+def door_close(f): return smooth(f,684,700)
 def door_target(f,s):
-    x,y=door_origin(s); close=smooth(f,696,714)
-    return (x+.69*(-91-178*math.cos(close*math.pi)*.80),y-.69*190)
+    x,y=door_origin(s);close=door_close(f)
+    # Exact point on the V1 hinged leaf, closer to its hinge so the hero
+    # pushes forward rather than reaching behind his head.
+    leaf=-178*math.cos(close*math.pi);skew=24*math.sin(math.pi*close)+16*(1-close)
+    return (x+.69*(-91+leaf*.44),y+.69*(-205+skew*.24))
 def feet(p,s,k,lane=.5):
     # Explicit integer support anchors, only for interaction clips.
     m.set_foot(p,'near',s.foot(k,lane),1)
@@ -124,8 +149,40 @@ def brace(f,s,p,k,w,lean,drop,t1,t2):
     p=m.blend_pose(p,b,w)
     # Both anchored at full weight. Transition uses original pose blend.
     return p
+def tread_contact(s,k,lane=.43,along=.65):
+    # Same point of the same physical V1 tread, even during camera travel.
+    bl,br,fr,fl=s.tread(k)
+    return m.mix(m.mix(bl,fl,lane),m.mix(br,fr,lane),along)
+def gait_contacts(s,q,projected=True):
+    k=math.floor(q);u=q-k
+    t=m.smooth(m.clamp((u-.12)/.76))
+    foot=(lambda x:tread_contact(s,x)) if projected else (lambda x:s.foot(x))
+    a=foot(k);b=foot(k+2);planted=foot(k+1)
+    mobile=m.add(m.mix(a,b,t),(0,-52*math.sin(math.pi*t)))
+    near,far=(mobile,planted) if k%2==0 else (planted,mobile)
+    return {'near':near,'far':far}
+def adjust_feet(p,targets,weight):
+    # Preserve the V1 swing silhouette and straightness of the planted leg.
+    for side in ('near','far'):
+        delta=m.mul(m.sub(targets[side],p[side+'_foot']),weight)
+        for key in ('foot','ankle','toe'):
+            p[side+'_'+key]=m.add(p[side+'_'+key],delta)
+        p[side+'_knee']=m.add(p[side+'_knee'],m.mul(delta,.51))
+    return p
+def forward_target(p,target,limit=151):
+    # A new interaction must not stretch the original arms or reach backwards.
+    sh=p['shoulder'];dx,dy=m.sub(target,sh);dx=max(5.,dx)
+    d=math.hypot(dx,dy)
+    if d>limit:dx*=limit/d;dy*=limit/d
+    return m.add(sh,(dx,dy))
 def hero(f,s):
     p=gait(f,s)
+    if 384<=f<=500:
+        w=ramp(f,384,390,480,500)
+        adjust_feet(p,gait_contacts(s,progress(f)),w)
+    if 675<=f<=756:
+        w=ramp(f,675,684,744,756)
+        adjust_feet(p,gait_contacts(s,progress(f)),w)
     if 51<=f<=95:
         a=module_anchor(f,s,5,.50,(-16,-16))
         b=module_anchor(f,s,5,.15,(-10,-9))
@@ -134,26 +191,18 @@ def hero(f,s):
         a=module_anchor(f,s,13,.5,(28,-55))
         b=module_anchor(f,s,13,.18,(24,-65))
         p=brace(f,s,p,11,ramp(f,205,235,266,285),36,20,a,b)
-    if 389<=f<=402:
-        a=m.add(rock(f,s),(-40,-12));b=m.add(a,(4,-30))
-        p=brace(f,s,p,19,smooth(f,389,402),22,20,a,b)
-    if 402<f<=450:
-        # Deliberate stumble, then hand-supported rise; not reverse gait.
-        start=gait(402,s,q=19.45);end=gait(450,s,q=18.1)
-        hit=shape(start,(0,20),25);feet(hit,s,19)
-        a=m.add(rock(402,s),(-40,-12));reach(hit,a);hands(hit,a,m.add(a,(4,-30)))
-        low=deepcopy(end);feet(low,s,18)
-        low['hip']=m.add(s.foot(18.75),(-10,-82));low['shoulder']=m.add(low['hip'],(-70,-72));low['neck']=m.add(low['shoulder'],(-14,-17));low['head']=m.add(low['shoulder'],(-31,-46))
-        for side in ('near','far'): low[side+'_knee']=m.leg_knee(low['hip'],low[side+'_ankle'])
-        m.set_arm(low,'near',s.foot(17.95,.60),-1);m.set_arm(low,'far',m.add(low['shoulder'],(54,43)),1)
-        if f<=432:
-            w=smooth(f,402,432);p=m.blend_pose(hit,low,w)
-            # trailing foot takes one recovery step back before leading foot.
-            for side,aa,bb,t0,t1 in [('near',19,18,402,416),('far',20,19,416,432)]:
-                t=smooth(f,t0,t1);pt=m.mix(s.foot(aa),s.foot(bb),t)
-                m.set_foot(p,side,m.add(pt,(0,-38*math.sin(math.pi*t))))
-        else:
-            w=smooth(f,432,450);p=m.blend_pose(low,end,w)
+    if 389<=f<=443:
+        # The preferred F360..388 gait runs into a stable split stance:
+        # far foot remains on 19, near foot stays on 20. No step back.
+        w=ramp(f,389,402,416,443)
+        b=shape(p,(9*w,29*w),18*w)
+        # Rock reaches forearm at F402, then is deflected down the near wall.
+        aim=rock(min(f,406),s)
+        t1=forward_target(b,m.add(aim,(-43,-9)))
+        t2=forward_target(b,m.add(aim,(-36,-31)))
+        hands(b,t1,t2)
+        p=m.blend_pose(p,b,w)
+        # Shape modifies only the torso/limbs; original stance contacts remain.
     if 550<=f<=636:
         t1=m.add(p['shoulder'],(112,62));t2=m.add(t1,(-19,15))
         b=shape(p,(-16,24),-25);feet(b,s,25)
@@ -162,10 +211,14 @@ def hero(f,s):
             t=smooth(f,605,612);t1=m.mix(t1,m.add(b['shoulder'],(-5,40)),t);t2=m.mix(t2,m.add(b['shoulder'],(15,58)),t)
         hands(b,t1,t2)
         p=m.blend_pose(p,b,ramp(f,550,570,612,636))
-    if 686<=f<=731:
-        a=door_target(f,s); b=shape(p,(0,0),17)
-        feet(b,s,30);reach(b,a);m.set_arm(b,'near',a,-1)
-        p=m.blend_pose(p,b,ramp(f,686,696,714,731))
+    if 675<=f<=713:
+        # Walk into the interaction, finish forward step, stand on 30/31.
+        # Never assign a different pair of feet when blending the upper body.
+        w=ramp(f,675,684,700,713);b=deepcopy(p)
+        for key in ('shoulder','neck','head'):b[key]=m.add(b[key],(8*w,0))
+        a=forward_target(b,door_target(f,s))
+        m.set_arm(b,'near',a,-1)
+        p=m.blend_pose(p,b,w)
     if 870<=f<=994:
         b=shape(p,(-21,33),-58);feet(b,s,38)
         if f<889: a=m.mix(m.add(b['shoulder'],(-10,26)),m.add(b['shoulder'],(111,-18)),smooth(f,870,889))
@@ -175,6 +228,15 @@ def hero(f,s):
             a=m.add(b['shoulder'],(128-60*pull,30+38*pull))
         hands(b,a,m.add(a,(-28,14)))
         p=m.blend_pose(p,b,ramp(f,870,882,978,994))
+    if 770<=f<=882:
+        # Preserve phase/speed of V1 locomotion. Lock planted feet to tread
+        # geometry; the swing from step 38 toward missing step 40 is withheld.
+        q=min(progress(f),38.)
+        w=ramp(f,770,780,878,882)
+        proj=1-smooth(f,833,844)
+        normal=gait_contacts(s,q,False);actual=gait_contacts(s,q,True)
+        contacts={side:m.mix(normal[side],actual[side],proj) for side in normal}
+        adjust_feet(p,contacts,w)
     if f>=1078:
         b=gait(1090,s,q=45.25)
         feet(b,s,46)
@@ -221,7 +283,7 @@ def draw_module(c,s,f,first,count):
         c.line([a,b],'#272b39',8,layer=45.0);c.line([a,b],'#8a8294',4,layer=45.1)
         c.line([m.add(b,(-15,0)),m.add(b,(23,0))],'#b5a3c9',9,layer=45.2)
 def draw_rock(c,f,s):
-    if not 351<=f<=432:return
+    if not 351<=f<=445:return
     x,y=rock(max(369,f),s);ang=-(max(369,f)-369)*.105
     pts=[(math.cos(ang+i*math.tau/9)*r,math.sin(ang+i*math.tau/9)*r) for i,r in enumerate([47,54,46,52,50,47,53,49,51])]
     pts=[(x+a,y+b) for a,b in pts]
@@ -264,7 +326,7 @@ def draw_cable(c,f,s,h,e):
         cable(c,a,b,smooth(f,901,910));hook(c,b)
 def draw_shortcut(c,f,s):
     if not 666<=f<=773:return
-    x,y=door_origin(s);close=smooth(f,696,714)
+    x,y=door_origin(s);close=door_close(f)
     tc=TransformCanvas(c,x,y,scale=.69,layer=33)
     draw_door(tc,f,closed=close)
     # Replace the party opening, preserving V1 door frame and projected leaf.
