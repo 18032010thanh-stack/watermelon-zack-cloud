@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "episode_id": "EP01_DISCIPLINE_MOTIVATION",
-  "revision": "r08",
-  "stage": "AUTHORING_REVIEW_PENDING",
+  "revision": "r08b",
+  "stage": "G1_RETEST_PENDING",
   "visual_approval": "NOT_TESTED",
   "technical_pass": false,
   "audio_rights_status": "AUDIO_RELEASE_BLOCKED",
@@ -23,5 +23,12 @@
       "description": "R07 rejected. R08 perceptual quality and listening not yet verified."
     }
   ],
-  "next_action": "Inspect native still pairs and motion proofs; no final native before gates pass."
+  "next_action": "G1b inspect revised stills, then G2 action proof and G3 preview if appropriate; actual listening remains NOT_TESTED.",
+  "prior_revision": "r08",
+  "prior_review": {
+    "G1_stills": "FAIL",
+    "run_id": 48953430276,
+    "commit": "93177e09af9eb3d23a31fb37a5f9cbee8ea219ab",
+    "evidence": "12 native beauty/no-FX pairs inspected; chain grip too high, partial overlaps, clock catch and final tumble need repairs."
+  }
 }

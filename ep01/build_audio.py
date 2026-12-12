@@ -505,7 +505,7 @@ def run(args):
                  onset_offset_samples=onset_offset,asset_sha256=sha(assets/(q["asset"]+".wav")))
     combined=sum(stems.values())
     measured_peak=float(np.max(np.abs(resample_poly(combined,4,1,axis=0))))
-    trim=min(1.0,db(-1.6)/max(1e-8,measured_peak))
+    trim=min(db(2.0),db(-1.6)/max(1e-8,measured_peak))
     for name in stems:
         stems[name]*=trim
     combined*=trim
@@ -534,9 +534,9 @@ def run(args):
     if args.reference:
         ref=Path(args.reference).resolve()
         music=read_audio(ref)
-        music_gain=db(-2.3)
+        music_gain=db(1.0)
         # Mild smooth peak compression; no time change.
-        music=np.tanh(music*1.4)/1.4
+        music=np.tanh(music*1.1)/1.1
         duck=np.ones(N)
         bong_frame=next(q["frame"] for q in cue_list if q["id"]=="clock_BONG")
         center=round(bong_frame/FPS*SR)
@@ -547,6 +547,12 @@ def run(args):
         duck[c:d]=np.linspace(db(-6),1,d-c)
         music*=music_gain*duck[:,None]
         private=music+combined
+        # Bounded soft saturation to restore average energy, not arbitrary
+        # clipping or a single +6.8 dB gain. Preserve SFX/musical timing.
+        target=db(-12.5)
+        current=np.sqrt(np.mean(np.mean(private,axis=1)**2))
+        drive=min(db(4.0),max(1.0,target/max(1e-8,current)))
+        private=np.tanh(private*drive/0.94)*0.94
         peak=float(np.max(np.abs(resample_poly(private,4,1,axis=0))))
         private_gain=min(1.0,db(-1.4)/max(1e-8,peak))
         private*=private_gain
@@ -562,12 +568,12 @@ def run(args):
         stats["PRIVATE_MUSIC_REFERENCE_NOT_CLEAN"]=audio_stats(music*private_gain)
         source_ref={"file_name":ref.name,"sha256":sha(ref),"edit_start_s":0,"duration_s":DURATION,
                     "generation_revision":args.revision,
-                    "gain_db":-2.3,"clean_music":False,"tempo_changed":False,"time_stretch":False,
+                    "gain_db":1.0,"clean_music":False,"tempo_changed":False,"time_stretch":False,
                     "private_only":True,"publication_rights":"UNVERIFIED",
                     "legacy_sfx_presence":"POSSIBLE_NOT_LISTENED","music_identity":"ATTRIBUTION_IDENTIFIED_EXACT_AUDIO_MATCH_UNVERIFIED",
                     "music_provenance_file":"audio/MUSIC_PROVENANCE.json","clean_recording_edit_start_s":None,
                     "gag_duck":{"contact_frame":bong_frame,"attack_ms":20,"hold_ms":140,"release_ms":180,"depth_db":6},
-                    "additional_mix_attenuation_db":round(20*math.log10(private_gain),4)}
+                    "soft_limiter_drive_db":round(20*math.log10(drive),4),"additional_mix_attenuation_db":round(20*math.log10(private_gain),4)}
     receipt={"episode_id":"EP01_DISCIPLINE_MOTIVATION","revision":args.revision,
              "format":{"sample_rate":SR,"channels":2,"samples":N,"duration_s":DURATION,"fps":FPS,"frame_count":FRAME_COUNT},
              "cue_count":len(cue_list),"cue_status":"IMPLEMENTED_NOT_LISTENED",

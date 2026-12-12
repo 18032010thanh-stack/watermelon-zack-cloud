@@ -3,7 +3,7 @@ FPS = 30
 FRAME_COUNT = 1107
 TASK_ID = 'stair-forward-ep01-20261211'
 BRANCH = 'stair-forward-ep01-20261211'
-REVISION = 'r08'
+REVISION = 'r08b'
 SEED = 411201
 EVENTS = {
     'trophy_touch': 128,

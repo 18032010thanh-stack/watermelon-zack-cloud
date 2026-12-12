@@ -30,6 +30,8 @@ def layout_labels(c, state, frame):
         hx,hy=c.point(a['pose']['head']);r=32*c.zoom
         heads[name.upper()]=(hx,hy)
         body_boxes.append((hx-r,hy-r,hx+r,hy+r))
+        sx,sy=c.point(a['pose']['shoulder']);ix,iy=c.point(a['pose']['hip']);t=14*c.zoom
+        body_boxes.append((min(sx,ix)-t,min(sy,iy)-t,max(sx,ix)+t,max(sy,iy)+t))
     for name,prop in state.get('props',{}).items():
         seq=prop if isinstance(prop,list) else [prop]
         for q in seq:
@@ -43,7 +45,7 @@ def layout_labels(c, state, frame):
     for q in list(c.commands):
         if q['kind']!='text' or q['text'] not in LABELS:continue
         hx,hy=heads.get(q['text'],(-10000,-10000))
-        if not (0<hx<1080 and 0<hy<1920):c.commands.remove(q);continue
+        if not (35<hx<1045 and 0<hy<1920):c.commands.remove(q);continue
         q['size']=36
         w,h=_font_dimensions(q['text'],q['size']);w+=6;h+=6
         x=max(22+w/2,min(1010-w/2,hx));origin=hy-55*c.zoom-12

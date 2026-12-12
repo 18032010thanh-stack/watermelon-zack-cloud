@@ -1,8 +1,8 @@
 {
   "task_id": "stair-forward-ep01-20261211",
   "episode_id": "EP01_DISCIPLINE_MOTIVATION",
-  "episode_revision": "r08",
-  "request_id": "g1-r08-v1-retarget",
+  "episode_revision": "r08b",
+  "request_id": "g1-r08b-retest",
   "stage": "stills",
   "task_scope": "full_production",
   "authorization_source": "Current user request to plan and make EP01 with all Master V3 rules.",
@@ -20,35 +20,35 @@
   "max_parallel": 4,
   "matrix": [
     {
-      "id": "g1r08-00",
+      "id": "g1r08b-00",
       "frames": [
         24,
-        128,
-        230
+        208,
+        464
       ]
     },
     {
-      "id": "g1r08-01",
+      "id": "g1r08b-01",
       "frames": [
-        285,
-        516,
-        638
-      ]
-    },
-    {
-      "id": "g1r08-02",
-      "frames": [
+        638,
         680,
-        720,
-        836
+        720
       ]
     },
     {
-      "id": "g1r08-03",
+      "id": "g1r08b-02",
       "frames": [
-        892,
+        805,
+        836,
+        892
+      ]
+    },
+    {
+      "id": "g1r08b-03",
+      "frames": [
         918,
-        933
+        933,
+        1017
       ]
     }
   ],

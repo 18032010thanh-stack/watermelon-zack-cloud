@@ -39,13 +39,13 @@ PROGRESS_KEYS = [
 MOTIVATION_OFFSETS = [
     (0,-2.5),(18,-1.1),(38,1.2),(58,3.25),(75,3.0),(100,3.05),
     (128,3.15),(145,2.7),(165,2.35),(190,2.0),(204,1.5),
-    (208,1.25),(220,-1.0),(230,-1.7),(250,-1.7),(275,-1.5),(295,-1.1),
+    (208,.90),(220,-1.0),(230,-1.7),(250,-1.7),(275,-1.5),(295,-1.1),
     (310,-1.25),(338,1.7),(360,1.75),(395,-.1),(425,-2.1),(450,-2.0),
     (480,.9),(500,1.5),(510,1.4),(516,1.55),(540,.5),(560,-.1),
     (575,-2.1),(600,-2.4),(619,-1.85),(638,-2.7),(660,-2.0),
     (678,-2.0),(695,-2.65),(710,-2.45),(720,-2.50),(730,-2.1),
-    (740,-1.7),(756,-1.5),(780,1.5),(805,1.5),(836,1.65),(855,1.75),
-    (880,1.8),(892,2.0),(906,2.05),(918,1.9),(933,1.8),(960,1.65),
+    (740,-1.7),(756,-1.5),(780,1.5),(805,2.65),(836,2.75),(855,1.75),
+    (880,2.35),(892,2.85),(906,2.90),(918,2.15),(933,1.40),(960,1.65),
     (984,1.55),(1013,1.7),(1030,1.8),(1050,1.8),(1107,1.8),
 ]
 
@@ -237,8 +237,8 @@ def _clock_stair_fall(f,stage,normal,normal_feet):
 def _actor_core(frame,stage):
     f=float(frame)
     hp=actor_progress(f,'discipline');mp=actor_progress(f,'motivation');dp=actor_progress(f,'distraction')
-    hl=keys(f,[(0,.96),(75,.88),(160,.76),(208,.61),(255,.83),(480,.68),(516,.60),(540,.80),(600,.66),(720,.66),(780,.80),(855,.82),(960,.82),(1013,.61),(1050,.81)],True)
-    ml=keys(f,[(0,.01),(75,.02),(160,.04),(208,.22),(255,.03),(360,.04),(480,.07),(516,.28),(540,.04),(600,.12),(720,.12),(780,.04),(855,.03),(960,.04),(1013,.15),(1050,.03)],True)
+    hl=keys(f,[(0,.96),(75,.88),(160,.76),(208,.77),(215,.86),(255,.86),(360,.95),(450,.97),(475,.92),(480,.86),(516,.60),(540,.80),(600,.66),(720,.66),(780,.80),(855,.82),(960,.82),(1013,.61),(1050,.81)],True)
+    ml=keys(f,[(0,.01),(75,.02),(160,.04),(208,.11),(215,.02),(255,.03),(360,.01),(450,.01),(475,.01),(480,.07),(516,.28),(540,.04),(600,.12),(720,.12),(780,.04),(855,.03),(960,.04),(1013,.15),(1050,.03)],True)
     dl=keys(f,[(0,.32),(958,.32),(980,.88),(1013,.88),(1050,.6)],True)
     h,hfeet=_gait(f,stage,hp,hl)
     m,mfeet=_gait(f,stage,mp,ml,energy=1.18 if f<128 else .87)
@@ -382,7 +382,8 @@ def _actor_core(frame,stage):
             if q['side']=='far' and lift>.001:q.update(phase='chain_lift',step=None,anchor=lifted_foot)
         lower=smooth((f-644)/19)*(1-smooth((f-712)/15))
         h=_reshape(h,lean=-.14*lower,crouch=38*lower)
-        shared=mix(add(m['shoulder'],(83,-20)),add(h['shoulder'],(-55,52)),.5)
+        shared=mix(add(m['shoulder'],(68,48)),add(h['shoulder'],(-66,64)),.5)
+        shared=add(shared,(0,8*yank-18*heave))
         reach=smooth((f-578)/22)*(1-smooth((f-756)/14))
         _aim(h,shared,reach,'near',bend=-1);_aim(m,shared,reach,'near',bend=1)
         _aim(m,add(m['shoulder'],(-75,80-60*yank)),.75*pull,'far',bend=-1)
@@ -476,8 +477,8 @@ def _actor_core(frame,stage):
     if f>=1013:
         fall=clamp((f-1013)/37)
         pivot=d['hip']
-        d=bm.rotate_pose(d,math.degrees(-fall*math.pi*2.25),pivot)
-        d=bm.move_pose(d,(-30*fall,40*fall+180*fall*fall))
+        d=bm.rotate_pose(d,math.degrees(fall*math.pi*2.25),pivot)
+        d=bm.move_pose(d,(25*fall,70*fall+180*fall*fall))
         grounded['distraction']=False
         for q in dfeet:q['phase']='airborne'
     actors={
@@ -535,7 +536,7 @@ def _clock_state(f,stage,actors):
 def _npc_states(f,stage):
     result=[]
     if not 251<=f<=382:return result
-    definitions=[('npc_left',-2.6,.94,.79,'#548487','#344B59',0),
+    definitions=[('npc_left',-4.0,.94,.79,'#548487','#344B59',0),
                  ('npc_high',6.3,.02,.77,'#9B705D','#553945',1),
                  ('npc_right',8.1,.92,.83,'#557367','#304840',2)]
     for i,(name,off,lane,size,shirt,pants,hair) in enumerate(definitions):
@@ -572,7 +573,7 @@ def scene_state(frame,stage):
     }
     chain_a=_chain_origin(stage)
     chain_b=m['far_ankle']
-    break_point=h['far_hand'] if 660<=f<=720 else mix(chain_a,chain_b,.96)
+    break_point=mix(mix(chain_a,chain_b,.96),h['far_hand'],smooth((f-646)/22))
     if f>720:
         s720=_stage_at(stage,720)
         release_actors=_actor_core(720,s720)
@@ -583,8 +584,16 @@ def scene_state(frame,stage):
                     'impact_frame':720,'attach_frame':560,'age':max(0,f-720),'broken':f>=720,
                     'tension':keys(f,[(540,0),(560,.6),(575,.98),(600,.63),(616,1),(638,.98),(648,.58),(676,.98),(695,.94),(705,.65),(719,1),(720,0)],True),
                     'source':d['far_hand']}
+    shadow_h=h['near_hand'];shadow_m=m['near_hand']
+    if f<805:
+        approach=1-smooth((f-780)/25)
+        shift=(156*approach,-35*approach)
+        shadow_h=add(shadow_h,shift);shadow_m=add(shadow_m,shift)
+    elif f>836:
+        shadow_h=_screen(_point_at(stage,836,'discipline','near_hand'),stage)
+        shadow_m=_screen(_point_at(stage,836,'motivation','near_hand'),stage)
     props['shadow']={'id':'shadow_arm','visible':780<=f<870,'opacity':smooth((f-780)/13),
-                    'contact_point':h['near_hand'],'support_point':m['near_hand'],'origin':d['far_hand'],
+                    'contact_point':shadow_h,'support_point':shadow_m,'origin':d['far_hand'],
                     'impact_frame':836,'age':max(0,f-836),'phase':'push' if f<836 else 'dissolve'}
     obstacles=[]
     for idx,hit,kind in [(0,285,'wood'),(1,310,'stone'),(2,338,'metal')]:
@@ -680,7 +689,7 @@ def draw_characters(canvas,frame,stage,state=None):
 if __name__=='__main__':
     import json
     from stage import Stage
-    frames=[0,58,128,208,230,285,310,338,450,516,600,660,720,756,805,836,878,897,929,946,984,1013,1050,1106]
+    frames=[0,58,128,208,230,285,310,338,450,516,600,660,720,756,805,836,878,CLOCK_CATCH,CLOCK_RETURN,CLOCK_HIT,984,1013,1050,1106]
     checks=[]
     for f in frames:
         s=Stage(f,progress=root_progress(f));st=scene_state(f,s)
