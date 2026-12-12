@@ -1,8 +1,5 @@
 name: The Drill - full episode scene review R3
 on:
-  push:
-    branches: [kay-the-drill-production-20261212]
-    paths: ['the_drill/episode.py','.github/workflows/the-drill-episode-review.yml']
   workflow_dispatch:
 permissions:
   contents: read

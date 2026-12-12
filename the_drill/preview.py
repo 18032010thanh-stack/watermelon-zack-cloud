@@ -117,7 +117,7 @@ def drill_model(name):
                     shift=[-.09,0,.09][edge]+(-.035 if side==0 else .035)
                     vs.append((148*fx,r*math.cos(th+shift),r*math.sin(th+shift)))
             for j in range(N-1):fs.append((j*2,j*2+1,j*2+3,j*2+2))
-            me=bpy.data.meshes.new('HelicalCutter');me.from_pydata(vs,[],fs);me.update();ob=bpy.data.objects.new('HelicalCutter',me);bpy.context.collection.objects.link(ob);apply_color(ob,['#1D2731','#A3B0BD','#E0E5EB'][edge])
+            me=bpy.data.meshes.new('HelicalCutter');me.from_pydata(vs,[],fs);me.update();ob=bpy.data.objects.new('HelicalCutter',me);bpy.context.collection.objects.link(ob);apply_color(ob,['#1D2731','#A3B0BD','#C6D0DA'][edge])
     rotor=group('Rotating_Drill_X',[o for o in bpy.data.objects if o not in start]);rotor.location=(cx,cy,cz)
     # Additional recognizable safety details
     bevelbox('StatusPanel',-109,217,45,24,'#2B323B',80);rect('AmberLamp',-102,223,30,10,'#EB813A',81)
