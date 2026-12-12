@@ -312,6 +312,7 @@ def cues_base():
     cue("chain_drop_2",737,"chain_links_fall_rattle","IMPACT","chain_drop",-25,-.55)
     cue("rescue_recovery",748,"motivation_recovery","FOLEY","breath",-30,.0)
     cue("hand_release",756,"rescue_hand_release","FOLEY","scuff",-29,-.1)
+    cue("recovery_hop_air",759,"motivation_recovery_hop","FOLEY","whoosh",-20,.12)
     cue("shadow_summon",784,"shadow_spawn","MAGIC","summon",-21,.5)
     cue("shadow_pressure",795,"shadow_push","MAGIC","shadow_pressure",-19,.3)
     cue("shadow_block",805,"shadow_block_contact","IMPACT","body_hit",-13,.05)
@@ -332,6 +333,7 @@ def cues_base():
         "Loose clock mechanism rattles during fall; no ground-contact cue without a landing event")
     cue("distraction_last_swing",979,"distraction_last_attack","FOLEY","whoosh",-21,.4)
     cue("motivation_last_block",984,"motivation_final_block","IMPACT","body_hit",-13,.1)
+    cue("partner_clear_hop_air",991,"motivation_clear_push_corridor","FOLEY","whoosh",-21,.25)
     cue("discipline_push_air",1008,"discipline_final_push","FOLEY","whoosh",-18,.1)
     cue("discipline_final_push",1013,"discipline_final_push_contact","IMPACT","body_hit",-10,.2)
     for i,(frame,gain,pan) in enumerate(((1024,-18,.1),(1033,-22,-.25),(1043,-27,-.65))):

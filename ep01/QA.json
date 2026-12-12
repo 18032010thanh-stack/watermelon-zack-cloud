@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "episode_id": "EP01_DISCIPLINE_MOTIVATION",
-  "revision": "r08b",
-  "stage": "G1_RETEST_PENDING",
+  "revision": "r08c",
+  "stage": "G2_PROOFS_PENDING",
   "visual_approval": "NOT_TESTED",
   "technical_pass": false,
   "audio_rights_status": "AUDIO_RELEASE_BLOCKED",
@@ -23,12 +23,25 @@
       "description": "R07 rejected. R08 perceptual quality and listening not yet verified."
     }
   ],
-  "next_action": "G1b inspect revised stills, then G2 action proof and G3 preview if appropriate; actual listening remains NOT_TESTED.",
-  "prior_revision": "r08",
+  "next_action": "Inspect exact R08c rendered motion and still comparisons, then full preview only if justified. Do not start G4 until actual audiovisual review passes.",
+  "prior_revision": "r08b",
   "prior_review": {
     "G1_stills": "FAIL",
     "run_id": 48953430276,
     "commit": "93177e09af9eb3d23a31fb37a5f9cbee8ea219ab",
     "evidence": "12 native beauty/no-FX pairs inspected; chain grip too high, partial overlaps, clock catch and final tumble need repairs."
+  },
+  "prior_review_b": {
+    "run_id": 48953971727,
+    "commit": "a72bfd1077596178fcda37133a917a29cd818734",
+    "status": "render dispatched; visual review pending"
+  },
+  "numerical_checks_c": {
+    "head_head_minimum_px": 85.14,
+    "head_vs_torso_under_40_px_frames": 8,
+    "remaining_frames": "206-213; mirror intentional shoulder intervention requires visual inspection",
+    "r08b_head_torso_under_40_frames": 102,
+    "root_final_step": 45.25,
+    "clock_contact_frame": 918
   }
 }

@@ -40,13 +40,13 @@ MOTIVATION_OFFSETS = [
     (0,-2.5),(18,-1.1),(38,1.2),(58,3.25),(75,3.0),(100,3.05),
     (128,3.15),(145,2.7),(165,2.35),(190,2.0),(204,1.5),
     (208,.90),(220,-1.0),(230,-1.7),(250,-1.7),(275,-1.5),(295,-1.1),
-    (310,-1.25),(338,1.7),(360,1.75),(395,-.1),(425,-2.1),(450,-2.0),
-    (480,.9),(500,1.5),(510,1.4),(516,1.55),(540,.5),(560,-.1),
+    (310,-1.45),(338,-1.8),(360,-1.8),(395,-2.0),(425,-2.1),(450,-2.2),
+    (480,-2.0),(500,-2.0),(510,-2.45),(516,-2.40),(540,-1.9),(560,-2.0),
     (575,-2.1),(600,-2.4),(619,-1.85),(638,-2.7),(660,-2.0),
     (678,-2.0),(695,-2.65),(710,-2.45),(720,-2.50),(730,-2.1),
     (740,-1.7),(756,-1.5),(780,1.5),(805,2.65),(836,2.75),(855,1.75),
     (880,2.35),(892,2.85),(906,2.90),(918,2.15),(933,1.40),(960,1.65),
-    (984,1.55),(1013,1.7),(1030,1.8),(1050,1.8),(1107,1.8),
+    (984,1.55),(994,2.1),(1000,3.5),(1007,4.9),(1013,5.0),(1030,3.0),(1050,1.8),(1107,1.8),
 ]
 
 DISTRACTION_OFFSETS = [
@@ -353,7 +353,7 @@ def _actor_core(frame,stage):
         if 508<=f<=533:
             support=add(m['shoulder'],(-7,22))
             support_body=trip*smooth((f-508)/5)
-            h=_reshape(h,hip=(12*support_body,0),lean=.1*support_body)
+            h=_reshape(h,hip=(-14*support_body,0),lean=-.12*support_body)
             _aim(h,support,pulse(f,508,516,533),'near',bend=1)
 
     # Multi-beat chain struggle. The actual V1 pull_group/rear_grapple/uppercut
@@ -402,6 +402,14 @@ def _actor_core(frame,stage):
             m=_reshape(m,lean=.25*recoil,crouch=-14*recoil)
             _aim(m,shared,reach,'near',bend=1)
 
+    # Released Motivation clears two treads during recovery. This brief
+    # lift keeps the newly separated silhouettes readable while changing lanes.
+    if 759<=f<=783:
+        u=(f-759)/24;lift=118*math.sin(math.pi*u)
+        m=bm.move_pose(m,(0,-lift))
+        if 0<u<1:
+            grounded['motivation']=False
+            for q in mfeet:q['phase']='airborne'
     # Shadow arm resisted by separately planted actors; support at another height.
     if 786<=f<=849:
         strain=smooth((f-786)/19)*(1-smooth((f-836)/13))
@@ -466,6 +474,14 @@ def _actor_core(frame,stage):
         _aim(m,contact,attack,'near',bend=1)
         _aim(d,contact,attack,'far',bend=-1)
         _aim(m,add(m['shoulder'],(43,93)),attack,'far',bend=1)
+    if 991<=f<=1016:
+        # Step clear after the partner block; briefly unload both feet as
+        # Motivation moves to the next tread, leaving the push corridor open.
+        u=(f-991)/25;lift=96*math.sin(math.pi*u)
+        m=bm.move_pose(m,(0,-lift))
+        if 0<u<1:
+            grounded['motivation']=False
+            for q in mfeet:q['phase']='airborne'
     if 1001<=f<=1024:
         push=pulse(f,1001,1013,1024)
         h=_clip(h,'push_door_85',f,1001,1013,1024,76,85,93,1.,True)
