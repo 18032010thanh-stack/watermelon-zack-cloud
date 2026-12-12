@@ -11,11 +11,11 @@ W,H=1080,205
 S=.58
 WHITE='#F7F7F7'; FAR='#D4D4D4'; BLACK='#020305'; ORANGE='#FF9147'; KGRAY='#535B68'
 POSES=[
- dict(name='01_relaxed',title='Relaxed',lean=-7,head=-3,thigh=[190,211],shin=[-88,-72],hands=[(-39,-3),(15,-1)],elbows=[-1,1]),
- dict(name='02_lean_back',title='Lean back',lean=18,head=-5,thigh=[189,204],shin=[-113,-81],hands=[(-25,-7),(29,-3)],elbows=[-1,1]),
- dict(name='03_thoughtful',title='Thoughtful',lean=-24,head=-4,thigh=[187,209],shin=[-92,-78],hands=[(-48,62),(-38,-4)],elbows=[1,-1]),
- dict(name='04_crossed_ankles',title='Crossed ankles',lean=-2,head=0,thigh=[189,204],shin=[-69,-124],hands=[(-26,-3),(-14,4)],elbows=[-1,1]),
- dict(name='05_one_leg_extended',title='One leg extended',lean=9,head=-3,thigh=[183,216],shin=[-141,-79],hands=[(-32,-1),(20,-2)],elbows=[-1,1]),
+ dict(name='01_relaxed',title='Relaxed',lean=-11,head=-2,thigh=[190,211],shin=[-92,-72],hands=[(-29,1),(10,0)],elbows=[-1,1]),
+ dict(name='02_lean_back',title='Lean back',lean=14,head=-5,thigh=[186,204],shin=[-114,-82],hands=[(-22,1),(10,0)],elbows=[-1,1]),
+ dict(name='03_thoughtful',title='Thoughtful',lean=-31,head=-7,thigh=[155,209],shin=[-86,-78],hands=[(-54,70),(10,0)],elbows=[1,1]),
+ dict(name='04_crossed_ankles',title='Crossed ankles',lean=-6,head=1,thigh=[189,204],shin=[-69,-124],hands=[(-35,4),(-12,2)],elbows=[-1,1]),
+ dict(name='05_one_leg_extended',title='One leg extended and wave',lean=6,head=-3,thigh=[187,210],shin=[-151,-80],hands=[(-45,100),(10,0)],elbows=[1,1]),
 ]
 def rgba(h):
     h=h.lstrip('#')
@@ -46,8 +46,8 @@ def label(name,txt,x,y,height,color,z,align='LEFT',maxw=None):
     ob.location=(x,y,z);ob.color=rgba(color)
     bpy.context.view_layer.update()
     k=height/max(ob.dimensions.y,.001)
-    if maxw:k=min(k,maxw/max(ob.dimensions.x,.001))
-    ob.scale=(k,k,k)
+    kx=min(k,maxw/max(ob.dimensions.x,.001)) if maxw else k
+    ob.scale=(kx,k,k)
     bpy.context.view_layer.update()
     return ob
 def point(p,l,ang):
@@ -72,8 +72,8 @@ def build_pose(p,cx,cy,scale=S):
     legs=[]
     arms=[]
     for i in range(2):
-        knee=point(hip,48,p['thigh'][i]);ankle=point(knee,48,p['shin'][i]);legs.append((hip,knee,ankle))
-        wrist=Vector(p['hands'][i]);elbow,wrist=ik(shoulder,wrist,38,36,p['elbows'][i]);arms.append((shoulder,elbow,wrist))
+        knee=point(hip,48,p['thigh'][i]);ankle=point(knee,48,p['shin'][i]);toe=point(ankle,8,190 if p['shin'][i] > -100 else 170);legs.append((hip,knee,ankle,toe))
+        wrist=Vector(p['hands'][i]);elbow,wrist=ik(shoulder,wrist,44,43,p['elbows'][i]);arms.append((shoulder,elbow,wrist))
     limb('FarLeg',legs[1],FAR,3)
     limb('FarArm',arms[1],FAR,4)
     limb('Torso',[hip,shoulder],WHITE,5)
@@ -114,8 +114,8 @@ def draw_header(p):
     rect('BottomRule',0,0,W,2,'#2A2D35',.2)
     rect('OrangeRule',30,29,6,153,ORANGE,.3)
     # Preserve main/subtitle, no "MINDSET TEST 01".
-    label('MainTitle','THE SHREDDER',53,91,56,ORANGE,1,maxw=790)
-    label('Subtitle','4 MINDSETS. 1 THREAT.',55,43,26,'#EDEDF0',1,maxw=785)
+    label('MainTitle','THE SHREDDER',53,91,56,ORANGE,1,maxw=560)
+    label('Subtitle','4 MINDSETS. 1 THREAT.',55,43,26,'#EDEDF0',1,maxw=380)
     label('ChannelWordmark','Kay',956,164,35,WHITE,1,align='CENTER',maxw=105)
     # K is a graphic seat. The hip is just above the top of its vertical stem.
     # Mesh construction yields exact contact and is not an image texture.
