@@ -1,0 +1,96 @@
+name: Kay EP01 V5 full restyle from approved Blender render
+on:
+  push:
+    branches: [kay-ep01-full-v5-20261212]
+    paths: ['kay_full/**', '.github/workflows/kay-ep01-full-v5.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: kay-ep01-full-v5
+  cancel-in-progress: false
+jobs:
+  restyle:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/kay-ep01-full-v5-20261212'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - start: 0
+            end: 627
+            count: 628
+            artifact: 16544487506
+            zipsha: a5d2b1850ac6cd50997e7ec0cde13129a81127f86926661fabafe29738a2ade0
+            videosha: 91c43dfc69db9680bfb2d914bc3736bcb0b9b109f0fa9fa4c1046a54bd1f5239
+          - start: 628
+            end: 1255
+            count: 628
+            artifact: 16545141445
+            zipsha: 81bec72506bd7168ef4f72bc3217ba34a44f693113866dafbdcfb69be9199d4c
+            videosha: 848f6ffc6343b647efbf282ddf7ed09946bb002c2ef487c924a5c59dc586593a
+          - start: 1256
+            end: 1883
+            count: 628
+            artifact: 16543734592
+            zipsha: 0a63bebb6be8a619cd3dfbfad48a8480df6bf90587d9f5f2ef637f79870757c7
+            videosha: 704828b933c2141f50b475090e61f7c23b6726af63ebfaafa6dd3ae3dd924c63
+          - start: 1884
+            end: 2507
+            count: 624
+            artifact: 16544753571
+            zipsha: 2fb73bc5d57f015ee0c5a0c3b05a80c5bd89972935bd3f3a4e53adeab631c3b2
+            videosha: ae05427a2674fdd1974d515a084d37ed6af64ded3a78c6fd1b78463fb632e529
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Verify original render identity and selected V5 Blender header
+        run: |
+          test -f shredder/render/render_mesh.py
+          test -f shredder/qa/final_assembly_manifest.json
+          echo 'a664c3f384f9c1bb6277066a06fc12b40adf5f7ccdb42a75665e44c83e30cb05  kay_mascot/previews/header_05_one_leg_extended.png' | sha256sum -c -
+      - name: Restore exact lossless output from EP01 Blender run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ matrix.artifact }}
+        run: |
+          curl -fLsS --retry 3 --retry-all-errors -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" -o ep01.zip
+          echo '${{ matrix.zipsha }}  ep01.zip' | sha256sum -c -
+          python3 kay_full/verify_old.py ep01.zip ${{ matrix.start }} ${{ matrix.end }} ${{ matrix.videosha }}
+          rm ep01.zip
+      - name: Install lightweight post-render pipeline
+        run: |
+          test -f /usr/share/fonts/truetype/lato/Lato-Black.ttf || (sudo apt-get update -qq && sudo apt-get install -y fonts-lato)
+          python3 -m venv .kayenv
+          .kayenv/bin/pip install --disable-pip-version-check --quiet numpy==2.2.6 opencv-python-headless==4.12.0.88 Pillow==11.3.0
+      - name: Render Kay layout for every approved Blender frame
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          .kayenv/bin/python kay_full/restyle.py --input verified_input/source.mp4 --header kay_mascot/previews/header_05_one_leg_extended.png --output output/part.mp4 --start ${{ matrix.start }} --frames ${{ matrix.count }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: kay-v5-shard-${{ matrix.start }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 7
+  assemble:
+    needs: restyle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Retrieve and validate only this run's shards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'kay-v5-shard-*' --dir kay_shards
+          python3 kay_full/assemble.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: KAY_EP01_V5_FULL_SILENT_VERIFIED
+          path: kay_final/
+          if-no-files-found: error
+          retention-days: 14
