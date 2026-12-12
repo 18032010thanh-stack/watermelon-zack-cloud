@@ -20,14 +20,11 @@
       0.64
     ],
     "brand": "not applied",
-    "review": "R01 summit rooflines were largely obscured by the stair mass. Static distant/middle skyline projection offsets were recalibrated across the entire timeline; all building heights remain fixed below the summit. Sky banding and hard elliptical clouds were reduced. This revision is a six-frame targeted verification, not full render."
+    "review": "R03 ending lighting only: animated world-anchored landing pool, soft continuous Blender emission-shader shafts, warm stone edge and sparse dust. R02 city and original character motion preserved. 32 samples, 3 native stills, not full video."
   },
   "requested_frames": [
-    0,
-    300,
-    750,
-    870,
-    1080,
+    1050,
+    1070,
     1089
   ],
   "quality": "1080x1920, Blender Cycles CPU 16 samples. Stills only, not a full video."

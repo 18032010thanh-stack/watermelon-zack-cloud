@@ -96,6 +96,9 @@ def draw_background(stage,c):
     zen=mix('#20344b','#344b65',day*.38)
     horizon=mix('#8195a4','#e0b39a',.32+.62*day)
     low=mix('#60798c','#a99693',day*.48)
+    finale=smooth((stage.frame-1032)/48.)
+    zen=mix(zen,'#182b43',.32*finale)
+    horizon=mix(horizon,'#b58d80',.19*finale)
     for i in range(192):
         t=(i+.5)/192
         col=mix(zen,horizon,smooth(t/.65)) if t<.65 else mix(horizon,low,smooth((t-.65)/.35))

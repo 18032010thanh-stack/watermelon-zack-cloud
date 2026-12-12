@@ -1,35 +1,32 @@
 {
   "schema_version": 1,
   "task_id": "discipline-stair-20261211",
-  "request_id": "summit-dawn-stills-r02",
+  "request_id": "summit-dawn-ending-r03",
   "stage": "stills",
   "reference_sha256": "60daf1dc799d2a551fc5537a9dcc15e79a811c395009470425843bf305fa5605",
   "width": 1080,
   "height": 1920,
   "fps": 30,
   "frame_count": 1107,
-  "samples": 16,
+  "samples": 32,
   "seed": 20261211,
   "max_parallel": 3,
   "matrix": [
     {
-      "id": "reveal-a",
+      "id": "light-approach",
       "frames": [
-        0,
-        300
+        1050
       ]
     },
     {
-      "id": "reveal-b",
+      "id": "light-near",
       "frames": [
-        750,
-        870
+        1070
       ]
     },
     {
-      "id": "reveal-c",
+      "id": "light-final",
       "frames": [
-        1080,
         1089
       ]
     }

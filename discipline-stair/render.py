@@ -84,6 +84,53 @@ class BlenderCanvas:
             gain=ns.new('ShaderNodeMath');gain.operation='MULTIPLY';gain.inputs[1].default_value=cmd['opacity']/(1-math.exp(-4));lk.new(cut.outputs[0],gain.inputs[0])
             lk.new(gain.outputs[0],mx.inputs[0]);lk.new(tr.outputs[0],mx.inputs[1]);lk.new(em.outputs[0],mx.inputs[2]);lk.new(mx.outputs[0],out.inputs['Surface'])
             mats.append(m);self.materials.append(m);return len(mats)-1
+        def soft_light_material(cmd):
+            # Geometry.Position in the same image plane as all V1 primitives.
+            # Convert back to screen pixels and evaluate continuous masks.
+            m=bpy.data.materials.new('SummitLight_'+cmd['mode']);m.use_nodes=True
+            ns=m.node_tree.nodes;ns.clear();lk=m.node_tree.links
+            out=ns.new('ShaderNodeOutputMaterial');em=ns.new('ShaderNodeEmission')
+            em.inputs['Color'].default_value=(*[srgb_to_linear(v) for v in rgb(cmd['color'])],1)
+            em.inputs['Strength'].default_value=1
+            tr=ns.new('ShaderNodeBsdfTransparent');mx=ns.new('ShaderNodeMixShader')
+            pos=ns.new('ShaderNodeNewGeometry');sep=ns.new('ShaderNodeSeparateXYZ')
+            lk.new(pos.outputs['Position'],sep.inputs[0])
+            def op(kind,a,b=None,clamp=False):
+                n=ns.new('ShaderNodeMath');n.operation=kind;n.use_clamp=clamp
+                for i,value in enumerate((a,b)):
+                    if value is None:continue
+                    if isinstance(value,(int,float)):n.inputs[i].default_value=value
+                    else:lk.new(value,n.inputs[i])
+                return n.outputs[0]
+            x=op('ADD',op('MULTIPLY',sep.outputs['X'],100.),540.)
+            y=op('ADD',op('MULTIPLY',sep.outputs['Y'],-100.),960.)
+            def square(v):return op('MULTIPLY',v,v)
+            def smooth01(v):
+                t=op('ADD',v,0.,True)
+                return op('MULTIPLY',square(t),op('SUBTRACT',3.,op('MULTIPLY',2.,t)))
+            def soft_gaussian(r2,k=3.5):
+                fall=op('EXPONENT',op('MULTIPLY',r2,-k))
+                cutoff=math.exp(-k)
+                return op('DIVIDE',op('SUBTRACT',fall,cutoff),1.-cutoff,True)
+            if cmd['mode']=='pool':
+                u=op('DIVIDE',op('SUBTRACT',x,cmd['x']),max(.01,cmd['rx']))
+                v=op('DIVIDE',op('SUBTRACT',y,cmd['y']),max(.01,cmd['ry']))
+                alpha=soft_gaussian(op('ADD',square(u),square(v)),3.5)
+            elif cmd['mode']=='shaft':
+                t=op('DIVIDE',op('SUBTRACT',y,cmd['y0']),max(.01,cmd['y1']-cmd['y0']),True)
+                cx=op('ADD',cmd['x0'],op('MULTIPLY',cmd['x1']-cmd['x0'],t))
+                w=op('ADD',cmd['w0'],op('MULTIPLY',cmd['w1']-cmd['w0'],t))
+                u=op('DIVIDE',op('SUBTRACT',x,cx),w)
+                edge=soft_gaussian(square(u),3.2)
+                # Feather only the terminal edge so the light meets the pool.
+                end=smooth01(op('DIVIDE',op('SUBTRACT',1.,t),.075))
+                alpha=op('MULTIPLY',edge,end)
+                alpha=op('MULTIPLY',alpha,op('ADD',.75,op('MULTIPLY',.25,t)))
+            else:raise ValueError('Unknown soft light mask')
+            alpha=op('MULTIPLY',alpha,cmd['opacity'])
+            lk.new(alpha,mx.inputs[0]);lk.new(tr.outputs[0],mx.inputs[1]);lk.new(em.outputs[0],mx.inputs[2])
+            lk.new(mx.outputs[0],out.inputs['Surface'])
+            mats.append(m);self.materials.append(m);return len(mats)-1
         def poly(pts,z,mat):
             if len(pts)<3:return
             idx=len(verts);verts.extend(((x-540)*.01,(960-y)*.01,z) for x,y in pts)
@@ -94,7 +141,9 @@ class BlenderCanvas:
             poly([(x+math.cos(i*2*math.pi/n)*r,y+math.sin(i*2*math.pi/n)*r) for i in range(n)],z,mat)
         for rank,(_,cmd) in enumerate(canvas.sorted()):
             z=rank*.0002;mat=material(cmd['color'],cmd['opacity'])
-            if cmd['kind']=='glow':
+            if cmd['kind']=='soft_light':
+                poly(cmd['points'],z,soft_light_material(cmd))
+            elif cmd['kind']=='glow':
                 x,y,r=cmd['x'],cmd['y'],cmd['radius'];gm=glow_material(cmd,z)
                 poly([(x-r,y-r),(x+r,y-r),(x+r,y+r),(x-r,y+r)],z,gm)
             elif cmd['kind']=='poly':poly(cmd['points'],z,mat)

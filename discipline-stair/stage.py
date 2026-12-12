@@ -322,26 +322,8 @@ class Stage:
         canvas.line([bl, fl], "#ead9c4", 2.2, layer=-34)
         canvas.line([fl, end_front], "#86979f", 1.5, layer=-34)
 
-        # End light grows into frame only when the final landing is near.
-        if self.frame < 1010:
-            return
-        fade = min(1.0, max(0.0, (self.frame - 1010) / 64.0))
-        center_x = bl[0] + 500
-        bottom_y = fl[1] - 26
-        canvas.glow(center_x, bottom_y - 60, 430, "#ede7d8",
-                    intensity=0.045 * fade, layer=-29)
-        for shift, width, alpha, col in (
-            (-245, 185, 0.055, "#d6d2c8"), (-100, 245, 0.085, "#d6d0c2"),
-            (60, 180, 0.115, "#e4dcc9"), (185, 150, 0.070, "#d0c8ba"),
-        ):
-            x = center_x + shift
-            canvas.polygon([(x - width * 0.62, -1000),
-                            (x + width * 0.6, -1000),
-                            (x + width * 0.82, bottom_y),
-                            (x - width * 0.86, bottom_y + 22)],
-                           col, opacity=alpha * fade * 0.18, layer=-27)
-        canvas.ellipse(center_x, bottom_y - 3, 360, 35, "#d7d4d3",
-                       opacity=0.055 * fade, layer=-26)
+        from summit_light import draw_summit_light
+        draw_summit_light(self, canvas, bl, fl, end_back, end_front)
 
     def draw(self, canvas):
         """Draw the stage.  Characters, effects and labels belong to caller."""
