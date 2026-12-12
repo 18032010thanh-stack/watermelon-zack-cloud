@@ -1,0 +1,32 @@
+{
+  "status": "DESIGN_PREVIEW_ONLY",
+  "night_source": "e74eef3f08db56204917ad9aa2cf5db26c2fecab",
+  "brand": {
+    "name": "STILL RISE",
+    "color": "#F4D8C2",
+    "em_px_at_540": 24,
+    "x_percent": 50,
+    "y_percent": 82,
+    "opacity": 0.86,
+    "style": "bold modern spaced; no extra icon"
+  },
+  "variants": {
+    "V1": "R04 night background, unchanged stairs, wordmark",
+    "V2": "same R04 night background and stair support geometry; modular slate tread insert, side plates, restrained joints and selected module sockets; wordmark"
+  },
+  "fixed": [
+    "summit_dawn.py",
+    "summit_light.py",
+    "stage.py",
+    "motion.py",
+    "props.py",
+    "canvas.py",
+    "original V1 source-frame timeline"
+  ],
+  "frames": [
+    0,
+    750,
+    1089
+  ],
+  "notes": "Matched V1 poses are used for visual comparison only. EP02 action/physics not implemented. No reference image pixels, generative image tools or full video render."
+}

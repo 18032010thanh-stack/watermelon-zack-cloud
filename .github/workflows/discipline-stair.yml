@@ -1,10 +1,10 @@
-name: Discipline Summit Dawn — stills
+name: STILL RISE — night stair V1 / V2
 
 # The connector can start this workflow by a single commit on the task branch.
 # Other workflows inherited from main only listen to pushes on main.
 on:
   push:
-    branches: [discipline-summit-dawn-preview]
+    branches: [discipline-still-rise-v1-v2-preview]
     paths:
       - '.github/workflows/discipline-stair.yml'
       - 'discipline-stair/**'
@@ -21,14 +21,12 @@ concurrency:
 
 jobs:
   plan:
-    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/discipline-summit-dawn-preview'
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/discipline-still-rise-v1-v2-preview'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       parallel: ${{ steps.plan.outputs.parallel }}
-      request_id: ${{ steps.plan.outputs.request_id }}
-      request_sha256: ${{ steps.plan.outputs.request_sha256 }}
     steps:
       - name: Checkout exact requested commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -39,7 +37,7 @@ jobs:
         run: python3 ops/render-control-v10/VERIFY_SOURCE.py
       - name: Validate task request and exact frame scopes
         id: plan
-        run: python3 discipline-stair/ci_plan.py --request discipline-stair/render_request.json
+        run: python3 discipline-stair/plan_still_rise.py
 
   render:
     needs: plan
@@ -74,14 +72,16 @@ jobs:
           ffmpeg -version
           ffprobe -version
           test -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+          test -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
       - name: Render current shard and validate outputs
         timeout-minutes: 70
         env:
-          EXPECTED_REQUEST_SHA256: ${{ needs.plan.outputs.request_sha256 }}
+          EXPECTED_REQUEST_SHA256: ${{ matrix.request_sha256 }}
+          TASK_REQUEST: ${{ matrix.request }}
           TASK_SHARD_ID: ${{ matrix.id }}
         run: |
           python3 discipline-stair/ci_run.py \
-            --request discipline-stair/render_request.json \
+            --request "$TASK_REQUEST" \
             --shard "$TASK_SHARD_ID" \
             --output "output/$TASK_SHARD_ID"
       - name: Upload frames and renderer receipt
@@ -89,7 +89,7 @@ jobs:
         id: upload
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: discipline-${{ needs.plan.outputs.request_id }}-${{ github.sha }}-${{ matrix.id }}-attempt${{ github.run_attempt }}
+          name: discipline-${{ matrix.request_id }}-${{ github.sha }}-${{ matrix.id }}-attempt${{ github.run_attempt }}
           path: output/${{ matrix.id }}/
           if-no-files-found: error
           compression-level: 0

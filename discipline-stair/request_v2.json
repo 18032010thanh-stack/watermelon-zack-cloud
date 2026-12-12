@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "task_id": "discipline-stair-20261211",
+  "request_id": "still-rise-v2-night-preview",
+  "stage": "stills",
+  "reference_sha256": "60daf1dc799d2a551fc5537a9dcc15e79a811c395009470425843bf305fa5605",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "frame_count": 1107,
+  "samples": 32,
+  "seed": 20261211,
+  "max_parallel": 3,
+  "matrix": [
+    {
+      "id": "v2-f0000",
+      "frames": [
+        0
+      ]
+    },
+    {
+      "id": "v2-f0750",
+      "frames": [
+        750
+      ]
+    },
+    {
+      "id": "v2-f1089",
+      "frames": [
+        1089
+      ]
+    }
+  ],
+  "theme": "silent-summit-night",
+  "variant": "V2"
+}

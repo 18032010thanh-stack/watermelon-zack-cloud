@@ -40,6 +40,7 @@ class BlenderCanvas:
         self.font=None
         for path in ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf','/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf']:
             if os.path.exists(path):self.font=bpy.data.fonts.load(path);break
+        self.brand_font=bpy.data.fonts.load('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf')
         self.objects=[];self.materials=[];self.curves=[];self.meshes=[];self.material_pool={}
     def clear(self):
         bpy=self.bpy
@@ -161,7 +162,9 @@ class BlenderCanvas:
                     mi=material(color,cmd['opacity']);curve=bpy.data.curves.new('Label','FONT')
                     curve.body=cmd['text'];curve.size=cmd['size']*.0185;curve.align_x={'center':'CENTER','left':'LEFT','right':'RIGHT'}.get(cmd['anchor'],'CENTER')
                     curve.align_y='CENTER';curve.offset=offset*.01;curve.resolution_u=8
-                    if self.font:curve.font=self.font
+                    if cmd.get('brand',False):
+                        curve.font=self.brand_font;curve.space_character=1.14
+                    elif self.font:curve.font=self.font
                     ob=bpy.data.objects.new('Label',curve);self.scene.collection.objects.link(ob)
                     ob.location=((cmd['x']-540)*.01,(960-cmd['y'])*.01,z+dz);ob.rotation_euler[2]=-cmd.get('angle',0)
                     if cmd.get('label',True):ob.scale.y=.84
@@ -178,13 +181,15 @@ class BlenderCanvas:
         self.scene.render.filepath=str(path);self.bpy.ops.render.render(write_still=True)
 
 
-def assemble_canvas(frame):
+def assemble_canvas(frame, variant='V1'):
     from stage import Stage
     from motion import root_progress,draw_characters
     from props import draw_props,draw_effects
     stage=Stage(frame,progress=root_progress(frame))
     camera=stage.camera() if callable(getattr(stage,'camera',None)) else getattr(stage,'camera',{})
     c=Canvas(camera)
+    from still_rise_design import apply_stair_variant, draw_brand
+    apply_stair_variant(stage,variant)
     stage.draw(c)
     # Source-like stage falloff is fixed to the image, so a camera close-up
     # cannot carry the dark base of the wall below the visible frame.
@@ -213,6 +218,7 @@ def assemble_canvas(frame):
             for shift in (42*direction,84*direction,-42*direction,-84*direction):
                 if not intersects(origin+shift):q['y']=origin+shift;break
         placed.append((q['x'],q['y'],half))
+    draw_brand(c)
     if frame>=1090:
         fade=min(1.0,max(0.0,(frame-1090)/16));fade=fade*fade*(3-2*fade)
         c.overlay('#000000',fade)
@@ -229,9 +235,9 @@ def main():
     dest=Path(ns.output);dest.mkdir(parents=True,exist_ok=True)
     renderer=None if ns.debug_raster else BlenderCanvas(width,height,samples,threads=int(cfg.get('threads',4)))
     if renderer:renderer.base_seed=int(cfg.get('seed',410731))
-    manifest={'task_id':cfg.get('task_id','discipline-stair-20261211'),'status':'rendering','source_frame_mapping':'blender=source+1','width':width,'height':height,'fps':30,'samples':samples,'frames':[],'reference_pixels_used':False,'render_engine':'PIL_AUTHORING_PROOF' if ns.debug_raster else 'BLENDER_CYCLES_CPU'}
+    manifest={'task_id':cfg.get('task_id','discipline-stair-20261211'),'status':'rendering','source_frame_mapping':'blender=source+1','width':width,'height':height,'fps':30,'samples':samples,'frames':[],'reference_pixels_used':False,'variant':cfg.get('variant','V1'),'render_engine':'PIL_AUTHORING_PROOF' if ns.debug_raster else 'BLENDER_CYCLES_CPU'}
     for frame in frames:
-        start=time.monotonic();c,anchors=assemble_canvas(frame);p=dest/f'frame_{frame:06d}.png'
+        start=time.monotonic();c,anchors=assemble_canvas(frame,cfg.get('variant','V1'));p=dest/f'frame_{frame:06d}.png'
         if ns.debug_raster:
             from canvas import raster_debug
             raster_debug(c,p,width=width,supersample=2)
