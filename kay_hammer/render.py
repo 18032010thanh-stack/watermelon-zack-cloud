@@ -236,6 +236,11 @@ class Character:
             joints[prefix+'_thigh']=(hip,knee);joints[prefix+'_shin']=(knee,foot)
             joints[prefix+'_arm']=(shoulder,elbow);joints[prefix+'_fore']=(elbow,wrist)
         joints['torso']=(hip,shoulder)
+        if os.environ.get('KAY_CONTINUITY_PATCH')=='1':
+            if not hasattr(self,'continuity'):
+                spec=importlib.util.spec_from_file_location('kay_continuity',ROOT/'kay_hammer/continuity.py')
+                self.continuity=importlib.util.module_from_spec(spec);spec.loader.exec_module(self.continuity)
+            self.continuity.apply(joints,i,round(t*FPS))
         ins=i==0 and t>=28.85
         hidden=False
         for name,(a,b) in joints.items():
