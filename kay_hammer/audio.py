@@ -30,13 +30,28 @@ def step(t,pan,vol=.035):
 for beat in range(84):
     t=beat*.5
     if t>=DUR:break
-    v=.06 if t<28 else .095
+    v=.105 if t<28 else .145
     event(t,.33,v,0,lambda u:sin(2*pi*(51*u-18*u*u))*exp(-u*13)*min(u*160,1))
     if beat%2==1 or t>29:
-        event(t+.25,.08,.027,.18,lambda u:(rng.random()*2-1)*exp(-u*60)*min(u*400,1))
+        event(t+.25,.08,.052,.18,lambda u:(rng.random()*2-1)*exp(-u*60)*min(u*400,1))
     if beat%4==0:
         for h,amp in [(55,.019),(82.41,.012),(110,.008)]:
             event(t,1.9,amp,0,lambda u,h=h:sin(2*pi*h*u)*min(u*8,1)*exp(-u*1.6))
+# Original motor-like layered tonal rhythm, accented by the timing of actual strikes.
+# Deterministic synthesis, not a sample or reconstruction of the supplied soundtrack.
+for j in range(168):
+    t=j*.25
+    if t>=DUR:break
+    root=[55.,55.,65.406,49.0][(j//16)%4]
+    a=.027 if t<13 else .040 if t<28.8 else .060
+    if j%4 in (0,2) or t>28.8:
+        event(t,.235,a,-.14,lambda u,h=root: (sin(2*pi*h*u)+.28*sin(2*pi*h*2*u)+.14*sin(2*pi*h*3*u))*min(u*100,1)*exp(-u*8.8))
+    if j%8==4:
+        event(t,.21,.036,.25,lambda u: (rng.random()*2-1)*min(u*180,1)*exp(-u*18))
+for j in range(42):
+    t=j*1.0
+    a=.018 if t<28.8 else .029
+    event(t,1.0,a,0,lambda u: (sin(2*pi*48*u)+.24*sin(2*pi*96*u+.6*sin(2*pi*6*u)))*min(u*15,1)*min((1-u)*12,1))
 # Combine simultaneous lane impacts rather than clipping four identical transients.
 events={}
 for i,keys in enumerate(PRESS):
@@ -44,7 +59,7 @@ for i,keys in enumerate(PRESS):
         if h==2 and t<FIN[i]:
             k=round(t*20)/20;events.setdefault(k,[]).append(i)
 for t,idx in sorted(events.items()):
-    slam(t,.17+min(.13,(len(idx)-1)*.044),sum([-.58,-.2,.2,.58][i] for i in idx)/len(idx))
+    slam(t,.25+min(.18,(len(idx)-1)*.055),sum([-.58,-.2,.2,.58][i] for i in idx)/len(idx))
 for i,path in enumerate(PATHS):
     pan=[-.55,-.18,.18,.55][i]
     for (a,x),(b,y) in zip(path,path[1:]):
@@ -60,11 +75,14 @@ for t in FIN[1:]:beep(t,659,.06);beep(t+.12,880,.058)
 for t in [9.22,14.5,15.0]:
     event(t,.32,.07,-.35,lambda u:(sin(2*pi*(940*u-800*u*u))+.4*(rng.random()*2-1))*exp(-u*13)*min(u*110,1))
 event(28.6,.38,.13,-.3,lambda u:sin(2*pi*(100*u+600*u*u))*exp(-u*4)*min(u*100,1))
-beep(28.98,330,.085);beep(29.12,660,.085)
+beep(28.98,330,.11);beep(29.12,660,.11)
+slam(29.88,.21,-.3)
+for t in [19.95,22.65,29.75,36.2]:
+    beep(t,523.25,.07);beep(t+.14,783.99,.07)
 for t,h in [(38.6,110),(38.8,164.81),(39.0,220)]:
     event(t,1.8,.037,0,lambda u,h=h:sin(2*pi*h*u)*min(u*15,1)*exp(-u*2))
 out=Path('output/hammer_original.wav');out.parent.mkdir(parents=True,exist_ok=True)
-peak=max(max(abs(x) for x in L),max(abs(x) for x in R),.001);gain=min(1.6,.83/peak)
+peak=max(max(abs(x) for x in L),max(abs(x) for x in R),.001);gain=min(3.0,.90/peak)
 with wave.open(str(out),'wb') as f:
     f.setnchannels(2);f.setsampwidth(2);f.setframerate(SR)
     chunk=array('h')
