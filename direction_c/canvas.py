@@ -251,12 +251,24 @@ def paste_rocket(im,x,base_y,scale=1,angle=0,number=1,part="full"):
     cx=x+math.sin(angle)*dy;cy=base_y-math.cos(angle)*dy
     if abs(angle)>.001:s=s.rotate(-math.degrees(angle),resample=Image.Resampling.BICUBIC,expand=True)
     im.alpha_composite(s,(round(cx*S-s.width/2),round(cy*S-s.height/2)))
-def exhaust(im,x,y,angle,t,strength=1,scale=1):
+def exhaust(im,x,y,angle,t,strength=1,scale=1,floor=None):
     d=D(im);length=(65+11*math.sin(t*26)+5*math.sin(t*53))*strength*scale;wid=13*scale*strength
     def p(a,b):return (x+a*math.cos(angle)-b*math.sin(angle),y+a*math.sin(angle)+b*math.cos(angle))
-    poly(d,[p(-wid,0),p(-wid*.68,length*.46),p(0,length),p(wid*.68,length*.46),p(wid,0)],(242,104,26,225))
-    poly(d,[p(-wid*.60,0),p(-wid*.29,length*.56),p(0,length*.83),p(wid*.29,length*.56),p(wid*.60,0)],(255,194,65,255))
-    poly(d,[p(-wid*.28,0),p(0,length*.62),p(wid*.28,0)],(255,250,212,255))
+    def emit(points,col):
+        if floor is not None:
+            # Clip the flame polygon to the launch slab. The mirror is rendered separately.
+            clipped=[]
+            for a,b in zip(points,points[1:]+points[:1]):
+                ai=a[1]<=floor;bi=b[1]<=floor
+                if ai:clipped.append(a)
+                if ai!=bi:
+                    q=(floor-a[1])/(b[1]-a[1])
+                    clipped.append((a[0]+q*(b[0]-a[0]),floor))
+            points=clipped
+        if len(points)>=3:poly(d,points,col)
+    emit([p(-wid,0),p(-wid*.68,length*.46),p(0,length),p(wid*.68,length*.46),p(wid,0)],(242,104,26,225))
+    emit([p(-wid*.60,0),p(-wid*.29,length*.56),p(0,length*.83),p(wid*.29,length*.56),p(wid*.60,0)],(255,194,65,255))
+    emit([p(-wid*.28,0),p(0,length*.62),p(wid*.28,0)],(255,250,212,255))
 def soft_clouds(im,points,blur=6):
     cloud=layer();d=D(cloud)
     for x,y,rx,ry,alpha in points:
@@ -334,16 +346,16 @@ def trail_layer(f,n):
     if t<0:return fx
     points=[]
     # 0.067s emission steps, with soft-edged white and blue-gray vapor.
-    for old in range(max(start,f-180),f+1,2):
+    for old in range(max(start,f-(250 if n==4 else 180)),f+1,2):
         x,y,s,on=history_nozzle(old,n)
         if not on:continue
         age=(f-old)/30
-        fade=max(0,1-age/6.3)
+        fade=max(.20 if n==4 else 0,1-age/(10.5 if n==4 else 6.3))
         x+=math.sin(old*.17+age*.8)*min(9,age*2.3)
-        rad=(4+min(15,age*4.1))*max(.55,s)
-        points.append((x,y+5+min(18,age*3),rad,rad*1.9,176*fade))
+        rad=(4+min(17,age*4.4))*max(.60,s)
+        points.append((x,y+5+min(18,age*3),rad,rad*1.9,(205 if n==4 else 176)*fade))
     # Ground cloud expands even after thrust stops, then dissipates.
-    q=sat(t/1.8);fade=max(0,1-max(0,t-2.4)/6.8)
+    q=sat(t/1.8);fade=max(.20 if n==4 else 0,1-max(0,t-2.4)/6.8)
     rnd=random.Random(n*127)
     for i in range(30):
         aa=rnd.random()*math.tau;rr=(rnd.random()**.65)*(15+105*q)
@@ -417,7 +429,7 @@ def stage_scene(f):
     person(d,114,GROUND-3,.86,"work" if pose=="work" else "watch",t*4.7,1)
     if rocket_on:
         rocket_base-=lift
-        if flight and fire:exhaust(obj,rx,rocket_base,angle,elapsed,strength,rs)
+        if flight and fire:exhaust(obj,rx,rocket_base,angle,elapsed,strength,rs,floor=GROUND)
         paste_rocket(obj,rx,rocket_base,rs,angle,number)
     # Motion-history vapor remains after ignition fails; all layers share camera.
     fx=layer()
@@ -429,8 +441,14 @@ def stage_scene(f):
         q=sat(elapsed/2.1)
         glow(im,rx,rocket_base+7,37*rs,76 if number==4 else 45)
         glow(im,357,GROUND+3,70*q,38 if number==4 else 20)
+        if number==4 and elapsed<.7:
+            # Localized bass-drop flash and its reflected light, not a white screen.
+            hit=(1-elapsed/.7)**2
+            glow(im,357,GROUND-14,85+25*elapsed,115*hit,(255,183,83))
+            glow(im,357,GROUND-7,36,175*hit,(255,239,190))
+            glow(im,357,GROUND+19,60,46*hit,(239,145,44))
         fg=layer()
-        exhaust(fg,rx,rocket_base,angle,elapsed,strength,rs)
+        exhaust(fg,rx,rocket_base,angle,elapsed,strength,rs,floor=GROUND)
         paste_rocket(fg,rx,rocket_base,rs,angle,number)
         im.alpha_composite(fg)
     if 228<=f<339:
