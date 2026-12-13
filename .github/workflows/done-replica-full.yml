@@ -35,10 +35,12 @@ jobs:
           python3 - <<'PY'
           import hashlib,json,os
           from pathlib import Path
-          scene=Path('done-replica/scene.py').read_bytes()
-          sha=hashlib.sha256(scene).hexdigest()
+          scene=Path('done-replica/scene.py').read_bytes();fx=Path('done-replica/native_fx.py').read_bytes()
+          sha=hashlib.sha256(scene+b'\0'+fx).hexdigest()
           approval=json.loads(Path('done-replica/RENDER_FULL_APPROVED.json').read_text())
-          assert approval['scene_sha256']==sha and approval['still_review']=='PASS' and approval['motion_review']=='PASS'
+          assert approval['combined_source_sha256']==sha
+          assert approval['still_review']=='PASS_FOR_FULL_CANDIDATE' and approval['motion_review']=='PASS_FOR_FULL_CANDIDATE'
+          assert approval['visual_acceptance']=='PENDING_FULL_VIDEO_REVIEW'
           assert approval.get('risk_run_id') and approval.get('motion_run_id')
           n=1104;step=46;rows=[dict(id='%02d'%i,start=a,end=min(n,a+step)) for i,a in enumerate(range(0,n,step))]
           assert len(rows)==24 and [f for r in rows for f in range(r['start'],r['end'])]==list(range(n))
@@ -62,7 +64,12 @@ jobs:
           SOURCE_HASH: ${{ needs.plan.outputs.source_hash }}
         run: |
           python3 ops/render-control-v10/VERIFY_SOURCE.py
-          printf '%s  %s\n' "$SOURCE_HASH" done-replica/scene.py | sha256sum -c
+          python3 - <<'PY'
+          import hashlib,os
+          from pathlib import Path
+          a=Path('done-replica/scene.py').read_bytes();b=Path('done-replica/native_fx.py').read_bytes()
+          assert hashlib.sha256(a+b'\0'+b).hexdigest()==os.environ['SOURCE_HASH']
+          PY
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: ~/.cache/bo-blender-5.0.1
