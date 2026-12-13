@@ -1,4 +1,4 @@
-name: Semantic 2D Falcon 1 - independent geometry and motion gate R02 direct source
+name: Semantic 2D Falcon 1 - independent geometry and motion gate R03 consolidated source
 on:
   push:
     branches: [elon-falcon1-semantic-2d-20261214]
@@ -65,7 +65,7 @@ jobs:
       - name: Publish native images immediately before motion work
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: SEMANTIC_2D_R02_NATIVE_${{ matrix.key }}_ATTEMPT_${{ github.run_attempt }}
+          name: SEMANTIC_2D_R03_NATIVE_${{ matrix.key }}_ATTEMPT_${{ github.run_attempt }}
           path: still/
           retention-days: 7
           if-no-files-found: error
@@ -85,7 +85,7 @@ jobs:
           cp motion/render_receipt.json motion_publish/
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: SEMANTIC_2D_R02_MOTION_${{ matrix.key }}_ATTEMPT_${{ github.run_attempt }}
+          name: SEMANTIC_2D_R03_MOTION_${{ matrix.key }}_ATTEMPT_${{ github.run_attempt }}
           path: motion_publish/
           retention-days: 7
           if-no-files-found: error
