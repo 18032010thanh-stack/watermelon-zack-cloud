@@ -1,0 +1,235 @@
+{
+  "project": "ELON MUSK — BUILT DIFFERENT",
+  "status": "V2 production candidate — no final approval",
+  "fps": 30,
+  "width": 1440,
+  "height": 2560,
+  "frames": 1800,
+  "method": "A+B: original native editable Blender meshes, reuse R05 scene primitives and validated runtime; external photos are research only. Asset additions only if verified rights. No generative images, no copied video textures.",
+  "reference": {
+    "run": 49114437233,
+    "commit": "0f7f45b9edc03dd9976f95246b4833cfbbdab49e",
+    "final_sha256": "809eaf7c7f5e14376fa28c84d254a8a6417c78972ad20fddc112609b2f9da80b"
+  },
+  "style": {
+    "horizon": "low, layered industrial skyline",
+    "camera": "near frontal, cinematic easing and scale changes",
+    "ground": "dark reflective, visible contact and reflected light",
+    "sky": "navy-violet gradient, pale moon",
+    "characters": "white round head and narrow articulated limbs",
+    "lighting": "cool ambient, amber practical lights and dynamic exhaust",
+    "vfx": "deterministic geometry and volume; no generated images",
+    "hero": "Musk 25–45% frame height in dedicated foreground shots, perspective rather than oversized figure; white stickman recognizable through label and restrained silhouette",
+    "brand": "distinct vehicle profiles, physically mounted brand identification, no claim of sponsorship",
+    "design": "reference-derived navy-violet stage, dark mirror floor, moon, layered low skyline; camera and lighting differ by beat",
+    "robot": "Optimus Gen 2 inspired black oval visor, segmented white body shells, black exposed pelvis, articulated hands and feet"
+  },
+  "music": {
+    "track": "Fearless Funk",
+    "artists": "DR MØB & Chris Linton",
+    "source": "User-supplied NCS MP3; https://ncs.io/FearlessFunk",
+    "policy": "https://ncs.io/usage-policy",
+    "bpm": 130,
+    "version": "Original",
+    "offset_seconds": 0,
+    "drop_verified": "spectral energy verified; listening QA pending",
+    "planned_drop_frame": 882,
+    "public_redistribution": false,
+    "credit": "Song: DR MØB & Chris Linton - Fearless Funk; Music provided by NoCopyrightSounds; https://ncs.io/fearlessfunk; @nocopyrightsounds #ncs",
+    "excerpt_end_seconds": 60,
+    "source_sha256": "4f0d3a67682563bcb50661287a13e069b9393f531e062826f55918247ff5c8aa",
+    "source_duration_seconds": 138.501224,
+    "source_bitrate": 320000,
+    "source_isrc": "GB2LD2510434",
+    "measured_bass_entry_seconds_approx": 29.4,
+    "measured_bass_exit_seconds_approx": 59.1
+  },
+  "scenes": [
+    [
+      "BD01",
+      0,
+      90,
+      "ELON MUSK / BUILT DIFFERENT",
+      "Hero foreground, Starship tower, Roadster, present-day symbolic intro; fast dolly"
+    ],
+    [
+      "BD02",
+      90,
+      210,
+      "1983 / AGE 12",
+      "Original CRT and Blastar pixel geometry, seated typing, $500"
+    ],
+    [
+      "BD03",
+      210,
+      360,
+      "ZIP2 / X.COM / PAYPAL",
+      "Track founder through startup and payment milestones; $1.5B deal"
+    ],
+    [
+      "BD04",
+      360,
+      480,
+      "2002 / SPACEX • 2004 / TESLA",
+      "Split hangar, reveal Falcon 1 and original Roadster, coordinated gestures"
+    ],
+    [
+      "BD05",
+      480,
+      630,
+      "2008 / TESLA ROADSTER",
+      "Low rolling camera, recognizable compact red open-top electric sports car, rolling wheels, rear lettering"
+    ],
+    [
+      "BD06",
+      630,
+      810,
+      "2006–2008 / THREE FAILURES",
+      "Three distinct symbolic flight attempts, actual visible malfunction narrative and team reaction; not a literal recreation"
+    ],
+    [
+      "BD07",
+      810,
+      882,
+      "ONE MORE TRY",
+      "Foreground Musk hero; fourth-flight white/black Falcon 1 in background; dramatic camera and pad preparation"
+    ],
+    [
+      "BD08",
+      882,
+      1050,
+      "2008 / ORBIT ACHIEVED",
+      "Ignition on measured bass entry; upward tracking; orbital upper stage and Earth"
+    ],
+    [
+      "BD09",
+      1050,
+      1260,
+      "2015 / FALCON 9 • 2018 / FALCON HEAVY",
+      "Distinct Falcon booster and twin landing, visible legs and ground contact"
+    ],
+    [
+      "BD10",
+      1260,
+      1350,
+      "TESLA / ELECTRIC FUTURE",
+      "Model S, Model 3, Cybertruck; assembly-line motion and founder"
+    ],
+    [
+      "BD11",
+      1350,
+      1530,
+      "OPTIMUS / HUMANOID ROBOTICS",
+      "Black visor and torso shell, mechanical joints, hands, step out and hand gesture"
+    ],
+    [
+      "BD12",
+      1530,
+      1590,
+      "2023 / X",
+      "X mark physically installed on platform, network signals, moving Musk; distinguish X.com in BD03"
+    ],
+    [
+      "BD13",
+      1590,
+      1710,
+      "STARSHIP / BEYOND EARTH",
+      "Stainless-steel stack, separate flaps and tower; close hero to low-angle ignition"
+    ],
+    [
+      "BD14",
+      1710,
+      1800,
+      "THE FUTURE IS UNWRITTEN",
+      "Musk foreground, Optimus, Tesla, X, Starship and future Mars horizon; no assertion of crewed Mars arrival"
+    ]
+  ],
+  "qa": {
+    "risk_gate_frames": [
+      45,
+      150,
+      300,
+      420,
+      550,
+      660,
+      720,
+      780,
+      850,
+      882,
+      920,
+      1020,
+      1100,
+      1220,
+      1305,
+      1370,
+      1450,
+      1515,
+      1560,
+      1605,
+      1680,
+      1755
+    ],
+    "technical": [
+      "scene geometry independent of reference pixels",
+      "frame coverage",
+      "fps/resolution",
+      "nonblack frame",
+      "checksum"
+    ],
+    "visual": [
+      "reference direct comparison",
+      "hero size and readable contact",
+      "distinct Falcon 1 / Falcon 9 / Heavy / Starship silhouettes",
+      "early Roadster vs modern Tesla",
+      "Optimus anatomy and white-black shell",
+      "logo placement/era",
+      "portrait-safe labels",
+      "motion & smoke readability"
+    ],
+    "motion": [
+      "foot contact",
+      "launch acceleration",
+      "camera continuity",
+      "beat synchronization"
+    ],
+    "release": "Three rounds: geometry/style, motion/continuity, final technical & sound. No full release without real frame/motion evidence. No duplicated failed deterministic job."
+  },
+  "revision_notes": "Retimed SC05/06 boundary to measured bass entry; preserve total 1800 frames. Audio stays private. Source is the user's supplied file, not a public artifact.",
+  "revision": "V2_R01",
+  "preserved_baseline": "from_code_to_mars R05; previous code/artifacts not overwritten",
+  "reference_sources": [
+    {
+      "url": "https://www.spacex.com/vehicles/falcon-9/",
+      "use": "Falcon 9 distinct silhouette, interstage, fins and landing legs"
+    },
+    {
+      "url": "https://www.spacex.com/vehicles/falcon-heavy/",
+      "use": "three core silhouette"
+    },
+    {
+      "url": "https://www.spacex.com/launches/",
+      "use": "historical program milestones"
+    },
+    {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Falcon_1_Flight_4_liftoff.jpg",
+      "use": "Flight 4 visual silhouette only; white body and broad dark upper band; no asset redistribution"
+    },
+    {
+      "url": "https://ir.tesla.com/press-release/tesla-motors-begins-regular-production-2008-tesla-roadster",
+      "use": "Roadster model timing"
+    },
+    {
+      "url": "https://www.tesla.com/cybertruck",
+      "use": "Cybertruck angular profile and proportions"
+    },
+    {
+      "url": "https://www.tesla.com/AI",
+      "use": "Optimus humanoid context"
+    },
+    {
+      "url": "https://www.europapress.es/portaltic/sector/noticia-tesla-muestra-mejoras-robot-humanoide-optimus-gen-mayor-movilidad-cuello-sensibilidad-dedos-20231213135615.html",
+      "use": "Optimus Gen 2 visual reference only"
+    }
+  ],
+  "asset_policy": "All geometry built originally in Blender. Brand names and stylized marks identify subject matter, not sponsor endorsement. No external brand files, source photos, audio or reference video copied to public branch. Model likeness is illustrative and must be QA-reviewed, not engineering CAD."
+}
