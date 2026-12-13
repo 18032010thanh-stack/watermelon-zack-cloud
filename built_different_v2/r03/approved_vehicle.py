@@ -90,6 +90,12 @@ class Car:
         print("R03 append verification",kind,self.append_receipt,flush=True)
         self.radii=[float(v) for v in d["wheel_radii"]]
         self.stage_scale=float(scale)
+        # Car tracking views can look far to either side; extend only the
+        # horizontal sky dimension without changing its color-height profile.
+        sky_plane=bpy.data.objects.get("Huge gradient backdrop")
+        if sky_plane and sky_plane.dimensions.x<420:
+            sky_plane.dimensions.x=420
+        self.qa_mode=os.environ.get("BUILT_R03_CANDIDATE_QA")=="1"
         self.base=[o.rotation_euler.copy() for o in self.wheels]
     def roll(self,distance):
         # Positive travelled stage distance means forward along local -X.
@@ -97,3 +103,21 @@ class Car:
         # Compensate for instance scale to maintain correct rolling radius.
         for o,base,r in zip(self.wheels,self.base,self.radii):
             o.rotation_euler=base.copy();o.rotation_euler.y-=distance/(r*self.stage_scale)
+        if self.qa_mode:
+            import numpy as np
+            bpy.context.view_layer.update()
+            gaps=[]
+            for o,base,r in zip(self.wheels,self.base,self.radii):
+                angle=o.rotation_euler.y-base.y
+                assert abs(angle*r*self.stage_scale+distance)<1e-5
+                low=float("inf")
+                for m in o.children_recursive:
+                    if m.type!="MESH" or not len(m.data.vertices):continue
+                    buf=np.empty(len(m.data.vertices)*3,dtype=np.float32)
+                    m.data.vertices.foreach_get("co",buf)
+                    W=np.array(m.matrix_world,dtype=np.float64)
+                    z=buf.reshape((-1,3))@W[2,:3]+W[2,3]
+                    low=min(low,float(z.min()))
+                assert -.035<=low<=.075,(self.kind,o.name,"rolling contact",low)
+                gaps.append(round(low,6))
+            print("R03 rolling contact",self.kind,round(float(distance),5),gaps,flush=True)
