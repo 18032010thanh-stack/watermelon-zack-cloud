@@ -1,8 +1,8 @@
-name: Done Is Better Than Perfect - exact Blender reconstruction
+name: Done Is Better Than Perfect - verified uploaded input reconstruction
 on:
   push:
     branches: [kay-done-better-than-perfect-20261213]
-    paths: ['.github/workflows/kay-done-exact.yml', 'done_exact/**']
+    paths: ['.github/workflows/kay-done-exact.yml', 'done_exact/receive.py', 'done_exact/production.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,43 +11,11 @@ concurrency:
   group: kay-done-exact
   cancel-in-progress: false
 jobs:
-  gate:
+  render:
+    name: render-${{ matrix.start }}-${{ matrix.end }}
     if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/kay-done-better-than-perfect-20261213'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    outputs:
-      packet_hash: ${{ steps.render.outputs.packet_hash }}
-      tolerance: ${{ steps.render.outputs.tolerance }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-          fetch-depth: 1
-      - name: Install verified EP01 Blender and exact input dependencies
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RC1_BLENDER_ARTIFACT_ID: '0'
-        run: |
-          bash shredder/render_control/runtime/setup-blender.sh
-          python3 -m venv .doneenv
-          .doneenv/bin/pip -q install numpy==2.2.6 Pillow==11.3.0 cryptography yt-dlp
-      - name: Verify same source and render risk frames, with bounded tolerance recovery
-        id: render
-        env:
-          OPENBLAS_NUM_THREADS: '1'
-          OMP_NUM_THREADS: '1'
-        run: .doneenv/bin/python done_exact/production.py --mode gate
-      - name: Retain sealed preview and evidence
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: DONE_EXACT_PREVIEW_${{ github.run_attempt }}
-          path: sealed/
-          if-no-files-found: error
-          retention-days: 7
-  render:
-    needs: gate
-    runs-on: ubuntu-24.04
-    timeout-minutes: 65
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       max-parallel: 4
@@ -66,6 +34,23 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 1
+      - name: Generate ephemeral runner input key
+        run: python3 done_exact/receive.py keygen --shard ${{ matrix.start }}
+      - name: Publish only ephemeral public key
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: DONE_INPUT_KEY_${{ matrix.start }}_ATTEMPT_${{ github.run_attempt }}
+          path: key-public/
+          retention-days: 1
+          if-no-files-found: error
+      - name: Install small exact input dependencies
+        run: |
+          python3 -m venv .doneenv
+          .doneenv/bin/pip -q install numpy==2.2.6 Pillow==11.3.0 cryptography
+      - name: Authenticate and recover exact uploaded input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .doneenv/bin/python done_exact/receive.py receive --shard ${{ matrix.start }}
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: ~/.cache/bo-blender-5.0.1
@@ -74,16 +59,42 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RC1_BLENDER_ARTIFACT_ID: '0'
-        run: |
-          bash shredder/render_control/runtime/setup-blender.sh
-          python3 -m venv .doneenv
-          .doneenv/bin/pip -q install numpy==2.2.6 Pillow==11.3.0 cryptography yt-dlp
-      - name: Bake, render and validate every frame
+        run: bash shredder/render_control/runtime/setup-blender.sh
+      - name: Render and validate risk frames of exact uploaded video
+        if: matrix.start == 0
         env:
-          EXPECTED_PACKET_HASH: ${{ needs.gate.outputs.packet_hash }}
           OPENBLAS_NUM_THREADS: '1'
           OMP_NUM_THREADS: '1'
-        run: .doneenv/bin/python done_exact/production.py --mode full --start ${{ matrix.start }} --end ${{ matrix.end }} --tol ${{ needs.gate.outputs.tolerance }}
+        run: |
+          .doneenv/bin/python done_exact/production.py --mode gate
+          .doneenv/bin/python done_exact/receive.py mark-gate
+      - name: Publish verified gate marker
+        if: matrix.start == 0
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: DONE_EXACT_GATE_ATTEMPT_${{ github.run_attempt }}
+          path: gate-ready/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Preserve sealed risk frame renders immediately
+        if: matrix.start == 0
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: DONE_EXACT_PREVIEW_${{ github.run_attempt }}
+          path: sealed/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Require successful gate before full render
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .doneenv/bin/python done_exact/receive.py wait-gate
+      - name: Render and validate every assigned frame
+        env:
+          EXPECTED_PACKET_HASH: ${{ steps.gate.outputs.packet_hash }}
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: .doneenv/bin/python done_exact/production.py --mode full --start ${{ matrix.start }} --end ${{ matrix.end }} --tol ${{ steps.gate.outputs.tolerance }}
       - name: Preserve sealed validated shard
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -91,3 +102,6 @@ jobs:
           path: sealed/
           if-no-files-found: error
           retention-days: 7
+      - name: Remove ephemeral source and keys
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/done_exact" key-public sealed

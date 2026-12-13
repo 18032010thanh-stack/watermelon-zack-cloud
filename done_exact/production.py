@@ -41,11 +41,8 @@ def probe(p):
 def source(w):
     out=w/'source'
     candidates=list(w.glob('source.*'))
-    if not candidates:
-        run([sys.executable,'-m','yt_dlp','--no-playlist','--no-progress','--socket-timeout','15','--retries','1','--fragment-retries','1','--extractor-retries','1','--max-filesize','150M','-f','bestvideo[width=1440][height=2560][fps=30][ext=mp4]/bestvideo[width=1440][height=2560][fps=30]','-o',str(out)+'.%(ext)s','https://www.youtube.com/watch?v='+SOURCE_ID],timeout=160)
-        candidates=list(w.glob('source.*'))
-    assert len(candidates)==1,'No single verified source; stop before full render'
-    p=candidates[0];info=probe(p)
+    assert len(candidates)==1,'Exact uploaded source not received'
+    p=candidates[0];assert hashfile(p)==LOCAL_SHA,'Wrong exact uploaded source';info=probe(p)
     sel='+'.join('eq(n\\,%d)'%i for i in SAMPLE)
     raw=run(['ffmpeg','-v','error','-threads','2','-i',p,'-vf','select='+sel+',scale=8:14:flags=area,format=gray','-fps_mode','vfr','-f','rawvideo','-threads','1','-'],capture_output=True,timeout=120).stdout
     expected=base64.b64decode(FINGERPRINT)
