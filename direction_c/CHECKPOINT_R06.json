@@ -1,0 +1,45 @@
+{
+  "status": "FULL_R06_DISPATCHED_NOT_FINAL",
+  "branch": "elon-falcon1-direction-c-20261214",
+  "revision": "R06-985bc8068c97",
+  "full_run": 49164655961,
+  "release_commit": "84ff145a409f7c831f695fb20ac6cce03ef51406",
+  "full": {
+    "planned_jobs": 17,
+    "frames": 1800,
+    "width": 1440,
+    "height": 2560,
+    "fps": 30,
+    "max_parallel": 20
+  },
+  "preflight": {
+    "R05_native": 49164126374,
+    "R05_sampled_motion": 49164194753,
+    "R06_native": 49164418154,
+    "verified_native_risk_frames": 32,
+    "verified_motion_frames": 600,
+    "visual_review": "60 sampled R05 playback frames plus R06 targeted checks; no full final playback yet"
+  },
+  "previous_assembly_issue": {
+    "run": 49143035547,
+    "root_cause": "ffmpeg missing on assemble-only runner",
+    "recovery": "verified all six artifacts locally, joined without re-rendering; conditional FFmpeg installation added to workflows; R05 GitHub assembly succeeded"
+  },
+  "remaining": [
+    "Download full R06 silent master and manifests",
+    "Check all 1800 frame timestamps and decode",
+    "Review final motion and style against reference; no numeric style score",
+    "Privately mux supplied Fearless Funk exact 00:00–01:00 excerpt",
+    "Verify audio metrics and video packet preservation; listening review limitations",
+    "Deliver only with explicit quality status"
+  ],
+  "audio": {
+    "sha256": "4f0d3a67682563bcb50661287a13e069b9393f531e062826f55918247ff5c8aa",
+    "gain_db": -8.54,
+    "preview_integrated_lufs": -13.82,
+    "preview_true_peak_dbtp": -3.01,
+    "drop_frame": 882,
+    "never_public_mp3": true
+  },
+  "notes": "R06 release approved as render candidate, not a final claim. Style remains a new original procedural planar interpretation; reference art is richer in some environmental detail. Do not repeat any valid matching revision render shard."
+}
