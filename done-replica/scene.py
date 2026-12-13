@@ -727,7 +727,6 @@ def assemble6_7(b,t,frame):
     # #6 at touchdown, then still upright until its own hoist.
     # first key exactly matches end of previous flight. Final key
     # exactly matches stack's capsule nozzle at the canonical dock.
-    final_x,final_y=frame_track(frame,[(900,(220,580)),(906,(216,585)),(930,(210,580))])
     booster_h=635*z;bw=100*z
     caps=frame_track(frame,[
        (855,(242,667,397*camera(28.5)[0],53*camera(28.5)[0])),
@@ -763,7 +762,6 @@ def assemble6_7(b,t,frame):
             silver_section(q,ux,uy,uh,uw,False);hoist_line(q,ux,uy-uh)
         else:hoist_line(q,*lowtop)
     if phase["capsule_docked"]:
-        wx,wy=world(t,bx,by)
         top=world(t,bx,by-635*z)
         ca=rocket(b,*top,305,48,0,"white",6,l=23,t=t,gear=False)
         # Interstage ring kept visible between the independently joined pieces.
@@ -809,7 +807,7 @@ def assemble(frame):
                         cmd["opacity"]*=opacity;c.commands.append(cmd)
             top=rocket(b,x,y,d["height"],d["width"],a,d["paint"],d["n"],l=22,flame=f,t=t)
     elif future:
-        d=future;start={1:0,2:3.55,3:6.50,4:11.85,5:17.72,6:23.90,7:28.42}[d["n"]]
+        d=future;start={1:0,2:3.55,3:6.50,4:11.85,5:17.72,6:23.90,7:28.50}[d["n"]]
         if t>=start:
             if d["n"]==7:
                 top=assemble6_7(b,t,frame)
