@@ -1,0 +1,370 @@
+{
+  "status": "authored storyboard, not final approved",
+  "fps": 30,
+  "frames": 1800,
+  "width": 1440,
+  "height": 2560,
+  "music": {
+    "track": "Fearless Funk Original",
+    "artists": "DR MØB & Chris Linton",
+    "excerpt_seconds": [
+      0,
+      60
+    ],
+    "source_sha256": "4f0d3a67682563bcb50661287a13e069b9393f531e062826f55918247ff5c8aa",
+    "nominal_bpm": 130,
+    "beat_phase_candidate_s": 0.223,
+    "bass_ignition_frame": 882,
+    "bass_tail_frame": 1773,
+    "note": "Phrase markers are nominal pacing targets; audible beat/downbeat and final sync still need listening review. Audio file never committed."
+  },
+  "branding": {
+    "project_logo": "FCM (provisional original project monogram and orbit mark)",
+    "persistent_watermark": false,
+    "third_party_logos": "Neutral editorial nameplates; only official marks with verified usage/distribution rights.",
+    "safe_rect_normalized": [
+      0.08,
+      0.08,
+      0.82,
+      0.78
+    ]
+  },
+  "shots": [
+    {
+      "id": "B01",
+      "scene": "SC01",
+      "start": 0,
+      "end": 55,
+      "start_s": 0,
+      "event": "Hook",
+      "overlay": "ELON MUSK / AGE 12",
+      "action": "First frame already shows a tiny white seated character with a CRT. On screen a pixel ship flies; fingers type, lamp softly pools light. Small project logo FCM. No fade-in or intro."
+    },
+    {
+      "id": "B02",
+      "scene": "SC01",
+      "start": 55,
+      "end": 111,
+      "start_s": 1.833,
+      "event": "First program",
+      "overlay": "BLASTAR",
+      "action": "Push toward screen, show the game title and an original geometric spaceship. Two short keyboard taps land on percussion."
+    },
+    {
+      "id": "B03",
+      "scene": "SC01",
+      "start": 111,
+      "end": 166,
+      "start_s": 3.7,
+      "event": "First income",
+      "overlay": "$500 / SOLD GAME CODE",
+      "action": "Simple page/receipt badge appears at side of monitor; actor raises head and hands return to keyboard. Do not pretend money physically rains."
+    },
+    {
+      "id": "B04",
+      "scene": "SC01",
+      "start": 166,
+      "end": 222,
+      "start_s": 5.533,
+      "event": "Age transition",
+      "overlay": "1995 / A NEW START",
+      "action": "Screen border grows into first Zip2 terminal; young figure scales through a clean match cut to adult. Camera slides right, no long dissolve."
+    },
+    {
+      "id": "B05",
+      "scene": "SC02",
+      "start": 222,
+      "end": 277,
+      "start_s": 7.4,
+      "event": "Small start-up",
+      "overlay": "ZIP2 / 1995",
+      "action": "Two workstations, Elon and colleague interact with city-map layout on CRT. Reveal simple office stage against same stylized city."
+    },
+    {
+      "id": "B06",
+      "scene": "SC02",
+      "start": 277,
+      "end": 332,
+      "start_s": 9.233,
+      "event": "Build",
+      "overlay": "CITY GUIDES ONLINE",
+      "action": "Keyboard activity and map pins appear in deliberate sequence; second character points at map. Camera pans across desk."
+    },
+    {
+      "id": "B07",
+      "scene": "SC02",
+      "start": 332,
+      "end": 388,
+      "start_s": 11.067,
+      "event": "Growth",
+      "overlay": "ZIP2",
+      "action": "Pull back, add a few desk stations and coworkers, all different poses. Lines connect map panels, desks retain visual continuity."
+    },
+    {
+      "id": "B08",
+      "scene": "SC02",
+      "start": 388,
+      "end": 443,
+      "start_s": 12.933,
+      "event": "Acquisition",
+      "overlay": "1999 / ZIP2 ACQUIRED",
+      "action": "Short banner replaces growth label, warm light intensifies, monitor-to-monitor transition into online payment scene."
+    },
+    {
+      "id": "B09",
+      "scene": "SC03",
+      "start": 443,
+      "end": 498,
+      "start_s": 14.767,
+      "event": "Online finance",
+      "overlay": "1999 / X.COM",
+      "action": "Logo-like editorial wordmark made of text. Small transaction packets move from one terminal to another."
+    },
+    {
+      "id": "B10",
+      "scene": "SC03",
+      "start": 498,
+      "end": 554,
+      "start_s": 16.6,
+      "event": "PayPal milestone",
+      "overlay": "2002 / PAYPAL / $1.5B DEAL",
+      "action": "Payment network grows, acquisition value as one clean large badge. It is the deal value, not Musk's personal proceeds."
+    },
+    {
+      "id": "B11",
+      "scene": "SC04",
+      "start": 554,
+      "end": 609,
+      "start_s": 18.467,
+      "event": "New mission",
+      "overlay": "2002 / SPACEX",
+      "action": "Computer screen becomes illuminated blueprint panel; horizontal camera reveals compact Falcon 1 silhouette and thin lattice launch gantry."
+    },
+    {
+      "id": "B12",
+      "scene": "SC04",
+      "start": 609,
+      "end": 665,
+      "start_s": 20.3,
+      "event": "Tesla investment",
+      "overlay": "2004 / TESLA",
+      "action": "On adjacent stage, clean side-profile red electric roadster design/blueprint rolls into view as future concept. Engineer points to drawing; not a delivered 2004 Roadster."
+    },
+    {
+      "id": "B13",
+      "scene": "SC05",
+      "start": 665,
+      "end": 720,
+      "start_s": 22.167,
+      "event": "Failure 1",
+      "overlay": "2006 / FLIGHT 01 / FAILED",
+      "action": "Small white rocket rises, briefly veers, amber flash and localized smoke. Actor recoils; leave enough reading time."
+    },
+    {
+      "id": "B14",
+      "scene": "SC05",
+      "start": 720,
+      "end": 775,
+      "start_s": 24,
+      "event": "Failure 2",
+      "overlay": "2007 / FLIGHT 02 / FAILED",
+      "action": "Different trajectory, flight higher, exhaust cuts; short symbolic failed-status beat. Pan upward then return to pad. No reused identical explosion."
+    },
+    {
+      "id": "B15",
+      "scene": "SC05",
+      "start": 775,
+      "end": 831,
+      "start_s": 25.833,
+      "event": "Failure 3",
+      "overlay": "2008 / FLIGHT 03 / FAILED",
+      "action": "Third distinct symbolic flight, stage silhouettes separate incorrectly in stylized narrative, smoke drifts; no engineering instructions. Team remains at work."
+    },
+    {
+      "id": "B16",
+      "scene": "SC05",
+      "start": 831,
+      "end": 882,
+      "start_s": 27.7,
+      "event": "Fourth attempt",
+      "overlay": "2008 / FLIGHT 04",
+      "action": "Music builds: smoke clears, rocket upright, engineer moves aside, ELON MUSK lifts arm. Camera steadies. At end keep silence in SFX and hold for drop."
+    },
+    {
+      "id": "B17",
+      "scene": "SC06",
+      "start": 882,
+      "end": 942,
+      "start_s": 29.4,
+      "event": "Bass drop ignition",
+      "overlay": "2008 / FLIGHT 04",
+      "action": "White-hot narrow flame, yellow light blooms on apron and mirrored surface on first strong bass onset. Rocket lifts after ignition, no gratuitous flash."
+    },
+    {
+      "id": "B18",
+      "scene": "SC06",
+      "start": 942,
+      "end": 997,
+      "start_s": 31.4,
+      "event": "Liftoff",
+      "overlay": "FALCON 1",
+      "action": "Camera rises and zooms outward as rocket accelerates. White-to-gray continuous ribbon trail attached to historical path; skyline scales down, moon remains coherent."
+    },
+    {
+      "id": "B19",
+      "scene": "SC06",
+      "start": 997,
+      "end": 1052,
+      "start_s": 33.233,
+      "event": "Orbit transition",
+      "overlay": "ORBIT ACHIEVED",
+      "action": "Tilt implied by planar pan, stage separation silhouettes and stylized Earth limb appear via curved match transition. Clear successful orbit milestone."
+    },
+    {
+      "id": "B20",
+      "scene": "SC06",
+      "start": 1052,
+      "end": 1108,
+      "start_s": 35.067,
+      "event": "Achievement hold",
+      "overlay": "2008 / ORBIT ACHIEVED",
+      "action": "Small stage over blue Earth arc and stars; success pill holds. Transition Earth curve to the landing pad curve."
+    },
+    {
+      "id": "B21",
+      "scene": "SC07",
+      "start": 1108,
+      "end": 1163,
+      "start_s": 36.933,
+      "event": "Return",
+      "overlay": "2015 / FALCON 9",
+      "action": "White booster descends from upper frame; camera tracks down, launch city returns. Dark grid fin shapes readable."
+    },
+    {
+      "id": "B22",
+      "scene": "SC07",
+      "start": 1163,
+      "end": 1218,
+      "start_s": 38.767,
+      "event": "Braking",
+      "overlay": "RETURN TO EARTH",
+      "action": "Downward flame length changes with speed, continuous smoke, landing legs begin deploying."
+    },
+    {
+      "id": "B23",
+      "scene": "SC07",
+      "start": 1218,
+      "end": 1274,
+      "start_s": 40.6,
+      "event": "Touchdown",
+      "overlay": "FIRST LAND LANDING",
+      "action": "Legs reach floor together; velocity approaches zero before contact. Flash of warm apron reflection and low drifting vapor."
+    },
+    {
+      "id": "B24",
+      "scene": "SC07",
+      "start": 1274,
+      "end": 1329,
+      "start_s": 42.467,
+      "event": "After landing",
+      "overlay": "2015 / REUSABLE ROCKETS",
+      "action": "Standing upright, stable feet. Observer raises both arms; pull back to reveal neighboring pads."
+    },
+    {
+      "id": "B25",
+      "scene": "SC08",
+      "start": 1329,
+      "end": 1385,
+      "start_s": 44.3,
+      "event": "Heavy reveal",
+      "overlay": "2018 / FALCON HEAVY",
+      "action": "Three visibly separate cores and an expanded gantry; silhouette fills middle of frame. Deliberate hold to establish scale."
+    },
+    {
+      "id": "B26",
+      "scene": "SC08",
+      "start": 1385,
+      "end": 1440,
+      "start_s": 46.167,
+      "event": "Heavy liftoff",
+      "overlay": "THREE CORES / ONE LAUNCH",
+      "action": "Three narrow flame cores grow in sync with music; camera pulls wider, three trails merge naturally at ground level."
+    },
+    {
+      "id": "B27",
+      "scene": "SC08",
+      "start": 1440,
+      "end": 1495,
+      "start_s": 48,
+      "event": "Booster return",
+      "overlay": "TWO BOOSTERS",
+      "action": "Match cut from three silhouettes to two separated returning side cores. Two smoke trails; center core not depicted landing."
+    },
+    {
+      "id": "B28",
+      "scene": "SC08",
+      "start": 1495,
+      "end": 1551,
+      "start_s": 49.833,
+      "event": "Double touchdown",
+      "overlay": "TWIN BOOSTER LANDING",
+      "action": "Symmetric but slightly offset touchdown; legs lock and mirrored reflections settle, controlled bass accent."
+    },
+    {
+      "id": "B29",
+      "scene": "SC09",
+      "start": 1551,
+      "end": 1606,
+      "start_s": 51.7,
+      "event": "Scale reveal",
+      "overlay": "STARSHIP",
+      "action": "Slow zoom out from Elon at apron to entire Starship and Super Heavy silhouette. Original-style metallic gray gradient with flap shapes, tower side profile."
+    },
+    {
+      "id": "B30",
+      "scene": "SC09",
+      "start": 1606,
+      "end": 1662,
+      "start_s": 53.533,
+      "event": "Next frontier",
+      "overlay": "DESIGNED FOR MARS",
+      "action": "Stylized liftoff from launch pad as future-facing montage; bright engine reflection, camera follows up; no invented historical date."
+    },
+    {
+      "id": "B31",
+      "scene": "SC10",
+      "start": 1662,
+      "end": 1717,
+      "start_s": 55.4,
+      "event": "Mars vision",
+      "overlay": "MARS / FUTURE VISION",
+      "action": "Match trail curvature into orbital path, Earth left edge disappears and red planet arc enters. Tiny ship points toward Mars."
+    },
+    {
+      "id": "B32",
+      "scene": "SC10",
+      "start": 1717,
+      "end": 1773,
+      "start_s": 57.233,
+      "event": "Resolution",
+      "overlay": "THE NEXT FRONTIER",
+      "action": "Mars grows into frame; keep silhouette and stars minimal. Project logo FCM subtly returns. Text stays clear of Shorts UI."
+    },
+    {
+      "id": "B33",
+      "scene": "SC10",
+      "start": 1773,
+      "end": 1800,
+      "start_s": 59.1,
+      "event": "Outro",
+      "overlay": "FROM CODE TO MARS",
+      "action": "Bass energy drops near 59.1 s; hold the final composition then short fade. End exactly frame 1799. No additional intro/outro time."
+    }
+  ],
+  "sources": {
+    "space_milestones": "https://www.spacex.com/mission/",
+    "company_history": "https://ir.tesla.com/corporate/elon-musk",
+    "roadster_concept": "https://www.tesla.com/secret-master-plan",
+    "music": "https://ncs.io/fearlessfunk"
+  }
+}
