@@ -1,4 +1,4 @@
-name: Done replica R03B native still and motion gate
+name: Done replica R04 native still and motion gate
 on:
   push:
     branches: [done-is-better-replica-20261213]
@@ -54,7 +54,7 @@ jobs:
           - id: C
             frames: '440,512,513,570,601,654'
           - id: D
-            frames: '710,772,780,942,945,1050'
+            frames: '710,772,780,942,960,1050'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -87,7 +87,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always() && !cancelled()
         with:
-          name: done-replica-r03b-risk-${{ matrix.id }}-attempt${{ github.run_attempt }}
+          name: done-replica-r04-risk-${{ matrix.id }}-attempt${{ github.run_attempt }}
           path: output/
           compression-level: 0
           if-no-files-found: error
@@ -151,7 +151,7 @@ jobs:
           ffmpeg -v error -xerror -i "delivery/$CLIP.mp4" -f null -
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: done-r03b-motion-${{ matrix.id }}-attempt${{ github.run_attempt }}
+          name: done-r04-motion-${{ matrix.id }}-attempt${{ github.run_attempt }}
           path: delivery/
           if-no-files-found: error
           retention-days: 7
