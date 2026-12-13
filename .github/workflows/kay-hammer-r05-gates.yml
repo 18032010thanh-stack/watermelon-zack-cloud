@@ -1,0 +1,74 @@
+name: Kay Hammer R05 visual and motion gates
+on:
+  push:
+    branches: [kay-hammer-native-20261213]
+    paths: ['.github/workflows/kay-hammer-r05-gates.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: kay-hammer-r05-gates
+  cancel-in-progress: true
+jobs:
+  gates:
+    if: github.ref == 'refs/heads/kay-hammer-native-20261213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - gate: opening
+            frames: '0,24,180,300,414,540,579,840,860'
+          - gate: ending
+            frames: '1030,1210,1242,1398,1560,1700,1735,1794,1800,1824,1900,2172,2339,2507'
+          - gate: reaction
+            frames: '540:600'
+          - gate: audit
+            frames: '0:2508'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Use existing production runtime
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+        run: |
+          bash shredder/render_control/runtime/setup-blender.sh
+          test -f /usr/share/fonts/truetype/lato/Lato-Black.ttf || (sudo apt-get update -qq && sudo apt-get install -y fonts-lato)
+          python3 -m venv .kayenv
+          .kayenv/bin/pip install --disable-pip-version-check --quiet Pillow==11.3.0
+      - name: Render R05 production frames
+        if: matrix.gate != 'audit'
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          MESA_GL_VERSION_OVERRIDE: '4.5'
+        run: |
+          xvfb-run -a -s '-screen 0 1280x1920x24' blender -b --threads 4 --python-exit-code 1 --python kay_hammer/render.py -- '${{ matrix.frames }}'
+          .kayenv/bin/python kay_hammer/camera.py
+      - name: Audit all 2508 frames of R05 geometry
+        if: matrix.gate == 'audit'
+        env:
+          AUDIT_ONLY: '1'
+        run: |
+          blender -b --threads 4 --python-exit-code 1 --python kay_hammer/render.py -- 0:2508
+          python3 -c "import json; r=json.load(open('output/receipt.json')); assert len(r['frames'])==2508; print('collision risks',len(r['collision_risks'])); print(r['collision_risks'][:30])"
+      - name: Build reaction clip with revised original soundtrack
+        if: matrix.gate == 'reaction'
+        run: |
+          python3 kay_hammer/audio.py
+          ffmpeg -nostdin -v error -y -i output/hammer_original.wav -af 'loudnorm=I=-15:TP=-1.5:LRA=7,aresample=48000,apad=whole_len=2006400,atrim=end_sample=2006400' -ar 48000 -ac 2 output/normalized.wav
+          ffmpeg -nostdin -v error -y -framerate 60 -start_number 540 -i output/%06d.png -ss 9 -i output/normalized.wav -t 1 -c:v libx264 -crf 12 -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart output/reaction.mp4
+          rm output/hammer_original.wav output/normalized.wav
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: KAY_HAMMER_R05_${{ matrix.gate }}
+          path: output/
+          if-no-files-found: warn
+          retention-days: 14
