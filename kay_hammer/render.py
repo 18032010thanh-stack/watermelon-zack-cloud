@@ -263,6 +263,10 @@ class Lane:
         for x in (324,362):rect('ladder vertical',x,F,4,174,'#525D68',3.2)
         for j in range(7):rect('ladder rung',324,F+12+j*24,42,4,'#626C75',3.3)
         self.lever=segment('override lever',20,6,'#9BA6AF',6.5)
+        self.lock_pins=[rect('mechanical safety lock',0,0,35,8,'#93A2AD',9),rect('mechanical safety lock',0,0,35,8,'#93A2AD',9)]
+        self.lock_indicators=[rect('lock indicator',0,0,22,3,'#6FE2A3',9.1),rect('lock indicator',0,0,22,3,'#6FE2A3',9.1)]
+        self.lock_label=text_obj('lock screen','LOCKED',326,F+207,7,'#6FE2A3',9,maxw=44)
+        self.lock_label.hide_render=True
         # Head assembly animated as a single rigid body. Piston is independently extensible.
         old=set(bpy.data.objects)
         bevel('press head',413,0,243,56,'#424A55',7,6)
@@ -320,8 +324,14 @@ class Lane:
         for ob in [self.piston,self.piston_dark,self.piston_hi]:ob.location.y=a;ob.scale.y=max(1,b-a)
         safe=c>225;self.light.color=rgba('#59AC82' if safe else '#E54931')
         danger=clamp((215-c)/170)
+        lock=curve([(0,0),(29.48,0),(29.88,1),(41.8,1)],t) if i==0 else 0
+        for j,(pin,led) in enumerate(zip(self.lock_pins,self.lock_indicators)):
+            direction=1 if j==0 else -1;px=404 if j==0 else 665
+            for ob,yy in [(pin,F+234),(led,F+236)]:
+                ob.hide_render=lock<.005;ob.location.x=px;ob.location.y=yy;ob.scale.x=direction*max(.001,lock)
+        self.lock_label.hide_render=lock<.98
         self.warning.color=rgba((mix(.17,.64,danger),mix(.20,.18,danger),mix(.23,.10,danger)))
-        self.warning_core.color=rgba((mix(.24,.99,danger),mix(.33,.38,danger),mix(.31,.14,danger)))
+        self.warning_core.color=rgba('#6FE2A3' if lock>.98 else (mix(.24,.99,danger),mix(.33,.38,danger),mix(.31,.14,danger)))
         for ob,j in self.alerts:
             glow=danger*(1-j/5)*.75
             ob.color=rgba((mix(.20,.68,glow),mix(.25,.27,glow),mix(.29,.17,glow)))
@@ -368,7 +378,7 @@ class Lane:
         self.label.data.body='INSANITY' if i==0 and t>=28.85 else NAMES[i]
         self.rank.data.body=('· '+RANKS[i]) if i and t>=FIN[i] else ' '
         captions=[
-            [(0,3,' '),(3.5,6.5,'It never stops.'),(10.8,14,'Jam the mechanism.'),(18.2,21,'There is another way.'),(26.6,28.8,'OVERRIDE'),(33,42,'Break the pattern.')],
+            [(0,3,' '),(3.5,6.5,'It never stops.'),(10.8,14,'Jam the mechanism.'),(18.2,21,'There is another way.'),(26.6,28.8,'OVERRIDE'),(29.9,32.3,'SYSTEM LOCKED.'),(33,42,'Break the pattern.')],
             [(0,3,' '),(4.7,7,'Again.'),(10.2,13,'Faster.'),(16,19,'One opening.'),(19.7,22,'NOW.')],
             [(0,3,' '),(5.2,7.5,'Test the cycle.'),(9.4,12.6,'Watch the signal.'),(14,16,'Wait...'),(16,19,'Go.')],
             [(0,3,' '),(4.8,7.8,'I can do this.'),(11.3,14,' '),(16.2,19,'Get up.'),(22,25,'One more try.'),(26,29,'Keep moving.')]
@@ -382,7 +392,7 @@ def merge_static_geometry(lanes):
     dyn=set()
     for q in lanes:
         dyn.update(q.character.parts)
-        dyn.update(q.fx+q.dust+[q.light,q.lever,q.piston,q.piston_dark,q.piston_hi,q.bar1,q.bar2,q.probe,q.probe_face,q.eject,q.flash,q.warning,q.warning_core]+[a for a,j in q.alerts])
+        dyn.update(q.fx+q.dust+[q.light,q.lever,q.piston,q.piston_dark,q.piston_hi,q.bar1,q.bar2,q.probe,q.probe_face,q.eject,q.flash,q.warning,q.warning_core]+q.lock_pins+q.lock_indicators+[a for a,j in q.alerts])
     bpy.context.view_layer.update()
     buckets={}
     for ob in list(bpy.context.scene.objects):
