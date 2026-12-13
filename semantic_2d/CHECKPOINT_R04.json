@@ -1,0 +1,100 @@
+{
+  "status": "R04_DIRECTED_PREVIEW_QUEUED_NOT_FINAL",
+  "branch": "elon-falcon1-semantic-2d-20261214",
+  "source_revision": "eddbad422e90d0b3e5f9e0064d522d8796b853e3",
+  "reference": {
+    "sha256": "6cdea7175722e512f52bf45b5fb2d370a27ef9482c0f9d76b9b8969ab2a3a384",
+    "actual_original_recovered": true,
+    "frames": 1104
+  },
+  "R03_evidence": {
+    "run_id": 49170203559,
+    "source_revision": "9639db3e5797deec02439018620d312f75653847",
+    "native_artifact": 16700300214,
+    "motion_artifact": 16699303881,
+    "verified_native_frames": [
+      180,
+      286,
+      429,
+      485,
+      543,
+      650,
+      705,
+      770
+    ],
+    "motion_frames": [
+      299,
+      328
+    ],
+    "all_frame_audit": {
+      "frames": 1800,
+      "hand_targets": 7906,
+      "limbs_checked": 15812,
+      "max_hand_error": 0,
+      "high_five_min_gap": 0,
+      "keyboard_gap_min_max": [
+        0,
+        2.2
+      ]
+    },
+    "native_render_seconds_range": [
+      4.1355,
+      5.5785
+    ],
+    "visual": "Actual R03 native frames show improved 2D contour and density; motion proof decoded. Remaining: dotted vapor, rigid bright reflections, unnatural elbow/knee bend, rocket at right edge, moon intersects tower and repair acting too subtle. These are visual deficiencies, not render failures.",
+    "superseded_queued_groups": 3
+  },
+  "R04_changes": [
+    "Correct elbow/knee pole directions and upright leg stance; preserve fixed lengths and keyboard contact.",
+    "Subdivide long mirrored geometry and warp/fade each strip; foreground water breakup.",
+    "Continuous connected smoke ribbons from nozzle history and residual smoke across attempt resets.",
+    "Fit actual transformed rocket bounding box inside moving orthographic camera.",
+    "Move tower/moon apart; increase window and industrial machinery detail.",
+    "Dedicated close repair framing with actual component pickup, seat and test states; preserve historical dramatization."
+  ],
+  "R04": {
+    "run_id": 49170856731,
+    "states": [
+      {
+        "id": 151261080923,
+        "name": "gate (orbit_and_payoff, 1350, 1800, 1447,1558,1585,1750,1799, 1570-1599)",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 151261081300,
+        "name": "gate (first_attempt, 0, 450, 0,100,180,286,316, 299-328)",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 151261081350,
+        "name": "gate (ascent_and_separation, 930, 1350, 980,1070,1114,1115,1250, 1100-1129)",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 151261081381,
+        "name": "gate (recovery_and_preparation, 450, 930, 485,543,705,799,823,861,882,899, 798-827,882-911)",
+        "status": "queued",
+        "conclusion": null
+      }
+    ],
+    "artifacts": [],
+    "native_samples": 16,
+    "native_frame_count": 23,
+    "preview_frames": 600,
+    "preview_fps": 10,
+    "contiguous_proof_frames": 150,
+    "total_unique_low_res_frames": 700,
+    "planned_parallel": 4
+  },
+  "full_release_created": false,
+  "remaining": [
+    "Retrieve R04 state receipts and native images as soon as each artifact exists; inspect actual image/video and direct original reference. Correct only actual significant errors.",
+    "Verify complete 60s sampled preview and all five 30fps proof clips. Mux supplied original music privately for review. No final claim before actual motion/audio QA.",
+    "Choose measured native runtime and exact matching source blob hashes. Dispatch gated full workflow, preserving valid assets and no paid runners.",
+    "Verify all 1800 native frames and exact PTS, private music mux, final visual/audiovisual QA."
+  ],
+  "blocker": "GitHub runner allocation. R04 changes not yet confirmed by actual rendering. Full workflow prepared, not dispatched."
+}
