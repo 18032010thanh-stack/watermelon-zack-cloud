@@ -1,0 +1,109 @@
+{
+  "status": "C_RELEASE_APPROVED",
+  "revision": "R06-985bc8068c97",
+  "width": 1440,
+  "height": 2560,
+  "fps": 30,
+  "frames": 1800,
+  "visual_qa": "PASS",
+  "motion_qa": "PASS",
+  "qa_scope": "Preflight acceptance for full-resolution candidate, not final delivery. Visual review of 23 R05 and 9 R06 native-size risk frames, comparison to actual reference board; R05 sampled motion QA 600 frames, 60 decoded 1Hz images inspected. R06 changes restricted to 5 safe-area parameters verified in targeted renders. Final 1800-frame continuous motion and audio QA still required. No numeric style similarity claimed.",
+  "source_blobs": {
+    "direction_c/canvas.py": "985bc8068c97e931cc16d79b0336a6408ff43f75",
+    "direction_c/renderer.py": "259737d643ca5fb0c8dc88ed32149837c3439033",
+    "direction_c/production.py": "fb3c7d9f66fe39563119401805abe73a368ec421",
+    "direction_c/production_spec.json": "a3790cc1ccde71306dc535a0c99d734bae6384fb",
+    "shredder/tools/region_bake.cpp": "53d491da1383426d92fbea56289a1ab958f55d85",
+    "shredder/render/render_mesh.py": "77e3da8ca047a4ed7f69dc2a3941f53e366e28b7",
+    "direction_c/setup-blender.sh": "d16d8eee4c0f5bdabe8c69d62aa5e1b952b552dc",
+    "direction_c/encode_shard.py": "bfa9485d8a29eb143b91fb1761be16f3cdc71bb3",
+    "direction_c/assemble.py": "4c08f737d0b7b1c642654ec2824e109a0f64ada9",
+    "direction_c/plan_full.py": "4f7bac3f5562f595273150238bd86c750bb1954c",
+    "direction_c/setup_ffmpeg.sh": "724abf706b9c1cd8454d9c9010885f35833a90b1"
+  },
+  "qa_runs": {
+    "R05_native": 49164126374,
+    "R05_motion": 49164194753,
+    "R06_native": 49164418154
+  },
+  "qa_artifacts": [
+    16697351531,
+    16697192855,
+    16697127612,
+    16696799288,
+    16697675488,
+    16696573525
+  ],
+  "music_source_verified": true,
+  "music_sha256": "4f0d3a67682563bcb50661287a13e069b9393f531e062826f55918247ff5c8aa",
+  "music_excerpt": [
+    0,
+    60
+  ],
+  "main_drop_frame": 882,
+  "music_private_mux": true,
+  "setup_seconds": 100,
+  "seconds_per_frame": {
+    "HOOK": 1.2,
+    "FLIGHT_1_LAUNCH": 2,
+    "FLIGHT_1_FAILURE": 1.7,
+    "FLIGHT_2_ASCENT": 2,
+    "FLIGHT_2_FAILURE": 1.7,
+    "FLIGHT_3_ASCENT": 2,
+    "FLIGHT_3_FAILURE": 1.7,
+    "FOURTH_PREPARATION": 1.3,
+    "FLIGHT_4_IGNITION": 2.4,
+    "FLIGHT_4_ASCENT": 2,
+    "FLIGHT_4_STAGES": 1.4,
+    "FLIGHT_4_ORBIT": 1.4,
+    "PAYOFF": 1.2,
+    "FINAL_MESSAGE": 1.2,
+    "END": 1.2
+  },
+  "benchmark_evidence": {
+    "resolution": [
+      1440,
+      2560
+    ],
+    "samples": [
+      {
+        "frame": 840,
+        "canvas": 0.433,
+        "blender": 0.396
+      },
+      {
+        "frame": 882,
+        "canvas": 0.831,
+        "blender": 0.352
+      },
+      {
+        "frame": 900,
+        "canvas": 1.368,
+        "blender": 0.336
+      },
+      {
+        "frame": 1114,
+        "canvas": 0.686,
+        "blender": 0.318
+      },
+      {
+        "frame": 1230,
+        "canvas": 0.208,
+        "blender": 0.424
+      },
+      {
+        "frame": 1557,
+        "canvas": 0.265,
+        "blender": 0.361
+      },
+      {
+        "frame": 1799,
+        "canvas": 0.438,
+        "blender": 0.279
+      }
+    ],
+    "measured_setup_example_seconds": 56,
+    "notes": "Use conservative category-specific budgets from R05/R06 native benchmark, rounded up for variation and cold-start overhead. Not an independently measured p90 for every segment."
+  },
+  "status_after_render": "candidate silent master; must validate all PTS, playback, private music mux and final visual review before labeling FINAL"
+}
