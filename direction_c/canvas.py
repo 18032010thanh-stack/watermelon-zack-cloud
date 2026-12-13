@@ -308,6 +308,48 @@ def crop_camera(im,zoom=1,panx=0,pany=0):
     s=im.resize((round(W*S*zoom),round(H*S*zoom)),Image.Resampling.LANCZOS)
     out.alpha_composite(s,(round((W*S-s.width)/2-panx*S),round((H*S-s.height)/2-pany*S)))
     return out
+def history_nozzle(f,n):
+    # Trail samples are evaluated at the earlier animation time, not a straight
+    # arbitrary line from the current rocket to the pad.
+    start={1:118,2:339,3:561,4:882}[n]
+    e=max(0,(f-start)/30)
+    if n==1:
+        if f<228:
+            q=sat(e/3.67);return 357+45*q*q,854-345*ease(q),1,True
+        v=(f-228)/110;k=sat(v/.66)
+        return 402+111*k,854-345*(1-k*k),1-.67*smooth(k),v<.66*.47
+    if n==2:
+        if f<450:
+            q=sat(e/3.7);return 357+30*q*q,854-550*ease(q),1-.33*smooth(q),True
+        v=(f-450)/111
+        return 387+50*v,854-550-40*math.sin(v*4),max(.32,.67-.3*v),v<.18
+    if n==3:
+        if f>=671:return 377,294,.60,False
+        q=sat(e/3.67);return 357+20*q*q,854-560*ease(q),1-.4*smooth(q),True
+    q=sat(e/(233/30))
+    return 357+16*q,854-620*smooth(q),1-.55*smooth(q),True
+def trail_layer(f,n):
+    start={1:118,2:339,3:561,4:882}[n]
+    t=(f-start)/30;fx=layer()
+    if t<0:return fx
+    points=[]
+    # 0.067s emission steps, with soft-edged white and blue-gray vapor.
+    for old in range(max(start,f-180),f+1,2):
+        x,y,s,on=history_nozzle(old,n)
+        if not on:continue
+        age=(f-old)/30
+        fade=max(0,1-age/6.3)
+        x+=math.sin(old*.17+age*.8)*min(9,age*2.3)
+        rad=(4+min(15,age*4.1))*max(.55,s)
+        points.append((x,y+5+min(18,age*3),rad,rad*1.9,176*fade))
+    # Ground cloud expands even after thrust stops, then dissipates.
+    q=sat(t/1.8);fade=max(0,1-max(0,t-2.4)/6.8)
+    rnd=random.Random(n*127)
+    for i in range(30):
+        aa=rnd.random()*math.tau;rr=(rnd.random()**.65)*(15+105*q)
+        points.append((357+math.cos(aa)*rr,GROUND-13-rnd.random()*31*q,12+17*q,5+8*q,(45+75*q)*fade))
+    soft_clouds(fx,points,4.5)
+    return fx
 def stage_scene(f):
     # Complete timeline: 1800 frames at 30 fps. All time-driven effects deterministic.
     t=f/30;im=base_world().copy();obj=layer();d=D(obj)
@@ -377,26 +419,16 @@ def stage_scene(f):
         rocket_base-=lift
         if flight and fire:exhaust(obj,rx,rocket_base,angle,elapsed,strength,rs)
         paste_rocket(obj,rx,rocket_base,rs,angle,number)
-    # Reflection is of the actual code-authored object layer, not reference pixels.
-    reflect(im,obj,.60);im.alpha_composite(obj)
-    if flight and fire:
-        q=sat(elapsed/2.1);rnd=random.Random(number*127)
-        # Coherent white trail connected to the nozzle; soft lobes avoid bead pattern.
-        pts=[]
-        for i in range(42):
-            u=i/41
-            yy=rocket_base+(GROUND-rocket_base)*u
-            xx=rx+(357-rx)*u
-            if yy>GROUND:continue
-            a=150*(.7+.3*u)
-            pts.append((xx+math.sin(u*13+elapsed*1.5)*3*u,yy,5+14*u,7+19*u,a))
-        for i in range(29):
-            aa=rnd.random()*math.pi*2;rr=(rnd.random()**.6)*(22+105*q)
-            pts.append((357+math.cos(aa)*rr,GROUND-12-rnd.random()*29*q,12+18*q,5+8*q,45+75*q))
-        soft_clouds(im,pts,5)
+    # Motion-history vapor remains after ignition fails; all layers share camera.
+    fx=layer()
+    if 118<=f<782 or 882<=f<1115:
+        fx=trail_layer(f,number)
+    reflect(im,obj,.60);reflect(im,fx,.21)
+    im.alpha_composite(obj);im.alpha_composite(fx)
+    if flight and fire and rocket_on:
+        q=sat(elapsed/2.1)
         glow(im,rx,rocket_base+7,37*rs,76 if number==4 else 45)
         glow(im,357,GROUND+3,70*q,38 if number==4 else 20)
-        # Sharp flame and vehicle remain above smoke, with separate background/foreground.
         fg=layer()
         exhaust(fg,rx,rocket_base,angle,elapsed,strength,rs)
         paste_rocket(fg,rx,rocket_base,rs,angle,number)
@@ -405,8 +437,8 @@ def stage_scene(f):
         v=(f-228)/111
         if .55<v<.83:
             q=math.sin(math.pi*(v-.55)/.28)
-            glow(im,626,839,38+30*q,105*q)
-            soft_clouds(im,[(626+math.sin(i*1.9)*32,838-5*i,10+i,8+i,85*q) for i in range(9)],5)
+            glow(im,605,839,38+30*q,105*q)
+            soft_clouds(im,[(605+math.sin(i*1.9)*32,838-5*i,10+i,8+i,85*q) for i in range(9)],5)
     if flight:
         if rocket_on:shift=max(0,382-(rocket_base-385*rs))
         else:shift=290 if 671<=f<782 else 0
