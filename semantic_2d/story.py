@@ -34,9 +34,9 @@ def city(pic):
     for depth in range(3):
         b=pic.batch("City / "+("far","middle","near")[depth],9+depth*3)
         rng=random.Random(402+depth);x=-1500;par=.70-depth*.22
-        base=G-100+depth*17+(v.y-640)*par*.45
+        base=G-187+depth*13+(v.y-640)*par*.45
         while x<2100:
-            w=rng.uniform(17,55);h=rng.uniform(45,190)*(1+.12*depth)
+            w=rng.uniform(15,43);h=rng.uniform(68,250)*(1+.14*depth)
             x0=x+(v.x-360)*par;y=base-h
             roof=rng.randrange(4);col=(13+depth*3+rng.randrange(6),16+depth*3+rng.randrange(6),27+depth*3+rng.randrange(8))
             if x0+w>left-30 and x0<right+30:
@@ -47,20 +47,21 @@ def city(pic):
                     b.line((x0+w*.52,y),(x0+w*.52,y-12),.8,col)
                     b.circle(x0+w*.52,y-12,1,1,(120,43,40),.8,10)
                 # Tiny warm/cool windows, irregular occupancy, not a uniform grid.
-                for ix in range(int((w-7)//7)):
-                    for iy in range(int((h-12)//9)):
+                for ix in range(int((w-6)//4.7)):
+                    for iy in range(int((h-10)//5.0)):
                         if rng.random()<.33:
                             color=rng.choice([(56,57,65),(93,79,47),(78,83,96),(35,39,50)])
-                            b.quad(x0+4+ix*7,y+7+iy*9,1.5+rng.random(),2.4,color,alpha=.60+depth*.11)
+                            b.quad(x0+3+ix*4.7,y+5+iy*5,0.65+rng.random()*.65,1.25,color,alpha=.60+depth*.11)
             else:
                 # No need to generate invisible windows; each building shape is deterministic.
-                for ix in range(int((w-7)//7)):
-                    for iy in range(int((h-12)//9)):
+                for ix in range(int((w-6)//4.7)):
+                    for iy in range(int((h-10)//5.0)):
                         if rng.random()<.33:rng.choice([0,1,2,3]);rng.random()
             x+=w+rng.uniform(1,6)
     road=pic.batch("Distant ground and haze",22)
-    road.quad(left,G-96,right-left,96,(19,22,33),(9,12,19))
-    road.radial(360,G-70,510,44,(100,107,135),.13,4,48)
+    road.quad(left,G-161,right-left,161,(19,22,33),(9,12,19))
+    for dy in (134,106,78,43):road.line((left,G-dy),(right,G-dy),1.,(63,66,80),.36,False)
+    road.radial(360,G-157,510,37,(100,107,135),.11,4,48)
     for x in range(-700,1501,120):
         if left-80<x<right+80:
             road.line((x,G-92),(x,G-45),1.8,(55,58,70),.9)
@@ -83,17 +84,17 @@ def hazard(b,x,y,w,h):
     b.line((x,y),(x+w,y),.9,(108,113,119),.8,False)
 def gantry(pic,retract=0.):
     b=pic.batch("Launch tower / beams, platforms, access arm",55)
-    x=275;y=G-12;top=345;w=60
+    x=181;y=G-12;top=244;w=92
     # Thin lattice, double beam edges, diagonal bracing, catwalks.
     for xx in (x-w/2,x+w/2):
         b.line((xx,y),(xx,top),3,STEEL,1,False)
         b.line((xx-1,y),(xx-1,top),.7,(147,153,160),.7,False)
-    for i in range(8):
-        ya=lerp(top,y,i/8);yb=lerp(top,y,(i+1)/8)
+    for i in range(9):
+        ya=lerp(top,y,i/9);yb=lerp(top,y,(i+1)/9)
         b.line((x-w/2,ya),(x+w/2,ya),2.2,STEEL,1,False)
         b.line((x-w/2,ya),(x+w/2,yb),1.6,(83,90,104),1,False)
         b.line((x+w/2,ya),(x-w/2,yb),1.4,(57,63,77),1,False)
-        if i in (2,5,7):
+        if i in (2,5,8):
             b.quad(x-w/2-7,ya-3,w+14,7,DECK,(13,17,24))
             hazard(b,x-w/2-7,ya+2,w+14,4)
     b.line((x-w/2,top),(x+w/2+65,top),2.6,STEEL,1,False)
@@ -109,7 +110,7 @@ def gantry(pic,retract=0.):
     b.line((end,ay),(end,ay+24),1.2,STEEL)
     b.quad(x-46,y-12,92,12,(51,54,64),(19,22,30))
     hazard(b,x-46,y-7,92,7)
-    pic.reflect(b,G,.48)
+    pic.reflect(b,G,.63)
     return b
 def crate(b,x,y,w,h,c):
     b.quad(x,y-h,w,h,mix(c,(150,150,151),.15),c)
@@ -128,16 +129,22 @@ def equipment(pic,retract=0.,blink=0.):
     b.quad(460,G-64,31,59,(89,70,43),(49,38,26))
     b.quad(465,G-56,20,12,(12,20,22))
     for i in range(3):b.circle(469+i*6,G-50,1.3,1.3,(87,168,122) if (i+blink)%3!=0 else GOLD)
+    # Test station with moving controls and a visible mechanical fixture.
+    b.quad(294,G-96,46,86,(58,63,73),(21,25,34))
+    b.quad(299,G-100,47,6,(98,104,116),(43,48,60))
+    b.quad(302,G-91,30,14,(12,19,24))
+    b.circle(313,G-83,2.2,2.2,(101,177,129) if blink%4 else GOLD)
+    b.line((299,G-103),(311,G-103),3,(127,132,144))
     b.stroke([(475,G-9),(487,G-4),(507,G-5),(515,G-20)],2.4,(37,40,47))
     for xx in (101,620):
         b.line((xx,G-5),(xx,G-167),2.8,STEEL)
         b.line((xx-13,G-167),(xx+13,G-167),4,STEEL)
         for i in range(3):b.circle(xx-9+i*9,G-168,1.9,1.9,(215,220,225))
-    pic.reflect(b,G,.43)
+    pic.reflect(b,G,.60)
     l=pic.batch("Practical floodlights / soft light",62)
     for xx in (101,620):
         l.radial(xx,G-167,32,23,(180,197,228),.22)
-        l.poly([(xx-10,G-164),(xx+10,G-164),(xx+61,G-3),(xx-61,G-3)],[rgba((153,169,203),.075),rgba((153,169,203),.075),rgba((153,169,203),0),rgba((153,169,203),0)])
+        l.poly([(xx-10,G-164),(xx+10,G-164),(xx+61,G-3),(xx-61,G-3)],[rgba((153,169,203),.039),rgba((153,169,203),.039),rgba((153,169,203),0),rgba((153,169,203),0)])
         l.radial(xx,G+24,21,90,(115,135,172),.11)
 def rocket(pic,glyph,x,y,scale=1.,angle=0.,part="full",number=1,name="Falcon 1",mirror=True):
     b=pic.batch(name+" / "+part+" semantic components",66)
@@ -148,9 +155,13 @@ def rocket(pic,glyph,x,y,scale=1.,angle=0.,part="full",number=1,name="Falcon 1",
         # Cross-section painted as bands, not a modeled cylinder.
         edges=[-1,-.83,-.57,-.26,.08,.4,.71,1]
         colors=[(135,142,156),(188,194,202),(226,228,229),(239,239,236),(224,226,228),(187,193,202),(126,135,151),(83,93,110)]
-        for i in range(len(edges)-1):
-            a,bb=edges[i]*r,edges[i+1]*r;c,d=rgba(colors[i]),rgba(colors[i+1])
-            b.poly([p((a,y0)),p((bb,y0)),p((bb,y1)),p((a,y1))],[c,d,d,c])
+        count=max(1,math.ceil((y1-y0)/25))
+        for j in range(count):
+            lo=lerp(y0,y1,j/count);hi=lerp(y0,y1,(j+1)/count)
+            for i in range(len(edges)-1):
+                a,bb=edges[i]*r,edges[i+1]*r;c,d=rgba(colors[i]),rgba(colors[i+1])
+                b.poly([p((a,lo)),p((bb,lo)),p((bb,hi)),p((a,hi))],[c,d,d,c])
+        for xx in (-r,r):b.line(p((xx,y0)),p((xx,y1)),1.15*scale,(18,23,32),1,False)
     def lower():
         cylinder(-300,-18)
         R(-22,-300,44,12,(33,39,50))
@@ -174,12 +185,14 @@ def rocket(pic,glyph,x,y,scale=1.,angle=0.,part="full",number=1,name="Falcon 1",
             top=lambda z:offset-99-43*sqrt(max(0,1-z*z))
             col=(int(220-100*abs(a+.24)),int(224-91*abs(a+.24)),int(230-76*abs(a+.24)))
             P([(xx,offset-99),(xx2,offset-99),(xx2,top(bb)),(xx,top(a))],col)
+        outline=[p((22*(-1+2*i/24),offset-99-43*sqrt(max(0,1-(-1+2*i/24)**2)))) for i in range(25)]
+        for a,z in zip(outline,outline[1:]):b.line(a,z,1.15*scale,(18,23,32),1,False)
         U(-22,-96,44,4,(185,55,62))
         U(-22,-15,44,4,(37,42,52))
         P([(-11,offset-12),(11,offset-12),(14,offset),(-14,offset)],(66,72,84))
     if part in ("full","lower"):lower()
     if part in ("full","upper"):upper(-300 if part=="full" else 0)
-    if mirror:pic.reflect(b,G,.55)
+    if mirror:pic.reflect(b,G,.74)
     return b
 def flight(f,n):
     """Launch states are analytic trajectories; independent stage state changes.
@@ -323,7 +336,7 @@ def control_room(f,glyph):
         desk.quad(303+i*8,G-128+press,5.7,3.2,(140,147,158))
     pic.reflect(desk,G,.37)
     # Shoulder=(x+7.6, G-44s-42s); arm reach 56.24. Wrist targets near keyboard.
-    hands=[(305.85,G-128+p1-1.9*scale-2.2*(1-p1)),(313.85,G-128+p2-1.9*scale-2.2*(1-p2))]
+    hands=[(305.85,G-128+p1-3.6*scale-2.2*(1-p1)),(313.85,G-128+p2-3.6*scale-2.2*(1-p2))]
     pic.audit["typing_key_gaps"]=[2.2*(1-p1),2.2*(1-p2)]
     pose=actor(pic,"Elon / seated fixed-length typing rig",x,pose="sit",phase=f*.45,face=1,hands=hands,scale=scale,seat=hipy)
     glow=pic.batch("Monitor soft emission",64);glow.radial(414,G-177,112,89,(83,157,139),.085)
@@ -339,10 +352,16 @@ def space(f,glyph):
         b.circle(x,y,r,r,(154,174,202),rng.uniform(.2,.67),10)
     # Planet artwork as planar radial and band geometry, no 3D sphere.
     earth=pic.batch("Earth / painted curved limb",12)
-    cx,cy,rr=360,1840,1120
-    earth.radial(cx,cy,rr+55,rr+55,(84,152,228),.2,5,96)
-    earth.circle(cx,cy,rr,rr,(18,45,83),n=128)
-    earth.circle(cx-28,cy+18,rr-25,rr-25,(25,61,102),n=128)
+    cx,cy,rr=360,1965,1120
+    earth.radial(cx,cy,rr+44,rr+44,(84,152,228),.16,5,96)
+    earth.circle(cx,cy,rr,rr,(13,30,55),n=128)
+    # Native radial painted gradients, smooth limb with subtle directional light.
+    for i in range(13):
+        q=i/13;ra=rr*(1-.053*i)
+        earth.circle(cx-24*q,cy+12*q,ra,ra,(int(15+14*q),int(33+26*q),int(63+28*q)),n=128)
+    for i in range(10):
+        ra=rr-i*2.1;points=[(cx+ra*cos(k*pi/96),cy-ra*sin(k*pi/96)) for k in range(97)]
+        for a,z in zip(points,points[1:]):earth.line(a,z,2.1,(67,121,181),.38*(1-i/11),False)
     for i in range(8):
         # Thin arcs hug the disk, subtle ocean/atmospheric gradients.
         ra=rr-i*7;pts=[]
@@ -350,30 +369,31 @@ def space(f,glyph):
             x=-40+k*800/70;pts.append((x,cy-sqrt(max(0,ra*ra-(x-cx)**2))))
         for a,z in zip(pts,pts[1:]):earth.line(a,z,6.5,(62-i*3,120-i*5,182-i*6),.47,False)
     # Hand-authored irregular continental silhouettes inside the visible limb.
-    for i,(x,y,w,h) in enumerate([(120,848,175,85),(270,930,154,94),(500,840,208,100),(565,1045,140,100)]):
-        pts=[(x+w*cos(k*pi/14)*(1+.16*sin(k*2.1+i)),y+h*sin(k*pi/14)*(1+.10*cos(k*1.9))) for k in range(28)]
-        # Convex center fan with bounded points is sufficient for stylized land.
-        earth.poly(pts,rgba((49,85,88),.65))
-    for i in range(19):
-        x=rng.uniform(-90,760);y=rng.uniform(840,1250)
-        earth.radial(x,y,rng.uniform(28,91),rng.uniform(4,16),(155,181,199),rng.uniform(.10,.27),3,24)
+    for i,(x,y,w,h) in enumerate([(120,990,144,70),(275,1085,125,82),(504,991,176,75),(575,1180,110,66)]):
+        pts=[(x+w*cos(k*pi/36)*(1+.13*sin(k*1.35+i)+.06*cos(k*2.5)),y+h*sin(k*pi/36)*(1+.12*cos(k*.97))) for k in range(72)]
+        center=(x,y)
+        for a,z in zip(pts,pts[1:]+pts[:1]):earth.poly([center,a,z],[rgba((45,70,74),.68),rgba((35,59,66),.72),rgba((35,59,66),.72)])
+        for j in range(16):earth.radial(x+rng.uniform(-w*.7,w*.7),y+rng.uniform(-h*.6,h*.6),rng.uniform(9,28),rng.uniform(5,16),(60,83,76),.10,3,16)
+    for i in range(38):
+        x=rng.uniform(-90,760);y=rng.uniform(950,1250)
+        earth.radial(x,y,rng.uniform(18,71),rng.uniform(3,12),(155,181,199),rng.uniform(.055,.16),3,24)
     if f<1336:
-        q=smooth((f-1115)/221);x=330+50*q;y=602-101*q
+        q=smooth((f-1115)/221);x=330+46*q;y=564-116*q
         # Lower/upper are independent flat objects, joined at first then separated.
-        rocket(pic,glyph,x-52*q,y+216+71*q,.72,-.28*q,"lower",4,"First stage",False)
-        rocket(pic,glyph,x+42*q,y-65*q,.78,.22*q,"upper",4,"Second stage",False)
-        if q>.2:nozzle_flame(pic,x+42*q,y-65*q,.22*q,smooth((q-.2)/.15),f,.78,False)
+        rocket(pic,glyph,x-65*q,y+264+177*q,.88,-.28*q,"lower",4,"First stage",False)
+        rocket(pic,glyph,x+58*q,y-35*q,.90,.22*q,"upper",4,"Second stage",False)
+        if q>.2:nozzle_flame(pic,x+58*q,y-35*q,.22*q,smooth((q-.2)/.15),f,.90,False)
         hud(pic,glyph,f,4,"STAGE SEPARATION","FLIGHT 04")
     else:
         q=smooth((f-1336)/222);x=146+359*q
-        def oy(v):return 1840-sqrt(max(1,1318**2-(v-360)**2))
+        def oy(v):return 1965-sqrt(max(1,1420**2-(v-360)**2))
         orbit=pic.batch("Orbital path / curved around the planet",22)
         for i in range(0,80,3):
             a=80+i*560/80;z=a+13
             orbit.line((a,oy(a)),(z,oy(z)),1.1,(137,173,210),.56,False)
-        y=oy(x);ang=pi/2+math.atan2(x-360,sqrt(max(1,1318**2-(x-360)**2)))
+        y=oy(x);ang=pi/2+math.atan2(x-360,sqrt(max(1,1420**2-(x-360)**2)))
         # Tangent-oriented upper stage, never a 3D model.
-        rocket(pic,glyph,x,y,.74,ang,"upper",4,"Orbital upper stage",False)
+        rocket(pic,glyph,x,y,.88,ang,"upper",4,"Orbital upper stage",False)
         hud(pic,glyph,f,4,"ORBIT ACHIEVED","28 SEPTEMBER 2008")
     return pic
 def picture(f,glyph):
@@ -395,30 +415,44 @@ def picture(f,glyph):
     pic=Picture(View(cx,cy,zoom));city(pic)
     retract=smooth((f-841)/38) if 841<=f<882 else 1 if flight_on or f>=1558 else 0
     gantry(pic,retract);equipment(pic,retract,int(f/6))
-    # Actors work with authored contacts, not interchangeable idle poses.
+    # Acting follows events: approach, brace, inspect/replace, prepare, celebrate.
+    s=1.30
+    reset=(299,339) if 299<=f<339 else (530,561) if 530<=f<561 else (745,782) if 745<=f<782 else None
     if f<118:
-        u=smooth(f/82);feet=walk_feet(179,225,u,4,G);root=lerp(179,225,u)
-        # Walk-in and reach toward launch hardware; hands constrained to arm lengths.
-        elon=actor(pic,"Elon / approach and inspect",root,pose="work" if f>80 else "stand",face=1,feet=feet)
-    elif 228<=f<339 or 450<=f<561 or 671<=f<782:
-        elon=actor(pic,"Elon / failed attempt reaction",226,pose="sad",face=1)
+        u=smooth(f/82);feet=walk_feet(222,256,u,4,G,s);root=lerp(222,256,u)
+        # Move to the real control lever; hand targets constrained by the same fixed arm length.
+        pose="work" if f>80 else "stand"
+        hands=[(295,G-101),(306,G-103)] if f>95 else None
+        elon=actor(pic,"Elon / approach and inspect",root,pose=pose,face=1,feet=feet,hands=hands,scale=s)
+    elif reset:
+        q=smooth((f-reset[0])/max(1,reset[1]-reset[0]-1))
+        x=256;handle=(296+6*q,G-102-3*sin(pi*q))
+        elon=actor(pic,"Elon / replace failed component",x,pose="repair",face=1,hands=[(286,G-104),handle],scale=s)
+        prop=pic.batch("Repair / hand-held component and test state",76)
+        # The part follows the hand, not an unrelated floating decoration.
+        p=handle
+        prop.line((p[0]-10,p[1]-3),(p[0]+11,p[1]+4),7,(66,73,87))
+        prop.line((p[0]-8,p[1]-4),(p[0]+10,p[1]+2),3,(178,184,191))
+        prop.circle(314,G-83,2.4,2.4,RED if q<.75 else (104,183,124))
+        pic.reflect(prop,G,.58)
+    elif 228<=f<299 or 450<=f<530 or 671<=f<745:
+        elon=actor(pic,"Elon / failed attempt reaction",255,pose="brace" if (f<252 or 688<=f<718) else "sad",face=1,scale=s)
     elif f>=1558:
         amount=smooth((f-1558)/18)
-        # Shared high-five target: actual hand contact at 1581..1592.
-        x=226+22*smooth((f-1558)/22);other=304-12*smooth((f-1558)/22)
-        sh1=(x,G-91);sh2=(other,G-91);meet=((x+other)/2,G-112)
+        q=smooth((f-1558)/22)
+        x=333+22*q;other=425-12*q
+        sh1=(x,G-91*s);sh2=(other,G-91*s);meet=((x+other)/2,G-112*s)
         u=smooth((f-1568)/15)*(1-smooth((f-1594)/16))
-        h1=xy((sh1[0]+15,sh1[1]+29),meet,u)
-        h2=xy((sh2[0]-15,sh2[1]+29),meet,u)
-        elon=actor(pic,"Elon / high-five",x,face=1,hands=[(sh1[0]-25*amount,sh1[1]-22*amount+25*(1-amount)),h1])
-        tech=actor(pic,"Engineer / high-five",other,face=-1,hands=[h2,(sh2[0]+23*amount,sh2[1]-20*amount+26*(1-amount))])
+        h1=xy((sh1[0]+15*s,sh1[1]+29*s),meet,u)
+        h2=xy((sh2[0]-15*s,sh2[1]+29*s),meet,u)
+        elon=actor(pic,"Elon / high-five",x,face=1,hands=[(sh1[0]-25*s*amount,sh1[1]-22*s*amount+25*s*(1-amount)),h1],feet=walk_feet(333,355,q,2,G,s),scale=s)
+        tech=actor(pic,"Engineer / high-five",other,face=-1,hands=[h2,(sh2[0]+23*s*amount,sh2[1]-20*s*amount+26*s*(1-amount))],feet=walk_feet(425,413,q,2,G,s),scale=s)
         pic.audit["high_five_gap"]=dist(h1,h2)
     else:
-        elon=actor(pic,"Elon / pad crew",226,pose="work" if 841<=f<882 else "stand",face=1)
+        elon=actor(pic,"Elon / pad crew",256,pose="work" if 841<=f<882 else "stand",face=1,scale=s)
     if f<1558:
-        # Engineer at actual service cabinet. Hand reaches switches without stretching.
-        actor(pic,"Engineer / service cabinet",520,pose="work",face=-1,scale=.92)
-    actor(pic,"Technician / support crew",601,pose="cheer" if f>=1558 else "stand",face=-1,scale=.83,amount=smooth((f-1558)/20))
+        actor(pic,"Engineer / service cabinet",537,pose="work",face=-1,scale=1.16)
+    actor(pic,"Technician / support crew",626,pose="cheer" if f>=1558 else "stand",face=-1,scale=1.04,amount=smooth((f-1558)/20))
     if flight_on:
         x,y,a,throttle,upper=state
         trails(pic,f,n)
@@ -450,10 +484,10 @@ def picture(f,glyph):
     elif 1558<=f<1668:status="ORBIT ACHIEVED";detail="THREE FAILURES. ONE SUCCESS."
     elif 1668<=f<1773:status="ONE MORE TRY";detail="CHANGED EVERYTHING"
     elif f>=1773:status="THE FOURTH ATTEMPT";detail="2006 - 2008"
-    if 300<=f<336:speech(pic,glyph,"TRY AGAIN.","AGAIN.",(226,G-111),f,300,336)
-    if 745<=f<779:speech(pic,glyph,"NOT DONE YET.","YET.",(226,G-111),f,745,779)
-    if 841<=f<880:speech(pic,glyph,"LET'S GO.","GO.",(226,G-110),f,841,880)
-    if 1600<=f<1650:speech(pic,glyph,"WE DID IT!","DID IT!",(248,G-110),f,1600,1650)
+    if 300<=f<336:speech(pic,glyph,"TRY AGAIN.","AGAIN.",(256,G-150),f,300,336)
+    if 745<=f<779:speech(pic,glyph,"NOT DONE YET.","YET.",(256,G-150),f,745,779)
+    if 841<=f<880:speech(pic,glyph,"LET'S GO.","GO.",(256,G-150),f,841,880)
+    if 1600<=f<1650:speech(pic,glyph,"WE DID IT!","DID IT!",(355,G-150),f,1600,1650)
     hud(pic,glyph,f,n,status,detail)
     if f>=1780:
         fade=pic.batch("Editorial fade out",120)
