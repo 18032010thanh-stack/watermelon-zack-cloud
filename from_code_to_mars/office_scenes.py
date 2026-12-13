@@ -12,9 +12,12 @@ p.add_argument("--frames",required=True)
 p.add_argument("--out",default="office_preview")
 p.add_argument("--scale",type=int,default=50)
 p.add_argument("--samples",type=int,default=16)
+p.add_argument("--no-blend",action="store_true")
 a=p.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
 os.makedirs(a.out,exist_ok=True)
 S.render.resolution_percentage=a.scale;S.cycles.samples=a.samples
+S.render.use_persistent_data=True
+S.cycles.use_adaptive_sampling=True;S.cycles.adaptive_threshold=.035
 S.render.fps=30
 beige=mat("1980s aged ABS",(.46,.42,.34),0,.54)
 screen_dark=mat("CRT dark glass",(.005,.028,.023),.1,.16)
@@ -146,9 +149,11 @@ def state(frame):
         target=(0,0,1.0)
         cam.data.ortho_scale=5.1-1.0*t
     elif a.scene=="SC02":
-        cam.location=(5.7-7*t,-10,5.9)
-        target=(0,1.9,1.0)
-        cam.data.ortho_scale=8.2+2.2*t
+        # Pull back from the first workstation to reveal the larger office.
+        e=t*t*(3-2*t)
+        cam.location=(2.9-3.8*e,-8.6-2.0*e,3.9+2.0*e)
+        target=(-1.45+1.45*e,.25+1.65*e,1.05)
+        cam.data.ortho_scale=5.7+4.8*e
     else:
         cam.location=(3.8-2.0*t,-10.8,4.9)
         target=(-.55,1.1,1.2)
@@ -162,7 +167,7 @@ def state(frame):
             o.data.size=cam.data.ortho_scale*min(.040 if o.name.startswith("Year") else .025, .84*(9/16)/max(1,len(o.data.body)*.60))
     bpy.context.view_layer.update()
 S.frame_start=start;S.frame_end=end
-for f in range(start,end+1,3):
+for f in ([] if a.no_blend else sorted(set(range(start,end+1,3))|{end})):
     state(f)
     for rig in rigs:
         for name in ("hand_ik.L","hand_ik.R"):
@@ -170,12 +175,13 @@ for f in range(start,end+1,3):
     cam.keyframe_insert("location",frame=f);cam.keyframe_insert("rotation_euler",frame=f)
     cam.data.keyframe_insert("ortho_scale",frame=f)
 state(start)
-bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(os.path.join(a.out,a.scene+"_native.blend")))
+if not a.no_blend:bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(os.path.join(a.out,a.scene+"_native.blend")))
 out=[]
 for f in map(int,a.frames.split(",")):
     assert start<=f<=end
     state(f)
     path=os.path.abspath(os.path.join(a.out,a.scene+"_%04d.png"%f))
-    S.render.filepath=path;bpy.ops.render.render(write_still=True)
-    out.append({"frame":f,"file":os.path.basename(path),"bytes":os.path.getsize(path)})
+    import time
+    S.render.filepath=path;tick=time.monotonic();bpy.ops.render.render(write_still=True)
+    out.append({"frame":f,"file":os.path.basename(path),"bytes":os.path.getsize(path),"render_seconds":round(time.monotonic()-tick,3)})
 with open(os.path.join(a.out,"receipt.json"),"w") as fp:json.dump({"status":"UNVALIDATED_NATIVE_SCENE","scene":a.scene,"frames":out},fp,indent=2)
