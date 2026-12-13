@@ -1,0 +1,7 @@
+{
+  "mode": "motion_preview_10fps",
+  "canvas_git_blob": "dc2bfecaec95bd87b8d6b6cdfc0e44ebdb929ebe",
+  "frame_count": 600,
+  "status": "PREVIEW_NOT_FINAL",
+  "reason": "run motion QA in parallel with R02 still-image QA"
+}
