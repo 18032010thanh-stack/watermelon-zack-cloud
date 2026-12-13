@@ -1,0 +1,26 @@
+{
+  "candidate": "R05B_FULL_CANDIDATE_NOT_FINAL",
+  "reviewed_commit": "63761b4391649f4d7f8347103af735d7207194ae",
+  "combined_source_sha256": "33bb2e213236f51eb169067f0ed67e19015bbd8ce4621e2810d983622bad58ab",
+  "scene_blob": "08dc850e2f819419490bb4305eb298173be63237",
+  "native_fx_blob": "bdbd51ca05f31ba86d42fb9a7766f9650205c1b2",
+  "still_review": "PASS_FOR_FULL_CANDIDATE",
+  "motion_review": "PASS_FOR_FULL_CANDIDATE",
+  "visual_acceptance": "PENDING_FULL_VIDEO_REVIEW",
+  "risk_run_id": 49109182659,
+  "motion_run_id": 49109182659,
+  "review": {
+    "native_stills": 13,
+    "continuous_motion_frames": 60,
+    "verified_artifacts": 6,
+    "scope": "Candidate assembly for whole-video continuity and selective correction, not artistic acceptance",
+    "remaining": [
+      "Residual path smoke after engine cutoff and overly rigid trail",
+      "Launch-site depth, rear cranes and perspective",
+      "Wet-floor reflection quality",
+      "Lighting and ignition steam timing",
+      "F342 F390 F960 slightly lower structural similarity than R04"
+    ],
+    "note": "All 1104 evaluator frames passed. No reference pixels or source audio committed."
+  }
+}
