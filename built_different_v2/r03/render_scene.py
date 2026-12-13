@@ -9,7 +9,7 @@ sys.path.insert(0,R03_DIR)
 from models import *
 from stickman import Actor,ease
 from approved_vehicle import Car
-from launch_vfx import Plume,launch_context
+from launch_vfx import Plume,launch_context,fog_material
 p=argparse.ArgumentParser()
 p.add_argument("--scene",required=True)
 p.add_argument("--frames",required=True)
@@ -236,7 +236,7 @@ elif scene in ("BD06","BD07","BD08"):
     launch_context(0,4.5)
     rocket=Vehicle("Falcon 1",(0,4.5,.32),.91)
     fx=Plume(rocket)
-    failure_flash=sphere("Symbolic failure flash",(0,4.5,-30),1,inner,segments=24)
+    failure_flash=sphere("Symbolic failure vapor",(0,4.5,-30),1,fog_material("Soft failure vapor",3.1,6.5),segments=20)
     failure_light=point("Symbolic momentary failure glow",(0,4.5,0),0,(1,.34,.07),1.6)
     elon=Actor("Musk foreground",(-.35,-4.0,0));nameplate(elon)
     tech=Actor("Flight engineer",(2.3,-1.7,0),.93)
@@ -366,8 +366,8 @@ def state(frame):
         if not active:fx.outer.hide_render=fx.inner.hide_render=True
         # Symbolic visual failure, not a factual simulation of the incident.
         flash=smooth((q-.64)/.065)*(1-smooth((q-.72)/.12)) if attempt!=1 else 0
-        failure_flash.hide_render=flash<.02;failure_flash.location=rocket.root.location+Vector((0,0,.35));failure_flash.scale=(.05+.69*flash,)*3
-        failure_light.location=failure_flash.location;failure_light.data.energy=2600*flash
+        failure_flash.hide_render=flash<.02;failure_flash.location=rocket.root.location+Vector((0,0,.35));failure_flash.scale=(.05+.85*flash,.05+.67*flash,.05+.61*flash)
+        failure_light.location=failure_flash.location;failure_light.data.energy=1700*flash
         elon.pose(gesture=.24*(1-smooth((q-.50)/.28)),look=-.3+.85*smooth((q-.65)/.25),reaction=-ease((q-.56)/.32))
         tech.pose(gesture=.35*(1-smooth((q-.55)/.30)))
         if q>.77:
@@ -405,7 +405,7 @@ def state(frame):
             for o,f in zip(twins,tfx):visibility(o.root,False);f.state(False,-1,(0,5))
             cfx.state(False,-1,(0,5))
             lone.at(0,5,z);lone.deploy(smooth((q-.20)/.56))
-            lfx.state(q<.86,max(0,(q-.35)*2.8),(0,5),False,.65)
+            lfx.state(q<.86,max(0,(q-.35)*2.8),(0,5),False,.65,settle=clamp((q-.84)/.13))
             view((.18,-15,3.7+z*.58),(0,5,5.0+z*.65),34)
             caption("2015 / FALCON 9","FIRST LANDING ON LAND" if q>.88 else "RETURN TO EARTH")
         elif u<.65:
@@ -422,7 +422,7 @@ def state(frame):
             visibility(lone.root,False);lfx.state(False,-1,(0,5))
             visibility(center.root,False);cfx.state(False,-1,(0,5))
             for i,(o,f) in enumerate(zip(twins,tfx)):
-                visibility(o.root,True);o.at((-3.0,3.0)[i],5,z);o.deploy(smooth((q-.19)/.56));f.state(q<.86,max(0,(q-.30)*2.8),((-3.0,3.0)[i],5),False,.66)
+                visibility(o.root,True);o.at((-3.0,3.0)[i],5,z);o.deploy(smooth((q-.19)/.56));f.state(q<.86,max(0,(q-.30)*2.8),((-3.0,3.0)[i],5),False,.66,settle=clamp((q-.84)/.13))
             view((.20,-18,4.0+z*.52),(0,5,4.5+z*.63),33)
             caption("2018 / FALCON HEAVY","TWIN BOOSTERS")
         elon.pose(gesture=.24*smooth(u/.7),look=-.5,reaction=.25*smooth(u/.7))
@@ -488,6 +488,16 @@ for f in map(int,a.frames.split(",")):
     path=os.path.abspath(os.path.join(a.out,scene+"_%04d.png"%f))
     S.render.filepath=path
     tick=time.monotonic();bpy.ops.render.render(write_still=True)
-    out.append({"frame":f,"file":os.path.basename(path),"bytes":os.path.getsize(path),"render_seconds":round(time.monotonic()-tick,3)})
+    result={"frame":f,"file":os.path.basename(path),"bytes":os.path.getsize(path),"render_seconds":round(time.monotonic()-tick,3)}
+    if scene=="BD09" and f in (1135,1257,1259):
+        vehicles=[lone] if f==1135 else twins
+        gaps=[]
+        for v in vehicles:
+            for leg,foot in v.legs:
+                low=min((foot.matrix_world@Vector(p)).z for p in foot.bound_box)
+                gaps.append(float(low-.24))
+        assert max(abs(x) for x in gaps)<.012,(f,gaps,"Landing contact error")
+        result["landing_foot_ground_gap_stage_units"]=gaps
+    out.append(result)
 with open(os.path.join(a.out,"receipt.json"),"w") as f:
     json.dump({"status":"R03_NATIVE_CANDIDATE_NOT_FINAL","scene":scene,"frames":out,"engine":S.render.engine,"version":bpy.app.version_string,"width":S.render.resolution_x*a.scale//100,"height":S.render.resolution_y*a.scale//100,"samples":a.samples,"fps":30},f,indent=2)
