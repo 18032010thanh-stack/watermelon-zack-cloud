@@ -23,15 +23,22 @@
   "music": {
     "track": "Fearless Funk",
     "artists": "DR MØB & Chris Linton",
-    "source": "https://ncs.io/fearlessfunk",
+    "source": "User-supplied NCS MP3; https://ncs.io/FearlessFunk",
     "policy": "https://ncs.io/usage-policy",
     "bpm": 130,
     "version": "Original",
-    "offset_seconds": null,
-    "drop_verified": false,
-    "planned_drop_frame": 886,
+    "offset_seconds": 0,
+    "drop_verified": "spectral energy verified; listening QA pending",
+    "planned_drop_frame": 882,
     "public_redistribution": false,
-    "credit": "Song: DR MØB & Chris Linton - Fearless Funk; Music provided by NoCopyrightSounds; https://ncs.io/fearlessfunk; @nocopyrightsounds #ncs"
+    "credit": "Song: DR MØB & Chris Linton - Fearless Funk; Music provided by NoCopyrightSounds; https://ncs.io/fearlessfunk; @nocopyrightsounds #ncs",
+    "excerpt_end_seconds": 60,
+    "source_sha256": "4f0d3a67682563bcb50661287a13e069b9393f531e062826f55918247ff5c8aa",
+    "source_duration_seconds": 138.501224,
+    "source_bitrate": 320000,
+    "source_isrc": "GB2LD2510434",
+    "measured_bass_entry_seconds_approx": 29.4,
+    "measured_bass_exit_seconds_approx": 59.1
   },
   "scenes": [
     [
@@ -65,13 +72,13 @@
     [
       "SC05",
       665,
-      886,
+      882,
       "2006–2008 • THREE FAILURES",
       "Three distinct symbolic attempts, team prepares fourth"
     ],
     [
       "SC06",
-      886,
+      882,
       1108,
       "2008 • ORBIT ACHIEVED",
       "Falcon 1 successful liftoff; track upward; orbital view"
@@ -107,10 +114,11 @@
   ],
   "qa": {
     "risk_gate_frames": [
-      886,
+      882,
       920,
       980,
-      1050
+      1050,
+      1100
     ],
     "technical": [
       "scene geometry independent of reference pixels",
@@ -133,5 +141,6 @@
       "beat synchronization"
     ],
     "release": "No final label before three QA passes and licensed audio verification"
-  }
+  },
+  "revision_notes": "Retimed SC05/06 boundary to measured bass entry; preserve total 1800 frames. Audio stays private. Source is the user's supplied file, not a public artifact."
 }
