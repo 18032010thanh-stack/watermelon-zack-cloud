@@ -352,7 +352,7 @@ class Lane:
         info=self.character.update(t,F)
         arrival=(36.1 if i==0 else FIN[i]-.65)
         open_amt=curve([(0,0),(arrival,0),(arrival+.55,1),(42,1)],t)
-        self.room.update(t,open_amt,info['x'],info['hip'][1],True)
+        if os.environ.get('AUDIT_ONLY')!='1':self.room.update(t,open_amt,info['x'],info['hip'][1],True)
         # Props follow wrist contact rather than detached screen-space motion.
         self.bar1.hide_render=self.bar2.hide_render=i!=0
         if i==0:
