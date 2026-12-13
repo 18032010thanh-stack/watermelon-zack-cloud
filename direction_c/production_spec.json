@@ -1,5 +1,5 @@
 {
-  "status": "DIRECTION_C_SPEC_ONLY_NOT_RENDERED",
+  "status": "PRODUCTION_R04_IN_PROGRESS_NOT_FINAL",
   "project": "ELON MUSK — THE FOURTH ATTEMPT",
   "base_commit": "0f7f45b9edc03dd9976f95246b4833cfbbdab49e",
   "branch": "elon-falcon1-direction-c-20261214",
@@ -275,5 +275,7 @@
     "https://spaceflightnow.com/falcon/004/",
     "https://spaceflightnow.com/launch-log-2004-2008/"
   ],
-  "notes": "Historical events compressed and stylized; night skyline and exact character actions are artistic staging, not documentary footage. No new render authorized by this spec commit."
+  "notes": "Historical events compressed and stylized; night skyline and character actions are artistic staging, not documentary footage. User authorized production. Full release remains gated on source-matched visual and motion QA.",
+  "current_renderer": "Original analytic planar color canvas -> QMS2 region geometry -> Blender Workbench Raw",
+  "current_revision": "R04"
 }
