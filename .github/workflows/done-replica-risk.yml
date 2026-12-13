@@ -1,4 +1,4 @@
-name: Done replica R01 native risk gate
+name: Done replica R02 native risk gate
 on:
   push:
     branches: [done-is-better-replica-20261213]
@@ -87,7 +87,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always() && !cancelled()
         with:
-          name: done-replica-r01-risk-${{ matrix.id }}-attempt${{ github.run_attempt }}
+          name: done-replica-r02-risk-${{ matrix.id }}-attempt${{ github.run_attempt }}
           path: output/
           compression-level: 0
           if-no-files-found: error
