@@ -1,0 +1,231 @@
+{
+  "status": "GO_FULL_PRODUCTION_CANDIDATE_NOT_FINAL",
+  "preproduction_review": "14_SCENES_VISUALLY_REVIEWED_5_CONTIGUOUS_MOTION_CLIPS_REVIEWED",
+  "final_approved": false,
+  "width": 1440,
+  "height": 2560,
+  "fps": 30,
+  "samples": 24,
+  "frames": 1800,
+  "music_sha256": "4f0d3a67682563bcb50661287a13e069b9393f531e062826f55918247ff5c8aa",
+  "music_excerpt_seconds": [
+    0,
+    60
+  ],
+  "ignition_frame": 882,
+  "baseline_hashes": {
+    "built_different_v2/production_spec.json": "327d988c5b431c3bfd93ae81c89ac32817d14d714fe3deab97dae9a93594861c",
+    "built_different_v2/models.py": "dc0e8c159a15ae277f996e22e3e5f2647bfea3f9746fe212b2745eae27f945b3",
+    "from_code_to_mars/native_scene_core.py": "59a7938d63b7a0cd3747dccf9f84142bbfd85499333b159a05cdcb722180d7b1",
+    "built_different_v2/r03/render_scene.py": "1c65c3e349658bb54816e859cdcc77b244406e3e1666165877058c515428c899",
+    "built_different_v2/r03/stickman.py": "ab05df528eedeb759cb0010acc8057de6fc5f330b31110ea9815f0c50c8687cd",
+    "built_different_v2/r03/launch_vfx.py": "0cca95d920537d41850935c912cb6d3183b27a21050daca7092bb730c92decf8",
+    "built_different_v2/r03/approved_vehicle.py": "931c0c54879d64b1182c986e0425592d8d3cdced398a9a02e43dee0341a0ae23"
+  },
+  "production_entry_blob": "c0a924f001fb58529f903e37d57a615480ede66a",
+  "asset_bundles": {
+    "Roadster": {
+      "artifact_id": 16687972350,
+      "run_id": 49141462138,
+      "artifact_name": "BUILT_R03_ROADSTER_CANDIDATE_1",
+      "sha256": "0bfb7f2989f8d3e0f259d886859879042729d715b39d469e47ca9a589ff7bdd0",
+      "source_sha256": "bec864460b7dcf27ebcb526672cd16153b053ce6076af7b65bddf8ea719ba9ac"
+    },
+    "Model S": {
+      "artifact_id": 16688191351,
+      "run_id": 49142600994,
+      "artifact_name": "BUILT_R03_MODERN_model_s_CANDIDATE_1",
+      "sha256": "1b246e5b81a5195f2ec6dd7e056022fcceaa63f29a5b726a865c3705f0f336cf",
+      "source_sha256": "ae7a998f9ed9779ad013066a876b7b9570c65740815f7bd734d53cb5e5fba113"
+    },
+    "Model 3": {
+      "artifact_id": 16687769385,
+      "run_id": 49142600994,
+      "artifact_name": "BUILT_R03_MODERN_model_3_CANDIDATE_1",
+      "sha256": "cfc1f6fb3e4c0a60a2e90a00ad554682b02ef1d8a4fc7617c8e9a43ccf6f83e4",
+      "source_sha256": "6b4db635cdcd2d87551f3f56da7246d7d66f96455f430c37e131a32761f9c0fa"
+    },
+    "Cybertruck": {
+      "artifact_id": 16688906992,
+      "run_id": 49143646268,
+      "artifact_name": "BUILT_R03_CIRCULAR_cybertruck_CANDIDATE_1",
+      "sha256": "0b8ae6243a9db539482acff45eaa46dd926126756baa768a385891efda950ca3",
+      "source_sha256": "e67c4f4e4abf65433e7aebe92e9bbca1ecd3d5144440ab40896b6e2513d757f1"
+    }
+  },
+  "benchmarks": {
+    "BD01": {
+      "artifact_id": 16688339851,
+      "run_id": 49143418264,
+      "frames": [
+        45
+      ],
+      "review": "Hero recognizable; left car near crop. Candidate camera widened and left target adjusted.",
+      "artifact_name": "BUILT_R03_PRODUCTION_benchmark_BD01_ATTEMPT_1"
+    },
+    "BD02": {
+      "artifact_id": 16688913830,
+      "run_id": 49143036124,
+      "frames": [
+        150
+      ],
+      "review": "Period CRT, seated stickman and contextual room; still-frame visual inspected. Full typing playback pending.",
+      "artifact_name": "BUILT_R03_PRODUCTION_benchmark_BD02_ATTEMPT_1"
+    },
+    "BD03": {
+      "artifact_id": 16688817093,
+      "run_id": 49143036124,
+      "frames": [
+        300
+      ],
+      "review": "Startup eras and white stickman clear; full walking shot pending. Reuse previously verified foot-locked rig.",
+      "artifact_name": "BUILT_R03_PRODUCTION_benchmark_BD03_ATTEMPT_1"
+    },
+    "BD04": {
+      "artifact_id": 16688538458,
+      "run_id": 49143418264,
+      "frames": [
+        465
+      ],
+      "review": "Factory signs and Falcon clear, Roadster partly concealed at doorway. Candidate advances actual car beyond doorway.",
+      "artifact_name": "BUILT_R03_PRODUCTION_benchmark_BD04_ATTEMPT_1"
+    },
+    "BD05": {
+      "artifact_id": 16688819008,
+      "run_id": 49143418264,
+      "frames": [
+        510,
+        550,
+        610
+      ],
+      "review": "Roadster actual asset, paint and wheel motion verified. Candidate moves overhead strips away from caption.",
+      "artifact_name": "BUILT_R03_PRODUCTION_benchmark_BD05_ATTEMPT_1"
+    },
+    "BD06": {
+      "artifact_id": 16689802135,
+      "run_id": 49143036124,
+      "frames": [
+        673,
+        733,
+        793
+      ],
+      "review": "Three distinct symbolic attempt frames reviewed. Fix last-frame modulo reset, widen tilted vehicle framing, suppress direct point light reflection.",
+      "artifact_name": "BUILT_R03_PRODUCTION_benchmark_BD06_ATTEMPT_1"
+    },
+    "BD07": {
+      "artifact_id": 16689725035,
+      "run_id": 49143036124,
+      "frames": [
+        850
+      ],
+      "review": "Foreground hero and Falcon 1 ready; shot inspected.",
+      "artifact_name": "BUILT_R03_PRODUCTION_benchmark_BD07_ATTEMPT_1"
+    },
+    "BD08": {
+      "artifact_id": 16689905826,
+      "run_id": 49143036124,
+      "frames": [
+        882,
+        930,
+        1020
+      ],
+      "review": "Ignition at 882 and orbital frame reviewed; actual initial 30-frame motion inspected. Suppress excessive direct emitter reflection.",
+      "artifact_name": "BUILT_R03_PRODUCTION_benchmark_BD08_ATTEMPT_1"
+    },
+    "BD09": {
+      "artifact_id": 16689906553,
+      "run_id": 49143036124,
+      "frames": [
+        1135,
+        1180,
+        1257
+      ],
+      "review": "Single and twin landing plus triple launch verified. Actual 30-frame twin landing; touchdown contact checks. Suppress direct emitter reflection.",
+      "artifact_name": "BUILT_R03_PRODUCTION_benchmark_BD09_ATTEMPT_1"
+    },
+    "BD10": {
+      "artifact_id": 16689257554,
+      "run_id": 49144146053,
+      "frames": [
+        1275,
+        1305,
+        1335
+      ],
+      "review": "Three imported models visible, stationary Cybertruck with moving sedans and assembly arms; actual 30-frame motion and contacts verified.",
+      "artifact_name": "BUILT_R03_FACTORY_PRODUCTION_benchmark_BD10_ATTEMPT_1"
+    },
+    "BD11": {
+      "artifact_id": 16688733560,
+      "run_id": 49143036124,
+      "frames": [
+        1370,
+        1450,
+        1515
+      ],
+      "review": "Optimus reveal, closeup, pair shot; actual 30-frame gesture inspected. Full reveal gait still needs playback review.",
+      "artifact_name": "BUILT_R03_PRODUCTION_benchmark_BD11_ATTEMPT_1"
+    },
+    "BD12": {
+      "artifact_id": 16689025422,
+      "run_id": 49143036124,
+      "frames": [
+        1560
+      ],
+      "review": "Recognizable X installation and clean stickman; visual inspected.",
+      "artifact_name": "BUILT_R03_PRODUCTION_benchmark_BD12_ATTEMPT_1"
+    },
+    "BD13": {
+      "artifact_id": 16689257664,
+      "run_id": 49143036124,
+      "frames": [
+        1605,
+        1680
+      ],
+      "review": "Starship low-angle reveal and ascent; expanded sky backdrop fixed. Suppress direct emitter reflection.",
+      "artifact_name": "BUILT_R03_PRODUCTION_benchmark_BD13_ATTEMPT_1"
+    },
+    "BD14": {
+      "artifact_id": 16688511811,
+      "run_id": 49143418264,
+      "frames": [
+        1755
+      ],
+      "review": "End composition has Mars, Starship, X, Roadster and Optimus; aspirational text clear.",
+      "artifact_name": "BUILT_R03_PRODUCTION_benchmark_BD14_ATTEMPT_1"
+    }
+  },
+  "motion": {
+    "BD05": {
+      "artifact_id": 16687809813,
+      "run_id": 49143418264,
+      "artifact_name": "BUILT_R03_PRODUCTION_motion_BD05_ATTEMPT_1"
+    },
+    "BD08": {
+      "artifact_id": 16689960753,
+      "run_id": 49143036124,
+      "artifact_name": "BUILT_R03_PRODUCTION_motion_BD08_ATTEMPT_1"
+    },
+    "BD09": {
+      "artifact_id": 16688254828,
+      "run_id": 49143036124,
+      "artifact_name": "BUILT_R03_PRODUCTION_motion_BD09_ATTEMPT_1"
+    },
+    "BD10": {
+      "artifact_id": 16688603704,
+      "run_id": 49144146053,
+      "artifact_name": "BUILT_R03_FACTORY_PRODUCTION_motion_BD10_ATTEMPT_1"
+    },
+    "BD11": {
+      "artifact_id": 16688699340,
+      "run_id": 49143036124,
+      "artifact_name": "BUILT_R03_PRODUCTION_motion_BD11_ATTEMPT_1"
+    }
+  },
+  "limitations": [
+    "Reference comparison uses recovered original-vs-Blender QA board and recovered original-style Blender master; original source MP4 was not independently recovered.",
+    "14 scene frames and five representative contiguous one-second clips passed technical review; not full continuous motion or final approval.",
+    "Scoped production candidate corrections must be reviewed on actual production frames. No claim of quantified similarity or final approval.",
+    "Sketchfab downloads are authorized and declared CC BY 4.0, source screening and credits retained, no blanket third-party rights guarantee.",
+    "Cybertruck is stationary assembly only; rolling rear tire geometry did not pass dynamic contact test."
+  ]
+}
