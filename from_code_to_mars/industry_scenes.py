@@ -248,8 +248,8 @@ def state(frame):
     elif a.scene=="SC08":
         if u<.50:
             q=u*2;height=.5+15*q*q
-            for o,x,fx in zip(rocketlist,(0,-1.25,1.25),effects):
-                visible(o,True);o.location=(x,0,height);thrust(o,fx,q>.06,1)
+            for o,x,effect in zip(rocketlist,(0,-1.25,1.25),effects):
+                visible(o,True);o.location=(x,0,height);thrust(o,effect,q>.06,1)
             for ll in landinglegs:leg_pose(ll,0)
             ground_smoke(pool,q*3,[0,-1.25,1.25])
             look((.2,-40,12+height*.60),(0,0,7+height*.60),25)
