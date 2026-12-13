@@ -13,8 +13,8 @@ for m in pathlib.Path(a.root).rglob("shard_manifest.json"):
 entries.sort(key=lambda z:z[0]["start"])
 assert [f for d,v in entries for f in range(d["start"],d["end"])]==list(range(1800)),"Incomplete or duplicate frame range"
 out=pathlib.Path(a.out).resolve();lst=out.with_suffix(".concat.txt")
-lst.write_text("".join("file '"+str(v).replace("'","'\\''")+"'\n" for d,v in entries))
-subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i",str(lst),"-c:v","copy","-an","-movflags","+faststart",str(out)],check=True)
+lst.write_text("".join("file '"+str(v).replace("'","'\\''")+"'\n"+f"duration {(d['end']-d['start'])/30:.9f}\n" for d,v in entries))
+subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i",str(lst),"-c:v","copy","-an","-video_track_timescale","90000","-movflags","+faststart",str(out)],check=True)
 r=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_frames","-show_streams","-show_entries","stream=width,height,time_base,avg_frame_rate:frame=best_effort_timestamp","-of","json",str(out)]))
 s=r["streams"][0];tb=Fraction(s["time_base"]);assert (s["width"],s["height"],s["avg_frame_rate"])==(1440,2560,"30/1")
 pts=[int(f["best_effort_timestamp"])*tb for f in r["frames"]];assert pts==[Fraction(i,30) for i in range(1800)]
