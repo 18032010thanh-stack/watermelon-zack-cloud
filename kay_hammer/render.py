@@ -376,7 +376,9 @@ def main():
     frames=[int(v) for v in args[0].split(',')] if args and ':' not in args[0] else list(range(*map(int,args[0].split(':')))) if args else [0]
     stats=[];risks=[]
     for n in frames:
-        t=n/FPS;scene.frame_set(n+1);state=[lane.update(t) for lane in lanes]
+        t=n/FPS
+        if os.environ.get('AUDIT_ONLY')!='1':scene.frame_set(n+1)
+        state=[lane.update(t) for lane in lanes]
         # Audit geometric intersection independently from visual rendering.
         for i,st in enumerate(state):
             if st['hidden']:continue
