@@ -244,6 +244,7 @@ sub=worldtext("Mission status","THE FOURTH ATTEMPT",(0,0,0),.22);sub.parent=cam;
 def clamp(x):return min(1,max(0,x))
 def ease(x):x=clamp(x);return x*x*(3-2*x)
 def state(frame):
+    S.frame_set(frame)
     t=(frame-886)/30
     q=max(0,t-.30)
     height=.48+.82*q*q
@@ -273,7 +274,7 @@ def state(frame):
     camdata.ortho_scale=19.8+2.9*ease(t/6)
     sub.data.body="LIFTOFF" if t>=.4 else "THE FOURTH ATTEMPT"
     if t>4.3:sub.data.body="ON THE WAY TO ORBIT"
-    S.frame_set(frame)
+    bpy.context.view_layer.update()
 # Save editable scene plus render the exact requested risk frames.
 # Insert keyframes on principal animated objects for useful independent editing.
 for f in range(886,1108,3):
