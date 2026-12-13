@@ -29,8 +29,9 @@ jobs:
           assert r["base_run"]==49164556329
           assert re.fullmatch(r"BUILT_DIFFERENT_R03_PRODUCTION_CANDIDATE_ATTEMPT_[1-9][0-9]*",r["base_artifact_name"])
           assert isinstance(r["revision_run"],int) and r["revision_run"]>0
+          assert isinstance(r["speech_run"],int) and r["speech_run"]>0
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:
-              f.write("base_name="+r["base_artifact_name"]+"\nrevision_run="+str(r["revision_run"])+"\n")
+              f.write("base_name="+r["base_artifact_name"]+"\nrevision_run="+str(r["revision_run"])+"\nspeech_run="+str(r["speech_run"])+"\n")
           PY
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
@@ -48,7 +49,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           pattern: BUILT_R04_SPEECH_BD*
-          run-id: ${{ steps.inputs.outputs.revision_run }}
+          run-id: ${{ steps.inputs.outputs.speech_run }}
           github-token: ${{ github.token }}
           path: speech
           merge-multiple: false
