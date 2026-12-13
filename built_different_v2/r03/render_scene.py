@@ -9,6 +9,7 @@ sys.path.insert(0,R03_DIR)
 from models import *
 from stickman import Actor,ease
 from approved_vehicle import Car
+from launch_vfx import Plume,launch_context
 p=argparse.ArgumentParser()
 p.add_argument("--scene",required=True)
 p.add_argument("--frames",required=True)
@@ -217,6 +218,7 @@ elif scene=="BD05":
     area("Red paint warm rim",(4,4,3),(-.5,0,.8),700,(1,.64,.47),4)
 elif scene in ("BD06","BD07","BD08"):
     launch_pad(0,4.5,5.7);tower(-2.0,5.0,10.7)
+    launch_context(0,4.5)
     rocket=Vehicle("Falcon 1",(0,4.5,.32),.91)
     fx=Plume(rocket)
     failure_flash=sphere("Symbolic failure flash",(0,4.5,-30),1,inner,segments=24)
@@ -278,6 +280,7 @@ elif scene=="BD12":
 elif scene=="BD13":
     boost,ship=full_stack(1.8,11,.74);ship.root.rotation_euler.z=.93;starship_tower(4.7,11.8,22.0);launch_pad(1.8,11,8)
     fx=Plume(boost)
+    launch_context(1.8,11)
     elon=Actor("Musk",(0,-3.8,0));nameplate(elon)
     area("Foreground portrait light",(-1.3,-7,4),(-.2,-3.8,1),200,(.78,.86,1),3)
     area("Stainless vertical reflection",(-5,4,15),(1.8,10,11),1600,(.72,.81,1),9)
@@ -370,10 +373,10 @@ def state(frame):
         fx.state(True,t,(0,4.5),trail=True,strength=1)
         elon.pose(gesture=.22*smooth(t/.7),look=-.6,reaction=ease((t-.45)/1.2))
         if u<.23:
-            view((.20,-10.8-.5*e,1.85),(-.05,1.8,3.65+z*.28),31)
+            view((.20,-10.8-.5*e,1.85),(-.05,1.8,3.85+z*.28),30)
         elif u<.74:
             q2=smooth((u-.23)/.51)
-            view((.15,-17-3*q2,4.5+z*.8),(0,4.5,z+4.8),32)
+            view((.15,-17-3*q2,4.5+z*.8),(0,4.5,z+5.3),30)
         else:
             v=smooth((u-.74)/.26)
             upper.location=(198.5+1.9*v,-2.0,3.2+.72*v);upper.rotation_euler.y=.72
@@ -382,14 +385,14 @@ def state(frame):
         caption("2008 / FLIGHT 04","ORBIT ACHIEVED" if u>.74 else "LIFTOFF")
     elif scene=="BD09":
         if u<.43:
-            q=u/.43;z=.29+9.8*(1-smooth(q/.89))
+            q=u/.43;z=.267+9.8*(1-smooth(q/.89))
             visibility(lone.root,True);visibility(center.root,False)
             for o,f in zip(twins,tfx):visibility(o.root,False);f.state(False,-1,(0,5))
             cfx.state(False,-1,(0,5))
             lone.at(0,5,z);lone.deploy(smooth((q-.20)/.56))
             lfx.state(q<.86,max(0,(q-.35)*2.8),(0,5),False,.65)
             view((.18,-15,3.7+z*.58),(0,5,5.0+z*.65),34)
-            caption("2015 / FALCON 9","FIRST LAND LANDING" if q>.88 else "RETURN TO EARTH")
+            caption("2015 / FALCON 9","FIRST LANDING ON LAND" if q>.88 else "RETURN TO EARTH")
         elif u<.65:
             q=(u-.43)/.22;z=.32+6*q*q
             visibility(lone.root,False);lfx.state(False,-1,(0,5))
@@ -400,7 +403,7 @@ def state(frame):
             view((.20,-16,5.2+z*.60),(0,5,z+6.1),34)
             caption("2018 / FALCON HEAVY","THREE CORES")
         else:
-            q=(u-.65)/.35;z=.29+9*(1-smooth(q/.90))
+            q=(u-.65)/.35;z=.267+9*(1-smooth(q/.90))
             visibility(lone.root,False);lfx.state(False,-1,(0,5))
             visibility(center.root,False);cfx.state(False,-1,(0,5))
             for i,(o,f) in enumerate(zip(twins,tfx)):
