@@ -1,0 +1,66 @@
+name: BUILT DIFFERENT R04 - verified patch assembly
+on:
+  push:
+    branches: [from-code-to-mars-20261213]
+    paths: ['built_different_v2/r03/r04_assembly_request.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: built-different-r04-assemble
+  cancel-in-progress: false
+jobs:
+  compose:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/from-code-to-mars-20261213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate explicit complete input request
+        id: inputs
+        run: |
+          python3 - <<'PY'
+          import json,os,re
+          r=json.load(open("built_different_v2/r03/r04_assembly_request.json"))
+          assert r["status"]=="COMPLETE_INPUTS_VERIFIED_CANDIDATE_ASSEMBLY"
+          assert r["base_run"]==49164556329
+          assert re.fullmatch(r"BUILT_DIFFERENT_R03_PRODUCTION_CANDIDATE_ATTEMPT_[1-9][0-9]*",r["base_artifact_name"])
+          assert isinstance(r["revision_run"],int) and r["revision_run"]>0
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              f.write("base_name="+r["base_artifact_name"]+"\nrevision_run="+str(r["revision_run"])+"\n")
+          PY
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ steps.inputs.outputs.base_name }}
+          run-id: 49164556329
+          github-token: ${{ github.token }}
+          path: base
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: BUILT_R04_BD02_SHARD_*
+          run-id: ${{ steps.inputs.outputs.revision_run }}
+          github-token: ${{ github.token }}
+          path: replacements
+          merge-multiple: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: BUILT_R04_SPEECH_BD*
+          run-id: ${{ steps.inputs.outputs.revision_run }}
+          github-token: ${{ github.token }}
+          path: speech
+          merge-multiple: false
+      - name: Patch only changed frames and speech intervals
+        run: |
+          set -euo pipefail
+          mkdir -p publish
+          python3 built_different_v2/r03/compose_r04.py --base base/BUILT_DIFFERENT_R03_PRODUCTION_CANDIDATE.mp4 --base-report base/BUILT_DIFFERENT_R03_PRODUCTION_CANDIDATE.json --replacements replacements --speech speech --out publish/BUILT_DIFFERENT_R04_VISUAL_CANDIDATE.mp4
+          cp built_different_v2/r03/dialogue_cues_r04.json publish/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: BUILT_DIFFERENT_R04_VISUAL_CANDIDATE_ATTEMPT_${{ github.run_attempt }}
+          path: publish/
+          retention-days: 14
+          if-no-files-found: error
