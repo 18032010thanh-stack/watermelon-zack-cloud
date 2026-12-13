@@ -35,10 +35,10 @@ jobs:
         run: |
           python3 -m py_compile direction_c/*.py
           python3 - <<'PY'
-          import json,hashlib
+          import json,subprocess
           p=json.load(open("direction_c/motion-request.json"))
           assert p["mode"]=="motion_preview_10fps"
-          assert p["canvas_sha256"]==hashlib.sha256(open("direction_c/canvas.py","rb").read()).hexdigest()
+          assert p["canvas_git_blob"]==subprocess.check_output(["git","hash-object","direction_c/canvas.py"],text=True).strip()
           PY
           python3 -m venv --system-site-packages .cenv
           .cenv/bin/python -c 'import numpy, PIL' || .cenv/bin/pip -q install numpy==2.2.6 Pillow==11.3.0
