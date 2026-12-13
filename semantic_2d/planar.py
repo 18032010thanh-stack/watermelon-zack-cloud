@@ -28,7 +28,7 @@ class Batch:
         if len(points)<3:return
         if isinstance(colors[0],(float,int)):colors=[colors]*len(points)
         assert len(colors)==len(points)
-        k=len(self.v);self.counter+=1;z=self.z+.00008*self.counter
+        k=len(self.v);self.counter+=1;z=self.z*5+.0015*self.counter
         self.v.extend((float(x),-float(y),z) for x,y in points);self.c.extend(colors)
         for i in range(1,len(points)-1):
             self.faces.append((k,k+i,k+i+1))
@@ -48,7 +48,8 @@ class Batch:
             if j:
                 for i in range(n):
                     k=(i+1)%n
-                    self.poly([last[i],last[k],pts[k],pts[i]],[rgba(c,prev),rgba(c,prev),rgba(c,a),rgba(c,a)])
+                    if j==1:self.poly([(x,y),pts[k],pts[i]],[rgba(c,prev),rgba(c,a),rgba(c,a)])
+                    else:self.poly([last[i],last[k],pts[k],pts[i]],[rgba(c,prev),rgba(c,prev),rgba(c,a),rgba(c,a)])
             last=pts;prev=a
     def line(self,a,b,w,c,alpha=1,caps=True):
         dx,dy=b[0]-a[0],b[1]-a[1];l=math.hypot(dx,dy)
@@ -93,7 +94,9 @@ class Batch:
 class Glyphs:
     def __init__(self,font):
         self.font=bpy.data.fonts.load(str(font),check_existing=True);self.cache={}
-        _,_,self.cap=self.shape("H")
+        v,_,_=self.shape("H")
+        lo=min(y for x,y in v);hi=max(y for x,y in v)
+        self.cap=hi-lo;self.h_center=(hi+lo)/2
         assert self.cap>0
     def shape(self,ch):
         if ch in self.cache:return self.cache[ch]
@@ -104,8 +107,8 @@ class Glyphs:
         v=[(v.co.x,v.co.y) for v in m.vertices];f=[tuple(t.vertices) for t in m.loop_triangles]
         assert v and f,ch
         lo=min(x for x,y in v);hi=max(x for x,y in v);bottom=min(y for x,y in v);top=max(y for x,y in v)
-        result=([(x-lo,top-y) for x,y in v],f,hi-lo)
-        if ch=="H":result=(result[0],f,top-bottom)
+        # Preserve native baseline for punctuation and all glyphs.
+        result=([(x-lo,-y) for x,y in v],f,hi-lo)
         ev.to_mesh_clear();bpy.data.objects.remove(o,do_unlink=True);bpy.data.curves.remove(cu)
         self.cache[ch]=result;return result
     def text(self,b,text,cx,cy,height,c=WHITE,emphasis="",track=1.5,maxwidth=600,alpha=1.,reveal=1.,angle=0.):
@@ -120,7 +123,7 @@ class Glyphs:
         for i,(v,faces,_) in enumerate(specs):
             color=RED if mark>=0 and mark<=i<mark+len(emphasis) else c
             if i<visible and faces:
-                pp=[transform((cursor+x*size*stretch,y*size-height*.5),cx,cy,1,angle) for x,y in v]
+                pp=[transform((cursor+x*size*stretch,(y-self.h_center)*size),cx,cy,1,angle) for x,y in v]
                 for f in faces:b.poly([pp[j] for j in f],rgba(color,alpha))
             cursor+=(widths[i]+track)*stretch
         return total
@@ -234,7 +237,7 @@ class Renderer:
         for o in list(self.collection.objects):
             m=o.data;bpy.data.objects.remove(o,do_unlink=True);bpy.data.meshes.remove(m)
         for g in pic.groups:g.build(self.collection,self.mats)
-        self.cam.location=(pic.view.x,-pic.view.y,1000);self.cam.rotation_euler=(0,0,0);self.cam.data.ortho_scale=H/pic.view.zoom
+        self.cam.location=(pic.view.x,-pic.view.y,700);self.cam.rotation_euler=(0,0,0);self.cam.data.ortho_scale=H/pic.view.zoom
         self.s.frame_set(frame);bpy.context.view_layer.update()
         assert all(o.type=="MESH" for o in self.collection.objects)
         assert not any(n.type=="TEX_IMAGE" for m in self.mats for n in m.node_tree.nodes)
