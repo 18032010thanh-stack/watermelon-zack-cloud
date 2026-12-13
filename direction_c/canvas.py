@@ -104,6 +104,7 @@ def skyline():
         x=rnd.randrange(W);y=rnd.randrange(789,851)
         d.ellipse((x-1,y-1,x+1,y+1),fill=(144,104,51,255))
     return im
+@lru_cache(maxsize=1)
 def base_world():
     im=sky().copy();im.alpha_composite(skyline())
     a=np.asarray(im).copy()
@@ -112,6 +113,21 @@ def base_world():
         a[y,:,:3]=mix((22,24,37),(6,8,16),q);a[y,:,3]=255
     im=Image.fromarray(a)
     d=D(im);d.line((0,GROUND,W,GROUND),fill=(72,74,90,255),width=2)
+    yy=np.arange(H*S,dtype=np.float32)[:,None]/S
+    haze=np.exp(-((yy-760)/49)**2)*18
+    ar=np.zeros((H*S,W*S,4),dtype=np.uint8)
+    ar[:,:,:3]=(104,111,145);ar[:,:,3]=np.broadcast_to(haze,(H*S,W*S)).astype(np.uint8)
+    im.alpha_composite(Image.fromarray(ar,"RGBA"))
+    lm=layer();ld=D(lm)
+    for x in (22,76,641,697):
+        ld.polygon([(x-7,754),(x+7,754),(x+40,GROUND),(x-40,GROUND)],fill=(153,168,199,18))
+        ld.ellipse((x-12,746,x+12,763),fill=(207,218,234,65))
+        ld.ellipse((x-12,GROUND+7,x+12,GROUND+83),fill=(130,150,184,17))
+    for x in (96,147,493,535):
+        ld.ellipse((x-22,GROUND-8,x+22,GROUND+17),fill=(236,155,53,29))
+    im.alpha_composite(lm.filter(ImageFilter.GaussianBlur(6*S)))
+    d=D(im)
+    for y in (GROUND+109,GROUND+235,GROUND+380):d.line((0,y,W,y),fill=(12,15,24,255),width=1)
     return im
 def layer():return new("RGBA",(W,H))
 def reflect(im,objects,gain=.56):
@@ -147,6 +163,13 @@ def tower(d,x=184,top=329,bottom=GROUND-7):
     d.line((339,top+72,339,top+130),fill=steel,width=1)
     d.rectangle((335,top+130,343,top+139),fill=AMBER)
     d.rectangle((l-12,bottom-4,r+12,bottom+7),fill=(73,76,91,255))
+    for xx in (l+4,r-4):d.line((xx,top+3,xx,bottom),fill=(140,145,159,255),width=1)
+    for y in range(top+24,bottom-15,71):
+        d.line((l,y,r,y),fill=(72,77,95,255),width=1)
+        d.line((l,y+2,r,y+2),fill=(27,32,48,255),width=1)
+    for y in (top+114,top+258,bottom-79):
+        for xx in range(l-17,r+13,13):poly(d,[(xx,y),(xx+5,y),(xx+2,y+6),(xx-3,y+6)],(55,49,40,255))
+    d.line((r+5,top+8,r+12,top+23,r+12,bottom-20),fill=(52,57,72,255),width=2)
 def equipment(d):
     d.rounded_rectangle((97,820,148,859),radius=3,fill=(61,66,79,255),outline=(110,116,128,255),width=1)
     d.rectangle((103,824,139,836),fill=(35,40,52,255))
@@ -158,10 +181,17 @@ def equipment(d):
     d.rectangle((247,855,468,864),fill=(54,57,69,255))
     for x in range(247,461,19):poly(d,[(x,855),(x+9,855),(x+4,864),(x-5,864)],(203,157,61,255))
     d.line((250,851,467,851),fill=(106,111,126,255),width=2)
+    for x,y,w,h in [(74,841,23,19),(152,831,30,28),(198,844,25,15),(544,843,29,16),(580,839,20,20)]:
+        d.rounded_rectangle((x,y,x+w,y+h),radius=2,fill=(63,66,78,255),outline=(104,108,121,255),width=1)
+        d.rectangle((x+3,y+3,x+w-3,y+6),fill=(133,95,47,255))
+        d.line((x+4,y+8,x+4,y+h-3),fill=(38,43,57,255),width=1)
+    d.line([(143,858),(155,863),(205,863),(217,857),(257,857)],fill=(40,45,57,255),width=2)
+    d.line([(528,857),(543,863),(576,863),(590,858)],fill=(72,75,89,255),width=1)
+    for x in (153,548):d.ellipse((x,849,x+3,852),fill=(255,189,78,255))
     for x in (247,468):d.rectangle((x-5,844,x+5,856),fill=(73,75,89,255))
 def person(d,x,y,scale=1,pose="watch",phase=0,mirror=1):
     # World-space feet are planted. All joints are continuous 2D geometry.
-    s=scale;w=3.5*s
+    s=scale;w=3.1*s
     def p(a,b):return (x+a*s*mirror,y-b*s)
     bob=.8*math.sin(phase)
     hip=p(0,34);chest=p(0,58+bob);neck=p(0,65+bob)
@@ -180,7 +210,7 @@ def person(d,x,y,scale=1,pose="watch",phase=0,mirror=1):
         elif pose=="sad":elbow=p(sg*10-5,40);hand=p(sg*8-4,24)
         else:elbow=p(sg*13,47);hand=p(sg*19,42+(10+3*math.sin(phase) if sg==1 else -11))
         capsule(d,shoulder,elbow,w*.83,WHITE);capsule(d,elbow,hand,w*.72,WHITE)
-    rr=9.4*s;d.ellipse((head[0]-rr,head[1]-rr,head[0]+rr,head[1]+rr),fill=WHITE)
+    rr=7.8*s;d.ellipse((head[0]-rr,head[1]-rr,head[0]+rr,head[1]+rr),fill=WHITE)
 @lru_cache(maxsize=24)
 def rocket_sprite(part,number):
     # Stylized Falcon 1, same family across all four attempts. 2D shading.
@@ -239,16 +269,16 @@ def glow(im,x,y,r,alpha=65,color=(255,157,52)):
 def hud(im,f,title,sub,failed,success=False,active=0,hook=False,end=False):
     d=D(im);center=340
     # Compact original mark, not a channel name or official company branding.
-    d.rounded_rectangle((56,125,172,169),radius=4,fill=(10,13,24,225),outline=(75,78,97,255))
-    txt(d,66,145,"4TH",22,WHITE,"lm")
-    txt(d,118,145,"TRY",16,AMBER,"lm")
-    txt(d,center,192,"ELON MUSK  /  SPACEX",19,(175,183,202),bold=False)
+    d.rounded_rectangle((56,148,211,187),radius=3,fill=(10,13,24,225),outline=(75,78,97,255))
+    txt(d,66,167,"4TH",19,WHITE,"lm")
+    txt(d,112,167,"ATTEMPT",13,AMBER,"lm")
+    txt(d,center,205,"ELON MUSK  /  SPACEX",17,(175,183,202),bold=False)
     size=min(34,int(550/max(1,len(title))/.58))
-    txt(d,center,231,title,size,WHITE)
-    d.line((105,260,575,260),fill=(81,85,104,255),width=1)
-    txt(d,center,283,sub,19,(202,209,223),bold=False)
+    txt(d,center,241,title,size,WHITE)
+    d.line((105,266,575,266),fill=(81,85,104,255),width=1)
+    txt(d,center,285,sub,17,(202,209,223),bold=False)
     for j in range(4):
-        x=219+j*64;y=318
+        x=244+j*59;y=310
         c=RED if j<failed else GREEN if success and j==3 else AMBER if active==j+1 else (88,96,115)
         d.rounded_rectangle((x,y,x+46,y+40),radius=4,fill=(14,18,29,242),outline=(*c,255),width=2)
         if j<failed:
@@ -257,7 +287,7 @@ def hud(im,f,title,sub,failed,success=False,active=0,hook=False,end=False):
             d.line((x+11,y+21,x+20,y+29,x+35,y+12),fill=c,width=3,joint="curve")
         else:txt(d,x+23,y+20,f"{j+1:02d}",17,c)
     # Ground action stays clean; no low caption behind Shorts UI.
-    if end:txt(d,340,1014,"THE FOURTH ATTEMPT",26,WHITE)
+    if end:txt(d,340,993,"THE FOURTH ATTEMPT",26,WHITE)
 def shift_camera(im,shift):
     # When tracking upward, move the entire planar world down as one layer.
     # The revealed top uses the same night gradient; no rectangular inset.
@@ -280,7 +310,7 @@ def crop_camera(im,zoom=1,panx=0,pany=0):
     return out
 def stage_scene(f):
     # Complete timeline: 1800 frames at 30 fps. All time-driven effects deterministic.
-    t=f/30;im=base_world();obj=layer();d=D(obj)
+    t=f/30;im=base_world().copy();obj=layer();d=D(obj)
     tower(d);equipment(d)
     number=1 if f<339 else 2 if f<561 else 3 if f<782 else 4
     failed=0 if f<228 else 1 if f<450 else 2 if f<671 else 3
@@ -297,7 +327,7 @@ def stage_scene(f):
         else:
             v=(f-228)/110;title="FAILED 01";sub="LOST AFTER LIFTOFF";pose="sad"
             if v<.66:
-                k=v/.66;flight=True;lift=345*(1-k*k);rx=402+235*k;angle=.14+1.5*k;fire=k<.47
+                k=v/.66;flight=True;lift=345*(1-k*k);rx=402+111*k;angle=.14+1.55*k;rs=1-.67*smooth(k);fire=k<.47
             else:rocket_on=False
     elif 339<=f<561:
         elapsed=(f-339)/30;q=elapsed/3.7
@@ -430,7 +460,7 @@ def render(f,width=720):
     assert 0<=f<1800
     target=2 if width==1440 else 1
     if target!=S:
-        S=target;sky.cache_clear();skyline.cache_clear();rocket_sprite.cache_clear()
+        S=target;sky.cache_clear();skyline.cache_clear();base_world.cache_clear();rocket_sprite.cache_clear()
     im=stage_scene(f)
     if im.width!=width:im=im.resize((width,width*16//9),Image.Resampling.LANCZOS)
     return im
