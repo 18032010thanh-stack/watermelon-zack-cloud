@@ -31,3 +31,23 @@ def apply(joints,lane,frame,head):
         wrist=elbow+vec(angles[1],42)
         joints[p+'_arm']=(shoulder,elbow);joints[p+'_fore']=(elbow,wrist)
     return head
+
+# R07: continuous projected bend plane. Preserve original hip and ankle coordinates.
+# Virtual depth rotation shortens projected limb length through a turn, rather
+# than snapping the two-dimensional IK solution to the other side of the leg.
+LEGS=[[0,399,407,[1,-1],[1,-1]],[0,484,493,[-1,-1],[-1,-1]],[0,568,576,[-1,1],[-1,1]],[0,867,875,[1,-1],[1,-1]],[0,886,894,[-1,1],[-1,1]],[0,959,967,[1,-1],[1,-1]],[0,1086,1094,[-1,1],[-1,1]],[0,2157,2165,[1,-1],[1,-1]],[1,166,174,[1,-1],[1,-1]],[1,265,273,[-1,1],[-1,1]],[1,484,492,[1,-1],[1,-1]],[1,571,579,[-1,1],[-1,1]],[1,849,857,[1,-1],[1,-1]],[1,920,928,[-1,1],[-1,1]],[3,543,551,[1,-1],[1,-1]],[3,557,565,[-1,-1],[-1,-1]],[3,569,577,[-1,1],[-1,1]],[3,1114,1122,[1,-1],[1,-1]],[3,1207,1215,[-1,1],[-1,1]],[3,629,892,[1,1],[1,1]]]
+def leg_frames():
+    return sorted({n for i,a,b,*_ in LEGS for n in range(a+1,b)})
+def apply_legs(joints,lane,frame):
+    from mathutils import Vector
+    for i,a,b,near,far in LEGS:
+        if i!=lane or not a<frame<b:continue
+        u=(frame-a)/(b-a);u=u*u*(3-2*u)
+        for p,(s0,s1) in [('near',near),('far',far)]:
+            hip,_=joints[p+'_thigh'];_,ankle=joints[p+'_shin']
+            d=ankle-hip;L=d.length
+            if L<1e-7:continue
+            normal=Vector((-d.y/L,d.x/L))
+            offset=math.sqrt(max(0,46*46-L*L*.25))
+            knee=(hip+ankle)*.5+normal*offset*(s0+(s1-s0)*u)
+            joints[p+'_thigh']=(hip,knee);joints[p+'_shin']=(knee,ankle)
