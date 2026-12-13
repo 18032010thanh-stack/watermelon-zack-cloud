@@ -59,7 +59,7 @@ _CAM_FIX={9.5:(.49,383,840),10:(.45,387,965),10.5:(.42,392,1105),
           20.5:(.61,421,1010),21:(.55,423,1390),21.5:(.50,410,1510),
           22:(.42,340,1440),22.5:(.30,270,1080),23:(.27,279,810),
           23.5:(.60,358,699),24:(.86,475,652),25.5:(.71,465,700),
-          26:(.72,414,865),26.5:(.57,398,1395),27:(.49,374,1500),
+          26:(.57,410,848),26.5:(.57,398,1395),27:(.49,374,1500),
           27.5:(.46,383,1360),28:(.62,392,887),28.5:(.72,438,674),
           29:(.46,410,710),29.5:(.32,368,718),30:(.37,375,736),
           30.5:(.44,378,735),31:(.47,379,735),31.5:(.47,379,736),
@@ -94,9 +94,9 @@ FLIGHTS=[
   path=[(14.32,252,664,0),(14.5,254,668,.03),(15,263,505,.10),(15.5,264,487,.14),(16,173,273,-.68),(16.5,126,189,-1.75),(17,130,478,-2.86),(17.10,122,591,3.02)]),
  dict(n=5,start=19.90,end=22.80,boom=22.80,height=282,width=43,paint="redwhite",
   path=[(19.90,264,670,0),(20,263,676,0),(20.5,269,407,.06),(21,278,352,.17),(21.35,302,370,.99),(21.5,302,470,1.58),(21.8,291,575,2.30),(22,337,583,3.10),(22.5,326,657,1.21),(22.80,377,705,2.50)]),
- dict(n=6,start=25.67,end=28.50,boom=None,height=330,width=48,paint="white",
+ dict(n=6,start=25.67,end=28.50,boom=None,height=397,width=53,paint="white",
   path=[(25.67,269,686,0),(26,255,458,.12),(26.5,279,339,.06),(26.8,290,257,.24),(27,273,362,-2.95),(27.25,264,229,3.05),(27.5,262,377,0),(28,254,552,.03),(28.5,242,667,0)]),
- dict(n=7,start=31.0,end=34.35,boom=None,height=1095,width=94,paint="stack",
+ dict(n=7,start=31.0,end=34.35,boom=None,height=940,width=100,paint="stack",
   path=[(31,210,580,0),(31.5,210,580,0),(31.7,212,576,0),(32,225,555,0),(32.5,247,469,0),(33,260,379,0),(33.5,265,300,0),(34,268,260,0),(34.35,268,225,0)])
 ]
 for _d in FLIGHTS:
@@ -237,6 +237,22 @@ def crate(b,x,y,w,h,paint,l=15):
     b.poly([(x+w,y),(x+w+d,y-d),(x+w+d,y+h-d),(x+w,y+h)],color(paint,"#0b0d10",.3),l+.02,1,"#151719",1)
     b.rect(x,y,w,h,paint,l+.04,1,"#151719",1)
     b.line([(x+3,y+4),(x+w-3,y+4)],color(paint,"#e1d4b9",.25),.8,l+.05)
+def heavy_crane(b,t):
+    u=smooth((t-28.15)/.9)
+    base=500;ht=1220*u
+    if ht<12:return
+    x=-145;w=72;top=base-ht
+    tower(b,x,base,ht,w,False,False,t)
+    # Tall rear gantry, not a duplicate of the foreground scaffold.
+    pivot=(x+w*.5,top-56);end=(pivot[0]+465,pivot[1]+9)
+    b.line([pivot,end],"#555a62",5,-68.5,.8)
+    mast=(pivot[0],pivot[1]-78)
+    b.line([pivot,mast,end],"#62656b",2,-68.4,.85)
+    b.line([mast,(pivot[0]-150,pivot[1]),pivot],"#41454b",2,-68.4,.8)
+    b.rect(pivot[0]-150,pivot[1]-22,55,31,"#363a40",-68.3,.9)
+    b.line([(pivot[0]+190,pivot[1]+9),(pivot[0]+190,pivot[1]+85+40*math.sin(t))],"#969b9d",1.5,-68.1,.9)
+    b.glow(mast[0],mast[1],20,"#d3483e",-68.1,.15)
+    b.ellipse(mast[0],mast[1],2,2,"#f06a5b",-68,.9)
 def environment(b,t):
     # concrete site retaining wall with joints and railings
     for i in range(-2,9):
@@ -250,8 +266,7 @@ def environment(b,t):
     b.rect(-300,646,1300,3,"#6c5a35",-6.1,.75)
     tower(b,35,634,514,65,True,False,t)
     if t>=28.15:
-        tall=514+650*smooth((t-28.15)/1.2)
-        tower(b,111,634,tall,66,True,False,t)
+        heavy_crane(b,t)
     striped(b,49,469,165,14,13)
     b.rect(184,483,29,73,"#2b3037",12,1,"#181d22",1)
     b.poly([(213,483),(222,473),(222,548),(213,556)],"#20252e",12.1)
@@ -291,7 +306,7 @@ def rocket(b,x,y,h,w,angle,paint,n=None,l=22,flame=0,t=0):
     if paint=="booster":nh=h*.025;shoulder=-h+nh
     # Fins and bell have separate silhouettes
     fin="#b31727" if paint not in ("blue","green","metal","white","booster") else {"blue":"#a4b3be","green":"#81947d","metal":"#889299","white":"#2e343b","booster":"#b7b8b8"}[paint]
-    for side in (() if paint=="booster" else (-1,1)):
+    for side in (() if paint=="booster" or (paint=="white" and n==6) else (-1,1)):
         poly([(side*hw,-h*.20),(side*(hw+w*.78),-h*.11),(side*(hw+w*.78),-h*.035),(side*hw,-h*.02)],fin,l,1,"#171b21",1)
         line([(side*hw,-h*.20),(side*(hw+w*.78),-h*.11)],color(fin,"#f0c8ba",.16),.8,l+.02)
     poly([(-hw*.34,bottom),(-hw*.5,-h*.004),(-hw*.62,0),(hw*.62,0),(hw*.5,-h*.004),(hw*.34,bottom)],"#c2c4c6",l+.1,1,"#323740",.8)
@@ -321,7 +336,7 @@ def rocket(b,x,y,h,w,angle,paint,n=None,l=22,flame=0,t=0):
             poly([(k0*r0,v0),(k1*r0,v0),(k1*r1,v1),(k0*r1,v1)],color("#777b82",nosecol,light),l+.23)
     line([(-hw,shoulder),(hw,shoulder)],"#41454a",.8,l+.3)
     if paint in ("white","redwhite","stack","perfection","booster"):
-        for i,(v,hh,col) in enumerate(([(shoulder+h*.025,h*.020,"#3f454a"),(-h*.33,h*.008,"#787e82"),(-h*.16,h*.008,"#777c81")] if paint=="booster" else [(shoulder+h*.05,h*.05,"#181c22"),(shoulder+h*.105,h*.009,"#af2334"),(-h*.27,h*.009,"#a92838")])):
+        for i,(v,hh,col) in enumerate(([(shoulder+h*.025,h*.020,"#3f454a"),(-h*.33,h*.008,"#787e82"),(-h*.16,h*.008,"#777c81")] if paint=="booster" else ([(shoulder+h*.02,h*.06,"#25292e"),(-h*.12,h*.012,"#47494d")] if paint=="white" and n==6 else [(shoulder+h*.05,h*.05,"#181c22"),(shoulder+h*.105,h*.009,"#af2334"),(-h*.27,h*.009,"#a92838")]))):
             poly([(-hw,v),(hw,v),(hw,v+hh),(-hw,v+hh)],col,l+.33)
         if h>130 and paint!="booster":
             px,py=pt(0,shoulder+h*.19)
@@ -336,14 +351,14 @@ def rocket(b,x,y,h,w,angle,paint,n=None,l=22,flame=0,t=0):
         v=-h*.40;poly([(-hw,v),(hw,v),(hw,v+h*.20),(-hw,v+h*.20)],"#b4b6b5",l+.35)
     if n:
         px,py=pt(0,-h*.45)
-        b.text(px,py,n,max(9,w*(.72 if n>=5 else .48)),"#151a22" if paint!="blue" else "#ecedef",l+.5,angle=angle)
+        b.text(px,py,n,max(9,w*(1.22 if n==7 else .86 if n in (5,6) else .48)),"#151a22" if paint!="blue" else "#ecedef",l+.5,angle=angle)
     if paint=="white" and n==6 and flame<.2:
         # The reusable capsule has independent landing struts.
         for side in (-1,1):
             line([(side*hw*.75,-h*.25),(side*hw*1.43,-h*.035),(side*hw*1.72,0)],"#33383e",3.0,l+.48)
             line([(side*hw*.75,-h*.25),(side*hw*1.43,-h*.035)],"#a8adb0",1.0,l+.49)
     if flame>0:
-        length=(30+h*(.22 if paint=="booster" else .32))*flame*(1+.09*math.sin(t*81))
+        length=({1:34,2:46,3:78,4:125,5:185,6:340,7:225}.get(n,30+h*.34))*flame*(1+.07*math.sin(t*81))
         tip=pt(0,length)
         bx,by=pt(0,4)
         b.glow(bx,by,min(90,24+w*.8),"#ff9c37",l-.3,.32*flame)
@@ -457,6 +472,8 @@ def final_plume(b,d,t):
     if t<31.65:
         sy=curve_keys(t,[(31,(sx,580)),(31.5,(sx,580)),(31.65,(sx,578))])[1]
     height=max(0,base[1]-sy)
+    # In the ignition shot the initial steam expands horizontally at the raised nozzle.
+    cloud_y=mix(min(base[1],sy+62),base[1],smooth((t-31.65)/.65))
     if height>3:
         count=max(12,min(105,int(height/7)))
         # Taper from a dense engine jet to a wide steam cloud at the pad.
@@ -469,12 +486,12 @@ def final_plume(b,d,t):
             if i%2==0:q.glow(xx+r*.21,yy-r*.13,r*.53,"#fff7e8",18.8,.33)
     f=smooth((t-31.0)/.55);fade=1-.57*smooth((t-32.3)/2.2)
     for j in range(21):
-        spread=95+80*smooth((t-31.2)/1.1)
+        spread=(216+25*smooth((t-31.1)/.4))*(1-.20*smooth((t-32.4)/1.3))
         xx=base[0]+math.sin(j*5.9)*spread
-        r=22+10*math.sin(j*2.4)**2
-        yy=base[1]-r*.42+math.sin(j*1.4)*12
-        q.glow(xx,yy,r*2.0,"#a5a5a9",20,.48*f*fade)
-        q.glow(xx,yy-r*.23,r*1.05,"#f2eee5",20.1,.58*f*fade)
+        r=(34+12*math.sin(j*2.4)**2)*(1-.25*smooth((t-32.7)/1.5))
+        yy=cloud_y-r*.42+math.sin(j*1.4)*14
+        q.glow(xx,yy,r*2.0,"#a5a5a9",20,.67*f*fade)
+        q.glow(xx,yy-r*.23,r*1.24,"#f2eee5",20.1,.85*f*fade)
 def explosion(b,x,y,t,hit,power=1):
     age=t-hit
     if not 0<=age<=2.9:return
@@ -585,7 +602,7 @@ def parachute(b,t):
 def stack(b,t,x,y,a,flame=0):
     # Reference #7 is a flat topped booster supporting the pre-existing #6,
     # not two conical rockets with their noses touching.
-    top=rocket(b,x,y,805,94,a,"booster",7,l=22,flame=flame,t=t)
+    top=rocket(b,x,y,635,100,a,"booster",7,l=22,flame=flame,t=t)
     ca,sa=math.cos(a),math.sin(a)
     # Dark interstage assembly, independently shaded.
     b.poly([(top[0]-31*ca,top[1]-31*sa),(top[0]+31*ca,top[1]+31*sa),
@@ -624,9 +641,9 @@ def assemble(frame):
                 if t<29.8:
                     # Hoist the seventh booster beside the returned capsule.
                     u=smooth((t-28.42)/1.20)
-                    top=rocket(b,168,629-245*u,805,94,0,"booster",7,t=t)
+                    top=rocket(b,168,629-245*u,635,100,0,"booster",7,t=t)
                     sx=mix(168+185,168,smooth((t-29.45)/.40))
-                    sy=mix(629,629-805-245,smooth((t-29.2)/.60))
+                    sy=mix(629,629-635-245,smooth((t-29.2)/.60))
                     top=rocket(b,sx,sy,305,48,0,"white",6,l=23,t=t)
                 else:
                     sx,sy=curve_keys(t,[(29.8,(216,585)),(30.5,(209,580)),(31,(210,580))])
