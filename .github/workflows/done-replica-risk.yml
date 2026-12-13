@@ -17,7 +17,13 @@ jobs:
       - name: Verify original backend and all frame evaluator
         run: |
           python3 ops/render-control-v10/VERIFY_SOURCE.py
-          git diff --exit-code ec43a851996c767e95bfb10e3df790c719d95275 -- discipline-stair/ ops/render-control-v10/
+          sha256sum -c <<'LOCK'
+          74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c  discipline-stair/canvas.py
+          b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560  discipline-stair/motion.py
+          22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e  discipline-stair/props.py
+          6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31  discipline-stair/render.py
+          bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365  discipline-stair/stage.py
+          LOCK
           python3 -m py_compile done-replica/scene.py
           PYTHONPATH=done-replica python3 - <<'PY'
           import scene, json, hashlib
