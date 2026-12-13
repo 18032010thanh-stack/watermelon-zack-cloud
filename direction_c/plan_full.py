@@ -1,16 +1,16 @@
 """Plan measured-cost full-resolution shards, never mix revisions.
 Release inputs must be reviewed after actual style and motion tests.
 """
-import argparse,hashlib,json,math,pathlib
+import argparse,hashlib,json,math,pathlib,subprocess
 p=argparse.ArgumentParser();p.add_argument("--release",required=True);p.add_argument("--out",default="render_matrix.json");p.add_argument("--completed");p.add_argument("--runners",type=int,default=20);p.add_argument("--job-budget",type=int,default=900);a=p.parse_args()
 base=pathlib.Path(__file__).resolve().parent
 s=json.loads((base/"production_spec.json").read_text());m=json.loads(pathlib.Path(a.release).read_text())
 assert m["status"]=="C_RELEASE_APPROVED" and m["visual_qa"]==m["motion_qa"]=="PASS"
 assert m["width"]==1440 and m["height"]==2560 and m["music_source_verified"]
-for name,expected in m["source_hashes"].items():
+for name,expected in m["source_blobs"].items():
     path=base.parent/name
-    assert hashlib.sha256(path.read_bytes()).hexdigest()==expected,name
-assert all(k in m["source_hashes"] for k in ["direction_c/canvas.py","direction_c/renderer.py","direction_c/production.py","direction_c/production_spec.json","shredder/tools/region_bake.cpp","shredder/render/render_mesh.py"])
+    assert subprocess.check_output(["git","hash-object",str(path)],text=True).strip()==expected,name
+assert all(k in m["source_blobs"] for k in ["direction_c/canvas.py","direction_c/renderer.py","direction_c/production.py","direction_c/production_spec.json","shredder/tools/region_bake.cpp","shredder/render/render_mesh.py"])
 done=set()
 if a.completed:
     d=json.loads(pathlib.Path(a.completed).read_text());assert d["revision"]==m["revision"]
