@@ -1,0 +1,1 @@
+R05 production candidate. Corrected Madness forearm: e3120fdba5a461db9e9868ecaa70ab18ef5286c0. Run all-frame corrected collision gate before 16 contiguous production shards. Review actual preview and full candidate before final designation. Preserve R04.
