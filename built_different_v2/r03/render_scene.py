@@ -32,6 +32,21 @@ if scene in ("BD01","BD04","BD05","BD10","BD14"):
     from approved_vehicle import require_scene_assets
     require_scene_assets(scene)
 industrial_stage()
+# Preserve the original absolute-height sky colors while expanding the
+# backing plane for high-angle ascent shots. Prevent visible top/side edges.
+if scene in ("BD06","BD07","BD08","BD09","BD13","BD14"):
+    backdrop=bpy.data.objects.get("Huge gradient backdrop")
+    if backdrop:
+        old_bottom=backdrop.location.z-backdrop.dimensions.z/2
+        ratio=backdrop.dimensions.z/210.0
+        backdrop.dimensions=(420,.08,210)
+        backdrop.location.z=old_bottom+105
+        for material in backdrop.data.materials:
+            if material and material.use_nodes:
+                for node in material.node_tree.nodes:
+                    if node.type=="VALTORGB":
+                        for element in node.color_ramp.elements:
+                            element.position*=ratio
 # Reference-led tonal hierarchy: darker foreground, softer blue-purple horizon.
 floor.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(.008,.010,.015,1)
 floor.node_tree.nodes.get("Principled BSDF").inputs["Roughness"].default_value=.073
