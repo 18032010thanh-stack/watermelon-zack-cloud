@@ -1,8 +1,5 @@
 name: From Code to Mars - all shot native preview gates
 on:
-  push:
-    branches: [from-code-to-mars-20261213]
-    paths: ['.github/workflows/from-code-to-mars-shot-gates.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,7 +14,7 @@ jobs:
     timeout-minutes: 22
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 9
       matrix:
         include:
           - {scene: SC01, frame: 90, script: office_scenes.py}
