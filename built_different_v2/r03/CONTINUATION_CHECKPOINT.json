@@ -1,0 +1,57 @@
+{
+  "status": "R03_PARTIAL_NOT_FINAL",
+  "prior_gate": {
+    "run": 49138756842,
+    "technical": "PASS_4_OF_4",
+    "artifacts": {
+      "BD02": 16686423360,
+      "BD03": 16686666604,
+      "BD07": 16686303712,
+      "BD11": 16685874664
+    },
+    "visual": "Title overlap and cropping corrected; seated and startup art direction still requires improvement"
+  },
+  "asset_preflight": {
+    "run": 49140194795,
+    "artifact": 16687011961,
+    "status": "BLOCKED_SECRET_NOT_CONFIGURED",
+    "local_connection": "DNS resolution failure",
+    "cars_downloaded": 0,
+    "do_not_repeat_without_changed_credential": true
+  },
+  "flight_revision": {
+    "code_commit": "c3fdfa2438a49472a302ccf23b7c91560969a118",
+    "workflow_commit": "1ec9c4eb1efdb87ca6dc8787bec1d41d5839ba06",
+    "workflow": ".github/workflows/built-different-r03-flight.yml",
+    "scene_ids": [
+      "BD06",
+      "BD07",
+      "BD08",
+      "BD09",
+      "BD13"
+    ],
+    "run_id": null,
+    "status": "WORKFLOW_COMMITTED_RUN_NOT_YET_VISIBLE_AT_CHECK"
+  },
+  "asset_alternatives": [
+    {
+      "source": "https://blendswap.com/blend/26295",
+      "title": "2010 Tesla Roadster",
+      "author": "mark06gt",
+      "listed_license": "CC0",
+      "status": "CANDIDATE_ONLY",
+      "reason": "Wrong model year for 2008 milestone; download and geometry not inspected"
+    },
+    {
+      "source": "https://github.com/aditano/tesla-studio/blob/f3ea9faca1a0a43d12f53dab1c5cdd839a733015/public/models/cybertruck-import/CREDITS.md",
+      "status": "NOT_APPROVED",
+      "reason": "Credits report desirefxme node names, ambiguous source provenance and wheels fused into shell"
+    },
+    {
+      "source": "https://github.com/aditano/tesla-studio/blob/f3ea9faca1a0a43d12f53dab1c5cdd839a733015/public/models/highland/CREDITS.md",
+      "status": "NOT_APPROVED",
+      "reason": "Original source reported unavailable; chain of attribution requires additional provenance check"
+    }
+  ],
+  "remaining": "Approved vehicle assets, current-source visual and motion gates, measured 1440x2560 benchmarks and full verified master; never relabel R02 as final."
+}
