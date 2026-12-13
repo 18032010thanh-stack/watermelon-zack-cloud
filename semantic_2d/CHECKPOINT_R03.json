@@ -1,0 +1,75 @@
+{
+  "status": "R03_QA_RUNNING_NOT_FINAL",
+  "branch": "elon-falcon1-semantic-2d-20261214",
+  "source_revision": "9639db3e5797deec02439018620d312f75653847",
+  "reference": {
+    "sha256": "6cdea7175722e512f52bf45b5fb2d370a27ef9482c0f9d76b9b8969ab2a3a384",
+    "actual_original_recovered": true,
+    "frames": 1104,
+    "studied_half_second_frames": 74,
+    "additional_selected_frames": 18
+  },
+  "previous": {
+    "R01_run": 49169444020,
+    "R01_native": 16698818303,
+    "R01_motion": 16699311857,
+    "all_frame_math": {
+      "frames": 1800,
+      "hand_targets": 7906,
+      "limbs_checked": 15812,
+      "max_hand_error": 0,
+      "high_five_min_gap": 0
+    },
+    "visual_gate": "NOT_ACCEPTED: actual image issues corrected in R03",
+    "R02_run": 49170092951,
+    "R02_cancelled_before_render": true
+  },
+  "current": {
+    "run_id": 49170203559,
+    "jobs": [
+      {
+        "id": 151258978181,
+        "name": "gate (three_failures, 180,286,429,485,543,650,705,770, 299-328)",
+        "status": "in_progress",
+        "conclusion": null,
+        "step": [
+          "Render actual native semantic 2D risk frames"
+        ]
+      },
+      {
+        "id": 151258978421,
+        "name": "gate (launch, 882,899,980,1070,1114, 882-911)",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 151258978546,
+        "name": "gate (pad_and_typing, 24,100,316,799,823,861, 798-827)",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 151258978624,
+        "name": "gate (orbit_and_payoff, 1150,1250,1447,1558,1585,1750,1799, 1570-1599)",
+        "status": "queued",
+        "conclusion": null
+      }
+    ],
+    "artifacts": []
+  },
+  "full_workflow": ".github/workflows/semantic-2d-falcon1-full.yml",
+  "full_release_created": false,
+  "remaining": [
+    "Inspect R03 native images directly against recovered original; check contour, proportions, reflected objects, moon, punctuation, repair contact, keyboard and stage silhouettes.",
+    "Inspect R03 30fps motion and fix only actual defects. Confirm all-frame receipt for latest source.",
+    "Create full-release.json only after actual visual/motion proof, with measured rates and exact source blob hashes. Run full native production; no paid runners.",
+    "Verify final 1800 frames and exact PTS; private music mux and audiovisual review. Do not claim final until these gates are complete."
+  ],
+  "old_R06": {
+    "run_id": 49164655961,
+    "silent_artifact": 16698668112,
+    "complete_1800": true,
+    "retained_as_rejected_method_baseline": true
+  },
+  "limitations": "R03 native artwork/motion not yet accepted; actual GitHub allocation limited. No reference-pixel raster bake, 3D models or AI images."
+}
