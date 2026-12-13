@@ -163,7 +163,7 @@ def workstation(x,y,kind="code",with_actor=False):
         cube("Chair seat",(x,y-.89,.48),(.52,.45,.075),black,.038)
         for xx in (-.20,.20):
             for yy in (-.15,.15):rod("Chair leg",(x+xx,y-.89+yy,.02),(x+xx,y-.89+yy,.45),.022,steel)
-        cube("Low chair back",(x,y-1.12,.69),(.48,.07,.36),black,.03)
+        cube("Low chair back",(x,y-1.12,.65),(.43,.06,.27),black,.03)
         actor=Actor("Seated Musk",(x,y-.91,0),1.0);actor.root.rotation_euler.z=pi;actor.pose(sit=1)
     return root,actor,ship
 def desk_light(x,y):
@@ -185,15 +185,18 @@ elif scene=="BD02":
     area("Warm side light",(2.4,-2.0,3.2),(0,-.6,1.1),90,(1,.71,.48),2)
 elif scene=="BD03":
     desks=[]
-    for x,y in [(-1.6,.5),(1.5,1.5),(0,3.7)]:desks.append(workstation(x,y,"code",True))
+    for x,y in [(-1.6,.5),(1.5,1.5),(0,3.7)]:
+        desks.append(workstation(x,y,"code",True))
+        desk_light(x+.66,y+.21)
     elon=Actor("Walking founder",(-1.15,-3.1,0));nameplate(elon)
     # Visible era cues, not a generic futuristic interface.
     for i,(t,x) in enumerate([("ZIP2",-2.25),("X.COM",0),("PAYPAL",2.25)]):
         cube("Era panel",(x,6.2,2.5),(2.0,.17,1.0),steel,.07)
         sign(t,(x,6.09,2.5),.28)
-    for i in range(6):
-        aa=(-1.6,.3,1.30);bb=(1.0+i*.32,4.3,1.9+i*.09)
-        rod("Data connection",aa,bb,.011,cyan)
+    for i in range(3):
+        # Quiet physical cabling below each desk, no huge floating diagram.
+        x,y=[(-1.6,.5),(1.5,1.5),(0,3.7)][i]
+        rod("Desk cable",(x,y+.38,.78),(x,y+.39,.18),.009,black)
     area("Founder fill",(-1,-5,3),(-1,-3,1),150,(.75,.83,1),3)
 elif scene=="BD04":
     bay1,doors1=factory_bay(-3.0,3.1,5.3,9.1,"SPACEX",True)
@@ -255,8 +258,9 @@ elif scene=="BD10":
 elif scene=="BD11":
     bay,doors=factory_bay(0,2.5,5.6,4.5,"OPTIMUS",True)
     tesla_mark(bay,(0,-.3,3.69),.44,textmat)
-    bot=Actor("Optimus Gen 2 inspired",(.3,3.7,0),1.08,True)
-    elon=Actor("Musk",(-1.20,-1.30,0));nameplate(elon)
+    bot=Actor("Optimus Gen 2 inspired",(.15,3.7,0),1.08,True)
+    elon=Actor("Musk",(-1.05,-1.30,0));nameplate(elon)
+    header_sign=next(o for o in bay.children if o.name.startswith("Installed sign"))
     area("Robot soft key",(-3,-4,4.6),(0,0,1.2),350,(.80,.88,1),3)
     area("Robot sharp rim",(2.0,3.0,3.2),(.4,0,1.1),290,(.48,.78,1),2.3)
     for x in (-1.75,1.75):
@@ -306,7 +310,7 @@ def state(frame):
     elif scene=="BD02":
         elon.pose(sit=1,phase=t*7)
         if pixel:pixel.location.x=.23*sin(t*2.5)
-        view((4.0-.80*e,-5.0+.50*e,2.65-.30*e),(0,-.18,1.10),45)
+        view((4.65-.55*e,-4.10+.35*e,2.45-.24*e),(0,-.27,1.08),42)
         caption("1983 / AGE 12","BLASTAR  •  $500")
     elif scene=="BD03":
         elon.root.location=(-1.35+1.65*e,-3.2,0)
@@ -357,7 +361,7 @@ def state(frame):
         rocket.at(0,4.5,.32);rocket.root.rotation_euler.y=0;fx.state(False,-1,(0,4.5))
         failure_flash.hide_render=True;failure_light.data.energy=0
         elon.pose(gesture=.32*e,look=-.45,reaction=.18*e);tech.pose(gesture=.28*(1-e))
-        view((.18,-10.5+.45*e,1.80),(-.10,2.0,3.55),32)
+        view((.18,-10.8+.35*e,1.85),(-.10,2.1,3.85),30)
         caption("ONE MORE TRY","2008 / FLIGHT 04")
     elif scene=="BD08":
         failure_flash.hide_render=True;failure_light.data.energy=0
@@ -417,8 +421,8 @@ def state(frame):
     elif scene=="BD11":
         open_door(doors,u/.28)
         q=smooth((u-.12)/.52)
-        bot.root.location=(.30,3.7-4.5*q,0)
-        bot.pose(walk=.88*sin(pi*clamp((u-.10)/.62)),phase=t*6.0,gesture=smooth((u-.60)/.28),look=.10*sin(t))
+        bot.root.location=(.15,3.7-4.5*q,0)
+        bot.pose(walk=.88*sin(pi*clamp((u-.10)/.62)),phase=t*6.0,gesture=.55*smooth((u-.60)/.28),look=.10*sin(t))
         elon.pose(gesture=.28*smooth((u-.60)/.30),look=.2)
         # Full reveal, insert hand/visor close-up, then paired hero frame.
         if u<.43:
@@ -426,8 +430,10 @@ def state(frame):
         elif u<.70:
             view((1.85,-3.2,1.74),(.39,-.80,1.35),51)
         else:
-            view((.20,-6.5-.6*e,1.72),(-.40,-.85,1.14),43)
-        caption("HUMANOID ROBOTICS","GEN 2 INSPIRED")
+            view((.15,-7.0-.65*e,1.75),(-.28,-.55,1.35),37.5)
+        # The physical header already identifies the product in the pair shot.
+        header_sign.hide_render=u>=.43
+        caption("OPTIMUS","HUMANOID ROBOTICS") if u>=.43 else caption("","")
     elif scene=="BD12":
         elon.pose(gesture=.30*e,look=.1)
         mark.rotation_euler.y=.04*sin(t*2)
