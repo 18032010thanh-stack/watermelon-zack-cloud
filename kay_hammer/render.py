@@ -13,6 +13,7 @@ OUT=Path(os.environ.get('KAY_OUT','output')).resolve()
 OUT.mkdir(parents=True,exist_ok=True)
 def clamp(x,a=0.,b=1.):return max(a,min(b,x))
 def smooth(x):x=clamp(x);return x*x*(3-2*x)
+def window(t,a,b,r=.22):return smooth((t-a)/r)*smooth((b-t)/r)
 def mix(a,b,u):return a+(b-a)*u
 def curve(keys,t,linear=False):
     if t<=keys[0][0]:return keys[0][1]
@@ -102,10 +103,10 @@ def header():
     for ob in set(bpy.data.objects)-before:ob.location.y+=1715
     rect('Bottom matte',0,0,W,200,'#090A0D',.3)
 PATHS=[
- [(0,230),(3.2,365),(6.7,365),(8.1,295),(9.6,278),(10.6,278),(13.1,365),(16,365),(18.2,292),(20.6,344),(31.8,344),(32.4,344),(36.0,850),(38.6,800),(41.8,800)],
+ [(0,230),(3.2,365),(6.7,365),(8.1,295),(9.6,278),(10.6,278),(13.1,365),(14.5,365),(14.82,344),(15.35,350),(16,365),(18.2,292),(20.6,344),(31.8,344),(32.4,344),(36.0,850),(38.6,800),(41.8,800)],
  [(0,242),(2.8,350),(4.5,288),(5.3,288),(7.0,350),(8.1,350),(9.6,300),(11.6,300),(13.4,350),(14.2,350),(15.4,302),(18.8,302),(19.7,367),(21.45,793),(23.1,935),(41.8,935)],
  [(0,220),(4.5,320),(7.2,320),(10,320),(13,350),(15.7,350),(18.8,770),(20.4,935),(41.8,935)],
- [(0,243),(4.4,354),(7.9,350),(8.65,360),(9.12,338),(10.5,272),(14.0,272),(16.7,272),(18.6,350),(20.2,292),(22.3,350),(25.2,350),(28.8,777),(30.2,935),(41.8,935)]
+ [(0,243),(4.4,354),(7.9,350),(8.65,360),(9.10,360),(9.34,338),(10.5,272),(14.0,272),(16.7,272),(18.6,350),(20.2,292),(22.3,350),(25.2,350),(28.8,777),(30.2,935),(41.8,935)]
 ]
 # Hammer underside clearance (above floor). All crossings use independently phased open windows.
 PRESS=[
@@ -140,7 +141,7 @@ class Character:
         i=self.i;x,v,dist,sgn,avg=movement(i,t);speed=abs(v)
         walk=clamp(speed/35);running=clamp((speed-95)/95);gait=clamp((avg-55)/100)
         direction=sgn if speed>3 else (-1 if i==0 and t>36 else 1)
-        hip_y=F+84+2*sin(dist/80*2*pi)*walk
+        hip_y=F+86+2*sin(dist/80*2*pi)*walk+0.85*sin(t*2.8+i*.9)*(1-walk)
         lean=direction*(4+13*running)*walk+[-4,10,2,-3][i]*(1-walk)
         crouch=0;fall=0;climb=0;reach=None;carry=False
         if i==0:
@@ -165,12 +166,18 @@ class Character:
             if 10.0<t<12.5:reach=(x+48,F+151);lean=8
         if i==3:
             crouch=curve([(0,0),(8.0,.1),(9.0,.4),(10.5,.96),(13.7,.96),(15.7,.62),(16.7,0),(20.1,.2),(24,.24),(25.4,0)],t)
-            fall=curve([(0,0),(8.8,0),(9.25,.5),(10.5,1),(13.7,1),(16.0,0)],t)
+            fall=curve([(0,0),(9.10,0),(9.55,.5),(10.5,1),(13.7,1),(16.0,0)],t)
         hip_y-=30*crouch
         if i==0:
             pickup=curve([(0,0),(9.0,0),(9.65,1),(10.15,1),(10.6,0)],t)
             hip_y=mix(hip_y,F+39,pickup);lean=mix(lean,63,pickup)
         if fall>.01:hip_y=mix(hip_y,F+19,fall);lean=mix(lean,-83,fall)
+        # Weight shifts, anticipation and recovery are lane-specific, not a shared idle pose.
+        if i==1:lean+=direction*5*window(t,17.5,19.45,.45)
+        if i==2:lean-=5*window(t,12.2,15.5,.5)
+        if i==3:lean+=5*window(t,16.0,18.0,.45)
+        finished=i!=0 and t>=FIN[i]
+        if finished:hip_y=F+87+.75*sin(t*2.3+i);lean=[0,-4,2,-5][i]
         hip=Vector((x,hip_y));shoulder=hip+Vector((70*sin(radians(lean)),70*cos(radians(lean))))
         neck=[26,22,26,25][i]
         head=shoulder+Vector((neck*sin(radians(lean*.65)),neck*cos(radians(lean*.65))))
@@ -181,7 +188,7 @@ class Character:
             if phase<stance:rx=(stance*.5-phase)*stride;lift=0
             else:
                 u=(phase-stance)/(1-stance);rx=mix(-stance*stride*.5,stance*stride*.5,smooth(u));lift=sin(pi*u)*mix(16,32,running)
-            foot=Vector((x+mix((j-.5)*19,rx*direction,walk),F+4+lift*walk))
+            foot=Vector((x+mix((j-.5)*25,rx*direction,walk),F+4+lift*walk))
             if fall>.01:foot=Vector((x+mix((j-.5)*19,54+j*19,fall),F+4+12*fall))
             if climb>.001:
                 q=climb*1.85+j*.5;u=q-floor(q)
@@ -198,15 +205,36 @@ class Character:
                 elbow,wrist=ik(shoulder,wrist,43,42,(-direction if i==0 and j==0 and 3.6<t<6.55 else (direction if j==0 else -direction)))
             else:
                 # Free swing: elbow flexes forward, arms oppose the advancing leg.
-                aa=radians(direction*(-cos(a)*mix(24,45,running)*walk-3))
-                bb=aa+radians(direction*mix(19,79,running))
+                idle_a=(-16 if j==0 else 12)+[0,-8,4,6][i]
+                idle_b=(42 if j==0 else 12)+[0,14,-7,3][i]
+                aa=radians(direction*mix(idle_a,-cos(a)*mix(24,45,running)-3,walk))
+                bb=aa+radians(direction*mix(idle_b,mix(19,79,running),walk))
                 elbow=shoulder+Vector((43*sin(aa),-43*cos(aa)))
                 wrist=elbow+Vector((42*sin(bb),-42*cos(bb)))
+                # Distinct visual acting during pauses, safely away from the press core.
+                gesture=0;target=None
+                if i==1 and j==0:
+                    gesture=max(window(t,4.55,5.28),window(t,10.05,11.5),window(t,16.35,18.7,.5))
+                    target=shoulder+Vector((22,-5))
+                if i==2 and j==0:
+                    gesture=window(t,12.5,15.25,.4);target=shoulder+Vector((14,13))
+                if i==3:
+                    gesture=max(window(t,0.6,2.3,.32),window(t,22.1,24.8,.4))
+                    target=shoulder+Vector((27 if j==0 else -26,27 if j==0 else 13))
+                if i==0 and j==0:
+                    gesture=max(window(t,8.0,9.0),window(t,18.3,20.4,.4))
+                    target=shoulder+Vector((-22,16))
+                if finished:
+                    gesture=window(t,FIN[i]+.15,FIN[i]+1.65,.3)
+                    target=shoulder+Vector((26 if j==0 else -15,22 if i==3 and j==0 else -22))
+                if target is not None and gesture>.001:
+                    target=wrist.lerp(target,gesture)
+                    elbow,wrist=ik(shoulder,target,43,42,-direction if j==0 else direction)
             joints[prefix+'_thigh']=(hip,knee);joints[prefix+'_shin']=(knee,foot)
             joints[prefix+'_arm']=(shoulder,elbow);joints[prefix+'_fore']=(elbow,wrist)
         joints['torso']=(hip,shoulder)
         ins=i==0 and t>=28.85
-        hidden=t>FIN[i]
+        hidden=False
         for name,(a,b) in joints.items():
             ob,l,col=self.seg[name];place(ob,a,b,l);place(self.out[name],a,b,l)
             ob.color=rgba('#121418' if ins else col);ob.hide_render=hidden;self.out[name].hide_render=hidden or not ins
@@ -218,29 +246,12 @@ class Lane:
         self.i=i;self.y=y;self.h=h;F=y+24;self.F=F;top=y+h-52
         rect('lane matte',0,y,W,h,'#090A0D',0)
         rect('room frame',54,y+5,972,h-57,'#10151D',.3)
-        # Industrial paneled wall: recessed planes, buttresses, horizon and beveled floor.
-        rect('wall base',57,F,966,top-F,'#141A23',.5)
-        for j in range(9):
-            yy=F+(top-F)*j/9;rect('wall ambient',57,yy,966,(top-F)/9+1,shade('#1A202B',.83+j*.027),.6)
-        for x in (63,301,539,777):
-            bevel('recessed wall',x,F+41,224,top-F-55,'#1B212D',.9,4)
-            rect('panel upper shadow',x+7,top-17,211,3,'#111720',1.3)
-            rect('panel seam',x+224,F,10,top-F,'#10151C',1.5)
-            rect('pillar highlight',x+224,F,1,top-F,'#343D46',1.6)
-        for x in (82,998):
-            rect('edge pillar',x,F,12,top-F,'#202833',1.7)
-        rect('ceiling beam',54,top-5,972,10,'#151A21',2)
-        rect('floor steel',54,y+7,972,17,'#242B34',2)
-        rect('floor light',54,F-2,972,2,'#59616A',2.1)
-        rect('floor shadow',54,y+7,972,7,'#11151C',2.2)
-        # Exit recessed doorway and amber lighting; no sourced textures.
-        bevel('exit frame',894,F,104,223,'#454D55',2.3,6)
-        rect('exit recess',907,F+3,78,211,'#12161B',2.6)
-        for j in range(36):
-            u=j/35;v=.10+.45*(u**1.5)
-            rect('door glow',908+j*2.067,F+5,2.09,208,shade('#B9A77A',v),2.7)
-        rect('exit threshold',905,F,83,3,'#AB9A70',2.8)
-        text_obj('exit label','EXIT',920,F+226,13,'#BFB7A0',3,maxw=60)
+        # New native art system, reference-derived lighting and geometry (not reference footage).
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('kay_art_r05',ROOT/'kay_hammer/art_r05.py')
+        art=importlib.util.module_from_spec(spec);spec.loader.exec_module(art)
+        self.room=art.RoomArt(i,y,h,globals())
+        text_obj('exit label','EXIT',918,F+238,12,'#CBC5AF',3.3,maxw=65)
         # Fixed press frame: columns, rail slots, rivets, grating, motor casing and warning plate.
         for x in (394,658):
             bevel('column base',x-11,F,35,top-F-8,'#3A424E',4,5)
@@ -315,7 +326,8 @@ class Lane:
         disk('lane label dot',80,y+h-24,6,COLORS[i],30)
         bpy.context.view_layer.update()
         self.rank=text_obj('rank',' ',self.label.location.x+self.label.dimensions.x+17,y+h-33,17,'#F1F2F5',30,maxw=100)
-        self.caption=text_obj('story caption',' ',95,top-65,18,'#DADDE4',22,maxw=285)
+        self.caption=text_obj('story caption',' ',95,top-65,18,'#F0F0F0',22,maxw=285)
+        self.caption_shadow=text_obj('caption shadow',' ',96.3,top-66.5,18,'#101217',21.9,maxw=285)
         self.flash=rect('override flash',54,y+5,972,h-57,'#F3F3EA',15.5);self.flash.hide_render=True
         self.lastcaption=None
     def update(self,t):
@@ -338,6 +350,9 @@ class Lane:
         l=curve([(0,0),(26.6,0),(28.35,1),(41.8,1)],t) if i==0 else 0
         place(self.lever,Vector((351,F+218)),Vector((351+20*cos(mix(1.1,-.65,l)),F+218+20*sin(mix(1.1,-.65,l)))),20)
         info=self.character.update(t,F)
+        arrival=(36.1 if i==0 else FIN[i]-.65)
+        open_amt=curve([(0,0),(arrival,0),(arrival+.55,1),(42,1)],t)
+        self.room.update(t,open_amt,info['x'],info['hip'][1],True)
         # Props follow wrist contact rather than detached screen-space motion.
         self.bar1.hide_render=self.bar2.hide_render=i!=0
         if i==0:
@@ -374,7 +389,8 @@ class Lane:
             ob.hide_render=not active
             if active:
                 ob.location.x=534+(j-3.5)*(23+age*22);ob.location.y=F+8+age*(25+j*3);ob.scale=(1+age*3,1+age,1)
-        self.flash.hide_render=not(i==0 and 28.85<=t<29.0)
+        self.flash.hide_render=not(i==0 and 28.85<=t<28.95)
+        if not self.flash.hide_render:self.flash.color=rgba('#242A30')
         self.label.data.body='INSANITY' if i==0 and t>=28.85 else NAMES[i]
         self.rank.data.body=('· '+RANKS[i]) if i and t>=FIN[i] else ' '
         captions=[
@@ -384,7 +400,13 @@ class Lane:
             [(0,3,' '),(4.8,7.8,'I can do this.'),(11.3,14,' '),(16.2,19,'Get up.'),(22,25,'One more try.'),(26,29,'Keep moving.')]
         ][i]
         cap=next((c for a,b,c in captions if a<=t<b),' ')
-        if cap!=self.lastcaption:self.caption.data.body=cap;self.lastcaption=cap
+        if cap!=self.lastcaption:
+            self.caption.data.body=cap;self.caption_shadow.data.body=cap;self.lastcaption=cap
+        cx=clamp(info['x']-115,75,720)
+        cy=self.top-65
+        if i==0 and 21<t<31.8:cx=100;cy=self.F+98
+        self.caption.location.x=cx;self.caption.location.y=cy
+        self.caption_shadow.location.x=cx+1.3;self.caption_shadow.location.y=cy-1.5
         info['clearance']=c;info['t']=t;return info
 def merge_static_geometry(lanes):
     # Preserve the exact layered mesh and object colors. Only static objects
@@ -392,6 +414,7 @@ def merge_static_geometry(lanes):
     dyn=set()
     for q in lanes:
         dyn.update(q.character.parts)
+        dyn.update(q.room.dynamic)
         dyn.update(q.fx+q.dust+[q.light,q.lever,q.piston,q.piston_dark,q.piston_hi,q.bar1,q.bar2,q.probe,q.probe_face,q.eject,q.flash,q.warning,q.warning_core]+q.lock_pins+q.lock_indicators+[a for a,j in q.alerts])
     bpy.context.view_layer.update()
     buckets={}
