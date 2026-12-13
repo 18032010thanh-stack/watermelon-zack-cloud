@@ -31,6 +31,9 @@ assert wheel_set<=set(byname)
 bpy.context.view_layer.update()
 def coords(o,m=None):
     a=np.empty(len(o.data.vertices)*3,dtype=np.float32);o.data.vertices.foreach_get("co",a);a=a.reshape((-1,3)).astype(np.float64)
+    # Measure vertices referenced by actual faces, not unused accessor data.
+    if len(o.data.loops):
+        idx=np.empty(len(o.data.loops),dtype=np.int32);o.data.loops.foreach_get("vertex_index",idx);a=a[np.unique(idx)]
     if m is None:m=o.matrix_world
     M=np.array(m,dtype=np.float64)
     return a@M[:3,:3].T+M[:3,3]
@@ -56,6 +59,8 @@ def make_copy(o,name,sign=None):
         # Split the existing left/right wheel islands. Do not cut across
         # a connected tyre or rim surface; fail if it intersects the midplane.
         bm=bmesh.new();bm.from_mesh(new.data)
+        loose=[v for v in bm.verts if not v.link_faces]
+        if loose:bmesh.ops.delete(bm,geom=loose,context="VERTS")
         for f in bm.faces:
             yy=[v.co.y for v in f.verts]
             assert not(min(yy)<-.002 and max(yy)>.002),(o.name,"wheel crosses centerline")
@@ -90,7 +95,17 @@ for tag,parts in groups.items():
     assert .22<radius<upper,(tag,radius)
     assert abs(center[1])>.5 and abs(center[0])>.65
     assert abs(lo[2])<.035,(tag,"ground contact",float(lo[2]))
-    assert abs((hi[0]-lo[0])/2-radius)<.05,(tag,"roundness",lo.tolist(),hi.tolist())
+    horizontal_radius=float((hi[0]-lo[0])/2)
+    if r["key"]=="cybertruck" and abs(horizontal_radius-radius)>.012:
+        # Correct nonuniform source wheel X scale around its axle center,
+        # preserving height, contact plane, body and source UVs.
+        factor=radius/horizontal_radius
+        assert .80<factor<1.20,(tag,"source distortion too severe",factor)
+        fix=Matrix.Translation(Vector(center.tolist()))@Matrix.Diagonal((factor,1.0,1.0,1.0))@Matrix.Translation(Vector((-center).tolist()))
+        for ob in parts:ob.data.transform(fix);ob.data.update()
+        lo,hi=bounds([coords(o) for o in treads[tag]])
+        print("Corrected elliptical wheel",tag,factor,lo.tolist(),hi.tolist(),flush=True)
+    assert abs((hi[0]-lo[0])/2-radius)<.035,(tag,"roundness",lo.tolist(),hi.tolist())
     pivot=bpy.data.objects.new("R03_"+r["key"]+"_WheelPivot_"+tag,None);col.objects.link(pivot)
     pivot.location=Vector(center.tolist());pivot.empty_display_size=.12
     bpy.context.view_layer.update()
