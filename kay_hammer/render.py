@@ -146,12 +146,12 @@ class Character:
         if i==0:
             crouch=curve([(0,0),(6.1,0),(6.9,.48),(8.1,.65),(9.3,.3),(10.1,.54),(10.7,0),(13.1,.15),(14.45,.5),(16,.4),(18.2,0)],t)
             if 3.6<t<6.55:reach=(414,F+curve([(3.6,111),(5.5,145),(6.55,98)],t));lean=15
-            if 9.65<=t<16.05:
+            if 9.65<=t<15.65:
                 carry=True
-                reach=(curve([(9.65,286),(10.15,286),(10.6,340),(13.1,427),(14.45,425),(16.05,415)],t),F+curve([(9.65,9),(10.15,23),(10.6,112),(13.1,115),(15.0,100),(16.05,10)],t))
+                reach=(curve([(9.65,286),(10.15,286),(10.6,340),(13.1,427),(14.45,425),(15.65,415)],t),F+curve([(9.65,9),(10.15,23),(10.6,112),(13.1,115),(15.0,100),(15.65,90)],t))
             if 20.6<=t<=31.8:
                 climb=curve([(20.6,0),(21.1,0),(25.8,1),(28.9,1),(31.8,0)],t);lean=4;hip_y=F+84+89*climb
-                reach=(x+28,F+curve([(20.6,155),(25.8,243),(26.6,236),(28.9,218),(31.8,155)],t))
+                reach=(362,F+min(177,hip_y-F+70))
                 if 26.6<=t<=28.9:
                     # The wrist and the lever tip use the same angle and anchor.
                     turn=curve([(0,0),(26.6,0),(28.35,1),(41.8,1)],t)
@@ -166,6 +166,9 @@ class Character:
             crouch=curve([(0,0),(8.0,.1),(9.0,.4),(10.5,.96),(13.7,.96),(15.7,.62),(16.7,0),(20.1,.2),(24,.24),(25.4,0)],t)
             fall=curve([(0,0),(8.8,0),(9.25,.5),(10.5,1),(13.7,1),(16.0,0)],t)
         hip_y-=30*crouch
+        if i==0:
+            pickup=curve([(0,0),(9.0,0),(9.65,1),(10.15,1),(10.6,0)],t)
+            hip_y=mix(hip_y,F+39,pickup);lean=mix(lean,63,pickup)
         if fall>.01:hip_y=mix(hip_y,F+19,fall);lean=mix(lean,-83,fall)
         hip=Vector((x,hip_y));shoulder=hip+Vector((70*sin(radians(lean)),70*cos(radians(lean))))
         head=shoulder+Vector((22*sin(radians(lean*.65)),22*cos(radians(lean*.65))))
@@ -179,14 +182,15 @@ class Character:
             foot=Vector((x+mix((j-.5)*19,rx*direction,walk),F+4+lift*walk))
             if fall>.01:foot=Vector((x+mix((j-.5)*19,54+j*19,fall),F+4+12*fall))
             if climb>.001:
-                rung=round((hip_y-F-70)/24)*24
-                foot=Vector((x+(-9 if j==0 else 13),F+max(4,rung)+j*17))
+                q=climb*1.85+j*.5;u=q-floor(q)
+                rung=12+48*floor(q)+48*smooth((u-.58)/.42)
+                foot=Vector((x+(-9 if j==0 else 13),F+mix(4,rung,smooth(climb*12))))
             knee,foot=ik(hip,foot,46,46,-direction if fall<.5 else direction)
             a=2*pi*phase;armx=-cos(a)*mix(18,33,running)*direction*walk
             wrist=shoulder+Vector((armx+direction*(12+9*crouch),-mix(72,45,running)+sin(a)*9*walk))
             if reach and j==0:wrist=Vector(reach)
             if carry and j==1:wrist=Vector((reach[0]-27,reach[1]-15))
-            if climb>.001 and j==1:wrist=Vector((x-12,F+min(246,hip_y-F+75)))
+            if climb>.001 and j==1:wrist=Vector((x-12,F+min(174,hip_y-F+52)))
             if fall>.05:wrist=Vector((shoulder.x-24*j+17, F+8+8*j))
             elbow,wrist=ik(shoulder,wrist,43,42,direction if j==0 else -direction)
             joints[prefix+'_thigh']=(hip,knee);joints[prefix+'_shin']=(knee,foot)
@@ -294,11 +298,11 @@ class Lane:
         self.bar1.hide_render=self.bar2.hide_render=i!=0
         if i==0:
             if t<9.65:A=Vector((218,F+9));B=Vector((286,F+9));C=Vector((354,F+9))
-            elif t<16.05:
-                B=Vector(info['joints']['near_fore'][1]);angle=curve([(9.65,0),(10.6,1.1),(13.1,.14),(14.45,.14),(15.0,-.58),(16.05,-.48)],t)
+            elif t<15.65:
+                B=Vector(info['joints']['near_fore'][1]);angle=curve([(9.65,0),(10.6,1.1),(13.1,.14),(14.45,.14),(15.0,-.58),(15.65,-.48)],t)
                 A=B-Vector((68*cos(angle),68*sin(angle)));a2=angle+(0 if t<14.5 else 1.05*smooth((t-14.5)/.5));C=B+Vector((68*cos(a2),68*sin(a2)))
             else:
-                B=Vector((415,F+10));angle=-.48;a2=angle+1.05
+                dt=max(0,t-15.65);B=Vector((415,F+max(10,90-490*dt*dt)));angle=-.48;a2=angle+1.05
                 A=B-Vector((68*cos(angle),68*sin(angle)));C=B+Vector((68*cos(a2),68*sin(a2)))
                 A.y=max(F+5,A.y);C.y=max(F+5,C.y)
             place(self.bar1,A,B,68);place(self.bar2,B,C,68)
@@ -332,6 +336,33 @@ class Lane:
         cap=next((c for a,b,c in captions if a<=t<b),' ')
         if cap!=self.lastcaption:self.caption.data.body=cap;self.lastcaption=cap
         info['clearance']=c;info['t']=t;return info
+def merge_static_geometry(lanes):
+    # Preserve the exact layered mesh and object colors. Only static objects
+    # are batched; moving press, prop, characters and captions remain editable.
+    dyn=set()
+    for q in lanes:
+        dyn.update(q.character.parts)
+        dyn.update(q.fx+q.dust+[q.light,q.lever,q.piston,q.piston_dark,q.piston_hi,q.bar1,q.bar2,q.probe,q.probe_face,q.flash])
+    bpy.context.view_layer.update()
+    buckets={}
+    for ob in list(bpy.context.scene.objects):
+        if ob.type!='MESH' or ob.parent or ob in dyn:continue
+        key=tuple(round(v,6) for v in ob.color)
+        buckets.setdefault(key,[]).append(ob)
+    old=0;new=0
+    for color,objs in buckets.items():
+        if len(objs)<2:continue
+        verts=[];faces=[]
+        for ob in objs:
+            n=len(verts);verts.extend(tuple(ob.matrix_world@v.co) for v in ob.data.vertices)
+            faces.extend(tuple(n+k for k in p.vertices) for p in ob.data.polygons)
+        md=bpy.data.meshes.new('Static color batch');md.from_pydata(verts,[],faces);md.update()
+        ob=bpy.data.objects.new('Static color batch',md);bpy.context.collection.objects.link(ob);ob.color=color
+        new+=1;old+=len(objs)
+        for q in objs:
+            md=q.data;bpy.data.objects.remove(q,do_unlink=True)
+            if md.users==0:bpy.data.meshes.remove(md)
+    print('Static geometry batch',old,'objects ->',new,flush=True)
 def main():
     global FONT
     scene=scene_config()
@@ -340,6 +371,7 @@ def main():
     header();lanes=[];y=1715
     for i,h in enumerate(LANES):
         y-=h;lanes.append(Lane(i,y,h));y-=2
+    merge_static_geometry(lanes)
     args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
     frames=[int(v) for v in args[0].split(',')] if args and ':' not in args[0] else list(range(*map(int,args[0].split(':')))) if args else [0]
     stats=[];risks=[]
