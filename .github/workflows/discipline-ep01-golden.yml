@@ -1,0 +1,104 @@
+name: EP01 golden evaluator export
+on:
+  push:
+    branches: [discipline-ep01-system-v1]
+    paths: ['.github/workflows/discipline-ep01-golden.yml']
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout original EP01 plus diagnostic only
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Export exact source evaluator without rendering
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import copy, gzip, hashlib, inspect, json, os, platform, random, sys
+          from pathlib import Path
+          root = Path("discipline-stair").resolve()
+          hashes = {
+              "assemble.py": "b78ef07a5f35afb96f0826af1a968459076b4010bd306c57e054914770887ac9",
+              "camera_fit_receipt.json": "99cac6ef131690a93920ff083a5194be78371d230cb5ba6f864f979a7eb54d1b",
+              "canvas.py": "74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c",
+              "ci_contract.py": "287397bdb2a20a2648a3b61fe7de6f616cb7a8a61d14712edcf7d705fa810689",
+              "ci_plan.py": "c39423819b77ad265d6cfdb8230c022686fc87f1de63fc4ff7d84af13417b471",
+              "ci_run.py": "997a7dc5c2729a6f7a3c2b9b4606bf92f79271bf4199b9f17713dd56433bc70c",
+              "motion.py": "b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560",
+              "props.py": "22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e",
+              "render.py": "6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31",
+              "stage.py": "bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365",
+              "render_request.json": "a86183cdca3e52510e3e1d058923eb6d9095302ebfb1bb8dc619c9f3129a6641"
+          }
+          digest = lambda b: hashlib.sha256(b).hexdigest()
+          for name, sha in hashes.items():
+              assert digest((root / name).read_bytes()) == sha, name
+          sys.path.insert(0, str(root))
+          import motion
+          import render
+          from stage import Stage
+          assert motion.FRAME_COUNT == 1107 and motion.FPS == 30
+          target = Path("ep01-golden-export")
+          target.mkdir(exist_ok=False)
+          original = motion._draw_actor
+          signature = inspect.signature(original)
+          calls = []
+          def observed(canvas, p, *args, **kwargs):
+              bound = signature.bind(canvas, p, *args, **kwargs)
+              bound.apply_defaults()
+              calls.append(copy.deepcopy({k:v for k,v in bound.arguments.items() if k != "canvas"}))
+              return original(canvas, p, *args, **kwargs)
+          motion._draw_actor = observed
+          def canonical(x):
+              return json.dumps(x, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
+          def evaluate(frame):
+              calls.clear()
+              c, anchors = render.assemble_canvas(frame)
+              stage = Stage(frame, progress=motion.root_progress(frame))
+              row = {"frame": frame, "time_sec": frame / 30, "progress": motion.root_progress(frame),
+                     "camera": c.camera, "actor_draw_calls": copy.deepcopy(calls), "anchors": anchors,
+                     "command_count": len(c.commands), "command_sha256": digest(canonical(c.commands)),
+                     "sorted_command_sha256": digest(canonical(c.sorted()))}
+              return row, c.commands
+          signatures = {}
+          with gzip.open(target / "pose_anchors.jsonl.gz", "wb", compresslevel=6) as poses, gzip.open(target / "geometry_commands.jsonl.gz", "wb", compresslevel=5) as geometry, (target / "frame_index.jsonl").open("wb") as index:
+              for frame in range(1107):
+                  row, commands = evaluate(frame)
+                  assert "hero_pose" in row["anchors"] and "distraction_pose" in row["anchors"]
+                  payload = canonical(row)
+                  signatures[frame] = digest(payload)
+                  poses.write(payload + b"\n")
+                  geometry.write(canonical({"frame": frame, "commands": commands}) + b"\n")
+                  index.write(canonical({"frame": frame, "pose_sha256": signatures[frame],
+                              "command_sha256": row["command_sha256"], "command_count": row["command_count"],
+                              "progress": row["progress"]}) + b"\n")
+                  if frame % 150 == 0: print("Exported", frame, flush=True)
+          order = list(range(1107))
+          random.Random(20261211).shuffle(order)
+          for frame in order:
+              row, commands = evaluate(frame)
+              assert digest(canonical(row)) == signatures[frame], ("Non-deterministic", frame)
+          metadata = {"baseline_commit": "ec43a851996c767e95bfb10e3df790c719d95275",
+                      "diagnostic_commit": os.environ.get("GITHUB_SHA"), "source_hashes": hashes,
+                      "frames": 1107, "fps": 30, "frame_mapping": "source F0..F1106",
+                      "python": sys.version, "platform": platform.platform(),
+                      "source_hash_verification": "PASS", "ordered_vs_shuffled": "PASS",
+                      "mode": "original pure-Python render.assemble_canvas evaluator; no Blender or image rendering",
+                      "visual_approval": "NOT_ASSERTED",
+                      "coordinate_note": "pose anchors in unzoomed stage coordinates; geometry command positions after Canvas projection",
+                      "outputs": {}}
+          for p in sorted(target.iterdir()):
+              metadata["outputs"][p.name] = {"sha256": digest(p.read_bytes()), "bytes": p.stat().st_size}
+          (target / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
+          print(json.dumps(metadata, indent=2), flush=True)
+          PY
+      - name: Upload golden evaluator outputs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: EP01-golden-pose-commands
+          path: ep01-golden-export/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
