@@ -16,6 +16,8 @@ spec=json.loads(Path(a.spec).read_text())
 m=json.loads(Path(a.measurements).read_text())
 assert (m["width"],m["height"])==(spec["width"],spec["height"]),"Require actual final-resolution measurements"
 assert m.get("approved_revision"),"Explicit approved source revision required"
+assert m.get("visual_qa")=="PASS" and m.get("motion_qa")=="PASS", "Release blocked until image and motion QA pass"
+assert m.get("samples")==24, "Final benchmark must use the approved nominal samples"
 assert a.runners>=1 and a.budget_seconds>=120
 done=set()
 if a.completed:
@@ -38,7 +40,7 @@ for scene,start,end,*_ in spec["scenes"]:
     # reserve a fixed safety allowance for encode, upload and variance.
     budget=max(rate,a.budget_seconds-setup-120)
     n=max(1,min(end-start,math.floor(budget/rate)))
-    script=("office_scenes.py" if scene in ("SC01","SC02","SC03") else "sc06_r03_optimized.py" if scene=="SC06" else "industry_scenes.py")
+    script=("office_scenes.py" if scene in ("SC01","SC02","SC03") else "sc06_r04.py" if scene=="SC06" else "industry_scenes.py")
     pos=start
     while pos<end:
         if pos in done:
