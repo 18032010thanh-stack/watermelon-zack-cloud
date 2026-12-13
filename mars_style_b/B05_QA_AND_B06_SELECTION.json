@@ -1,0 +1,144 @@
+{
+  "status": "B05_TECHNICAL_PASS_B06_VISUAL_REPAIR_PENDING",
+  "baseline_candidate": {
+    "sha256": "dfb1466d005d2b7b88d7e42720da99cb5b5b76ab9f3b48370c3d9cf61b96148e",
+    "duration_seconds": 60,
+    "width": 1440,
+    "height": 2560,
+    "fps": 30,
+    "decoded_frames": 1800,
+    "decode_errors": 0,
+    "pts_max_error_seconds": 3.3333333604446125e-7,
+    "black_frames_before_fade": 0,
+    "adjacent_identical_240x426_frames": 0,
+    "near_static_240x426_pairs": 129,
+    "integrated_loudness_lufs": -13.3,
+    "true_peak_dbtp": -2.2,
+    "audio_offset_ms_at_6_samples": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "manual_audio_listening": "NOT_PERFORMED",
+    "video_public_upload": false
+  },
+  "verified_runs": {
+    "B04": 49142399768,
+    "B05": 49142736413
+  },
+  "b04_assembly_failure": "ffprobe missing on assembly-only runner; all 20 rendering jobs passed. Reassembled verified artifacts without re-rendering.",
+  "visual_review": [
+    "Office furniture grounded in B05; first section remains restrained/static relative to DONE reference.",
+    "Reference has richer warm local light, pronounced flame and expressive motion; B05 still falls short in launch drama.",
+    "SC07 initial booster overlaps title/subtitle safe region; B06 camera correction.",
+    "SC07 and SC08 foot-pad endpoint adjusted to platform y=748 instead of y=737.",
+    "SC05 failure effect has overly simple circular smoke; B06 layers irregular forms.",
+    "B06 retains exact timeline, old Workbench core and original audio; nine affected ranges only."
+  ],
+  "selection": [
+    {
+      "start": 0,
+      "end": 111,
+      "revision": "f9bf571d7b2faa5187ea7e4580f1c26692a9ddd4"
+    },
+    {
+      "start": 111,
+      "end": 222,
+      "revision": "f9bf571d7b2faa5187ea7e4580f1c26692a9ddd4"
+    },
+    {
+      "start": 222,
+      "end": 332,
+      "revision": "f9bf571d7b2faa5187ea7e4580f1c26692a9ddd4"
+    },
+    {
+      "start": 332,
+      "end": 443,
+      "revision": "f9bf571d7b2faa5187ea7e4580f1c26692a9ddd4"
+    },
+    {
+      "start": 443,
+      "end": 554,
+      "revision": "f9bf571d7b2faa5187ea7e4580f1c26692a9ddd4"
+    },
+    {
+      "start": 554,
+      "end": 665,
+      "revision": "a0e6c744ffb1531fe5879b4a2934ff34b22d23b1"
+    },
+    {
+      "start": 665,
+      "end": 737,
+      "revision": "bbb0ae5a90e97fe426766e4d1edade0571028c70"
+    },
+    {
+      "start": 737,
+      "end": 809,
+      "revision": "bbb0ae5a90e97fe426766e4d1edade0571028c70"
+    },
+    {
+      "start": 809,
+      "end": 882,
+      "revision": "bbb0ae5a90e97fe426766e4d1edade0571028c70"
+    },
+    {
+      "start": 882,
+      "end": 957,
+      "revision": "bbb0ae5a90e97fe426766e4d1edade0571028c70"
+    },
+    {
+      "start": 957,
+      "end": 1032,
+      "revision": "bbb0ae5a90e97fe426766e4d1edade0571028c70"
+    },
+    {
+      "start": 1032,
+      "end": 1108,
+      "revision": "a0e6c744ffb1531fe5879b4a2934ff34b22d23b1"
+    },
+    {
+      "start": 1108,
+      "end": 1218,
+      "revision": "bbb0ae5a90e97fe426766e4d1edade0571028c70"
+    },
+    {
+      "start": 1218,
+      "end": 1329,
+      "revision": "bbb0ae5a90e97fe426766e4d1edade0571028c70"
+    },
+    {
+      "start": 1329,
+      "end": 1440,
+      "revision": "bbb0ae5a90e97fe426766e4d1edade0571028c70"
+    },
+    {
+      "start": 1440,
+      "end": 1551,
+      "revision": "bbb0ae5a90e97fe426766e4d1edade0571028c70"
+    },
+    {
+      "start": 1551,
+      "end": 1606,
+      "revision": "a0e6c744ffb1531fe5879b4a2934ff34b22d23b1"
+    },
+    {
+      "start": 1606,
+      "end": 1662,
+      "revision": "a0e6c744ffb1531fe5879b4a2934ff34b22d23b1"
+    },
+    {
+      "start": 1662,
+      "end": 1731,
+      "revision": "a0e6c744ffb1531fe5879b4a2934ff34b22d23b1"
+    },
+    {
+      "start": 1731,
+      "end": 1800,
+      "revision": "a0e6c744ffb1531fe5879b4a2934ff34b22d23b1"
+    }
+  ],
+  "release": "Do not label final before inspecting B06 output and reviewing full selected cut. Manual listening remains unverified."
+}
