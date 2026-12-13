@@ -12,7 +12,7 @@ assert [f["frame"] for f in r["frames"]]==list(range(a.start,a.end))
 for f in r["frames"]:
     p=src/f"{f['frame']:06d}.png";assert hashlib.sha256(p.read_bytes()).hexdigest()==f["sha256"]
 chunk=out/f"C_{a.start:06d}_{a.end-1:06d}.mp4"
-subprocess.run(["ffmpeg","-v","error","-y","-framerate","30","-start_number",str(a.start),"-i",str(src/"%06d.png"),"-frames:v",str(a.end-a.start),"-vf","scale=iw:ih:out_color_matrix=bt709:out_range=tv:flags=lanczos+accurate_rnd,format=yuv420p","-an","-c:v","libx264","-preset","fast","-crf","12","-threads","4","-g","60","-keyint_min","60","-sc_threshold","0","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-color_range","tv","-movflags","+faststart",str(chunk)],check=True)
+subprocess.run(["ffmpeg","-v","error","-y","-framerate","30","-start_number",str(a.start),"-i",str(src/"%06d.png"),"-frames:v",str(a.end-a.start),"-vf","scale=iw:ih:out_color_matrix=bt709:out_range=tv:flags=lanczos+accurate_rnd,format=yuv420p","-an","-c:v","libx264","-preset","fast","-crf","12","-threads","4","-g","60","-keyint_min","60","-sc_threshold","0","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-color_range","tv","-video_track_timescale","90000","-movflags","+faststart",str(chunk)],check=True)
 j=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-count_frames","-show_streams","-of","json",str(chunk)]))["streams"][0]
 assert (j["width"],j["height"],j["avg_frame_rate"],int(j["nb_read_frames"]))==(1440,2560,"30/1",a.end-a.start)
 subprocess.run(["ffmpeg","-v","error","-i",str(chunk),"-f","null","-"],check=True)
