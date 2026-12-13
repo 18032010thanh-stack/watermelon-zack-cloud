@@ -340,7 +340,7 @@ def state(frame):
         open_door(doors1,(u-.06)/.55);open_door(doors2,(u-.20)/.55)
         elon.pose(gesture=smooth((u-.42)/.32),look=.25*sin(t*1.4))
         tech.pose(gesture=.25+.35*sin(t*2.0))
-        car.root.location.y=4.6-1.5*smooth((u-.47)/.5);car.roll(-1.5*e)
+        travel=1.5*smooth((u-.47)/.5);car.root.location.y=4.6-travel;car.roll(travel)
         view((.25-.8*e,-13.3+.65*e,2.85),(0,2.0,3.65),28.5)
         caption("2002 / SPACEX" if u<.50 else "2004 / TESLA","TWO BIG BETS")
     elif scene=="BD05":
@@ -428,7 +428,7 @@ def state(frame):
         elon.pose(gesture=.24*smooth(u/.7),look=-.5,reaction=.25*smooth(u/.7))
     elif scene=="BD10":
         for i,o in enumerate(cars):
-            dx=.78*e;o.root.location.x=(-2.2,.05,2.15)[i]-dx;o.roll(dx)
+            dx=.78*e;o.root.location.x=(-2.2,.05,2.15)[i]-dx*cos(.65);o.root.location.y=(3.0,5.0,7.2)[i]-dx*sin(.65);o.roll(dx)
         for i,(p,j) in enumerate(arms):
             p.rotation_euler.z=.28*sin(t*2.3+i*pi)
             j.rotation_euler.x=.33*sin(t*2.3+i*pi+.7)
