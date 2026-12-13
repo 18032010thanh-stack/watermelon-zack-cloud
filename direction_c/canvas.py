@@ -9,15 +9,40 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 W,H=720,1280
 GROUND=864
+S=1
 NAVY=(7,10,24); WHITE=(242,244,247); AMBER=(240,181,77)
 RED=(229,76,78); GREEN=(92,222,162)
 def sat(x):return max(0,min(1,x))
 def smooth(x):x=sat(x);return x*x*(3-2*x)
 def ease(x):x=sat(x);return 1-(1-x)**3
 def mix(a,b,q):return tuple(round(x+(y-x)*q) for x,y in zip(a,b))
+def xy(v):
+    return tuple(round(float(x)*S) for x in v)
+def coords(v):
+    if len(v) and isinstance(v[0],(tuple,list,np.ndarray)):
+        return [xy(x) for x in v]
+    return xy(v)
+class ScaledDraw:
+    def __init__(self,im):self.raw=ImageDraw.Draw(im)
+    def line(self,points,fill=None,width=1,joint=None):
+        self.raw.line(coords(points),fill=fill,width=max(1,round(width*S)),joint=joint)
+    def rectangle(self,box,fill=None,outline=None,width=1):
+        self.raw.rectangle(xy(box),fill=fill,outline=outline,width=max(1,round(width*S)))
+    def rounded_rectangle(self,box,radius=0,fill=None,outline=None,width=1):
+        self.raw.rounded_rectangle(xy(box),radius=round(radius*S),fill=fill,outline=outline,width=max(1,round(width*S)))
+    def ellipse(self,box,fill=None,outline=None,width=1):
+        self.raw.ellipse(xy(box),fill=fill,outline=outline,width=max(1,round(width*S)))
+    def polygon(self,points,fill=None,outline=None):
+        self.raw.polygon(coords(points),fill=fill,outline=outline)
+    def point(self,point,fill=None):
+        x,y=point;self.raw.rectangle(xy((x,y,x+.6,y+.6)),fill=fill)
+    def text(self,point,*args,**kwargs):self.raw.text(xy(point),*args,**kwargs)
+def D(im):return ScaledDraw(im)
+def new(mode,size,color=None):
+    return Image.new(mode,xy(size),color)
 def font(size,bold=True):
     name="DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
-    return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/"+name,max(8,int(size)))
+    return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/"+name,max(8,int(size*S)))
 def txt(d,x,y,s,size,color=WHITE,anchor="mm",bold=True):
     d.text((x,y),s,font=font(size,bold),fill=color,anchor=anchor,stroke_width=0)
 def capsule(d,a,b,w,c):
@@ -27,32 +52,32 @@ def capsule(d,a,b,w,c):
 def poly(d,pts,fill):d.polygon(pts,fill=fill)
 @lru_cache(maxsize=1)
 def sky():
-    rows=np.zeros((H,W,3),np.uint8)
-    for y in range(H):
-        q=sat(y/GROUND)
+    rows=np.zeros((H*S,W*S,3),np.uint8)
+    for y in range(H*S):
+        q=sat(y/(GROUND*S))
         c=mix(NAVY,(56,43,70),q**2.0)
         rows[y,:,:]=c
     im=Image.fromarray(rows)
-    d=ImageDraw.Draw(im);rnd=random.Random(937)
+    d=D(im);rnd=random.Random(937)
     for i in range(95):
         x=rnd.randint(0,W-1);y=rnd.randint(30,590)
         c=mix((16,19,33),(82,86,108),rnd.random()**4)
         d.point((x,y),fill=c)
-    glow=Image.new("RGBA",(W,H));g=ImageDraw.Draw(glow)
-    mx,my=504,254
+    glow=new("RGBA",(W,H));g=D(glow)
+    mx,my=552,391
     g.ellipse((mx-39,my-39,mx+39,my+39),fill=(170,178,210,27))
-    im=Image.alpha_composite(im.convert("RGBA"),glow.filter(ImageFilter.GaussianBlur(13)))
-    d=ImageDraw.Draw(im)
+    im=Image.alpha_composite(im.convert("RGBA"),glow.filter(ImageFilter.GaussianBlur(13*S)))
+    d=D(im)
     d.ellipse((mx-22,my-22,mx+22,my+22),fill=(190,191,187,255))
     # Procedural crater markings clipped to disk.
-    moon=Image.new("RGBA",(44,44));md=ImageDraw.Draw(moon);md.ellipse((0,0,43,43),fill=(204,204,193,255))
+    moon=new("RGBA",(44,44));md=D(moon);md.ellipse((0,0,43,43),fill=(204,204,193,255))
     for i in range(32):
         x=rnd.randrange(4,40);y=rnd.randrange(4,40);r=rnd.randrange(2,8)
         if (x-22)**2+(y-22)**2<(19-r)**2:md.ellipse((x-r,y-r,x+r,y+r),fill=(155+r*3,159+r*3,158+r*3,130))
-    im.alpha_composite(moon,(mx-22,my-22));return im
+    im.alpha_composite(moon,xy((mx-22,my-22)));return im
 @lru_cache(maxsize=1)
 def skyline():
-    im=Image.new("RGBA",(W,H));d=ImageDraw.Draw(im);rnd=random.Random(110)
+    im=new("RGBA",(W,H));d=D(im);rnd=random.Random(110)
     # Layered shore; distant buildings are narrow and do not compete with rocket.
     for layer in range(3):
         base=740+layer*20
@@ -82,21 +107,21 @@ def skyline():
 def base_world():
     im=sky().copy();im.alpha_composite(skyline())
     a=np.asarray(im).copy()
-    for y in range(GROUND,H):
-        q=(y-GROUND)/(H-GROUND)
+    for y in range(GROUND*S,H*S):
+        q=(y-GROUND*S)/((H-GROUND)*S)
         a[y,:,:3]=mix((22,24,37),(6,8,16),q);a[y,:,3]=255
     im=Image.fromarray(a)
-    d=ImageDraw.Draw(im);d.line((0,GROUND,W,GROUND),fill=(72,74,90,255),width=2)
+    d=D(im);d.line((0,GROUND,W,GROUND),fill=(72,74,90,255),width=2)
     return im
-def layer():return Image.new("RGBA",(W,H))
+def layer():return new("RGBA",(W,H))
 def reflect(im,objects,gain=.56):
     arr=np.asarray(objects).copy();out=np.zeros_like(arr)
-    n=min(GROUND,H-GROUND)
-    out[GROUND:GROUND+n]=arr[GROUND-n:GROUND][::-1]
+    g=GROUND*S;n=min(g,H*S-g)
+    out[g:g+n]=arr[g-n:g][::-1]
     fade=np.linspace(gain,.035,n)**1.15
-    out[GROUND:GROUND+n,:,3]=(out[GROUND:GROUND+n,:,3]*fade[:,None]).astype(np.uint8)
+    out[g:g+n,:,3]=(out[g:g+n,:,3]*fade[:,None]).astype(np.uint8)
     refl=Image.fromarray(out)
-    im.alpha_composite(refl.filter(ImageFilter.GaussianBlur(.6)))
+    im.alpha_composite(refl.filter(ImageFilter.GaussianBlur(.6*S)))
 def tower(d,x=184,top=329,bottom=GROUND-7):
     l=x-41;r=x+41; steel=(103,108,125,255);dim=(48,54,72,255);hi=(153,157,167,255)
     for xx in (l-5,l,r,r+5):
@@ -160,21 +185,21 @@ def person(d,x,y,scale=1,pose="watch",phase=0,mirror=1):
 def rocket_sprite(part,number):
     # Stylized Falcon 1, same family across all four attempts. 2D shading.
     h={"full":385,"upper":126,"lower":261}[part];w=52
-    im=Image.new("RGBA",(w+8,h+12));d=ImageDraw.Draw(im);cx=(w+8)/2
+    im=new("RGBA",(w+8,h+12));d=D(im);cx=(w+8)/2
     top=5;bottom=h+4;left=9;right=w-1
-    shape=Image.new("L",im.size);sd=ImageDraw.Draw(shape)
+    shape=new("L",(w+8,h+12));sd=D(shape)
     if part in ("full","upper"):
         pts=[(left,bottom),(left,top+40),(left+3,top+24),(cx-7,top+7),(cx,top),(cx+7,top+7),(right-3,top+24),(right,top+40),(right,bottom)]
     else:pts=[(left,top),(right,top),(right,bottom),(left,bottom)]
     sd.polygon(pts,fill=255)
-    col=Image.new("RGBA",im.size);cd=ImageDraw.Draw(col)
+    col=new("RGBA",(w+8,h+12));cd=D(col)
     stops=[(0,(101,110,126)),(.14,(170,178,190)),(.38,(247,248,248)),(.57,(220,224,230)),(.82,(173,183,197)),(1,(85,94,111))]
     for xx in range(left,right+1):
         u=(xx-left)/(right-left)
         for (a,c),(b,e) in zip(stops,stops[1:]):
             if a<=u<=b:cc=mix(c,e,(u-a)/(b-a));break
         cd.line((xx,0,xx,h+11),fill=(*cc,255),width=1)
-    im.paste(col,(0,0),shape);d=ImageDraw.Draw(im)
+    im.paste(col,(0,0),shape);d=D(im)
     if part=="full":
         for y in (top+115,top+119,top+315):
             d.rectangle((left,y,right,y+3),fill=(71,76,89,255))
@@ -192,27 +217,27 @@ def paste_rocket(im,x,base_y,scale=1,angle=0,number=1,part="full"):
     s=rocket_sprite(part,number)
     s=s.resize((max(1,round(s.width*scale)),max(1,round(s.height*scale))),Image.Resampling.LANCZOS)
     # rotate about center, preserving world base point analytically.
-    dy=(s.height/2-5*scale)
+    dy=(s.height/(2*S)-5*scale)
     cx=x+math.sin(angle)*dy;cy=base_y-math.cos(angle)*dy
     if abs(angle)>.001:s=s.rotate(-math.degrees(angle),resample=Image.Resampling.BICUBIC,expand=True)
-    im.alpha_composite(s,(round(cx-s.width/2),round(cy-s.height/2)))
+    im.alpha_composite(s,(round(cx*S-s.width/2),round(cy*S-s.height/2)))
 def exhaust(im,x,y,angle,t,strength=1,scale=1):
-    d=ImageDraw.Draw(im);length=(65+11*math.sin(t*26)+5*math.sin(t*53))*strength*scale;wid=13*scale*strength
+    d=D(im);length=(65+11*math.sin(t*26)+5*math.sin(t*53))*strength*scale;wid=13*scale*strength
     def p(a,b):return (x+a*math.cos(angle)-b*math.sin(angle),y+a*math.sin(angle)+b*math.cos(angle))
     poly(d,[p(-wid,0),p(-wid*.68,length*.46),p(0,length),p(wid*.68,length*.46),p(wid,0)],(242,104,26,225))
     poly(d,[p(-wid*.60,0),p(-wid*.29,length*.56),p(0,length*.83),p(wid*.29,length*.56),p(wid*.60,0)],(255,194,65,255))
     poly(d,[p(-wid*.28,0),p(0,length*.62),p(wid*.28,0)],(255,250,212,255))
 def soft_clouds(im,points,blur=6):
-    cloud=layer();d=ImageDraw.Draw(cloud)
+    cloud=layer();d=D(cloud)
     for x,y,rx,ry,alpha in points:
         if rx<1 or ry<1:continue
         d.ellipse((x-rx,y-ry,x+rx,y+ry),fill=(187,190,201,int(max(0,min(220,alpha)))))
-    im.alpha_composite(cloud.filter(ImageFilter.GaussianBlur(blur)))
+    im.alpha_composite(cloud.filter(ImageFilter.GaussianBlur(blur*S)))
 def glow(im,x,y,r,alpha=65,color=(255,157,52)):
-    g=layer();d=ImageDraw.Draw(g);d.ellipse((x-r,y-r,x+r,y+r),fill=(*color,int(alpha)))
-    im.alpha_composite(g.filter(ImageFilter.GaussianBlur(r*.55)))
+    g=layer();d=D(g);d.ellipse((x-r,y-r,x+r,y+r),fill=(*color,int(alpha)))
+    im.alpha_composite(g.filter(ImageFilter.GaussianBlur(r*.55*S)))
 def hud(im,f,title,sub,failed,success=False,active=0,hook=False,end=False):
-    d=ImageDraw.Draw(im);center=340
+    d=D(im);center=340
     # Compact original mark, not a channel name or official company branding.
     d.rounded_rectangle((56,125,172,169),radius=4,fill=(10,13,24,225),outline=(75,78,97,255))
     txt(d,66,145,"4TH",22,WHITE,"lm")
@@ -233,6 +258,14 @@ def hud(im,f,title,sub,failed,success=False,active=0,hook=False,end=False):
         else:txt(d,x+23,y+20,f"{j+1:02d}",17,c)
     # Ground action stays clean; no low caption behind Shorts UI.
     if end:txt(d,340,1014,"THE FOURTH ATTEMPT",26,WHITE)
+def shift_camera(im,shift):
+    # When tracking upward, move the entire planar world down as one layer.
+    # The revealed top uses the same night gradient; no rectangular inset.
+    offset=round(max(0,shift)*S)
+    if offset==0:return im
+    out=new("RGBA",(W,H),(*NAVY,255))
+    out.alpha_composite(im,(0,offset))
+    return out
 def crop_camera(im,zoom=1,panx=0,pany=0):
     # camera is an affine viewport; no 3D transforms.
     if zoom==1 and abs(panx)<.001 and abs(pany)<.001:return im
@@ -241,13 +274,13 @@ def crop_camera(im,zoom=1,panx=0,pany=0):
     if zoom>=1:
         sw=W/zoom;sh=H/zoom;cx=W/2+panx;cy=H/2+pany
         l=max(0,min(W-sw,cx-sw/2));top=max(0,min(H-sh,cy-sh/2))
-        return im.crop((l,top,l+sw,top+sh)).resize((W,H),Image.Resampling.BICUBIC)
-    s=im.resize((round(W*zoom),round(H*zoom)),Image.Resampling.LANCZOS)
-    out.alpha_composite(s,(round((W-s.width)/2-panx),round((H-s.height)/2-pany)))
+        return im.crop(xy((l,top,l+sw,top+sh))).resize((W*S,H*S),Image.Resampling.BICUBIC)
+    s=im.resize((round(W*S*zoom),round(H*S*zoom)),Image.Resampling.LANCZOS)
+    out.alpha_composite(s,(round((W*S-s.width)/2-panx*S),round((H*S-s.height)/2-pany*S)))
     return out
 def stage_scene(f):
     # Complete timeline: 1800 frames at 30 fps. All time-driven effects deterministic.
-    t=f/30;im=base_world();obj=layer();d=ImageDraw.Draw(obj)
+    t=f/30;im=base_world();obj=layer();d=D(obj)
     tower(d);equipment(d)
     number=1 if f<339 else 2 if f<561 else 3 if f<782 else 4
     failed=0 if f<228 else 1 if f<450 else 2 if f<671 else 3
@@ -344,36 +377,40 @@ def stage_scene(f):
             q=math.sin(math.pi*(v-.55)/.28)
             glow(im,626,839,38+30*q,105*q)
             soft_clouds(im,[(626+math.sin(i*1.9)*32,838-5*i,10+i,8+i,85*q) for i in range(9)],5)
+    if flight:
+        if rocket_on:shift=max(0,382-(rocket_base-385*rs))
+        else:shift=290 if 671<=f<782 else 0
+        im=shift_camera(im,min(360,shift))
     im=crop_camera(im,zoom,panx,pany)
     hud(im,f,title,sub,failed,success,number if not success else 0,end=f>=1773)
     # A small nameplate anchored over the lead character in pad scenes.
     if not flight and f<1336:
-        d=ImageDraw.Draw(im);d.rounded_rectangle((413,755,503,773),radius=2,fill=(9,12,22,235));txt(d,458,764,"ELON MUSK",10,WHITE)
+        d=D(im);d.rounded_rectangle((413,755,503,773),radius=2,fill=(9,12,22,235));txt(d,458,764,"ELON MUSK",10,WHITE)
     return im.convert("RGB")
 def space_scene(f,orbit):
-    im=Image.new("RGBA",(W,H),(*NAVY,255));d=ImageDraw.Draw(im);rnd=random.Random(208)
+    im=new("RGBA",(W,H),(*NAVY,255));d=D(im);rnd=random.Random(208)
     for i in range(140):
         x=rnd.randrange(W);y=rnd.randrange(H);v=rnd.randint(39,135)
         d.ellipse((x,y,x+1,y+1),fill=(v,v+5,min(255,v+19),255))
     u=sat((f-(1336 if orbit else 1115))/(222 if orbit else 221))
     # Analytic curved Earth limb, no external image.
-    earth=layer();ed=ImageDraw.Draw(earth);cx=360;cy=1790 if orbit else 1880;r=1020
+    earth=layer();ed=D(earth);cx=360;cy=1790 if orbit else 1880;r=1020
     for rr in range(r,r-15,-1):
         c=mix((97,168,220),(22,70,124),(r-rr)/15)
         ed.ellipse((cx-rr,cy-rr,cx+rr,cy+rr),outline=(*c,255),width=2)
     ed.ellipse((cx-r+15,cy-r+15,cx+r-15,cy+r-15),fill=(17,43,79,255))
     # Simple planar land forms clipped into the Earth disk.
-    land=layer();ld=ImageDraw.Draw(land)
+    land=layer();ld=D(land)
     for i in range(11):
         xx=rnd.randrange(-100,800);yy=rnd.randrange(920,1270);sx=rnd.randrange(28,140);sy=rnd.randrange(19,70)
         pts=[(xx+math.cos(j*math.tau/11)*sx*(.65+rnd.random()*.35),yy+math.sin(j*math.tau/11)*sy*(.65+rnd.random()*.35)) for j in range(11)]
         ld.polygon(pts,fill=(52,91,91,255))
-    mask=Image.new("L",(W,H));ImageDraw.Draw(mask).ellipse((cx-r+18,cy-r+18,cx+r-18,cy+r-18),fill=255)
+    mask=new("L",(W,H));D(mask).ellipse((cx-r+18,cy-r+18,cx+r-18,cy+r-18),fill=255)
     land.putalpha(Image.fromarray((np.asarray(land.getchannel("A")).astype(np.uint16)*np.asarray(mask).astype(np.uint16)//255).astype(np.uint8)))
     earth.alpha_composite(land);im.alpha_composite(earth)
     obj=layer()
     if orbit:
-        d=ImageDraw.Draw(obj)
+        d=D(obj)
         pts=[(70+580*i/100,798-290*math.sin(math.pi*i/100)) for i in range(101)]
         for i in range(0,100,4):d.line(pts[i:i+3],fill=(119,157,193,170),width=2)
         x=180+320*u;y=798-290*math.sin(math.pi*(x-70)/580)
@@ -389,7 +426,11 @@ def space_scene(f,orbit):
     im.alpha_composite(obj);hud(im,f,title,sub,3,orbit,4 if not orbit else 0)
     return im.convert("RGB")
 def render(f,width=720):
+    global S
     assert 0<=f<1800
+    target=2 if width==1440 else 1
+    if target!=S:
+        S=target;sky.cache_clear();skyline.cache_clear();rocket_sprite.cache_clear()
     im=stage_scene(f)
-    if width!=W:im=im.resize((width,width*16//9),Image.Resampling.LANCZOS)
+    if im.width!=width:im=im.resize((width,width*16//9),Image.Resampling.LANCZOS)
     return im
