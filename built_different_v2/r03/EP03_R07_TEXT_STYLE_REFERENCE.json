@@ -1,0 +1,124 @@
+{
+  "status": "REFERENCE_STUDIED_NOT_RENDER_APPROVAL",
+  "reference": {
+    "name": "WILLFORGE_EP03_R07_FINAL(3).mp4",
+    "sha256": "f9ff33d603b078118febbd21045cf9a8a903517acbd20c835371ca6c8568e940",
+    "width": 1080,
+    "height": 1920,
+    "fps": 60,
+    "frames": 2309,
+    "duration": 38.483333,
+    "source": "WILLFORGE Production Master V4 c4d47cb20834f044275318232516fdf38316b6cf; EP03 R07 render_ep03.py and render.py"
+  },
+  "observed_cues": [
+    {
+      "text": "MAYBE TOMORROW.",
+      "start": 6.5,
+      "end": 8.9,
+      "emphasis": "TOMORROW.",
+      "measured_glyph_top_px": 966,
+      "measured_cap_height_px": 35,
+      "full_width_px": 317
+    },
+    {
+      "text": "I WILL NOT STOP.",
+      "start": 9.05,
+      "end": 10.2,
+      "emphasis": "STOP.",
+      "measured_glyph_top_px": 966,
+      "measured_cap_height_px": 35
+    },
+    {
+      "text": "I'LL START TOMORROW.",
+      "start": 25.9,
+      "end": 27.5,
+      "emphasis": "TOMORROW."
+    },
+    {
+      "text": "BEYOND LIMITS.",
+      "start": 27.94,
+      "end": 29.6,
+      "emphasis": "LIMITS.",
+      "measured_glyph_top_px": 913,
+      "measured_cap_height_px": 35
+    },
+    {
+      "text": "BUILT, NOT GIVEN.",
+      "start": 32.58,
+      "end": 35.1,
+      "emphasis": "GIVEN."
+    },
+    {
+      "text": "WHICH ONE ARE YOU?",
+      "start": 36.2,
+      "end": 38.483333,
+      "emphasis": "YOU?",
+      "role": "global ending, not speaker dialogue"
+    }
+  ],
+  "style": {
+    "font": "Anton Regular",
+    "font_sha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab",
+    "font_license": "SIL OFL 1.1",
+    "case": "uppercase",
+    "cap_height_reference_px": 35,
+    "cap_height_1440x2560_px": 46.6667,
+    "tracking_reference_px": 3,
+    "tracking_1440x2560_px": 4,
+    "max_width_reference_px": 330,
+    "max_width_1440x2560_px": 440,
+    "white_median_rendered_srgb": [
+      215,
+      212,
+      210
+    ],
+    "red_median_rendered_srgb": [
+      192,
+      46,
+      57
+    ],
+    "color_note": "Measured medians of encoded video pixels, not authored shader RGB; match visually after color management.",
+    "reveal_seconds": 0.18,
+    "fade_in_seconds": 0.1,
+    "fade_out_seconds": 0.12,
+    "glow": "subtle soft halo, original source 7px blur; no opaque textbox or thick outline",
+    "layout": "Measure entire string before reveal, fixed centered width, reveal by glyph left to right. Fixed screen-space vertical baseline in each shot, horizontal anchor above speaker, not bobbing with head. Separate persistent heading from transient character speech.",
+    "motion": "At 60fps 11-frame reveal; at 30fps about 6 frames. No scale bounce, no typing cursor.",
+    "hierarchy": [
+      "small tracked brand",
+      "large chapter title",
+      "small counter/labels",
+      "short transient speech",
+      "separate chapter-transition and ending text"
+    ]
+  },
+  "musk_application": {
+    "scene": "BD02",
+    "range": [
+      90,
+      210
+    ],
+    "rendering": "native Blender text geometry only; no AI imagery",
+    "lines": [
+      {
+        "start": 111,
+        "end": 166,
+        "text": "I CAN BUILD IT.",
+        "emphasis": "BUILD IT."
+      },
+      {
+        "start": 174,
+        "end": 205,
+        "text": "IT WORKS!",
+        "emphasis": "WORKS!"
+      }
+    ],
+    "dialogue_status": "Dramatized example, not documented quotation. Preserve 60s and music beat timing. R04 prior job remains immutable; compare the actual output before launching any additional render.",
+    "qa": [
+      "Measure actual glyph cap height, line width, color and fade on real rendered frames.",
+      "Anchor line to speaker's shot position; no drift on changing camera or nod.",
+      "Review full phrase hold and hand/keyboard contact; ensure text does not overlap CRT or titles.",
+      "Preserve all other scene shards; replace only BD02 after validation."
+    ]
+  }
+}
