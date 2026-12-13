@@ -1,0 +1,100 @@
+name: BUILT DIFFERENT R03 - stationary Cybertruck factory production gate
+on:
+  push:
+    branches: [from-code-to-mars-20261213]
+    paths: ['.github/workflows/built-different-r03-factory-final-gate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: built-different-r03-factory-final-gate
+  cancel-in-progress: false
+jobs:
+  gate:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/from-code-to-mars-20261213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {scene: BD10, frames: '1275,1305,1335', mode: benchmark}
+          - {scene: BD10, frames: '1290,1291,1292,1293,1294,1295,1296,1297,1298,1299,1300,1301,1302,1303,1304,1305,1306,1307,1308,1309,1310,1311,1312,1313,1314,1315,1316,1317,1318,1319', mode: motion}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Validate current source and 1800 frame coverage
+        run: |
+          python3 -m py_compile built_different_v2/r03/*.py
+          python3 - <<'PY'
+          import json
+          s=json.load(open("built_different_v2/production_spec.json"))
+          assert [f for scene,a,b,*_ in s["scenes"] for f in range(a,b)]==list(range(1800))
+          PY
+          echo "SETUP_START=$(date +%s)" >> "$GITHUB_ENV"
+      - name: Collect verified candidate bundles from existing artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 built_different_v2/r03/collect_bundles.py --request built_different_v2/r03/vehicle_benchmark_request.json --out bundle_groups --mode benchmark
+          mv bundle_groups/modern approved_assets
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Restore pinned Blender
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+          GH_TOKEN: ${{ github.token }}
+        run: bash from_code_to_mars/setup_blender.sh
+      - name: Render actual current source and verify hashes
+        env:
+          SCENE: ${{ matrix.scene }}
+          FRAMES: ${{ matrix.frames }}
+          MODE: ${{ matrix.mode }}
+          OMP_NUM_THREADS: '4'
+          BUILT_R03_ASSET_DIR: approved_assets
+          BUILT_R03_CANDIDATE_QA: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p preview publish
+          if [[ "$MODE" == benchmark ]]; then SCALE=100; SAMPLES=24; else SCALE=25; SAMPLES=8; fi
+          export SCALE SAMPLES
+          export SETUP_SECONDS=$(( $(date +%s) - SETUP_START ))
+          blender -b --disable-autoexec -t 4 --python-exit-code 1 --python built_different_v2/r03/render_scene.py -- --scene "$SCENE" --frames "$FRAMES" --scale "$SCALE" --samples "$SAMPLES" --out preview --no-blend 2>&1 | tee render.log
+          grep 'R03 append verification' render.log > publish/append_geometry.txt
+          grep 'R03 rolling contact' render.log > publish/wheel_contact.txt
+          grep 'R03 stationary assembly contact' render.log > publish/cybertruck_contact.txt
+          cp approved_assets/CREDITS.txt publish/
+          python3 - <<'PY'
+          import pathlib,hashlib,struct,json,os
+          p=pathlib.Path("preview");out=pathlib.Path("publish")
+          r=json.loads((p/"receipt.json").read_text())
+          assert [f["frame"] for f in r["frames"]]==list(map(int,os.environ["FRAMES"].split(",")))
+          for f in r["frames"]:
+              data=(p/f["file"]).read_bytes()
+              s=int(os.environ["SCALE"])
+              assert data[:8]==b"\x89PNG\r\n\x1a\n" and struct.unpack(">II",data[16:24])==(1440*s//100,2560*s//100)
+              f["sha256"]=hashlib.sha256(data).hexdigest()
+          names=["built_different_v2/production_spec.json","built_different_v2/models.py","from_code_to_mars/native_scene_core.py","built_different_v2/r03/render_scene.py","built_different_v2/r03/stickman.py","built_different_v2/r03/launch_vfx.py","built_different_v2/r03/approved_vehicle.py"]
+          m=json.load(open("approved_assets/manifest.json"))
+          r["bundle_hashes"]={k:d["sha256"] for k,d in m["vehicles"].items()}
+          r.update(technical_gate="PASS",visual_gate="REVIEW_REQUIRED",source_revision=os.environ["GITHUB_SHA"],setup_seconds=int(os.environ["SETUP_SECONDS"]),source_hashes={n:hashlib.sha256(pathlib.Path(n).read_bytes()).hexdigest() for n in names},mode=os.environ["MODE"])
+          (out/"receipt.json").write_text(json.dumps(r,indent=2))
+          selected=r["frames"] if os.environ["MODE"]=="benchmark" else [r["frames"][0],r["frames"][15],r["frames"][-1]]
+          for f in selected:(out/f["file"]).write_bytes((p/f["file"]).read_bytes())
+          PY
+          if [[ "$MODE" == motion ]]; then
+            ffmpeg -v error -framerate 30 -pattern_type glob -i 'preview/*.png' -an -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p publish/"$SCENE"_MOTION_30FPS.mp4
+            ffmpeg -v error -i publish/"$SCENE"_MOTION_30FPS.mp4 -f null -
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: BUILT_R03_FACTORY_PRODUCTION_${{ matrix.mode }}_${{ matrix.scene }}_ATTEMPT_${{ github.run_attempt }}
+          path: publish/
+          retention-days: 7
+          if-no-files-found: error
