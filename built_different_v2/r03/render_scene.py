@@ -189,8 +189,8 @@ def desk_light(x,y):
 # Build only geometry actually used in the selected shot.
 if scene=="BD01":
     elon=Actor("Musk hero",(-.30,-4.4,0));nameplate(elon)
-    car=Car("Roadster",(-1.75,1.6,.015),.67)
-    car.root.rotation_euler.z=.76
+    car=Car("Roadster",(-1.90,.4,.015),.68)
+    car.root.rotation_euler.z=.60
     boost,ship=full_stack(2.8,16,.59);ship.root.rotation_euler.z=.84;starship_tower(4.5,16.8,17.5)
     launch_pad(2.8,16,6)
     area("Hero frontal fill",(-1.4,-8.4,4),(-.3,-4.4,1.1),190,(.81,.87,1),3)
@@ -226,7 +226,7 @@ elif scene=="BD04":
     area("Bay reveal warm light",(3.8,2.8,4.3),(4.3,4,0.8),420,(1,.63,.34),3)
 elif scene=="BD05":
     bay,_=factory_bay(0,8,7.4,5.6,"TESLA",False);tesla_mark(bay,(0,-.29,4.70),.60,textmat)
-    car=Car("Roadster",(2.6,0,.02),1.0);car.root.rotation_euler.z=.08
+    car=Car("Roadster",(2.6,0,.007),1.0);car.root.rotation_euler.z=0
     elon=Actor("Musk",(3.5,3.4,0));nameplate(elon)
     for i in range(6):cube("Workshop overhead fixture",(-5+i*2,7.0,5.8),(1.45,.12,.06),lit)
     area("Automotive softbox",(0,-3,4.7),(0,0,.7),1100,(.83,.91,1),6)
@@ -302,7 +302,7 @@ elif scene=="BD13":
 elif scene=="BD14":
     elon=Actor("Musk central hero",(-.14,-4.3,0));nameplate(elon)
     bot=Actor("Optimus",(1.00,-3.4,0),1.02,True)
-    car=Car("Roadster",(-1.75,2.3,.02),.66);car.root.rotation_euler.z=.76
+    car=Car("Roadster",(-1.90,.2,.015),.66);car.root.rotation_euler.z=.65
     mark=x_mark((-2.8,10.0,4.0),2.2)
     boost,ship=full_stack(2.8,17.0,.56);ship.root.rotation_euler.z=.85;starship_tower(4.5,17.7,16.9);launch_pad(2.8,17,6)
     mars=sphere("Mars future vision",(-.8,34,15.0),5.6,mars_material(),segments=128)
@@ -315,6 +315,26 @@ else:raise ValueError(scene)
 for light in [o for o in S.objects if o.type=="LIGHT" and o.data.type=="AREA"]:
     if hasattr(light,"visible_glossy"):light.visible_glossy=False
     if hasattr(light.data,"specular_factor"):light.data.specular_factor=.18
+# The old blanket glossy exclusion made the high-quality metallic car almost
+# black. Local light linking restores paint highlights without lighting the
+# entire wet apron. Broad key + warm shoulder reflection, follow each vehicle.
+car_lights=[]
+if scene in ("BD01","BD04","BD05","BD10","BD14"):
+    floor.node_tree.nodes.get("Principled BSDF").inputs["Roughness"].default_value=.115
+    subject_cars=cars if scene=="BD10" else [car]
+    for index,v in enumerate(subject_cars):
+        rec=bpy.data.collections.new("Vehicle light receivers "+str(index))
+        for obj in v.root.children_recursive:
+            if obj.type=="MESH":rec.objects.link(obj)
+        for name,offset,energy,color,size in [
+            ("Vehicle softbox",Vector((-2.6,-3.8,4.4)),1450 if scene=="BD05" else 920,(.86,.93,1),4.0),
+            ("Vehicle rim strip",Vector((2.0,2.0,3.3)),850 if scene=="BD05" else 540,(1,.72,.50),3.0)]:
+            target=v.root.location+Vector((0,0,.55))
+            l=area(name+" "+str(index),v.root.location+offset,target,energy,color,size)
+            if hasattr(l,"visible_glossy"):l.visible_glossy=True
+            if hasattr(l.data,"specular_factor"):l.data.specular_factor=1
+            if hasattr(l,"light_linking"):l.light_linking.receiver_collection=rec
+            car_lights.append((l,v,offset))
 if scene in ("BD02","BD03","BD04","BD05","BD10","BD11","BD12","BD14"):
     moon=bpy.data.objects.get("Textured moon")
     if moon:moon.hide_render=True
@@ -344,7 +364,7 @@ def state(frame):
         view((.25-.8*e,-13.3+.65*e,2.85),(0,2.0,3.65),28.5)
         caption("2002 / SPACEX" if u<.50 else "2004 / TESLA","TWO BIG BETS")
     elif scene=="BD05":
-        q=smooth(u);car.root.location=(3.6-5.4*q,0,.025);car.roll(5.4*q)
+        q=smooth(u);car.root.location=(3.6-5.4*q,0,.007);car.roll(5.4*q)
         elon.pose(gesture=.7*smooth((u-.55)/.40))
         # Track the car at wheel height, finish on a wider three-quarter view.
         x=car.root.location.x
@@ -475,6 +495,9 @@ def state(frame):
         mars.rotation_euler.z=.09*e
         view((.18,-10.4-1.4*e,1.95+.28*e),(0,1.0,3.20+.25*e),31.5)
         caption("THE FUTURE IS UNWRITTEN","A VISION FOR TOMORROW")
+    for l,v,offset in car_lights:
+        l.location=v.root.location+offset
+        l.rotation_euler=(v.root.location+Vector((0,0,.55))-l.location).to_track_quat("-Z","Y").to_euler()
     bpy.context.view_layer.update()
 # For production, exact-frame state() is authoritative, no stateful cross-shard cache.
 # Saved blend is a useful representative editable scene; source controls all motion.
