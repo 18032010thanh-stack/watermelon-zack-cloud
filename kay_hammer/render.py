@@ -207,6 +207,9 @@ class Character:
                 # Free swing: elbow flexes forward, arms oppose the advancing leg.
                 idle_a=(-16 if j==0 else 12)+[0,-8,4,6][i]
                 idle_b=(42 if j==0 else 12)+[0,14,-7,3][i]
+                if i==0 and j==1:
+                    tuck=window(t,3.6,6.55,.24)
+                    idle_a=mix(idle_a,-35,tuck);idle_b=mix(idle_b,20,tuck)
                 aa=radians(direction*mix(idle_a,-cos(a)*mix(24,45,running)-3,walk))
                 bb=aa+radians(direction*mix(idle_b,mix(19,79,running),walk))
                 elbow=shoulder+Vector((43*sin(aa),-43*cos(aa)))
