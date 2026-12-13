@@ -1,0 +1,93 @@
+name: Done Is Better Than Perfect - exact Blender reconstruction
+on:
+  push:
+    branches: [kay-done-better-than-perfect-20261213]
+    paths: ['.github/workflows/kay-done-exact.yml', 'done_exact/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: kay-done-exact
+  cancel-in-progress: false
+jobs:
+  gate:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/kay-done-better-than-perfect-20261213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      packet_hash: ${{ steps.render.outputs.packet_hash }}
+      tolerance: ${{ steps.render.outputs.tolerance }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Install verified EP01 Blender and exact input dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RC1_BLENDER_ARTIFACT_ID: '0'
+        run: |
+          bash shredder/render_control/runtime/setup-blender.sh
+          python3 -m venv .doneenv
+          .doneenv/bin/pip -q install numpy==2.2.6 Pillow==11.3.0 cryptography yt-dlp
+      - name: Verify same source and render risk frames, with bounded tolerance recovery
+        id: render
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: .doneenv/bin/python done_exact/production.py --mode gate
+      - name: Retain sealed preview and evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: DONE_EXACT_PREVIEW_${{ github.run_attempt }}
+          path: sealed/
+          if-no-files-found: error
+          retention-days: 7
+  render:
+    needs: gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - start: 0
+            end: 275
+          - start: 276
+            end: 551
+          - start: 552
+            end: 827
+          - start: 828
+            end: 1103
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Restore approved EP01 runtime
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RC1_BLENDER_ARTIFACT_ID: '0'
+        run: |
+          bash shredder/render_control/runtime/setup-blender.sh
+          python3 -m venv .doneenv
+          .doneenv/bin/pip -q install numpy==2.2.6 Pillow==11.3.0 cryptography yt-dlp
+      - name: Bake, render and validate every frame
+        env:
+          EXPECTED_PACKET_HASH: ${{ needs.gate.outputs.packet_hash }}
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: .doneenv/bin/python done_exact/production.py --mode full --start ${{ matrix.start }} --end ${{ matrix.end }} --tol ${{ needs.gate.outputs.tolerance }}
+      - name: Preserve sealed validated shard
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: DONE_EXACT_SHARD_${{ matrix.start }}_${{ matrix.end }}_ATTEMPT_${{ github.run_attempt }}
+          path: sealed/
+          if-no-files-found: error
+          retention-days: 7
