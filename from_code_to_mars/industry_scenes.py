@@ -37,7 +37,7 @@ cap=worldtext("Year caption","",(0,0,0),.38);cap.parent=cam;cap.location=(0,7,-7
 sub=worldtext("Milestone caption","",(0,0,0),.22);sub.parent=cam;sub.location=(0,6.4,-7);sub.rotation_euler=(0,0,0)
 def titles(top,bottom):
     cap.data.body=top;sub.data.body=bottom
-    cap.data.size=cam.data.ortho_scale*.029;sub.data.size=cam.data.ortho_scale*.0165
+    cap.data.size=cam.data.ortho_scale*min(.029,.84*(9/16)/max(1,len(top)*.60));sub.data.size=cam.data.ortho_scale*min(.0165,.84*(9/16)/max(1,len(bottom)*.60))
     cap.location.y=cam.data.ortho_scale*.37;sub.location.y=cam.data.ortho_scale*.33
 def base_world():
     sky();city();cube("Wet dark industrial apron",(0,0,-.12),(220,220,.24),floor)
@@ -222,7 +222,7 @@ else:
 def state(frame):
     S.frame_set(frame);t=(frame-start)/30;u=clamp((frame-start)/max(1,end-start))
     if a.scene=="SC04":
-        look((2.1-2*u,-37,8.7),(0,0,4.8),17.6-1.1*u)
+        look((1.0-1.4*u,-37,8.9),(.1,0,4.8),20.9-.6*u)
         titles("2002  /  SPACEX" if u<.50 else "2004  /  TESLA","A NEW VISION")
     elif a.scene=="SC05":
         attempt=min(3,int(u*4));q=(u*4)%1
