@@ -1,0 +1,189 @@
+{
+  "status": "SEMANTIC_2D_R01_IMPLEMENTED_NOT_VISUALLY_APPROVED",
+  "branch": "elon-falcon1-semantic-2d-20261214",
+  "reference": {
+    "done": "Direct original/reference and Blender QA board at 0,3.50,10.33,15.03,17.57,22.90,28.07,31.00,35.67,36.77s; old source MP4 unavailable and sealed render artifacts cannot be decrypted here.",
+    "willforge": "User-uploaded WILLFORGE_EP03_R07_FINAL(3).mp4; actual typography and reveal previously measured; exact Anton font pinned.",
+    "method": "Learn independent editable semantic animation, not source-pixel reconstruction. No QMS2, reference textures, AI image generation, or 3D models."
+  },
+  "story": "Symbolic editorial treatment of four Falcon 1 attempts; preserve 60-second Direction C scope. Console scene within fourth preparation, not childhood. No invented quotation or literal reconstruction claim.",
+  "format": {
+    "width": 1440,
+    "height": 2560,
+    "fps": 30,
+    "frames": 1800,
+    "seconds": 60
+  },
+  "palette": {
+    "sky": "dark navy-purple, dim skyline windows, small shaded moon",
+    "materials": "Unlit planar RGB and vertex-alpha emission; painted gradients; layer ordering only",
+    "reflections": "Mirror original authored semantic geometry over apron, attenuate with distance; no reflected screenshot"
+  },
+  "characters": {
+    "head_radius": 10.6,
+    "torso": 42,
+    "arm_upper": 19,
+    "arm_fore": 18,
+    "leg_upper": 26,
+    "leg_lower": 25,
+    "ground": 842,
+    "method": "Analytic planar two-link IK, planted foot intervals, short arms, actual keyboard targets, paired high-five."
+  },
+  "assets": {
+    "source": "Original native Blender geometry and font outlines only",
+    "groups": [
+      "Moon",
+      "Skyline far/mid/near",
+      "Apron and reflections",
+      "Lattice gantry and retracting arm",
+      "Service cabinets and crates",
+      "Falcon lower and upper stage",
+      "Stickman rigs",
+      "CRT workstation",
+      "Native transparent smoke",
+      "Earth curved planar geometry",
+      "Anton typography"
+    ],
+    "font": "Anton Regular exact SHA a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab, SIL OFL 1.1; font obtained from official pinned upstream, no font artifact redistribution"
+  },
+  "audio": {
+    "name": "DR MØB & Chris Linton - Fearless Funk",
+    "sha256": "4f0d3a67682563bcb50661287a13e069b9393f531e062826f55918247ff5c8aa",
+    "excerpt": [
+      0,
+      60
+    ],
+    "ignition_frame": 882,
+    "gain_db": -8.54,
+    "private_mux": true,
+    "credits": "Music provided by NoCopyrightSounds, https://ncs.io/fearlessfunk. Rights conditional; no raw track in public repository."
+  },
+  "timeline": [
+    {
+      "id": "HOOK",
+      "start": 0,
+      "end": 118,
+      "action": "Night launch complex; Musk walks toward inspection point. Character feet planted; tower lattice and pad equipment drawn as separate objects.",
+      "camera": "Orthographic pad composition; small parallax; floor mirrored geometry.",
+      "audio": "Quiet setup, early beat marks."
+    },
+    {
+      "id": "FLIGHT1_LAUNCH",
+      "start": 118,
+      "end": 228,
+      "action": "First-stage ignition, rise and increasing lateral drift. Engine flame and history-based smoke follow nozzle.",
+      "camera": "Altitude-follow camera with gradual widening.",
+      "audio": "Beat cue for first ignition."
+    },
+    {
+      "id": "FLIGHT1_LOSS",
+      "start": 228,
+      "end": 339,
+      "action": "Symbolic loss after liftoff, deceleration and fall; contained amber flash; return to crew reaction.",
+      "camera": "Track trajectory then intentional reset cut to pad.",
+      "audio": "Short restrained failure accent; dramatized TRY AGAIN."
+    },
+    {
+      "id": "FLIGHT2_ASCENT",
+      "start": 339,
+      "end": 450,
+      "action": "Second launch; lower and upper stages separate visibly from frame420.",
+      "camera": "Follow stage center and preserve smoke continuity.",
+      "audio": "Second ignition cue."
+    },
+    {
+      "id": "FLIGHT2_LOSS",
+      "start": 450,
+      "end": 561,
+      "action": "Upper engine fades and drifts, no invented fireball; crew reacts.",
+      "camera": "Maintain stage readable, then cut to ground.",
+      "audio": "Muted loss cue."
+    },
+    {
+      "id": "FLIGHT3_ASCENT",
+      "start": 561,
+      "end": 671,
+      "action": "Third launch with higher altitude; distinct stage geometry.",
+      "camera": "Altitude-follow ortho.",
+      "audio": "Third launch cue."
+    },
+    {
+      "id": "FLIGHT3_RECONTACT",
+      "start": 671,
+      "end": 782,
+      "action": "Stage separation gap opens and closes; symbolic recontact flash; team resets.",
+      "camera": "Frame both stages, then cut to pad.",
+      "audio": "Short failure cue; NOT DONE YET."
+    },
+    {
+      "id": "PREPARATION_CONTROL",
+      "start": 782,
+      "end": 841,
+      "action": "Musk seated in flat control room, short fixed upper arm/forearm, wrist targets on keyboard, planted feet, CRT code strokes.",
+      "camera": "Side-on 2D close composition; speech above head.",
+      "audio": "ONE MORE TRY. Dramatized text; no impersonation or real quotation."
+    },
+    {
+      "id": "PREPARATION_PAD",
+      "start": 841,
+      "end": 882,
+      "action": "Return to pad; access arm retracts; crew gestures.",
+      "camera": "Stable pad composition.",
+      "audio": "LET'S GO. ends before drop."
+    },
+    {
+      "id": "FLIGHT4_LAUNCH",
+      "start": 882,
+      "end": 1004,
+      "action": "Fourth ignition at 29.4 seconds; white-hot core, amber ground glow, accumulated smoke.",
+      "camera": "Track lift gradually, localized light.",
+      "audio": "Exact main music drop frame882."
+    },
+    {
+      "id": "FLIGHT4_ASCENT",
+      "start": 1004,
+      "end": 1115,
+      "action": "Continuous flight trajectory, no disappearing smoke; camera widens.",
+      "camera": "Actual orthographic tracking.",
+      "audio": "Music drives ascent."
+    },
+    {
+      "id": "FLIGHT4_SEPARATION",
+      "start": 1115,
+      "end": 1336,
+      "action": "Separate first stage and second stage; controlled upper ignition, Earth limb drawn as flat curved bands.",
+      "camera": "Intentional space cut, independent stage transforms.",
+      "audio": "Separation cue, retain track."
+    },
+    {
+      "id": "ORBIT",
+      "start": 1336,
+      "end": 1558,
+      "action": "Upper stage follows tangent to orbital arc above stylized Earth limb. No fake photograph.",
+      "camera": "Fixed clean space graphic.",
+      "audio": "ORBIT ACHIEVED."
+    },
+    {
+      "id": "PAYOFF",
+      "start": 1558,
+      "end": 1668,
+      "action": "Cut to team; coordinated high-five with actual shared target; no rocket on pad.",
+      "camera": "Slow pad push; reflection mirrors character movements.",
+      "audio": "WE DID IT! dramatised speech."
+    },
+    {
+      "id": "ENDING",
+      "start": 1668,
+      "end": 1800,
+      "action": "Three failure markers and one success; reference-style concise typography; fade to black at end.",
+      "camera": "Small restrained push, no giant HUD.",
+      "audio": "End fade aligned to music 60s."
+    }
+  ],
+  "qa": {
+    "round1": "All 1800 frame control states, exact segment lengths and hand/foot contacts; native-size risk frames and direct comparison against original board.",
+    "round2": "Contiguous motion in typing, failure, ascent, high-five; correct silhouettes, timing, reflection, safe area, smoke continuity. Fix only verified problems.",
+    "round3": "Full native 1800-frame 30fps visual/audiovisual review; exact timestamps and decode; private audio mux; no final claim on technical pass alone.",
+    "resource": "Four initial QA groups, actual native performance measurement. Avoid launch of full batch until visual and motion evidence. Use same source and exact ranges, only recover failed/missing shards. Limit runner setup overhead."
+  }
+}
