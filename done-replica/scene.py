@@ -71,6 +71,15 @@ CAM=[(t,_CAM_FIX.get(t,p)) for t,p in CAM]
 # Source porthole/body-band fit, high-confidence visible samples only.
 _MEASURED_CAMERA={0.5:(0.9975,449.9,649.07),1:(0.9475,448,650.37),1.5:(0.96,450.48,659.04),2:(0.935,449.53,647.69),2.5:(0.935,451.53,641.69),3:(0.9725,456.95,639.72),4:(1.085,497.23,633.79),4.5:(1.01,462.38,641.74),5:(0.9225,423.06,651.02),5.5:(0.91,416.58,638.34),6:(1.01,464.38,631.74),7.5:(0.9475,486,684.37),8:(0.885,475.63,696.99),8.5:(0.8475,460.2,626.97),11.5:(0.66,471.08,644.84),12:(0.6975,472.5,644.87),12.5:(0.8975,506.11,661.66),14.5:(0.86,492.68,711.64),15:(0.8225,471.25,839.62),15.5:(0.7975,452.31,974.27),16:(0.8225,425.25,845.62),16.5:(0.7475,420.4,617.57),17:(0.5725,425.75,614.12),17.5:(0.6475,442.61,616.16),18:(0.835,493.73,652.29),18.5:(0.8725,501.15,676.32),19:(0.86,502.68,693.64),19.5:(0.835,503.73,690.29),20:(0.8225,489.25,701.62),23:(0.2975,279.31,777.26),23.5:(0.585,358.23,700.79),24:(0.8725,475.15,650.32),24.5:(0.7725,471.36,678.91),25:(0.7475,468.4,705.57),25.5:(0.7475,466.4,705.57),28.5:(0.7475,440.4,667.57),29:(0.5725,407.75,696.12),29.5:(0.3725,370.15,715.32),30:(0.4225,374.06,738.01),30.5:(0.46,377.48,734.04),31:(0.485,378.43,739.39),32:(0.3725,364.15,761.32)}
 CAM=[(t,_MEASURED_CAMERA.get(t,p)) for t,p in CAM]
+# F482-F512: measured contiguous white silhouette of the fixed right rocket.
+# Fit against F0 body span (223px at 270x480) and nozzle/floor offset.
+# Extra anchors eliminate the delayed camera return in the #4 crash.
+_R06D_CAMERA={482:(.8251,421,793.45),485:(.8251,417,717.45),
+ 486:(.8251,417,697.45),489:(.8117,417,641.10),
+ 491:(.7892,417,622.52),494:(.7578,419,617.70),
+ 497:(.7220,421,616.77),500:(.6861,423,615.84),
+ 505:(.6323,424,616.44),510:(.5830,425,617.16),512:(.5740,425,616.92)}
+CAM=sorted(dict(CAM+[(f/30,p) for f,p in _R06D_CAMERA.items()]).items())
 def camera(t): return curve_keys(t,CAM)
 # screen in 540x960 at a given moment to unzoomed launch-site world coordinates
 def world(t,x,y):
@@ -92,7 +101,7 @@ FLIGHTS=[
  dict(n=3,start=7.07,end=11.40,boom=11.40,height=120,width=30,paint="green",
   path=[(7.07,198,632,0),(7.5,224,535,.02),(8,242,332,-.32),(8.3333333,180,406,-1.08),(8.5,134,542,-1.65),(8.72,147,613,1.0),(9,327,501,.91),(9.5,337,350,-.48),(10,258,290,-.60),(10.5,234,291,.19),(11,231,269,2.28),(11.22,210,436,2.95),(11.40,111,614,3.10)]),
  dict(n=4,start=14.32,end=17.10,boom=17.10,height=165,width=40,paint="blue",
-  path=[(14.32,252,664,0),(14.5,254,668,.03),(14.6666667,252,619,.08),(15,268,504,.11),(15.1333333,269,465,.12),(15.5,264,487,.14),(15.6666667,256,498,-.02),(16,148,317,-.65),(16.1666667,119,205,-1.10),(16.3333333,122,170,-1.34),(16.5,123,179,-1.72),(16.8333333,137,371,-2.40),(17,130,478,-2.86),(17.10,122,591,3.02)]),
+  path=[(14.32,252,664,0),(14.5,254,668,.03),(440/30,252,619,.08),(450/30,264,504,.12),(460/30,270,454,.10),(470/30,252,500,-.02),(480/30,156,290,-.72),(486/30,138,156,-1.20),(491/30,128,130,-1.57),(497/30,124,234,-2.18),(505/30,128,410,-2.55),(512/30,140,570,-3.00),(513/30,122,591,-3.10)]),
  dict(n=5,start=19.90,end=22.80,boom=22.80,height=282,width=43,paint="redwhite",
   path=[(19.90,264,670,0),(20,263,676,0),(20.5,269,407,.06),(21,278,352,.17),(21.35,302,370,.99),(21.5,302,470,1.58),(21.8,291,575,2.30),(22,337,583,3.10),(22.5,326,657,1.21),(22.80,377,705,2.50)]),
  dict(n=6,start=25.67,end=28.50,boom=None,height=397,width=53,paint="white",
@@ -309,7 +318,7 @@ def environment(b,t):
     b.poly([(-10,583),(39,579),(53,584),(40,593),(-10,604)],"#b68a50",15.5,1,"#3e3327",1)
     for x,y,col in [(35,565,"#4e6670"),(5,552,"#9d4935")]:
         b.rect(x-12,y,24,38,col,15,1,"#2b3337",1);b.ellipse(x,y,12,3,color(col,"#b4b7ad",.2),15.1,1,"#20252a",.7)
-def rocket(b,x,y,h,w,angle,paint,n=None,l=22,flame=0,t=0,gear=None):
+def rocket(b,x,y,h,w,angle,paint,n=None,l=22,flame=0,t=0,gear=None,nose_lift=0.):
     """All parts live in rocket-local space; base anchor is nozzle exit."""
     ca,sa=math.cos(angle),math.sin(angle)
     def pt(u,v):return (x+u*ca-v*sa,y+u*sa+v*ca)
@@ -340,10 +349,10 @@ def rocket(b,x,y,h,w,angle,paint,n=None,l=22,flame=0,t=0,gear=None):
     def rad(v):return hw*max(0,1-(v/nh)**2)**.76
     nosecol="#c92431" if paint in ("green","redwhite") else "#ebebed"
     if paint=="blue":nosecol="#c28155"
-    for j in range(18):
+    for j in range(18 if nose_lift is not None else 0):
         a=j/18;b0=(j+1)/18
         r0=rad(a*nh);r1=rad(b0*nh)
-        v0=shoulder-a*nh;v1=shoulder-b0*nh
+        v0=shoulder-a*nh-nose_lift;v1=shoulder-b0*nh-nose_lift
         for i in range(12):
             k0=-1+2*i/12;k1=-1+2*(i+1)/12
             light=.30+.70*math.exp(-((k0+.2)/.8)**2)
@@ -352,11 +361,13 @@ def rocket(b,x,y,h,w,angle,paint,n=None,l=22,flame=0,t=0,gear=None):
     if paint in ("white","redwhite","stack","perfection","booster"):
         for i,(v,hh,col) in enumerate(([(shoulder+h*.025,h*.020,"#3f454a"),(-h*.33,h*.008,"#787e82"),(-h*.16,h*.008,"#777c81")] if paint=="booster" else ([(shoulder+h*.02,h*.06,"#25292e"),(-h*.12,h*.012,"#47494d")] if paint=="white" and n==6 else [(shoulder+h*.05,h*.05,"#181c22"),(shoulder+h*.105,h*.009,"#af2334"),(-h*.27,h*.009,"#a92838")]))):
             poly([(-hw,v),(hw,v),(hw,v+hh),(-hw,v+hh)],col,l+.33)
-        if h>130 and paint!="booster":
-            px,py=pt(0,shoulder+h*.19)
+        if h>130 and paint!="booster" and nose_lift is not None:
+            px,py=pt(0,shoulder-nh*.22-nose_lift if paint=="white" and n==6 else shoulder+h*.19)
             b.ellipse(px,py,w*.17,w*.17,"#252c38",l+.4,1,"#777f87",.85)
             b.ellipse(px-1,py-1,w*.135,w*.135,"#465362",l+.41,1,"#cdd1d4",.65)
             b.line([(px-w*.08,py+w*.06),(px+w*.07,py-w*.07)],"#81929f",.65,l+.42)
+    if nose_lift is None or nose_lift>0:
+        poly([(-hw,shoulder),(hw,shoulder),(hw,shoulder+max(2,h*.016)),(-hw,shoulder+max(2,h*.016))],"#2c3339",l+.38)
     if paint=="blue":
         v=-h*.61
         poly([(-hw,v),(hw,v),(hw,v+h*.20),(-hw,v+h*.20)],"#9b5c37",l+.34)
@@ -387,7 +398,7 @@ def rocket(b,x,y,h,w,angle,paint,n=None,l=22,flame=0,t=0,gear=None):
         for j in range(3):
             u=.15+.18*j;px,py=pt(math.sin(t*80+j)*width*.14,length*u)
             b.glow(px,py,max(width*.95,5),"#fff7d7",l+.76,.40*flame)
-    return pt(0,-h)
+    return pt(0,shoulder if nose_lift is None else -h-nose_lift)
 # Pose states: positions of joints, calibrated to reference 540px sample.
 # Origin at feet. Knees and feet are authored independently; no uniform sliding.
 POSES={
@@ -481,8 +492,9 @@ def smoke_segment(b,d,t,begin,end,cutoff):
     samples=[]
     for i in range(count+1):
         at=mix(start,end,i/count);wx,wy,a=flight(d,at);age=t-at
-        wx+=math.sin(at*6+age*.7)*age*1.1-math.sin(a)*7
-        wy+=age*2+math.cos(a)*7
+        distance=7 if d["n"]!=4 else 48
+        wx+=math.sin(at*6+age*.7)*age*1.1-math.sin(a)*distance
+        wy+=age*2+math.cos(a)*distance
         sx,sy=projection(t,wx,wy)
         r=clamp((6+d["width"]*.10+age*6.2)*b.z,2.1,27)
         if d["n"]>=3:
@@ -514,6 +526,7 @@ def smoke_segment(b,d,t,begin,end,cutoff):
     for a,c in zip(edges,edges[1:]):
         x,y,nx,ny,age,at=a;u,v,mx,my,ag2,at2=c
         op=fade*clamp(1-(age+ag2)*.5/5.8)
+        if d["n"]==4:op*=1-.86*smooth(((age+ag2)*.5-1.0)/1.55)
         trail_gain=1 if d["n"] in (1,2) else .43*(1-.89*smooth((age+ag2)*.5/1.35))*(1-.85*smooth(after/.8))
         q.poly([(x+nx,y+ny),(u+mx,v+my),(u-mx,v-my),(x-nx,y-ny)],"#97999f",18.58,.36*op*trail_gain)
         q.poly([(x+nx*.64,y+ny*.64),(u+mx*.64,v+my*.64),(u-mx*.64,v-my*.64),(x-nx*.64,y-ny*.64)],"#b5b6bb",18.59,.34*op*trail_gain)
@@ -524,6 +537,7 @@ def smoke_segment(b,d,t,begin,end,cutoff):
         if last and math.hypot(x-last[0],y-last[1])<max(2.0,r*.60):continue
         last=(x,y)
         op=fade*clamp(1-age/5.5)
+        if d["n"]==4:op*=1-.82*smooth((age-1.0)/1.55)
         r*=1.35+.15*math.sin(at*32)
         if d["n"]>=3:
             # The broad older plume is soft and translucent; the opaque
@@ -792,6 +806,60 @@ def assemble6_7(b,t,frame):
     if frame>=891:hoist_line(q,sx,sy-h,35)
     return top
 
+
+def build4(b,t,frame,d):
+    if frame<359:return None
+    sx,sy=frame_track(frame,[(359,(260,365)),(360,(260,458)),
+        (366,(264,462)),(372,(256,524)),(378,(256,634)),
+        (384,(260,636)),(390,(260,640)),(396,(260,642)),
+        (402,(256,646)),(408,(258,650)),(414,(258,654)),
+        (420,(258,660)),(426,(252,664)),(430,(252,664))])
+    x,y=world(t,sx,sy)
+    tip=rocket(b,x,y,d["height"],d["width"],0,d["paint"],4,t=t)
+    if frame<378:
+        q=Brush(b.c);tx,ty=projection(t,*tip)
+        # Suspended object moves independently of the fixed hoist.
+        q.line([(tx,max(0,ty-138)),(tx,ty-4)],"#92989e",.68,23.1,.8)
+        q.line([(tx-4,ty-7),(tx,ty-3),(tx+4,ty-7)],"#b8a05a",.9,23.15,.9)
+    return tip
+def build6(b,t,frame,d):
+    if frame<716:return None
+    sx,sy=frame_track(frame,[(716,(234,-70)),(720,(234,460)),
+       (726,(244,574)),(732,(250,660)),(738,(250,682)),
+       (744,(260,690)),(750,(262,700)),(756,(264,695)),
+       (762,(264,694)),(768,(268,686)),(770,(269,686))])
+    x,y=world(t,sx,sy)
+    # The body is a flat-topped cylinder at F720-744. The separate capsule
+    # then descends, retaining exactly the body already standing on the pad.
+    lift=None if frame<745 else max(0,frame_track(frame,[(745,(175,)),(747,(80,)),(750,(0,))])[0]/b.z)
+    tip=rocket(b,x,y,d["height"],d["width"],0,d["paint"],6,t=t,gear=True,nose_lift=lift)
+    if frame<750:
+        tx,ty=projection(t,*tip);q=Brush(b.c)
+        q.line([(tx,max(0,ty-160)),(tx,ty-3)],"#93999e",.68,23.1,.75)
+        q.line([(tx-4,ty-8),(tx,ty-3),(tx+4,ty-8)],"#bba05c",.9,23.15,.88)
+    return tip
+def ground_steam(b,d,t):
+    # Deterministic cohort. All steam centers were born while the engine was
+    # on; after engine cutoff only age/spread/opacity evolve.
+    birth=28.32 if d["n"]==6 else 14.39
+    last_birth=28.46 if d["n"]==6 else 14.67
+    lifetime=1.1 if d["n"]==6 else .95
+    if t<birth or t>=last_birth+lifetime:return
+    anchor=28.47 if d["n"]==6 else 14.32
+    x0,y0,_=flight(d,anchor)
+    for k in range(12):
+        born=mix(birth,last_birth,k/11)
+        if t<born:continue
+        age=t-born;fade=(1-smooth(age/lifetime))
+        if fade<=0:continue
+        side=-1 if k%2 else 1
+        dist=(20+k%6*10)+age*85
+        rr=12+(k%4)*4+age*18
+        xx=x0+side*dist;yy=y0-rr*.34-age*15+math.sin(k*2.1)*6
+        b.cloud(xx,yy,rr*1.6,"#c6c2bc",23.4,.62*fade,402+k)
+        b.cloud(xx,yy-rr*.13,rr*.95,"#e1dcd3",23.41,.5*fade,602+k)
+        if age<.22:b.glow(xx,yy,rr,"#ffd0a2",23.42,.52*(1-age/.22))
+
 def assemble(frame):
     t=frame/FPS;z,fx,fy=camera(t)
     c=Canvas();backdrop(c,t,z,fx,fy);b=Brush(c,z,fx,fy)
@@ -801,6 +869,7 @@ def assemble(frame):
     # chronological effects; old thin trajectories are allowed to disperse.
     for d in FLIGHTS:
         smoke(b,d,t)
+        if d["n"] in (4,6):ground_steam(b,d,t)
         if d["n"]==5 and 21.28<=t<22.2:
             ex,ey,_=flight(d,21.35);age=t-21.28
             for k in range(7):
@@ -813,6 +882,11 @@ def assemble(frame):
             # World explosion origin is tied to its exact source-frame contact.
             explosion(b,x,y,t,d["boom"],1.15+d["n"]*.16)
             age=t-d["boom"]
+    if 360<=frame<460:
+        q=Brush(c);gain=smooth((frame-360)/24)*(1-smooth((frame-427)/33))
+        for k in range(8):
+            cx=36+63*k;cy=262+56*math.sin(k*1.9)+.9*(frame-360)
+            q.cloud(cx,cy,65+12*math.sin(k*2.7)**2,"#85858f",17.1,.26*gain,330+k)
     # Build states use original design dimensions; objects do not spontaneously
     # appear as tiny scaled rockets while a new part is being craned in.
     future=next((d for d in FLIGHTS if t<d["start"]),None)
@@ -832,10 +906,12 @@ def assemble(frame):
                         cmd["opacity"]*=opacity;c.commands.append(cmd)
             top=rocket(b,x,y,d["height"],d["width"],a,d["paint"],d["n"],l=22,flame=f,t=t)
     elif future:
-        d=future;start={1:0,2:3.55,3:6.50,4:11.85,5:17.72,6:23.90,7:28.50}[d["n"]]
+        d=future;start={1:0,2:3.55,3:6.50,4:359/30,5:17.72,6:716/30,7:28.50}[d["n"]]
         if t>=start:
             if d["n"]==7:
                 top=assemble6_7(b,t,frame)
+            elif d["n"]==4:top=build4(b,t,frame,d)
+            elif d["n"]==6:top=build6(b,t,frame,d)
             else:
                 # The vehicle parts descend on the crane rather than uniformly
                 # stretching the entire silhouette.
@@ -846,10 +922,15 @@ def assemble(frame):
                 h=d["height"] if d["n"]!=1 else 69
                 top=rocket(b,x,y,h,d["width"],0,d["paint"],d["n"],t=t)
     apos,ap=actor_world(t,ACT_SCREEN);rot=0;ascale=1;visible=True
+    if 378<=frame<420:
+        sx,sy=frame_track(frame,[(378,(288,654)),(390,(289,665)),(396,(289,664)),(402,(216,654)),(408,(210,542)),(414,(244,462)),(419,(256,512))])
+        apos=world(t,sx,sy);ap=POSES["work"] if frame<402 else POSES["climb"]
+    if 420<=frame<430 and top:
+        apos=(top[0],top[1]+1);ap=POSES["ride"]
     if active and active["n"]==4 and top and t<16.0:
-        apos=(top[0],top[1]+1);ap=POSES["ride"];rot=launch[2]
+        apos=(top[0],top[1]+1);ap=POSES["ride"];rot=launch[2]*.65
     if 16.0<=t<16.43:
-        sx,sy,rot=frame_track(frame,[(480,(246,374,-.1)),(485,(254,457,.25)),(490,(286,607,.75)),(492,(296,663,1.4)),(493,(298,658,1.55))])
+        sx,sy,rot=frame_track(frame,[(480,(232,356,-.12)),(483,(241,414,.10)),(486,(268,502,.35)),(489,(292,612,.78)),(491,(298,648,1.45)),(493,(298,658,1.55))])
         apos=world(t,sx,sy);ap=POSES["fall"]
     if 16.43<=t<17.8:
         sx,sy=frame_track(frame,[(493,(301,653)),(495,(299,653)),(505,(297,637)),(513,(328,632)),(525,(345,632)),(534,(349,644))])
@@ -861,6 +942,9 @@ def assemble(frame):
         apos=world(t,sx,sy);ap=POSES["fall"]
     if 21.57<=t<=24.4:
         apos=parachute(b,t);ap=POSES["hang"] if t<23.93 else POSES["work"];visible=True
+    if 726<=frame<764:
+        sx,sy=frame_track(frame,[(726,(300,660)),(732,(280,680)),(738,(226,620)),(744,(224,506)),(750,(214,488)),(756,(219,486)),(762,(236,466)),(764,(266,444))])
+        apos=world(t,sx,sy);ap=POSES["work"] if frame<738 else POSES["climb"];visible=True
     if t>=29.3 and t<34.4:
         # The lower service gantry is in front of the assembled booster.
         u=smooth((t-29.3)/.5);gx=93;bottom=633;top_y=bottom-335*u;w=44
