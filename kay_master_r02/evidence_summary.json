@@ -1,0 +1,93 @@
+{
+  "baseline": "6d008807fc4de4b1bc48672c05f0726e315e67a4",
+  "source_shard_sha256": "91c43dfc69db9680bfb2d914bc3736bcb0b9b109f0fa9fa4c1046a54bd1f5239",
+  "opening_relative_px_s_median": [
+    [
+      130,
+      340,
+      570,
+      640
+    ],
+    [
+      480,
+      480,
+      480,
+      470
+    ],
+    [
+      200,
+      570,
+      580,
+      330
+    ],
+    [
+      100,
+      560,
+      620,
+      625
+    ]
+  ],
+  "accepted_pairs": [
+    73,
+    79,
+    79,
+    79
+  ],
+  "camera_method": "dark-wall edge patch matching; >=4 agreeing patches, >=62% consensus; conflicting corner estimator excluded; not calibrated world velocity",
+  "visual_rhythm": {
+    "stages": [
+      [
+        0,
+        8
+      ],
+      [
+        8,
+        18
+      ],
+      [
+        18,
+        25
+      ],
+      [
+        25,
+        31.3
+      ],
+      [
+        31.3,
+        41.8
+      ]
+    ],
+    "madness": [
+      10.363,
+      9.947,
+      4.977,
+      10.729,
+      12.375
+    ],
+    "obsession": [
+      4.86,
+      5.436,
+      7.198,
+      8.125,
+      2.581
+    ],
+    "discipline": [
+      7.992,
+      7.911,
+      8.676,
+      8.254,
+      0.767
+    ],
+    "motivation": [
+      7.196,
+      5.328,
+      7.407,
+      7.662,
+      2.671
+    ],
+    "samples": 418,
+    "sample_rate": 10,
+    "method": "mean absolute RGB delta between successive 0.1s V5 samples; lane cropped, captions top excluded, resized 240x80; not speed."
+  },
+  "status": "Measured evidence and R02 art candidate. R01 pose rig functional but visual art rejected. Full independent motion, mechanical articulation and camera not solved."
+}

@@ -1,0 +1,77 @@
+name: Kay V5 R02 - restore actual art geometry
+on:
+  push:
+    branches: [kay-production-master-r01-20261213]
+    paths: ['kay_master_r02/**', '.github/workflows/kay-production-master-r02.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: kay-master-r02
+  cancel-in-progress: false
+jobs:
+  recovered-art:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/kay-production-master-r01-20261213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Reuse existing EP01 runtime
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+          GH_TOKEN: ${{ github.token }}
+        run: bash shredder/render_control/runtime/setup-blender.sh
+      - name: Recover art from approved artifacts only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/kay_r02/plate /tmp/kay_header output/r02
+          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/16544487506/zip > /tmp/kay_r02/original.zip
+          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/16611834728/zip > /tmp/kay_r02/v5.zip
+          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/16609214035/zip > /tmp/kay_header/mascot.zip
+          echo "a5d2b1850ac6cd50997e7ec0cde13129a81127f86926661fabafe29738a2ade0  /tmp/kay_r02/original.zip" | sha256sum -c -
+          echo "4e8e95ea8fbbfaffc1b48935e75f2c3a3adff9e57566af1f25a97eb6e1c5fda6  /tmp/kay_r02/v5.zip" | sha256sum -c -
+          echo "e18b34e6f38d450d5b79ecc50c54615490908fb05000522a35feeb087a4f8269  /tmp/kay_header/mascot.zip" | sha256sum -c -
+          unzip -j /tmp/kay_r02/original.zip '*shard_000000_000627_RGB_LOSSLESS.mp4' -d /tmp/kay_r02
+          unzip -j /tmp/kay_r02/v5.zip '*KAY_EP01_V5_SILENT.mp4' -d /tmp/kay_r02
+          unzip -j /tmp/kay_header/mascot.zip pose_05_one_leg_extended.blend -d /tmp/kay_header
+          python3 -m venv /tmp/kay_r02/venv
+          /tmp/kay_r02/venv/bin/pip install --disable-pip-version-check numpy==2.2.6 opencv-python-headless==4.12.0.88
+          g++ -O3 -std=c++17 shredder/tools/region_bake.cpp -lz -o /tmp/region_bake
+          /tmp/kay_r02/venv/bin/python kay_master_r02/recover_art.py /tmp/kay_r02/shard_000000_000627_RGB_LOSSLESS.mp4 /tmp/kay_r02/KAY_EP01_V5_SILENT.mp4 /tmp/kay_r02/plate
+          cp /tmp/kay_r02/plate/art_receipt.json output/r02/
+      - name: Render native Blender recovered art with editable joint controls
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          KAY_HEADER_BLEND: /tmp/kay_header/pose_05_one_leg_extended.blend
+        run: xvfb-run -a -s '-screen 0 1280x1920x24' blender -b -t 4 --python-exit-code 1 --python kay_master_r02/render_recovered.py
+      - name: Compare original frame and R02 outside the character mask
+        run: |
+          /tmp/kay_r02/venv/bin/python - <<'PY'
+          import cv2,numpy as np,json,hashlib,pathlib
+          root=pathlib.Path("output/r02");a=cv2.imread("/tmp/kay_r02/plate/baseline.png");b=cv2.imread(str(root/"R02_f60.png"));m=cv2.imread("/tmp/kay_r02/plate/mask.png",0)
+          assert a.shape==b.shape==(1920,1080,3)
+          # Include native geometry header, exclude character mask and nearby rig edges.
+          q=(cv2.dilate(m,np.ones((31,31),np.uint8))==0)
+          d=np.abs(a.astype(np.int16)-b.astype(np.int16))
+          r=json.loads((root/"render_receipt.json").read_text())
+          for n,v in r["files"].items():
+              assert hashlib.file_digest((root/n).open("rb"),"sha256").hexdigest()==v["sha256"]
+          report={"outside_character_mask_mae":float(d[q].mean()),"whole_frame_mae":float(d.mean()),"mask_pixels":int((m>0).sum()),"comparison":"actual V5 decoded frame60; native rig shape not certified; mechanical motion not certified"}
+          (root/"qa_comparison.json").write_text(json.dumps(report,indent=2));print(report)
+          PY
+      - name: Upload actual R02 frames and editable Blender scene
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: KAY_MASTER_R02_ART_${{ github.run_attempt }}
+          path: output/r02/
+          if-no-files-found: warn
+          retention-days: 7
