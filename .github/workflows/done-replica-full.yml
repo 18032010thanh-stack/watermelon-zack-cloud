@@ -25,6 +25,13 @@ jobs:
       - id: plan
         run: |
           python3 ops/render-control-v10/VERIFY_SOURCE.py
+          sha256sum -c <<'LOCK'
+          74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c  discipline-stair/canvas.py
+          b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560  discipline-stair/motion.py
+          22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e  discipline-stair/props.py
+          6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31  discipline-stair/render.py
+          bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365  discipline-stair/stage.py
+          LOCK
           python3 - <<'PY'
           import hashlib,json,os
           from pathlib import Path
@@ -88,7 +95,7 @@ jobs:
           receipt=dict(sha=os.environ['GITHUB_SHA'],source_sha256=os.environ['SOURCE_HASH'],run_id=os.environ['GITHUB_RUN_ID'],run_attempt=os.environ['GITHUB_RUN_ATTEMPT'],shard=os.environ['SHARD'],start=a,end=b,width=1440,height=2560,fps=30,samples=32,frames=m)
           Path('delivery/receipt.json').write_text(json.dumps(receipt,indent=2))
           PY
-          ffmpeg -v error -y -framerate 30 -start_number "$START" -i frames/frame_%06d.png -frames:v "$((END-START))" -c:v libx264 -preset slow -crf 16 -vf 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p' -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -bsf:v 'h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=0' -movflags +faststart+write_colr delivery/segment.mp4
+          ffmpeg -v error -y -framerate 30 -start_number "$START" -i frames/frame_%06d.png -frames:v "$((END-START))" -c:v libx264 -preset slow -crf 16 -vf 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p' -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -bsf:v 'h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=0' -video_track_timescale 90000 -movflags +faststart+write_colr delivery/segment.mp4
           ffmpeg -v error -xerror -i delivery/segment.mp4 -f null -
           python3 - <<'PY'
           import json,hashlib,subprocess
@@ -140,11 +147,11 @@ jobs:
               assert [x['frame'] for x in r['frames']]==list(range(r['start'],r['end']))
               assert (r['width'],r['height'],r['fps'],r['samples'])==(1440,2560,30,32)
               coverage.extend(x['frame'] for x in r['frames']);r['artifact_id']=a['id'];r['artifact_digest']=a['digest'];receipts.append(r)
-              p=Path('segments')/('%02d.mp4'%i);p.write_bytes(v);concat.append("file '"+str(p.resolve())+"'")
+              p=Path('segments')/('%02d.mp4'%i);p.write_bytes(v);concat.append("file '"+str(p.resolve())+"'\nduration %.12f"%((r['end']-r['start'])/30))
           assert coverage==list(range(1104))
           Path('segments/list.txt').write_text('\n'.join(concat)+'\n');Path('delivery/assembly_receipt.json').write_text(json.dumps({'status':'TECHNICAL_PASS','head':head,'source_hash':source,'frame_count':1104,'audio':'not uploaded; private local mux required','visual_approval':'REQUIRES_ACTUAL_REVIEW','shards':receipts},indent=2))
           PY
-          ffmpeg -v error -y -f concat -safe 0 -i segments/list.txt -c copy -movflags +faststart delivery/DONE_IS_BETTER_NATIVE_SILENT.mp4
+          ffmpeg -v error -y -f concat -safe 0 -i segments/list.txt -c copy -video_track_timescale 90000 -movflags +faststart delivery/DONE_IS_BETTER_NATIVE_SILENT.mp4
           ffmpeg -v error -xerror -i delivery/DONE_IS_BETTER_NATIVE_SILENT.mp4 -f null -
           python3 - <<'PY'
           import subprocess,json,hashlib
