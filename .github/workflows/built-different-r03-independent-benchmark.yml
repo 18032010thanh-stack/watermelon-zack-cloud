@@ -1,0 +1,96 @@
+name: BUILT DIFFERENT R03 - current independent scene production benchmarks
+on:
+  push:
+    branches: [from-code-to-mars-20261213]
+    paths: ['.github/workflows/built-different-r03-independent-benchmark.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: built-different-r03-independent-benchmark
+  cancel-in-progress: false
+jobs:
+  gate:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/from-code-to-mars-20261213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include:
+          - {scene: BD02, frames: '150', mode: benchmark}
+          - {scene: BD03, frames: '300', mode: benchmark}
+          - {scene: BD06, frames: '673,733,793', mode: benchmark}
+          - {scene: BD07, frames: '850', mode: benchmark}
+          - {scene: BD08, frames: '882,930,1020', mode: benchmark}
+          - {scene: BD09, frames: '1135,1180,1257', mode: benchmark}
+          - {scene: BD11, frames: '1370,1450,1515', mode: benchmark}
+          - {scene: BD12, frames: '1560', mode: benchmark}
+          - {scene: BD13, frames: '1605,1680', mode: benchmark}
+          - {scene: BD08, frames: '882,883,884,885,886,887,888,889,890,891,892,893,894,895,896,897,898,899,900,901,902,903,904,905,906,907,908,909,910,911', mode: motion}
+          - {scene: BD09, frames: '1228,1229,1230,1231,1232,1233,1234,1235,1236,1237,1238,1239,1240,1241,1242,1243,1244,1245,1246,1247,1248,1249,1250,1251,1252,1253,1254,1255,1256,1257', mode: motion}
+          - {scene: BD11, frames: '1485,1486,1487,1488,1489,1490,1491,1492,1493,1494,1495,1496,1497,1498,1499,1500,1501,1502,1503,1504,1505,1506,1507,1508,1509,1510,1511,1512,1513,1514', mode: motion}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Validate current source and 1800 frame coverage
+        run: |
+          python3 -m py_compile built_different_v2/r03/*.py
+          python3 - <<'PY'
+          import json
+          s=json.load(open("built_different_v2/production_spec.json"))
+          assert [f for scene,a,b,*_ in s["scenes"] for f in range(a,b)]==list(range(1800))
+          PY
+          echo "SETUP_START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Restore pinned Blender
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+          GH_TOKEN: ${{ github.token }}
+        run: bash from_code_to_mars/setup_blender.sh
+      - name: Render actual current source and verify hashes
+        env:
+          SCENE: ${{ matrix.scene }}
+          FRAMES: ${{ matrix.frames }}
+          MODE: ${{ matrix.mode }}
+          OMP_NUM_THREADS: '4'
+        run: |
+          set -euo pipefail
+          mkdir -p preview publish
+          if [[ "$MODE" == benchmark ]]; then SCALE=100; SAMPLES=24; else SCALE=25; SAMPLES=8; fi
+          export SCALE SAMPLES
+          export SETUP_SECONDS=$(( $(date +%s) - SETUP_START ))
+          blender -b --disable-autoexec -t 4 --python-exit-code 1 --python built_different_v2/r03/render_scene.py -- --scene "$SCENE" --frames "$FRAMES" --scale "$SCALE" --samples "$SAMPLES" --out preview --no-blend
+          python3 - <<'PY'
+          import pathlib,hashlib,struct,json,os
+          p=pathlib.Path("preview");out=pathlib.Path("publish")
+          r=json.loads((p/"receipt.json").read_text())
+          assert [f["frame"] for f in r["frames"]]==list(map(int,os.environ["FRAMES"].split(",")))
+          for f in r["frames"]:
+              data=(p/f["file"]).read_bytes()
+              s=int(os.environ["SCALE"])
+              assert data[:8]==b"\x89PNG\r\n\x1a\n" and struct.unpack(">II",data[16:24])==(1440*s//100,2560*s//100)
+              f["sha256"]=hashlib.sha256(data).hexdigest()
+          names=["built_different_v2/production_spec.json","built_different_v2/models.py","from_code_to_mars/native_scene_core.py","built_different_v2/r03/render_scene.py","built_different_v2/r03/stickman.py","built_different_v2/r03/launch_vfx.py","built_different_v2/r03/approved_vehicle.py"]
+          r.update(technical_gate="PASS",visual_gate="REVIEW_REQUIRED",source_revision=os.environ["GITHUB_SHA"],setup_seconds=int(os.environ["SETUP_SECONDS"]),source_hashes={n:hashlib.sha256(pathlib.Path(n).read_bytes()).hexdigest() for n in names},mode=os.environ["MODE"])
+          (out/"receipt.json").write_text(json.dumps(r,indent=2))
+          selected=r["frames"] if os.environ["MODE"]=="benchmark" else [r["frames"][0],r["frames"][15],r["frames"][-1]]
+          for f in selected:(out/f["file"]).write_bytes((p/f["file"]).read_bytes())
+          PY
+          if [[ "$MODE" == motion ]]; then
+            ffmpeg -v error -framerate 30 -pattern_type glob -i 'preview/*.png' -an -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p publish/"$SCENE"_MOTION_30FPS.mp4
+            ffmpeg -v error -i publish/"$SCENE"_MOTION_30FPS.mp4 -f null -
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: BUILT_R03_PRODUCTION_${{ matrix.mode }}_${{ matrix.scene }}_ATTEMPT_${{ github.run_attempt }}
+          path: publish/
+          retention-days: 7
+          if-no-files-found: error
