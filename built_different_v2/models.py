@@ -50,10 +50,23 @@ def tesla_mark(root,loc,size=.3,material=textmat):
             plate("T arched top",[(-.38,.24),(-.30,.35),(-.13,.42),(0,.43),(.13,.42),(.30,.35),(.38,.24),(.29,.17),(.11,.23),(0,.26),(-.11,.23),(-.29,.17)],.012,material)]
     q=group("Stylized Tesla T",loc,pieces);q.scale=(size,)*3;q.parent=root;return q
 def x_mark(loc,size=1,material=textmat):
-    # Wide diagonal with a thin open diagonal; editorial X identifier.
-    a=plate("X wide diagonal",[(-.46,.5),(-.24,.5),(.46,-.5),(.23,-.5)],.045,material)
-    b=plate("X narrow diagonal",[(.28,.5),(.43,.5),(-.29,-.5),(-.44,-.5)],.045,material)
-    q=group("X mark (original geometric interpretation)",loc,[a,b]);q.scale=(size,)*3;return q
+    # Editorial geometric reconstruction of the outlined diagonal seen in
+    # the 2023 mark. No external SVG or texture embedded.
+    outlines=[
+      [(-.53,.50),(-.31,.50),(.53,-.50),(.40,-.50),(-.47,.40),(-.36,.40)],
+      [(-.53,.50),(-.43,.50),(.40,-.50),(.25,-.50)],
+      [(-.53,.50),(-.31,.50),(-.23,.40),(-.46,.40)],
+      [(.25,-.50),(.53,-.50),(.44,-.40),(.17,-.40)],
+      [(.31,.50),(.45,.50),(-.39,-.50),(-.53,-.50)]
+    ]
+    # Separate the open ribbon from the reverse diagonal at the crossing.
+    a=plate("X ribbon left edge",[(-.53,.50),(-.43,.50),(.36,-.50),(.25,-.50)],.025,material)
+    b=plate("X ribbon right edge",[(-.31,.50),(-.20,.50),(.55,-.50),(.44,-.50)],.025,material)
+    c=plate("X ribbon top",[(-.53,.50),(-.20,.50),(-.28,.40),(-.45,.40)],.025,material)
+    d=plate("X ribbon base",[(.25,-.50),(.55,-.50),(.47,-.40),(.17,-.40)],.025,material)
+    e=plate("X reverse upper stroke",[(.34,.50),(.47,.50),(.06,.02),(-.02,.12)],.025,material)
+    f=plate("X reverse lower stroke",[(-.07,-.06),(-.16,.04),(-.54,-.50),(-.40,-.50)],.025,material)
+    q=group("X editorial 2023 identification",loc,[a,b,c,d,e,f]);q.scale=(size,)*3;return q
 def label(root,n,text,xyz,size,material=black,rotation=None):
     o=worldtext(n,text,xyz,size,material);o.parent=root
     if rotation is not None:o.rotation_euler=rotation
