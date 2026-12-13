@@ -54,10 +54,40 @@ class Car:
         wheels={n:next((o for o in objects if o.name==n or o.name.startswith(n+".")),None) for n in d["wheel_names"]}
         # Manifest names may be suffixed when another instance is appended.
         assert all(wheels.values()) and len(set(wheels.values()))==4
+        # Libraries load stores local basis; matrix_world is not reliable until
+        # the appended collection has been evaluated. Use saved unparented
+        # transforms, not stale world matrices. Reject external parent links.
+        bpy.context.view_layer.update()
         for o in objects:
             if o.parent not in objects:
-                world=o.matrix_world.copy();o.parent=self.root;o.matrix_parent_inverse=Matrix.Identity(4);o.matrix_basis=world
+                assert o.parent is None,(kind,o.name,"external parent in normalized bundle")
+                local=o.matrix_basis.copy()
+                o.parent=self.root;o.matrix_parent_inverse=Matrix.Identity(4);o.matrix_basis=local
+        bpy.context.view_layer.update()
         self.wheels=[wheels[n] for n in d["wheel_names"]]
+        # Verify exact vertex bounds in vehicle-local coordinates after append.
+        # R03 roadster manifest uses conservative local boxes; modern manifests
+        # use actual vertices. Both must retain correct car-sized dimensions.
+        import numpy as np
+        inv=self.root.matrix_world.inverted()
+        pts=[]
+        for o in objects:
+            if o.type!="MESH" or not len(o.data.vertices):continue
+            arr=np.empty(len(o.data.vertices)*3,dtype=np.float32);o.data.vertices.foreach_get("co",arr)
+            M=np.array(inv@o.matrix_world,dtype=np.float64)
+            xyz=arr.reshape((-1,3))@M[:3,:3].T+M[:3,3]
+            pts.append((xyz.min(axis=0),xyz.max(axis=0)))
+        lo=np.min([p[0] for p in pts],axis=0);hi=np.max([p[1] for p in pts],axis=0)
+        size=hi-lo
+        assert abs(size[0]-d["normalized_bbox"][0])<.10,(kind,"appended length",size.tolist())
+        assert 1.5<size[1]<2.7 and .85<size[2]<2.4,(kind,"appended geometry bounds",size.tolist())
+        assert lo[2]>-.075 and lo[2]<.075,(kind,"appended ground",lo.tolist())
+        # Confirm each wheel center exactly matches the reviewed bundle data.
+        for wheel,expected in zip(self.wheels,d["wheel_report"]):
+            center=inv@wheel.matrix_world.translation
+            assert (center-Vector(expected["center"])).length<.005,(kind,wheel.name,"wheel pivot moved")
+        self.append_receipt={"bounds":size.tolist(),"lowest_z":float(lo[2]),"mesh_count":len(pts)}
+        print("R03 append verification",kind,self.append_receipt,flush=True)
         self.radii=[float(v) for v in d["wheel_radii"]]
         self.stage_scale=float(scale)
         self.base=[o.rotation_euler.copy() for o in self.wheels]
