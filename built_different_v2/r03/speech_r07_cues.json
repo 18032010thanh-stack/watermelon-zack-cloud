@@ -1,0 +1,89 @@
+{
+  "status": "R05_DIALOGUE_LAYER_CANDIDATE",
+  "reference": "EP03_R07_TEXT_STYLE_REFERENCE.json",
+  "base_candidate_run": 49164556329,
+  "geometry_qa_run": 49166810695,
+  "notes": "Fictional dramatic lines, not historical quotations. No music or duration changes. Native Blender glyph geometry; image compositing of rendered RGBA only. Exact original R03 ranges preserved outside BD02 and the two short additional speech cues.",
+  "fps": 30,
+  "width": 1440,
+  "height": 2560,
+  "font": {
+    "name": "Anton Regular",
+    "sha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab",
+    "license": "SIL OFL 1.1",
+    "source": "https://raw.githubusercontent.com/google/fonts/e0a8124cf36bb7c32ca68e5d46d6acdbc3df866a/ofl/anton/Anton-Regular.ttf"
+  },
+  "style": {
+    "cap_height_px": 46.6666667,
+    "tracking_px": 4,
+    "max_width_px": 440,
+    "white_srgb": [
+      215,
+      212,
+      210
+    ],
+    "red_srgb": [
+      192,
+      46,
+      57
+    ],
+    "strip_width": 512,
+    "strip_height": 128,
+    "reveal_seconds": 0.18,
+    "fade_in_seconds": 0.1,
+    "fade_out_seconds": 0.12,
+    "halo_blur_px": 9.3333,
+    "halo_opacity": 0.23
+  },
+  "cues": [
+    {
+      "id": "BD02_build",
+      "scene": "BD02",
+      "start": 111,
+      "end": 166,
+      "text": "I CAN BUILD IT.",
+      "emphasis": "BUILD IT.",
+      "center": [
+        0.304,
+        0.389
+      ]
+    },
+    {
+      "id": "BD02_works",
+      "scene": "BD02",
+      "start": 174,
+      "end": 205,
+      "text": "IT WORKS!",
+      "emphasis": "WORKS!",
+      "center": [
+        0.304,
+        0.389
+      ]
+    },
+    {
+      "id": "BD07_retry",
+      "scene": "BD07",
+      "start": 825,
+      "end": 876,
+      "text": "WE TRY AGAIN.",
+      "emphasis": "AGAIN.",
+      "center": [
+        0.365,
+        0.6
+      ]
+    },
+    {
+      "id": "BD14_future",
+      "scene": "BD14",
+      "start": 1737,
+      "end": 1788,
+      "text": "NOT DONE YET.",
+      "emphasis": "YET.",
+      "center": [
+        0.426,
+        0.592
+      ]
+    }
+  ],
+  "review": "Anchors chosen from actual R03/R04 native-size rendered images; must verify all overlay composites and playback. Do not present as historical Musk quotes."
+}
