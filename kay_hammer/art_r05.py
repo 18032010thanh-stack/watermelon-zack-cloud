@@ -115,7 +115,7 @@ class RoomArt:
         self.spill=[]
         for j in range(12):
             r=(j+1)/12;left=900-196*r;right=min(1026,987+39*r);y0=F-2-16*r
-            ob=poly('Warm exit floor spill',[(900,F-1),(987,F-1),(right,y0),(left,y0)],rgb((55+int(60*(1-r)),45+int(42*(1-r)),28+int(20*(1-r)))),2.18+j*.002)
+            ob=poly('Warm exit floor spill',[(900,F-1),(987,F-1),(right,y0),(left,y0)],rgb((55+int(60*(1-r)),45+int(42*(1-r)),28+int(20*(1-r)))),2.18+(11-j)*.002)
             self.spill.append(ob);self.dynamic.append(ob)
         self.contact_shadow=disk('Actor contact shadow',0,F+2,35,'#10151A',12.8,sy=.105);self.dynamic.append(self.contact_shadow)
     def update(self,t,open_amt,x,hip_y,visible=True):
