@@ -317,11 +317,14 @@ def control_room(f,glyph):
     desk.quad(403,G-137,83,3,(110,143,129),alpha=.6)
     # Visible keyboard and distinct two keys touched by the two wrists.
     desk.quad(300,G-125,86,8,(74,79,90),(37,42,50))
-    for i in range(10):desk.quad(303+i*8,G-128,5.7,3.2,(140,147,158))
-    pic.reflect(desk,G,.37)
     p1=.5+.5*cos((f-782)*2*pi*2.5/30);p2=1-p1
+    for i in range(10):
+        press=(p1,p2)[i] if i<2 else 0
+        desk.quad(303+i*8,G-128+press,5.7,3.2,(140,147,158))
+    pic.reflect(desk,G,.37)
     # Shoulder=(x+7.6, G-44s-42s); arm reach 56.24. Wrist targets near keyboard.
-    hands=[(306,G-128-2.5*scale-2.2*(1-p1)),(314,G-128-2.5*scale-2.2*(1-p2))]
+    hands=[(305.85,G-128+p1-1.9*scale-2.2*(1-p1)),(313.85,G-128+p2-1.9*scale-2.2*(1-p2))]
+    pic.audit["typing_key_gaps"]=[2.2*(1-p1),2.2*(1-p2)]
     pose=actor(pic,"Elon / seated fixed-length typing rig",x,pose="sit",phase=f*.45,face=1,hands=hands,scale=scale,seat=hipy)
     glow=pic.batch("Monitor soft emission",64);glow.radial(414,G-177,112,89,(83,157,139),.085)
     speech(pic,glyph,"ONE MORE TRY.","MORE TRY.",(258,G-44*scale-58*scale),f,793,836)
@@ -345,7 +348,6 @@ def space(f,glyph):
         ra=rr-i*7;pts=[]
         for k in range(71):
             x=-40+k*800/70;pts.append((x,cy-sqrt(max(0,ra*ra-(x-cx)**2))))
-        earth.stroke(pts,6.5,(51+i*4,96+i*4,147+i*4),.34,False) if False else None
         for a,z in zip(pts,pts[1:]):earth.line(a,z,6.5,(62-i*3,120-i*5,182-i*6),.47,False)
     # Hand-authored irregular continental silhouettes inside the visible limb.
     for i,(x,y,w,h) in enumerate([(120,848,175,85),(270,930,154,94),(500,840,208,100),(565,1045,140,100)]):
@@ -428,7 +430,7 @@ def picture(f,glyph):
         else:
             nozzle_flame(pic,x,y,a,throttle,f)
             rocket(pic,glyph,x,y,1,a,"full",n)
-    elif f<1558 and not (300<=f<339 or 530<=f<561 or 745<=f<782):
+    elif f<1558 and not (299<=f<339 or 530<=f<561 or 745<=f<782):
         rocket(pic,glyph,ROCKET_X,BASE,1,0,"full",n)
     if 281<=f<313:
         q=sin(pi*(f-281)/32);flash(pic,565,G-30,q)
