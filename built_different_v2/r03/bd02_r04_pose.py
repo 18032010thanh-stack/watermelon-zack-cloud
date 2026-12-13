@@ -60,7 +60,7 @@ class DeskContact:
             desired_world=Vector((key_center.x,key_center.y,key_top+radius+lift))
             target=a.root.matrix_world.inverted()@desired_world
             sh=shoulder+Vector((sg*.012,0,0))
-            elbow,wrist=joint(sh,target,ARM_UPPER,ARM_FORE,(sg*.30,.9,-.22))
+            elbow,wrist=joint(sh,target,ARM_UPPER,ARM_FORE,(sg*.30,.9,-.02))
             assert (wrist-target).length<.0005,(side,frame,wrist,target)
             assert abs((elbow-sh).length-ARM_UPPER)<.00001
             assert abs((wrist-elbow).length-ARM_FORE)<.00001
