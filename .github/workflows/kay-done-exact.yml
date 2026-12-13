@@ -2,7 +2,7 @@ name: Done Is Better Than Perfect - verified uploaded input reconstruction
 on:
   push:
     branches: [kay-done-better-than-perfect-20261213]
-    paths: ['.github/workflows/kay-done-exact.yml', 'done_exact/receive.py', 'done_exact/production.py']
+    paths: ['done_exact/render-request.json']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,29 +11,44 @@ concurrency:
   group: kay-done-exact
   cancel-in-progress: false
 jobs:
-  render:
-    name: render-${{ matrix.start }}-${{ matrix.end }}
+  configure:
     if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/kay-done-better-than-perfect-20261213'
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
-    strategy:
-      fail-fast: false
-      max-parallel: 4
-      matrix:
-        include:
-          - start: 0
-            end: 275
-          - start: 276
-            end: 551
-          - start: 552
-            end: 827
-          - start: 828
-            end: 1103
+    timeout-minutes: 3
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      matrix: ${{ steps.plan.outputs.matrix }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
           fetch-depth: 1
+      - name: Read committed render request
+        id: plan
+        run: python3 done_exact/receive.py config
+  render:
+    name: render-${{ matrix.start }}-${{ matrix.end }}
+    needs: configure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      DONE_OUTPUT_PUBLIC_KEY: ${{ github.workspace }}/done_exact/output.public.pem
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.configure.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Require successful gate before full render
+        if: needs.configure.outputs.mode == 'full'
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DONE_WORKFLOW_ID: '452167550'
+        run: python3 done_exact/receive.py wait-gate
       - name: Generate ephemeral runner input key
         run: python3 done_exact/receive.py keygen --shard ${{ matrix.start }}
       - name: Publish only ephemeral public key
@@ -61,7 +76,7 @@ jobs:
           RC1_BLENDER_ARTIFACT_ID: '0'
         run: bash shredder/render_control/runtime/setup-blender.sh
       - name: Render and validate risk frames of exact uploaded video
-        if: matrix.start == 0
+        if: needs.configure.outputs.mode == 'gate'
         env:
           OPENBLAS_NUM_THREADS: '1'
           OMP_NUM_THREADS: '1'
@@ -69,7 +84,7 @@ jobs:
           .doneenv/bin/python done_exact/production.py --mode gate
           .doneenv/bin/python done_exact/receive.py mark-gate
       - name: Publish verified gate marker
-        if: matrix.start == 0
+        if: needs.configure.outputs.mode == 'gate'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: DONE_EXACT_GATE_ATTEMPT_${{ github.run_attempt }}
@@ -77,25 +92,22 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Preserve sealed risk frame renders immediately
-        if: matrix.start == 0
+        if: needs.configure.outputs.mode == 'gate'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: DONE_EXACT_PREVIEW_${{ github.run_attempt }}
           path: sealed/
           if-no-files-found: error
           retention-days: 7
-      - name: Require successful gate before full render
-        id: gate
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: .doneenv/bin/python done_exact/receive.py wait-gate
       - name: Render and validate every assigned frame
+        if: needs.configure.outputs.mode == 'full'
         env:
           EXPECTED_PACKET_HASH: ${{ steps.gate.outputs.packet_hash }}
           OPENBLAS_NUM_THREADS: '1'
           OMP_NUM_THREADS: '1'
         run: .doneenv/bin/python done_exact/production.py --mode full --start ${{ matrix.start }} --end ${{ matrix.end }} --tol ${{ steps.gate.outputs.tolerance }}
       - name: Preserve sealed validated shard
+        if: needs.configure.outputs.mode == 'full'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: DONE_EXACT_SHARD_${{ matrix.start }}_${{ matrix.end }}_ATTEMPT_${{ github.run_attempt }}

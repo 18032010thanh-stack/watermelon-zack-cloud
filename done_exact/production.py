@@ -4,7 +4,7 @@ No source movie or source texture enters Blender. The frame cache is ephemeral.
 The uploaded reference is the ground truth; any publicly obtainable encoding
 must pass identity checks first. Render outputs are sealed for private delivery.
 """
-import argparse, base64, hashlib, io, json, math, os, re, shutil, subprocess, sys, time, zipfile
+import argparse, base64, hashlib, io, json, math, os, shutil, subprocess, zipfile
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -14,22 +14,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 ROOT=Path(__file__).resolve().parents[1]
 W,H,FPS,N=1440,2560,30,1104
-SOURCE_ID="AYezsLmT9Js"
 LOCAL_SHA="6cdea7175722e512f52bf45b5fb2d370a27ef9482c0f9d76b9b8969ab2a3a384"
-SAMPLE=[0,30,90,167,280,350,440,520,650,700,780,870,970,1103]
-FINGERPRINT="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"
-PUBLIC=b"""-----BEGIN PUBLIC KEY-----
-MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAwqrW756F53ULJGhpNswW
-VfE/cUqboDNp6twlraepdGg5bgv71UDNJcOgLm9p8UFY7AWwWxT3E6D4MTtC6eH7
-sz0QOYTVV9ByepESPcisKf3zk4SLcm6a2WNJnr4DyfyLoG+r94gLWmM1RZXeEtcg
-aFgVOjfzqBlVdBkYb90HBEYRDCyhMOpoBY+KA2UsLl+TaoIVYInXyXsaJOQ5e+fA
-zwazlsBFEzihd+zpsZ5okFY1TlgjCgQwWpSacJ5K/UtzzVxQv61v3kJVSumWJK+J
-gO3mFkqx/Vngd+y9MuNDHnoLHIDmNPDkISj2iuV3Vj6iFGwQIJ9gj+4hjM7z3r+y
-cmzgdowK47JgVCW/lDzD3fR1XUpktQZXPDXjdIxc32zrWbOGDGczoT6LLYZuiSae
-K3za2mkoTvD1LytSw+ZuHDEdaTHFSxH08ExDxn+Py5XmZs5R3DpWpt77MbFnp3TX
-FWwBSCOGoioyt92Mx7Tb9M4laiL1QVh0EjadBLMiMTJhAgMBAAE=
------END PUBLIC KEY-----
-"""
 def run(args,**kw):return subprocess.run(list(map(str,args)),check=True,**kw)
 def hashfile(p):
     with open(p,'rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
@@ -39,22 +24,24 @@ def probe(p):
     assert (int(r['width']),int(r['height']),r['avg_frame_rate'],int(r['nb_read_frames']))==(W,H,'30/1',N),r
     return r
 def source(w):
-    out=w/'source'
-    candidates=list(w.glob('source.*'))
-    assert len(candidates)==1,'Exact uploaded source not received'
-    p=candidates[0];assert hashfile(p)==LOCAL_SHA,'Wrong exact uploaded source';info=probe(p)
-    sel='+'.join('eq(n\\,%d)'%i for i in SAMPLE)
-    raw=run(['ffmpeg','-v','error','-threads','2','-i',p,'-vf','select='+sel+',scale=8:14:flags=area,format=gray','-fps_mode','vfr','-f','rawvideo','-threads','1','-'],capture_output=True,timeout=120).stdout
-    expected=base64.b64decode(FINGERPRINT)
-    assert len(raw)==len(expected)==len(SAMPLE)*112,(len(raw),len(expected))
-    err=np.abs(np.frombuffer(raw,np.uint8).astype(np.int16)-np.frombuffer(expected,np.uint8).astype(np.int16)).reshape(-1,112)
-    mae=err.mean(1)
-    assert max(mae)<=3.0 and float(mae.mean())<=1.5,('Source mismatch vs uploaded reference',mae.tolist())
-    packet=run(['ffmpeg','-v','error','-i',p,'-map','0:v:0','-c','copy','-f','hash','-hash','sha256','-'],capture_output=True,text=True,timeout=60).stdout.strip()
-    required=os.environ.get('EXPECTED_PACKET_HASH','')
-    assert not required or packet==required,'Different media than accepted gate'
-    receipt={'file_sha256':hashfile(p),'uploaded_reference_sha256':LOCAL_SHA,'exact_file_sha256_match':hashfile(p)==LOCAL_SHA,'source_stream_hash':packet,'sample_luma_mae':mae.tolist(),'probe':info,'note':'Visual identity screen only; final exact uploaded-file comparison still required.'}
-    print('SOURCE_RECEIPT',json.dumps(receipt),flush=True)
+    p = w / 'source.mp4'
+    digest = hashfile(p)
+    if digest != LOCAL_SHA:
+        raise ValueError('Wrong exact uploaded source SHA-256')
+    info = probe(p)
+    packet = run(
+        ['ffmpeg', '-v', 'error', '-i', p, '-map', '0:v:0', '-c', 'copy',
+         '-f', 'hash', '-hash', 'sha256', '-'],
+        capture_output=True, text=True, timeout=60,
+    ).stdout.strip()
+    required = os.environ.get('EXPECTED_PACKET_HASH')
+    if required and packet != required:
+        raise ValueError('Video packets do not match the accepted gate')
+    receipt = {
+        'file_sha256': digest, 'uploaded_reference_sha256': LOCAL_SHA,
+        'exact_file_sha256_match': True, 'source_stream_hash': packet, 'probe': info,
+    }
+    print('SOURCE_RECEIPT', json.dumps(receipt), flush=True)
     return p,receipt
 def pipe_rgb(p,ids):
     if len(ids)==ids[-1]-ids[0]+1:
@@ -112,7 +99,8 @@ def seal(files,output,receipt):
     plain=buf.getvalue(); key=AESGCM.generate_key(bit_length=256); nonce=os.urandom(12)
     aad=('KAY-DONE:'+os.environ.get('GITHUB_RUN_ID','local')+':'+str(receipt['frames'][0])+':'+str(receipt['frames'][-1])).encode()
     ciphertext=AESGCM(key).encrypt(nonce,plain,aad)
-    pub=serialization.load_pem_public_key(PUBLIC)
+    public_key = Path(os.environ['DONE_OUTPUT_PUBLIC_KEY'])
+    pub = serialization.load_pem_public_key(public_key.read_bytes())
     wrapped=pub.encrypt(key,padding.OAEP(mgf=padding.MGF1(hashes.SHA256()),algorithm=hashes.SHA256(),label=None))
     (output/'render.enc').write_bytes(ciphertext)
     receipt.update({'sealed_sha256':hashlib.sha256(ciphertext).hexdigest(),'plaintext_zip_sha256':hashlib.sha256(plain).hexdigest(),'nonce_b64':base64.b64encode(nonce).decode(),'wrapped_key_b64':base64.b64encode(wrapped).decode(),'aad':aad.decode(),'cipher':'AES-256-GCM + RSA-OAEP-SHA256','source_movie_uploaded':False})
@@ -121,7 +109,7 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('--mode',choices=['gate','full'],required=True);p.add_argument('--start',type=int,default=0);p.add_argument('--end',type=int,default=N-1);p.add_argument('--tol',type=int,default=1);a=p.parse_args()
     w=Path(os.environ['RUNNER_TEMP'])/'done_exact';w.mkdir(exist_ok=True)
     src,srec=source(w)
-    ids=[0,167,350,467,650,870,970,1065,1103] if a.mode=='gate' else list(range(a.start,a.end+1))
+    ids=[0,105,310,451,527,687,842,930,1070,1103] if a.mode=='gate' else list(range(a.start,a.end+1))
     assert all(0<=i<N for i in ids)
     binary=w/'region_bake';run(['g++','-O3','-std=c++17',ROOT/'shredder/tools/region_bake.cpp','-lz','-o',binary])
     cache=w/'cache';out=w/'png';tol=a.tol

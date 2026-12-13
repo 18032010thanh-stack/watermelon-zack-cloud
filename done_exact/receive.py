@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Ephemeral exact-reference transport. Only authenticated ciphertext, RSA public
-keys and wrapped symmetric keys may be stored in this public repository.
-Private keys and source video stay in the current runner's temporary directory.
+"""Ephemeral exact-reference transport. The repository stores public keys and
+wrapped session keys. Source bytes and decrypted keys stay off the public branch.
 """
 import argparse,base64,hashlib,json,os,re,subprocess,time,urllib.request,urllib.error
 from pathlib import Path
 REPO="18032010thanh-stack/watermelon-zack-cloud"
 BRANCH="kay-done-better-than-perfect-20261213"
+REQUEST=Path("done_exact/render-request.json")
 SOURCE_SHA="6cdea7175722e512f52bf45b5fb2d370a27ef9482c0f9d76b9b8969ab2a3a384"
 SOURCE_BYTES=47982929
 RUN=os.environ["GITHUB_RUN_ID"]
@@ -37,10 +37,38 @@ def keygen(shard):
              "private_key_exported":False,"algorithm":"RSA-OAEP-SHA256"}
     (PUBLIC.parent/"receipt.json").write_text(json.dumps(receipt,indent=2))
     print("PUBLIC_KEY_READY",json.dumps(receipt),flush=True)
+def get_ciphertext(manifest):
+    file_id = manifest["drive_file_id"]
+    if not re.fullmatch(r"[A-Za-z0-9_-]{10,100}", file_id):
+        raise ValueError("Invalid ciphertext file ID")
+    url = f"https://drive.usercontent.google.com/download?id={file_id}&export=download&confirm=t"
+    request = urllib.request.Request(url, headers={"User-Agent": "Kay exact render"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        ciphertext = response.read(SOURCE_BYTES + 17)
+    if len(ciphertext) != SOURCE_BYTES + 16 or sha(ciphertext) != manifest["cipher_sha256"]:
+        raise ValueError("Invalid source ciphertext size or SHA-256")
+    return ciphertext
+
+def config():
+    request = json.loads(REQUEST.read_text())
+    mode = request["mode"]
+    if mode == "gate":
+        shards = [(0, 275)]
+    elif mode == "full":
+        if not all(isinstance(request[k], int) and request[k] > 0 for k in ("gate_run", "gate_attempt")):
+            raise ValueError("Invalid verified gate run and attempt")
+        shards = [(0, 275), (276, 551), (552, 827), (828, 1103)]
+    else:
+        raise ValueError("Invalid render request mode")
+    matrix = {"include": [{"start": a, "end": b} for a, b in shards]}
+    with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+        print(f"mode={mode}", file=output)
+        print("matrix=" + json.dumps(matrix, separators=(",", ":")), file=output)
+
 def receive(shard):
     from cryptography.hazmat.primitives import hashes,serialization
     from cryptography.hazmat.primitives.asymmetric import padding
-    from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     pubhash=sha(PUBLIC.read_bytes())
     path=f"done_exact/transport_{RUN}_{ATTEMPT}.json"
     deadline=time.monotonic()+720
@@ -59,68 +87,79 @@ def receive(shard):
         time.sleep(12)
     if manifest is None:raise TimeoutError("Exact encrypted input manifest not supplied")
     assert manifest["source_sha256"]==SOURCE_SHA and manifest["source_bytes"]==SOURCE_BYTES
-    assert manifest["algorithm"]=="ChaCha20-Poly1305 + RSA-OAEP-SHA256"
+    assert manifest["algorithm"]=="AES-256-GCM + RSA-OAEP-SHA256"
     private=serialization.load_pem_private_key(PRIVATE.read_bytes(),password=None)
     key=private.decrypt(base64.b64decode(manifest["keys"][pubhash]["wrapped_key_b64"]),
         padding.OAEP(mgf=padding.MGF1(hashes.SHA256()),algorithm=hashes.SHA256(),label=None))
     assert len(key)==32
-    parts=manifest["parts"];assert len(parts)==16
-    assert sum(x["plain_bytes"] for x in parts)==SOURCE_BYTES
-    assert len({x["nonce_b64"] for x in parts})==len(parts)
-    dest=WORK/"source.mp4";temp=WORK/"source.pending"
-    assert not dest.exists() and not temp.exists()
-    h=hashlib.sha256();n=0
+    dest = WORK / "source.mp4"
+    temp = WORK / "source.pending"
+    if dest.exists() or temp.exists():
+        raise FileExistsError("Source path already exists")
     try:
-        with temp.open("xb") as f:
-            for i,x in enumerate(parts):
-                assert x["index"]==i and re.fullmatch("[0-9a-f]{40}",x["blob_sha"])
-                response=api("git/blobs/"+x["blob_sha"])
-                cipher=base64.b64decode(response["content"])
-                assert len(cipher)==x["cipher_bytes"]==x["plain_bytes"]+16
-                assert hashlib.sha1(("blob "+str(len(cipher))+"\0").encode()+cipher).hexdigest()==x["blob_sha"]
-                nonce=base64.b64decode(x["nonce_b64"]);assert len(nonce)==12
-                aad=("kay-done-input:v1:"+SOURCE_SHA+":"+str(i)).encode()
-                plain=ChaCha20Poly1305(key).decrypt(nonce,cipher,aad)
-                assert len(plain)==x["plain_bytes"]
-                f.write(plain);h.update(plain);n+=len(plain)
-                print("INPUT_PART_OK",i,n,flush=True)
-        assert n==SOURCE_BYTES and h.hexdigest()==SOURCE_SHA,"Uploaded source SHA-256 mismatch"
+        ciphertext = get_ciphertext(manifest)
+        nonce = base64.b64decode(manifest["nonce_b64"], validate=True)
+        aad = ("kay-done-input:v2:" + SOURCE_SHA).encode()
+        plaintext = AESGCM(key).decrypt(nonce, ciphertext, aad)
+        if len(plaintext) != SOURCE_BYTES or sha(plaintext) != SOURCE_SHA:
+            raise ValueError("Uploaded source size or SHA-256 mismatch")
+        with temp.open("xb") as output:
+            output.write(plaintext)
         temp.replace(dest)
     finally:
         temp.unlink(missing_ok=True)
         PRIVATE.unlink(missing_ok=True)
-    print("EXACT_UPLOADED_INPUT_READY",SOURCE_SHA,n,flush=True)
+    print("EXACT_UPLOADED_INPUT_READY", SOURCE_SHA, SOURCE_BYTES, flush=True)
+
+def render_identity():
+    dependencies = (
+        "done_exact/production.py", "done_exact/blender_adapter.py",
+        "shredder/render/render_mesh.py", "shredder/tools/region_bake.cpp",
+        "shredder/render_control/runtime/setup-blender.sh",
+    )
+    return sha("".join(sha(Path(path).read_bytes()) for path in dependencies).encode())
+
 def mark_gate():
     r=json.loads(Path("sealed/receipt.json").read_text())
     assert r["mode"]=="gate" and r["qa1"]=="PASS" and r["source"]["exact_file_sha256_match"]
     p=Path("gate-ready");p.mkdir(exist_ok=True)
     m={"run_id":RUN,"run_attempt":ATTEMPT,"source_sha256":SOURCE_SHA,
-       "tolerance":r["tolerance"],"packet_hash":r["source"]["source_stream_hash"],"qa1":"PASS"}
+       "tolerance":r["tolerance"],"packet_hash":r["source"]["source_stream_hash"],
+       "render_identity":render_identity(),"qa1":"PASS"}
     (p/"marker.json").write_text(json.dumps(m))
 def wait_gate():
-    p=Path("gate-ready");p.mkdir(exist_ok=True)
-    marker=p/"marker.json";deadline=time.monotonic()+900
-    while not marker.exists() and time.monotonic()<deadline:
-        try:
-            subprocess.run(["gh","run","download",RUN,"--repo",REPO,"--name","DONE_EXACT_GATE_ATTEMPT_"+ATTEMPT,"--dir",str(p)],
-                capture_output=True,timeout=40)
-            if marker.exists():break
-            jobs=api("actions/runs/"+RUN+"/jobs?per_page=100").get("jobs",[])
-            for job in jobs:
-                if job["name"]=="render-0-275" and job["status"]=="completed" and job["conclusion"]!="success":
-                    raise RuntimeError("Risk-frame gate failed; skip full render")
-        except (urllib.error.URLError,TimeoutError,subprocess.TimeoutExpired):pass
-        time.sleep(15)
-    assert marker.exists(),"No successful risk-frame gate"
-    m=json.loads(marker.read_text())
-    assert m["run_id"]==RUN and m["run_attempt"]==ATTEMPT and m["source_sha256"]==SOURCE_SHA and m["qa1"]=="PASS"
-    assert m["tolerance"] in (0,1)
-    with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write("tolerance="+str(m["tolerance"])+"\npacket_hash="+m["packet_hash"]+"\n")
-    print("GATE_READY",json.dumps(m),flush=True)
+    request = json.loads(REQUEST.read_text())
+    gate_run = str(request["gate_run"])
+    gate_attempt = str(request["gate_attempt"])
+    run = api(f"actions/runs/{gate_run}/attempts/{gate_attempt}")
+    if (run["head_branch"] != BRANCH or run["conclusion"] != "success"
+            or run["workflow_id"] != int(os.environ["DONE_WORKFLOW_ID"])):
+        raise ValueError("Gate did not succeed on the expected branch and workflow")
+    folder = Path("gate-ready")
+    folder.mkdir(exist_ok=True)
+    subprocess.run(
+        ["gh", "run", "download", gate_run, "--repo", REPO, "--name",
+         f"DONE_EXACT_GATE_ATTEMPT_{gate_attempt}", "--dir", str(folder)],
+        check=True, timeout=60,
+    )
+    marker = json.loads((folder / "marker.json").read_text())
+    if (
+        marker["run_id"] != gate_run or marker["run_attempt"] != gate_attempt
+        or marker["source_sha256"] != SOURCE_SHA or marker["qa1"] != "PASS"
+        or marker["render_identity"] != render_identity()
+        or marker["tolerance"] not in (0, 1)
+        or not re.fullmatch(r"SHA256=[a-f0-9]{64}", marker["packet_hash"])
+    ):
+        raise ValueError("Gate receipt does not match the full render request")
+    with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+        print(f"tolerance={marker['tolerance']}", file=output)
+        print(f"packet_hash={marker['packet_hash']}", file=output)
+
 if __name__=="__main__":
     context()
-    p=argparse.ArgumentParser();p.add_argument("command",choices=["keygen","receive","mark-gate","wait-gate"]);p.add_argument("--shard",type=int,default=0);a=p.parse_args()
-    if a.command=="keygen":keygen(a.shard)
+    p=argparse.ArgumentParser();p.add_argument("command",choices=["config","keygen","receive","mark-gate","wait-gate"]);p.add_argument("--shard",type=int,default=0);a=p.parse_args()
+    if a.command=="config":config()
+    elif a.command=="keygen":keygen(a.shard)
     elif a.command=="receive":receive(a.shard)
     elif a.command=="mark-gate":mark_gate()
     else:wait_gate()
