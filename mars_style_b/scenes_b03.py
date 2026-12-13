@@ -330,8 +330,8 @@ def later(d,f,scene):
     elif scene=="SC09":
         q=local(f,1551,1661);zoom=.72-.18*ease(q);rise=170*ease(local(f,1606,1661));shift=rise*.32
         tower(world,101,754,780);equipment(world);platform(world,268,748,250)
-        booster(world,389,742-rise,500,steel_ship=True)
-        booster(world,389,242-rise,300,cone=True,steel_ship=True)
+        super_heavy(world,389,742-rise,500)
+        starship_upper(world,389,242-rise,300)
         stick(world,575,754,131,"watch",f)
         if f>=1606:plume(world,389,742-rise,742,q,1.45);vapor(world,389,749,q,1.4)
         yard(d,f,754+shift,zoom,shift);mapped_draw(d,world,754,zoom,shift,360,.57)
@@ -595,6 +595,49 @@ def space(d,f,mars=False):
     ang=1.12 if mars else .48;cx=130+140*t;cy=475-58*t
     transform_parts(d,ship,lambda xx,yy:(cx+xx*cos(ang)-yy*sin(ang),cy+xx*sin(ang)+yy*cos(ang)))
     if mars:d.line(cx-40,cy+20,cx-90,cy+49,1.2,C("A99883"))
+
+
+def super_heavy(d,x,base,h):
+    # Side elevation of the steel booster: a cylindrical stack with a flat
+    # mating ring at its top, not a second Starship nose or second set of flaps.
+    w=h*.142;top=base-h
+    stops=[(0,C("545D69")),(.10,C("85919C")),(.30,C("CBD0D5")),(.46,C("E6E9EB")),(.66,C("B0BAC4")),(.85,C("808B97")),(1,C("525D68"))]
+    d.rect(x-w/2-1,top,w+2,h-8,C("151D28"))
+    for (a,ca),(b,cb) in zip(stops,stops[1:]):
+        xx=x-w/2+w*a;ww=w*(b-a)
+        d.grad(xx,top,ww,h-9,ca,cb,mix(cb,C("818993"),.12),mix(ca,C("818993"),.12))
+    for k in range(1,19):
+        yy=top+k*(h-11)/19
+        d.rect(x-w/2,yy,w,.8,C("7F8995"));d.rect(x-w*.32,yy-1,w*.54,.5,C("CDD1D7"))
+    d.grad(x-w/2,top,w,7,C("333E4A"),C("75818D"),C("AAB1B7"),C("48515A"))
+    d.rect(x-w/2,base-27,w,6,C("424A54"))
+    for sg in (-1,1):
+        xx=x+sg*w*.5
+        # grid fins are dark rectangular planar lattice shapes, not wings
+        d.rect(xx-12,top+31,24,13,C("27313D"));d.rect(xx-10,top+33,20,9,C("66747E"))
+        for i in range(6):d.line(xx-10+i*4,top+33,xx-10+i*4,top+42,.9,C("202B36"))
+        d.line(xx-10,top+37.5,xx+10,top+37.5,.9,C("202B36"))
+    for j in range(5):
+        xx=x-w*.37+j*w*.185
+        d.poly([(xx-w*.067,base-9),(xx+w*.067,base-9),(xx+w*.087,base),(xx-w*.087,base)],C("59636D"))
+def starship_upper(d,x,base,h):
+    # Width matches booster exactly at the mating seam; clean silhouette.
+    w=500*.142;top=base-h;nose=h*.34
+    stops=[(0,C("4E5967")),(.14,C("8E9BA8")),(.40,C("D8DDE1")),(.58,C("EEF0F1")),(.80,C("9AA6B3")),(1,C("57616E"))]
+    for (a,ca),(b,cb) in zip(stops,stops[1:]):
+        d.grad(x-w*.5+w*a,top+nose,w*(b-a),h-nose,ca,cb,cb,ca)
+    for i in range(36):
+        a=i/36;b=(i+1)/36;ra=w*.5*sin(a*pi/2)**.80;rb=w*.5*sin(b*pi/2)**.80
+        for (u,ca),(v,cb) in zip(stops,stops[1:]):
+            p=[(x+(2*u-1)*ra,top+nose*a),(x+(2*v-1)*ra,top+nose*a),(x+(2*v-1)*rb,top+nose*b),(x+(2*u-1)*rb,top+nose*b)]
+            d.tri((p[0],p[1],p[2]),(ca,cb,cb));d.tri((p[0],p[2],p[3]),(ca,cb,ca))
+    for k in range(1,12):
+        yy=top+nose+k*(h-nose)/12
+        d.rect(x-w/2,yy,w,.85,C("78838F"))
+    for sg in (-1,1):
+        d.poly([(x+sg*w*.39,top+h*.30),(x+sg*w*.76,top+h*.43),(x+sg*w*.49,top+h*.51)],C("727E8A"))
+        d.poly([(x+sg*w*.47,base-h*.26),(x+sg*w*.92,base-h*.10),(x+sg*w*.70,base-h*.035),(x+sg*w*.47,base-h*.06)],C("7D8894"))
+    d.rect(x-w*.5,base-4,w,4,C("67727D"))
 
 receipts=[]
 valid=[s for s in shots if s["scene"]==a.scene]
