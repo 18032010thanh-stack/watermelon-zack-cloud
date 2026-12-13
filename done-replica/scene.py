@@ -309,7 +309,7 @@ def environment(b,t):
     b.poly([(-10,583),(39,579),(53,584),(40,593),(-10,604)],"#b68a50",15.5,1,"#3e3327",1)
     for x,y,col in [(35,565,"#4e6670"),(5,552,"#9d4935")]:
         b.rect(x-12,y,24,38,col,15,1,"#2b3337",1);b.ellipse(x,y,12,3,color(col,"#b4b7ad",.2),15.1,1,"#20252a",.7)
-def rocket(b,x,y,h,w,angle,paint,n=None,l=22,flame=0,t=0):
+def rocket(b,x,y,h,w,angle,paint,n=None,l=22,flame=0,t=0,gear=None):
     """All parts live in rocket-local space; base anchor is nozzle exit."""
     ca,sa=math.cos(angle),math.sin(angle)
     def pt(u,v):return (x+u*ca-v*sa,y+u*sa+v*ca)
@@ -366,8 +366,9 @@ def rocket(b,x,y,h,w,angle,paint,n=None,l=22,flame=0,t=0):
     if n:
         px,py=pt(0,-h*.45)
         b.text(px,py,n,max(9,w*(1.22 if n==7 else .86 if n in (5,6) else .48)),"#151a22" if paint!="blue" else "#ecedef",l+.5,angle=angle)
-    if paint=="white" and n==6 and flame<.2:
-        # The reusable capsule has independent landing struts.
+    if paint=="white" and n==6 and (gear if gear is not None else (flame<.2 or 27.82<=t<28.50)):
+        # Landing struts stay deployed during powered touchdown; hoisting
+        # explicitly retracts them instead of changing identity.
         for side in (-1,1):
             line([(side*hw*.75,-h*.25),(side*hw*1.43,-h*.035),(side*hw*1.72,0)],"#33383e",3.0,l+.48)
             line([(side*hw*.75,-h*.25),(side*hw*1.43,-h*.035)],"#a8adb0",1.0,l+.49)
@@ -442,13 +443,39 @@ def actor(b,pos,p,name,flip=1,clip=False,scale=1,rotation=0):
 ACT=[
 (0,(281,653),"work"),(.55,(280,653),"stand"),(1.5,(279,653),"stand"),(2.7,(276,653),"crouch"),(3.12,(290,653),"recoil"),(3.6,(273,653),"work"),(4.5,(278,653),"stand"),(5.55,(278,653),"recoil"),(6,(293,653),"crouch"),(6.7,(245,653),"work"),(7.2,(271,653),"stand"),(8.2,(275,653),"recoil"),(9,(271,653),"crouch"),(10,(275,653),"stand"),(11.6,(311,653),"fall"),(12.2,(259,653),"crouch"),(13.1,(243,653),"work"),(13.9,(170,495),"climb"),(14.4,(168,436),"ride"),(17.1,(303,653),"fall"),(17.6,(284,653),"crouch"),(18.2,(252,653),"work"),(19.1,(168,427),"climb"),(20.4,(168,381),"ride"),(23.9,(269,650),"hang"),(24.2,(250,653),"work"),(25.7,(168,333),"climb"),(25.95,(168,333),"ride"),(28.4,(168,333),"ride"),(29.1,(168,333),"climb"),(30.0,(168,-28),"ride"),(31.4,(168,-28),"ride")]
 PERF=[(0,(337,641),"inspect"),(1.4,(346,641),"work"),(2.8,(345,641),"stand"),(3.2,(354,641),"recoil"),(4,(350,641),"crouch"),(5.3,(353,641),"stand"),(6,(366,641),"recoil"),(6.9,(349,641),"stand"),(8.5,(350,641),"work"),(10.5,(351,641),"stand"),(11.6,(365,641),"recoil"),(12.4,(350,641),"crouch"),(13.6,(350,641),"stand"),(15.3,(350,641),"work"),(17.2,(356,641),"recoil"),(18.3,(350,641),"stand"),(19.5,(352,641),"crouch"),(20.9,(350,641),"stand"),(23.2,(357,641),"recoil"),(24.4,(350,641),"work"),(25.8,(350,641),"stand"),(27.6,(354,641),"crouch"),(29.5,(350,641),"work"),(31.4,(350,641),"stand"),(32.3,(353,641),"recoil"),(36.8,(350,641),"stand")]
+# Engine state is the sole emission authority. The same intervals govern
+# flame and the birth of smoke. Each interval owns an independent trail;
+# a coast/ejection/reentry gap can never generate a connecting ribbon.
+ENGINE_INTERVALS={
+    3:((7.07,8.15),(8.86,11.40)),
+    4:((14.32,16.30),),
+    5:((19.90,21.35),),
+    6:((25.67,26.77),(27.82,28.47)),
+}
+def emission_intervals(d):
+    return ENGINE_INTERVALS.get(d["n"],((d["start"],d["end"]),))
+def engine_level(d,t):
+    for a,e in emission_intervals(d):
+        if a<=t<e:
+            # Preserve the first ignition ramp; coast/relight and landing
+            # use a short ramp at the physically distinct second ignition.
+            f=smooth((t-a)/.12)
+            if d["n"]==6 and e==28.47:f*=1-smooth((t-28.40)/.07)
+            return f
+    return 0.
+def emission_history(d,t):
+    return [(a,min(t,e),e) for a,e in emission_intervals(d) if a<t]
 def smoke(b,d,t):
     if t<d["start"]:return
     if d["n"]==7:
         final_plume(b,d,t);return
-    after=max(0,t-d["end"])
-    if after>1.9:return
-    end=min(t,d["end"]);start=max(d["start"],end-3.8)
+    for a,end,e in emission_history(d,t):
+        smoke_segment(b,d,t,a,end,e)
+def smoke_segment(b,d,t,begin,end,cutoff):
+    after=max(0,t-cutoff)
+    lifetime=1.9 if d["n"] in (1,2) else (2.3 if d["n"]==6 else 1.35)
+    if after>lifetime:return
+    start=max(begin,end-3.8)
     if end<=start:return
     q=Brush(b.c);count=max(2,min(210,math.ceil((end-start)/.018)))
     samples=[]
@@ -458,9 +485,14 @@ def smoke(b,d,t):
         wy+=age*2+math.cos(a)*7
         sx,sy=projection(t,wx,wy)
         r=clamp((6+d["width"]*.10+age*6.2)*b.z,2.1,27)
+        if d["n"]>=3:
+            # Old plume drifts away from the vehicle rather than remaining a
+            # rigid path. This does not generate new centers after cutoff.
+            sx+=math.sin(at*3.3+age*.9)*min(9,age*2.5)
+            sy-=min(12,age*3.4)
         if samples and math.hypot(sx-samples[-1][0],sy-samples[-1][1])<max(1.4,r*.32):continue
         samples.append((sx,sy,r,age,at))
-    fade=1-smooth(after/1.9);dense=[]
+    fade=1-smooth(after/lifetime);dense=[]
     # Adaptive sub-sampling maintains spatial continuity even during a
     # very fast fall or camera reframe. Preserve the original centerline.
     for a,c in zip(samples,samples[1:]):
@@ -481,8 +513,9 @@ def smoke(b,d,t):
     for a,c in zip(edges,edges[1:]):
         x,y,nx,ny,age,at=a;u,v,mx,my,ag2,at2=c
         op=fade*clamp(1-(age+ag2)*.5/5.8)
-        q.poly([(x+nx,y+ny),(u+mx,v+my),(u-mx,v-my),(x-nx,y-ny)],"#97999f",18.58,.36*op)
-        q.poly([(x+nx*.64,y+ny*.64),(u+mx*.64,v+my*.64),(u-mx*.64,v-my*.64),(x-nx*.64,y-ny*.64)],"#b5b6bb",18.59,.34*op)
+        trail_gain=1 if d["n"] in (1,2) else .58
+        q.poly([(x+nx,y+ny),(u+mx,v+my),(u-mx,v-my),(x-nx,y-ny)],"#97999f",18.58,.36*op*trail_gain)
+        q.poly([(x+nx*.64,y+ny*.64),(u+mx*.64,v+my*.64),(u-mx*.64,v-my*.64),(x-nx*.64,y-ny*.64)],"#b5b6bb",18.59,.34*op*trail_gain)
     stride=max(1,math.ceil(len(dense)/105));last=None
     for i in range(0,len(dense),stride):
         x,y,r,age,at=dense[i]
@@ -494,9 +527,9 @@ def smoke(b,d,t):
         q.cloud(x,y,r,"#c7c7c8",18.72,.76*op,at*75+d["n"]*93)
     # A broad, localized ignition wash; scale with nozzle rather than
     # creating a cloud across the whole sky.
-    age=t-d["start"]
-    if 0<=age<=1.5:
-        x0,y0,_=flight(d,d["start"]);f=1-smooth(age/1.5)
+    age=t-begin
+    if 0<=age<=1.5 and t<cutoff:
+        x0,y0,_=flight(d,begin);f=1-smooth(age/1.5)
         intensity=smooth(age/.09)
         for j in range(9):
             r=(9+min(age,.9)*15+j*.4)*(1+.12*math.sin(j*3))
@@ -650,7 +683,99 @@ def stack(b,t,x,y,a,flame=0):
     # Dark interstage assembly, independently shaded.
     b.poly([(top[0]-31*ca,top[1]-31*sa),(top[0]+31*ca,top[1]+31*sa),
             (top[0]+21*ca+18*sa,top[1]+21*sa-18*ca),(top[0]-21*ca+18*sa,top[1]-21*sa-18*ca)],"#35383e",22.8)
-    return rocket(b,*top,305,48,a,"white",6,l=23,t=t)
+    return rocket(b,*top,305,48,a,"white",6,l=23,t=t,gear=False)
+
+# Measured design-plane anchors from F855-F903. A persistent landed #6
+# is independent of the two silver booster components. Time is frame-based
+# so the short crane moves are not shifted by decimal seconds.
+def frame_track(frame,seq):
+    return curve_keys(frame,[(f,tuple(p)) for f,p in seq])
+def assembly6_7_state(frame):
+    if frame<855 or frame>=930:return None
+    if frame<858:phase="LANDED_6"
+    elif frame<878:phase="LOWER_7_HOIST"
+    elif frame<888:phase="UPPER_7_HOIST"
+    elif frame<891:phase="JOINED_7_STANDING_6"
+    elif frame<900:phase="HOIST_6"
+    else:phase="DOCKED"
+    return dict(phase=phase,capsules=1,lower_visible=frame>=858,
+                upper_visible=frame>=878,joined=frame>=888,
+                capsule_docked=frame>=900)
+def silver_section(b,x,y,h,w,lower):
+    # Separate meshes, steel highlights, panel rings and lifting cap.
+    # Geometry matches the booster silhouette, not a scaled complete rocket.
+    hw=w/2;l=22.0;top=y-h
+    b.rect(x-hw,top,w,h,"#c6c9cc",l,1,"#424950",.8)
+    for k in range(24):
+        u=k/24;v=(k+.5)/24
+        light=.28+.72*math.exp(-((v-.43)/.34)**2)
+        b.rect(x-hw+u*w,top,w/24+.07,h,color("#555c63","#ebebed",light),l+.02)
+    for y0 in (top+h*.07,top+h*.32,top+h*.64,y-h*.06):
+        b.line([(x-hw,y0),(x+hw,y0)],"#777e84",.55,l+.04,.75)
+    b.ellipse(x,top,hw,max(1,w*.10),"#73797e",l+.06,1,"#40474c",.65)
+    if lower:
+        b.text(x,top+h*.48,"7",max(9,w*.98),"#151a22",l+.13)
+        b.poly([(x-hw*.62,y),(x+hw*.62,y),(x+hw*.44,y+3),(x-hw*.44,y+3)],"#444b52",l+.07)
+    else:
+        b.poly([(x-hw,top),(x-hw*.72,top-w*.26),(x+hw*.72,top-w*.26),(x+hw,top)],"#3d444b",l+.07)
+    return (x,top)
+def hoist_line(b,x,top_y,end_y=20):
+    b.line([(x,end_y),(x,top_y-6)],"#969c9f",.75,23.1,.73)
+    b.line([(x-3,top_y-8),(x,top_y-4),(x+4,top_y-8)],"#bba15b",1.3,23.15,.9)
+def assemble6_7(b,t,frame):
+    q=Brush(b.c);z=b.z
+    # #6 at touchdown, then still upright until its own hoist.
+    # first key exactly matches end of previous flight. Final key
+    # exactly matches stack's capsule nozzle at the canonical dock.
+    final_x,final_y=frame_track(frame,[(900,(220,580)),(906,(216,585)),(930,(210,580))])
+    booster_h=635*z;bw=100*z
+    caps=frame_track(frame,[
+       (855,(242,667,397*camera(28.5)[0],53*camera(28.5)[0])),
+       (859,(236,654,300,41)),(864,(236,662,300,41)),
+       (870,(250,684,245,34)),(876,(263,704,178,25)),
+       (879,(264,710,170,24)),(882,(265,714,170,24)),
+       (888,(264,720,151,22)),(890,(264,711,151,22)),
+       (891,(265,601,151,22)),(894,(257,293,157,23)),
+       (897,(228,282,132,21)),(900,(220,580-635*camera(30)[0],305*camera(30)[0],48*camera(30)[0]))])
+    phase=assembly6_7_state(frame)
+    # Lower section drops beside capsule; top section remains separate
+    # until the matching seam at F888. Join geometry shares a nozzle anchor.
+    if phase["joined"]:
+        bx,by=frame_track(frame,[(888,(228,602)),(891,(228,604)),
+                 (894,(229,612)),(897,(223,607)),(900,(220,580)),
+                 (906,(216,585)),(930,(210,580))])
+        # The exact same complete booster geometry used in subsequent flight.
+        wx,wy=world(t,bx,by)
+        joined_top=rocket(b,wx,wy,635,100,0,"booster",7,l=22,t=t)
+    elif phase["lower_visible"]:
+        bx,by,bh,bwidth=frame_track(frame,[
+          (858,(190,-65,170,42)),(859,(190,166,168,42)),
+          (864,(185,496,172,42)),(870,(207,554,163,34)),
+          (876,(225,575,170,30)),(879,(226,585,174,32)),
+          (882,(228,614,190,35)),(885,(229,611,174,34)),
+          (888,(228,602,635*.62*camera(29.6)[0],100*camera(29.6)[0]))])
+        lowtop=silver_section(q,bx,by,bh,bwidth,True)
+        if phase["upper_visible"]:
+            ux,uy,uh,uw=frame_track(frame,[
+                 (878,(226,-25,95,32)),(879,(226,44,95,32)),
+                 (882,(228,334,107,35)),(885,(229,425,105,34)),
+                 (888,(228,602-635*.62*camera(29.6)[0],635*.38*camera(29.6)[0],100*camera(29.6)[0]))])
+            silver_section(q,ux,uy,uh,uw,False);hoist_line(q,ux,uy-uh)
+        else:hoist_line(q,*lowtop)
+    if phase["capsule_docked"]:
+        wx,wy=world(t,bx,by)
+        top=world(t,bx,by-635*z)
+        ca=rocket(b,*top,305,48,0,"white",6,l=23,t=t,gear=False)
+        # Interstage ring kept visible between the independently joined pieces.
+        q.poly([(bx-bw*.31,by-booster_h),(bx+bw*.31,by-booster_h),
+                (bx+bw*.21,by-booster_h-18*z),(bx-bw*.21,by-booster_h-18*z)],"#35383e",22.8)
+        hoist_line(q,bx,by-booster_h-305*z,35)
+        return ca
+    sx,sy,h,w=caps;cx,cy=world(t,sx,sy)
+    top=rocket(b,cx,cy,h/z,w/z,0,"white",6,l=23,t=t,gear=frame<891)
+    if frame>=891:hoist_line(q,sx,sy-h,35)
+    return top
+
 def assemble(frame):
     t=frame/FPS;z,fx,fy=camera(t)
     c=Canvas();backdrop(c,t,z,fx,fy);b=Brush(c,z,fx,fy)
@@ -671,14 +796,10 @@ def assemble(frame):
     top=None;launch=None
     if active:
         d=active;x,y,a=flight(d,t);launch=(x,y,a)
-        f=smooth((t-d["start"])/.12)
+        f=engine_level(d,t)
         if d["n"]==7:
             top=stack(b,t,x,y,a,f)
         else:
-            if d["n"]==6 and 26.77<t<27.82:f=0
-            if d["n"]==5 and t>=21.35:f=0
-            if d["n"]==4 and t>=16.30:f=0
-            if d["n"]==3 and 8.15<t<8.86:f=0
             rapid=(d["n"]==3 and 8.10<t<8.85) or (d["n"]==6 and (25.8<t<26.25 or 27.85<t<28.35))
             if rapid:
                 for delay,opacity in [(2/30,.11),(1/30,.21)]:
@@ -691,16 +812,7 @@ def assemble(frame):
         d=future;start={1:0,2:3.55,3:6.50,4:11.85,5:17.72,6:23.90,7:28.42}[d["n"]]
         if t>=start:
             if d["n"]==7:
-                if t<29.8:
-                    # Hoist the seventh booster beside the returned capsule.
-                    u=smooth((t-28.42)/1.20)
-                    top=rocket(b,168,629-245*u,635,100,0,"booster",7,t=t)
-                    sx=mix(168+185,168,smooth((t-29.45)/.40))
-                    sy=mix(629,629-635-245,smooth((t-29.2)/.60))
-                    top=rocket(b,sx,sy,305,48,0,"white",6,l=23,t=t)
-                else:
-                    sx,sy=curve_keys(t,[(29.8,(216,585)),(30.5,(209,580)),(31,(210,580))])
-                    wx,wy=world(t,sx,sy);top=stack(b,t,wx,wy,0,0)
+                top=assemble6_7(b,t,frame)
             else:
                 # The vehicle parts descend on the crane rather than uniformly
                 # stretching the entire silhouette.
@@ -716,16 +828,16 @@ def assemble(frame):
     if 16.05<=t<16.52:
         sx,sy,rot=curve_keys(t,[(16.05,(245,353,.0)),(16.23,(282,424,1.4)),(16.38,(317,535,1.8)),(16.52,(323,626,1.58))])
         apos=world(t,sx,sy);ap=POSES["fall"]
-    if (19.65<=t<21.34) or (25.45<=t<28.48) or t>=29.85:
+    if (19.65<=t<21.34) or (25.45<=t<28.50) or t>=29.0:
         visible=False
     if 21.34<=t<21.57:
         sx,sy,rot=curve_keys(t,[(21.34,(403,431,0)),(21.45,(423,440,.8)),(21.57,(307,458,-.3))])
         apos=world(t,sx,sy);ap=POSES["fall"]
     if 21.57<=t<=24.0:
         apos=parachute(b,t);ap=POSES["hang"] if t<23.93 else POSES["work"];visible=True
-    if t>=28.6 and t<34.4:
+    if t>=29.3 and t<34.4:
         # The lower service gantry is in front of the assembled booster.
-        u=smooth((t-28.6)/.8);gx=93;bottom=633;top_y=bottom-335*u;w=44
+        u=smooth((t-29.3)/.5);gx=93;bottom=633;top_y=bottom-335*u;w=44
         for k in range(6):
             yy=bottom-(bottom-top_y)*k/6;yt=bottom-(bottom-top_y)*(k+1)/6
             b.line([(gx,yy),(gx+w,yt),(gx+w,yy),(gx,yt)],"#8b8980",1.4,23.5,.91)
@@ -737,9 +849,13 @@ def assemble(frame):
         rocket(q,sx,sy,18,3.0,a,"white",None,l=23,flame=.7,t=t)
         q.glow(sx,sy,26,"#f9c87a",24,.25)
     labels=[]
+    if 855<=frame<867 and top:
+        # Rider emerges onto the landed capsule and climbs up before the hoist.
+        visible=True;apos=(top[0],top[1]+32/z);ap=POSES["climb"];ascale=.61
+    elif 867<=frame<900:visible=False
     if visible:
         labels.append(actor(b,apos,ap,"ACTION TAKER",flip=1,rotation=rot,scale=ascale))
-    elif t>=29.85 and t<33.6 and top:
+    elif t>=30.0 and t<33.6 and top:
         labels.append((top[0],top[1]-35,"ACTION TAKER"))
     if t<=6.1:
         early=[(0,(337,641),"check"),(.5,(337,646),"check"),(1,(347,656),"check"),(1.5,(360,653),"check"),(2,(365,645),"check"),(2.5,(366,639),"check"),(2.9,(372,634),"check"),(3.0666667,(373,634),"check"),(3.5,(474,630),"crouch"),(4,(469,635),"crouch"),(4.5,(420,640),"crouch"),(5,(350,652),"reach"),(5.5,(351,640),"crouch"),(5.7333333,(355,627),"recoil"),(6,(401,641),"recoil"),(6.1,(408,642),"recoil")]
@@ -750,7 +866,7 @@ def assemble(frame):
     pp["near_hand"]=(pp["near_hand"][0]+1.5*math.sin(t*4),pp["near_hand"][1]+1.5*math.sin(t*3.2))
     labels.append(actor(b,ppos,pp,"PERFECTIONIST",flip=1,clip=True))
     reflect(c,list(c.commands[begin:]),2*fy)
-    if frame in FLASH_ALPHA:c.overlay("#b8b4b0",FLASH_ALPHA[frame],layer=67)
+    if frame in FLASH_ALPHA and frame!=859:c.overlay("#b8b4b0",FLASH_ALPHA[frame],layer=67)
     placed=[]
     for x,y,txt in labels:
         sx,sy=b.p(x,y)
@@ -768,7 +884,7 @@ def assemble(frame):
         lb.rect(xx-width/2,yy-9,width,18,"#080a0f",70,.85)
         lb.text(xx,yy,txt,size,"#f4f4f5",71)
     if t>=36.35:c.overlay("#000000",smooth((t-36.35)/.45))
-    return c,dict(frame=frame,t=t,camera=[z,fx,fy],active=active["n"] if active else None,actors=[list(apos),list(ppos)],commands=len(c.commands))
+    return c,dict(frame=frame,t=t,camera=[z,fx,fy],active=active["n"] if active else None,assembly=assembly6_7_state(frame),engine=engine_level(active,t) if active else 0.,actors=[list(apos),list(ppos)],commands=len(c.commands))
 def main():
     args=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else sys.argv[1:]
     a=argparse.ArgumentParser();a.add_argument("--frames");a.add_argument("--start",type=int,default=0);a.add_argument("--end",type=int,default=COUNT);a.add_argument("--width",type=int,default=1440);a.add_argument("--samples",type=int,default=32);a.add_argument("--threads",type=int,default=4);a.add_argument("--out",required=True);ns=a.parse_args(args)
