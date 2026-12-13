@@ -143,7 +143,7 @@ def reflect(im,objects,gain=.56):
     out[g:g+n,:,3]=(out[g:g+n,:,3]*fade[:,None]).astype(np.uint8)
     refl=Image.fromarray(out)
     im.alpha_composite(refl.filter(ImageFilter.GaussianBlur(.6*S)))
-def tower(d,x=184,top=329,bottom=GROUND-7):
+def tower(d,x=184,top=329,bottom=GROUND-7,retract=0):
     l=x-41;r=x+41; steel=(103,108,125,255);dim=(48,54,72,255);hi=(153,157,167,255)
     for xx in (l-5,l,r,r+5):
         d.line((xx,top,xx,bottom),fill=dim if xx in (l-5,r+5) else steel,width=2)
@@ -163,10 +163,11 @@ def tower(d,x=184,top=329,bottom=GROUND-7):
     # A narrow access ladder, cable, retracting arm and counterweight.
     for xx in (l+10,l+24):d.line((xx,top+12,xx,bottom-5),fill=(134,138,152,255),width=1)
     for y in range(top+15,bottom,13):d.line((l+10,y,l+24,y),fill=(108,113,129,255),width=1)
-    d.line((r+6,top+72,340,top+72),fill=steel,width=3)
-    d.line((r+6,top+72,304,top+119),fill=dim,width=2)
-    d.line((339,top+72,339,top+130),fill=steel,width=1)
-    d.rectangle((335,top+130,343,top+139),fill=AMBER)
+    end=340-85*smooth(retract)
+    d.line((r+6,top+72,end,top+72),fill=steel,width=3)
+    d.line((r+6,top+72,max(r+6,end-36),top+119),fill=dim,width=2)
+    d.line((end-1,top+72,end-1,top+130),fill=steel,width=1)
+    d.rectangle((end-5,top+130,end+3,top+139),fill=AMBER)
     d.rectangle((l-12,bottom-4,r+12,bottom+7),fill=(73,76,91,255))
     for xx in (l+4,r-4):d.line((xx,top+3,xx,bottom),fill=(140,145,159,255),width=1)
     for y in range(top+24,bottom-15,71):
@@ -383,7 +384,8 @@ def trail_layer(f,n):
 def stage_scene(f):
     # Complete timeline: 1800 frames at 30 fps. All time-driven effects deterministic.
     t=f/30;im=base_world().copy();obj=layer();d=D(obj)
-    tower(d);equipment(d)
+    retract=(f-790)/70 if 782<=f<882 else 1 if f>=882 else 0
+    tower(d,retract=retract);equipment(d)
     number=1 if f<339 else 2 if f<561 else 3 if f<782 else 4
     failed=0 if f<228 else 1 if f<450 else 2 if f<671 else 3
     success=f>=1336
@@ -459,10 +461,7 @@ def stage_scene(f):
         for i in range(3):
             pulse=.5+.5*math.sin((f-782)*.14+i*1.7)
             d.ellipse((506+i*7,830,509+i*7,833),fill=mix((48,94,79),GREEN,pulse))
-        # Retracting access arm: draw a visible compact sliding rail.
-        q=smooth((f-790)/70)
-        d.line((231,401,340-85*q,401),fill=(146,151,163,255),width=3)
-        d.rectangle((336-85*q,397,343-85*q,405),fill=(212,168,80,255))
+        # The access arm is animated by tower(), not redrawn over a static arm.
     if rocket_on:
         rocket_base-=lift
         if flight and fire:exhaust(obj,rx,rocket_base,angle,elapsed,strength,rs,floor=GROUND)
@@ -497,11 +496,11 @@ def stage_scene(f):
         if rocket_on:shift=max(0,382-(rocket_base-({"full":385,"upper":126,"lower":261}[part])*rs))
         else:shift=270 if 671<=f<782 else 0
         im=shift_camera(im,min(360,shift))
-    im=crop_camera(im,zoom,panx,pany)
-    hud(im,f,title,sub,failed,success,number if not success else 0,end=f>=1773)
-    # A small nameplate anchored over the lead character in pad scenes.
+    # Nameplate is attached to the world before camera transform, not the HUD.
     if not flight and f<1336:
         d=D(im);d.rounded_rectangle((413,755,503,773),radius=2,fill=(9,12,22,235));txt(d,458,764,"ELON MUSK",10,WHITE)
+    im=crop_camera(im,zoom,panx,pany)
+    hud(im,f,title,sub,failed,success,number if not success else 0,end=f>=1773)
     return im.convert("RGB")
 @lru_cache(maxsize=2)
 def earth_disk(orbit):
