@@ -1,0 +1,137 @@
+name: Done replica R06 selective patch candidate
+on:
+  push:
+    branches: [done-is-better-replica-20261213]
+    paths: ['done-replica/RENDER_PATCH_APPROVED.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: done-replica-patch-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/done-is-better-replica-20261213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      source_hash: ${{ steps.plan.outputs.source_hash }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 ops/render-control-v10/VERIFY_SOURCE.py
+          sha256sum -c <<'LOCK'
+          74d4aa7ef0ed72ef3401d9a11a1622033586c11e0041354d55772ddcf789092c  discipline-stair/canvas.py
+          b19dfbc000dcf2744fdad4761281b4ea592e19923d21c3cc953bd164f3e66560  discipline-stair/motion.py
+          22a39068e7c7f0974f2ad07d3d334f8673530f4fca767454a8aaf8452e443f1e  discipline-stair/props.py
+          6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31  discipline-stair/render.py
+          bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365  discipline-stair/stage.py
+          LOCK
+          python3 done-replica/patch_delivery.py plan
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify source and render request
+        env:
+          SOURCE_HASH: ${{ needs.plan.outputs.source_hash }}
+        run: |
+          python3 ops/render-control-v10/VERIFY_SOURCE.py
+          python3 - <<'PY'
+          import hashlib,os
+          from pathlib import Path
+          a=Path('done-replica/scene.py').read_bytes();b=Path('done-replica/native_fx.py').read_bytes()
+          assert hashlib.sha256(a+b'\0'+b).hexdigest()==os.environ['SOURCE_HASH']
+          PY
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Install verified Blender
+        timeout-minutes: 8
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+        run: bash ops/render-control-v10/runtime/setup-blender.sh
+      - name: Native 1440p / 32-sample render, verified shard encoding
+        timeout-minutes: 95
+        env:
+          START: ${{ matrix.start }}
+          END: ${{ matrix.end }}
+          SHARD: ${{ matrix.id }}
+          SOURCE_HASH: ${{ needs.plan.outputs.source_hash }}
+        run: |
+          blender -b -t 4 --python-exit-code 1 --python done-replica/scene.py -- --start "$START" --end "$END" --width 1440 --samples 32 --out frames
+          mkdir -p delivery
+          python3 - <<'PY'
+          import json,hashlib,os,struct,shutil
+          from pathlib import Path
+          m=json.loads(Path('frames/manifest.json').read_text());a=int(os.environ['START']);b=int(os.environ['END'])
+          assert [r['frame'] for r in m]==list(range(a,b))
+          for r in m:
+              p=Path('frames/frame_%06d.png'%r['frame']);data=p.read_bytes()
+              assert data[:8]==bytes.fromhex('89504e470d0a1a0a') and struct.unpack('>II',data[16:24])==(1440,2560)
+              assert hashlib.sha256(data).hexdigest()==r['sha256']
+              if r['frame'] in (a,(a+b)//2,b-1): shutil.copyfile(p,Path('delivery')/p.name)
+          receipt=dict(sha=os.environ['GITHUB_SHA'],source_sha256=os.environ['SOURCE_HASH'],run_id=os.environ['GITHUB_RUN_ID'],run_attempt=os.environ['GITHUB_RUN_ATTEMPT'],shard=os.environ['SHARD'],start=a,end=b,width=1440,height=2560,fps=30,samples=32,frames=m)
+          Path('delivery/receipt.json').write_text(json.dumps(receipt,indent=2))
+          PY
+          ffmpeg -v error -y -framerate 30 -start_number "$START" -i frames/frame_%06d.png -frames:v "$((END-START))" -c:v libx264 -preset slow -crf 16 -vf 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p' -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -bsf:v 'h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=0' -video_track_timescale 90000 -movflags +faststart+write_colr delivery/segment.mp4
+          ffmpeg -v error -xerror -i delivery/segment.mp4 -f null -
+          python3 - <<'PY'
+          import json,hashlib,subprocess
+          from pathlib import Path
+          p=Path('delivery/receipt.json');r=json.loads(p.read_text());v=Path('delivery/segment.mp4')
+          s=json.loads(subprocess.check_output(['ffprobe','-v','error','-count_frames','-show_streams','-of','json',str(v)]))['streams'][0]
+          assert int(s['nb_read_frames'])==r['end']-r['start'] and (s['width'],s['height'],s['r_frame_rate'])==(1440,2560,'30/1')
+          r.update(status='TECHNICAL_PASS',segment_sha256=hashlib.sha256(v.read_bytes()).hexdigest(),segment_bytes=v.stat().st_size,ffprobe=s);p.write_text(json.dumps(r,indent=2))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: done-r06-patch-shard-${{ matrix.id }}-attempt${{ github.run_attempt }}
+          path: delivery/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+  assemble:
+    needs: [plan,render]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify FFmpeg and exact timestamp bitstream filter
+        timeout-minutes: 7
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -q
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -hide_banner -bsfs | grep -Fx setts
+          ffprobe -version
+      - name: Reuse proven unchanged shards and verify all decoded frames
+        run: python3 done-replica/patch_delivery.py assemble
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: done-r06-patch-candidate-attempt${{ github.run_attempt }}
+          path: delivery/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
