@@ -14,7 +14,16 @@ def manifest():
 def entry_for(kind):
     d=manifest()["vehicles"][kind]
     required=["visual_qa","provenance_qa","rights_qa","wheel_qa","import_qa"]
-    if d.get("status")!="ASSET_READY" or not all(d.get(k)=="PASS" for k in required):
+    release_ok=d.get("status")=="ASSET_READY" and all(d.get(k)=="PASS" for k in required)
+    # Explicit candidate mode is only for isolated preview workflows.
+    # Release planning must reject CANDIDATE_BUNDLE_QA_ONLY manifests.
+    qa_only=(os.environ.get("BUILT_R03_CANDIDATE_QA")=="1"
+        and d.get("status")=="CANDIDATE_BUNDLE_QA_ONLY"
+        and d.get("import_qa")=="PASS"
+        and d.get("provenance_qa")=="PASS_SOURCE_SCREENING"
+        and d.get("rights_qa")=="PASS_CC_BY_4_0_DECLARED"
+        and d.get("wheel_qa")=="GEOMETRY_AND_PIVOT_PASS_MOTION_PENDING")
+    if not release_ok and not qa_only:
         raise RuntimeError("R03_ASSET_BLOCKED: "+kind+" missing reviewed acceptance")
     if d.get("public_artifact_redistribution") is not True:
         raise RuntimeError("R03_ASSET_BLOCKED: public GitHub artifact rights not cleared")
