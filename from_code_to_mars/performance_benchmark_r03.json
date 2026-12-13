@@ -1,0 +1,64 @@
+{
+  "status": "measured_preview_performance_not_final_approval",
+  "scene": "SC06",
+  "resolution": [
+    720,
+    1280
+  ],
+  "nominal_samples": 16,
+  "engine": "CYCLES",
+  "r02": {
+    "run": 49131331157,
+    "commit": "4f013a6828e1d85ecd0359b43b17f30c8b5008ae"
+  },
+  "r03": {
+    "run": 49132011424,
+    "source_commit": "871262e5beee5b988daa3d0eea27ea50c4522cb9"
+  },
+  "frames": [
+    {
+      "frame": 886,
+      "r02_seconds": 21.81,
+      "r03_seconds": 13.38,
+      "r02_artifact": 16683342225,
+      "r03_artifact": 16684235239
+    },
+    {
+      "frame": 980,
+      "r02_seconds": 110.47,
+      "r03_seconds": 54.57,
+      "r02_artifact": 16683273493,
+      "r03_artifact": 16684165497
+    },
+    {
+      "frame": 1050,
+      "r02_seconds": 102.41,
+      "r03_seconds": 41.26,
+      "r02_artifact": 16683477659,
+      "r03_artifact": 16683518614
+    }
+  ],
+  "mean_r02_seconds": 78.23,
+  "mean_r03_seconds": 36.40333333333333,
+  "reduction_percent": 53.4658,
+  "changes": [
+    "continuous bounded smoke trail replaces 30 overlapping airborne volumes",
+    "12 larger ground vapor volumes instead of 18",
+    "adaptive threshold .035; persistent scene data",
+    "camera reframing; moon not cropped"
+  ],
+  "qa": {
+    "image_sha256": "verified",
+    "image_dimensions": "verified",
+    "visual_review": "R03 eliminates discrete smoke beads and title overlap; trail still too uniform, final full-resolution motion/quality not approved",
+    "audio": "blocked by NCS HTTP 403"
+  },
+  "execution": {
+    "all_shot_gate_max_parallel": 9,
+    "full_planner_default_parallel": 20,
+    "full_render_dispatched": false,
+    "recovery_run": 49131907721,
+    "recovery_result": "3/3 successful",
+    "reuse_rule": "reuse only verified matching revision artifacts, no repeat of completed jobs"
+  }
+}
