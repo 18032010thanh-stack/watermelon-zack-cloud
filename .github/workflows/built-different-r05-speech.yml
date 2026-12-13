@@ -1,4 +1,4 @@
-name: BUILT DIFFERENT R05 - native WILLFORGE speech layers
+name: BUILT DIFFERENT R05 - native WILLFORGE speech layers (baseline fix)
 on:
   push:
     branches: [from-code-to-mars-20261213]
@@ -9,7 +9,7 @@ permissions:
   actions: read
 concurrency:
   group: built-different-r05-speech
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   native-speech:
     if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/from-code-to-mars-20261213'
