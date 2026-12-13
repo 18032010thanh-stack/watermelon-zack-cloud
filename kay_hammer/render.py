@@ -172,7 +172,8 @@ class Character:
             hip_y=mix(hip_y,F+39,pickup);lean=mix(lean,63,pickup)
         if fall>.01:hip_y=mix(hip_y,F+19,fall);lean=mix(lean,-83,fall)
         hip=Vector((x,hip_y));shoulder=hip+Vector((70*sin(radians(lean)),70*cos(radians(lean))))
-        head=shoulder+Vector((22*sin(radians(lean*.65)),22*cos(radians(lean*.65))))
+        neck=[26,22,26,25][i]
+        head=shoulder+Vector((neck*sin(radians(lean*.65)),neck*cos(radians(lean*.65))))
         joints={}
         stride=mix(87,136,gait);stance=mix(.64,.49,gait)
         for j,prefix in enumerate(('near','far')):
@@ -310,7 +311,7 @@ class Lane:
         disk('lane label dot',80,y+h-24,6,COLORS[i],30)
         bpy.context.view_layer.update()
         self.rank=text_obj('rank',' ',self.label.location.x+self.label.dimensions.x+17,y+h-33,17,'#F1F2F5',30,maxw=100)
-        self.caption=text_obj('story caption',' ',95,top-36,18,'#DADDE4',22,maxw=285)
+        self.caption=text_obj('story caption',' ',95,top-65,18,'#DADDE4',22,maxw=285)
         self.flash=rect('override flash',54,y+5,972,h-57,'#F3F3EA',15.5);self.flash.hide_render=True
         self.lastcaption=None
     def update(self,t):
