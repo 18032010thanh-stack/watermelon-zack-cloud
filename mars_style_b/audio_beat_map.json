@@ -1,0 +1,245 @@
+{
+  "status": "measured transient candidates; not listening-verified",
+  "track": "Fearless Funk Original",
+  "source_sha256": "4f0d3a67682563bcb50661287a13e069b9393f531e062826f55918247ff5c8aa",
+  "excerpt": [
+    0,
+    60
+  ],
+  "sample_rate": 22050,
+  "method": "STFT positive log-magnitude spectral flux maximum within +/-0.20s of each planned event; 25-100 Hz RMS for bass entry",
+  "phase_candidates": [
+    {
+      "range": [
+        0,
+        14.7
+      ],
+      "seconds": 0.439
+    },
+    {
+      "range": [
+        14.7,
+        27.5
+      ],
+      "seconds": 0.447
+    },
+    {
+      "range": [
+        29.5,
+        59
+      ],
+      "seconds": 0.21
+    }
+  ],
+  "bass_entry": {
+    "rising_interval_s": [
+      29.34,
+      29.45
+    ],
+    "ignition_frame": 882,
+    "strong_transient_frame": 886,
+    "tail_frame": 1773,
+    "interpretation": "Start ignition on bass rise, maximum flame accent on measured transient; keep frame 882 story boundary"
+  },
+  "markers": [
+    {
+      "planned_frame": 0,
+      "transient_time_s": 0.005,
+      "candidate_accent_frame": 0,
+      "relative_spectral_flux": 8.5
+    },
+    {
+      "planned_frame": 55,
+      "transient_time_s": 1.881,
+      "candidate_accent_frame": 56,
+      "relative_spectral_flux": 74.1
+    },
+    {
+      "planned_frame": 111,
+      "transient_time_s": 3.652,
+      "candidate_accent_frame": 110,
+      "relative_spectral_flux": 130.2
+    },
+    {
+      "planned_frame": 166,
+      "transient_time_s": 5.547,
+      "candidate_accent_frame": 166,
+      "relative_spectral_flux": 38.5
+    },
+    {
+      "planned_frame": 222,
+      "transient_time_s": 7.553,
+      "candidate_accent_frame": 227,
+      "relative_spectral_flux": 180.1
+    },
+    {
+      "planned_frame": 277,
+      "transient_time_s": 9.394,
+      "candidate_accent_frame": 282,
+      "relative_spectral_flux": 141.8
+    },
+    {
+      "planned_frame": 332,
+      "transient_time_s": 11.065,
+      "candidate_accent_frame": 332,
+      "relative_spectral_flux": 271.1
+    },
+    {
+      "planned_frame": 388,
+      "transient_time_s": 12.916,
+      "candidate_accent_frame": 387,
+      "relative_spectral_flux": 203.8
+    },
+    {
+      "planned_frame": 443,
+      "transient_time_s": 14.761,
+      "candidate_accent_frame": 443,
+      "relative_spectral_flux": 218.2
+    },
+    {
+      "planned_frame": 498,
+      "transient_time_s": 16.607,
+      "candidate_accent_frame": 498,
+      "relative_spectral_flux": 179.6
+    },
+    {
+      "planned_frame": 554,
+      "transient_time_s": 18.453,
+      "candidate_accent_frame": 554,
+      "relative_spectral_flux": 164.4
+    },
+    {
+      "planned_frame": 609,
+      "transient_time_s": 20.304,
+      "candidate_accent_frame": 609,
+      "relative_spectral_flux": 156.8
+    },
+    {
+      "planned_frame": 665,
+      "transient_time_s": 22.15,
+      "candidate_accent_frame": 664,
+      "relative_spectral_flux": 234.3
+    },
+    {
+      "planned_frame": 720,
+      "transient_time_s": 23.995,
+      "candidate_accent_frame": 720,
+      "relative_spectral_flux": 203.1
+    },
+    {
+      "planned_frame": 775,
+      "transient_time_s": 25.841,
+      "candidate_accent_frame": 775,
+      "relative_spectral_flux": 201.1
+    },
+    {
+      "planned_frame": 831,
+      "transient_time_s": 27.577,
+      "candidate_accent_frame": 827,
+      "relative_spectral_flux": 67.4
+    },
+    {
+      "planned_frame": 882,
+      "transient_time_s": 29.528,
+      "candidate_accent_frame": 886,
+      "relative_spectral_flux": 350.9
+    },
+    {
+      "planned_frame": 942,
+      "transient_time_s": 31.379,
+      "candidate_accent_frame": 941,
+      "relative_spectral_flux": 199.7
+    },
+    {
+      "planned_frame": 997,
+      "transient_time_s": 33.224,
+      "candidate_accent_frame": 997,
+      "relative_spectral_flux": 150.6
+    },
+    {
+      "planned_frame": 1052,
+      "transient_time_s": 35.07,
+      "candidate_accent_frame": 1052,
+      "relative_spectral_flux": 161.4
+    },
+    {
+      "planned_frame": 1108,
+      "transient_time_s": 36.911,
+      "candidate_accent_frame": 1107,
+      "relative_spectral_flux": 491.7
+    },
+    {
+      "planned_frame": 1163,
+      "transient_time_s": 38.762,
+      "candidate_accent_frame": 1163,
+      "relative_spectral_flux": 217
+    },
+    {
+      "planned_frame": 1218,
+      "transient_time_s": 40.608,
+      "candidate_accent_frame": 1218,
+      "relative_spectral_flux": 144
+    },
+    {
+      "planned_frame": 1274,
+      "transient_time_s": 42.459,
+      "candidate_accent_frame": 1274,
+      "relative_spectral_flux": 146.9
+    },
+    {
+      "planned_frame": 1329,
+      "transient_time_s": 44.299,
+      "candidate_accent_frame": 1329,
+      "relative_spectral_flux": 227.9
+    },
+    {
+      "planned_frame": 1385,
+      "transient_time_s": 46.145,
+      "candidate_accent_frame": 1384,
+      "relative_spectral_flux": 220.7
+    },
+    {
+      "planned_frame": 1440,
+      "transient_time_s": 47.991,
+      "candidate_accent_frame": 1440,
+      "relative_spectral_flux": 152.4
+    },
+    {
+      "planned_frame": 1495,
+      "transient_time_s": 49.842,
+      "candidate_accent_frame": 1495,
+      "relative_spectral_flux": 165
+    },
+    {
+      "planned_frame": 1551,
+      "transient_time_s": 51.683,
+      "candidate_accent_frame": 1550,
+      "relative_spectral_flux": 217.1
+    },
+    {
+      "planned_frame": 1606,
+      "transient_time_s": 53.528,
+      "candidate_accent_frame": 1606,
+      "relative_spectral_flux": 216.9
+    },
+    {
+      "planned_frame": 1662,
+      "transient_time_s": 55.379,
+      "candidate_accent_frame": 1661,
+      "relative_spectral_flux": 134
+    },
+    {
+      "planned_frame": 1717,
+      "transient_time_s": 57.225,
+      "candidate_accent_frame": 1717,
+      "relative_spectral_flux": 160.6
+    },
+    {
+      "planned_frame": 1773,
+      "transient_time_s": 59.076,
+      "candidate_accent_frame": 1772,
+      "relative_spectral_flux": 94.9
+    }
+  ],
+  "notes": "Keep 1800-frame story structure; use these candidates for small gesture, label, flash and touchdown accents. Not all maxima are musical downbeats. Listening QA required. No audio redistribution."
+}
