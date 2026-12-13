@@ -50,8 +50,11 @@ class Car:
                 world=o.matrix_world.copy();o.parent=self.root;o.matrix_parent_inverse=Matrix.Identity(4);o.matrix_basis=world
         self.wheels=[wheels[n] for n in d["wheel_names"]]
         self.radii=[float(v) for v in d["wheel_radii"]]
+        self.stage_scale=float(scale)
         self.base=[o.rotation_euler.copy() for o in self.wheels]
     def roll(self,distance):
-        # All prepared wheel pivots use local Y as the axle.
+        # Positive travelled stage distance means forward along local -X.
+        # At the bottom of the tire, surface velocity must oppose root motion.
+        # Compensate for instance scale to maintain correct rolling radius.
         for o,base,r in zip(self.wheels,self.base,self.radii):
-            o.rotation_euler=base.copy();o.rotation_euler.y+=distance/r
+            o.rotation_euler=base.copy();o.rotation_euler.y-=distance/(r*self.stage_scale)
