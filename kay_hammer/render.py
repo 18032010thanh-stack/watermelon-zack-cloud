@@ -8,7 +8,7 @@ FPS=60; N=2508; W=1080; H=1920
 LANES=[379,377,375,378]; COLORS=['#FDFDFD','#E92951','#357EED','#FBC332']
 FAR=['#949795','#94203F','#244F99','#A18125']
 NAMES=['MADNESS','OBSESSION','DISCIPLINE','MOTIVATION']
-RANKS=['','2ND','1ST','3RD']; FIN=[39.0,23.3,20.6,30.4]
+RANKS=['','2ND','1ST','3RD']; FIN=[42.0,23.3,20.6,30.4]
 OUT=Path(os.environ.get('KAY_OUT','output')).resolve()
 OUT.mkdir(parents=True,exist_ok=True)
 def clamp(x,a=0.,b=1.):return max(a,min(b,x))
@@ -102,10 +102,10 @@ def header():
     for ob in set(bpy.data.objects)-before:ob.location.y+=1715
     rect('Bottom matte',0,0,W,200,'#090A0D',.3)
 PATHS=[
- [(0,230),(3.2,365),(6.7,365),(8.1,295),(9.6,278),(10.6,278),(13.1,365),(16,365),(18.2,292),(20.6,344),(31.8,344),(32.4,344),(36.0,850),(38.6,935),(41.8,935)],
+ [(0,230),(3.2,365),(6.7,365),(8.1,295),(9.6,278),(10.6,278),(13.1,365),(16,365),(18.2,292),(20.6,344),(31.8,344),(32.4,344),(36.0,850),(38.6,800),(41.8,800)],
  [(0,242),(2.8,373),(4.5,288),(5.3,288),(7.0,384),(8.1,384),(9.6,300),(11.6,300),(13.4,382),(14.2,382),(15.4,302),(18.8,302),(19.7,367),(21.45,793),(23.1,935),(41.8,935)],
  [(0,220),(4.5,320),(7.2,320),(10,320),(13,350),(15.7,350),(18.8,770),(20.4,935),(41.8,935)],
- [(0,243),(4.4,354),(7.9,354),(8.8,396),(10.5,272),(14.0,272),(16.7,272),(18.6,350),(20.2,292),(22.3,350),(25.2,350),(28.8,777),(30.2,935),(41.8,935)]
+ [(0,243),(4.4,354),(7.9,354),(8.65,370),(9.12,338),(10.5,272),(14.0,272),(16.7,272),(18.6,350),(20.2,292),(22.3,350),(25.2,350),(28.8,777),(30.2,935),(41.8,935)]
 ]
 # Hammer underside clearance (above floor). All crossings use independently phased open windows.
 PRESS=[
@@ -139,16 +139,16 @@ class Character:
     def update(self,t,F):
         i=self.i;x,v,dist,sgn,avg=movement(i,t);speed=abs(v)
         walk=clamp(speed/35);running=clamp((speed-95)/95);gait=clamp((avg-55)/100)
-        direction=sgn if speed>3 else ( -1 if i==0 and 36<t<38 else 1)
+        direction=sgn if speed>3 else (-1 if i==0 and t>36 else 1)
         hip_y=F+84+2*sin(dist/80*2*pi)*walk
-        lean=direction*(4+13*running)*walk
+        lean=direction*(4+13*running)*walk+[-4,10,2,-3][i]*(1-walk)
         crouch=0;fall=0;climb=0;reach=None;carry=False
         if i==0:
             crouch=curve([(0,0),(6.1,0),(6.9,.48),(8.1,.65),(9.3,.3),(10.1,.54),(10.7,0),(13.1,.15),(14.45,.5),(16,.4),(18.2,0)],t)
             if 3.6<t<6.55:reach=(414,F+curve([(3.6,111),(5.5,145),(6.55,98)],t));lean=15
             if 9.65<=t<15.65:
                 carry=True
-                reach=(curve([(9.65,286),(10.15,286),(10.6,340),(13.1,427),(14.45,425),(15.65,415)],t),F+curve([(9.65,9),(10.15,23),(10.6,112),(13.1,115),(15.0,100),(15.65,90)],t))
+                reach=(curve([(9.65,286),(10.15,286),(10.6,340),(13.1,408),(14.45,408),(15.65,402)],t),F+curve([(9.65,9),(10.15,23),(10.6,112),(13.1,115),(15.0,100),(15.65,90)],t))
             if 20.6<=t<=31.8:
                 climb=curve([(20.6,0),(21.1,0),(25.8,1),(28.9,1),(31.8,0)],t);lean=4;hip_y=F+84+89*climb
                 reach=(362,F+min(177,hip_y-F+70))
@@ -156,8 +156,9 @@ class Character:
                     # The wrist and the lever tip use the same angle and anchor.
                     turn=curve([(0,0),(26.6,0),(28.35,1),(41.8,1)],t)
                     a=mix(1.1,-.65,turn);reach=(351+20*cos(a),F+218+20*sin(a))
+        if i==0 and t>38.6:reach=(x-46,F+168+4*sin((t-38.6)*2));lean=-5
         if i==1:
-            crouch=curve([(0,0),(2.4,.16),(3.05,.63),(4.5,0),(6.9,.18),(8.35,.72),(9.6,0),(13.55,.55),(15.4,0),(18.8,.26),(19.5,.15),(21.0,0)],t)
+            crouch=curve([(0,.24),(2.4,.16),(3.05,.63),(4.5,0),(6.9,.18),(8.35,.72),(9.6,0),(13.55,.55),(15.4,0),(18.8,.26),(19.5,.15),(21.0,0)],t)
         if i==2:
             crouch=curve([(0,0),(5.0,0),(6.8,.48),(7.6,.32),(8.3,0),(15.2,.1),(16.0,0)],t)
             if 6.0<t<7.6:reach=(x+54,F+28);lean=22
@@ -303,10 +304,12 @@ class Lane:
         self.bar2=segment('steel tool B',68,7,'#697681',15)
         self.probe=rect('test block',0,0,24,17,'#687784',14)
         self.probe_face=rect('test block bevel',0,0,22,3,'#A7B1B8',14.1)
+        self.eject=rect('ejected steel fragment',-12,-6,24,12,'#717D87',14.5)
         self.character=Character(i)
         self.label=text_obj('lane label',NAMES[i],98,y+h-36,31,COLORS[i],30,maxw=435)
         disk('lane label dot',80,y+h-24,6,COLORS[i],30)
-        self.rank=text_obj('rank',' ',100+len(NAMES[i])*24,y+h-33,17,'#F1F2F5',30,maxw=100)
+        bpy.context.view_layer.update()
+        self.rank=text_obj('rank',' ',self.label.location.x+self.label.dimensions.x+17,y+h-33,17,'#F1F2F5',30,maxw=100)
         self.caption=text_obj('story caption',' ',95,top-36,18,'#DADDE4',22,maxw=285)
         self.flash=rect('override flash',54,y+5,972,h-57,'#F3F3EA',15.5);self.flash.hide_render=True
         self.lastcaption=None
@@ -332,10 +335,16 @@ class Lane:
                 B=Vector(info['joints']['near_fore'][1]);angle=curve([(9.65,0),(10.6,1.1),(13.1,.14),(14.45,.14),(15.0,-.58),(15.65,-.48)],t)
                 A=B-Vector((68*cos(angle),68*sin(angle)));a2=angle+(0 if t<14.5 else 1.05*smooth((t-14.5)/.5));C=B+Vector((68*cos(a2),68*sin(a2)))
             else:
-                dt=max(0,t-15.65);B=Vector((415,F+max(10,90-490*dt*dt)));angle=-.48;a2=angle+1.05
+                dt=max(0,t-15.65);B=Vector((402,F+max(10,90-490*dt*dt)));angle=-.48;a2=angle+1.05
                 A=B-Vector((68*cos(angle),68*sin(angle)));C=B+Vector((68*cos(a2),68*sin(a2)))
                 A.y=max(F+5,A.y);C.y=max(F+5,C.y)
             place(self.bar1,A,B,68);place(self.bar2,B,C,68)
+        self.eject.hide_render=i!=3
+        if i==3:
+            if t<8.95:xx,yy,angle=427,F+9,0
+            else:
+                dt=t-8.95;xx=curve([(0,427),(.23,350),(.45,318),(.68,302),(1.0,300)],dt,True);yy=F+max(7,9+95*dt-260*dt*dt);angle=min(dt,1)*5.2
+            self.eject.location.x=xx;self.eject.location.y=yy;self.eject.rotation_euler.z=angle
         self.probe.hide_render=self.probe_face.hide_render=i!=2
         if i==2:
             px=curve([(0,290),(6.6,290),(7.2,374),(8.6,525),(41.8,525)],t)
@@ -356,9 +365,9 @@ class Lane:
                 ob.location.x=534+(j-3.5)*(23+age*22);ob.location.y=F+8+age*(25+j*3);ob.scale=(1+age*3,1+age,1)
         self.flash.hide_render=not(i==0 and 28.85<=t<29.0)
         self.label.data.body='INSANITY' if i==0 and t>=28.85 else NAMES[i]
-        self.rank.data.body=RANKS[i] if t>=FIN[i] else ' '
+        self.rank.data.body=('· '+RANKS[i]) if i and t>=FIN[i] else ' '
         captions=[
-            [(0,3,' '),(3.5,6.5,'It never stops.'),(10.8,14,'Jam the mechanism.'),(18.2,21,'There is another way.'),(26.6,28.8,'OVERRIDE'),(33,39,'Break the pattern.')],
+            [(0,3,' '),(3.5,6.5,'It never stops.'),(10.8,14,'Jam the mechanism.'),(18.2,21,'There is another way.'),(26.6,28.8,'OVERRIDE'),(33,42,'Break the pattern.')],
             [(0,3,' '),(4.7,7,'Again.'),(10.2,13,'Faster.'),(16,19,'One opening.'),(19.7,22,'NOW.')],
             [(0,3,' '),(5.2,7.5,'Test the cycle.'),(9.4,12.6,'Watch the signal.'),(14,16,'Wait...'),(16,19,'Go.')],
             [(0,3,' '),(4.8,7.8,'I can do this.'),(11.3,14,' '),(16.2,19,'Get up.'),(22,25,'One more try.'),(26,29,'Keep moving.')]
@@ -372,7 +381,7 @@ def merge_static_geometry(lanes):
     dyn=set()
     for q in lanes:
         dyn.update(q.character.parts)
-        dyn.update(q.fx+q.dust+[q.light,q.lever,q.piston,q.piston_dark,q.piston_hi,q.bar1,q.bar2,q.probe,q.probe_face,q.flash,q.warning,q.warning_core]+[a for a,j in q.alerts])
+        dyn.update(q.fx+q.dust+[q.light,q.lever,q.piston,q.piston_dark,q.piston_hi,q.bar1,q.bar2,q.probe,q.probe_face,q.eject,q.flash,q.warning,q.warning_core]+[a for a,j in q.alerts])
     bpy.context.view_layer.update()
     buckets={}
     for ob in list(bpy.context.scene.objects):
