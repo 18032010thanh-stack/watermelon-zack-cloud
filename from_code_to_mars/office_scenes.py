@@ -68,7 +68,7 @@ def computer(x,y,kind="blastar"):
     return parent_group("Editable CRT station",(x,y,0),objs)
 def chair(x,y):
     objs=[cube("Chair cushion",(0,0,.50),(.51,.48,.09),black,.045),
-          cube("Chair back",(0,-.23,.82),(.51,.07,.58),black,.045)]
+          cube("Chair back",(0,-.23,.73),(.46,.07,.38),black,.035)]
     for xx in (-.2,.2):
         for yy in (-.17,.17):objs.append(rod("Chair leg",(xx,yy,.02),(xx,yy,.48),.022,steel))
     return parent_group("Task chair",(x,y,0),objs)
@@ -142,7 +142,7 @@ def state(frame):
         for side,sg in (("L",-1),("R",1)):
             control_at(rig,"hand_ik."+side,(sg*.19,-.40+.025*sin(frame*.73+j+sg),.98+.018*sin(frame*.91+j*1.1+sg)))
     if a.scene=="SC01":
-        cam.location=(3.4-1.4*t,-8.3+1.4*t,3.6-.7*t)
+        cam.location=(5.0-1.2*t,-8.3+1.2*t,3.4-.45*t)
         target=(0,0,1.0)
         cam.data.ortho_scale=5.1-1.0*t
     elif a.scene=="SC02":
@@ -150,16 +150,16 @@ def state(frame):
         target=(0,1.9,1.0)
         cam.data.ortho_scale=8.2+2.2*t
     else:
-        cam.location=(4.8-2.0*t,-9.5,4.8)
-        target=(0,1.2,1.2)
-        cam.data.ortho_scale=7.0
+        cam.location=(3.8-2.0*t,-10.8,4.9)
+        target=(-.55,1.1,1.2)
+        cam.data.ortho_scale=9.5
         for j,(aa,bb,o) in enumerate(paths):
             q=(frame*.055+j*.19)%1;o.location=aa.lerp(bb,q)
     cam.rotation_euler=(Vector(target)-cam.location).to_track_quat("-Z","Y").to_euler()
     for o in cam.children:
         if o.type=="FONT":
             o.location.y=cam.data.ortho_scale*.37-(.28 if o.name.startswith("Milestone") else 0)
-            o.data.size=cam.data.ortho_scale*(.040 if o.name.startswith("Year") else .025)
+            o.data.size=cam.data.ortho_scale*min(.040 if o.name.startswith("Year") else .025, .84*(9/16)/max(1,len(o.data.body)*.60))
     bpy.context.view_layer.update()
 S.frame_start=start;S.frame_end=end
 for f in range(start,end+1,3):
