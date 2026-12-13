@@ -47,6 +47,23 @@ def curve_keys(t,seq):
         m1=0 if d1*d<=0 else 2*d1*d/(d1+d)
         vals.append((2*u**3-3*u*u+1)*v+(u**3-2*u*u+u)*h*m0+(-2*u**3+3*u*u)*w+(u**3-u*u)*h*m1)
     return tuple(vals)
+# Corrections from source-coordinate measurements. The foreground camera is
+# allowed to leave the entire launch pad below frame during high-altitude shots.
+_CAM_FIX={9.5:(.49,383,840),10:(.45,387,965),10.5:(.42,392,1105),
+          11:(.52,435,887),11.5:(.62,468,630),14.5:(.87,493,735),
+          15:(.80,465,845),15.5:(.75,440,1000),16:(.85,421,855),
+          16.5:(.67,421,642),17:(.52,427,615),17.5:(.69,451,628),
+          20.5:(.61,421,1010),21:(.55,423,1390),21.5:(.50,410,1510),
+          22:(.42,340,1440),22.5:(.30,270,1080),23:(.27,279,810),
+          23.5:(.60,358,699),24:(.86,475,652),25.5:(.71,465,700),
+          26:(.72,414,865),26.5:(.57,398,1395),27:(.49,374,1500),
+          27.5:(.46,383,1360),28:(.62,392,887),28.5:(.72,438,674),
+          29:(.46,410,710),29.5:(.32,368,718),30:(.37,375,736),
+          30.5:(.44,378,735),31:(.47,379,735),31.5:(.47,379,736),
+          32:(.25,363,775),32.5:(.16,319,850),33:(.12,305,879),
+          33.33:(.103,298,888),33.7:(.083,290,866),34.2:(.065,284,841),
+          35:(.049,284,816),36:(.045,283,810)}
+CAM=[(t,_CAM_FIX.get(t,p)) for t,p in CAM]
 def camera(t): return curve_keys(t,CAM)
 # screen in 540x960 at a given moment to unzoomed launch-site world coordinates
 def world(t,x,y):
@@ -57,27 +74,29 @@ def world_path(seq):
     return [(t,(*world(t,x,y),ang)) for t,x,y,ang in seq]
 # Rocket geometry measured in the initial scene. Each flight is authored as
 # world-space keyframes, not independent image-frame objects.
+# Measured screen nozzle anchors (540x960 design plane), times aligned to
+# source frames and visible flash peaks. Interpolate continuously, then map
+# the anchors into the same world coordinate system as the launch site.
 FLIGHTS=[
- dict(n=1,start=0.15,end=2.98,boom=2.98,height=69,width=19,base=(168,629),paint="red",
- path=[(.15,168,629,0),(.7,171,570,-.15),(1.1,168,501,.12),(1.55,132,454,-.7),(2.05,85,479,-1.8),(2.5,44,557,-2.6),(2.98,45,628,-3.0)]),
- dict(n=2,start=4.0,end=5.83,boom=5.83,height=88,width=24,base=(170,629),paint="metal",
- path=[(4,168,629,0),(4.45,172,562,.22),(4.85,231,468,.72),(5.15,281,424,1.5),(5.50,325,503,2.45),(5.83,310,620,3.1)]),
- dict(n=3,start=7.0,end=11.55,boom=11.55,height=123,width=32,base=(168,629),paint="green",
- path=[(7,169,629,0),(7.5,175,517,.04),(8,165,396,.2),(8.5,105,375,-1.65),(9,200,519,1.3),(9.5,275,419,.8),(10,209,358,-.3),(10.5,223,260,-.15),(11.05,240,120,-.04),(11.55,166,739,3.0)]),
- dict(n=4,start=14.45,end=17.05,boom=17.05,height=190,width=43,base=(168,629),paint="blue",
- path=[(14.45,169,635,0),(14.85,193,555,.08),(15.35,205,379,.15),(15.75,206,255,-.25),(16.2,153,231,-1.75),(16.65,115,462,-2.9),(17.05,122,631,3.0)]),
- dict(n=5,start=20.4,end=23.0,boom=23.0,height=248,width=48,base=(168,629),paint="redwhite",
- path=[(20.4,169,630,0),(20.8,184,551,.06),(21.25,231,395,.1),(21.8,241,239,.20),(22.15,272,208,1.1),(22.55,319,375,2.3),(23.0,330,711,3.1)]),
- dict(n=6,start=25.95,end=28.40,boom=None,height=296,width=47,base=(168,629),paint="white",
- path=[(25.95,169,632,0),(26.3,207,511,0),(26.8,251,320,.05),(27.15,257,150,-.16),(27.55,228,154,-.4),(27.9,202,389,.03),(28.40,168,623,0)]),
- dict(n=7,start=31.4,end=34.35,boom=None,height=1165,width=100,base=(168,629),paint="stack",
- path=[(31.4,246,732,0),(31.9,279,699,0),(32.5,270,558,0),(33.0,266,387,0),(33.33,266,311,0),(33.7,268,275,0),(34.2,270,235,0),(34.35,270,222,0)])
+ dict(n=1,start=.20,end=2.90,boom=2.90,height=69,width=19,paint="red",
+  path=[(.20,168,629,0),(.5,175,565,-.02),(1,180,483,-.02),(1.5,166,437,-.40),(2,144,435,-1.48),(2.5,123,538,-2.50),(2.9,110,609,-3.0)]),
+ dict(n=2,start=4.20,end=5.733333,boom=5.733333,height=88,width=22,paint="metal",
+  path=[(4.20,186,634,0),(4.5,185,616,.14),(4.8,211,492,.65),(5,253,449,1.50),(5.25,280,432,2.00),(5.5,300,516,2.75),(5.733333,313,626,3.05)]),
+ dict(n=3,start=7.07,end=11.40,boom=11.40,height=120,width=30,paint="green",
+  path=[(7.07,198,632,0),(7.5,224,535,.02),(8,242,332,-.32),(8.33,217,339,-1.35),(8.5,134,542,-1.65),(8.72,147,613,1.0),(9,327,501,.91),(9.5,337,350,-.48),(10,258,290,-.60),(10.5,234,291,.19),(11,231,269,2.28),(11.22,210,436,2.95),(11.40,111,614,3.10)]),
+ dict(n=4,start=14.32,end=17.10,boom=17.10,height=165,width=40,paint="blue",
+  path=[(14.32,252,664,0),(14.5,254,668,.03),(15,263,505,.10),(15.5,264,487,.14),(16,173,273,-.68),(16.5,126,189,-1.75),(17,130,478,-2.86),(17.10,122,591,3.02)]),
+ dict(n=5,start=19.90,end=22.80,boom=22.80,height=282,width=43,paint="redwhite",
+  path=[(19.90,264,670,0),(20,263,676,0),(20.5,269,407,.06),(21,278,352,.17),(21.35,302,370,.99),(21.5,302,470,1.58),(21.8,291,575,2.30),(22,337,583,3.10),(22.5,326,657,1.21),(22.80,377,705,2.50)]),
+ dict(n=6,start=25.67,end=28.50,boom=None,height=330,width=48,paint="white",
+  path=[(25.67,269,686,0),(26,255,458,.12),(26.5,279,339,.06),(26.8,290,257,.24),(27,273,362,-2.95),(27.25,264,229,3.05),(27.5,262,377,0),(28,254,552,.03),(28.5,242,667,0)]),
+ dict(n=7,start=31.0,end=34.35,boom=None,height=1095,width=94,paint="stack",
+  path=[(31,210,580,0),(31.5,210,580,0),(31.7,212,576,0),(32,225,555,0),(32.5,247,469,0),(33,260,379,0),(33.5,265,300,0),(34,268,260,0),(34.35,268,225,0)])
 ]
-for d in FLIGHTS:
-    d["world_path"]=world_path(d["path"])
-    d["world_path"][0]=(d["start"],(168,629,0))
-def flight(d,t): return curve_keys(t,d["world_path"])
-CAPSULE_PATH=world_path([(34.35,270,169,-.02),(34.65,262,176,-.6),(35.0,250,172,-.9),(35.5,228,164,-1.30),(36.0,194,163,-1.48),(36.8,172,165,-1.55)])
+def flight(d,t):
+    sx,sy,a=curve_keys(t,d["path"]);x,y=world(t,sx,sy)
+    return x,y,a
+CAPSULE_PATH=[(34.35,(268,187,-.12)),(34.65,(262,180,-.55)),(35,(251,178,-.92)),(35.5,(232,166,-1.10)),(36,(197,156,-1.38)),(36.8,(172,163,-1.55))]
 class Brush:
     """Half-size design coordinates mapped through original Canvas."""
     def __init__(self,canvas,z=1,fx=452,fy=640):
@@ -104,7 +123,7 @@ CITY=[]
 for depth,(n,lo,hi,palette) in enumerate([(50,35,170,("#0c1420","#141824")),(49,45,240,("#111823","#1c2129"))]):
     x=-150
     for k in range(n):
-        w=rng.randrange(10,27);h=rng.uniform(lo,hi)*(1.18 if k%7==0 else .84)
+        w=rng.randrange(10,27);h=rng.uniform(lo,hi)*(1.10 if k%7==0 else .86)
         wins=[]
         for yy in range(4,int(h-3),4):
             for xx in range(2,w-1,3):
@@ -112,15 +131,16 @@ for depth,(n,lo,hi,palette) in enumerate([(50,35,170,("#0c1420","#141824")),(49,
         CITY.append((depth,x,w,h,rng.choice(palette),wins));x+=w+rng.randrange(0,6)
 MOON_CRATERS=[(-13,-5,8),(-6,9,11),(7,-9,6),(11,8,6),(-4,-14,4),(1,0,4),(-11,16,3)]
 def backdrop(c,t,z,fx,fy):
-    b=Brush(c); ground=fy-151*z
-    horizon=clamp(ground,250,593)
+    b=Brush(c)
+    # Distant skyline is a separate parallax layer, not dragged vertically by the launchpad.
+    horizon=486+98*smooth((t-31.8)/2.0)
     for i in range(48):
         y=i*H/48;f=clamp(y/max(horizon,1))
         col=color("#030912","#383044",f*f)
         if y>horizon:col=color("#171f28","#050912",clamp((y-horizon)/(H-horizon)))
         b.rect(-10,y,560,H/48+1,col,-100)
     # Moon is deep background, with independent slight camera parallax.
-    mx=150+(fx-452)*.06;my=165-(1-z)*12
+    mx=150;my=165
     b.glow(mx,my,65,"#b7c1cf",-99,.11)
     b.ellipse(mx,my,25,25,"#c1c5c2",-98)
     for i in range(12):
@@ -129,7 +149,7 @@ def backdrop(c,t,z,fx,fy):
         b.ellipse(mx+x,my+y,r,r*.72,"#9b9e9d",-96,.20)
         b.ellipse(mx+x+1,my+y+1,r*.72,r*.5,"#dbd9ce",-95,.16)
     # city stays recognizable across the pullback; roof heights scale less than foreground
-    cz=.64+.36*z
+    cz=.97-.17*smooth((t-31.8)/2.0)
     for depth,x,w,h,col,wins in CITY:
         xx=(x-270)*cz+270+(fx-452)*(.10 if depth==0 else .17)
         base=horizon+depth*3;top=base-h*cz
@@ -139,13 +159,22 @@ def backdrop(c,t,z,fx,fy):
         for wx,wy,a in wins:
             b.rect(xx+wx*cz,base-wy*cz,max(.5,.74*cz),max(.7,1.04*cz),"#b7b59c",layer+.1,a*.64)
     # distant industrial perimeter, shoreline and light pools
-    b.rect(-20,horizon,580,max(0,fy-horizon),"#181e27",-80)
-    b.rect(-10,fy-3,560,H-fy+10,"#080d15",-79)
-    for i in range(14):
-        f=i/13; yy=mix(fy,H,f)
-        b.rect(-10,yy,560,(H-fy)/13+2,color("#151b24","#050911",f),-78)
+    b.rect(-20,horizon,580,max(0,min(H,fy)-horizon),"#0c131f",-80)
+    # dark blue atmospheric haze above the distant perimeter
+    for i in range(8):
+        b.rect(-10,horizon+i*6,560,7,"#465168",-79,.18*(1-i/8))
+    if fy<H:
+        b.rect(-10,fy-3,560,H-fy+10,"#080d15",-78)
+        for i in range(14):
+            f=i/13; yy=mix(fy,H,f)
+            b.rect(-10,yy,560,(H-fy)/13+2,color("#141b23","#050911",f),-77)
+    # fixed distant lamps, projected perimeter lights and soft beams.
+    for x in (-32,130,355,548):
+        y=horizon-5; b.glow(x,y,32,"#d8c99e",-74,.14)
+        for i in range(4):b.ellipse(x-6+4*i,y,1.2,1.2,"#fff3ca",-73,.9)
+        b.poly([(x-7,y),(x+7,y),(x+63,y+120),(x-63,y+120)],"#7786a5",-72,.042)
     # far truss, red aviation lights and stadium floodlights
-    for i,(sx,ht) in enumerate([(-40,620),(532,620),(780,670),(-335,700)]):
+    for i,(sx,ht) in enumerate([(-16,700),(519,620),(780,670),(-335,700)]):
         q=Brush(c,z,fx,fy)
         tower(q,sx,640,ht,28,False,True,t)
     for x,y in [(34,361),(119,418),(291,417),(522,159)]:
@@ -210,7 +239,10 @@ def environment(b,t):
     b.poly([(213,483),(222,473),(222,548),(213,556)],"#20252e",12.1)
     b.poly([(91,623),(164,615),(251,621),(231,650),(80,650)],"#555a60",12,1,"#24282e",1)
     striped(b,81,645,156,10,12.5)
+    b.line([(-300,690),(1000,690)],"#65583e",4,-6,.8)
+    b.line([(-300,700),(1000,700)],"#544c3e",1.3,-6,.7)
     b.ellipse(452,623,94,20,"#232a31",12,1,"#131820",1)
+    b.rect(374,630,156,9,"#20242c",12.06)
     b.ellipse(452,618,89,17,"#42464c",12.1,1,"#62615b",1)
     for i in range(14):
         a=i*math.tau/14;cx=452+89*math.cos(a);cy=618+17*math.sin(a)
@@ -238,9 +270,10 @@ def rocket(b,x,y,h,w,angle,paint,n=None,l=22,flame=0,t=0):
     def line(pts,col,width=1,layer=l,op=1):b.line([pt(*p) for p in pts],col,width,layer,op)
     hw=w/2;nh=h*.24;bottom=-h*.05;shoulder=-h+nh
     if paint in ("green","blue"):nh=h*.20;shoulder=-h+nh
+    if paint=="booster":nh=h*.025;shoulder=-h+nh
     # Fins and bell have separate silhouettes
-    fin="#b31727" if paint not in ("blue","green","metal","white") else {"blue":"#a4b3be","green":"#81947d","metal":"#889299","white":"#2e343b"}[paint]
-    for side in (-1,1):
+    fin="#b31727" if paint not in ("blue","green","metal","white","booster") else {"blue":"#a4b3be","green":"#81947d","metal":"#889299","white":"#2e343b","booster":"#b7b8b8"}[paint]
+    for side in (() if paint=="booster" else (-1,1)):
         poly([(side*hw,-h*.20),(side*(hw+w*.78),-h*.11),(side*(hw+w*.78),-h*.035),(side*hw,-h*.02)],fin,l,1,"#171b21",1)
         line([(side*hw,-h*.20),(side*(hw+w*.78),-h*.11)],color(fin,"#f0c8ba",.16),.8,l+.02)
     poly([(-hw*.34,bottom),(-hw*.5,-h*.004),(-hw*.62,0),(hw*.62,0),(hw*.5,-h*.004),(hw*.34,bottom)],"#c2c4c6",l+.1,1,"#323740",.8)
@@ -269,10 +302,10 @@ def rocket(b,x,y,h,w,angle,paint,n=None,l=22,flame=0,t=0):
             light=.30+.70*math.exp(-((k0+.2)/.8)**2)
             poly([(k0*r0,v0),(k1*r0,v0),(k1*r1,v1),(k0*r1,v1)],color("#777b82",nosecol,light),l+.23)
     line([(-hw,shoulder),(hw,shoulder)],"#41454a",.8,l+.3)
-    if paint in ("white","redwhite","stack","perfection"):
-        for i,(v,hh,col) in enumerate([(shoulder+h*.05,h*.05,"#181c22"),(shoulder+h*.105,h*.009,"#af2334"),(-h*.27,h*.009,"#a92838")]):
+    if paint in ("white","redwhite","stack","perfection","booster"):
+        for i,(v,hh,col) in enumerate(([(shoulder+h*.025,h*.020,"#3f454a"),(-h*.33,h*.008,"#787e82"),(-h*.16,h*.008,"#777c81")] if paint=="booster" else [(shoulder+h*.05,h*.05,"#181c22"),(shoulder+h*.105,h*.009,"#af2334"),(-h*.27,h*.009,"#a92838")])):
             poly([(-hw,v),(hw,v),(hw,v+hh),(-hw,v+hh)],col,l+.33)
-        if h>130:
+        if h>130 and paint!="booster":
             px,py=pt(0,shoulder+h*.19)
             b.ellipse(px,py,w*.17,w*.17,"#252c38",l+.4,1,"#777f87",.85)
             b.ellipse(px-1,py-1,w*.135,w*.135,"#465362",l+.41,1,"#cdd1d4",.65)
@@ -283,11 +316,16 @@ def rocket(b,x,y,h,w,angle,paint,n=None,l=22,flame=0,t=0):
         line([(-hw,v),(hw,v)],"#d5a072",1.1,l+.35)
     if paint=="red":
         v=-h*.40;poly([(-hw,v),(hw,v),(hw,v+h*.20),(-hw,v+h*.20)],"#b4b6b5",l+.35)
-    if n and n>=4:
+    if n:
         px,py=pt(0,-h*.45)
-        b.text(px,py,n,max(13,w*.50),"#151a22" if paint!="blue" else "#ecedef",l+.5,angle=angle)
+        b.text(px,py,n,max(9,w*(.72 if n>=5 else .48)),"#151a22" if paint!="blue" else "#ecedef",l+.5,angle=angle)
+    if paint=="white" and n==6 and flame<.2:
+        # The reusable capsule has independent landing struts.
+        for side in (-1,1):
+            line([(side*hw*.75,-h*.25),(side*hw*1.43,-h*.035),(side*hw*1.72,0)],"#33383e",3.0,l+.48)
+            line([(side*hw*.75,-h*.25),(side*hw*1.43,-h*.035)],"#a8adb0",1.0,l+.49)
     if flame>0:
-        length=(28+h*.18)*flame*(1+.12*math.sin(t*81))
+        length=(30+h*(.22 if paint=="booster" else .32))*flame*(1+.09*math.sin(t*81))
         tip=pt(0,length)
         bx,by=pt(0,4)
         b.glow(bx,by,min(90,24+w*.8),"#ff9c37",l-.3,.32*flame)
@@ -308,6 +346,12 @@ POSES={
 "fall":dict(hip=(0,-44),shoulder=(16,-82),head=(23,-101),neck=(20,-92),near_knee=(-27,-39),far_knee=(16,-9),near_ankle=(-45,-19),far_ankle=(25,1),near_toe=(-39,-15),far_toe=(32,4),near_elbow=(38,-63),far_elbow=(-4,-104),near_hand=(56,-79),far_hand=(-18,-119)),
 "hang":dict(hip=(0,-44),shoulder=(0,-88),head=(0,-106),neck=(0,-96),near_knee=(7,-23),far_knee=(-8,-23),near_ankle=(11,-3),far_ankle=(-12,-3),near_toe=(17,0),far_toe=(-6,0),near_elbow=(14,-109),far_elbow=(-14,-109),near_hand=(21,-134),far_hand=(-21,-134))
 }
+POSES["prone"]={k:(v[0],v[1]) for k,v in POSES["stand"].items()}
+POSES["prone"].update(hip=(-21,-10),shoulder=(20,-12),head=(40,-14),neck=(30,-14),near_knee=(-45,-18),far_knee=(-42,-4),near_ankle=(-67,-3),far_ankle=(-62,1),near_toe=(-75,0),far_toe=(-69,2),near_elbow=(35,3),far_elbow=(12,-2),near_hand=(55,1),far_hand=(27,4))
+POSES["check"]={k:tuple(v) for k,v in POSES["inspect"].items()}
+POSES["check"].update(near_hand=(28,-58),far_hand=(30,-65),near_elbow=(13,-69),far_elbow=(4,-70))
+POSES["reach"]={k:tuple(v) for k,v in POSES["stand"].items()}
+POSES["reach"].update(near_elbow=(-13,-91),near_hand=(-29,-103),far_elbow=(12,-84),far_hand=(15,-113))
 def pose_at(t,seq):
     # seq=(time,(x,y),pose), smooth local blend while following position
     a=seq[0];b=seq[0]
@@ -344,60 +388,81 @@ ACT=[
 PERF=[(0,(337,641),"inspect"),(1.4,(346,641),"work"),(2.8,(345,641),"stand"),(3.2,(354,641),"recoil"),(4,(350,641),"crouch"),(5.3,(353,641),"stand"),(6,(366,641),"recoil"),(6.9,(349,641),"stand"),(8.5,(350,641),"work"),(10.5,(351,641),"stand"),(11.6,(365,641),"recoil"),(12.4,(350,641),"crouch"),(13.6,(350,641),"stand"),(15.3,(350,641),"work"),(17.2,(356,641),"recoil"),(18.3,(350,641),"stand"),(19.5,(352,641),"crouch"),(20.9,(350,641),"stand"),(23.2,(357,641),"recoil"),(24.4,(350,641),"work"),(25.8,(350,641),"stand"),(27.6,(354,641),"crouch"),(29.5,(350,641),"work"),(31.4,(350,641),"stand"),(32.3,(353,641),"recoil"),(36.8,(350,641),"stand")]
 def smoke(b,d,t):
     if t<d["start"]:return
+    if d["n"]==7:
+        final_plume(b,d,t)
+        return
+    after=max(0,t-d["end"])
+    if after>1.35:return
     end=min(t,d["end"])
-    max_age=4.4 if d["n"]<7 else 10
-    start=max(d["start"],t-max_age)
-    if end<=start:return
-    # Continuous, tapered mesh ribbon, with age-dependent curl and connected
-    # edges. Organic smoke texture is layered onto the ribbon, never dotted.
-    count=max(2,min(190,math.ceil((end-start)/.045)))
+    if end<=d["start"]:return
+    start=max(d["start"],end-3.6)
+    # Blended puffs with shared centerline spacing, diffuse age and local
+    # turbulence. All centers are derived from the authored motion path.
     pts=[]
+    count=max(2,min(132,math.ceil((end-start)/.036)))
     for i in range(count+1):
         q=mix(start,end,i/count);x,y,a=flight(d,q);age=t-q
-        if d["n"]<7:
-            rad=5+d["width"]*.10+age*7.0
-            x+=math.sin(q*7+age*.6)*age*2.1
-            y+=age*3
-        else:
-            rad=10+age*22+120*(1-smooth((q-d["start"])/.9))
-            x+=math.sin(q*4+age)*min(age*5,17)
-        x-=math.sin(a)*(8+d["width"]*.11);y+=math.cos(a)*(8+d["width"]*.11)
-        op=clamp(1-age/max_age,.0,1.0)
-        if d["n"]==7:op=max(.66,op)
-        pts.append((x,y,rad,op,q))
-    # Shared boundary for adjacent quads avoids discontinuous smoke balls.
-    sides=[]
-    for i,(x,y,r,op,q) in enumerate(pts):
-        a=pts[max(0,i-1)];c=pts[min(count,i+1)];dx=c[0]-a[0];dy=c[1]-a[1]
-        ln=max(.001,math.hypot(dx,dy));nx=-dy/ln;ny=dx/ln
-        r*=1+.10*math.sin(q*19)+.045*math.sin(q*43)
-        sides.append((x,y,nx*r,ny*r,op,q,r))
-    for factor,col,opacity,layer in [(1.35,"#747680",.18,18.7),(1.03,"#a0a0a3",.31,18.8),(.72,"#d2d1cf",.43,18.9)]:
-        for a,c in zip(sides,sides[1:]):
-            x,y,nx,ny,op,q,r=a;u,v,mx,my,op2,q2,r2=c
-            poly=[(x+nx*factor,y+ny*factor),(u+mx*factor,v+my*factor),(u-mx*factor,v-my*factor),(x-nx*factor,y-ny*factor)]
-            tint=color(col,"#f0ede7",.08*(1+math.sin(q*31)))
-            b.poly(poly,tint,layer,opacity*(op+op2)*.5)
-    for i in range(0,len(sides),4):
-        x,y,nx,ny,op,q,r=sides[i]
-        b.glow(x+nx*.16*math.sin(q*19),y+ny*.16*math.sin(q*19),r*1.6,"#d5d2d0",19.1,op*.20)
+        rad=5+d["width"]*.085+age*4.8
+        x+=math.sin(q*10+age*.6)*age*1.35-math.sin(a)*8
+        y+=age*2.5+math.cos(a)*8
+        sx,sy=b.p(x,y);r=rad*b.z*2
+        if sy<-r*4 or sy>1920+r*4 or sx<-r*4 or sx>1080+r*4:continue
+        # Resample to avoid overdraw on nearly stationary points.
+        if pts and math.hypot(sx-pts[-1][0],sy-pts[-1][1])<max(2.2,r*.34):continue
+        pts.append((sx,sy,x,y,rad,age,q))
+    fade=(1-smooth(after/1.35))
+    for sx,sy,x,y,r,age,q in pts:
+        op=fade*clamp(1-age/5.1)*.72
+        b.glow(x,y,r*1.9,"#898a91",18.65,op*.63)
+        b.glow(x+math.sin(q*19)*r*.21,y-r*.08,r*1.15,"#c8c9ca",18.7,op*.68)
+        b.glow(x-r*.09,y-r*.13,r*.72,"#e0dfd9",18.75,op*.33)
+    # ignition cloud spreads around the ground, rather than following camera.
     age=t-d["start"]
-    duration=6 if d["n"]==7 else 1.6
-    if 0<=age<=duration:
-        power=3.4 if d["n"]==7 else 1
-        fade=clamp(1-age/duration)
-        for j in range(18):
-            r=(13+min(age,1.8)*13+j*.25)*power
-            spread=(13+min(age,1.5)*92)*power
-            xx=168+math.sin(j*5.9)*spread
-            yy=632-math.sin(j)*r*.18
-            b.glow(xx,yy,r*1.7,"#a7a6aa",20,fade*.43)
-            b.glow(xx,yy-r*.3,r*.95,"#dedbd4",20.1,fade*.38)
+    if 0<=age<=1.45:
+        for j in range(15):
+            r=(11+age*19+j*.3)*(1+.1*math.sin(j*3))
+            x=168+math.sin(j*5.9)*(20+age*89);y=632-math.sin(j)*r*.35
+            b.glow(x,y,r*1.85,"#929298",20,.36*(1-age/1.45))
+            b.glow(x,y-r*.22,r*1.07,"#dedcd6",20.1,.48*(1-age/1.45))
+def final_plume(b,d,t):
+    if t<31.0:return
+    q=Brush(b.c)
+    # Persistent, measured plume anchors in the shot. The ground and nozzle
+    # move with the director; the old smoke is not rescaled into a thin line.
+    sx,sy,a=curve_keys(min(t,d["end"]),d["path"])
+    base=projection(t,168,629)
+    if t>=34.35:
+        sx,sy=268,187
+        base=curve_keys(t,[(34.35,(270,828)),(35,(269,832)),(36.8,(268,836))])
+    if t<31.65:
+        sy=curve_keys(t,[(31,(sx,580)),(31.5,(sx,580)),(31.65,(sx,578))])[1]
+    height=max(0,base[1]-sy)
+    if height>3:
+        count=max(12,min(105,int(height/7)))
+        # Taper from a dense engine jet to a wide steam cloud at the pad.
+        for i in range(count+1):
+            u=i/count;yy=mix(sy,base[1],u);xx=mix(sx,base[0],u)+math.sin(u*21+t*.8)*(1+u*2.4)
+            r=mix(max(3,13*b.z),max(16,74*b.z),u**.78)
+            if t<32:r*=.75
+            q.glow(xx,yy,r*1.7,"#aeb0b4",18.6,.63)
+            q.glow(xx-r*.13*math.sin(u*59),yy,r*.97,"#eeeae5",18.7,.67)
+            if i%2==0:q.glow(xx+r*.21,yy-r*.13,r*.53,"#fff7e8",18.8,.33)
+    f=smooth((t-31.0)/.55);fade=1-.57*smooth((t-32.3)/2.2)
+    for j in range(21):
+        spread=95+80*smooth((t-31.2)/1.1)
+        xx=base[0]+math.sin(j*5.9)*spread
+        r=22+10*math.sin(j*2.4)**2
+        yy=base[1]-r*.42+math.sin(j*1.4)*12
+        q.glow(xx,yy,r*2.0,"#a5a5a9",20,.48*f*fade)
+        q.glow(xx,yy-r*.23,r*1.05,"#f2eee5",20.1,.58*f*fade)
 def explosion(b,x,y,t,hit,power=1):
     age=t-hit
-    if not 0<=age<=2.4:return
+    if not 0<=age<=2.9:return
     rnd=random.Random(int(hit*100)+511)
-    if age<.12:b.glow(x,y,150*power,"#ffe5ae",60,.52*(1-age/.13))
+    if age<.13:b.glow(x,y,180*power,"#ffe5ae",60,.85*(1-age/.14))
+    if age<.5:
+        r=(18+age*260)*power
+        b.ellipse(x,y+3,r,r*.18,"#f0c778",26.1,.14*(1-age/.5),stroke="#fff1cf",width=2.5)
     for j in range(17):
         a=rnd.uniform(0,math.tau);v=rnd.uniform(23,92)*power
         # Initial spatial offsets make multiple visible turbulent lobes,
@@ -407,8 +472,8 @@ def explosion(b,x,y,t,hit,power=1):
         r=(18+age*27+rnd.uniform(0,17))*power
         fade=clamp(1-age/2.4)
         b.glow(xx,yy,r*1.65,"#858084",23,.44*fade)
-        if age<.86:
-            fire=clamp(1-age/.86)
+        if age<1.20:
+            fire=clamp(1-age/1.20)
             b.glow(xx,yy,r*1.21,"#e66f30",24,.94*fire)
             b.glow(xx-r*.12,yy-r*.10,r*.78,"#ffc55d",24.2,.93*fire)
             b.glow(xx-r*.16,yy-r*.13,r*.43,"#fff5bb",24.3,.94*fire)
@@ -424,11 +489,13 @@ def explosion(b,x,y,t,hit,power=1):
             a=rnd.uniform(0,math.tau);r=age*180+rnd.uniform(10,45)
             b.line([(x+math.cos(a)*r,y+math.sin(a)*r),(x+math.cos(a)*(r+rnd.uniform(16,72)),y+math.sin(a)*(r+rnd.uniform(16,72)))],"#fff4c3",.75,59,clamp(1-age/.45))
 def reflect(c,commands,floor):
+    if floor>=1920:return
     sorted_cmds=sorted(enumerate(commands),key=lambda q:(q[1]["layer"],q[0]))
     for j,q in sorted_cmds:
         if q["kind"]=="text" or q["layer"]<0:continue
+        if 18<=q["layer"]<=21:continue
         p=dict(q);p["layer"]=-45+(q["layer"]+20)*.01+j*.0000001
-        p["opacity"]=q["opacity"]*(.43 if q["layer"]>=21 else .31)
+        p["opacity"]=q["opacity"]*(.48 if q["layer"]>=21 else .34)
         if q["kind"] in ("poly","line"):
             pts=q["points"]
             if min(y for x,y in pts)>floor+12:continue
@@ -441,85 +508,153 @@ def reflect(c,commands,floor):
     for i in range(24):
         y=floor+(1920-floor)*i/24
         c.emit("poly",-42,.12+.42*(i/24),points=[(-10,y),(1090,y),(1090,y+(1920-floor)/24+1),(-10,y+(1920-floor)/24+1)],color="#050910")
+# New director: explicit screen-derived poses where characters are visible.
+# positions are foot contacts. Actor identity is never replaced by a new drawing.
+ACT_SCREEN=[
+ (0,(281,653),"work"),(.5,(291,658),"stand"),(1,(296,671),"stand"),(1.5,(294,674),"reach"),
+ (2,(303,656),"reach"),(2.5,(300,644),"crouch"),(2.9,(331,632),"recoil"),
+ (3.5,(235,629),"stand"),(4,(219,631),"work"),(4.5,(293,652),"stand"),
+ (5,(279,657),"reach"),(5.5,(268,650),"crouch"),(6,(317,642),"recoil"),
+ (6.5,(195,650),"work"),(7,(226,655),"crouch"),(7.5,(343,700),"stand"),
+ (8,(344,713),"stand"),(8.5,(321,647),"recoil"),(9,(263,680),"crouch"),
+ (9.5,(284,840),"stand"),(10,(336,959),"stand"),(10.5,(363,1140),"stand"),
+ (11,(391,898),"recoil"),(11.5,(406,647),"prone"),(12,(393,660),"prone"),
+ (12.5,(288,651),"work"),(13,(290,667),"crouch"),(13.5,(213,600),"climb"),
+ (14,(258,527),"ride"),(14.32,(252,495),"ride"),
+ (16,(244,353),"fall"),(16.5,(322,625),"prone"),(17,(331,625),"prone"),
+ (17.5,(344,630),"prone"),(18,(354,650),"stand"),(18.5,(220,555),"climb"),
+ (19,(206,564),"climb"),(19.5,(262,475),"ride"),(19.90,(263,400),"ride"),
+ (21.35,(417,429),"fall"),(21.6,(299,463),"hang"),(22,(274,451),"hang"),
+ (22.5,(249,390),"hang"),(23,(249,391),"hang"),(23.5,(259,447),"hang"),
+ (24,(291,650),"work"),(24.5,(249,679),"climb"),(25,(208,527),"climb"),
+ (25.5,(262,435),"climb"),(25.67,(269,372),"ride"),(28.5,(242,323),"ride"),
+ (29,(254,410),"climb"),(29.5,(220,452),"climb"),(30,(219,144),"ride")]
+def actor_world(t,seq):
+    pts=[(q,world(q,*p),pose) for q,p,pose in seq]
+    return pose_at(t,pts)
+def parachute(b,t):
+    # (canopy center x, base y, halfwidth, actor feet x/y) fitted to reference.
+    q=Brush(b.c)
+    seq=[(21.57,(306,288,7,307,458)),(21.8,(307,275,61,294,475)),
+         (22,(286,296,55,274,448)),(22.5,(248,292,35,249,390)),
+         (23,(250,274,33,249,391)),(23.5,(263,239,73,259,447)),
+         (23.9,(307,466,90,289,620)),(24,(315,638,72,291,650))]
+    x,y,r,ax,ay=curve_keys(t,seq)
+    squash=1-smooth((t-23.82)/.18)
+    for j in range(11):
+        a=-1+2*j/11;aa=-1+2*(j+1)/11
+        pts=[(x+a*r,y),(x+a*r,y-r*.62*math.sqrt(max(0,1-a*a))*squash)]
+        for k in range(1,6):
+            u=mix(a,aa,k/5);pts.append((x+u*r,y-r*.62*math.sqrt(max(0,1-u*u))*squash))
+        pts.append((x+aa*r,y))
+        q.poly(pts,color("#932832","#d83239",.65+.25*math.cos(a*1.2)) if j%2==0 else color("#b7b9bd","#f4f4f2",.7+.25*math.cos(a*1.2)),28)
+    if t<23.92:
+        scale=max(.3,min(.94,b.z))
+        hand_y=ay-134*scale
+        for u in (-1,-.55,.55,1):q.line([(x+u*r,y),(ax+u*21*scale,hand_y)],"#b3b7bd",.5,28.1,.65)
+    return world(t,ax,ay)
+def stack(b,t,x,y,a,flame=0):
+    # Reference #7 is a flat topped booster supporting the pre-existing #6,
+    # not two conical rockets with their noses touching.
+    top=rocket(b,x,y,805,94,a,"booster",7,l=22,flame=flame,t=t)
+    ca,sa=math.cos(a),math.sin(a)
+    # Dark interstage assembly, independently shaded.
+    b.poly([(top[0]-31*ca,top[1]-31*sa),(top[0]+31*ca,top[1]+31*sa),
+            (top[0]+21*ca+18*sa,top[1]+21*sa-18*ca),(top[0]-21*ca+18*sa,top[1]-21*sa-18*ca)],"#35383e",22.8)
+    return rocket(b,*top,305,48,a,"white",6,l=23,t=t)
 def assemble(frame):
     t=frame/FPS;z,fx,fy=camera(t)
-    c=Canvas()
-    backdrop(c,t,z,fx,fy);b=Brush(c,z,fx,fy)
-    begin=len(c.commands)
-    environment(b,t)
-    # static perfectionist rocket persists across all experiments
+    c=Canvas();backdrop(c,t,z,fx,fy);b=Brush(c,z,fx,fy)
+    begin=len(c.commands);environment(b,t)
     rocket(b,452,611,454,65,0,"perfection",l=21,t=t)
-    active=None
+    active=next((d for d in FLIGHTS if d["start"]<=t<d["end"]),None)
+    # chronological effects; old thin trajectories are allowed to disperse.
     for d in FLIGHTS:
-        if d["start"]<=t<=d["end"]:active=d
         smoke(b,d,t)
         if d["boom"] is not None:
-            x,y,_=flight(d,d["end"]);explosion(b,x,y,t,d["boom"],.9+d["n"]*.10)
-    # Staged construction and ignition. V6 returns; V7 incorporates the capsule.
+            x,y,_=flight(d,d["end"])
+            # World explosion origin is tied to its exact source-frame contact.
+            explosion(b,x,y,t,d["boom"],1.15+d["n"]*.16)
+            age=t-d["boom"]
+            if 0<=age<.19:
+                c.overlay("#e7c5a0",.36*(1-age/.19),layer=67)
+    # Build states use original design dimensions; objects do not spontaneously
+    # appear as tiny scaled rockets while a new part is being craned in.
     future=next((d for d in FLIGHTS if t<d["start"]),None)
     top=None;launch=None
     if active:
         d=active;x,y,a=flight(d,t);launch=(x,y,a)
-        f=1 if t-d["start"]>.10 else clamp((t-d["start"])/.10)
+        f=smooth((t-d["start"])/.12)
         if d["n"]==7:
-            top=rocket(b,x,y,860,100,a,"white",7,l=22,flame=f,t=t)
-            # upper stage aligned with the booster axis
-            u,v=top;top=rocket(b,u,v,305,48,a,"white",6,l=22.9,t=t)
+            top=stack(b,t,x,y,a,f)
         else:
-            top=rocket(b,x,y,d["height"],d["width"],a,d["paint"],d["n"],l=22,flame=f if d["n"]!=6 or t<27.2 or t>27.85 else 0,t=t)
+            if d["n"]==6 and 26.77<t<27.82:f=0
+            top=rocket(b,x,y,d["height"],d["width"],a,d["paint"],d["n"],l=22,flame=f,t=t)
     elif future:
-        d=future;age=d["start"]-t
-        build_start={1:0,2:3.65,3:6.65,4:12.35,5:17.9,6:24.15,7:28.4}[d["n"]]
-        if t>=build_start:
-            built=smooth((t-build_start)/max(.2,d["start"]-build_start-.28))
-            h=d["height"]*(.48+.52*built)
+        d=future;start={1:0,2:3.55,3:6.50,4:11.85,5:17.72,6:23.90,7:28.42}[d["n"]]
+        if t>=start:
             if d["n"]==7:
-                top=rocket(b,168,629,860,100,0,"white",7,t=t)
-                top=rocket(b,*top,305,48,0,"white",6,l=22.9,t=t)
-            else:top=rocket(b,168,629,h,d["width"],0,d["paint"],d["n"],t=t)
-    # Actor action, parachute and rocket rider. Preserve one actor identity.
-    apos,ap=pose_at(t,ACT);rot=0;ascale=1
-    if active and active["n"] in (4,5,6,7) and top:
-        if active["n"]!=5 or t<21.9:
-            apos=(top[0],top[1]+1);ap=POSES["ride"];rot=launch[2] if launch else 0
-            if active["n"]>=6:ascale=.84
-    if 21.9<=t<24.0:
-        p=keys(t,[(21.9,(270,245)),(22.3,(290,290)),(23.1,(304,410)),(24,(280,620))],True)
-        apos=world(t,*p);ap=POSES["hang"]
-        px,py=apos;yy=py-252/max(.1,z);rr=96/max(.1,z)
-        for j in range(9):
-            a=-1+2*j/9;aa=-1+2*(j+1)/9
-            pts=[(px+a*rr,yy),(px+a*rr,yy-rr*.66*math.sqrt(max(0,1-a*a)))]
-            for k in range(1,5):
-                u=mix(a,aa,k/4);pts.append((px+u*rr,yy-rr*.66*math.sqrt(max(0,1-u*u))))
-            pts.append((px+aa*rr,yy))
-            b.poly(pts,"#cc242e" if j%2==0 else "#efeff2",28)
-        for u in (-1,-.5,.5,1):
-            b.line([(px+u*rr,yy),(px+u*21,py-131)],"#b7babf",.55,28.1,.46)
-    if 16.2<=t<17.4:
-        p=keys(t,[(16.2,(154,182)),(16.7,(249,409)),(17.4,(312,653))],True)
-        apos=world(t,*p);ap=POSES["fall"];rot=(t-16.2)*3
+                if t<29.8:
+                    # Hoist the seventh booster beside the returned capsule.
+                    u=smooth((t-28.42)/1.20)
+                    top=rocket(b,168,629-245*u,805,94,0,"booster",7,t=t)
+                    sx=mix(168+185,168,smooth((t-29.45)/.40))
+                    sy=mix(629,629-805-245,smooth((t-29.2)/.60))
+                    top=rocket(b,sx,sy,305,48,0,"white",6,l=23,t=t)
+                else:
+                    sx,sy=curve_keys(t,[(29.8,(216,585)),(30.5,(209,580)),(31,(210,580))])
+                    wx,wy=world(t,sx,sy);top=stack(b,t,wx,wy,0,0)
+            else:
+                # The vehicle parts descend on the crane rather than uniformly
+                # stretching the entire silhouette.
+                u=smooth((t-start)/max(.15,min(.85,d["start"]-start-.10)))
+                x,y,a=flight(d,d["start"])
+                # anchor to the fixed world pad at build time
+                y-=120*(1-u) if d["n"]>=4 else 0
+                h=d["height"] if d["n"]!=1 else 69
+                top=rocket(b,x,y,h,d["width"],0,d["paint"],d["n"],t=t)
+    apos,ap=actor_world(t,ACT_SCREEN);rot=0;ascale=1;visible=True
+    if active and active["n"]==4 and top and t<16.12:
+        apos=(top[0],top[1]+1);ap=POSES["ride"];rot=launch[2]
+    if 16.05<=t<16.52:
+        sx,sy,rot=curve_keys(t,[(16.05,(245,353,.0)),(16.23,(282,424,1.4)),(16.38,(317,535,1.8)),(16.52,(323,626,1.58))])
+        apos=world(t,sx,sy);ap=POSES["fall"]
+    if (19.65<=t<21.34) or (25.45<=t<28.48) or t>=29.85:
+        visible=False
+    if 21.34<=t<21.57:
+        sx,sy,rot=curve_keys(t,[(21.34,(403,431,0)),(21.45,(423,440,.8)),(21.57,(307,458,-.3))])
+        apos=world(t,sx,sy);ap=POSES["fall"]
+    if 21.57<=t<=24.0:
+        apos=parachute(b,t);ap=POSES["hang"] if t<23.93 else POSES["work"];visible=True
     if t>=34.35:
-        x,y,a=curve_keys(t,CAPSULE_PATH)
-        rocket(b,x,y,305,48,a,"white",6,l=22.9,flame=.55,t=t)
-        apos=(x,y);labels=[]
-    else:labels=[actor(b,apos,ap,"ACTION TAKER",flip=1,rotation=rot,scale=ascale)]
+        sx,sy,a=curve_keys(t,CAPSULE_PATH);q=Brush(c)
+        # small capsule separates from the persistent vertical booster plume.
+        rocket(q,sx,sy,18,3.0,a,"white",None,l=23,flame=.7,t=t)
+        q.glow(sx,sy,26,"#f9c87a",24,.25)
+    labels=[]
+    if visible:
+        labels.append(actor(b,apos,ap,"ACTION TAKER",flip=1,rotation=rot,scale=ascale))
+    elif t>=29.85 and t<33.6 and top:
+        labels.append((top[0],top[1]-35,"ACTION TAKER"))
     ppos,pp=pose_at(t,PERF)
-    # Checklist pose stays distinct from the action taker, with breathing and elbow adjustment.
-    pp={k:tuple(v) for k,v in pp.items()}
-    pp["near_hand"]=(pp["near_hand"][0]+2*math.sin(t*4),pp["near_hand"][1]+2*math.sin(t*3.2))
+    pp={k:tuple(v) for k,v in (POSES["check"] if (int(t*2)%5 in (0,1) and pp is not POSES["recoil"]) else pp).items()}
+    pp["near_hand"]=(pp["near_hand"][0]+1.5*math.sin(t*4),pp["near_hand"][1]+1.5*math.sin(t*3.2))
     labels.append(actor(b,ppos,pp,"PERFECTIONIST",flip=1,clip=True))
-    foreground=list(c.commands[begin:])
-    reflect(c,foreground,2*fy)
-    # labels keep reference black background and white type; no source watermark.
+    reflect(c,list(c.commands[begin:]),2*fy)
+    if 31.35<=t<31.68:c.overlay("#e7c5a0",.29*(1-smooth((t-31.35)/.33)),layer=67)
+    placed=[]
     for x,y,txt in labels:
         sx,sy=b.p(x,y)
         if t<.23 or z<.20 or not(-20<sx<1100 and 0<sy<1920):continue
         lb=Brush(c);xx=sx/2;yy=sy/2
-        size=clamp(15*z,9,17);width=len(txt)*size*.61+13
-        lb.rect(xx-width/2,yy-11*z,width,22*z,"#090b10",70,.83)
+        size=clamp(12.8*z,8,14);width=len(txt)*size*.61+12
+        xx=clamp(xx,width/2+3,540-width/2-3)
+        for px,py,pw in placed:
+            if abs(px-xx)<(width+pw)/2+4 and abs(py-yy)<17:
+                yy-=18
+        placed.append((xx,yy,width))
+        lb.rect(xx-width/2,yy-9,width,18,"#080a0f",70,.85)
         lb.text(xx,yy,txt,size,"#f4f4f5",71)
-    # camera flash and fade. Reference ends in a fade, not a new title.
     if t>=36.35:c.overlay("#000000",smooth((t-36.35)/.45))
     return c,dict(frame=frame,t=t,camera=[z,fx,fy],active=active["n"] if active else None,actors=[list(apos),list(ppos)],commands=len(c.commands))
 def main():
