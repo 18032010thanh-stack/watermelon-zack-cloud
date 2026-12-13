@@ -90,6 +90,8 @@ class Car:
         print("R03 append verification",kind,self.append_receipt,flush=True)
         self.radii=[float(v) for v in d["wheel_radii"]]
         self.stage_scale=float(scale)
+        self.stage_origin=self.root.location.copy()
+        self.motion_scope="STATIONARY_ASSEMBLY" if kind=="Cybertruck" else "ROLLING_VEHICLE"
         # Car tracking views can look far to either side; extend only the
         # horizontal sky dimension without changing its color-height profile.
         sky_plane=bpy.data.objects.get("Huge gradient backdrop")
@@ -98,6 +100,29 @@ class Car:
         self.qa_mode=os.environ.get("BUILT_R03_CANDIDATE_QA")=="1"
         self.base=[o.rotation_euler.copy() for o in self.wheels]
     def roll(self,distance):
+        # Cybertruck's imported tire tread is not radially uniform through a
+        # full turn. Use it at the stationary factory assembly station; two
+        # sedan models continue moving. No hidden sliding, no fake wheel pass.
+        if self.kind=="Cybertruck":
+            self.root.location=self.stage_origin.copy()
+            self.root.location.z=.005
+            for wheel,base in zip(self.wheels,self.base):
+                wheel.rotation_euler=base.copy()
+            if self.qa_mode:
+                import numpy as np
+                bpy.context.view_layer.update()
+                gaps=[]
+                for wheel in self.wheels:
+                    low=float("inf")
+                    for m in wheel.children_recursive:
+                        if m.type!="MESH" or not len(m.data.vertices):continue
+                        buf=np.empty(len(m.data.vertices)*3,dtype=np.float32);m.data.vertices.foreach_get("co",buf)
+                        W=np.array(m.matrix_world,dtype=np.float64)
+                        low=min(low,float((buf.reshape((-1,3))@W[2,:3]+W[2,3]).min()))
+                    assert -.025<=low<=.04,(self.kind,wheel.name,"stationary contact",low)
+                    gaps.append(round(low,6))
+                print("R03 stationary assembly contact",self.kind,gaps,flush=True)
+            return
         # Positive travelled stage distance means forward along local -X.
         # At the bottom of the tire, surface velocity must oppose root motion.
         # Compensate for instance scale to maintain correct rolling radius.
