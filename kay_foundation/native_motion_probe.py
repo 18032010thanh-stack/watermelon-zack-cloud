@@ -156,7 +156,14 @@ def main():
                     max_slip=max(max_slip,(Vector(old['ankle'])-Vector(contact['ankle'])).length)
                 previous[key]=contact
             row.append(c)
-        s.frame_set(n+1);s.render.filepath=str(root/f'{n:06d}.png');bpy.ops.render.render(write_still=True)
+        s.frame_set(n+1);s.render.filepath=str(root/f'{n:06d}.png')
+        # Only reuse risk frames verified in the same fresh workflow job.
+        if a.mode!='clip' or not (root/'gate_receipt.json').exists() or not Path(s.render.filepath).exists():
+            bpy.ops.render.render(write_still=True)
+        else:
+            gate=json.loads((root/'gate_receipt.json').read_text())
+            expected={r['frame']:r['sha256'] for r in gate['records']}
+            assert n in expected and hashlib.sha256(Path(s.render.filepath).read_bytes()).hexdigest()==expected[n]
         records.append({'frame':n,'contacts':row,'sha256':hashlib.sha256(Path(s.render.filepath).read_bytes()).hexdigest()})
         print('PROBE_FRAME',n,flush=True)
     assert max_slip<1e-5
