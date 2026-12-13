@@ -25,9 +25,6 @@ os.makedirs(a.out,exist_ok=True)
 S.render.resolution_percentage=a.scale;S.cycles.samples=a.samples
 S.cycles.use_adaptive_sampling=True;S.cycles.adaptive_threshold=.035
 S.render.use_persistent_data=True
-# Pin deterministic frame sampling irrespective of shard boundaries.
-S.cycles.seed=913
-S.cycles.use_animated_seed=True
 S.frame_start=start;S.frame_end=end-1;S.render.fps=30
 scene=a.scene
 # Fail closed for car-dependent shots rather than showing the rejected R02 car.
