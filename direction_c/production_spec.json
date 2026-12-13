@@ -1,0 +1,279 @@
+{
+  "status": "DIRECTION_C_SPEC_ONLY_NOT_RENDERED",
+  "project": "ELON MUSK — THE FOURTH ATTEMPT",
+  "base_commit": "0f7f45b9edc03dd9976f95246b4833cfbbdab49e",
+  "branch": "elon-falcon1-direction-c-20261214",
+  "scope": "Four Falcon 1 flights, 2006–2008, no other biography or future vehicles",
+  "frame": {
+    "width": 1440,
+    "height": 2560,
+    "fps": 30,
+    "total": 1800,
+    "indexing": "half-open [start,end)"
+  },
+  "music": {
+    "track": "DR MØB & Chris Linton - Fearless Funk (Original)",
+    "source": "user supplied file; official page https://ncs.io/FearlessFunk",
+    "sha256": "4f0d3a67682563bcb50661287a13e069b9393f531e062826f55918247ff5c8aa",
+    "excerpt_seconds": [
+      0,
+      60
+    ],
+    "nominal_bpm": 130,
+    "estimated_beat_phase_seconds": 0.224,
+    "beat_period_seconds": 0.46153846153846156,
+    "measured_main_bass_entry_approx_seconds": 29.4,
+    "measured_bass_release_approx_seconds": 59.1,
+    "ignition_frame": 882,
+    "end_lockup_frame": 1773,
+    "analysis": "local STFT and onset-energy analysis, not listening-verified; timecodes rounded to 30fps",
+    "redistribute_audio_publicly": false,
+    "credit": "Song: DR MØB & Chris Linton - Fearless Funk | Music provided by NoCopyrightSounds | https://ncs.io/FearlessFunk"
+  },
+  "timeline": [
+    {
+      "id": "HOOK",
+      "start": 0,
+      "end": 118,
+      "seconds": [
+        0,
+        3.933
+      ],
+      "overlay": "THREE FAILURES. ONE BREAKTHROUGH.",
+      "action": "Open directly on pad; original project monogram, small ELON MUSK / SPACEX • 2006–2008 banner. Four empty status marks. Elon and engineers face Falcon 1. No invented quotes."
+    },
+    {
+      "id": "FLIGHT_1_LAUNCH",
+      "start": 118,
+      "end": 228,
+      "seconds": [
+        3.933,
+        7.6
+      ],
+      "overlay": "2006 • FLIGHT 01",
+      "action": "Ignition flash, short climb, narrow luminous exhaust; camera lifts modestly with rocket."
+    },
+    {
+      "id": "FLIGHT_1_FAILURE",
+      "start": 228,
+      "end": 339,
+      "seconds": [
+        7.6,
+        11.3
+      ],
+      "overlay": "FAILED 01 — LOST AFTER LIFTOFF",
+      "action": "Rocket loses control and disappears toward ocean; brief symbolic low distant flash/smoke, red X; camera returns to pad; team begins again."
+    },
+    {
+      "id": "FLIGHT_2_ASCENT",
+      "start": 339,
+      "end": 450,
+      "seconds": [
+        11.3,
+        15
+      ],
+      "overlay": "2007 • FLIGHT 02",
+      "action": "Match-cut same vehicle silhouette; longer uninterrupted ascent, camera zooms out and tracks upward."
+    },
+    {
+      "id": "FLIGHT_2_FAILURE",
+      "start": 450,
+      "end": 561,
+      "seconds": [
+        15,
+        18.7
+      ],
+      "overlay": "FAILED 02 — ORBIT NOT REACHED",
+      "action": "Upper-stage silhouette continues briefly, motion becomes irregular, exhaust fades; red X and return to pad. No fictional ground explosion."
+    },
+    {
+      "id": "FLIGHT_3_ASCENT",
+      "start": 561,
+      "end": 671,
+      "seconds": [
+        18.7,
+        22.367
+      ],
+      "overlay": "2008 • FLIGHT 03",
+      "action": "Third vehicle launches; cleaner vertical track; near-space view, separation setup."
+    },
+    {
+      "id": "FLIGHT_3_FAILURE",
+      "start": 671,
+      "end": 782,
+      "seconds": [
+        22.367,
+        26.067
+      ],
+      "overlay": "FAILED 03 — STAGE SEPARATION",
+      "action": "Two stylized stages contact again, plume fades, trajectory fades; three red X. No explosion invented for this flight."
+    },
+    {
+      "id": "FOURTH_PREPARATION",
+      "start": 782,
+      "end": 882,
+      "seconds": [
+        26.067,
+        29.4
+      ],
+      "overlay": "ONE MORE TRY.",
+      "action": "Elon and team work around same pad. Fourth rocket assembled through code-driven object movements. Music build and momentary quiet; close-in banner FLIGHT 04 / SEP 28, 2008; do not invent a speech or literal financial counter."
+    },
+    {
+      "id": "FLIGHT_4_IGNITION",
+      "start": 882,
+      "end": 1004,
+      "seconds": [
+        29.4,
+        33.467
+      ],
+      "overlay": "2008 • FLIGHT 04",
+      "action": "Measured bass onset at 29.4s; ignition, broad white/amber flash and expanding vapor; fourth indicator amber; keep readable silhouette."
+    },
+    {
+      "id": "FLIGHT_4_ASCENT",
+      "start": 1004,
+      "end": 1115,
+      "seconds": [
+        33.467,
+        37.167
+      ],
+      "overlay": "LIFTOFF",
+      "action": "Accelerating upward travel; camera pans and widens; tower and city/industrial horizon shrink; smoke trail remains connected and world-anchored."
+    },
+    {
+      "id": "FLIGHT_4_STAGES",
+      "start": 1115,
+      "end": 1336,
+      "seconds": [
+        37.167,
+        44.533
+      ],
+      "overlay": "STAGE SEPARATION",
+      "action": "Clean symbolic stage separation; small upper stage continues while lower stage recedes. Curve and scale change communicate altitude, no operational simulation."
+    },
+    {
+      "id": "FLIGHT_4_ORBIT",
+      "start": 1336,
+      "end": 1558,
+      "seconds": [
+        44.533,
+        51.933
+      ],
+      "overlay": "ORBIT ACHIEVED",
+      "action": "Original flat graphic Earth limb and faint atmospheric rim, upper stage with its attached demonstration payload; curved orbital path, status turns green. No Mars / later vehicles."
+    },
+    {
+      "id": "PAYOFF",
+      "start": 1558,
+      "end": 1668,
+      "seconds": [
+        51.933,
+        55.6
+      ],
+      "overlay": "3 FAILURES. 1 SUCCESS.",
+      "action": "Return to familiar pad, team silhouettes cheer; three red X and fourth green check on readable banner; dramatic reflected light."
+    },
+    {
+      "id": "FINAL_MESSAGE",
+      "start": 1668,
+      "end": 1773,
+      "seconds": [
+        55.6,
+        59.1
+      ],
+      "overlay": "ONE MORE TRY CHANGED EVERYTHING.",
+      "action": "Heroic final flat illustration: tiny team, rocket trajectory and moon. Hold composition, subtle glow, no extra storyline; original 4TH ATTEMPT identity."
+    },
+    {
+      "id": "END",
+      "start": 1773,
+      "end": 1800,
+      "seconds": [
+        59.1,
+        60
+      ],
+      "overlay": "THE FOURTH ATTEMPT",
+      "action": "Short end lockup on the bass release, no long intro/outro; preserve final readable hold."
+    }
+  ],
+  "identity": {
+    "proposed_original_logo": "4TH / ATTEMPT",
+    "opening_banner": "ELON MUSK | SPACEX • 2006–2008",
+    "status": "four slots, red X for failed, amber pending, green check for orbit",
+    "safe_margin": "At least 8% left, 15% right, 12% top, 20% bottom for Shorts UI; verify on-device",
+    "trademarks": "Plain factual SpaceX / Falcon 1 labels; no suggestion of official endorsement. Original graphic identity, no copied watermark."
+  },
+  "method": {
+    "primary": "Original code-driven planar colored geometry in Blender Workbench Raw; no 3D look, no perspective 3D, no ray tracing, no real 3D rig.",
+    "reuse": [
+      "done_exact/blender_adapter.py configuration pattern",
+      "shredder/render/render_mesh.py Workbench orthographic/Raw/vertex-color backend only",
+      "QMS2 cache format optional for code-generated analytic canvas colors; no reference frame pixels",
+      "existing pinned Blender runtime, independent shards, receipts, final assembly"
+    ],
+    "layers": [
+      "night gradient",
+      "moon and sky haze",
+      "distant/near industrial skyline",
+      "flat pad and safety stripes",
+      "lattice tower",
+      "vehicles/characters",
+      "mirrored geometry with damped reflection",
+      "procedural flame/smoke masks",
+      "vector banners and original logo"
+    ],
+    "prohibited": [
+      "AI images",
+      "reference video as texture",
+      "reference pixels or reconstructed source scenes in new narrative",
+      "3D mesh models and Cycles volume",
+      "public redistribution of copyrighted music"
+    ]
+  },
+  "qa": {
+    "rounds": [
+      "visual: compare matched motifs to real reference board; no image-pixel PSNR as style score",
+      "motion: each flight distinct, stage motion smooth, foot contact, continuous trails/reflections and beat alignment",
+      "technical/release: full 1800 frame/PTS/encoding/decode/audio/safe area plus rights, listen review pending"
+    ],
+    "risk_frames": [
+      0,
+      117,
+      180,
+      227,
+      280,
+      338,
+      420,
+      500,
+      560,
+      640,
+      720,
+      781,
+      840,
+      875,
+      881,
+      882,
+      900,
+      950,
+      1003,
+      1114,
+      1230,
+      1335,
+      1447,
+      1557,
+      1667,
+      1772,
+      1799
+    ],
+    "parallel": "Probe 12–16 representative risk frames independently; up to 20 runners for measured-cost full shards only after visual/motion gates; no repeat of verified matching revision shards."
+  },
+  "history_sources": [
+    "https://spaceflightnow.com/falcon/f1/060324failure.html",
+    "https://www.spaceflightnow.com/falcon/f2/index.html",
+    "https://spaceflightnow.com/falcon/003/update.html",
+    "https://spaceflightnow.com/falcon/004/",
+    "https://spaceflightnow.com/launch-log-2004-2008/"
+  ],
+  "notes": "Historical events compressed and stylized; night skyline and exact character actions are artistic staging, not documentary footage. No new render authorized by this spec commit."
+}
