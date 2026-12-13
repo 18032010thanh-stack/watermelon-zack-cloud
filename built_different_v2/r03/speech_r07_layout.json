@@ -1,0 +1,20 @@
+{
+  "status": "R05_LAYOUT_CORRECTION_PENDING_FULL_PLAYBACK",
+  "base_spec_sha256": "aa605b9dce235891d0e6715c284fee6209f90810e0fb67a347ab65b227e399ed",
+  "native_speech_artifact": 16698691402,
+  "center_overrides": {
+    "BD02_build": [
+      0.31,
+      0.365
+    ],
+    "BD02_works": [
+      0.31,
+      0.365
+    ],
+    "BD07_retry": [
+      0.315,
+      0.6
+    ]
+  },
+  "reason": "Actual R05 images show BD02 first phrase near CRT and BD07 phrase overlapping white rocket. Lift BD02; shift BD07 left; leave BD14 unchanged. Reuse verified glyphs, no new Blender render. Apply overrides after validating original speech spec digest."
+}
