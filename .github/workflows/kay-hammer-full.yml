@@ -1,4 +1,4 @@
-name: Kay Hammer R03 - complete 2508 frame production candidate
+name: Kay Hammer R04 - complete 2508 frame production candidate
 on:
   push:
     branches: [kay-hammer-native-20261213]
@@ -9,7 +9,7 @@ permissions:
   actions: read
 concurrency:
   group: kay-hammer-full
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   risk_gate:
     if: github.ref == 'refs/heads/kay-hammer-native-20261213'
@@ -37,7 +37,7 @@ jobs:
           MESA_GL_VERSION_OVERRIDE: '4.5'
           SAVE_BLEND: '1'
         run: |
-          xvfb-run -a -s '-screen 0 1280x1920x24' blender -b --threads 4 --python-exit-code 1 --python kay_hammer/render.py -- 0,540,579,860,1210,1700,1735,1794,1800,1900,2339,2507
+          xvfb-run -a -s '-screen 0 1280x1920x24' blender -b --threads 4 --python-exit-code 1 --python kay_hammer/render.py -- 0,300,414,540,579,840,860,1210,1700,1735,1794,1800,1900,2339,2507
           .kayenv/bin/python kay_hammer/camera.py
           KAY_OUT=audit AUDIT_ONLY=1 blender -b --threads 4 --python-exit-code 1 --python kay_hammer/render.py -- 0:2508
           cp audit/receipt.json output/all_frame_audit.json
@@ -45,7 +45,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: KAY_HAMMER_R03_RISK_GATE
+          name: KAY_HAMMER_R04_RISK_GATE
           path: output/
           if-no-files-found: warn
           retention-days: 14
@@ -128,7 +128,7 @@ jobs:
           rm output/hammer_original.wav
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: KAY_HAMMER_R03_FULL_CANDIDATE
+          name: KAY_HAMMER_R04_FULL_CANDIDATE
           path: output/
           if-no-files-found: error
           retention-days: 14
