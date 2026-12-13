@@ -1,0 +1,68 @@
+{
+  "status": "CANDIDATES_ONLY_NOT_ASSET_READY",
+  "license_policy": "Allow verified CC0 or CC BY; declared license alone is not provenance clearance. No raw downloads or signed URLs in public artifacts. Rendered QA previews retain credits. Reject suspected rips or incompatible rights.",
+  "cars": [
+    {
+      "key": "roadster",
+      "kind": "Roadster",
+      "uid": "317dabbe5e824948a92091f7bd39c2de",
+      "source": "https://sketchfab.com/3d-models/2008-tesla-roadster-317dabbe5e824948a92091f7bd39c2de",
+      "listed_author": "the 86 guy",
+      "expected_length_m": 3.946,
+      "stage_length": 4,
+      "role": "BD01 BD04 BD05 BD14",
+      "provenance": "REVIEW_REQUIRED",
+      "front_axis": "UNVERIFIED"
+    },
+    {
+      "key": "model_s",
+      "kind": "Model S",
+      "uid": "79cc7a8accfb421fa5981d4186fbfd75",
+      "source": "https://sketchfab.com/3d-models/tesla-model-s-79cc7a8accfb421fa5981d4186fbfd75",
+      "listed_author": "oriolfrancin99",
+      "expected_length_m": 4.97,
+      "stage_length": 4.76,
+      "role": "BD10",
+      "provenance": "REVIEW_REQUIRED",
+      "front_axis": "UNVERIFIED"
+    },
+    {
+      "key": "model_3",
+      "kind": "Model 3",
+      "uid": "5af35a4772f240039a6e58c58998555b",
+      "source": "https://sketchfab.com/3d-models/tesla-model-3-5af35a4772f240039a6e58c58998555b",
+      "listed_author": "dannzjs",
+      "expected_length_m": 4.69,
+      "stage_length": 4.5,
+      "role": "BD10",
+      "provenance": "REVIEW_REQUIRED",
+      "front_axis": "UNVERIFIED"
+    },
+    {
+      "key": "cybertruck",
+      "kind": "Cybertruck",
+      "uid": "587a0833e60f465090145b139f6c1bfc",
+      "source": "https://sketchfab.com/3d-models/tesla-cybertruck-587a0833e60f465090145b139f6c1bfc",
+      "listed_author": "Sketcher",
+      "expected_length_m": 5.68,
+      "stage_length": 5.64,
+      "role": "BD10",
+      "provenance": "REVIEW_REQUIRED",
+      "front_axis": "UNVERIFIED"
+    }
+  ],
+  "next_candidates": [
+    {
+      "kind": "Falcon Heavy",
+      "uid": "2f11453207944cedba00e2c6c1aa1269",
+      "source": "https://sketchfab.com/3d-models/spacex-falcon-heavy-2f11453207944cedba00e2c6c1aa1269",
+      "status": "not_requested_yet"
+    },
+    {
+      "kind": "Optimus",
+      "uid": "2fab5d31927f43729a99a6e8eaf1c7f5",
+      "source": "https://sketchfab.com/3d-models/tesla-optimus-2fab5d31927f43729a99a6e8eaf1c7f5",
+      "status": "not_requested_yet"
+    }
+  ]
+}
