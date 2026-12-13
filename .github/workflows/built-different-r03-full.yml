@@ -1,0 +1,136 @@
+name: BUILT DIFFERENT R03 - full verified production
+on:
+  push:
+    branches: [from-code-to-mars-20261213]
+    paths: ['built_different_v2/r03/full_release.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: built-different-r03-full
+  cancel-in-progress: false
+jobs:
+  configure:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/from-code-to-mars-20261213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      revision: ${{ steps.plan.outputs.revision }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Validate actual visual and motion evidence and measured source identity
+        id: plan
+        run: |
+          python3 built_different_v2/r03/plan_release.py --release built_different_v2/r03/full_release.json --out render_matrix.json --budget 1800 --parallel 20
+          python3 - <<'PY'
+          import os,json
+          p=json.load(open("render_matrix.json"))
+          assert p["remaining_frames"]==1800,"Initial release must include entire timeline. Use verified recovery for failed ranges."
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              f.write("matrix="+json.dumps(p["matrix"],separators=(",",":"))+"\n")
+              f.write("revision="+p["revision"]+"\n")
+          PY
+      - name: Collect reviewed exact asset bundles once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 built_different_v2/r03/collect_bundles.py --request built_different_v2/r03/full_release.json --out bundle_groups --mode release
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: BUILT_R03_RELEASE_ROADSTER
+          path: bundle_groups/roadster/
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: BUILT_R03_RELEASE_MODERN
+          path: bundle_groups/modern/
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: BUILT_R03_FULL_PLAN
+          path: render_matrix.json
+          retention-days: 14
+  render:
+    needs: configure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.configure.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: matrix.asset_group == 'roadster'
+        with:
+          name: BUILT_R03_RELEASE_ROADSTER
+          path: approved_assets
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: matrix.asset_group == 'modern'
+        with:
+          name: BUILT_R03_RELEASE_MODERN
+          path: approved_assets
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Restore pinned Blender
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+          GH_TOKEN: ${{ github.token }}
+        run: bash from_code_to_mars/setup_blender.sh
+      - name: Render exact range, verify and encode independently
+        env:
+          SCENE: ${{ matrix.scene }}
+          START: ${{ matrix.start }}
+          END: ${{ matrix.end }}
+          REVISION: ${{ needs.configure.outputs.revision }}
+          BUILT_R03_ASSET_DIR: approved_assets
+          OMP_NUM_THREADS: '4'
+        run: |
+          set -euo pipefail
+          unset BUILT_R03_CANDIDATE_QA
+          FRAMES="$(seq "$START" "$((END-1))" | paste -sd, -)"
+          blender -b --disable-autoexec -t 4 --python-exit-code 1 --python built_different_v2/r03/render_scene.py -- --scene "$SCENE" --frames "$FRAMES" --scale 100 --samples 24 --out preview --no-blend
+          python3 built_different_v2/r03/encode_shard.py --scene "$SCENE" --start "$START" --end "$END" --revision "$REVISION"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: BUILT_R03_FULL_SHARD_${{ matrix.key }}_ATTEMPT_${{ github.run_attempt }}
+          path: publish/
+          retention-days: 14
+          if-no-files-found: error
+  assemble:
+    needs: [configure, render]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: BUILT_R03_FULL_SHARD_*
+          path: verified
+          merge-multiple: false
+      - name: Assemble exact 1800 frames and validate timeline
+        env:
+          REVISION: ${{ needs.configure.outputs.revision }}
+        run: python3 built_different_v2/r03/assemble_verified.py --root verified --revision "$REVISION" --out BUILT_DIFFERENT_R03_SILENT_MASTER.mp4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: BUILT_DIFFERENT_R03_SILENT_MASTER_ATTEMPT_${{ github.run_attempt }}
+          path: |
+            BUILT_DIFFERENT_R03_SILENT_MASTER.mp4
+            BUILT_DIFFERENT_R03_SILENT_MASTER.json
+          retention-days: 14
+          if-no-files-found: error
