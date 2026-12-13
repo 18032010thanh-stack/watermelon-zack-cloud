@@ -103,9 +103,9 @@ def header():
     rect('Bottom matte',0,0,W,200,'#090A0D',.3)
 PATHS=[
  [(0,230),(3.2,365),(6.7,365),(8.1,295),(9.6,278),(10.6,278),(13.1,365),(16,365),(18.2,292),(20.6,344),(31.8,344),(32.4,344),(36.0,850),(38.6,800),(41.8,800)],
- [(0,242),(2.8,373),(4.5,288),(5.3,288),(7.0,384),(8.1,384),(9.6,300),(11.6,300),(13.4,382),(14.2,382),(15.4,302),(18.8,302),(19.7,367),(21.45,793),(23.1,935),(41.8,935)],
+ [(0,242),(2.8,350),(4.5,288),(5.3,288),(7.0,350),(8.1,350),(9.6,300),(11.6,300),(13.4,350),(14.2,350),(15.4,302),(18.8,302),(19.7,367),(21.45,793),(23.1,935),(41.8,935)],
  [(0,220),(4.5,320),(7.2,320),(10,320),(13,350),(15.7,350),(18.8,770),(20.4,935),(41.8,935)],
- [(0,243),(4.4,354),(7.9,354),(8.65,370),(9.12,338),(10.5,272),(14.0,272),(16.7,272),(18.6,350),(20.2,292),(22.3,350),(25.2,350),(28.8,777),(30.2,935),(41.8,935)]
+ [(0,243),(4.4,354),(7.9,350),(8.65,360),(9.12,338),(10.5,272),(14.0,272),(16.7,272),(18.6,350),(20.2,292),(22.3,350),(25.2,350),(28.8,777),(30.2,935),(41.8,935)]
 ]
 # Hammer underside clearance (above floor). All crossings use independently phased open windows.
 PRESS=[
@@ -145,7 +145,7 @@ class Character:
         crouch=0;fall=0;climb=0;reach=None;carry=False
         if i==0:
             crouch=curve([(0,0),(6.1,0),(6.9,.48),(8.1,.65),(9.3,.3),(10.1,.54),(10.7,0),(13.1,.15),(14.45,.5),(16,.4),(18.2,0)],t)
-            if 3.6<t<6.55:reach=(414,F+curve([(3.6,111),(5.5,145),(6.55,98)],t));lean=15
+            if 3.6<t<6.55:reach=(400,F+curve([(3.6,111),(5.5,145),(6.55,98)],t));lean=15
             if 9.65<=t<15.65:
                 carry=True
                 reach=(curve([(9.65,286),(10.15,286),(10.6,340),(13.1,408),(14.45,408),(15.65,402)],t),F+curve([(9.65,9),(10.15,23),(10.6,112),(13.1,115),(15.0,100),(15.65,90)],t))
@@ -195,7 +195,7 @@ class Character:
             if climb>.001 and j==1:wrist=Vector((x-12,F+min(174,hip_y-F+52)))
             if fall>.05:wrist=Vector((shoulder.x-24*j+17, F+8+8*j))
             if (reach and j==0) or carry or climb>.001 or fall>.05:
-                elbow,wrist=ik(shoulder,wrist,43,42,direction if j==0 else -direction)
+                elbow,wrist=ik(shoulder,wrist,43,42,(-direction if i==0 and j==0 and 3.6<t<6.55 else (direction if j==0 else -direction)))
             else:
                 # Free swing: elbow flexes forward, arms oppose the advancing leg.
                 aa=radians(direction*(-cos(a)*mix(24,45,running)*walk-3))
@@ -413,6 +413,15 @@ def merge_static_geometry(lanes):
             md=q.data;bpy.data.objects.remove(q,do_unlink=True)
             if md.users==0:bpy.data.meshes.remove(md)
     print('Static geometry batch',old,'objects ->',new,flush=True)
+def segment_intersects_box(a,b,x1,y1,x2,y2):
+    lo,hi=0.,1.
+    for p,d,m,M in ((a[0],b[0]-a[0],x1,x2),(a[1],b[1]-a[1],y1,y2)):
+        if abs(d)<1e-9:
+            if not m<=p<=M:return False
+        else:
+            u,v=sorted(((m-p)/d,(M-p)/d));lo=max(lo,u);hi=min(hi,v)
+            if lo>hi:return False
+    return True
 def main():
     global FONT
     scene=scene_config()
@@ -432,10 +441,16 @@ def main():
         # Audit geometric intersection independently from visual rendering.
         for i,st in enumerate(state):
             if st['hidden']:continue
-            points=[st['head']]+[p for v in st['joints'].values() for p in v]
-            # Test body and limb points strictly inside press core; allow intended tool contact outside.
-            if any(425<x<646 and lanes[i].F+st['clearance']+5<yy<lanes[i].F+st['clearance']+52 for x,yy in points):
-                risks.append({'frame':n,'lane':NAMES[i],'reason':'body intersects press head'})
+            # Conservative full-capsule/round-head test, including the actual width of limbs.
+            x1,x2=413.,656.;y1=lanes[i].F+st['clearance'];y2=y1+56
+            ins=i==0 and t>=28.85;rad=[18.2,14.2,18.2,17.6][i]+(2 if ins else 0)
+            x,yy=st['head'];dx=x-clamp(x,x1,x2);dy=yy-clamp(yy,y1,y2)
+            if dx*dx+dy*dy<rad*rad:
+                risks.append({'frame':n,'lane':NAMES[i],'reason':'head circle intersects press'})
+            pad=6.1 if ins else 4.25
+            for part,(a,b) in st['joints'].items():
+                if segment_intersects_box(a,b,x1-pad,y1-pad,x2+pad,y2+pad):
+                    risks.append({'frame':n,'lane':NAMES[i],'reason':'limb capsule may intersect press','part':part})
         if os.environ.get('AUDIT_ONLY')!='1':
             scene.render.filepath=str(OUT/f'{n:06d}.png');bpy.ops.render.render(write_still=True)
         if os.environ.get('AUDIT_ONLY')!='1' or n%60==0 or n==frames[-1]:stats.append({'frame':n,'states':state})
