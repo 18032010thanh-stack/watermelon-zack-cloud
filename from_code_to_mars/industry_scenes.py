@@ -12,9 +12,12 @@ p.add_argument("--frames",required=True)
 p.add_argument("--out",default="industry_preview")
 p.add_argument("--scale",type=int,default=50)
 p.add_argument("--samples",type=int,default=16)
+p.add_argument("--no-blend",action="store_true")
 a=p.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
 os.makedirs(a.out,exist_ok=True)
 S.render.resolution_percentage=a.scale;S.cycles.samples=a.samples
+S.render.use_persistent_data=True
+S.cycles.use_adaptive_sampling=True;S.cycles.adaptive_threshold=.035
 S.render.fps=30
 def clamp(x):return min(1,max(0,x))
 def smooth(x):x=clamp(x);return x*x*(3-2*x)
@@ -113,13 +116,16 @@ def deployable_legs(root,radius=.6):
     for i in range(4):
         ang=i*pi/2+pi/4
         pivot=empty("Leg hinge",(0,0,0));pivot.parent=root
-        pivot.location=(cos(ang)*radius,sin(ang)*radius,1.4);pivot.rotation_euler.z=ang
-        o=rod("Landing strut",(0,0,0),(0,0,-1.4),.07,black);o.parent=pivot
-        foot=cube("Landing foot",(0,0,-1.4),(.32,.22,.09),black,.03);foot.parent=pivot
+        pivot.location=(cos(ang)*radius,sin(ang)*radius,1.0);pivot.rotation_euler.z=ang
+        o=rod("Landing strut",(0,0,0),(0,0,-1.46),.065,black);o.parent=pivot
+        foot=cube("Landing foot",(0,0,-1.46),(.32,.22,.09),black,.03);foot.parent=pivot
         result.append(pivot)
     return result
 def leg_pose(legs,amount):
-    for leg in legs:leg.rotation_euler.y=-.98*smooth(amount)
+    for leg in legs:
+        leg.rotation_euler.y=-pi+.035+(pi-.035-.54)*smooth(amount)
+        for foot in leg.children:
+            if foot.name.startswith("Landing foot"):foot.rotation_euler.y=-leg.rotation_euler.y
 def fins(root,r,h):
     for i in range(4):
         ang=i*pi/2
@@ -174,7 +180,7 @@ if a.scene=="SC04":
         for k in range(5):cube("Factory ribs",(x-2.4+k*1.2,3.82,1.85),(.12,.15,3.7),steel)
     human("Elon",(.1,-1.8,.03));human("Engineer",(4.8,-1.2,.03),"work",.92)
 elif a.scene=="SC05":
-    start,end=665,885;pad();tower(-3,.7,9)
+    start,end=665,881;pad();tower(-3,.7,9)
     rocket=white_rocket("Falcon 1",7.6,.43);fx=engine(rocket);pool=smoke_pool(36)
     human("Elon",(3,-1.5,.03));human("Engineer",(4.4,-1,.03),"work",.94)
 elif a.scene=="SC07":
@@ -187,6 +193,8 @@ elif a.scene=="SC08":
     pad(width=8);tower(-5,.75,14)
     central=white_rocket("Heavy core",13,.58)
     side=[white_rocket("Side booster",11.1,.55,False,False,True) for i in range(2)]
+    for booster_side in side:
+        capcone=lathe("Side booster aerodynamic nose",[(11.1,.55),(11.55,.49),(12.0,.27),(12.35,.0)],shell);capcone.parent=booster_side
     rocketlist=[central]+side
     effects=[engine(o,3.7,.34) for o in rocketlist]
     landinglegs=[deployable_legs(o,.55) for o in side]
@@ -213,7 +221,7 @@ else:
     links.new(tex.outputs["Fac"],ramp.inputs[0]);links.new(ramp.outputs[0],sh.inputs["Base Color"])
     bump=n.new("ShaderNodeBump");bump.inputs["Strength"].default_value=.29;bump.inputs["Distance"].default_value=.09;links.new(tex.outputs["Fac"],bump.inputs["Height"]);links.new(bump.outputs[0],sh.inputs["Normal"])
     mars=sphere("Mars",(2,8,-1),6.6,planet,segments=128)
-    ship=starship();ship.scale=(.16,)*3;ship.rotation_euler.y=-.75
+    ship=starship();ship.scale=(.16,)*3;ship.rotation_euler.y=.85
     star=mat("Distant starlight",(.72,.83,1),0,.4,2.8)
     for i in range(200):
         sphere("Distant star",(random.uniform(-40,40),random.uniform(22,38),random.uniform(-30,30)),random.uniform(.008,.033),star,segments=8)
@@ -227,18 +235,19 @@ def state(frame):
     elif a.scene=="SC05":
         attempt=min(3,int(u*4));q=(u*4)%1
         if attempt<3:
-            rise=4.5*sin(pi*min(q,.96))*smooth(q*4)
-            rocket.location=(.12*sin(q*6)*attempt,0,.5+max(0,rise))
-            rocket.rotation_euler.y=(0,.11,-.18)[attempt]*smooth(q)
-            thrust(rocket,fx,q<.72,.8)
-            ground_smoke(pool,q*2.1,[0])
+            rise=(1.4,6.0,4.7)[attempt]*smooth(q/.72)
+            rocket.location=((0,.55,-.65)[attempt]*smooth(q),0,.5+rise)
+            rocket.rotation_euler.y=(.08,.27,-.34)[attempt]*smooth(q)
+            visible(rocket,q<.86)
+            thrust(rocket,fx,q<.63,.9)
+            ground_smoke(pool,q*1.65,[0])
             titles(("2006","2007","2008")[attempt]+"  /  FLIGHT "+str(attempt+1),"FAILED" if q>.60 else "ANOTHER ATTEMPT")
         else:
-            rocket.location=(0,0,.50);rocket.rotation_euler.y=0;thrust(rocket,fx,False);ground_smoke(pool,-1,[0])
+            visible(rocket,True);rocket.location=(0,0,.50);rocket.rotation_euler.y=0;thrust(rocket,fx,False);ground_smoke(pool,-1,[0])
             titles("2008  /  FLIGHT 04","TRY AGAIN")
         look((.2,-34,9.0),(0,0,6+max(0,rocket.location.z-.8)*.3),19)
     elif a.scene=="SC07":
-        altitude=15*(1-smooth(u/.88))+.50
+        altitude=15*(1-smooth(u/.88))+.562
         rocket.location=(0,0,altitude)
         leg_pose(legs,(u-.38)/.30);thrust(rocket,fx,u<.88,max(.45,1-.4*u))
         ground_smoke(pool,max(0,(u-.42)*5),[0])
@@ -258,38 +267,41 @@ def state(frame):
             q=(u-.5)*2
             visible(central,False);thrust(central,effects[0],False)
             for i,o in enumerate(side):
-                visible(o,True);o.location=((-3.1,3.1)[i],0,12*(1-smooth(q/.9))+.52)
+                visible(o,True);o.location=((-3.1,3.1)[i],0,12*(1-smooth(q/.9))+.562)
                 leg_pose(landinglegs[i],(q-.25)/.4);thrust(o,effects[i+1],q<.9,.72)
             ground_smoke(pool,max(0,(q-.35)*4),[-3.1,3.1])
             follow=max(0,side[0].location.z-.52)*.5
             look((.1,-40,10+follow),(0,0,6+follow),23)
             titles("2018  /  TWIN BOOSTERS","BACK TO EARTH")
     elif a.scene=="SC09":
-        look((3.6-3*u,-44,9+8*smooth(u)),(.7,0,9+7*smooth(u)),30-3*u)
+        lift=1.3*smooth((u-.78)/.22)
+        booster.location.z=.44+lift;ship.location.z=12.44+lift
+        look((2.3-2*u,-46,13+7*smooth(u)),(.7,0,13.1+6.7*smooth(u)),36-6*smooth(u))
         thrust(booster,fx,u>.62,.90);ground_smoke(pool,max(0,(u-.62)*4),[.7])
         titles("STARSHIP","DESIGNED FOR THE NEXT FRONTIER")
     else:
         mars.rotation_euler.z=.17*u
-        ship.location=(-4.4+4.1*u,-4,1.9-.50*u)
+        ship.location=(-4.4+4.1*u,-4,1.4+.65*u)
         look((-1.4,-22,2.2),(1,4,.1),18-2*smooth(u))
         titles("MARS","THE NEXT FRONTIER  /  FUTURE VISION")
     bpy.context.view_layer.update()
 S.frame_start=start;S.frame_end=end
 # Bake deterministic transforms into editable native objects for preview and continuation.
 animated=[o for o in S.objects if o.type in {"EMPTY","CAMERA","LIGHT"} or o.name.startswith(("Vapor","Exhaust VFX"))]
-for frame in sorted(set(range(start,end+1,3))|{end}):
+for frame in ([] if a.no_blend else sorted(set(range(start,end+1,3))|{end})):
     state(frame)
     for o in animated:
         o.keyframe_insert("location",frame=frame);o.keyframe_insert("rotation_euler",frame=frame);o.keyframe_insert("scale",frame=frame);o.keyframe_insert("hide_render",frame=frame)
         if o.type=="LIGHT":o.data.keyframe_insert("energy",frame=frame)
     cam.data.keyframe_insert("ortho_scale",frame=frame)
 state(start)
-bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(os.path.join(a.out,a.scene+"_native.blend")))
+if not a.no_blend:bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(os.path.join(a.out,a.scene+"_native.blend")))
 out=[]
 for frame in map(int,a.frames.split(",")):
     assert start<=frame<=end
     state(frame)
     path=os.path.abspath(os.path.join(a.out,a.scene+"_%04d.png"%frame));S.render.filepath=path
-    bpy.ops.render.render(write_still=True)
-    out.append({"frame":frame,"file":os.path.basename(path),"bytes":os.path.getsize(path)})
+    import time
+    tick=time.monotonic();bpy.ops.render.render(write_still=True)
+    out.append({"frame":frame,"file":os.path.basename(path),"bytes":os.path.getsize(path),"render_seconds":round(time.monotonic()-tick,3)})
 with open(os.path.join(a.out,"receipt.json"),"w") as f:json.dump({"status":"UNVALIDATED_NATIVE_SCENE","scene":a.scene,"frames":out},f,indent=2)
