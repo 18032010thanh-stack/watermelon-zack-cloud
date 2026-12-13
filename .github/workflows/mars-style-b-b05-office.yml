@@ -1,0 +1,118 @@
+name: Mars Style B - B05 targeted office repair
+on:
+  push:
+    branches: [from-code-to-mars-style-b-20261214]
+    paths: ['.github/workflows/mars-style-b-b05-office.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mars-style-b-b05-office
+  cancel-in-progress: false
+jobs:
+  scene:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/from-code-to-mars-style-b-20261214'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - {scene: SC01, start: 0, end: 111, key: SC01_0000_0110}
+          - {scene: SC01, start: 111, end: 222, key: SC01_0111_0221}
+          - {scene: SC02, start: 222, end: 332, key: SC02_0222_0331}
+          - {scene: SC02, start: 332, end: 443, key: SC02_0332_0442}
+          - {scene: SC03, start: 443, end: 554, key: SC03_0443_0553}
+    env:
+      SCENE: ${{ matrix.scene }}
+      START: ${{ matrix.start }}
+      END: ${{ matrix.end }}
+      SHARD: ${{ matrix.key }}
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      MESA_GL_VERSION_OVERRIDE: '4.5'
+      OMP_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify syntax and exact 1800-frame timeline
+        run: |
+          python3 -m py_compile mars_style_b/vector_core_b03.py mars_style_b/scenes_b05_office.py
+          python3 - <<'PY'
+          import json
+          s=json.load(open("mars_style_b/timeline_b.json"))
+          assert len(s["shots"])==33 and [i for q in s["shots"] for i in range(q["start"],q["end"])]==list(range(1800))
+          PY
+          echo "SETUP_START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Prepare original pinned Workbench runtime
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import pathlib,os
+          p=pathlib.Path("shredder/render_control/runtime/setup-blender.sh")
+          s=p.read_text()
+          old="sudo apt-get -o Acquire::Retries=2"
+          new="sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=2"
+          assert s.count(old)==2
+          pathlib.Path(os.environ["RUNNER_TEMP"],"setup-style-b.sh").write_text(s.replace(old,new))
+          PY
+          bash "$RUNNER_TEMP/setup-style-b.sh"
+          echo "SETUP_SECONDS=$(( $(date +%s) - SETUP_START ))" >> "$GITHUB_ENV"
+      - name: Render and validate early risk frames, retained for full shard
+        run: |
+          set -euo pipefail
+          MID=$(( (START+END-1)/2 ))
+          RISK="$START,$MID,$((END-1))"
+          echo "RISK=$RISK" >> "$GITHUB_ENV"
+          xvfb-run -a -s '-screen 0 1600x2560x24' blender -b --threads 4 --python-exit-code 1 --python mars_style_b/scenes_b05_office.py -- --scene "$SCENE" --frames "$RISK" --scale 100 --out risk
+          python3 - <<'PY'
+          import hashlib,json,pathlib,struct,os
+          p=pathlib.Path("risk");r=json.loads((p/"receipt.json").read_text())
+          assert r["engine"]=="BLENDER_WORKBENCH" and r["no_image_textures"]
+          assert len(r["frames"])==3
+          for f in r["frames"]:
+              b=(p/f["file"]).read_bytes()
+              assert b[:8]==b"\x89PNG\r\n\x1a\n" and struct.unpack(">II",b[16:24])==(1440,2560)
+              assert hashlib.sha256(b).hexdigest()==f["sha256"]
+          r.update({"source_revision":os.environ["GITHUB_SHA"],"technical_gate":"PASS","visual_gate":"PENDING_EXTERNAL_REVIEW"})
+          (p/"receipt.json").write_text(json.dumps(r,indent=2))
+          PY
+      - name: Publish early actual full-resolution frames
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: MARS_B05_RISK_${{ matrix.key }}_ATTEMPT_${{ github.run_attempt }}
+          path: risk/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Complete remaining frames only; reuse verified early risk frames
+        run: |
+          set -euo pipefail
+          FRAMES="$(python3 -c 'import os; a,b=int(os.environ["START"]),int(os.environ["END"]); done=set(map(int,os.environ["RISK"].split(","))); print(",".join(str(i) for i in range(a,b) if i not in done))')"
+          xvfb-run -a -s '-screen 0 1600x2560x24' blender -b --threads 4 --python-exit-code 1 --python mars_style_b/scenes_b05_office.py -- --scene "$SCENE" --frames "$FRAMES" --scale 100 --out full
+          python3 - <<'PY'
+          import json,pathlib,shutil,os
+          p=pathlib.Path("full");a=json.loads((p/"receipt.json").read_text());r=json.loads(pathlib.Path("risk/receipt.json").read_text())
+          assert a["engine"]==r["engine"]=="BLENDER_WORKBENCH" and a["no_image_textures"] and r["no_image_textures"]
+          for f in r["frames"]:
+              dst=p/f["file"];assert not dst.exists();shutil.copyfile(pathlib.Path("risk")/f["file"],dst)
+          a["frames"]=sorted(a["frames"]+r["frames"],key=lambda f:f["frame"])
+          assert [f["frame"] for f in a["frames"]]==list(range(int(os.environ["START"]),int(os.environ["END"])))
+          (p/"receipt.json").write_text(json.dumps(a,indent=2))
+          PY
+          python3 mars_style_b/render_shards_b.py encode --input full --out publish --scene "$SCENE" --start "$START" --end "$END" --revision "$GITHUB_SHA"
+      - name: Publish independently verified production candidate shard
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: MARS_B05_SHARD_${{ matrix.key }}_ATTEMPT_${{ github.run_attempt }}
+          path: publish/
+          retention-days: 7
+          if-no-files-found: error
