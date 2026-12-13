@@ -119,13 +119,16 @@ class RoomArt:
             self.spill.append(ob);self.dynamic.append(ob)
         self.contact_shadow=disk('Actor contact shadow',0,F+2,35,'#10151A',12.8,sy=.105);self.dynamic.append(self.contact_shadow)
     def update(self,t,open_amt,x,hip_y,visible=True):
-        self.exitlight.color=self.g['rgba']('#8AE5B2' if open_amt>.9 else '#B96345')
-        for ob in self.shutter:ob.scale.x=max(.001,1-open_amt);ob.hide_render=open_amt>.999
-        for ob,base,weight in self.lit:
-            a=open_amt*weight
-            ob.color=self.g['rgba'](tuple(min(1,base[k]+a*[.43,.30,.10][k]) for k in range(3)))
-        for j,ob in enumerate(self.spill):
-            ob.hide_render=open_amt<(.04+j*.04)
+        # Exact output is unchanged; static/fully-open light values need not dirty the scene.
+        if getattr(self,'last_open',None)!=open_amt:
+            self.last_open=open_amt
+            self.exitlight.color=self.g['rgba']('#8AE5B2' if open_amt>.9 else '#B96345')
+            for ob in self.shutter:ob.scale.x=max(.001,1-open_amt);ob.hide_render=open_amt>.999
+            for ob,base,weight in self.lit:
+                a=open_amt*weight
+                ob.color=self.g['rgba'](tuple(min(1,base[k]+a*[.43,.30,.10][k]) for k in range(3)))
+            for j,ob in enumerate(self.spill):
+                ob.hide_render=open_amt<(.04+j*.04)
         self.contact_shadow.location.x=x
         self.contact_shadow.scale.x=max(.35,1-(hip_y-self.F-84)/180)
         self.contact_shadow.hide_render=not visible
