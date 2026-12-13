@@ -241,6 +241,7 @@ class Character:
                 spec=importlib.util.spec_from_file_location('kay_continuity',ROOT/'kay_hammer/continuity.py')
                 self.continuity=importlib.util.module_from_spec(spec);spec.loader.exec_module(self.continuity)
             head=self.continuity.apply(joints,i,round(t*FPS),head)
+            if os.environ.get('KAY_LEG_PATCH')=='1':self.continuity.apply_legs(joints,i,round(t*FPS))
         ins=i==0 and t>=28.85
         hidden=False
         for name,(a,b) in joints.items():
