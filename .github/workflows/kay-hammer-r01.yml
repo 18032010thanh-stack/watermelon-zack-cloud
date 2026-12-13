@@ -1,0 +1,65 @@
+name: Kay Hammer - native Blender R01 gates
+on:
+  push:
+    branches: [kay-hammer-native-20261213]
+    paths: ['.github/workflows/kay-hammer-r01.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: kay-hammer-r01
+  cancel-in-progress: false
+jobs:
+  gates:
+    if: github.ref == 'refs/heads/kay-hammer-native-20261213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - gate: story
+            frames: '0,24,192,414,558,630,894,1030,1242,1280,1560,1700,1735,1900,2070,2339,2507'
+          - gate: motion
+            frames: '1180:1240'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Install approved Blender runtime
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+        run: |
+          bash shredder/render_control/runtime/setup-blender.sh
+          test -f /usr/share/fonts/truetype/lato/Lato-Black.ttf || (sudo apt-get update -qq && sudo apt-get install -y fonts-lato)
+      - name: Render actual Hammer story and contact gates
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          MESA_GL_VERSION_OVERRIDE: '4.5'
+          SAVE_BLEND: '1'
+        run: xvfb-run -a -s '-screen 0 1280x1920x24' blender -b --threads 4 --python-exit-code 1 --python kay_hammer/render.py -- '${{ matrix.frames }}'
+      - name: Audit all frames of native choreography (no duplicate renders)
+        if: matrix.gate == 'story'
+        env:
+          KAY_OUT: audit
+          AUDIT_ONLY: '1'
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          MESA_GL_VERSION_OVERRIDE: '4.5'
+        run: |
+          blender -b --threads 4 --python-exit-code 1 --python kay_hammer/render.py -- 0:2508
+          cp audit/receipt.json output/all_frame_audit.json
+      - name: Assemble 60 fps motion gate
+        if: matrix.gate == 'motion'
+        run: |
+          ffmpeg -nostdin -v error -y -framerate 60 -start_number 1180 -i output/%06d.png -frames:v 60 -c:v libx264 -crf 14 -pix_fmt yuv420p -movflags +faststart output/motion_gate.mp4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: KAY_HAMMER_R01_${{ matrix.gate }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 14
