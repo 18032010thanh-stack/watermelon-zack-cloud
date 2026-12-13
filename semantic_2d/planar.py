@@ -63,17 +63,38 @@ class Batch:
     def stroke(self,points,w,c,alpha=1):
         for a,b in zip(points,points[1:]):self.line(a,b,w,c,alpha)
     def mirror(self,ground,name,z,gain=.44):
-        q=Batch(name,z);q.v=[];q.c=[];q.faces=[];q.material=[]
-        # Reflect each separately authored object, not a captured frame.
+        q=Batch(name,z)
+        # Subdivide long source triangles in horizontal strips. Each strip
+        # receives a smoothly warped planar reflection and distance falloff.
+        # This prevents rigid upside-down duplication of the entire tower.
+        def clip(poly,y,keep_above):
+            out=[]
+            for a,b in zip(poly,poly[1:]+poly[:1]):
+                inside=lambda p:p[1]>=y-1e-7 if keep_above else p[1]<=y+1e-7
+                aa,bb=inside(a),inside(b)
+                if aa:out.append(a)
+                if aa!=bb and abs(b[1]-a[1])>1e-7:
+                    t=(y-a[1])/(b[1]-a[1])
+                    out.append((lerp(a[0],b[0],t),y,mix(a[2],b[2],t)))
+            return out
         for face in self.faces:
-            pts=[];colors=[]
-            for i in face:
-                x,ny,zz=self.v[i];y=-ny;d=max(0,ground-y)
-                pts.append((x+sin(d*.082+x*.019)*min(2.8,d*.014),ground+d))
-                col=self.c[i];a=col[3]*gain*math.exp(-d/680)
-                colors.append((col[0]*.82,col[1]*.85,col[2]*.90,a))
-            # All source primitives above the floor. Clip reflected triangles to floor.
-            if max(-self.v[i][1] for i in face)<=ground+.001:q.poly(pts,colors)
+            poly=[(self.v[i][0],-self.v[i][1],self.c[i]) for i in face]
+            lo=min(p[1] for p in poly);hi=min(ground,max(p[1] for p in poly))
+            if hi<lo:continue
+            count=max(1,math.ceil((hi-lo)/24))
+            for j in range(count):
+                low=lerp(lo,hi,j/count);high=lerp(lo,hi,(j+1)/count)
+                seg=clip(clip(poly,low,True),high,False)
+                if len(seg)<3:continue
+                pts=[];colors=[]
+                for x,y,col in seg:
+                    d=max(0,ground-y)
+                    amp=min(5.5,d*.045)
+                    warp=amp*(.67*sin(d*.085+x*.012)+.33*sin(d*.19+x*.018))
+                    pts.append((x+warp,ground+d*.985))
+                    a=col[3]*gain*math.exp(-d/455)
+                    colors.append((col[0]*.78,col[1]*.81,col[2]*.88,a))
+                q.poly(pts,colors)
         return q
     def build(self,collection,mats):
         import numpy as np
@@ -165,12 +186,12 @@ def actor(pic,name,x,ground=842,pose="stand",phase=0.,face=1,feet=None,hands=Non
     """Fixed-length 2-link planar IK, authored contacts and rounded silhouette."""
     b=pic.batch(name,70)
     l1,l2=26*scale,25*scale;u1,u2=19*scale,18*scale
-    hip=(x,ground-49*scale);lean=0.
+    hip=(x,ground-53*scale);lean=0.
     if pose=="sit":hip=(x,seat if seat is not None else ground-44*scale);lean=5*face*scale
     if pose=="sad":hip=(x,ground-43*scale);lean=6*face*scale
-    if pose=="work":hip=(x,ground-46*scale);lean=5*face*scale
-    if pose=="repair":hip=(x,ground-42*scale);lean=9*face*scale
-    if pose=="brace":hip=(x,ground-37*scale);lean=-7*face*scale
+    if pose=="work":hip=(x,ground-49*scale);lean=5*face*scale
+    if pose=="repair":hip=(x,ground-44*scale);lean=9*face*scale
+    if pose=="brace":hip=(x,ground-40*scale);lean=-7*face*scale
     if feet is None:
         feet=[(x-11*scale,ground-4.65*scale),(x+12*scale,ground-4.65*scale)] if pose!="sit" else [(x+20*face*scale,ground-4.65*scale),(x+28*face*scale,ground-4.65*scale)]
     # Lower pelvis if a planted foot would otherwise be out of reach.
@@ -188,13 +209,14 @@ def actor(pic,name,x,ground=842,pose="stand",phase=0.,face=1,feet=None,hands=Non
     # Back limbs first and a slightly dimmer ink for readability.
     for i in range(2):
         col=FAR if i==0 else WHITE
-        knee,ankle,error=ik(hip,feet[i],l1,l2,face*(1 if pose=="sit" else (-1 if i==0 else 1)))
+        knee,ankle,error=ik(hip,feet[i],l1,l2,-face)
         assert error<.15,(name,"foot",error,hip,feet[i])
         ink([hip,knee,ankle,(ankle[0]+face*9*scale,ankle[1]+1*scale)],5.2,col)
         pic.audit["limbs"].append({"actor":name,"leg":i,"lengths":[dist(hip,knee),dist(knee,ankle)],"target_error":error})
     for i in range(2):
         col=FAR if i==0 else WHITE
-        elbow,hand,error=ik(shoulder,hands[i],u1,u2,(-1 if i==0 else 1)*face)
+        pole=1 if hands[i][0]>=shoulder[0] else -1
+        elbow,hand,error=ik(shoulder,hands[i],u1,u2,pole)
         if hands is not None:pic.audit["contacts"].append({"actor":name,"hand":i,"target":list(hands[i]),"actual":list(hand),"error":error})
         assert error<.2,(name,"hand",error,shoulder,hands[i])
         ink([shoulder,elbow,hand],5.1,col)
