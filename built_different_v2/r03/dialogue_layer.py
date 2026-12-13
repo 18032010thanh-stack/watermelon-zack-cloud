@@ -49,12 +49,18 @@ class DialogueLayer:
             shadow=self.word(word,self.shadow)
             self.words.append((obj,shadow))
         # Evaluate real glyph bounds in the isolated scene, not guessed widths.
-        s.view_layers[0].update()
         metrics=[]
-        for obj,shadow in self.words:
-            bb=obj.bound_box
-            metrics.append((min(v[0] for v in bb),max(v[0] for v in bb),
-                            min(v[1] for v in bb),max(v[1] for v in bb)))
+        old=bpy.context.window.scene if bpy.context.window else None
+        try:
+            if bpy.context.window:bpy.context.window.scene=s
+            s.view_layers[0].update()
+            depsgraph=bpy.context.evaluated_depsgraph_get()
+            for obj,shadow in self.words:
+                bb=obj.evaluated_get(depsgraph).bound_box
+                metrics.append((min(v[0] for v in bb),max(v[0] for v in bb),
+                                min(v[1] for v in bb),max(v[1] for v in bb)))
+        finally:
+            if old is not None:bpy.context.window.scene=old
         maxh=max(v[3]-v[2] for v in metrics)
         assert maxh>.01
         # Actual cap-height is 1.7 percent of portrait height, similar to the
@@ -68,6 +74,7 @@ class DialogueLayer:
         self.min_y=min(m[2] for m in metrics)*self.sy
         self.max_y=max(m[3] for m in metrics)*self.sy
         self.receipts=[]
+        self.layout_gate=os.environ.get("BUILT_DIALOGUE_LAYOUT_GATE")=="1"
     @staticmethod
     def material(name,color):
         m=bpy.data.materials.new(name);m.use_nodes=True
@@ -78,7 +85,7 @@ class DialogueLayer:
         return m
     def word(self,body,material):
         d=bpy.data.curves.new("Speech glyphs "+body,"FONT")
-        d.body=body;d.font=self.font;d.align_x="LEFT";d.align_y="BASELINE"
+        d.body=body;d.font=self.font;d.align_x="LEFT";d.align_y="BOTTOM_BASELINE"
         d.size=1;d.resolution_u=16;d.extrude=0
         o=bpy.data.objects.new("Speech "+body,d);self.scene.collection.objects.link(o)
         d.materials.append(material)
@@ -113,7 +120,16 @@ class DialogueLayer:
             shadow.scale=obj.scale;shadow.location=(pos[0]+.0014*self.W,pos[1]-.0016*self.H,0)
             obj.hide_render=shadow.hide_render=i>=shown
             x+=(m[1]-m[0])*self.sx+self.gap
-        self.scene.frame_set(frame);self.scene.view_layers[0].update()
+        receipt={"frame":frame,"words_visible":shown,"head_center_x":center,
+                 "anchor_top_y":top,"left_x":(left-self.x0)/self.W,
+                 "text_bottom_y":(bottom-self.y0)/self.H,
+                 "width_fraction":self.width/self.W}
+        # Check every source frame before a full render, but render only the
+        # real reference comparison frame for each cue in the layout gate.
+        if self.layout_gate and frame!=c["preview_frame"]:
+            self.receipts.append(receipt)
+            return
+        self.scene.frame_set(frame)
         file=self.out/("speech_%04d.png"%frame)
         self.scene.render.filepath=str(file.resolve())
         # Render only the isolated text scene; keep the original scene active
@@ -121,15 +137,14 @@ class DialogueLayer:
         old=bpy.context.window.scene if bpy.context.window else None
         try:
             if bpy.context.window:bpy.context.window.scene=self.scene
+            self.scene.view_layers[0].update()
             bpy.ops.render.render(write_still=True,scene=self.scene.name)
         finally:
             if old is not None:bpy.context.window.scene=old
         assert file.is_file() and file.stat().st_size>1000
-        self.receipts.append({"frame":frame,"file":file.name,"sha256":hashlib.sha256(file.read_bytes()).hexdigest(),
-                              "words_visible":shown,"head_center_x":center,"anchor_top_y":top,
-                              "left_x":(left-self.x0)/self.W,"text_bottom_y":(bottom-self.y0)/self.H,
-                              "width_fraction":self.width/self.W})
+        receipt.update(file=file.name,sha256=hashlib.sha256(file.read_bytes()).hexdigest())
+        self.receipts.append(receipt)
     def finish(self):
-        r={"status":"BLENDER_TRANSPARENT_SPEECH_LAYER_QA_ONLY","scene":self.cue["scene"],
+        r={"status":"BLENDER_DIALOGUE_LAYOUT_GATE_WITH_REAL_SAMPLE" if self.layout_gate else "BLENDER_TRANSPARENT_SPEECH_LAYER_QA_ONLY","scene":self.cue["scene"],
            "cue":self.cue,"font":self.font_path,"frame_count":len(self.receipts),"frames":self.receipts}
         (self.out/"dialogue_receipt.json").write_text(json.dumps(r,indent=2)+"\n")
