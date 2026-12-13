@@ -1,0 +1,118 @@
+{
+  "status": "R03_PRODUCTION_IN_PROGRESS_NOT_FINAL",
+  "scope": {
+    "scenes": 14,
+    "frames": 1800,
+    "fps": 30,
+    "width": 1440,
+    "height": 2560,
+    "music_excerpt": [
+      0,
+      60
+    ],
+    "ignition_frame": 882
+  },
+  "reference": "Recovered Done Is Better Than Perfect reference/Blender comparison board, original MP4 not independently recovered",
+  "source": {
+    "render_scene_blob": "a2586ec2bcb6bd603b335cb7a9072152761ff963",
+    "vehicle_adapter_blob": "544e58665571f773a64b82a8fb4ca1d06f451bf4",
+    "planner_blob": "a1fd199ad3cac6e899f81cec55e0c285adfabbae"
+  },
+  "assets": {
+    "manifest_request": "built_different_v2/r03/vehicle_benchmark_request.json",
+    "candidate_bundles": 4,
+    "all_bundle_sha256_verified": true,
+    "roadster_append_fix": {
+      "run": 49142836189,
+      "artifacts": [
+        16687982588,
+        16688273121
+      ],
+      "bounds_verified": true
+    },
+    "cybertruck": {
+      "bundle": 16688906992,
+      "rolling_gate": "FAIL_REAR_TIRE_DYNAMIC_CONTACT",
+      "motion_scope": "STATIONARY_ASSEMBLY",
+      "new_gate_run": 49144146053
+    },
+    "notes": "Source licenses declared CC BY 4.0; authorized downloads and source screening recorded. Final asset rights/provenance and visual acceptance not assumed."
+  },
+  "gates": {
+    "independent": {
+      "run": 49143036124,
+      "success": 2,
+      "in_progress": 1,
+      "queued": 9
+    },
+    "roadster": {
+      "run": 49143418264,
+      "success": 3,
+      "in_progress": 2
+    },
+    "factory": {
+      "run": 49144146053,
+      "status": "queued"
+    },
+    "obsolete_rolling_factory": {
+      "run": 49143903875,
+      "status": "in_progress_on_prior_source",
+      "do_not_use_as_release_evidence": true
+    },
+    "flight_corrections": {
+      "run": 49141659425,
+      "success": 3,
+      "artifacts": [
+        16688390734,
+        16688051734,
+        16687639666
+      ]
+    },
+    "latest_fullres": [
+      {
+        "scene": "BD01",
+        "artifact": 16688339851,
+        "seconds": 72.501,
+        "setup": 50,
+        "review": "Actual hero render; car front near left crop, title near nose; verify full animation."
+      },
+      {
+        "scene": "BD03",
+        "artifact": 16688817093,
+        "seconds": 107.014,
+        "setup": 35
+      },
+      {
+        "scene": "BD04",
+        "artifact": 16688538458,
+        "seconds": 88.731,
+        "setup": 52
+      },
+      {
+        "scene": "BD12",
+        "artifact": 16689025422,
+        "seconds": 81.01,
+        "setup": 52
+      },
+      {
+        "scene": "BD14",
+        "artifact": 16688511811,
+        "seconds": 81.206,
+        "setup": 52
+      }
+    ]
+  },
+  "full": {
+    "workflow": ".github/workflows/built-different-r03-full.yml",
+    "status": "PREPARED_NOT_TRIGGERED",
+    "reason": "9/14 final-resolution scene benchmarks not yet verified; corrected factory motion pending; no final visual/motion release approvals",
+    "planner": "built_different_v2/r03/plan_release.py",
+    "asset_collector": "built_different_v2/r03/collect_bundles.py",
+    "encoder": "built_different_v2/r03/encode_shard.py",
+    "assembler": "built_different_v2/r03/assemble_verified.py",
+    "roadster_equivalence": "Verified byte-for-byte reconstruction of earlier adapter by removing only 25 Cybertruck-specific added lines, planner preserves unaffected Roadster evidence",
+    "next": "Inspect actual remaining artifacts, fix any scoped errors without rerendering unaffected scenes. Verify current source hashes and motion evidence for all fourteen scenes, create full_release.json only if genuine gates pass. Render 1800 frames on GitHub, then private music mux and final technical+visual/audio review."
+  },
+  "no_local_graphical_render": true,
+  "no_ai_images": true
+}
