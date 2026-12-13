@@ -117,8 +117,8 @@ PRESS=[
 def clearance(i,t):
     keys=PRESS[i]
     if t>keys[-1][0] and i:
-        # machine continues cycling after exit without affecting a finished lane
-        t=keys[-1][0]-1.2+((t-keys[-1][0]+1.2)%1.2)
+        # Hold final open state, rather than a discontinuous reset of the piston.
+        return keys[-1][1]
     return curve(keys,t)
 def movement(i,t):
     p=PATHS[i];x=curve(p,t);vel=(curve(p,t+.005)-curve(p,t-.005))/.01
@@ -146,10 +146,16 @@ class Character:
         if i==0:
             crouch=curve([(0,0),(6.1,0),(6.9,.48),(8.1,.65),(9.3,.3),(10.1,.54),(10.7,0),(13.1,.15),(14.45,.5),(16,.4),(18.2,0)],t)
             if 3.6<t<6.55:reach=(414,F+curve([(3.6,111),(5.5,145),(6.55,98)],t));lean=15
-            if 9.65<=t<16.05:carry=True;reach=(x+62,F+curve([(9.65,33),(10.6,112),(13.1,115),(15.0,100),(16.05,70)],t))
+            if 9.65<=t<16.05:
+                carry=True
+                reach=(curve([(9.65,286),(10.15,286),(10.6,340),(13.1,427),(14.45,425),(16.05,415)],t),F+curve([(9.65,9),(10.15,23),(10.6,112),(13.1,115),(15.0,100),(16.05,10)],t))
             if 20.6<=t<=31.8:
                 climb=curve([(20.6,0),(21.1,0),(25.8,1),(28.9,1),(31.8,0)],t);lean=4;hip_y=F+84+89*climb
-                reach=(x+28,F+curve([(20.6,155),(25.8,243),(26.8,249),(28.25,236),(28.9,236),(31.8,155)],t))
+                reach=(x+28,F+curve([(20.6,155),(25.8,243),(26.6,236),(28.9,218),(31.8,155)],t))
+                if 26.6<=t<=28.9:
+                    # The wrist and the lever tip use the same angle and anchor.
+                    turn=curve([(0,0),(26.6,0),(28.35,1),(41.8,1)],t)
+                    a=mix(1.1,-.65,turn);reach=(351+20*cos(a),F+218+20*sin(a))
         if i==1:
             crouch=curve([(0,0),(2.4,.16),(3.05,.63),(4.5,0),(6.9,.18),(8.35,.72),(9.6,0),(13.55,.55),(15.4,0),(18.8,.26),(19.5,.15),(21.0,0)],t)
         if i==2:
@@ -282,7 +288,7 @@ class Lane:
         for ob in [self.piston,self.piston_dark,self.piston_hi]:ob.location.y=a;ob.scale.y=max(1,b-a)
         safe=c>225;self.light.color=rgba('#59AC82' if safe else '#E54931')
         l=curve([(0,0),(26.6,0),(28.35,1),(41.8,1)],t) if i==0 else 0
-        place(self.lever,Vector((351,F+188)),Vector((351+20*cos(mix(1.1,-.65,l)),F+188+20*sin(mix(1.1,-.65,l)))),20)
+        place(self.lever,Vector((351,F+218)),Vector((351+20*cos(mix(1.1,-.65,l)),F+218+20*sin(mix(1.1,-.65,l)))),20)
         info=self.character.update(t,F)
         # Props follow wrist contact rather than detached screen-space motion.
         self.bar1.hide_render=self.bar2.hide_render=i!=0
@@ -291,7 +297,10 @@ class Lane:
             elif t<16.05:
                 B=Vector(info['joints']['near_fore'][1]);angle=curve([(9.65,0),(10.6,1.1),(13.1,.14),(14.45,.14),(15.0,-.58),(16.05,-.48)],t)
                 A=B-Vector((68*cos(angle),68*sin(angle)));a2=angle+(0 if t<14.5 else 1.05*smooth((t-14.5)/.5));C=B+Vector((68*cos(a2),68*sin(a2)))
-            else:A=Vector((350,F+9));B=Vector((415,F+10));C=Vector((462,F+26))
+            else:
+                B=Vector((415,F+10));angle=-.48;a2=angle+1.05
+                A=B-Vector((68*cos(angle),68*sin(angle)));C=B+Vector((68*cos(a2),68*sin(a2)))
+                A.y=max(F+5,A.y);C.y=max(F+5,C.y)
             place(self.bar1,A,B,68);place(self.bar2,B,C,68)
         self.probe.hide_render=self.probe_face.hide_render=i!=2
         if i==2:
