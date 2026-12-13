@@ -1,0 +1,6 @@
+{
+  "original_run": 49164655961,
+  "original_sha": "84ff145a409f7c831f695fb20ac6cce03ef51406",
+  "revision": "R06-985bc8068c97",
+  "policy": "One alternate free standard runner. Native R06 probe must match before any handoff. Preserve original if any render started. On terminal recovery, retain all verified original shards. Six compact workers, no paid runners."
+}
