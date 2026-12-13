@@ -1,0 +1,33 @@
+{
+  "status": "CANDIDATE_BENCHMARK_ONLY_NOT_RELEASE_APPROVAL",
+  "asset_bundles": {
+    "Roadster": {
+      "artifact_id": 16687972350,
+      "run_id": 49141462138,
+      "artifact_name": "BUILT_R03_ROADSTER_CANDIDATE_1",
+      "sha256": "0bfb7f2989f8d3e0f259d886859879042729d715b39d469e47ca9a589ff7bdd0",
+      "source_sha256": "bec864460b7dcf27ebcb526672cd16153b053ce6076af7b65bddf8ea719ba9ac"
+    },
+    "Model S": {
+      "artifact_id": 16688191351,
+      "run_id": 49142600994,
+      "artifact_name": "BUILT_R03_MODERN_model_s_CANDIDATE_1",
+      "sha256": "1b246e5b81a5195f2ec6dd7e056022fcceaa63f29a5b726a865c3705f0f336cf",
+      "source_sha256": "ae7a998f9ed9779ad013066a876b7b9570c65740815f7bd734d53cb5e5fba113"
+    },
+    "Model 3": {
+      "artifact_id": 16687769385,
+      "run_id": 49142600994,
+      "artifact_name": "BUILT_R03_MODERN_model_3_CANDIDATE_1",
+      "sha256": "cfc1f6fb3e4c0a60a2e90a00ad554682b02ef1d8a4fc7617c8e9a43ccf6f83e4",
+      "source_sha256": "6b4db635cdcd2d87551f3f56da7246d7d66f96455f430c37e131a32761f9c0fa"
+    },
+    "Cybertruck": {
+      "artifact_id": 16688906992,
+      "run_id": 49143646268,
+      "artifact_name": "BUILT_R03_CIRCULAR_cybertruck_CANDIDATE_1",
+      "sha256": "0b8ae6243a9db539482acff45eaa46dd926126756baa768a385891efda950ca3",
+      "source_sha256": "e67c4f4e4abf65433e7aebe92e9bbca1ecd3d5144440ab40896b6e2513d757f1"
+    }
+  }
+}
