@@ -471,34 +471,60 @@ def stage_scene(f):
     if not flight and f<1336:
         d=D(im);d.rounded_rectangle((413,755,503,773),radius=2,fill=(9,12,22,235));txt(d,458,764,"ELON MUSK",10,WHITE)
     return im.convert("RGB")
+@lru_cache(maxsize=2)
+def earth_disk(orbit):
+    # Original analytic 2D planet illustration. No image source or 3D sphere.
+    cx,cy,r=360,1790 if orbit else 1880,1020
+    yy=np.arange(H*S,dtype=np.float32)[:,None]/S
+    xx=np.arange(W*S,dtype=np.float32)[None,:]/S
+    d=np.sqrt((xx-cx)**2+(yy-cy)**2)
+    rng=np.random.default_rng(441 if orbit else 440)
+    def field(seed_size,octaves):
+        total=np.zeros((H*S,W*S),np.float32);amp=1.;norm=0.
+        for k in range(octaves):
+            n=seed_size*(2**k)
+            small=Image.fromarray(rng.integers(0,256,(n,n),dtype=np.uint8),"L")
+            v=np.asarray(small.resize((W*S,H*S),Image.Resampling.BICUBIC),np.float32)/255.
+            total+=v*amp;norm+=amp;amp*=.53
+        return total/norm
+    continents=field(5,5)
+    clouds=field(9,5)
+    detail=field(27,3)
+    inside=d<=r
+    depth=np.sqrt(np.maximum(0,1-(d/r)**2))
+    light=np.clip(.37+.56*depth+.14*(1-xx/W),.25,1.0)
+    coast=np.clip((continents-.49)/.05,0,1)
+    ocean=np.stack([12+9*detail,32+24*detail,64+43*detail],axis=-1)
+    land=np.stack([31+47*detail,58+46*detail,61+26*detail],axis=-1)
+    rgb=ocean*(1-coast[:,:,None])+land*coast[:,:,None]
+    cloud=np.clip((clouds-.54)/.20,0,.82)*.48
+    cloud*=np.clip((r-d)/22,0,1)
+    rgb=rgb*(1-cloud[:,:,None])+np.array([135,164,191],np.float32)*cloud[:,:,None]
+    rgb*=light[:,:,None]
+    limb=np.exp(-((r-d)/9.5)**2)*inside
+    rgb=rgb*(1-limb[:,:,None]*.8)+np.array([108,171,222],np.float32)*limb[:,:,None]*.8
+    a=np.zeros((H*S,W*S,4),np.uint8)
+    a[:,:,:3]=np.clip(rgb,0,255).astype(np.uint8);a[:,:,3]=np.where(inside,255,0).astype(np.uint8)
+    outer=np.zeros_like(a);outer[:,:,:3]=(75,134,203)
+    outer[:,:,3]=(np.exp(-np.maximum(0,d-r)/8.5)*64*(d>r)).astype(np.uint8)
+    im=Image.fromarray(outer,"RGBA");im.alpha_composite(Image.fromarray(a,"RGBA"))
+    return im
 def space_scene(f,orbit):
     im=new("RGBA",(W,H),(*NAVY,255));d=D(im);rnd=random.Random(208)
     for i in range(140):
         x=rnd.randrange(W);y=rnd.randrange(H);v=rnd.randint(39,135)
         d.ellipse((x,y,x+1,y+1),fill=(v,v+5,min(255,v+19),255))
     u=sat((f-(1336 if orbit else 1115))/(222 if orbit else 221))
-    # Analytic curved Earth limb, no external image.
-    earth=layer();ed=D(earth);cx=360;cy=1790 if orbit else 1880;r=1020
-    for rr in range(r,r-15,-1):
-        c=mix((97,168,220),(22,70,124),(r-rr)/15)
-        ed.ellipse((cx-rr,cy-rr,cx+rr,cy+rr),outline=(*c,255),width=2)
-    ed.ellipse((cx-r+15,cy-r+15,cx+r-15,cy+r-15),fill=(17,43,79,255))
-    # Simple planar land forms clipped into the Earth disk.
-    land=layer();ld=D(land)
-    for i in range(11):
-        xx=rnd.randrange(-100,800);yy=rnd.randrange(920,1270);sx=rnd.randrange(28,140);sy=rnd.randrange(19,70)
-        pts=[(xx+math.cos(j*math.tau/11)*sx*(.65+rnd.random()*.35),yy+math.sin(j*math.tau/11)*sy*(.65+rnd.random()*.35)) for j in range(11)]
-        ld.polygon(pts,fill=(52,91,91,255))
-    mask=new("L",(W,H));D(mask).ellipse((cx-r+18,cy-r+18,cx+r-18,cy+r-18),fill=255)
-    land.putalpha(Image.fromarray((np.asarray(land.getchannel("A")).astype(np.uint16)*np.asarray(mask).astype(np.uint16)//255).astype(np.uint8)))
-    earth.alpha_composite(land);im.alpha_composite(earth)
+    im.alpha_composite(earth_disk(orbit))
     obj=layer()
     if orbit:
         d=D(obj)
         pts=[(70+580*i/100,798-290*math.sin(math.pi*i/100)) for i in range(101)]
         for i in range(0,100,4):d.line(pts[i:i+3],fill=(119,157,193,170),width=2)
         x=180+320*u;y=798-290*math.sin(math.pi*(x-70)/580)
-        paste_rocket(obj,x,y,1.12,1.05,4,"upper")
+        slope=-(290*math.pi/580)*math.cos(math.pi*(x-70)/580)
+        tangent=math.atan2(1,-slope)
+        paste_rocket(obj,x,y,1.12,tangent,4,"upper")
         glow(obj,x-42,y+16,18,32,(124,178,244))
         title="ORBIT ACHIEVED";sub="SEPTEMBER 28, 2008  /  SUCCESS"
     else:
@@ -514,7 +540,7 @@ def render(f,width=720):
     assert 0<=f<1800
     target=2 if width==1440 else 1
     if target!=S:
-        S=target;sky.cache_clear();skyline.cache_clear();base_world.cache_clear();rocket_sprite.cache_clear()
+        S=target;sky.cache_clear();skyline.cache_clear();base_world.cache_clear();earth_disk.cache_clear();rocket_sprite.cache_clear()
     im=stage_scene(f)
     if im.width!=width:im=im.resize((width,width*16//9),Image.Resampling.LANCZOS)
     return im
