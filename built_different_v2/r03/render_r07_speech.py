@@ -30,7 +30,7 @@ def material(name,c):
     o=n.new("ShaderNodeOutputMaterial");m.node_tree.links.new(e.outputs[0],o.inputs["Surface"]);return m
 white=material("EP03 measured white",style["white_srgb"]);red=material("EP03 measured red",style["red_srgb"])
 def glyph(ch,name,mat):
-    c=bpy.data.curves.new(name,"FONT");c.body=ch;c.font=font;c.align_x="LEFT";c.align_y="BASELINE";c.size=1;c.extrude=0;c.resolution_u=24
+    c=bpy.data.curves.new(name,"FONT");c.body=ch;c.font=font;c.align_x="LEFT";c.align_y="BOTTOM_BASELINE";c.size=1;c.extrude=0;c.resolution_u=24
     o=bpy.data.objects.new(name,c);s.collection.objects.link(o);c.materials.append(mat)
     bpy.context.view_layer.update()
     return o
