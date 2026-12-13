@@ -1,0 +1,158 @@
+{
+  "status": "B08_OFFICE_RENDER_PENDING",
+  "visual_test": {
+    "run": 49167253044,
+    "source_revision": "dede82e71f95807fe3b60ab8b042f121f846998a",
+    "frames": [
+      {
+        "frame": 40,
+        "artifact": 16697979198
+      },
+      {
+        "frame": 270,
+        "artifact": 16699210554
+      },
+      {
+        "frame": 480,
+        "artifact": 16698289115
+      }
+    ],
+    "review": "All 3 actual PNGs visually inspected; EP03-inspired single-line speech, white/red emphasis, seated arm geometry preserved; SC02 text no longer overlaps lamp. Not a complete motion approval."
+  },
+  "production": {
+    "run": 49168001016,
+    "revision": "e968916bf2008f4bb94506d3aa604872250ea925",
+    "pending_ranges": [
+      [
+        0,
+        111
+      ],
+      [
+        111,
+        222
+      ],
+      [
+        222,
+        332
+      ],
+      [
+        332,
+        443
+      ],
+      [
+        443,
+        554
+      ]
+    ],
+    "frame_count": 554
+  },
+  "preserved": [
+    {
+      "start": 554,
+      "end": 665,
+      "artifact": 16688468489,
+      "revision": "a0e6c744ffb1531fe5879b4a2934ff34b22d23b1",
+      "run": 49142399768
+    },
+    {
+      "start": 665,
+      "end": 737,
+      "artifact": 16696939998,
+      "revision": "bbb0ae5a90e97fe426766e4d1edade0571028c70",
+      "run": 49164545233
+    },
+    {
+      "start": 737,
+      "end": 809,
+      "artifact": 16697731566,
+      "revision": "bbb0ae5a90e97fe426766e4d1edade0571028c70",
+      "run": 49164545233
+    },
+    {
+      "start": 809,
+      "end": 882,
+      "artifact": 16696574023,
+      "revision": "bbb0ae5a90e97fe426766e4d1edade0571028c70",
+      "run": 49164545233
+    },
+    {
+      "start": 882,
+      "end": 957,
+      "artifact": 16697014899,
+      "revision": "bbb0ae5a90e97fe426766e4d1edade0571028c70",
+      "run": 49164545233
+    },
+    {
+      "start": 957,
+      "end": 1032,
+      "artifact": 16697735920,
+      "revision": "bbb0ae5a90e97fe426766e4d1edade0571028c70",
+      "run": 49164545233
+    },
+    {
+      "start": 1032,
+      "end": 1108,
+      "artifact": 16688257986,
+      "revision": "a0e6c744ffb1531fe5879b4a2934ff34b22d23b1",
+      "run": 49142399768
+    },
+    {
+      "start": 1108,
+      "end": 1218,
+      "artifact": 16697528188,
+      "revision": "bbb0ae5a90e97fe426766e4d1edade0571028c70",
+      "run": 49164545233
+    },
+    {
+      "start": 1218,
+      "end": 1329,
+      "artifact": 16697312141,
+      "revision": "bbb0ae5a90e97fe426766e4d1edade0571028c70",
+      "run": 49164545233
+    },
+    {
+      "start": 1329,
+      "end": 1440,
+      "artifact": 16698085031,
+      "revision": "bbb0ae5a90e97fe426766e4d1edade0571028c70",
+      "run": 49164545233
+    },
+    {
+      "start": 1440,
+      "end": 1551,
+      "artifact": 16697503487,
+      "revision": "bbb0ae5a90e97fe426766e4d1edade0571028c70",
+      "run": 49164545233
+    },
+    {
+      "start": 1551,
+      "end": 1606,
+      "artifact": 16688392738,
+      "revision": "a0e6c744ffb1531fe5879b4a2934ff34b22d23b1",
+      "run": 49142399768
+    },
+    {
+      "start": 1606,
+      "end": 1662,
+      "artifact": 16688079204,
+      "revision": "a0e6c744ffb1531fe5879b4a2934ff34b22d23b1",
+      "run": 49142399768
+    },
+    {
+      "start": 1662,
+      "end": 1731,
+      "artifact": 16689036154,
+      "revision": "a0e6c744ffb1531fe5879b4a2934ff34b22d23b1",
+      "run": 49142399768
+    },
+    {
+      "start": 1731,
+      "end": 1800,
+      "artifact": 16688576581,
+      "revision": "a0e6c744ffb1531fe5879b4a2934ff34b22d23b1",
+      "run": 49142399768
+    }
+  ],
+  "preserved_verification": "15 shards, 1246 frames: receipt revision, SHA256, exact frame ranges, 1440x2560/30fps and video packet counts validated locally",
+  "release": "Select exactly 1800 frames using listed artifact IDs and five B08 shards. Review motion and final audio, preserve licensed source privately. No AI images."
+}
