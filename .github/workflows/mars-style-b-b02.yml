@@ -1,0 +1,125 @@
+name: Mars Style B - B02 all-scene visual and motion QA
+on:
+  push:
+    branches: [from-code-to-mars-style-b-20261214]
+    paths: ['.github/workflows/mars-style-b-b02.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mars-style-b-b02
+  cancel-in-progress: false
+jobs:
+  scene:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/from-code-to-mars-style-b-20261214'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include:
+          - {scene: SC01, start: 0, end: 222, frames: '20,75,132,190'}
+          - {scene: SC02, start: 222, end: 443, frames: '240,301,357,415'}
+          - {scene: SC03, start: 443, end: 554, frames: '460,523'}
+          - {scene: SC04, start: 554, end: 665, frames: '580,635'}
+          - {scene: SC05, start: 665, end: 882, frames: '690,747,806,858'}
+          - {scene: SC06, start: 882, end: 1108, frames: '882,942,980,1045,1086'}
+          - {scene: SC07, start: 1108, end: 1329, frames: '1135,1192,1218,1300'}
+          - {scene: SC08, start: 1329, end: 1551, frames: '1348,1418,1468,1520'}
+          - {scene: SC09, start: 1551, end: 1662, frames: '1575,1635'}
+          - {scene: SC10, start: 1662, end: 1800, frames: '1680,1740,1780'}
+    env:
+      SCENE: ${{ matrix.scene }}
+      START: ${{ matrix.start }}
+      END: ${{ matrix.end }}
+      RISK: ${{ matrix.frames }}
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      MESA_GL_VERSION_OVERRIDE: '4.5'
+      OMP_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify syntax and exact 1800-frame timeline
+        run: |
+          python3 -m py_compile mars_style_b/vector_core_b02.py mars_style_b/scenes_b02.py
+          python3 - <<'PY'
+          import json
+          s=json.load(open("mars_style_b/timeline_b.json"))
+          assert len(s["shots"])==33 and [i for q in s["shots"] for i in range(q["start"],q["end"])]==list(range(1800))
+          PY
+          echo "SETUP_START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Prepare original pinned Workbench runtime
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import pathlib,os
+          p=pathlib.Path("shredder/render_control/runtime/setup-blender.sh")
+          s=p.read_text()
+          old="sudo apt-get -o Acquire::Retries=2"
+          new="sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=2"
+          assert s.count(old)==2
+          pathlib.Path(os.environ["RUNNER_TEMP"],"setup-style-b.sh").write_text(s.replace(old,new))
+          PY
+          bash "$RUNNER_TEMP/setup-style-b.sh"
+          echo "SETUP_SECONDS=$(( $(date +%s) - SETUP_START ))" >> "$GITHUB_ENV"
+      - name: Render full-resolution visual risk frames before motion preview
+        run: |
+          xvfb-run -a -s '-screen 0 1600x2560x24' blender -b --threads 4 --python-exit-code 1 --python mars_style_b/scenes_b02.py -- --scene "$SCENE" --frames "$RISK" --scale 100 --out risk
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, struct
+          p=pathlib.Path("risk");r=json.loads((p/"receipt.json").read_text())
+          assert r["engine"]=="BLENDER_WORKBENCH" and r["no_image_textures"]
+          assert [x["frame"] for x in r["frames"]]==list(map(int,os.environ["RISK"].split(",")))
+          for f in r["frames"]:
+              b=(p/f["file"]).read_bytes()
+              assert b[:8]==b"\x89PNG\r\n\x1a\n" and struct.unpack(">II",b[16:24])==(1440,2560)
+              assert hashlib.sha256(b).hexdigest()==f["sha256"] and f["seconds"]>0
+          r.update({"source_revision":os.environ["GITHUB_SHA"],"setup_seconds":int(os.environ["SETUP_SECONDS"]),"technical_gate":"PASS","visual_gate":"NOT_YET_REVIEWED"})
+          (p/"receipt.json").write_text(json.dumps(r,indent=2))
+          PY
+      - name: Publish risk frames immediately, independently of motion
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: MARS_B02_RISK_${{ matrix.scene }}_ATTEMPT_${{ github.run_attempt }}
+          path: risk/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Render continuous globally-aligned 10fps preview
+        run: |
+          set -euo pipefail
+          FIRST=$(( (START+2)/3*3 ))
+          FRAMES="$(seq "$FIRST" 3 "$((END-1))" | paste -sd, -)"
+          export FRAMES
+          xvfb-run -a -s '-screen 0 1600x2560x24' blender -b --threads 4 --python-exit-code 1 --python mars_style_b/scenes_b02.py -- --scene "$SCENE" --frames "$FRAMES" --scale 25 --out motion
+          mkdir -p publish
+          python3 - <<'PY'
+          import os,json,pathlib,hashlib,struct
+          p=pathlib.Path("motion");r=json.loads((p/"receipt.json").read_text())
+          assert r["engine"]=="BLENDER_WORKBENCH" and r["no_image_textures"]
+          assert [x["frame"] for x in r["frames"]]==list(map(int,os.environ["FRAMES"].split(",")))
+          for x in r["frames"]:
+              b=(p/x["file"]).read_bytes()
+              assert struct.unpack(">II",b[16:24])==(360,640)
+              assert hashlib.sha256(b).hexdigest()==x["sha256"]
+          r.update({"source_revision":os.environ["GITHUB_SHA"],"preview_fps":10,"technical_gate":"PASS","motion_gate":"NOT_YET_REVIEWED"})
+          pathlib.Path("publish/receipt.json").write_text(json.dumps(r,indent=2))
+          PY
+          ffmpeg -v error -framerate 10 -pattern_type glob -i 'motion/*.png' -an -c:v libx264 -crf 17 -preset fast -pix_fmt yuv420p -movflags +faststart "publish/B02_${SCENE}_MOTION.mp4"
+          ffmpeg -v error -i "publish/B02_${SCENE}_MOTION.mp4" -f null -
+      - name: Publish independently verified motion clip
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: MARS_B02_MOTION_${{ matrix.scene }}_ATTEMPT_${{ github.run_attempt }}
+          path: publish/
+          retention-days: 7
+          if-no-files-found: error
