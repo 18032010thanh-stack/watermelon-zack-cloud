@@ -1,0 +1,78 @@
+{
+  "status": "PRODUCTION_IN_PROGRESS_NOT_FINAL",
+  "revision": "R04",
+  "canvas_git_blob": "67add2d01b70feaf2c28490c39a66c344f3b09f4",
+  "branch": "elon-falcon1-direction-c-20261214",
+  "scope": "60s four Falcon 1 attempts only; code-driven planar style",
+  "runs": {
+    "R01": {
+      "id": 49142498794,
+      "success": 7,
+      "active": 1,
+      "queued": 2
+    },
+    "R02": {
+      "id": 49142930813,
+      "success": 3,
+      "completed": true,
+      "artifact_ids": [
+        16688675667,
+        16688456490,
+        16688192218
+      ]
+    },
+    "motion_R02": {
+      "id": 49143035547,
+      "success": 2,
+      "active": 1,
+      "queued": 3,
+      "verified_sample_frames": 200,
+      "artifacts": [
+        16688751506,
+        16688392722
+      ]
+    },
+    "R03": {
+      "id": 49143316637,
+      "success": 1,
+      "active": 1,
+      "verified_ignition_artifact": 16688343508
+    },
+    "R04": {
+      "id": 49143517598,
+      "success": 1,
+      "queued": 1,
+      "verified_failed_stages_artifact": 16688511603
+    }
+  },
+  "qa": {
+    "technical": "Verified hashes, native dimensions and canvas-to-Blender fidelity on downloaded previews.",
+    "visual": "R03 ignition clip corrected floor penetration; R04 failed-stage frames keep upper and lower stages clear of HUD. R04 orbit and R03 continuous trail pending review.",
+    "motion": "R02 sample clips available 0–10s and 40–50s; remaining samples and revised shots require review.",
+    "final": "Not started; no full-release.json; do not mark final."
+  },
+  "benchmarks": {
+    "resolution": [
+      1440,
+      2560
+    ],
+    "R01_steady_pad_canvas_plus_render_seconds": 0.526,
+    "R01_steady_smoke_canvas_plus_render_seconds": 1.279,
+    "R02_hero_frame_980_seconds": 1.477,
+    "notes": "Actual frame timings only, exclude setup/encoding; release plan must use corrected source measurements."
+  },
+  "audio": {
+    "source_sha256": "4f0d3a67682563bcb50661287a13e069b9393f531e062826f55918247ff5c8aa",
+    "excerpt_seconds": [
+      0,
+      60
+    ],
+    "drop_frame": 882,
+    "source_integrated_lufs": -5.46,
+    "source_true_peak_dbtp": 2.7,
+    "private_mux_gain_db": -8.54,
+    "public_mp3": false
+  },
+  "full_workflow": ".github/workflows/elon-falcon1-direction-c-full.yml",
+  "blocker": "GitHub allocating available runner slots slowly; remaining queued jobs are independent. Full render requires completed visual/motion gates, not just technical image render."
+}
