@@ -1,0 +1,73 @@
+name: BUILT DIFFERENT R03 - exact Roadster append and automotive lighting correction
+on:
+  push:
+    branches: [from-code-to-mars-20261213]
+    paths: ['.github/workflows/built-different-r03-roadster-fix.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: built-different-r03-roadster-fix
+  cancel-in-progress: false
+jobs:
+  gate:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/from-code-to-mars-20261213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {scene: BD05, frames: '550'}
+          - {scene: BD14, frames: '1755'}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: BUILT_R03_ROADSTER_CANDIDATE_1
+          run-id: 49141462138
+          github-token: ${{ github.token }}
+          path: approved_assets
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Restore pinned Blender
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+          GH_TOKEN: ${{ github.token }}
+        run: bash from_code_to_mars/setup_blender.sh
+      - name: Verify appended geometry and render corrected vehicle light
+        env:
+          BUILT_R03_ASSET_DIR: approved_assets
+          BUILT_R03_CANDIDATE_QA: '1'
+          SCENE: ${{ matrix.scene }}
+          FRAMES: ${{ matrix.frames }}
+          OMP_NUM_THREADS: '4'
+        run: |
+          set -euo pipefail
+          blender -b --disable-autoexec -t 4 --python-exit-code 1 --python built_different_v2/r03/render_scene.py -- --scene "$SCENE" --frames "$FRAMES" --scale 50 --samples 16 --out publish --no-blend 2>&1 | tee render.log
+          grep 'R03 append verification' render.log > publish/append_geometry.txt
+          python3 - <<'PY'
+          import json,hashlib,pathlib,os,struct
+          p=pathlib.Path("publish");r=json.loads((p/"receipt.json").read_text())
+          assert [x["frame"] for x in r["frames"]]==list(map(int,os.environ["FRAMES"].split(",")))
+          for x in r["frames"]:
+              b=(p/x["file"]).read_bytes()
+              assert b[:8]==b"\x89PNG\r\n\x1a\n" and struct.unpack(">II",b[16:24])==(720,1280)
+              x["sha256"]=hashlib.sha256(b).hexdigest()
+          r.update(technical_gate="PASS",visual_gate="REVIEW_REQUIRED",source_revision=os.environ["GITHUB_SHA"],candidate_only=True)
+          (p/"receipt.json").write_text(json.dumps(r,indent=2))
+          PY
+          cp approved_assets/CREDITS.txt publish/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: BUILT_R03_ROADSTER_FIXED_${{ matrix.scene }}_ATTEMPT_${{ github.run_attempt }}
+          path: publish/
+          retention-days: 7
+          if-no-files-found: error
