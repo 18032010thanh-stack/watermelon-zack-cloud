@@ -29,7 +29,7 @@ def city(pic):
     bands=[(0,(5,7,16)),(.34,(10,14,29)),(.64,(25,26,48)),(.82,(36,30,48)),(1,(11,14,24))]
     for (a,c),(b,d) in zip(bands,bands[1:]):srect(pic,sky,0,H*a,W,H*(b-a),c,d)
     m=pic.batch("Moon / native planar shading",3)
-    moon(m,155+(v.x-360)*.8,219+(v.y-640)*.72,28)
+    moon(m,255+(v.x-360)*.8,224+(v.y-640)*.72,34)
     # Three individually authored depth bands; building widths/heights deterministic.
     for depth in range(3):
         b=pic.batch("City / "+("far","middle","near")[depth],9+depth*3)
@@ -49,14 +49,14 @@ def city(pic):
                 # Tiny warm/cool windows, irregular occupancy, not a uniform grid.
                 for ix in range(int((w-6)//4.7)):
                     for iy in range(int((h-10)//5.0)):
-                        if rng.random()<.33:
-                            color=rng.choice([(56,57,65),(93,79,47),(78,83,96),(35,39,50)])
+                        if rng.random()<.43:
+                            color=rng.choice([(91,98,112),(129,109,68),(109,119,138),(48,54,68)])
                             b.quad(x0+3+ix*4.7,y+5+iy*5,0.65+rng.random()*.65,1.25,color,alpha=.60+depth*.11)
             else:
                 # No need to generate invisible windows; each building shape is deterministic.
                 for ix in range(int((w-6)//4.7)):
                     for iy in range(int((h-10)//5.0)):
-                        if rng.random()<.33:rng.choice([0,1,2,3]);rng.random()
+                        if rng.random()<.43:rng.choice([0,1,2,3]);rng.random()
             x+=w+rng.uniform(1,6)
     road=pic.batch("Distant ground and haze",22)
     road.quad(left,G-161,right-left,161,(19,22,33),(9,12,19))
@@ -84,7 +84,7 @@ def hazard(b,x,y,w,h):
     b.line((x,y),(x+w,y),.9,(108,113,119),.8,False)
 def gantry(pic,retract=0.):
     b=pic.batch("Launch tower / beams, platforms, access arm",55)
-    x=181;y=G-12;top=244;w=92
+    x=125;y=G-12;top=216;w=92
     # Thin lattice, double beam edges, diagonal bracing, catwalks.
     for xx in (x-w/2,x+w/2):
         b.line((xx,y),(xx,top),3,STEEL,1,False)
@@ -110,6 +110,12 @@ def gantry(pic,retract=0.):
     b.line((end,ay),(end,ay+24),1.2,STEEL)
     b.quad(x-46,y-12,92,12,(51,54,64),(19,22,30))
     hazard(b,x-46,y-7,92,7)
+    # Independent narrow crane boom and work platform; all painted flat.
+    b.line((x-28,top+5),(x+58,top-54),3,(95,102,117))
+    b.line((x+58,top-54),(x+134,top+4),2,(71,79,94))
+    b.quad(x+39,top-54,22,8,(139,112,53),(84,67,40))
+    b.line((x+54,top-46),(x+54,top+32),1.7,(135,141,152))
+    b.stroke([(x+54,top+32),(x+54,top+39),(x+48,top+42),(x+45,top+36)],2.7,(158,164,173))
     pic.reflect(b,G,.63)
     return b
 def crate(b,x,y,w,h,c):
@@ -135,6 +141,18 @@ def equipment(pic,retract=0.,blink=0.):
     b.quad(302,G-91,30,14,(12,19,24))
     b.circle(313,G-83,2.2,2.2,(101,177,129) if blink%4 else GOLD)
     b.line((299,G-103),(311,G-103),3,(127,132,144))
+    # Foreground machinery, separate from the skyline and pad.
+    b.quad(16,G-53,52,48,(61,72,82),(25,33,44))
+    b.circle(40,G-52,24,5,(93,107,119))
+    b.quad(69,G-34,34,29,(78,66,39),(40,35,27))
+    b.stroke([(42,G-10),(54,G-8),(71,G-16),(90,G-18),(115,G-12),(145,G-16)],3,(61,67,80))
+    b.stroke([(489,G-65),(501,G-65),(503,G-38),(521,G-38)],4,(94,98,108))
+    for xx in (492,500,509):b.line((xx,G-7),(xx,G-17),2,(83,92,106))
+    # Thin side support at far right, like the source framing.
+    for xx in (693,716):b.line((xx,G-5),(xx,286),2.7,(44,51,67),1,False)
+    for yy in range(286,G-20,64):
+        b.line((693,yy),(716,yy+64),1.7,(43,50,63),1,False)
+        b.line((716,yy),(693,yy+64),1.1,(33,40,53),1,False)
     b.stroke([(475,G-9),(487,G-4),(507,G-5),(515,G-20)],2.4,(37,40,47))
     for xx in (101,620):
         b.line((xx,G-5),(xx,G-167),2.8,STEEL)
@@ -206,7 +224,7 @@ def flight(f,n):
             q=clamp(u);return (ROCKET_X+70*q*q,BASE-320*ease(q),.17*q,1.,None)
         q=(f-228)/71
         if q>=1:return None
-        return (ROCKET_X+70+116*q,BASE-320*(1-smooth(q)),.17+1.35*smooth(q),max(0,1-q*4),None)
+        return (ROCKET_X+70+141*smooth(q),BASE-320*(1-smooth(q))-100*smooth(q),.17+.91*smooth(q),max(0,1-q*4),None)
     if n==2:
         if f<420:
             q=clamp((f-st)/81);return (ROCKET_X+20*q*q,BASE-475*ease(q),.07*q,1.,None)
@@ -234,35 +252,52 @@ def nozzle_flame(pic,x,y,ang,strength,frame,scale=1.,clip=True):
         b.poly([p((-width,0)),p((width,0)),p((width*.52,height*.43)),p((0,height*pulse)),p((-width*.52,height*.43))],rgba(c,a))
     if clip:pic.reflect(b,G,.35)
     l=pic.batch("Engine / localized light",68);q=p((0,8));l.radial(*q,36*scale,43*scale,(255,171,64),.26*strength)
-def trails(pic,f,n):
-    b=pic.batch("Exhaust history / translucent native smoke",61)
-    st={1:118,2:339,3:561,4:882}[n];oldest=max(st,f-245)
-    for old in range(oldest,f+1,4):
-        q=flight(old,n)
-        if not q:continue
-        x,y,a,throttle,upper=q
-        if upper:
-            if upper[3]>.01:x,y,a,throttle=upper
-        if throttle<.05:continue
+def trails(pic,f,n,residual=False):
+    # Continuous vapor ribbon connects every valid historical nozzle sample.
+    # A tapered cross-section with vertex alpha makes a soft continuous trail
+    # rather than isolated dots. Irregular puffs add volume, not a texture.
+    st={1:118,2:339,3:561,4:882}[n];oldest=max(st,f-255)
+    b=pic.batch(("Residual " if residual else "")+"Exhaust / connected curved plume "+str(n),59 if residual else 61)
+    pts=[]
+    for old in range(oldest,f+1,1):
+        state=flight(old,n)
+        if not state:
+            pts.append(None);continue
+        x,y,a,throttle,upper=state
+        if upper and upper[3]>.01:x,y,a,throttle=upper
+        if throttle<.05:
+            pts.append(None);continue
         age=(f-old)/30
-        # History-based emission, widening with age and drifting in wind.
-        drift=sin(old*.91)*min(9,age*3)+age*1.7
-        px=x+drift;py=min(G-9,y+12+age*3)
-        opacity=.32*(1-age/10)*min(1,throttle+.25)
-        rad=3.7+min(13,age*2.1)
-        b.radial(px,py,rad*1.15,rad*1.8,(184,190,203),opacity,3,16)
-        if age<3:b.radial(px,py,rad*.58,rad*1.2,(226,228,234),opacity*.8,3,14)
-    if f-st<80:
-        q=clamp((f-st)/22)
-        for i in range(15):
-            x=ROCKET_X+(i-7)*13*q
-            y=G-9-(sin(i*1.7)**2)*19*q
-            b.radial(x,y,15+17*q,10+14*q,(157,162,175),.20*q,3,16)
-    # Sparse broad reflected vapor instead of many overlapping triangles.
-    r=pic.batch("Smoke light / floor reflection",44)
-    r.radial(ROCKET_X,G+24,74,35,(157,165,180),.14)
+        drift=sin(old*.31+age*.71)*min(8,age*1.9)+age*1.8
+        scale=.63 if residual else 1.
+        px=x+drift;py=min(G-10,y+8+age*3.1)
+        opacity=(.48 if not residual else .29)*max(0,1-age/9.2)*min(1,throttle+.18)
+        width=(6.2+min(20,age*3.4))*(.87+.13*sin(old*.26))*scale
+        pts.append((px,py,width,opacity,old))
+    for i,(a,z) in enumerate(zip(pts,pts[1:])):
+        if not a or not z:continue
+        dx,dy=z[0]-a[0],z[1]-a[1];ll=math.hypot(dx,dy)
+        if ll<.0001:continue
+        nx,ny=-dy/ll,dx/ll
+        def p(q,k):return (q[0]+nx*q[2]*k,min(G-2,q[1]+ny*q[2]*k))
+        for k,kk,alpha,beta in [(-1.,-.48,0.,.58),(-.48,0.,.58,1.),(0.,.48,1.,.58),(.48,1.,.58,0.)]:
+            col=(201,206,217)
+            b.poly([p(a,k),p(z,k),p(z,kk),p(a,kk)],[rgba(col,a[3]*alpha),rgba(col,z[3]*alpha),rgba(col,z[3]*beta),rgba(col,a[3]*beta)])
+    for q in pts[::6]:
+        if not q:continue
+        x,y,width,alpha,old=q
+        b.radial(x+sin(old*1.1)*width*.27,y,width*1.3,width*1.65,(187,194,207),alpha*.53,3,20)
+    age=max(0,(f-st)/30)
+    if age<4.2:
+        q=smooth((f-st)/22);fade=max(0,1-age/4.2)
+        for i in range(19):
+            x=ROCKET_X+(i-9)*14*q+sin(i*3.9)*8
+            y=G-8-(sin(i*1.7)**2)*24*q
+            b.radial(x,y,16+21*q,11+18*q,(164,170,181),.28*q*fade,4,20)
+    r=pic.batch("Smoke light / wet floor "+str(n),44)
+    r.radial(ROCKET_X,G+24,74,35,(157,165,180),.14*max(0,1-age/6.))
 def flash(pic,x,y,q):
-    b=pic.batch("Symbolic loss flash / particles",77)
+    b=pic.batch("Symbolic loss flash / particles",63)
     b.radial(x,y,76*q+14,62*q+12,(236,106,36),.55*q,5,30)
     b.radial(x,y,27*q+7,22*q+6,(255,232,166),.87*q,4,24)
     for i in range(14):
@@ -401,6 +436,7 @@ def picture(f,glyph):
     if 782<=f<841:return control_room(f,glyph)
     if 1115<=f<1558:return space(f,glyph)
     n=1 if f<339 else 2 if f<561 else 3 if f<782 else 4
+    reset=(299,339) if 299<=f<339 else (530,561) if 530<=f<561 else (745,782) if 745<=f<782 else None
     state=flight(f,n)
     flight_on=state is not None and ((118<=f<782) or (882<=f<1115))
     if f>=1558:flight_on=False;state=None
@@ -410,14 +446,38 @@ def picture(f,glyph):
     zoom=1-.34*smooth(lift/660)
     cy=640-.79*max(0,lift-100)
     cx=360+(state[0]-ROCKET_X)*.22 if flight_on else 360
+    rs=1.
+    if n==1 and 228<=f<299:
+        rs=lerp(1.,.57,smooth((f-228)/71))
+    if flight_on:
+        # Camera must fit each semantic body's transformed nose and sides.
+        x,y,a,throttle,upper=state
+        boxes=[(x,y,rs,a,442 if not upper else 300)]
+        if upper:boxes.append((upper[0],upper[1],1.,upper[2],142))
+        ps=[transform((dx,dy),xx,yy,ss,ang) for xx,yy,ss,ang,hh in boxes for dx in (-25,25) for dy in (-hh,7)]
+        lo=min(p[0] for p in ps);hi=max(p[0] for p in ps)
+        top=min(p[1] for p in ps);bottom=max(p[1] for p in ps)
+        zoom=min(zoom,630/max(1,hi-lo))
+        cx=clamp(cx,hi-(W/2-42)/zoom,lo+(W/2-42)/zoom) if hi-(W/2-42)/zoom<=lo+(W/2-42)/zoom else (lo+hi)/2
+        cy=min(cy,top+(H/2-210)/zoom)
+    if reset:
+        # Deliberate close cut to the actual repair task. A steady camera
+        # keeps hands, component and speech large enough to read.
+        cx=295;cy=678;zoom=1.43
     if f>=1558:
         q=smooth((f-1558)/240);zoom=1+.045*q;cy=640+16*q
     pic=Picture(View(cx,cy,zoom));city(pic)
+    water=pic.batch("Water surface / soft horizontal breakup",50)
+    left,top,right,bottom=pic.view.bounds
+    if bottom>G:
+        water.quad(left,G+1,right-left,max(1,bottom-G),(7,10,18),(2,4,9),alpha=.13)
+        for j in range(18):
+            yy=G+7+j*22
+            water.line((left,yy),(right,yy),.75,(40,43,52),.18*math.exp(-j/20),False)
     retract=smooth((f-841)/38) if 841<=f<882 else 1 if flight_on or f>=1558 else 0
     gantry(pic,retract);equipment(pic,retract,int(f/6))
     # Acting follows events: approach, brace, inspect/replace, prepare, celebrate.
     s=1.30
-    reset=(299,339) if 299<=f<339 else (530,561) if 530<=f<561 else (745,782) if 745<=f<782 else None
     if f<118:
         u=smooth(f/82);feet=walk_feet(222,256,u,4,G,s);root=lerp(222,256,u)
         # Move to the real control lever; hand targets constrained by the same fixed arm length.
@@ -425,15 +485,26 @@ def picture(f,glyph):
         hands=[(295,G-101),(306,G-103)] if f>95 else None
         elon=actor(pic,"Elon / approach and inspect",root,pose=pose,face=1,feet=feet,hands=hands,scale=s)
     elif reset:
-        q=smooth((f-reset[0])/max(1,reset[1]-reset[0]-1))
-        x=256;handle=(296+6*q,G-102-3*sin(pi*q))
-        elon=actor(pic,"Elon / replace failed component",x,pose="repair",face=1,hands=[(286,G-104),handle],scale=s)
-        prop=pic.batch("Repair / hand-held component and test state",76)
-        # The part follows the hand, not an unrelated floating decoration.
-        p=handle
-        prop.line((p[0]-10,p[1]-3),(p[0]+11,p[1]+4),7,(66,73,87))
-        prop.line((p[0]-8,p[1]-4),(p[0]+10,p[1]+2),3,(178,184,191))
-        prop.circle(314,G-83,2.4,2.4,RED if q<.75 else (104,183,124))
+        q=clamp((f-reset[0])/max(1,reset[1]-reset[0]-1))
+        # Three visibly distinct stages: collect spare, lift into test cradle,
+        # release component, operate test switch. All attachment points explicit.
+        x=256
+        move=smooth(q/.64);release=smooth((q-.73)/.22)
+        p=xy((283,G-77),(307,G-107),move)
+        angle=lerp(-.50,0.,move)
+        h1=xy(transform((-9,1),*p,1,angle),(288,G-101),release)
+        h2=xy(transform((8,0),*p,1,angle),(306,G-86),release)
+        elon=actor(pic,"Elon / replace failed component",x,pose="repair",face=1,hands=[h1,h2],scale=s)
+        prop=pic.batch("Repair / replaceable module and actual cradle",76)
+        def pt(v):return transform(v,*p,1.,angle)
+        prop.poly([pt(v) for v in [(-12,-7),(12,-7),(12,7),(-12,7)]],rgba((53,62,76)))
+        prop.poly([pt(v) for v in [(-11,-6),(11,-6),(11,-3),(-11,-3)]],rgba((192,200,207)))
+        prop.line(pt((-10,4)),pt((10,4)),3.2,(121,136,151))
+        for dx in (-8,8):prop.circle(*pt((dx,-1)),1.6,1.6,(223,222,213))
+        prop.line((294,G-111),(294,G-102),2.7,(111,117,131))
+        prop.line((319,G-111),(319,G-102),2.7,(111,117,131))
+        prop.circle(314,G-83,2.4,2.4,RED if q<.87 else (104,183,124))
+        pic.audit["repair_state"]="LIFT" if q<.64 else "SEAT" if q<.85 else "TEST"
         pic.reflect(prop,G,.58)
     elif 228<=f<299 or 450<=f<530 or 671<=f<745:
         elon=actor(pic,"Elon / failed attempt reaction",255,pose="brace" if (f<252 or 688<=f<718) else "sad",face=1,scale=s)
@@ -441,7 +512,7 @@ def picture(f,glyph):
         amount=smooth((f-1558)/18)
         q=smooth((f-1558)/22)
         x=333+22*q;other=425-12*q
-        sh1=(x,G-91*s);sh2=(other,G-91*s);meet=((x+other)/2,G-112*s)
+        sh1=(x,G-95*s);sh2=(other,G-95*s);meet=((x+other)/2,G-112*s)
         u=smooth((f-1568)/15)*(1-smooth((f-1594)/16))
         h1=xy((sh1[0]+15*s,sh1[1]+29*s),meet,u)
         h2=xy((sh2[0]-15*s,sh2[1]+29*s),meet,u)
@@ -453,6 +524,8 @@ def picture(f,glyph):
     if f<1558:
         actor(pic,"Engineer / service cabinet",537,pose="work",face=-1,scale=1.16)
     actor(pic,"Technician / support crew",626,pose="cheer" if f>=1558 else "stand",face=-1,scale=1.04,amount=smooth((f-1558)/20))
+    if n>1 and f<={2:365,3:587,4:913}.get(n,0):trails(pic,f,n-1,True)
+    if reset:trails(pic,f,n,True)
     if flight_on:
         x,y,a,throttle,upper=state
         trails(pic,f,n)
@@ -462,12 +535,12 @@ def picture(f,glyph):
             rocket(pic,glyph,ux,uy,1,ua,"upper",n,"Falcon 1 second stage")
             nozzle_flame(pic,ux,uy,ua,ut,f)
         else:
-            nozzle_flame(pic,x,y,a,throttle,f)
-            rocket(pic,glyph,x,y,1,a,"full",n)
+            nozzle_flame(pic,x,y,a,throttle,f,rs)
+            rocket(pic,glyph,x,y,rs,a,"full",n)
     elif f<1558 and not (299<=f<339 or 530<=f<561 or 745<=f<782):
         rocket(pic,glyph,ROCKET_X,BASE,1,0,"full",n)
-    if 281<=f<313:
-        q=sin(pi*(f-281)/32);flash(pic,565,G-30,q)
+    if 295<=f<325:
+        q=sin(pi*(f-295)/30);flash(pic,604,G-111,q*.82)
     if 693<=f<718 and state and state[4]:
         ux,uy,_,_=state[4];q=sin(pi*(f-693)/25);flash(pic,ux,uy+3,q*.42)
     if 882<=f<906:
