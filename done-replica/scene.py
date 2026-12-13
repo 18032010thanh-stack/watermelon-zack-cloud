@@ -529,6 +529,7 @@ def main():
     assert len(set(fs))==len(fs) and all(0<=f<COUNT for f in fs)
     out=Path(ns.out);out.mkdir(parents=True,exist_ok=True)
     renderer=BlenderCanvas(ns.width,round(ns.width*16/9),ns.samples,ns.threads)
+    renderer.scene.cycles.transparent_max_bounces=128
     manifest=[]
     for f in fs:
         start=time.monotonic();c,meta=assemble(f)
@@ -536,4 +537,9 @@ def main():
         meta.update(sha256=hashlib.sha256(path.read_bytes()).hexdigest(),bytes=path.stat().st_size,seconds=round(time.monotonic()-start,3))
         manifest.append(meta);(out/"manifest.json").write_text(json.dumps(manifest,indent=2))
         print("FRAME_DONE",json.dumps(meta),flush=True)
+        if len(manifest)%8==0:
+            renderer.clear()
+            for material in list(renderer.material_pool.values()):
+                if material.users==0:renderer.bpy.data.materials.remove(material)
+            renderer.material_pool.clear()
 if __name__=="__main__":main()
