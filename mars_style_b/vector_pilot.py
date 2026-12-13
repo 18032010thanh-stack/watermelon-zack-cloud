@@ -110,6 +110,7 @@ def skyline(d,frame,zoom,shift):
 def sky(d,frame,zoom,shift):
     d.grad(0,0,720,400,SKY_TOP,SKY_TOP,SKY_MID,SKY_MID)
     d.grad(0,400,720,340,SKY_MID,SKY_MID,SKY_LOW,SKY_LOW)
+    d.grad(0,740,720,540,SKY_LOW,SKY_LOW,SKY_TOP,SKY_TOP)
     rng=random.Random(34)
     for i in range(100):
         x=rng.uniform(0,720);y=rng.uniform(15,380)
@@ -177,7 +178,7 @@ def stick(d,x,base,h,pose):
     d.disk(x,base-.92*h,h*.072,WHITE,36)
 def rocket(d,x,base,h,number="4"):
     # 2D gradient strips create the reference's rounded impression, not a model.
-    w=h*.122;tip=base-h;noseh=h*.22;bodytop=tip+noseh;bodybot=base-12
+    w=h*.092;tip=base-h;noseh=h*.22;bodytop=tip+noseh;bodybot=base-12
     stops=[(0,C("8A9099")),(.17,C("BEC4CD")),(.42,C("F7F8F9")),(.70,C("E1E3E5")),(1,C("A1A7AE"))]
     for (u,ca),(v,cb) in zip(stops,stops[1:]):
         xx=x-w/2+u*w;ww=(v-u)*w
@@ -192,11 +193,9 @@ def rocket(d,x,base,h,number="4"):
             d.tri((aa,bb,cc),(ca,cb,cb));d.tri((aa,cc,dd),(ca,cb,ca))
     for y,col,t in [(bodytop+8,C("272C35"),8),(bodytop+21,RED,2),(base-h*.35,C("767D87"),2)]:
         d.rect(x-w/2,y,w,t,col)
-    # small dark round marking, red accent panels, nozzle.
-    d.disk(x,bodytop+h*.14,w*.12,C("818791"),28)
-    d.disk(x,bodytop+h*.14,w*.081,C("212C3E"),28)
-    d.poly([(x-w/2,base-h*.20),(x-w*.80,base-19),(x-w/2,base-19)],RED)
-    d.poly([(x+w/2,base-h*.20),(x+w*.80,base-19),(x+w/2,base-19)],RED)
+    # Falcon 1 interpretation: narrow finless launch vehicle, restrained panel band.
+    # Keep the reference's painted gradients but not its fictional portholes or fins.
+    d.rect(x-w/2,base-h*.09,w,4,C("272D36"))
     d.poly([(x-w*.18,base-12),(x+w*.18,base-12),(x+w*.23,base),(x-w*.23,base)],C("9CA1A7"))
 def project_point(x,y,seam,zoom,shift):
     return (360+(x-360)*zoom,seam+(y-754)*zoom+shift)
@@ -292,9 +291,6 @@ def state(f):
     d.label("2008  /  FLIGHT 04",360,118,24,WHITE)
     if f<882:d.label("ONE MORE ATTEMPT",360,154,15,C("B2B6BF"))
     else:d.label("FALCON 1",360,154,16,C("D8DBDF"))
-    if q>.3 and q<2:
-        # Small flight-progress tick avoids a decorative, unrelated meter.
-        d.rect(287,171,146,1,C("32343C"));d.rect(287,171,146*clamp(q/2),2,GOLD)
     ob,z=mesh_obj(d)
     for body,x,y,size,c,align in d.labels:textmesh(body,x,y,size,c,align,z)
     bpy.context.view_layer.update()
