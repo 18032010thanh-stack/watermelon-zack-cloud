@@ -45,7 +45,7 @@ scene.rocket=rocket_probe
 scene.silver_section=section_probe
 scene.smoke_segment=smoke_probe
 rows=[];changed=[];assembly_rows=[]
-retest={0,92,180,244,245,250,266,345,440,489,490,512,640,641,654,710,803,805,835,854,855,857,858,859,877,878,887,888,890,891,899,900,929,930,945,1050,1103}
+retest={0,92,180,244,245,250,266,345,440,489,490,512,640,641,654,710,803,805,835,854,855,857,858,859,869,870,871,877,878,887,888,890,891,899,900,929,930,945,1050,1103}
 for f in range(1104):
     calls.clear()
     c,m=scene.assemble(f);h=digest(c);seen=list(calls)
@@ -68,7 +68,7 @@ for f in range(1104):
         sections=[x[1] for x in seen if x[0]=="section"]
         assert len(cap)==1 and st["capsules"]==1,(f,seen,st)
         assert len(boost)==int(f>=888),(f,seen)
-        expected=[] if f<858 or f>=888 else ([True,False] if f>=878 else [True])
+        expected=[] if f<858 or f>=888 else ([True,False] if f>=870 else [True])
         assert sections==expected,(f,sections,expected)
         assert st["capsule_docked"]==(f>=900)
         assert all(math.isfinite(v) for v in cap[0][2]) and min(cap[0][2][2:])>0
