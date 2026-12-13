@@ -76,19 +76,21 @@ class Actor:
         widths={"trunk":.039,"neck":.035,"thigh":.034,"shin":.031,"upper":.030,"fore":.028}
         for n,r in widths.items():
             if robot:r={"trunk":.135,"neck":.049,"thigh":.088,"shin":.065,"upper":.064,"fore":.055}[n]
+            else:r*=.65
             for side in ("",) if n in ("trunk","neck") else ("L","R"):
                 k=n+side
                 o=segment(name+" "+k,r,self.shell,robot);parent(self.root,o);self.parts[k]=o
         for side in ("L","R"):
             for n,r in (("hip",.05),("knee",.04),("ankle",.032),("shoulder",.05),("elbow",.04),("wrist",.03)):
                 if robot:r*=1.6
+                else:r*=.56
                 self.joints[n+side]=parent(self.root,sphere(name+" "+n+side,(0,0,0),r,robot_joint if robot else white,segments=16))
-        self.head=parent(self.root,sphere(name+" head",(0,0,1.59),.143,glossblack if robot else white,scale=(.85,.80,1.15) if robot else (1,1,1),segments=32))
+        self.head=parent(self.root,sphere(name+" head",(0,0,1.59),.143 if robot else .126,glossblack if robot else white,scale=(.85,.80,1.15) if robot else (1,1,1),segments=32))
         self.feet={};self.hands={}
         for side in ("L","R"):
-            self.feet[side]=parent(self.root,cube(name+" shoe "+side,(0,0,0),(.16,.27,.09) if robot else (.085,.16,.055),robot_joint if robot else white,.024))
+            self.feet[side]=parent(self.root,cube(name+" shoe "+side,(0,0,0),(.16,.27,.09) if robot else (.068,.14,.043),robot_joint if robot else white,.019))
             hand=empty(name+" hand "+side);hand.parent=self.root
-            parent(hand,cube("Palm",(0,0,-.04),(.09,.052,.10) if robot else (.055,.039,.065),robot_white if robot else white,.018))
+            parent(hand,cube("Palm",(0,0,-.04),(.09,.052,.10) if robot else (.037,.032,.055),robot_white if robot else white,.013))
             if robot:
                 for i in range(4):
                     x=-.033+i*.022
@@ -242,21 +244,36 @@ class Car:
         if kind=="Roadster":
             L=2.0;W=.85;wr=.34;ax=1.22
             body=[(-2,.36,.26,.40,.46),(-1.83,.67,.25,.52,.55),(-1.3,.85,.26,.73,.77),(-.72,.81,.24,.60,.63),(-.28,.78,.24,.58,.62),(.62,.83,.24,.60,.65),(1.26,.85,.26,.72,.76),(1.78,.69,.26,.60,.66),(2,.47,.29,.47,.53)]
-            add(car_loft("Roadster contoured body",body,paintred))
+            body_mesh=add(car_loft("Roadster contoured body",body,paintred))
             # Open cockpit and tilted windshield; separate dark glass.
             add(cube("Open two-seat cockpit",(.02,0,.68),(1.05,1.12,.12),black,.07))
             for yy in (-.28,.28):add(cube("Sport bucket seat",(.26,yy,.81),(.35,.37,.33),black,.075))
-            add(car_loft("Roadster windscreen",[(-.78,.60,.70,.76,.82),(-.44,.63,.77,1.08,1.18)],glass))
+            # Thin slanted windshield shell, rather than a filled glass block.
+            ws=[(-.83,-.63,.73),(-.83,.63,.73),(-.40,.51,1.12),(-.40,-.51,1.12)]
+            add(mesh("Raked windshield",ws,[(0,1,2,3)],glass))
+            for sy in (-1,1):
+                add(rod("Windshield A-pillar",(-.83,sy*.63,.73),(-.40,sy*.51,1.12),.029,black))
+                add(rod("Side mirror stem",(-.52,sy*.66,.78),(-.52,sy*.91,.86),.024,black))
+                add(sphere("Body color mirror",(-.52,sy*.94,.86),1,paintred,scale=(.15,.105,.075),segments=20))
+                add(rod("Door seam",(-.57,sy*.813,.56),(.61,sy*.825,.55),.011,black))
+                add(cube("Door handle",(.49,sy*.825,.63),(.16,.021,.034),black,.012))
+            add(rod("Windshield upper crossbar",(-.40,-.51,1.12),(-.40,.51,1.12),.026,black))
+            add(cube("Dark lower air intake",(-1.975,0,.365),(.043,.67,.145),black,.028))
+            for sy in (-1,1):
+                add(cube("Side intake",(.72,sy*.826,.42),(.22,.024,.12),black,.035))
+            add(cube("Rear deck spoiler",(1.79,0,.67),(.14,1.17,.045),paintred,.023))
             for yy in (-.52,.52):
-                o=plate("Swept oval headlight",[(-.14,0),(-.08,.10),(.10,.14),(.20,.09),(.13,0)],.024,hotwhite)
-                o.location=(-1.83,yy,.57);o.rotation_euler.z=-pi/2;add(o)
-                add(cube("Rear taillight",(1.91,yy,.53),(.035,.26,.08),taillight,.022))
+                o=add(sphere("Swept headlamp lens",(-1.73,yy,.555),1,hotwhite,scale=(.22,.13,.045),segments=24));o.rotation_euler.y=-.13
+                add(sphere("Dark headlamp surround",(-1.69,yy,.53),1,black,scale=(.23,.145,.028),segments=24))
+                add(cube("Rear black lamp housing",(1.93,yy,.53),(.04,.30,.135),black,.04))
+                for zoff in (-.058,.058):
+                    lamp=add(cyl("Circular rear lamp",(1.961,yy+zoff,.532),.050,.02,taillight,24));lamp.rotation_euler.y=pi/2
             label(self.root,"Roadster rear lettering","T E S L A",(1.965,0,.53),.084,textmat,rotation=(pi/2,0,pi/2))
         elif kind in ("Model S","Model 3"):
             L=2.38 if kind=="Model S" else 2.25;W=.93;wr=.35;ax=1.38
             paint=paintred if kind=="Model S" else paintwhite
             body=[(-L,.46,.24,.44,.52),(-L+.22,.83,.23,.58,.68),(-1.38,.94,.23,.72,.79),(-.65,.91,.24,.77,.79),(.68,.92,.24,.77,.80),(1.38,.93,.24,.70,.75),(L-.19,.79,.24,.59,.66),(L,.52,.27,.49,.55)]
-            add(car_loft(kind+" lower body",body,paint))
+            body_mesh=add(car_loft(kind+" lower body",body,paint))
             cabin=[(-1.05,.61,.77,.82,.83),(-.72,.75,.78,1.06,1.17),(-.25,.77,.79,1.27,1.32),(.49,.75,.79,1.25,1.30),(1.06,.61,.78,.92,1.02),(1.34,.50,.75,.76,.80)]
             add(car_loft(kind+" glass cabin",cabin,glass))
             for y in (-.61,.61):
@@ -266,20 +283,31 @@ class Car:
         elif kind=="Cybertruck":
             L=2.82;W=1.0;wr=.42;ax=1.65
             body=[(-L,.75,.27,.63,.69),(-2.49,1.02,.27,.80,.88),(-1.05,1.03,.28,.96,1.0),(.02,1.02,.28,1.55,1.61),(1.52,1.01,.28,1.11,1.16),(L, .95,.29,.82,.89)]
-            add(car_loft("Cybertruck angular stainless body",body,silver,False))
+            body_mesh=add(car_loft("Cybertruck angular stainless body",body,silver,False))
             cab=[(-1.66,.78,.96,.97,1.00),(-.11,.85,1.02,1.52,1.57),(.62,.83,1.01,1.35,1.40),(1.12,.81,1.01,1.18,1.23)]
             add(car_loft("Angular windshield and side glass",cab,glass,False))
             add(cube("Cybertruck continuous front lightbar",(-L-.01,0,.63),(.027,1.49,.052),hotwhite,.007))
             add(cube("Cybertruck rear lightbar",(L+.008,0,.81),(.027,1.64,.055),taillight,.007))
         else:raise ValueError(kind)
+        # Real wheel arch openings; temporary cutters are removed.
+        bpy.context.view_layer.update()
+        for xx in (-ax,ax):
+            for sy in (-1,1):
+                cutter=parent(self.root,cyl("Temporary wheel arch cutter",(xx,sy*W,wr),wr*1.11,.77,None,48))
+                cutter.rotation_euler.x=pi/2
+                bpy.context.view_layer.update()
+                mod=body_mesh.modifiers.new("Physical wheel arch","BOOLEAN");mod.operation="DIFFERENCE";mod.solver="EXACT";mod.object=cutter
+                bpy.context.view_layer.objects.active=body_mesh
+                bpy.ops.object.modifier_apply(modifier=mod.name)
+                bpy.data.objects.remove(cutter,do_unlink=True)
         self.wheel_radius=wr
         for xx in (-ax,ax):
             for sg in (-1,1):
                 w=empty("Rolling wheel");w.parent=self.root;w.location=(xx,sg*W,wr)
                 o=cyl("Tire",(0,0,0),wr,.22,rubber,48);o.rotation_euler.x=pi/2;parent(w,o)
                 o=cyl("Wheel alloy disc",(0,sg*.125,0),wr*.69,.045,wheelmetal,48);o.rotation_euler.x=pi/2;parent(w,o)
-                for j in range(5):
-                    ang=j*2*pi/5
+                for j in range(7):
+                    ang=j*2*pi/7
                     o=rod("Alloy spoke",(0,sg*.155,0),(cos(ang)*wr*.55,sg*.155,sin(ang)*wr*.55),.023,wheelmetal);parent(w,o)
                 self.wheels.append(w)
         # Small identification at the nose; do not imply sponsored production.
@@ -292,6 +320,7 @@ def industrial_stage():
     moon=bpy.data.objects.get("Textured moon")
     if moon:moon.location.z=9.8
     cube("Wet mirror concrete",(0,0,-.12),(220,220,.24),floor)
+    floor.node_tree.nodes.get("Principled BSDF").inputs["Roughness"].default_value=.083
     area("Cold soft key",(-6,-9,12),(0,0,3),1700,(.64,.76,1),9)
     area("Industrial rim",(7,7,12),(0,0,4),2000,(.55,.69,1),8)
     area("Warm practical",(-6,-1,5),(0,0,1),450,(1,.58,.29),4)
