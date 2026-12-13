@@ -44,16 +44,16 @@ def mat(name,c,metal=0,rough=.5,em=0):
         n.inputs["Emission Color"].default_value=(*c,1)
         n.inputs["Emission Strength"].default_value=em
     return m
-white=mat("Warm porcelain / stickmen",(.85,.86,.89),.05,.33)
-shell=mat("Rocket painted alloy",(.78,.80,.84),.37,.23)
+white=mat("White matte stickmen",(.94,.96,.99),0,.52,0.18)
+shell=mat("Rocket white painted alloy",(.92,.94,.98),.045,.32)
 black=mat("Charcoal rubber",(.025,.032,.043),.2,.42)
 steel=mat("Weathered structural steel",(.16,.19,.23),.75,.33)
-floor=mat("Glossy black wet apron",(.026,.031,.047),.45,.15)
-dark=mat("Distant charcoal architecture",(.023,.028,.046),.15,.7)
+floor=mat("Glossy black wet apron",(.013,.016,.026),.30,.045)
+dark=mat("Distant charcoal architecture",(.013,.017,.027),.03,.82)
 amber=mat("Safety amber",(.9,.43,.035),.2,.4)
 red=mat("Signal red",(.6,.018,.025),.1,.4)
-lit=mat("Warm lit windows",(.75,.48,.19),0,.55,1.5)
-coldlit=mat("Cold windows",(.21,.36,.62),0,.6,.45)
+lit=mat("Warm lit windows",(.69,.44,.19),0,.6,.80)
+coldlit=mat("Cold windows",(.18,.27,.39),0,.65,.18)
 textmat=mat("Text luminous white",(.92,.94,.99),0,.4,2)
 flame=mat("Hot exhaust core",(1,.35,.035),0,.2,12)
 inner=mat("White hot exhaust",(1,.84,.38),0,.3,20)
@@ -107,18 +107,18 @@ def worldtext(n,body,loc,size,material=textmat):
 def sky():
     w=bpy.data.worlds.new("Night ambience");S.world=w;w.use_nodes=True
     w.node_tree.nodes.get("Background").inputs[0].default_value=(.035,.045,.08,1)
-    w.node_tree.nodes.get("Background").inputs[1].default_value=.25
+    w.node_tree.nodes.get("Background").inputs[1].default_value=.40
     m=bpy.data.materials.new("Skyline navy violet sky");m.use_nodes=True
     t=m.node_tree;t.nodes.clear()
     tc=t.nodes.new("ShaderNodeTexCoord");sep=t.nodes.new("ShaderNodeSeparateXYZ");t.links.new(tc.outputs["Generated"],sep.inputs[0])
     ramp=t.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position=0
-    ramp.color_ramp.elements[0].color=(.13,.075,.13,1)
+    ramp.color_ramp.elements[0].color=(.067,.037,.075,1)
     ramp.color_ramp.elements[1].position=.65
     ramp.color_ramp.elements[1].color=(.004,.008,.023,1)
-    ramp.color_ramp.elements.new(.22).color=(.035,.045,.093,1)
+    ramp.color_ramp.elements.new(.22).color=(.016,.023,.055,1)
     t.links.new(sep.outputs["Z"],ramp.inputs[0])
-    e=t.nodes.new("ShaderNodeEmission");e.inputs[1].default_value=.75;t.links.new(ramp.outputs[0],e.inputs[0])
+    e=t.nodes.new("ShaderNodeEmission");e.inputs[1].default_value=.65;t.links.new(ramp.outputs[0],e.inputs[0])
     out=t.nodes.new("ShaderNodeOutputMaterial");t.links.new(e.outputs[0],out.inputs[0])
     cube("Huge gradient backdrop",(0,60,30),(130,.08,70),m)
     moon=mat("Moon soft emission",(.72,.77,.86),0,.85,1.7)
@@ -126,7 +126,7 @@ def sky():
     noise=n.new("ShaderNodeTexNoise");noise.inputs["Scale"].default_value=9
     ramp=n.new("ShaderNodeValToRGB");ramp.color_ramp.elements[0].color=(.24,.28,.34,1);ramp.color_ramp.elements[1].color=(.78,.80,.75,1)
     l.new(noise.outputs["Fac"],ramp.inputs[0]);l.new(ramp.outputs[0],n.get("Principled BSDF").inputs["Emission Color"])
-    sphere("Textured moon",(-6.8,35,16),.79,moon)
+    sphere("Textured moon",(-3.65,35,13.3),.63,moon)
 def city():
     # Real building silhouettes with aggregated geometry for tiny windows.
     vs=[];fs=[];mi=[]
@@ -134,14 +134,14 @@ def city():
         k=len(vs);vs.extend([(x-w/2,y,z-h/2),(x+w/2,y,z-h/2),(x+w/2,y,z+h/2),(x-w/2,y,z+h/2)])
         fs.append((k,k+1,k+2,k+3));mi.append(idx)
     for layer in range(3):
-        y=13+layer*7
-        for i in range(52):
-            x=(i-25.5)*.75+random.uniform(-.25,.25)
-            w=random.uniform(.48,.94);h=random.uniform(1.4,4.9)+layer*.3
+        y=18+layer*7
+        for i in range(84):
+            x=(i-41.5)*.43+random.uniform(-.15,.15)
+            w=random.uniform(.28,.60);h=random.uniform(.9,3.05)+layer*.12
             cube("Skyline L%d.%02d"%(layer,i),(x,y,h/2),(w,1.4,h),dark)
-            for j in range(int(h/.25)):
+            for j in range(int(h/.18)):
                 for k in range(2):
-                    if random.random()<.44:window(x+(k-.5)*w*.43,y-.705,.17+j*.25,w*.12,.075,0 if random.random()<.36 else 1)
+                    if random.random()<.32:window(x+(k-.5)*w*.43,y-.705,.12+j*.18,w*.08,.035,0 if random.random()<.33 else 1)
     m=bpy.data.meshes.new("Window mesh");m.from_pydata(vs,[],fs);m.update()
     o=bpy.data.objects.new("Thousands of city windows",m);S.collection.objects.link(o)
     o.data.materials.append(lit);o.data.materials.append(coldlit)
@@ -170,7 +170,7 @@ def human(name,loc,pose="watch",size=1):
     root=empty(name,loc);root.scale=(size,)*3
     # Joint endpoints in local space; each rod remains independently editable.
     hip=(0,0,.82);shoulder=(0,0,1.24);neck=(0,0,1.42)
-    head=sphere(name+" head",(0,0,1.59),.15,white)
+    head=sphere(name+" head",(0,0,1.59),.13,white)
     head.parent=root
     parts=[(hip,neck,.043),(hip,(-.13,0,.4),.035),((-.13,0,.4),(-.17,-.065,.07),.033),(hip,(.16,.03,.41),.035),((.16,.03,.41),(.2,-.01,.07),.033)]
     if pose=="watch":
@@ -178,14 +178,14 @@ def human(name,loc,pose="watch",size=1):
     else:
         parts += [(shoulder,(-.25,0,1.09),.031),((-.25,0,1.09),(-.42,-.08,1.24),.029),(shoulder,(.26,0,1.05),.031),((.26,0,1.05),(.33,-.05,.87),.029)]
     for i,(aa,bb,r) in enumerate(parts):
-        o=rod(name+" limb %02d"%i,aa,bb,r,white);o.parent=root
+        o=rod(name+" limb %02d"%i,aa,bb,r*.76,white);o.parent=root
         if i>0:
-            o=sphere(name+" joint",bb,r*1.12,white,segments=12);o.parent=root
+            o=sphere(name+" joint",bb,r*.77,white,segments=12);o.parent=root
     for x in (-.17,.2):
-        o=cube(name+" foot",(x,-.075,.045),(.11,.19,.07),white,.035);o.parent=root
+        o=cube(name+" foot",(x,-.075,.045),(.085,.15,.05),white,.021);o.parent=root
     return root
 sky();city()
-cube("Reflective launch apron",(0,0,-.12),(90,70,.24),floor)
+cube("Reflective launch apron",(0,0,-.12),(220,220,.24),floor)
 tower(-3.0,.65,10.2)
 # Practical ground equipment, markings and lights.
 cube("Launch slab",(.0,.1,.13),(4.8,3,.26),steel,.045)
@@ -218,13 +218,13 @@ rchild(lathe("Merlin bell stylized",[(-.32,.25),(-.2,.21),(.0,.12),(.13,.12)],st
 rchild(worldtext("Rocket marking","FALCON 1",(0,-.456,4.55),.17,black))
 rchild(worldtext("Fourth flight","04",(0,-.457,3.89),.32,black))
 # Warm luminous exhaust meshes, independent visual effect.
-outer=rchild(lathe("Exhaust envelope",[(-3.2,0),(-2.7,.09),(-1.8,.21),(-.65,.27),(-.3,.20)],flame))
-core=rchild(lathe("Exhaust white core",[(-2.1,0),(-1.7,.07),(-.85,.15),(-.3,.15)],inner))
+outer=rchild(lathe("Exhaust envelope",[(-3.15,0),(-2.85,.07),(-2.25,.12),(-1.75,.22),(-1.1,.27),(-.65,.29),(-.3,.20)],flame))
+core=rchild(lathe("Exhaust white core",[(-1.85,0),(-1.5,.06),(-.85,.13),(-.3,.13)],inner))
 firelight=point("Engine dynamic illumination",(0,0,.8),0,(1,.30,.06),1.1)
 def smoke_material():
     m=bpy.data.materials.new("Soft procedural ash volume");m.use_nodes=True;t=m.node_tree;t.nodes.clear()
     tc=t.nodes.new("ShaderNodeTexCoord");v=t.nodes.new("ShaderNodeVectorMath");v.operation="DISTANCE";v.inputs[1].default_value=(.5,.5,.5);t.links.new(tc.outputs["Generated"],v.inputs[0])
-    ramp=t.nodes.new("ShaderNodeMapRange");ramp.inputs["From Min"].default_value=.18;ramp.inputs["From Max"].default_value=.50;ramp.inputs["To Min"].default_value=.72;ramp.inputs["To Max"].default_value=0;t.links.new(v.outputs["Value"],ramp.inputs["Value"])
+    ramp=t.nodes.new("ShaderNodeMapRange");ramp.inputs["From Min"].default_value=.18;ramp.inputs["From Max"].default_value=.50;ramp.inputs["To Min"].default_value=1.75;ramp.inputs["To Max"].default_value=0;t.links.new(v.outputs["Value"],ramp.inputs["Value"])
     n=t.nodes.new("ShaderNodeTexNoise");n.inputs["Scale"].default_value=5.0;n.inputs["Detail"].default_value=3;t.links.new(tc.outputs["Generated"],n.inputs["Vector"])
     mul=t.nodes.new("ShaderNodeMath");mul.operation="MULTIPLY";t.links.new(ramp.outputs[0],mul.inputs[0]);t.links.new(n.outputs["Fac"],mul.inputs[1])
     vol=t.nodes.new("ShaderNodeVolumePrincipled");vol.inputs["Color"].default_value=(.53,.56,.61,1);t.links.new(mul.outputs[0],vol.inputs["Density"]);vol.inputs["Anisotropy"].default_value=.18
@@ -232,11 +232,14 @@ def smoke_material():
     return m
 smoke=smoke_material()
 puffs=[]
-for i in range(20):
+for i in range(48):
     o=sphere("Smoke plume %02d"%i,(0,0,-30),1,smoke,segments=16);puffs.append(o)
 area("Cool moon key",(-7,-5,13),(0,0,3),1300,(.48,.61,1),8)
 area("Neutral rim",(4,6,12),(0,0,4),1600,(.72,.81,1),6)
-area("Warm industrial fill",(-4,-2,4),(0,0,1),200,(1,.59,.26),3)
+area("Warm industrial fill",(-4,-2,4),(0,0,1),150,(1,.59,.26),3)
+# Directional moon fill follows all altitudes without a camera-mounted lamp.
+sun_data=bpy.data.lights.new("Cool moon direction","SUN");sun_data.energy=.65;sun_data.color=(.72,.82,1);sun_data.angle=.15
+sun_obj=bpy.data.objects.new("Cool moon direction",sun_data);S.collection.objects.link(sun_obj);sun_obj.rotation_euler=(Vector((.35,.65,-1))).to_track_quat("-Z","Y").to_euler()
 camdata=bpy.data.cameras.new("Launch tracking camera");cam=bpy.data.objects.new("Launch tracking camera",camdata);S.collection.objects.link(cam);S.camera=cam
 camdata.type="ORTHO";camdata.ortho_scale=19.8
 title=worldtext("Date caption","2008  /  FLIGHT 04",(0,0,0),.36);title.parent=cam;title.location=(0,7.25,-10);title.rotation_euler=(0,0,0)
@@ -257,27 +260,34 @@ def state(frame):
     firelight.data.energy=(4000+650*sin(t*23)) if on else 0
     firelight.location=rocket.location+Vector((0,0,-.65))
     for i,o in enumerate(puffs):
-        age=t-i*.155
-        if age<=0:o.hide_render=True;continue
-        o.hide_render=False
-        z=.42+.22*i+.55*max(0,age-1)
-        # trail follows the launch path; apron smoke widens as it ages.
-        if i<7:z=.40+.28*age
-        else:z=min(height-.6,max(.6,.42+.76*(i*.155)**2+.15*age))
-        o.location=(sin(i*2.41)*(.16+.48*age),cos(i*1.79)*(.17+.30*age),z)
-        r=.23+.16*age
-        o.scale=(r*(1.5 if i<7 else .7),r,r*(.8 if i<7 else 1.4))
+        if i<18:
+            age=t-i*.055
+            if age<=0:o.hide_render=True;continue
+            o.hide_render=False
+            drift=.22+min(4.4,age*1.1)
+            o.location=(cos(i*2.399)*drift,sin(i*2.399)*drift*.48,.35+min(1.1,age*.17))
+            r=.40+.22*min(4,age)
+            o.scale=(r*1.35,r,r*.55)
+        else:
+            # Continuous trail emitted at preceding positions, not an unrelated static cloud.
+            delay=(i-18)*.17+.10;emit=t-delay
+            if emit<.10:o.hide_render=True;continue
+            o.hide_render=False
+            eq=max(0,emit-.30);z=max(.35,.48+.82*eq*eq-.7)
+            o.location=(.065*sin(emit*.7)*eq+sin(i*2.41)*(.08+delay*.10),cos(i*1.79)*(.08+delay*.07),z+.06*delay)
+            r=.28+.12*delay
+            o.scale=(r,r,r*1.8)
     follow=.78*max(0,height-1.2)
-    cam.location=(.5,-32,8.9+follow)
+    cam.location=(.25,-36,8.4+follow)
     target=Vector((0,0,6.2+follow))
     cam.rotation_euler=(target-cam.location).to_track_quat("-Z","Y").to_euler()
-    camdata.ortho_scale=19.8+2.9*ease(t/6)
+    camdata.ortho_scale=18.8+2.8*ease(t/6)
     sub.data.body="LIFTOFF" if t>=.4 else "THE FOURTH ATTEMPT"
     if t>4.3:sub.data.body="ON THE WAY TO ORBIT"
     bpy.context.view_layer.update()
 # Save editable scene plus render the exact requested risk frames.
 # Insert keyframes on principal animated objects for useful independent editing.
-for f in range(886,1108,3):
+for f in sorted(set(range(886,1108,3))|{1107}):
     state(f)
     for o in [rocket,outer,core,firelight,cam]+puffs:
         o.keyframe_insert("location",frame=f);o.keyframe_insert("rotation_euler",frame=f);o.keyframe_insert("scale",frame=f)
