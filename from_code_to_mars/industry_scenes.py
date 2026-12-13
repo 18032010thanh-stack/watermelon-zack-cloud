@@ -6,6 +6,7 @@ import os,sys,argparse,json,math
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from native_scene_core import *
 from character_rig import create_stickman,control_at
+from mathutils import Quaternion
 p=argparse.ArgumentParser()
 p.add_argument("--scene",choices=["SC04","SC05","SC07","SC08","SC09","SC10"],required=True)
 p.add_argument("--frames",required=True)
@@ -168,17 +169,47 @@ def sports_car(x,y):
         objs.append(cube("Front headlamp",(-1.72,sign*.48,.51),(.16,.27,.09),textmat,.035))
         objs.append(cube("Rear tail lamp",(1.70,sign*.48,.46),(.09,.23,.10),red,.02))
     return group("Early electric roadster silhouette",objs,(x,y,.04))
+def actor_arm_bind(root, side):
+    # Bind the two editable cylindrical limbs and their joint spheres once.
+    indices=(5,6) if side=="L" else (7,8)
+    limbs=[next(o for o in root.children if (" limb %02d"%i) in o.name) for i in indices]
+    spheres=[o for o in root.children if " joint" in o.name]
+    joints=[]
+    for o in limbs:
+        zs=[v.co.z for v in o.data.vertices];length=max(zs)-min(zs)
+        direction=o.rotation_quaternion @ Vector((0,0,1))
+        end=o.location+direction*length*.5
+        j=min(spheres,key=lambda q:(q.location-end).length)
+        joints.append((o,j,length))
+    return joints
+def actor_arm_pose(binding,points):
+    for (o,j,rest),aa,bb in zip(binding,points,points[1:]):
+        aa,bb=Vector(aa),Vector(bb);direction=bb-aa
+        o.location=(aa+bb)*.5;o.rotation_quaternion=direction.to_track_quat("Z","Y");o.scale.z=direction.length/rest
+        j.location=bb
+def actor_point(bind_left,bind_right,amount):
+    q=smooth(amount)
+    # Interpolate across shoulder-elbow-wrist poses; feet stay planted.
+    shoulder=Vector((0,0,1.24))
+    le=Vector((-.27,0,1.27)).lerp(Vector((-.19,0,1.05)),q)
+    lw=Vector((-.48,-.02,1.32)).lerp(Vector((-.25,-.04,.83)),q)
+    re=Vector((.19,0,1.05)).lerp(Vector((.27,0,1.23)),q)
+    rw=Vector((.25,-.04,.83)).lerp(Vector((.48,-.03,1.28)),q)
+    actor_arm_pose(bind_left,[shoulder,le,lw]);actor_arm_pose(bind_right,[shoulder,re,rw])
 if a.scene!="SC10":base_world()
 if a.scene=="SC04":
     start,end=554,664
     pad(-3,0,4);tower(-5,.7,9)
     rocket=white_rocket("Falcon 1",7.6,.43);rocket.location=(-3,0,.53)
-    car=sports_car(3,-.4);car.rotation_euler.z=.22
+    car=sports_car(3,-.4);car.rotation_euler.z=.12
+    car_wheels=[(o,o.rotation_euler.to_quaternion()) for o in car.children if o.name.startswith(("Tire","Rim"))]
     # Industrial factory bays are real geometry; no pasted photograph.
     for x in (-7,7):
         cube("Factory dark wall",(x,4,1.85),(5.5,.28,3.7),dark,.04)
         for k in range(5):cube("Factory ribs",(x-2.4+k*1.2,3.82,1.85),(.12,.15,3.7),steel)
-    human("Elon",(.1,-1.8,.03));human("Engineer",(4.8,-1.2,.03),"work",.92)
+    elon04=human("Elon",(.1,-1.8,.03));engineer04=human("Engineer",(4.8,-1.2,.03),"work",.92)
+    elon_arms=(actor_arm_bind(elon04,"L"),actor_arm_bind(elon04,"R"))
+    engineer_arms=(actor_arm_bind(engineer04,"L"),actor_arm_bind(engineer04,"R"))
 elif a.scene=="SC05":
     start,end=665,881;pad();tower(-3,.7,9)
     rocket=white_rocket("Falcon 1",7.6,.43);fx=engine(rocket);pool=smoke_pool(36)
@@ -230,7 +261,13 @@ else:
 def state(frame):
     S.frame_set(frame);t=(frame-start)/30;u=clamp((frame-start)/max(1,end-start))
     if a.scene=="SC04":
-        look((1.0-1.4*u,-37,8.9),(.1,0,4.8),20.9-.6*u)
+        arrival=smooth((u-.26)/.52);distance=3.4*arrival
+        car.location=(6.4-distance,-.4,.04)
+        for wheel,base in car_wheels:
+            wheel.rotation_mode="QUATERNION";wheel.rotation_quaternion=base @ Quaternion((0,0,1),distance/.35)
+        actor_point(*elon_arms,(u-.38)/.22)
+        actor_point(*engineer_arms,1-(u-.22)/.50)
+        look((.5-1.2*u,-37,8.9),(-.55+1.0*smooth(u),0,4.8),20.8+.6*smooth(u))
         titles("2002  /  SPACEX" if u<.50 else "2004  /  TESLA","A NEW VISION")
     elif a.scene=="SC05":
         attempt=min(3,int(u*4));q=(u*4)%1
