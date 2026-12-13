@@ -1,0 +1,163 @@
+name: Done replica full native delivery
+on:
+  push:
+    branches: [done-is-better-replica-20261213]
+    paths: ['done-replica/RENDER_FULL_APPROVED.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: done-replica-full-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/done-is-better-replica-20261213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      source_hash: ${{ steps.plan.outputs.source_hash }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: plan
+        run: |
+          python3 ops/render-control-v10/VERIFY_SOURCE.py
+          python3 - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          scene=Path('done-replica/scene.py').read_bytes()
+          sha=hashlib.sha256(scene).hexdigest()
+          approval=json.loads(Path('done-replica/RENDER_FULL_APPROVED.json').read_text())
+          assert approval['scene_sha256']==sha and approval['still_review']=='PASS' and approval['motion_review']=='PASS'
+          assert approval.get('risk_run_id') and approval.get('motion_run_id')
+          n=1104;step=46;rows=[dict(id='%02d'%i,start=a,end=min(n,a+step)) for i,a in enumerate(range(0,n,step))]
+          assert len(rows)==24 and [f for r in rows for f in range(r['start'],r['end'])]==list(range(n))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('matrix='+json.dumps({'include':rows},separators=(',',':'))+'\nsource_hash='+sha+'\n')
+          PY
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify source and render request
+        env:
+          SOURCE_HASH: ${{ needs.plan.outputs.source_hash }}
+        run: |
+          python3 ops/render-control-v10/VERIFY_SOURCE.py
+          printf '%s  %s\n' "$SOURCE_HASH" done-replica/scene.py | sha256sum -c
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Install verified Blender
+        timeout-minutes: 8
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+        run: bash ops/render-control-v10/runtime/setup-blender.sh
+      - name: Native 1440p / 32-sample render, verified shard encoding
+        timeout-minutes: 95
+        env:
+          START: ${{ matrix.start }}
+          END: ${{ matrix.end }}
+          SHARD: ${{ matrix.id }}
+          SOURCE_HASH: ${{ needs.plan.outputs.source_hash }}
+        run: |
+          blender -b -t 4 --python-exit-code 1 --python done-replica/scene.py -- --start "$START" --end "$END" --width 1440 --samples 32 --out frames
+          mkdir -p delivery
+          python3 - <<'PY'
+          import json,hashlib,os,struct,shutil
+          from pathlib import Path
+          m=json.loads(Path('frames/manifest.json').read_text());a=int(os.environ['START']);b=int(os.environ['END'])
+          assert [r['frame'] for r in m]==list(range(a,b))
+          for r in m:
+              p=Path('frames/frame_%06d.png'%r['frame']);data=p.read_bytes()
+              assert data[:8]==bytes.fromhex('89504e470d0a1a0a') and struct.unpack('>II',data[16:24])==(1440,2560)
+              assert hashlib.sha256(data).hexdigest()==r['sha256']
+              if r['frame'] in (a,(a+b)//2,b-1): shutil.copyfile(p,Path('delivery')/p.name)
+          receipt=dict(sha=os.environ['GITHUB_SHA'],source_sha256=os.environ['SOURCE_HASH'],run_id=os.environ['GITHUB_RUN_ID'],run_attempt=os.environ['GITHUB_RUN_ATTEMPT'],shard=os.environ['SHARD'],start=a,end=b,width=1440,height=2560,fps=30,samples=32,frames=m)
+          Path('delivery/receipt.json').write_text(json.dumps(receipt,indent=2))
+          PY
+          ffmpeg -v error -y -framerate 30 -start_number "$START" -i frames/frame_%06d.png -frames:v "$((END-START))" -c:v libx264 -preset slow -crf 16 -vf 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p' -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -bsf:v 'h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=0' -movflags +faststart+write_colr delivery/segment.mp4
+          ffmpeg -v error -xerror -i delivery/segment.mp4 -f null -
+          python3 - <<'PY'
+          import json,hashlib,subprocess
+          from pathlib import Path
+          p=Path('delivery/receipt.json');r=json.loads(p.read_text());v=Path('delivery/segment.mp4')
+          s=json.loads(subprocess.check_output(['ffprobe','-v','error','-count_frames','-show_streams','-of','json',str(v)]))['streams'][0]
+          assert int(s['nb_read_frames'])==r['end']-r['start'] and (s['width'],s['height'],s['r_frame_rate'])==(1440,2560,'30/1')
+          r.update(status='TECHNICAL_PASS',segment_sha256=hashlib.sha256(v.read_bytes()).hexdigest(),segment_bytes=v.stat().st_size,ffprobe=s);p.write_text(json.dumps(r,indent=2))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: done-full-shard-${{ matrix.id }}-attempt${{ github.run_attempt }}
+          path: delivery/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+  assemble:
+    needs: [plan,render]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_HASH: ${{ needs.plan.outputs.source_hash }}
+    steps:
+      - name: Retrieve exact run shard artifacts and verify all frames
+        run: |
+          mkdir -p segments delivery
+          python3 - <<'PY'
+          import hashlib,json,os,re,subprocess,zipfile,io
+          from pathlib import Path
+          repo=os.environ['GITHUB_REPOSITORY'];run=os.environ['GITHUB_RUN_ID'];head=os.environ['GITHUB_SHA'];source=os.environ['SOURCE_HASH']
+          raw=subprocess.check_output(['gh','api',f'repos/{repo}/actions/runs/{run}/artifacts?per_page=100'])
+          artifacts=json.loads(raw)['artifacts'];picked={}
+          for a in artifacts:
+              m=re.fullmatch(r'done-full-shard-(\d\d)-attempt(\d+)',a['name'])
+              if m and not a['expired']:
+                  i=int(m.group(1));attempt=int(m.group(2))
+                  if i not in picked or attempt>picked[i][0]:picked[i]=(attempt,a)
+          assert set(picked)==set(range(24)), ('missing shards',sorted(set(range(24))-set(picked)))
+          receipts=[];coverage=[];concat=[]
+          for i in sorted(picked):
+              attempt,a=picked[i];data=subprocess.check_output(['gh','api',f'repos/{repo}/actions/artifacts/{a["id"]}/zip'])
+              assert a.get('digest','').removeprefix('sha256:')==hashlib.sha256(data).hexdigest()
+              with zipfile.ZipFile(io.BytesIO(data)) as z:
+                  assert z.testzip() is None
+                  r=json.loads(z.read('receipt.json'));v=z.read('segment.mp4')
+              assert r['status']=='TECHNICAL_PASS' and r['sha']==head and r['source_sha256']==source and r['run_id']==run
+              assert int(r['shard'])==i and int(r['run_attempt'])==attempt and r['segment_sha256']==hashlib.sha256(v).hexdigest()
+              assert [x['frame'] for x in r['frames']]==list(range(r['start'],r['end']))
+              assert (r['width'],r['height'],r['fps'],r['samples'])==(1440,2560,30,32)
+              coverage.extend(x['frame'] for x in r['frames']);r['artifact_id']=a['id'];r['artifact_digest']=a['digest'];receipts.append(r)
+              p=Path('segments')/('%02d.mp4'%i);p.write_bytes(v);concat.append("file '"+str(p.resolve())+"'")
+          assert coverage==list(range(1104))
+          Path('segments/list.txt').write_text('\n'.join(concat)+'\n');Path('delivery/assembly_receipt.json').write_text(json.dumps({'status':'TECHNICAL_PASS','head':head,'source_hash':source,'frame_count':1104,'audio':'not uploaded; private local mux required','visual_approval':'REQUIRES_ACTUAL_REVIEW','shards':receipts},indent=2))
+          PY
+          ffmpeg -v error -y -f concat -safe 0 -i segments/list.txt -c copy -movflags +faststart delivery/DONE_IS_BETTER_NATIVE_SILENT.mp4
+          ffmpeg -v error -xerror -i delivery/DONE_IS_BETTER_NATIVE_SILENT.mp4 -f null -
+          python3 - <<'PY'
+          import subprocess,json,hashlib
+          from pathlib import Path
+          p=Path('delivery/DONE_IS_BETTER_NATIVE_SILENT.mp4');s=json.loads(subprocess.check_output(['ffprobe','-v','error','-count_frames','-show_streams','-show_format','-of','json',str(p)]))
+          v=s['streams'][0];assert int(v['nb_read_frames'])==1104 and v['width']==1440 and v['height']==2560 and v['avg_frame_rate']=='30/1'
+          assert abs(float(v['duration'])-36.8)<.01
+          Path('delivery/final_probe.json').write_text(json.dumps({'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'bytes':p.stat().st_size,'full_decode':'PASS','probe':s,'status':'TECHNICAL_PASS_NOT_VISUALLY_ACCEPTED'},indent=2))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: done-native-delivery-attempt${{ github.run_attempt }}
+          path: delivery/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
