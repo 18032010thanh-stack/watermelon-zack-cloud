@@ -1,0 +1,85 @@
+{
+  "status": "R04_SCRIPTED_DIALOGUE_NOT_HISTORICAL_QUOTATIONS",
+  "reference": "WILLFORGE_EP03_R07_FINAL(1).mp4, inspected frames at 7.6–8.4s, 9.6–10s, 26–27.2s and 34.1–35s",
+  "style": {
+    "placement": "above speaker head, safe portrait margins",
+    "font": "locally available bold sans, condensed horizontally",
+    "white": "#F5F5F5",
+    "red": "#CB303D",
+    "reveal": "progressive word-by-word, 4 frames per word; hold; hard clear at cue end",
+    "bubble": false,
+    "voice_clone": false
+  },
+  "cues": [
+    {
+      "scene": "BD02",
+      "start": 112,
+      "end": 170,
+      "words": [
+        "I'LL",
+        "BUILD",
+        "A",
+        "GAME."
+      ],
+      "red_from": 3,
+      "preview_frame": 150,
+      "benchmark_run": 49143036124,
+      "benchmark_artifact": "BUILT_R03_PRODUCTION_benchmark_BD02_ATTEMPT_1"
+    },
+    {
+      "scene": "BD03",
+      "start": 255,
+      "end": 310,
+      "words": [
+        "THINK",
+        "BIGGER."
+      ],
+      "red_from": 1,
+      "preview_frame": 300,
+      "benchmark_run": 49143036124,
+      "benchmark_artifact": "BUILT_R03_PRODUCTION_benchmark_BD03_ATTEMPT_1"
+    },
+    {
+      "scene": "BD07",
+      "start": 816,
+      "end": 877,
+      "words": [
+        "WE",
+        "GO",
+        "AGAIN."
+      ],
+      "red_from": 2,
+      "preview_frame": 850,
+      "benchmark_run": 49143036124,
+      "benchmark_artifact": "BUILT_R03_PRODUCTION_benchmark_BD07_ATTEMPT_1"
+    },
+    {
+      "scene": "BD11",
+      "start": 1486,
+      "end": 1527,
+      "words": [
+        "WHAT'S",
+        "NEXT?"
+      ],
+      "red_from": 1,
+      "preview_frame": 1515,
+      "benchmark_run": 49143036124,
+      "benchmark_artifact": "BUILT_R03_PRODUCTION_benchmark_BD11_ATTEMPT_1"
+    },
+    {
+      "scene": "BD13",
+      "start": 1594,
+      "end": 1626,
+      "words": [
+        "LET'S",
+        "GO",
+        "FURTHER."
+      ],
+      "red_from": 2,
+      "preview_frame": 1605,
+      "benchmark_run": 49143036124,
+      "benchmark_artifact": "BUILT_R03_PRODUCTION_benchmark_BD13_ATTEMPT_1"
+    }
+  ],
+  "audio": "Keep the existing 60-second Fearless Funk excerpt. These are invented editorial dialogue lines, not transcriptions or real quotations of Elon Musk."
+}
