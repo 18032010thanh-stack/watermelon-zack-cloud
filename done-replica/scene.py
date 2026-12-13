@@ -89,7 +89,7 @@ FLIGHTS=[
  dict(n=2,start=4.20,end=5.733333,boom=5.733333,height=88,width=22,paint="metal",
   path=[(4.20,186,634,0),(4.5,185,616,.14),(4.8,211,492,.65),(5,253,449,1.50),(5.25,280,432,2.00),(5.5,300,516,2.75),(5.733333,313,626,3.05)]),
  dict(n=3,start=7.07,end=11.40,boom=11.40,height=120,width=30,paint="green",
-  path=[(7.07,198,632,0),(7.5,224,535,.02),(8,242,332,-.32),(8.33,217,339,-1.35),(8.5,134,542,-1.65),(8.72,147,613,1.0),(9,327,501,.91),(9.5,337,350,-.48),(10,258,290,-.60),(10.5,234,291,.19),(11,231,269,2.28),(11.22,210,436,2.95),(11.40,111,614,3.10)]),
+  path=[(7.07,198,632,0),(7.5,224,535,.02),(8,242,332,-.32),(8.3333333,180,406,-1.08),(8.5,134,542,-1.65),(8.72,147,613,1.0),(9,327,501,.91),(9.5,337,350,-.48),(10,258,290,-.60),(10.5,234,291,.19),(11,231,269,2.28),(11.22,210,436,2.95),(11.40,111,614,3.10)]),
  dict(n=4,start=14.32,end=17.10,boom=17.10,height=165,width=40,paint="blue",
   path=[(14.32,252,664,0),(14.5,254,668,.03),(15,263,505,.10),(15.5,264,487,.14),(16,173,273,-.68),(16.5,126,189,-1.75),(17,130,478,-2.86),(17.10,122,591,3.02)]),
  dict(n=5,start=19.90,end=22.80,boom=22.80,height=282,width=43,paint="redwhite",
@@ -446,6 +446,32 @@ def smoke(b,d,t):
         if pts and math.hypot(sx-pts[-1][0],sy-pts[-1][1])<max(1.8,r*.23):continue
         pts.append((sx,sy,x,y,rad,age,q))
     fade=(1-smooth(after/1.35))
+    # Continuous softly shaded centerline. Fill gaps in projection adaptively
+    # before emitting organic puffs; no isolated dotted or rigid stripe trail.
+    if len(pts)>1:
+        screen=Brush(b.c)
+        dense=[]
+        for a,c in zip(pts,pts[1:]):
+            x0,y0=a[0]/2,a[1]/2;x1,y1=c[0]/2,c[1]/2
+            r0=a[4]*b.z;r1=c[4]*b.z
+            n=max(1,min(12,math.ceil(math.hypot(x1-x0,y1-y0)/max(1.5,min(r0,r1)*.45))))
+            for j in range(n):
+                u=j/n
+                dense.append((mix(x0,x1,u),mix(y0,y1,u),mix(r0,r1,u),mix(a[5],c[5],u),mix(a[6],c[6],u)))
+        last=pts[-1];dense.append((last[0]/2,last[1]/2,last[4]*b.z,last[5],last[6]))
+        if len(dense)>240:
+            stride=math.ceil(len(dense)/240);dense=dense[::stride]+[dense[-1]]
+        edges=[]
+        for i,(x,y,r,age,q) in enumerate(dense):
+            a=dense[max(0,i-1)];c=dense[min(len(dense)-1,i+1)]
+            dx=c[0]-a[0];dy=c[1]-a[1];norm=max(.001,math.hypot(dx,dy))
+            r*=.88+.12*math.sin(q*19+age*5)+.055*math.sin(q*47)
+            edges.append((x,y,-dy/norm*r,dx/norm*r,age,q))
+        for factor,col,opacity,layer in [(1.07,"#a0a0a5",.20,18.60),(.64,"#cbcace",.28,18.61)]:
+            for a,c in zip(edges,edges[1:]):
+                x,y,nx,ny,age,q=a;u,v,mx,my,age2,q2=c
+                op=fade*clamp(1-(age+age2)*.5/5.1)*opacity
+                screen.poly([(x+nx*factor,y+ny*factor),(u+mx*factor,v+my*factor),(u-mx*factor,v-my*factor),(x-nx*factor,y-ny*factor)],col,layer,op)
     for sx,sy,x,y,r,age,q in pts:
         op=fade*clamp(1-age/5.1)*.72
         b.glow(x,y,r*1.9,"#898a91",18.65,op*.63)
@@ -494,7 +520,7 @@ def final_plume(b,d,t):
         q.glow(xx,yy-r*.23,r*1.24,"#f2eee5",20.1,.85*f*fade)
 def explosion(b,x,y,t,hit,power=1):
     age=t-hit
-    if not 0<=age<=2.9:return
+    if not 0<=age<=4.2:return
     rnd=random.Random(int(hit*100)+511)
     if age<.13:b.glow(x,y,102*power,"#fff2d5",60,.84*(1-age/.14))
     if age<.45:
@@ -513,10 +539,11 @@ def explosion(b,x,y,t,hit,power=1):
         # Initial spatial offsets make multiple visible turbulent lobes,
         # instead of one large additive exposure wash.
         xx=x+math.cos(a)*(rnd.uniform(6,30)+v*age)
-        yy=y+math.sin(a)*(rnd.uniform(4,21)+v*age)-35*age
-        r=(18+age*27+rnd.uniform(0,17))*power
-        fade=clamp(1-age/2.4)
-        b.glow(xx,yy,r*1.65,"#858084",23,.44*fade)
+        yy=y+math.sin(a)*(rnd.uniform(4,21)+v*age)-48*age-37*age*age
+        r=(18+age*37+rnd.uniform(0,17))*power
+        fade=clamp(1-age/4.0)
+        b.glow(xx,yy,r*1.65,"#858084",23,.50*fade)
+        if age>.55:b.glow(xx+r*.17,yy-r*.21,r*.95,"#c2bec1",23.1,.26*fade)
         if age<1.20:
             fire=clamp(1-age/1.20)
             b.glow(xx,yy,r*1.21,"#e66f30",24,.94*fire)
@@ -633,6 +660,14 @@ def assemble(frame):
             top=stack(b,t,x,y,a,f)
         else:
             if d["n"]==6 and 26.77<t<27.82:f=0
+            if d["n"]==3 and 8.15<t<8.86:f=0
+            rapid=(d["n"]==3 and 8.10<t<8.85) or (d["n"]==6 and (25.8<t<26.25 or 27.85<t<28.35))
+            if rapid:
+                for delay,opacity in [(2/30,.11),(1/30,.21)]:
+                    gx,gy,ga=flight(d,max(d["start"],t-delay));gc=Canvas();gb=Brush(gc,z,fx,fy)
+                    rocket(gb,gx,gy,d["height"],d["width"],ga,d["paint"],d["n"],l=21.5,flame=0,t=t-delay)
+                    for cmd in gc.commands:
+                        cmd["opacity"]*=opacity;c.commands.append(cmd)
             top=rocket(b,x,y,d["height"],d["width"],a,d["paint"],d["n"],l=22,flame=f,t=t)
     elif future:
         d=future;start={1:0,2:3.55,3:6.50,4:11.85,5:17.72,6:23.90,7:28.42}[d["n"]]
