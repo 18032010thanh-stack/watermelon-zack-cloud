@@ -1,0 +1,83 @@
+name: One-time storage cleanup 20261213
+on:
+  push:
+    branches: [storage-cleanup-20261213]
+    paths: ['.github/workflows/storage-cleanup-20261213.yml']
+permissions:
+  actions: write
+  contents: read
+jobs:
+  cleanup:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/storage-cleanup-20261213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Delete user-approved artifacts on allowlisted completed runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error, time, sys
+          approved_runs = [["discipline-ep02-independent-20261212",48991229013,18,427109935],["discipline-ep02-independent-20261212",48990872018,13,9318957],["discipline-ep02-independent-20261212",48988020772,13,116287919],["discipline-ep02-independent-20261212",48984550847,1,9464955],["discipline-ep02-independent-20261212",48984101509,17,391448908],["discipline-ep02-independent-20261212",48983795926,9,5972015],["discipline-ep02-tomorrow",48998644467,16,206856697],["discipline-ep02-tomorrow",48998310907,4,7199079],["discipline-ep02-tomorrow",48997328520,16,29779488],["discipline-ep02-tomorrow",48996745232,6,14327398],["discipline-ep02-tomorrow",48996156283,7,25479063],["modern-city-website-stills",48290359908,3,6284999],["modern-city-website-stills",48289615803,4,6634190]]
+          city_ids = [[47676014095,15999092023,2843556],[47677066268,15999087695,1333267],[47675088209,15998478881,7504178],[47676505917,15998404687,1878122],[47674626015,15998057217,2549128],[47672975947,15996884176,3127160],[47668305007,15996160270,232890605],[47668609244,15995985795,2779731],[47668305007,15995094415,11713869],[47667578351,15995013163,60831],[47665609946,15994955313,1226736],[47667578351,15994883417,24145065],[47665088999,15994755094,3859680],[47665088892,15994661785,17645163],[47667578351,15994659468,232898105],[47662448150,15993597188,17638588],[47661497173,15993130654,10084619],[47661497216,15992672262,20511252],[47659253279,15991856937,242],[47659784435,15991433515,10207117],[47660689404,15991399953,10084596],[47656710112,15991200835,6972722],[47656710112,15990956814,234772237],[47655596163,15989813014,203],[47651490229,15988188730,450]]
+          repo=os.environ['GITHUB_REPOSITORY']
+          assert repo=='18032010thanh-stack/watermelon-zack-cloud'
+          api='https://api.github.com/repos/'+repo
+          headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'user-approved-storage-cleanup'}
+          def request(path,method='GET'):
+              for attempt in range(3):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(api+path,headers=headers,method=method),timeout=35) as r:
+                          return r.status,json.loads(r.read()) if method=='GET' else None
+                  except urllib.error.HTTPError as e:
+                      if e.code==404: return 404,None
+                      if e.code in (429,503) and attempt<2:
+                          time.sleep(min(120,int(e.headers.get('Retry-After','15')))); continue
+                      raise
+          targets=[]; known_runs={}; already_absent=[]
+          def verify_run(run,branch):
+              if run not in known_runs:
+                  st,r=request('/actions/runs/'+str(run))
+                  assert st==200 and r['status']=='completed' and r['head_branch']==branch, ('unexpected run',run)
+                  known_runs[run]=branch
+              assert known_runs[run]==branch
+          def add_target(a,run,branch):
+              assert a['workflow_run']['id']==run and a['workflow_run']['head_branch']==branch
+              assert 'ep01' not in a['name'].lower(), ('protected artifact',a['id'])
+              targets.append({'id':a['id'],'name':a['name'],'bytes':a['size_in_bytes'],'run':run,'branch':branch})
+          for branch,run,max_count,max_bytes in approved_runs:
+              verify_run(run,branch)
+              st,j=request('/actions/runs/'+str(run)+'/artifacts?per_page=100')
+              assert st==200 and j['total_count']==len(j['artifacts'])
+              live=[a for a in j['artifacts'] if not a['expired']]
+              assert len(live)<=max_count and sum(a['size_in_bytes'] for a in live)<=max_bytes, ('scope changed',run)
+              for a in live: add_target(a,run,branch)
+          for run,aid,size in city_ids:
+              verify_run(run,'bo-town-production')
+              st,a=request('/actions/artifacts/'+str(aid))
+              if st==404: already_absent.append(aid); continue
+              assert st==200 and a['id']==aid and a['size_in_bytes']==size and a['name'].lower().startswith('modern-city'), ('identity changed',aid)
+              if not a['expired']: add_target(a,run,'bo-town-production')
+          assert len({t['id'] for t in targets})==len(targets)
+          print('PREFLIGHT_PASS',len(targets),sum(t['bytes'] for t in targets),flush=True)
+          deleted=[]; failed=[]
+          for t in targets:
+              try:
+                  st,_=request('/actions/artifacts/'+str(t['id']),'DELETE')
+                  if st==204: deleted.append(t); print('DELETED',t['id'],t['bytes'],t['name'],flush=True)
+                  elif st==404: already_absent.append(t['id'])
+                  else: failed.append({'id':t['id'],'status':st})
+              except Exception as e:
+                  failed.append({'id':t['id'],'error':str(e)}); print('DELETE_FAILED',t['id'],str(e),flush=True)
+                  if isinstance(e,urllib.error.HTTPError) and e.code in (401,403): break
+              time.sleep(1.1)
+          missing=[]; remaining=[]
+          for t in targets:
+              st,_=request('/actions/artifacts/'+str(t['id']))
+              (missing if st==404 else remaining).append(t['id'])
+          report={'selected':len(targets),'selected_bytes':sum(t['bytes'] for t in targets),'deleted':len(deleted),'deleted_bytes':sum(t['bytes'] for t in deleted),'verified_absent':len(missing),'already_absent':len(already_absent),'remaining':remaining,'errors':failed}
+          print('CLEANUP_REPORT '+json.dumps(report),flush=True)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write('```json\n'+json.dumps(report,indent=2)+'\n```\n')
+          if remaining or failed: sys.exit(1)
+          PY
