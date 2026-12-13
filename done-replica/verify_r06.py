@@ -31,7 +31,7 @@ original_smoke=scene.smoke_segment
 calls=[]
 def rocket_probe(*args,**kw):
     n=kw.get("n",args[7] if len(args)>7 else None)
-    if n in (6,7):calls.append(("rocket",n,tuple(args[1:5]),kw.get("gear")))
+    if n in (4,6,7):calls.append(("rocket",n,tuple(args[1:5]),kw.get("gear"),kw.get("nose_lift",0.)))
     return original_rocket(*args,**kw)
 def section_probe(*args,**kw):
     lower=kw.get("lower",args[5] if len(args)>5 else None)
@@ -61,6 +61,17 @@ for f in range(1104):
         for a,end,e in hist:assert a< t and a<=end<=e and end<=t+1e-9
         if not any(a<=t<e for a,e in scene.emission_intervals(d)):
             assert scene.engine_level(d,t)==0.
+    # Validate actual geometry calls during the two newly measured hoists.
+    if 356<=f<430:
+        four=[x for x in seen if x[0]=="rocket" and x[1]==4]
+        assert len(four)==int(f>=359),(f,four)
+    if 710<=f<771:
+        six=[x for x in seen if x[0]=="rocket" and x[1]==6]
+        assert len(six)==int(f>=716),(f,six)
+        if six:
+            if f<745:assert six[0][4] is None,(f,six)
+            elif f<750:assert six[0][4]>0,(f,six)
+            else:assert six[0][4]==0.,(f,six)
     if 855<=f<930:
         st=m["assembly"]
         cap=[x for x in seen if x[0]=="rocket" and x[1]==6]
@@ -73,13 +84,17 @@ for f in range(1104):
         assert st["capsule_docked"]==(f>=900)
         assert all(math.isfinite(v) for v in cap[0][2]) and min(cap[0][2][2:])>0
         assembly_rows.append(dict(frame=f,phase=st["phase"],capsule=cap[0],booster=boost,sections=sections))
-    if f in retest:
+    if f in retest or f in (356,359,360,372,378,408,420,430,482,486,491,497,505,512,513,714,715,716,720,732,744,745,747,750,770,771):
         calls.clear()
         c2,m2=scene.assemble(f)
         assert digest(c2)==h and m2==m and calls==seen,("non deterministic",f)
     rows.append(dict(frame=f,r05b=previous,r06=h,changed=h!=previous,engine=m["engine"],assembly=m["assembly"]))
     if f%60==0:print("R06_COMPARE",f,"changed",len(changed),flush=True)
 assert changed, "Revision generated identical commands"
+d4=next(d for d in scene.FLIGHTS if d["n"]==4)
+angles=[scene.flight(d4,f/30)[2] for f in range(430,514)]
+assert max(abs(y-x) for x,y in zip(angles,angles[1:]))<.5,"#4 discontinuous angle"
+assert all(math.isfinite(x) for x in angles)
 shards=[]
 for i in range(24):
     a=i*46;e=a+46;delta=[f for f in changed if a<=f<e]
