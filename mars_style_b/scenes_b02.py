@@ -3,6 +3,9 @@ The camera is orthographic; every visible asset is a planar colored mesh.
 No raster input, external images, simulation, or source-video frame is used.
 Run renders on GitHub Actions only.
 """
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 from vector_core_b02 import *
 SPEC=json.loads((ROOT/"mars_style_b/timeline_b.json").read_text())
 shots=SPEC["shots"]
