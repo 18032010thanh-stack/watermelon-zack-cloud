@@ -1,4 +1,4 @@
-name: Done replica R06C measured motion and continuity gate
+name: Done replica R06D measured build and reframe gate
 on:
   push:
     branches: [done-is-better-replica-20261213]
@@ -45,13 +45,13 @@ jobs:
       matrix:
         include:
           - id: A
-            frames: '440,480,491,505'
+            frames: '360,372,390,414,440'
           - id: B
-            frames: '640,650,700,714,720'
+            frames: '480,491,505,512'
           - id: C
-            frames: '835,855,859,868,870'
+            frames: '720,732,744,747,750,770'
           - id: D
-            frames: '878,888,891,900,929'
+            frames: '855,859,870,900'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -84,7 +84,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always() && !cancelled()
         with:
-          name: done-replica-r06c-risk-${{ matrix.id }}-attempt${{ github.run_attempt }}
+          name: done-replica-r06d-risk-${{ matrix.id }}-attempt${{ github.run_attempt }}
           path: output/
           compression-level: 0
           if-no-files-found: error
@@ -98,15 +98,15 @@ jobs:
       max-parallel: 4
       matrix:
         include:
-          - id: powered4
+          - id: reframe4
             start: 482
             end: 512
-          - id: parachute-land
-            start: 696
-            end: 726
-          - id: assembly-join
-            start: 862
-            end: 892
+          - id: build6
+            start: 720
+            end: 750
+          - id: touchdown6
+            start: 845
+            end: 875
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -145,7 +145,7 @@ jobs:
           ffmpeg -v error -xerror -i "delivery/$CLIP.mp4" -f null -
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: done-r06c-motion-${{ matrix.id }}-attempt${{ github.run_attempt }}
+          name: done-r06d-motion-${{ matrix.id }}-attempt${{ github.run_attempt }}
           path: delivery/
           if-no-files-found: error
           retention-days: 7
