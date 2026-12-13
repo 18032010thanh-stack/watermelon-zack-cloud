@@ -158,8 +158,8 @@ def tower(d,x=184,top=329,bottom=GROUND-7,retract=0):
         d.rectangle((l-17,y,r+17,y+6),fill=(133,106,54,255))
         d.line((l-17,y-28,l-17,y),fill=steel,width=2);d.line((r+17,y-28,r+17,y),fill=steel,width=2);d.line((l-17,y-28,r+17,y-28),fill=steel,width=2)
         for xx in range(l-17,r+18,13):d.line((xx,y-28,xx,y),fill=dim,width=1)
-    d.line((x,top-35,x,top+12),fill=AMBER,width=3)
-    d.ellipse((x-3,top-40,x+3,top-34),fill=(255,204,108,255))
+    d.line((x,top-18,x,top+12),fill=AMBER,width=3)
+    d.ellipse((x-3,top-23,x+3,top-17),fill=(255,204,108,255))
     # A narrow access ladder, cable, retracting arm and counterweight.
     for xx in (l+10,l+24):d.line((xx,top+12,xx,bottom-5),fill=(134,138,152,255),width=1)
     for y in range(top+15,bottom,13):d.line((l+10,y,l+24,y),fill=(108,113,129,255),width=1)
@@ -428,7 +428,7 @@ def stage_scene(f):
                 if .45<v<.67:glow(obj,377,lower_base-261*rs,24,32)
     elif 782<=f<882:
         title="ONE MORE TRY.";sub="SEPTEMBER 28, 2008  /  FLIGHT 04";pose="work"
-        zoom=1+.10*smooth((f-782)/100);panx=-14;pany=42
+        zoom=1+.045*smooth((f-782)/100);panx=-7;pany=-25
     elif 882<=f<1115:
         elapsed=(f-882)/30;q=elapsed/(233/30)
         title="FLIGHT 04" if f<1004 else "LIFTOFF"
@@ -441,7 +441,7 @@ def stage_scene(f):
     elif 1336<=f<1558:return space_scene(f,True)
     elif 1558<=f:
         rocket_on=False;pose="cheer";title="THREE FAILURES. ONE SUCCESS.";sub="SEPTEMBER 28, 2008  /  ORBIT ACHIEVED"
-        zoom=1+.12*smooth((f-1558)/190);panx=24*smooth((f-1558)/190);pany=38*smooth((f-1558)/190)
+        zoom=1+.055*smooth((f-1558)/190);panx=12*smooth((f-1558)/190);pany=-32*smooth((f-1558)/190)
         if f>=1668:title="ONE MORE TRY";sub="CHANGED EVERYTHING."
         if f>=1773:title="THE FOURTH ATTEMPT";sub="2006 — 2008"
         # Distant fading trail is a memory of the successful flight.
@@ -555,7 +555,7 @@ def space_scene(f,orbit):
         def oy(x):return cy-math.sqrt(radius**2-(x-360)**2)
         pts=[(65+590*i/100,oy(65+590*i/100)) for i in range(101)]
         for i in range(0,100,4):d.line(pts[i:i+3],fill=(119,157,193,125),width=2)
-        x=145+430*u;y=oy(x)
+        x=140+325*u;y=oy(x)
         slope=(x-360)/math.sqrt(radius**2-(x-360)**2)
         tangent=math.atan2(1,-slope)
         paste_rocket(obj,x,y,1.12,tangent,4,"upper")
