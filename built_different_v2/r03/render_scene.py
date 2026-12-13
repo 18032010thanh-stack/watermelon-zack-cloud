@@ -196,6 +196,16 @@ if scene=="BD01":
     area("Hero frontal fill",(-1.4,-8.4,4),(-.3,-4.4,1.1),190,(.81,.87,1),3)
 elif scene=="BD02":
     station,elon,pixel=workstation(0,0,"blastar",True);desk_light(.75,.22)
+    # Period-appropriate work area, with no unrelated decorative clutter.
+    cube("Low workroom cabinet",(-1.40,.55,.49),(.65,.72,.98),wood,.035)
+    for i in range(3):
+        cube("Cabinet drawer",(-1.4,.17,.22+i*.29),(.58,.045,.24),steel,.012)
+        cube("Drawer handle",(-1.4,.136,.22+i*.29),(.16,.036,.033),steel,.008)
+    for i,colr in enumerate([(.20,.17,.11),(.18,.27,.34),(.25,.14,.13)]):
+        m=mat("Period book cover "+str(i),colr,0,.63)
+        cube("Programming reference book",(-1.4,.51,1.0+i*.085),(.48,.39,.075),m,.012)
+    paper=mat("Warm paper",(.78,.76,.68),0,.85)
+    cube("Printed code notes",(.58,-.06,.932),(.22,.28,.012),paper,.002)
     # Young Musk stays readable in a three-quarter side view.
     elon.root.scale=(1.0,)*3;elon.root.location.z=0.0
     area("Warm side light",(2.4,-2.0,3.2),(0,-.6,1.1),90,(1,.71,.48),2)
@@ -205,6 +215,14 @@ elif scene=="BD03":
         desks.append(workstation(x,y,"code",True))
         desk_light(x+.66,y+.21)
     elon=Actor("Walking founder",(-1.15,-3.1,0));nameplate(elon)
+    # Physical office framework connects the three startup milestones.
+    for x in (-3.4,-1.10,1.10,3.4):
+        cube("Office mullion",(x,6.62,1.72),(.10,.20,3.44),steel,.012)
+    cube("Office upper crossbar",(0,6.60,3.42),(6.85,.21,.15),steel,.018)
+    cube("Low partition wall",(0,6.73,.30),(6.85,.22,.60),dark,.025)
+    for x in (-2.25,0,2.25):
+        cube("Workstation strip light",(x,5.95,3.33),(1.35,.08,.07),lit,.015)
+        area("Office task wash",(x,5.6,3.28),(x,2.0,.9),95,(1,.78,.49),1.5)
     # Visible era cues, not a generic futuristic interface.
     for i,(t,x) in enumerate([("ZIP2",-2.25),("X.COM",0),("PAYPAL",2.25)]):
         cube("Era panel",(x,6.2,2.5),(2.0,.17,1.0),steel,.07)
