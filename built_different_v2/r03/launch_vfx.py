@@ -16,7 +16,8 @@ def fog_material(n,density,scale):
     contrast=t.nodes.new("ShaderNodeMapRange");contrast.inputs["From Min"].default_value=.22;contrast.inputs["From Max"].default_value=.72
     contrast.inputs["To Min"].default_value=.12;contrast.inputs["To Max"].default_value=1.45;t.links.new(noise.outputs["Fac"],contrast.inputs[0])
     mul=t.nodes.new("ShaderNodeMath");mul.operation="MULTIPLY";t.links.new(edge.outputs[0],mul.inputs[0]);t.links.new(contrast.outputs[0],mul.inputs[1])
-    pv=t.nodes.new("ShaderNodeVolumePrincipled");pv.inputs["Color"].default_value=(.60,.63,.68,1);t.links.new(mul.outputs[0],pv.inputs["Density"])
+    fade=t.nodes.new("ShaderNodeMath");fade.name="R03 Density fade";fade.operation="MULTIPLY";fade.inputs[1].default_value=1.0;t.links.new(mul.outputs[0],fade.inputs[0])
+    pv=t.nodes.new("ShaderNodeVolumePrincipled");pv.inputs["Color"].default_value=(.60,.63,.68,1);t.links.new(fade.outputs[0],pv.inputs["Density"])
     out=t.nodes.new("ShaderNodeOutputMaterial");t.links.new(pv.outputs[0],out.inputs["Volume"])
     return m
 class Plume(LegacyPlume):
@@ -31,10 +32,13 @@ class Plume(LegacyPlume):
         for i in range(9):
             self.wisps.append(sphere("Soft exhaust segment "+str(i),(0,0,-30),1,material,segments=16))
         ground=fog_material("Ground vapor diffusion",2.9,4.6)
+        self.ground_material=ground
         for o in self.smoke:
             o.data.materials.clear();o.data.materials.append(ground)
-    def state(self,on,age,ground,trail=False,strength=1):
+    def state(self,on,age,ground,trail=False,strength=1,settle=0):
         super().state(on,age,ground,trail,strength)
+        fade=1-smooth(settle)
+        self.ground_material.node_tree.nodes["R03 Density fade"].inputs[1].default_value=fade
         self.trail.hide_render=True
         v=self.v.root.location
         # Keep exhaust visible below engine, but never through the pad.
@@ -45,7 +49,7 @@ class Plume(LegacyPlume):
         self.light.data.energy=(1800+850*min(1,altitude))*strength if on else 0
         for i,o in enumerate(self.smoke):
             q=age-i*.085
-            if q<=0:o.hide_render=True;continue
+            if q<=0 or fade<.025:o.hide_render=True;continue
             o.hide_render=False
             r=.40+.30*min(q,4)
             drift=.25+min(4.2,q*1.25)
