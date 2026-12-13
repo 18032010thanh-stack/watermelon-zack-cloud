@@ -1,12 +1,13 @@
 {
   "revision": "R03",
-  "request": "Check secure Sketchfab secret after user continuation; fetch selected car candidates only if configured",
-  "previous_preflight": 49138335300,
+  "request": "Recheck SKETCHFAB_API_TOKEN following user's secret settings link; download only authorized selected candidates if configured",
+  "previous_preflight": 49140194795,
   "keys": [
     "roadster",
     "model_s",
     "model_3",
     "cybertruck"
   ],
-  "raw_assets_public": false
+  "raw_assets_public": false,
+  "request_sequence": 2
 }
