@@ -93,6 +93,8 @@ FLIGHTS=[
  dict(n=7,start=31.0,end=34.35,boom=None,height=1095,width=94,paint="stack",
   path=[(31,210,580,0),(31.5,210,580,0),(31.7,212,576,0),(32,225,555,0),(32.5,247,469,0),(33,260,379,0),(33.5,265,300,0),(34,268,260,0),(34.35,268,225,0)])
 ]
+for _d in FLIGHTS:
+    _d["path"]=[(q,(x,y,a)) for q,x,y,a in _d["path"]]
 def flight(d,t):
     sx,sy,a=curve_keys(t,d["path"]);x,y=world(t,sx,sy)
     return x,y,a
