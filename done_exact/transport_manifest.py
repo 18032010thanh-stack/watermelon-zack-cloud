@@ -19,6 +19,7 @@ def main():
     parser.add_argument("--run-attempt", required=True, type=int)
     parser.add_argument("--mode", required=True, choices=("gate", "full"))
     parser.add_argument("--drive-file-id", required=True)
+    parser.add_argument("--retry-shard", type=int, choices=(0, 276, 552, 828))
     parser.add_argument("--cipher-metadata", required=True, type=Path)
     parser.add_argument("--input-key", required=True, type=Path)
     parser.add_argument("--public-key-artifacts", required=True, type=Path, nargs="+")
@@ -58,7 +59,12 @@ def main():
         )
         wrapped[pubhash] = {"shard": shard, "wrapped_key_b64": base64.b64encode(encrypted).decode()}
         shards.add(shard)
-    if shards != ({0} if args.mode == "gate" else {0, 276, 552, 828}):
+    expected = {0} if args.mode == "gate" else {0, 276, 552, 828}
+    if args.retry_shard is not None:
+        if args.run_attempt < 2 or args.retry_shard not in expected:
+            raise ValueError("Retry shard does not belong to this workflow attempt")
+        expected = {args.retry_shard}
+    if shards != expected:
         raise ValueError("Exactly one public key per intended shard is required")
     print(json.dumps({
         "run_id": args.run_id, "run_attempt": args.run_attempt,

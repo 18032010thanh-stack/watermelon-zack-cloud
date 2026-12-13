@@ -15,6 +15,20 @@ Mặt sàn tối phản xạ trăng, tên lửa, hai nhân vật và ánh sáng 
 | 754, 842 | 25,13–28,07 s | Số 6 đọc được trên thân, phân đoạn tách và vệt phụt, giữ nhịp chuyển từ cận giàn phóng sang góc cao hơn. |
 | 930, 1020, 1070, 1103 | 31,00–36,77 s | Số 7, phóng thẳng, máy quay mở rộng, skyline nhỏ dần, cột khói nối đến căn cứ và đúng điểm cắt cuối. |
 
+## Chuyển cảnh và nhịp dựng
+
+Các mốc dưới đây đọc từ mẫu hình cách 0,5 giây. Dùng chuyển động và nhịp chính xác của frame nguồn khi render.
+
+| Thời gian gần đúng | Diễn biến và chuyển động máy quay |
+| --- | --- |
+| 0–3,5 s | Tên lửa nhỏ lửa vàng dựng lên từ bệ trái, lượn ngang rồi rơi. Vụ nổ đầu nằm sát sàn. Máy quay giữ được cả nhân vật phải và phản chiếu của họ. |
+| 3,5–7,5 s | Lần hai tăng độ cao cung bay. Vệt khói cong sáng và lóe trắng trước khi chuyển sang lửa cam. Action Taker lùi người, Perfectionist tiếp tục thao tác bên thân trắng. |
+| 7,5–12,5 s | Lần ba bay vượt đỉnh giàn. Máy quay kéo lên và mở khung để thấy cung bay, rồi trở về sàn khi thân rơi và nổ. Giữ khoảng cách thị giác giữa vật bay, trăng và skyline. |
+| 12,5–18,5 s | Số 4 xanh lam xuất hiện từ vùng khói. Action Taker leo lên, đứng trên đầu khi phóng và rời thân khi tên lửa ngoặt. Máy quay trở về bố cục hai người khi thân va chạm. |
+| 18,5–24,5 s | Số 5 mang đầu đỏ. Máy quay theo pha leo cao. Dù mở ở khoảng 21,5 s trong khi thân rơi riêng, tiếp theo là vụ nổ phía xa và Action Taker hạ xuống bên giàn trái. |
+| 24,5–29 s | Số 6 màu trắng thử tách tầng. Máy quay giữ đoạn thân quay trên không, rồi bám pha hạ khi chân đẩy sáng trở lại. Khung mở ra để thấy cụm số 7 được chuẩn bị. |
+| 29–36,8 s | Tên lửa số 7 cao nhiều tầng, nhãn Action Taker ở đầu và nhân vật còn lại thu nhỏ ở mặt sàn. Khói trắng bung ngang từ chân bệ, rồi máy quay kéo rộng để giữ cột khói và skyline. Đầu vệt cong nhẹ về phía trăng trước khi hình tối dần. |
+
 ## Triển khai
 
 - `production.py` khóa đúng SHA-256 của bản tải lên, kiểm đủ kích thước, FPS và số frame đã giải mã. Mọi đoạn chạy full phải khớp hash packet hình với lượt kiểm tra trước render.
