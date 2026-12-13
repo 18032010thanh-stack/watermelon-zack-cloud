@@ -8,6 +8,7 @@ import argparse, math, random, sys, json, hashlib, time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"discipline-stair"))
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 from canvas import Canvas
 from native_fx import NativeFXCanvas as BlenderCanvas
 from motion import _draw_actor
