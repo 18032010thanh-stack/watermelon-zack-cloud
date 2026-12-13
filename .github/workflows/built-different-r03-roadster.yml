@@ -1,0 +1,129 @@
+name: BUILT DIFFERENT R03 - Roadster candidate integration
+on:
+  push:
+    branches: [from-code-to-mars-20261213]
+    paths: ['.github/workflows/built-different-r03-roadster.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: built-different-r03-roadster
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/from-code-to-mars-20261213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Obtain exactly the reviewed CC BY Roadster
+        env:
+          SKETCHFAB_API_TOKEN: ${{ secrets.SKETCHFAB_API_TOKEN }}
+        run: |
+          python3 built_different_v2/r03/sketchfab_client.py --key roadster --out asset_input
+          python3 - <<'PY'
+          import json
+          d=json.load(open("asset_input/receipt.json"))
+          assert d["status"]=="DOWNLOADED_REQUIRES_PROVENANCE_AND_IMPORT_QA",d["status"]
+          assert d["download_sha256"]=="bec864460b7dcf27ebcb526672cd16153b053ce6076af7b65bddf8ea719ba9ac"
+          PY
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Restore pinned Blender
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+          GH_TOKEN: ${{ github.token }}
+        run: bash from_code_to_mars/setup_blender.sh
+      - name: Prepare exact four-wheel candidate bundle
+        run: blender -b --disable-autoexec -t 4 --python-exit-code 1 --python built_different_v2/r03/prepare_roadster.py -- --input asset_input --out approved_assets
+      - name: Share normalized derivative with CC BY credits and candidate manifest
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: BUILT_R03_ROADSTER_CANDIDATE_${{ github.run_attempt }}
+          path: approved_assets/
+          retention-days: 7
+          if-no-files-found: error
+  integration:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - {scene: BD01, frames: '45', mode: style}
+          - {scene: BD04, frames: '465', mode: style}
+          - {scene: BD05, frames: '510,550,610', mode: style}
+          - {scene: BD14, frames: '1755', mode: style}
+          - {scene: BD05, frames: 'motion', mode: motion}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: BUILT_R03_ROADSTER_CANDIDATE_${{ github.run_attempt }}
+          path: approved_assets
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Restore pinned Blender
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+          GH_TOKEN: ${{ github.token }}
+        run: bash from_code_to_mars/setup_blender.sh
+      - name: Render Roadster with actual scene animation
+        env:
+          BUILT_R03_CANDIDATE_QA: '1'
+          BUILT_R03_ASSET_DIR: approved_assets
+          SCENE: ${{ matrix.scene }}
+          FRAMES: ${{ matrix.frames }}
+          MODE: ${{ matrix.mode }}
+          OMP_NUM_THREADS: '4'
+        run: |
+          set -euo pipefail
+          mkdir -p preview publish
+          if [[ "$MODE" == motion ]]; then
+            FRAMES="$(seq 535 564 | paste -sd, -)"; SCALE=25; SAMPLES=8
+          else
+            SCALE=50; SAMPLES=16
+          fi
+          export FRAMES SCALE
+          blender -b --disable-autoexec -t 4 --python-exit-code 1 --python built_different_v2/r03/render_scene.py -- --scene "$SCENE" --frames "$FRAMES" --scale "$SCALE" --samples "$SAMPLES" --out preview --no-blend
+          python3 - <<'PY'
+          import os,json,pathlib,hashlib,struct
+          p=pathlib.Path("preview");out=pathlib.Path("publish")
+          r=json.loads((p/"receipt.json").read_text())
+          m=json.load(open("approved_assets/manifest.json"))
+          assert [f["frame"] for f in r["frames"]]==list(map(int,os.environ["FRAMES"].split(",")))
+          for f in r["frames"]:
+              b=(p/f["file"]).read_bytes()
+              assert b[:8]==b"\x89PNG\r\n\x1a\n"
+              scale=int(os.environ["SCALE"])
+              assert struct.unpack(">II",b[16:24])==(1440*scale//100,2560*scale//100)
+              f["sha256"]=hashlib.sha256(b).hexdigest()
+          r.update(technical_gate="PASS",visual_gate="REVIEW_REQUIRED",source_revision=os.environ["GITHUB_SHA"],roadster_bundle_sha256=m["vehicles"]["Roadster"]["sha256"],candidate_only=True)
+          (out/"receipt.json").write_text(json.dumps(r,indent=2))
+          frames=r["frames"] if os.environ["MODE"]=="style" else [r["frames"][0],r["frames"][15],r["frames"][-1]]
+          for f in frames:(out/f["file"]).write_bytes((p/f["file"]).read_bytes())
+          PY
+          cp approved_assets/CREDITS.txt publish/
+          if [[ "$MODE" == motion ]]; then
+            ffmpeg -v error -framerate 30 -pattern_type glob -i 'preview/*.png' -an -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p publish/BD05_ROADSTER_30FPS_QA.mp4
+            ffmpeg -v error -i publish/BD05_ROADSTER_30FPS_QA.mp4 -f null -
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: BUILT_R03_ROADSTER_${{ matrix.mode }}_${{ matrix.scene }}_ATTEMPT_${{ github.run_attempt }}
+          path: publish/
+          retention-days: 7
+          if-no-files-found: error
