@@ -1,0 +1,780 @@
+{
+  "baseline": "6d008807fc4de4b1bc48672c05f0726e315e67a4",
+  "method": "Approximate manual landmarks on verified EP01 RGB lossless frames, not original rig. Screen-space source coordinates. Occluded points null.",
+  "source_fps": 60,
+  "source_bounds": [
+    244,
+    665,
+    1084,
+    1500,
+    1920
+  ],
+  "v5_y": [
+    205,
+    586,
+    965,
+    1342
+  ],
+  "v5_heights": [
+    379,
+    377,
+    375,
+    378
+  ],
+  "colors": [
+    [
+      "#FCFCFC",
+      "#99989B"
+    ],
+    [
+      "#E9264E",
+      "#8A1B3C"
+    ],
+    [
+      "#357DEC",
+      "#344E8F"
+    ],
+    [
+      "#FAC031",
+      "#937C36"
+    ]
+  ],
+  "label_colors": [
+    "#FFFFFF",
+    "#DA1452",
+    "#3F7FE9",
+    "#F6C93A"
+  ],
+  "names": [
+    "MADNESS",
+    "OBSESSION",
+    "DISCIPLINE",
+    "MOTIVATION"
+  ],
+  "opening": [
+    {
+      "frame": 48,
+      "origin": [
+        205,
+        420
+      ],
+      "head": [
+        126,
+        37
+      ],
+      "shoulder": [
+        113,
+        65
+      ],
+      "hip": [
+        76,
+        135
+      ],
+      "near_arm": [
+        [
+          111,
+          105
+        ],
+        [
+          145,
+          85
+        ]
+      ],
+      "far_arm": [
+        [
+          73,
+          63
+        ],
+        [
+          88,
+          99
+        ]
+      ],
+      "near_leg": [
+        [
+          102,
+          174
+        ],
+        [
+          84,
+          220
+        ]
+      ],
+      "far_leg": [
+        [
+          109,
+          176
+        ],
+        [
+          98,
+          220
+        ]
+      ]
+    },
+    {
+      "frame": 54,
+      "origin": [
+        196,
+        420
+      ],
+      "head": [
+        126,
+        54
+      ],
+      "shoulder": [
+        112,
+        82
+      ],
+      "hip": [
+        69,
+        145
+      ],
+      "near_arm": [
+        [
+          76,
+          72
+        ],
+        [
+          89,
+          93
+        ]
+      ],
+      "far_arm": [
+        [
+          121,
+          120
+        ],
+        [
+          137,
+          82
+        ]
+      ],
+      "near_leg": [
+        [
+          117,
+          150
+        ],
+        [
+          95,
+          193
+        ]
+      ],
+      "far_leg": [
+        [
+          93,
+          187
+        ],
+        [
+          57,
+          222
+        ]
+      ]
+    },
+    {
+      "frame": 60,
+      "origin": [
+        201,
+        420
+      ],
+      "head": [
+        126,
+        49
+      ],
+      "shoulder": [
+        114,
+        76
+      ],
+      "hip": [
+        67,
+        139
+      ],
+      "near_arm": [
+        [
+          77,
+          64
+        ],
+        [
+          56,
+          93
+        ]
+      ],
+      "far_arm": [
+        [
+          150,
+          89
+        ],
+        [
+          171,
+          58
+        ]
+      ],
+      "near_leg": [
+        [
+          104,
+          171
+        ],
+        [
+          98,
+          222
+        ]
+      ],
+      "far_leg": [
+        [
+          76,
+          187
+        ],
+        [
+          27,
+          195
+        ]
+      ]
+    },
+    {
+      "frame": 66,
+      "origin": [
+        214,
+        420
+      ],
+      "head": [
+        126,
+        49
+      ],
+      "shoulder": [
+        117,
+        76
+      ],
+      "hip": [
+        69,
+        140
+      ],
+      "near_arm": [
+        [
+          99,
+          112
+        ],
+        [
+          88,
+          114
+        ]
+      ],
+      "far_arm": null,
+      "near_leg": [
+        [
+          82,
+          189
+        ],
+        [
+          43,
+          222
+        ]
+      ],
+      "far_leg": [
+        [
+          120,
+          146
+        ],
+        [
+          92,
+          176
+        ]
+      ]
+    },
+    {
+      "frame": 72,
+      "origin": [
+        225,
+        420
+      ],
+      "head": [
+        125,
+        38
+      ],
+      "shoulder": [
+        113,
+        65
+      ],
+      "hip": [
+        79,
+        135
+      ],
+      "near_arm": [
+        [
+          150,
+          83
+        ],
+        [
+          172,
+          52
+        ]
+      ],
+      "far_arm": [
+        [
+          81,
+          55
+        ],
+        [
+          60,
+          86
+        ]
+      ],
+      "near_leg": [
+        [
+          86,
+          186
+        ],
+        [
+          35,
+          188
+        ]
+      ],
+      "far_leg": [
+        [
+          122,
+          162
+        ],
+        [
+          126,
+          214
+        ]
+      ]
+    },
+    {
+      "frame": 78,
+      "origin": [
+        239,
+        420
+      ],
+      "head": [
+        125,
+        46
+      ],
+      "shoulder": [
+        105,
+        69
+      ],
+      "hip": [
+        61,
+        136
+      ],
+      "near_arm": [
+        [
+          127,
+          102
+        ],
+        [
+          151,
+          78
+        ]
+      ],
+      "far_arm": [
+        [
+          97,
+          101
+        ],
+        [
+          132,
+          100
+        ]
+      ],
+      "near_leg": [
+        [
+          87,
+          178
+        ],
+        [
+          38,
+          173
+        ]
+      ],
+      "far_leg": [
+        [
+          98,
+          166
+        ],
+        [
+          66,
+          198
+        ]
+      ]
+    },
+    {
+      "frame": 84,
+      "origin": [
+        244,
+        420
+      ],
+      "head": [
+        126,
+        83
+      ],
+      "shoulder": [
+        103,
+        100
+      ],
+      "hip": [
+        38,
+        146
+      ],
+      "near_arm": [
+        [
+          111,
+          137
+        ],
+        [
+          148,
+          124
+        ]
+      ],
+      "far_arm": [
+        [
+          101,
+          137
+        ],
+        [
+          136,
+          135
+        ]
+      ],
+      "near_leg": [
+        [
+          79,
+          171
+        ],
+        [
+          51,
+          207
+        ]
+      ],
+      "far_leg": [
+        [
+          67,
+          183
+        ],
+        [
+          17,
+          185
+        ]
+      ]
+    },
+    {
+      "frame": 90,
+      "origin": [
+        229,
+        420
+      ],
+      "head": [
+        126,
+        95
+      ],
+      "shoulder": [
+        101,
+        112
+      ],
+      "hip": [
+        35,
+        153
+      ],
+      "near_arm": [
+        [
+          111,
+          150
+        ],
+        [
+          148,
+          142
+        ]
+      ],
+      "far_arm": null,
+      "near_leg": [
+        [
+          66,
+          190
+        ],
+        [
+          28,
+          220
+        ]
+      ],
+      "far_leg": [
+        [
+          80,
+          164
+        ],
+        [
+          55,
+          183
+        ]
+      ]
+    }
+  ],
+  "other_frame60": [
+    {
+      "origin": [
+        567,
+        839
+      ],
+      "head": [
+        125,
+        108
+      ],
+      "shoulder": [
+        109,
+        123
+      ],
+      "hip": [
+        66,
+        173
+      ],
+      "near_arm": [
+        [
+          84,
+          148
+        ],
+        [
+          109,
+          142
+        ]
+      ],
+      "far_arm": null,
+      "near_leg": [
+        [
+          77,
+          210
+        ],
+        [
+          41,
+          225
+        ]
+      ],
+      "far_leg": [
+        [
+          107,
+          172
+        ],
+        [
+          88,
+          204
+        ]
+      ]
+    },
+    {
+      "origin": [
+        473,
+        1255
+      ],
+      "head": [
+        126,
+        47
+      ],
+      "shoulder": [
+        116,
+        73
+      ],
+      "hip": [
+        83,
+        146
+      ],
+      "near_arm": [
+        [
+          92,
+          109
+        ],
+        [
+          126,
+          112
+        ]
+      ],
+      "far_arm": [
+        [
+          84,
+          101
+        ],
+        [
+          112,
+          111
+        ]
+      ],
+      "near_leg": [
+        [
+          119,
+          177
+        ],
+        [
+          72,
+          187
+        ]
+      ],
+      "far_leg": [
+        [
+          119,
+          177
+        ],
+        [
+          86,
+          222
+        ]
+      ]
+    },
+    {
+      "origin": [
+        334,
+        1675
+      ],
+      "head": [
+        126,
+        36
+      ],
+      "shoulder": [
+        124,
+        64
+      ],
+      "hip": [
+        98,
+        141
+      ],
+      "near_arm": [
+        [
+          94,
+          93
+        ],
+        [
+          123,
+          116
+        ]
+      ],
+      "far_arm": [
+        [
+          111,
+          106
+        ],
+        [
+          151,
+          99
+        ]
+      ],
+      "near_leg": [
+        [
+          146,
+          152
+        ],
+        [
+          116,
+          192
+        ]
+      ],
+      "far_leg": [
+        [
+          117,
+          182
+        ],
+        [
+          84,
+          220
+        ]
+      ]
+    }
+  ],
+  "track_summary": {
+    "samples_per_lane": 80,
+    "sample_rate": 20,
+    "window_s": [
+      0,
+      4
+    ],
+    "head_diameter_median": [
+      39.16,
+      32.58,
+      40.8,
+      38.37
+    ],
+    "background_consensus_pairs": [
+      12,
+      17,
+      20,
+      4
+    ],
+    "relative_px_s_median_by_second": [
+      [
+        null,
+        null,
+        531.9,
+        224.8
+      ],
+      [
+        490.8,
+        481.4,
+        null,
+        484.1
+      ],
+      [
+        null,
+        null,
+        585.3,
+        310.4
+      ],
+      [
+        -20.1,
+        null,
+        null,
+        530.1
+      ]
+    ],
+    "warning": "Background consensus too sparse to treat as calibrated world speed."
+  },
+  "cable_events": [
+    {
+      "frame": 228,
+      "event": "approach hanging plug"
+    },
+    {
+      "frame": 252,
+      "event": "grasp"
+    },
+    {
+      "frame": 276,
+      "event": "pull down"
+    },
+    {
+      "frame": 300,
+      "event": "carry slack"
+    },
+    {
+      "frame": 336,
+      "event": "release and throw"
+    },
+    {
+      "frame": 390,
+      "event": "rotor catches cable"
+    },
+    {
+      "frame": 450,
+      "event": "taut"
+    },
+    {
+      "frame": 480,
+      "event": "break and recoil"
+    },
+    {
+      "frame": 510,
+      "event": "fall"
+    },
+    {
+      "frame": 540,
+      "event": "lying"
+    },
+    {
+      "frame": 570,
+      "event": "recover seated"
+    }
+  ],
+  "director": {
+    "method": "Existing EP01 timeline.json; visual times approximate. Preserve actual different lane actions and attention changes; no common speed curve.",
+    "rank_frames": [
+      null,
+      1606,
+      1657,
+      1864
+    ],
+    "insanity_frame": 1790
+  }
+}
