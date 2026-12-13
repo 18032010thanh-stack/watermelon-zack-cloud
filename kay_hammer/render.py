@@ -240,7 +240,7 @@ class Character:
             if not hasattr(self,'continuity'):
                 spec=importlib.util.spec_from_file_location('kay_continuity',ROOT/'kay_hammer/continuity.py')
                 self.continuity=importlib.util.module_from_spec(spec);spec.loader.exec_module(self.continuity)
-            self.continuity.apply(joints,i,round(t*FPS))
+            head=self.continuity.apply(joints,i,round(t*FPS),head)
         ins=i==0 and t>=28.85
         hidden=False
         for name,(a,b) in joints.items():
@@ -484,7 +484,7 @@ def main():
                     risks.append({'frame':n,'lane':NAMES[i],'reason':'limb capsule may intersect press','part':part})
         if os.environ.get('AUDIT_ONLY')!='1':
             scene.render.filepath=str(OUT/f'{n:06d}.png');bpy.ops.render.render(write_still=True)
-        if os.environ.get('AUDIT_ONLY')!='1' or n%60==0 or n==frames[-1]:stats.append({'frame':n,'states':state})
+        if os.environ.get('AUDIT_ONLY')!='1' or os.environ.get('AUDIT_DENSE')=='1' or n%60==0 or n==frames[-1]:stats.append({'frame':n,'states':state})
         if n==frames[0] and os.environ.get('SAVE_BLEND')=='1':
             bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'KAY_HAMMER_EDITABLE.blend'),compress=True)
     (OUT/'receipt.json').write_text(json.dumps({'blender':bpy.app.version_string,'frames':frames,'states':stats,'collision_risks':risks,'commit':os.environ.get('GITHUB_SHA'),'method':'native Blender layered geometry; fixed-length two-bone IK; new choreographed trajectories; no reference-frame replay'},indent=2))
