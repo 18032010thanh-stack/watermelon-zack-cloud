@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"discipline-stair"))
 from canvas import Canvas
-from render import BlenderCanvas
+from native_fx import NativeFXCanvas as BlenderCanvas
 from motion import _draw_actor
 FPS=30
 COUNT=1104
@@ -123,6 +123,9 @@ class Brush:
         self.poly(pts,col,l,op,stroke,width)
     def glow(self,x,y,r,col,l=0,op=.3):
         a,b=self.p(x,y);self.c.emit("glow",l,op,x=a,y=b,radius=max(1,2*r*self.z),color=col)
+    def cloud(self,x,y,r,col,l=0,op=.5,seed=0):
+        a,b=self.p(x,y)
+        self.c.emit("glow",l,op,x=a,y=b,radius=max(1,2*r*self.z),color=col,cloud_fx=True,cloud_seed=float(seed))
     def text(self,x,y,s,size,col="#f7f7fa",l=40,op=1,fixed=False,angle=0):
         a,b=self.p(x,y);self.c.emit("text",l,op,x=a,y=b,text=str(s),size=size*(2 if fixed else 2*self.z),color=col,anchor="center",stroke=None,stroke_width=0,angle=angle,label=False)
 # static city profile, deterministic seeded windows
@@ -141,10 +144,10 @@ MOON_CRATERS=[(-13,-5,8),(-6,9,11),(7,-9,6),(11,8,6),(-4,-14,4),(1,0,4),(-11,16,
 def backdrop(c,t,z,fx,fy):
     b=Brush(c)
     # Distant skyline is a separate parallax layer, not dragged vertically by the launchpad.
-    horizon=486+98*smooth((t-31.8)/2.0)
+    horizon=curve_keys(t,[(0,(486,)),(7,(490,)),(9,(517,)),(11.5,(486,)),(14,(486,)),(15.5,(510,)),(17.5,(485,)),(20,(493,)),(21.8,(527,)),(24,(488,)),(26,(521,)),(28,(513,)),(29.5,(491,)),(31.4,(490,)),(32,(516,)),(33.5,(585,)),(35,(603,)),(36.8,(603,))])[0]
     for i in range(48):
         y=i*H/48;f=clamp(y/max(horizon,1))
-        col=color("#030912","#383044",f*f)
+        col=color("#020715","#32243d",f*f)
         if y>horizon:col=color("#171f28","#050912",clamp((y-horizon)/(H-horizon)))
         b.rect(-10,y,560,H/48+1,col,-100)
     # Moon is deep background, with independent slight camera parallax.
@@ -157,10 +160,10 @@ def backdrop(c,t,z,fx,fy):
         b.ellipse(mx+x,my+y,r,r*.72,"#9b9e9d",-96,.20)
         b.ellipse(mx+x+1,my+y+1,r*.72,r*.5,"#dbd9ce",-95,.16)
     # city stays recognizable across the pullback; roof heights scale less than foreground
-    cz=.97-.17*smooth((t-31.8)/2.0)
+    cz=.98-.43*smooth((t-31.8)/2.8)
     for depth,x,w,h,col,wins in CITY:
         xx=(x-270)*cz+270+(fx-452)*(.10 if depth==0 else .17)
-        base=horizon+depth*3;top=base-h*cz
+        base=horizon+depth*3;top=base-h*cz*(1-.25*smooth((t-31.8)/2.8))
         layer=-90+depth*2
         b.rect(xx,top,w*cz+1,h*cz,col,layer)
         if int(x)%6==0:b.line([(xx+w*.5*cz,top),(xx+w*.5*cz,top-10*cz)],"#242b33",.55,layer+.05)
@@ -176,11 +179,21 @@ def backdrop(c,t,z,fx,fy):
         for i in range(14):
             f=i/13; yy=mix(fy,H,f)
             b.rect(-10,yy,560,(H-fy)/13+2,color("#141b23","#050911",f),-77)
-    # fixed distant lamps, projected perimeter lights and soft beams.
+    # Low perimeter lamps have a small local halo, not hard-edged triangles.
     for x in (-32,130,355,548):
-        y=horizon-5; b.glow(x,y,32,"#d8c99e",-74,.14)
-        for i in range(4):b.ellipse(x-6+4*i,y,1.2,1.2,"#fff3ca",-73,.9)
-        b.poly([(x-7,y),(x+7,y),(x+63,y+120),(x-63,y+120)],"#7786a5",-72,.042)
+        y=horizon-5;b.glow(x,y,20,"#d8c99e",-74,.10)
+        for i in range(3):b.ellipse(x-4+4*i,y,1.0,1.0,"#fff3ca",-73,.8)
+    # Taller floodlight masts follow site projection, with soft layered beams.
+    for wx,wy in [(-15,166),(565,180),(-310,120),(825,160)]:
+        px,py=projection(t,wx,wy)
+        if -120<px<660 and -80<py<min(850,fy):
+            length=235*z;spread=96*z
+            for k in range(7):
+                u=k/7;w=spread*(1-u*.73);op=.009+.006*u
+                b.poly([(px-8*z,py),(px+8*z,py),(px+w,py+length),(px-w,py+length)],"#8394c5",-72+k*.001,op)
+            for i in range(4):
+                b.glow(px+(i-1.5)*6*z,py,16*z,"#cfd7e5",-71,.20)
+                b.ellipse(px+(i-1.5)*6*z,py,2.0*z,2.0*z,"#fff5dc",-70,.95)
     # far truss, red aviation lights and stadium floodlights
     for i,(sx,ht) in enumerate([(-7,700),(519,620),(780,670),(-335,700)]):
         q=Brush(c,z,fx,fy)
@@ -359,12 +372,19 @@ def rocket(b,x,y,h,w,angle,paint,n=None,l=22,flame=0,t=0):
             line([(side*hw*.75,-h*.25),(side*hw*1.43,-h*.035)],"#a8adb0",1.0,l+.49)
     if flame>0:
         length=({1:34,2:46,3:78,4:125,5:185,6:340,7:225}.get(n,30+h*.34))*flame*(1+.07*math.sin(t*81))
-        tip=pt(0,length)
-        bx,by=pt(0,4)
-        b.glow(bx,by,min(90,24+w*.8),"#ff9c37",l-.3,.32*flame)
-        poly([(-hw*.40,-1),(-hw*.61,length*.22),(-hw*.25,length*.73),(0,length),(hw*.26,length*.72),(hw*.61,length*.18),(hw*.40,-1)],"#ff883b",l+.6,.96)
-        poly([(-hw*.24,-1),(-hw*.29,length*.25),(0,length*.84),(hw*.28,length*.26),(hw*.24,-1)],"#ffe9ae",l+.7,.98)
-        poly([(-hw*.12,-2),(0,length*.58),(hw*.12,-2)],"#fffef0",l+.8)
+        # Broad luminous exhaust envelope, with turbulent shoulders and bright
+        # layered core instead of a needle-shaped polygon.
+        bx,by=pt(0,length*.14)
+        width=hw*(1.30 if n in (4,5,6,7) else .92)
+        f0=1+.07*math.sin(t*62)
+        b.glow(bx,by,min(100,28+w*1.08),"#ffb65a",l+.56,.36*flame)
+        for j,(factor,col,op) in enumerate([(1.18,"#d76f31",.68),(.98,"#ff9f41",.94),(.78,"#ffd281",.99),(.49,"#fff3bd",1),(.25,"#fffef4",1)]):
+            rr=width*factor*f0
+            pts=[(-rr*.76,-2),(-rr*.88,length*.14),(-rr*.72,length*.35),(-rr*.52,length*.55),(-rr*.24,length*.77),(0,length*(1-.10*j)),(rr*.22,length*.77),(rr*.48,length*.55),(rr*.73,length*.35),(rr*.90,length*.14),(rr*.76,-2)]
+            poly(pts,col,l+.6+j*.025,op)
+        for j in range(3):
+            u=.15+.18*j;px,py=pt(math.sin(t*80+j)*width*.14,length*u)
+            b.glow(px,py,max(width*.95,5),"#fff7d7",l+.76,.40*flame)
     return pt(0,-h)
 # Pose states: positions of joints, calibrated to reference 540px sample.
 # Origin at feet. Knees and feet are authored independently; no uniform sliding.
@@ -424,149 +444,142 @@ PERF=[(0,(337,641),"inspect"),(1.4,(346,641),"work"),(2.8,(345,641),"stand"),(3.
 def smoke(b,d,t):
     if t<d["start"]:return
     if d["n"]==7:
-        final_plume(b,d,t)
-        return
+        final_plume(b,d,t);return
     after=max(0,t-d["end"])
-    if after>1.35:return
-    end=min(t,d["end"])
-    if end<=d["start"]:return
-    start=max(d["start"],end-3.6)
-    # Blended puffs with shared centerline spacing, diffuse age and local
-    # turbulence. All centers are derived from the authored motion path.
-    pts=[]
-    count=max(2,min(180,math.ceil((end-start)/.026)))
+    if after>1.9:return
+    end=min(t,d["end"]);start=max(d["start"],end-3.8)
+    if end<=start:return
+    q=Brush(b.c);count=max(2,min(210,math.ceil((end-start)/.018)))
+    samples=[]
     for i in range(count+1):
-        q=mix(start,end,i/count);x,y,a=flight(d,q);age=t-q
-        rad=5+d["width"]*.085+age*4.8
-        x+=math.sin(q*10+age*.6)*age*1.35-math.sin(a)*8
-        y+=age*2.5+math.cos(a)*8
-        sx,sy=b.p(x,y);r=rad*b.z*2
-        if sy<-r*4 or sy>1920+r*4 or sx<-r*4 or sx>1080+r*4:continue
-        # Resample to avoid overdraw on nearly stationary points.
-        if pts and math.hypot(sx-pts[-1][0],sy-pts[-1][1])<max(1.8,r*.23):continue
-        pts.append((sx,sy,x,y,rad,age,q))
-    fade=(1-smooth(after/1.35))
-    # Continuous softly shaded centerline. Fill gaps in projection adaptively
-    # before emitting organic puffs; no isolated dotted or rigid stripe trail.
-    if len(pts)>1:
-        screen=Brush(b.c)
-        dense=[]
-        for a,c in zip(pts,pts[1:]):
-            x0,y0=a[0]/2,a[1]/2;x1,y1=c[0]/2,c[1]/2
-            r0=a[4]*b.z;r1=c[4]*b.z
-            n=max(1,min(12,math.ceil(math.hypot(x1-x0,y1-y0)/max(1.5,min(r0,r1)*.45))))
-            for j in range(n):
-                u=j/n
-                dense.append((mix(x0,x1,u),mix(y0,y1,u),mix(r0,r1,u),mix(a[5],c[5],u),mix(a[6],c[6],u)))
-        last=pts[-1];dense.append((last[0]/2,last[1]/2,last[4]*b.z,last[5],last[6]))
-        if len(dense)>240:
-            stride=math.ceil(len(dense)/240);dense=dense[::stride]+[dense[-1]]
-        edges=[]
-        for i,(x,y,r,age,q) in enumerate(dense):
-            a=dense[max(0,i-1)];c=dense[min(len(dense)-1,i+1)]
-            dx=c[0]-a[0];dy=c[1]-a[1];norm=max(.001,math.hypot(dx,dy))
-            r*=.88+.12*math.sin(q*19+age*5)+.055*math.sin(q*47)
-            edges.append((x,y,-dy/norm*r,dx/norm*r,age,q))
-        for factor,col,opacity,layer in [(1.07,"#a0a0a5",.20,18.60),(.64,"#cbcace",.28,18.61)]:
-            for a,c in zip(edges,edges[1:]):
-                x,y,nx,ny,age,q=a;u,v,mx,my,age2,q2=c
-                op=fade*clamp(1-(age+age2)*.5/5.1)*opacity
-                screen.poly([(x+nx*factor,y+ny*factor),(u+mx*factor,v+my*factor),(u-mx*factor,v-my*factor),(x-nx*factor,y-ny*factor)],col,layer,op)
-    for sx,sy,x,y,r,age,q in pts:
-        op=fade*clamp(1-age/5.1)*.72
-        b.glow(x,y,r*1.9,"#898a91",18.65,op*.63)
-        b.glow(x+math.sin(q*19)*r*.21,y-r*.08,r*1.35,"#c8c9ca",18.7,op*.74)
-        b.glow(x-r*.09,y-r*.13,r*.72,"#e0dfd9",18.75,op*.33)
-    # ignition cloud spreads around the ground, rather than following camera.
+        at=mix(start,end,i/count);wx,wy,a=flight(d,at);age=t-at
+        wx+=math.sin(at*6+age*.7)*age*1.1-math.sin(a)*7
+        wy+=age*2+math.cos(a)*7
+        sx,sy=projection(t,wx,wy)
+        r=clamp((6+d["width"]*.10+age*6.2)*b.z,2.1,27)
+        if samples and math.hypot(sx-samples[-1][0],sy-samples[-1][1])<max(1.4,r*.32):continue
+        samples.append((sx,sy,r,age,at))
+    fade=1-smooth(after/1.9);dense=[]
+    # Adaptive sub-sampling maintains spatial continuity even during a
+    # very fast fall or camera reframe. Preserve the original centerline.
+    for a,c in zip(samples,samples[1:]):
+        distance=math.hypot(c[0]-a[0],c[1]-a[1])
+        n=max(1,min(22,math.ceil(distance/max(1.8,min(a[2],c[2])*.40))))
+        dense.extend(lerp(a,c,i/n) for i in range(n))
+    if samples:dense.append(samples[-1])
+    if not dense:return
+    # A single filled continuous silhouette anchors the trail, with varying
+    # width and soft billow material on top, so it is neither a rigid ribbon
+    # nor a series of disconnected bright dots.
+    edges=[]
+    for i,(x,y,r,age,at) in enumerate(dense):
+        a=dense[max(0,i-1)];c=dense[min(len(dense)-1,i+1)]
+        dx=c[0]-a[0];dy=c[1]-a[1];dn=max(.0001,math.hypot(dx,dy))
+        r*=.82+.16*math.sin(at*21+age*3)+.07*math.sin(at*47)
+        edges.append((x,y,-dy/dn*r,dx/dn*r,age,at))
+    for a,c in zip(edges,edges[1:]):
+        x,y,nx,ny,age,at=a;u,v,mx,my,ag2,at2=c
+        op=fade*clamp(1-(age+ag2)*.5/5.8)
+        q.poly([(x+nx,y+ny),(u+mx,v+my),(u-mx,v-my),(x-nx,y-ny)],"#97999f",18.58,.36*op)
+        q.poly([(x+nx*.64,y+ny*.64),(u+mx*.64,v+my*.64),(u-mx*.64,v-my*.64),(x-nx*.64,y-ny*.64)],"#b5b6bb",18.59,.34*op)
+    stride=max(1,math.ceil(len(dense)/105));last=None
+    for i in range(0,len(dense),stride):
+        x,y,r,age,at=dense[i]
+        if x<-3*r or x>540+3*r or y<-3*r or y>960+3*r:continue
+        if last and math.hypot(x-last[0],y-last[1])<max(2.0,r*.60):continue
+        last=(x,y)
+        op=fade*clamp(1-age/5.5)
+        r*=1.35+.15*math.sin(at*32)
+        q.cloud(x,y,r,"#c7c7c8",18.72,.76*op,at*75+d["n"]*93)
+    # A broad, localized ignition wash; scale with nozzle rather than
+    # creating a cloud across the whole sky.
     age=t-d["start"]
-    if 0<=age<=1.45:
-        for j in range(15):
-            r=(11+age*19+j*.3)*(1+.1*math.sin(j*3))
-            x=168+math.sin(j*5.9)*(20+age*89);y=632-math.sin(j)*r*.35
-            b.glow(x,y,r*1.85,"#929298",20,.36*(1-age/1.45))
-            b.glow(x,y-r*.22,r*1.07,"#dedcd6",20.1,.48*(1-age/1.45))
+    if 0<=age<=1.5:
+        x0,y0,_=flight(d,d["start"]);f=1-smooth(age/1.5)
+        intensity=smooth(age/.09)
+        for j in range(9):
+            r=(9+min(age,.9)*15+j*.4)*(1+.12*math.sin(j*3))
+            x=x0+math.sin(j*5.9)*(12+age*52);y=y0+5+math.sin(j*1.7)*r*.28
+            b.cloud(x,y,r*1.55,"#c5c1b9",20,.65*f*intensity,j+93*d["n"])
+            if age<.35:b.glow(x,y,r*1.4,"#ffb86a",20.1,.16*f)
 def final_plume(b,d,t):
     if t<31.0:return
     q=Brush(b.c)
-    # Persistent, measured plume anchors in the shot. The ground and nozzle
-    # move with the director; the old smoke is not rescaled into a thin line.
     sx,sy,a=curve_keys(min(t,d["end"]),d["path"])
     base=projection(t,168,629)
     if t>=34.35:
-        sx,sy=268,187
-        base=curve_keys(t,[(34.35,(270,828)),(35,(269,832)),(36.8,(268,836))])
-    if t<31.65:
-        sy=curve_keys(t,[(31,(sx,580)),(31.5,(sx,580)),(31.65,(sx,578))])[1]
+        sx,sy=268,187;base=curve_keys(t,[(34.35,(270,828)),(35,(269,832)),(36.8,(268,836))])
     height=max(0,base[1]-sy)
-    # In the ignition shot the initial steam expands horizontally at the raised nozzle.
-    cloud_y=mix(min(base[1],sy+62),base[1],smooth((t-31.65)/.65))
+    # In the source, launch steam fills the platform in the close shot, then
+    # shrinks with the launch site during the massive pullback.
+    wide=1-smooth((t-32.1)/2.4)
     if height>3:
-        count=max(12,min(105,int(height/7)))
-        # Taper from a dense engine jet to a wide steam cloud at the pad.
+        count=max(12,min(132,int(height/4.5)))
+        rtop=mix(5.3,10.5,wide);rbottom=mix(15.8,24,wide)
         for i in range(count+1):
-            u=i/count;yy=mix(sy,base[1],u);xx=mix(sx,base[0],u)+math.sin(u*21+t*.8)*(1+u*2.4)
-            r=mix(max(3,13*b.z),max(16,74*b.z),u**.78)
-            if t<32:r*=.75
-            q.glow(xx,yy,r*1.7,"#aeb0b4",18.6,.63)
-            q.glow(xx-r*.13*math.sin(u*59),yy,r*.97,"#eeeae5",18.7,.67)
-            if i%2==0:q.glow(xx+r*.21,yy-r*.13,r*.53,"#fff7e8",18.8,.33)
-    f=smooth((t-31.0)/.55);fade=1-.57*smooth((t-32.3)/2.2)
-    for j in range(21):
-        spread=(216+25*smooth((t-31.1)/.4))*(1-.20*smooth((t-32.4)/1.3))
-        xx=base[0]+math.sin(j*5.9)*spread
-        r=(34+12*math.sin(j*2.4)**2)*(1-.25*smooth((t-32.7)/1.5))
-        yy=cloud_y-r*.42+math.sin(j*1.4)*14
-        q.glow(xx,yy,r*2.0,"#a5a5a9",20,.67*f*fade)
-        q.glow(xx,yy-r*.23,r*1.24,"#f2eee5",20.1,.85*f*fade)
+            u=i/count;yy=mix(sy,base[1],u)
+            xx=mix(sx,base[0],u)+math.sin(u*22+t*.8)*(1+u*2)
+            r=mix(rtop,rbottom,u**1.6)*(1+.07*math.sin(u*63))
+            # Contiguous shaded smoke column; native cloud shader makes
+            # stable, textured overlapping lobes at adjacent positions.
+            q.cloud(xx,yy,r*1.18,"#d7d7da",18.65,.87,i*3.77+71)
+            if i%4==0:q.cloud(xx+r*.18*math.sin(u*36),yy,r*.94,"#e7e5e2",18.7,.48,i*3.77+95)
+    f=smooth((t-31.13)/.36);fade=.62+.38*wide
+    cloud_y=mix(min(base[1],sy+62),base[1],smooth((t-31.65)/.65))
+    spread=mix(54,215,wide);r0=mix(14,37,wide)
+    for j in range(17):
+        u=(j-8)/8;xx=base[0]+u*spread
+        r=r0*(.72+.30*math.sin(j*2.4)**2)
+        yy=cloud_y-r*.44+math.sin(j*1.4)*r*.31
+        q.cloud(xx,yy,r*1.44,"#c6c5c2",20,.73*f*fade,j*17+82)
+        if j%2==0:q.cloud(xx-r*.18,yy-r*.25,r*1.02,"#e5e1da",20.1,.58*f*fade,j*17+214)
 def explosion(b,x,y,t,hit,power=1):
     age=t-hit
-    if not 0<=age<=4.2:return
+    if not 0<=age<=3.65:return
     rnd=random.Random(int(hit*100)+511)
-    if age<.13:b.glow(x,y,102*power,"#fff2d5",60,.84*(1-age/.14))
+    # Short, intense, wide white-yellow contact light.
+    if age<.40:
+        e=1-smooth(age/.40)
+        b.glow(x,y,110*power,"#fff4d5",24.55,.95*e)
+        b.glow(x,y,49*power,"#ffffff",24.65,.98*e)
+        for j in range(6):
+            f=1-j/6
+            b.ellipse(x,y+7,(65+age*150)*power*(.45+.55*f),(8+age*9)*power*(.4+.6*f),"#ffedb7",24.57+j*.0001,.075*e)
     if age<.45:
-        e=1-age/.45
-        b.glow(x,y,72*power,"#fffce9",24.55,.93*e)
-        # Broad horizontal ground glare, built from layered tapered ellipses.
-        for j in range(9):
-            f=1-j/9
-            b.ellipse(x,y+7,(52+age*180)*power*(.45+.55*f),(6+age*12)*power*(.4+.6*f),"#fff0bd",24.57+j*.0001,.048*e)
-        b.glow(x,y,39*power,"#ffffff",24.65,.96*e)
-    if age<.5:
-        r=(18+age*260)*power
-        b.ellipse(x,y+3,r,r*.18,"#f0c778",26.1,.14*(1-age/.5),stroke="#fff1cf",width=2.5)
-    for j in range(17):
-        a=rnd.uniform(0,math.tau);v=rnd.uniform(23,92)*power
-        # Initial spatial offsets make multiple visible turbulent lobes,
-        # instead of one large additive exposure wash.
-        xx=x+math.cos(a)*(rnd.uniform(6,30)+v*age)
-        yy=y+math.sin(a)*(rnd.uniform(4,21)+v*age)-48*age-37*age*age
-        r=(18+age*37+rnd.uniform(0,17))*power
-        fade=clamp(1-age/4.0)
-        b.glow(xx,yy,r*1.65,"#858084",23,.50*fade)
-        if age>.55:b.glow(xx+r*.17,yy-r*.21,r*.95,"#c2bec1",23.1,.26*fade)
-        if age<1.20:
-            fire=clamp(1-age/1.20)
-            b.glow(xx,yy,r*1.21,"#e66f30",24,.94*fire)
-            b.glow(xx-r*.12,yy-r*.10,r*.78,"#ffc55d",24.2,.93*fire)
-            b.glow(xx-r*.16,yy-r*.13,r*.70,"#fffdf2",24.3,.98*fire)
-            if j%3==0:b.glow(xx,yy,r*.43,"#ffffff",24.4,.92*fire)
+        r=(18+age*210)*power
+        b.ellipse(x,y+3,r,r*.13,"#f0c778",26.1,.16*(1-age/.45),stroke="#fff1cf",width=1.7)
+    # Keep the post-impact smoke in localized, rising billows. The previous
+    # rapidly growing 17 overlapping radial glows covered the entire sky.
+    for j in range(11):
+        a=rnd.uniform(0,math.tau);v=rnd.uniform(20,54)*power
+        xx=x+math.cos(a)*(rnd.uniform(4,25)+v*min(age,1.6))
+        yy=y+math.sin(a)*(rnd.uniform(4,18)+v*min(age,1.5))-49*age-12*age*age
+        r=(13+min(age,1.8)*21+rnd.uniform(0,14))*power
+        fade=clamp(1-age/3.65)**1.25
+        b.cloud(xx,yy,r*1.38,"#a5a4aa",23,.44*fade,j*13+hit*30)
+        if age<.78:
+            fire=1-smooth(age/.80)
+            b.cloud(xx,yy,r*1.26,"#f99b51",24,.97*fire,j*13+51+hit*30)
+            b.glow(xx-r*.15,yy-r*.12,r*.91,"#ffe1a3",24.2,.96*fire)
+            b.glow(xx-r*.21,yy-r*.16,r*.55,"#fffef1",24.3,.98*fire)
     for j in range(19):
         a=rnd.uniform(-math.pi,0);v=rnd.uniform(80,245)*power
         xx=x+math.cos(a)*v*(age+.06);yy=y+math.sin(a)*v*(age+.06)+155*age*age
         if yy>640:yy=640
         u=age*rnd.uniform(-7,7);w=rnd.uniform(4,15);h=rnd.uniform(2,6)
         pts=[(xx+px*math.cos(u)-py*math.sin(u),yy+px*math.sin(u)+py*math.cos(u)) for px,py in [(-w,-h),(w,-h),(w,h),(-w,h)]]
-        b.poly(pts,rnd.choice(["#9e7751","#9e9b91","#4d585d","#952f30"]),26,clamp(1-age/2.4), "#1c1e20",.8)
-    if age<.45:
-        for j in range(20):
-            a=rnd.uniform(0,math.tau);r=age*180+rnd.uniform(10,45)
-            b.line([(x+math.cos(a)*r,y+math.sin(a)*r),(x+math.cos(a)*(r+rnd.uniform(16,72)),y+math.sin(a)*(r+rnd.uniform(16,72)))],"#fff4c3",.75,59,clamp(1-age/.45))
+        b.poly(pts,rnd.choice(["#9e7751","#9e9b91","#4d585d","#952f30"]),26,clamp(1-age/2.8),"#1c1e20",.8)
+    if age<.42:
+        for j in range(19):
+            a=rnd.uniform(0,math.tau);r=age*165+rnd.uniform(10,40)
+            b.line([(x+math.cos(a)*r,y+math.sin(a)*r),(x+math.cos(a)*(r+rnd.uniform(16,61)),y+math.sin(a)*(r+rnd.uniform(16,61)))],"#fff4c3",.85,59,clamp(1-age/.42))
 def reflect(c,commands,floor):
     if floor>=1920:return
     sorted_cmds=sorted(enumerate(commands),key=lambda q:(q[1]["layer"],q[0]))
     for j,q in sorted_cmds:
         if q["kind"]=="text" or q["layer"]<0 or q["layer"]>=60:continue
         if 18<=q["layer"]<21 and q["kind"]!="glow":continue
+        if q.get("cloud_fx") and q["layer"]>=23 and q["y"]<floor-360:continue
         p=dict(q);p["layer"]=-45+(q["layer"]+20)*.01+j*.0000001
         p["opacity"]=q["opacity"]*(.31 if q["layer"]>=21 else .25)
         if q["kind"] in ("poly","line"):
@@ -574,7 +587,9 @@ def reflect(c,commands,floor):
             if min(y for x,y in pts)>floor+12:continue
             p["points"]=[(x+math.sin(y*.046)*1.8+math.sin(y*.014)*1.6,2*floor-y+math.sin(x*.039+y*.010)*2.2) for x,y in pts]
         elif q["kind"]=="glow":
-            p["y"]=2*floor-q["y"];p["opacity"]*=.43
+            p["y"]=2*floor-q["y"];p["opacity"]*=.39
+            if p.get("cloud_fx"):
+                p["cloud_seed"]=p.get("cloud_seed",0)+.7
         c.commands.append(p)
     # Wet floor darkens with distance, reflected details do not remain as
     # crisp or bright as the directly viewed objects.
@@ -660,6 +675,8 @@ def assemble(frame):
             top=stack(b,t,x,y,a,f)
         else:
             if d["n"]==6 and 26.77<t<27.82:f=0
+            if d["n"]==5 and t>=21.35:f=0
+            if d["n"]==4 and t>=16.30:f=0
             if d["n"]==3 and 8.15<t<8.86:f=0
             rapid=(d["n"]==3 and 8.10<t<8.85) or (d["n"]==6 and (25.8<t<26.25 or 27.85<t<28.35))
             if rapid:
@@ -705,6 +722,14 @@ def assemble(frame):
         apos=world(t,sx,sy);ap=POSES["fall"]
     if 21.57<=t<=24.0:
         apos=parachute(b,t);ap=POSES["hang"] if t<23.93 else POSES["work"];visible=True
+    if t>=28.6 and t<34.4:
+        # The lower service gantry is in front of the assembled booster.
+        u=smooth((t-28.6)/.8);gx=93;bottom=633;top_y=bottom-335*u;w=44
+        for k in range(6):
+            yy=bottom-(bottom-top_y)*k/6;yt=bottom-(bottom-top_y)*(k+1)/6
+            b.line([(gx,yy),(gx+w,yt),(gx+w,yy),(gx,yt)],"#8b8980",1.4,23.5,.91)
+            if k%2==1:b.poly([(gx-5,yy),(gx+w+5,yy),(gx+w+12,yy+8),(gx+2,yy+8)],"#a19265",23.6,1,"#6e6448",.7)
+        b.line([(gx,bottom),(gx,top_y),(gx+w,top_y),(gx+w,bottom)],"#c1b9a4",1.5,23.7,.9)
     if t>=34.35:
         sx,sy,a=curve_keys(t,CAPSULE_PATH);q=Brush(c)
         # small capsule separates from the persistent vertical booster plume.
@@ -730,7 +755,7 @@ def assemble(frame):
         sx,sy=b.p(x,y)
         if t<.23 or z<.20 or not(-20<sx<1100 and 0<sy<1920):continue
         lb=Brush(c);xx=sx/2;yy=sy/2
-        size=clamp(15*z,8,15);width=len(txt)*size*.61+14
+        size=clamp(14.7*max(.83,z),11.8,15);width=len(txt)*size*.61+14
         xx+=(-23 if txt=="ACTION TAKER" else 23)*min(z,1)
         xx=clamp(xx,width/2+3,540-width/2-3)
         for px,py,pw in placed:
