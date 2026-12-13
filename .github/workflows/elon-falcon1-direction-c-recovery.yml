@@ -1,0 +1,191 @@
+name: Direction C - guarded R06 alternate runner recovery
+on:
+  push:
+    branches: [elon-falcon1-direction-c-20261214]
+    paths: ['direction_c/recovery-request.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: elon-falcon1-direction-c-recovery
+  cancel-in-progress: false
+jobs:
+  handoff:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/elon-falcon1-direction-c-20261214'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      actions: write
+    outputs:
+      go: ${{ steps.decide.outputs.go }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      has_missing: ${{ steps.plan.outputs.has_missing }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify original R06 release and current queue before any setup
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m py_compile direction_c/*.py
+          python3 - <<'PY'
+          import json
+          r=json.load(open("direction_c/recovery-request.json"))
+          assert r["original_run"]==49164655961 and r["revision"]=="R06-985bc8068c97"
+          PY
+          python3 direction_c/plan_full.py --release direction_c/full-release.json --out preflight.json
+          python3 direction_c/guarded_handoff.py check
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: steps.check.outputs.candidate == 'yes'
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Prepare alternate Ubuntu 22.04 runtime
+        if: steps.check.outputs.candidate == 'yes'
+        run: bash direction_c/setup_recovery_runtime.sh
+      - name: Fetch actual R06 native-size reference gate
+        if: steps.check.outputs.candidate == 'yes'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          repository: 18032010thanh-stack/watermelon-zack-cloud
+          run-id: 49164418154
+          name: DIRECTION_C_R06_prep_ATTEMPT_1
+          path: canonical
+      - name: Verify alternate renderer on two real R06 diagnostic frames
+        if: steps.check.outputs.candidate == 'yes'
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          .cenv/bin/python direction_c/production.py --frames 0,882 --width 1440 --out probe --tol 1
+          .cenv/bin/python - <<'PY'
+          import json, pathlib, hashlib
+          import numpy as np
+          from PIL import Image
+          root=pathlib.Path("canonical")
+          receipt=json.loads((root/"render_receipt.json").read_text())
+          for n in (0,882):
+              name=f"{n:06d}.png";p=root/name
+              record=next(x for x in receipt["frames"] if x["frame"]==n)
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==record["sha256"]
+              a=np.asarray(Image.open(p).convert("RGB"),dtype=np.int16)
+              b=np.asarray(Image.open(pathlib.Path("probe")/name).convert("RGB"),dtype=np.int16)
+              assert a.shape==b.shape==(2560,1440,3)
+              d=np.abs(a-b)
+              print("ALTERNATE_COMPATIBILITY",n,int(d.max()),float(d.mean()),flush=True)
+              assert int(d.max())<=4 and float(d.mean())<=1.5,"Alternate runtime differs from R06; leave original queued run untouched."
+          PY
+      - name: Transfer only if original is still entirely queued, or already terminal with failure
+        id: decide
+        if: steps.check.outputs.candidate == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 direction_c/guarded_handoff.py commit
+      - name: Retrieve all existing original full-resolution shards
+        if: steps.decide.outputs.go == 'yes' && steps.decide.outputs.has_old == 'yes'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          repository: 18032010thanh-stack/watermelon-zack-cloud
+          run-id: 49164655961
+          pattern: C_FULL_SHARD_*
+          path: old
+      - name: Inventory validated shards and group only missing ranges
+        id: plan
+        if: steps.decide.outputs.go == 'yes'
+        run: |
+          mkdir -p old
+          python3 direction_c/recovery_inventory.py --root old --out verified_old --revision R06-985bc8068c97 --sources 84ff145a409f7c831f695fb20ac6cce03ef51406 --plan
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.decide.outputs.go == 'yes' && steps.plan.conclusion == 'success'
+        with:
+          name: C_RECOVERY_REUSED_ATTEMPT_${{ github.run_attempt }}
+          path: |
+            verified_old/
+            recovery_matrix.json
+            recovery_groups.json
+          retention-days: 7
+          if-no-files-found: error
+  render:
+    needs: handoff
+    if: needs.handoff.outputs.go == 'yes' && needs.handoff.outputs.has_missing == 'yes'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: ${{ fromJSON(needs.handoff.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify locked source
+        run: python3 direction_c/plan_full.py --release direction_c/full-release.json --out source_check.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Initialize one compatible runtime per group
+        run: bash direction_c/setup_recovery_runtime.sh
+      - name: Render only assigned missing ranges
+        env:
+          RECOVERY_RANGES: ${{ matrix.ranges }}
+          RECOVERY_REVISION: R06-985bc8068c97
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: python3 direction_c/render_recovery_group.py
+      - name: Preserve every completed shard even if a later range fails
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: C_RECOVERY_GROUP_${{ matrix.group }}_ATTEMPT_${{ github.run_attempt }}
+          path: publish/
+          retention-days: 7
+          if-no-files-found: ignore
+  assemble:
+    needs: [handoff,render]
+    if: always() && needs.handoff.result == 'success' && needs.handoff.outputs.go == 'yes' && (needs.render.result == 'success' || needs.render.result == 'skipped')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Prepare FFmpeg only if missing
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sources=/etc/apt/sources.list.d/ubuntu.sources
+            [[ -r "$sources" ]] || sources=/etc/apt/sources.list
+            opts=(-o "Dir::Etc::sourcelist=$sources" -o "Dir::Etc::sourceparts=-" -o Acquire::Retries=2)
+            sudo apt-get "${opts[@]}" update -qq
+            sudo apt-get "${opts[@]}" install -y --no-install-recommends ffmpeg
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: C_RECOVERY_REUSED_*
+          path: collected/old
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: needs.handoff.outputs.has_missing == 'yes'
+        with:
+          pattern: C_RECOVERY_GROUP_*
+          path: collected/new
+      - name: Verify exact source, deduplicate, assemble and decode 1800 frames
+        run: |
+          python3 direction_c/recovery_inventory.py --root collected --out verified --revision R06-985bc8068c97 --sources 84ff145a409f7c831f695fb20ac6cce03ef51406 "$GITHUB_SHA"
+          python3 direction_c/assemble.py --root verified --revision R06-985bc8068c97 --out C_SILENT_MASTER.mp4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: C_RECOVERY_SILENT_MASTER_ATTEMPT_${{ github.run_attempt }}
+          path: |
+            C_SILENT_MASTER.mp4
+            C_SILENT_MASTER.json
+          retention-days: 7
+          if-no-files-found: error
