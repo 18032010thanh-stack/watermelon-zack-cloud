@@ -1,0 +1,84 @@
+{
+  "source_sha256": "5f71be3282cd30cfb77c0f3ed13d6dc83dfa716e60181d711f01308bbd823a29",
+  "source_bytes": 15988734,
+  "ciphertext_sha256": "561bd1228a1f2c4366181214dffc5979b3f1dfe2c173add89b4bcb569d29c95d",
+  "aad": "KAY_PRISON_RECONSTRUCTION_V2",
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "frames": 2100,
+  "parts": [
+    {
+      "path": "prison_reconstruction/payload/part_00.enc",
+      "sha256": "2b5c39b5556761434c160e6c7b223e2b247bc072dbd02c21827809b45cbdc4db",
+      "bytes": 1500000,
+      "git_sha": "6c1c3ce0f0df4e62ee5c026e70513736e59ccd47"
+    },
+    {
+      "path": "prison_reconstruction/payload/part_01.enc",
+      "sha256": "d34a88f545dccdf30379bd6b95d075f92523c9d58ea5125e5f34318f6e7dc3fe",
+      "bytes": 1500000,
+      "git_sha": "5848961cc185687ded882954d8d122f7a3bb3d46"
+    },
+    {
+      "path": "prison_reconstruction/payload/part_02.enc",
+      "sha256": "9a194ddc871dec9ae539b942954996b6af7f9b74cdaf6704c7186ab97b39eb2e",
+      "bytes": 1000000,
+      "git_sha": "2ff8570e945adfa9371f0f7acd3a117ae8da3ab7"
+    },
+    {
+      "path": "prison_reconstruction/payload/part_03.enc",
+      "sha256": "d6c67d75f0a92737221f827508b707b47739a6227819924be6a6fd0f5607db07",
+      "bytes": 1500000,
+      "git_sha": "ddcd003ed4db7659fa2d600ca552085c85a3d84c"
+    },
+    {
+      "path": "prison_reconstruction/payload/part_04.enc",
+      "sha256": "02b17311abdd3085fb95b0119283209f5d8822e668ebe460e9c30dd9fe892660",
+      "bytes": 1500000,
+      "git_sha": "970eb94b553a5cdd786dfe4f01719e03f0d8bb37"
+    },
+    {
+      "path": "prison_reconstruction/payload/part_05.enc",
+      "sha256": "5c2042ba8c9e864ae58083f2533e1f0a005d44ae63c4735b19635c1eedbac635",
+      "bytes": 1000000,
+      "git_sha": "00fef882ca51fa7d9c3bb3e159c2052146831c89"
+    },
+    {
+      "path": "prison_reconstruction/payload/part_06.enc",
+      "sha256": "8c0d81144329dbf75dabca918ffbc5cebb319cea26ed923e0001ab966badca59",
+      "bytes": 1500000,
+      "git_sha": "069b90b43b25e5dec5c27768278b14f7f0d6f0a4"
+    },
+    {
+      "path": "prison_reconstruction/payload/part_07.enc",
+      "sha256": "64c74104e17c4b592e8469145536c202fb04037381a466f43b0e96372f2da1a9",
+      "bytes": 1500000,
+      "git_sha": "2380e55999ccbaedf01e22b0bc640f726fc80c9b"
+    },
+    {
+      "path": "prison_reconstruction/payload/part_08.enc",
+      "sha256": "5bf25e603c297d59291fea0e2541ed61570b69ccda9a19a527ca113b32c795e0",
+      "bytes": 1000000,
+      "git_sha": "77877409da1d555aecb91a9e92cda20219072d3f"
+    },
+    {
+      "path": "prison_reconstruction/payload/part_09.enc",
+      "sha256": "8988952d3c7caae1d11d7a8bf81b5be5b52d7ff974fec6c5e8d2fbf9601cc4ba",
+      "bytes": 1500000,
+      "git_sha": "48e4aeecef6056c4f8d063deb6ec2c314fb5ad77"
+    },
+    {
+      "path": "prison_reconstruction/payload/part_10.enc",
+      "sha256": "37fa1ae9d54453577711ce91d0f7d6ffce8c687b93969e59c6afd6f3568c3ce5",
+      "bytes": 1500000,
+      "git_sha": "0653e59978a686f30dfe7c73019b6969821725d7"
+    },
+    {
+      "path": "prison_reconstruction/payload/part_11.enc",
+      "sha256": "36c69ac69b9979bd6f4d20588f54f138c4384870f83b5acd42a3561b949fb5ea",
+      "bytes": 988762,
+      "git_sha": "787745b766ba921708e3d0481d14cb7bbc69e4eb"
+    }
+  ]
+}
