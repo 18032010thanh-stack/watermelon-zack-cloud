@@ -1,0 +1,91 @@
+name: Semantic 2D Falcon 1 - independent geometry and motion gate R01
+on:
+  push:
+    branches: [elon-falcon1-semantic-2d-20261214]
+    paths: ['.github/workflows/semantic-2d-falcon1-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: semantic-2d-falcon1-qa
+  cancel-in-progress: false
+jobs:
+  gate:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/elon-falcon1-semantic-2d-20261214'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {key: pad_and_typing, still: '24,100,799,823,861', motion: '798-827'}
+          - {key: three_failures, still: '180,286,429,485,650,705,770', motion: '680-709'}
+          - {key: launch, still: '882,899,980,1070,1114', motion: '882-911'}
+          - {key: orbit_and_payoff, still: '1150,1250,1447,1558,1585,1750,1799', motion: '1570-1599'}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Fast all-frame joint and contact preflight
+        run: |
+          set -euo pipefail
+          python3 -m py_compile semantic_2d/*.py
+          python3 semantic_2d/audit_fast.py audit/state_audit.json
+          python3 - <<'PY'
+          import hashlib,json,pathlib,urllib.request,os
+          s=json.load(open("semantic_2d/production_spec.json"))
+          assert [i for x in s["timeline"] for i in range(x["start"],x["end"])]==list(range(1800))
+          assert s["audio"]["ignition_frame"]==882
+          url="https://raw.githubusercontent.com/google/fonts/e0a8124cf36bb7c32ca68e5d46d6acdbc3df866a/ofl/anton/Anton-Regular.ttf"
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"Anton-Regular.ttf"
+          d=urllib.request.urlopen(url,timeout=45).read()
+          assert len(d)==170812 and hashlib.sha256(d).hexdigest()=="a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab"
+          p.write_bytes(d)
+          with open(os.environ["GITHUB_ENV"],"a") as f:f.write("SEMANTIC_FONT="+str(p)+"\n")
+          PY
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Restore pinned Blender and FFmpeg
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+        run: bash direction_c/setup-blender.sh
+      - name: Render actual native semantic 2D risk frames
+        env:
+          STILL: ${{ matrix.still }}
+          OMP_NUM_THREADS: '4'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          blender -b --disable-autoexec -t 4 --python-exit-code 1 --python semantic_2d/render.py -- --frames "$STILL" --width 1440 --samples 12 --font "$SEMANTIC_FONT" --out still --save-blend
+          cp audit/state_audit.json still/
+      - name: Publish native images immediately before motion work
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: SEMANTIC_2D_R01_NATIVE_${{ matrix.key }}_ATTEMPT_${{ github.run_attempt }}
+          path: still/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Render contiguous actual 30fps motion proof
+        env:
+          MOTION: ${{ matrix.motion }}
+          OMP_NUM_THREADS: '4'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          IFS=- read -r START END <<< "$MOTION"
+          FRAMES="$(seq "$START" "$END" | paste -sd, -)"
+          blender -b --disable-autoexec -t 4 --python-exit-code 1 --python semantic_2d/render.py -- --frames "$FRAMES" --width 360 --samples 8 --font "$SEMANTIC_FONT" --out motion
+          mkdir -p motion_publish
+          ffmpeg -v error -framerate 30 -pattern_type glob -i 'motion/*.png' -an -c:v libx264 -preset fast -crf 16 -pix_fmt yuv420p motion_publish/MOTION_30FPS.mp4
+          ffmpeg -v error -i motion_publish/MOTION_30FPS.mp4 -f null -
+          cp motion/render_receipt.json motion_publish/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: SEMANTIC_2D_R01_MOTION_${{ matrix.key }}_ATTEMPT_${{ github.run_attempt }}
+          path: motion_publish/
+          retention-days: 7
+          if-no-files-found: error
