@@ -31,7 +31,7 @@ def outlined(d,pts,width,col=WHITE):
         d.line(*a,*b,width,col);d.disk(*b,width/2,col,16)
 def pose_side(d,x,y,h,phase=0,mode="typing"):
     # y is ground. All control points are explicit; chair and keyboard share targets.
-    hip=(x,y-h*.22);sh=(x+3,y-h*.62);head=(x+9,y-h*.79)
+    hip=(x,y-h*.25);sh=(x+3,y-h*.62);head=(x+9,y-h*.79)
     knee=(x+h*.24,y-h*.20);foot=(x+h*.27,y-3)
     outlined(d,[hip,knee,foot,(foot[0]+h*.07,y-3)],h*.028)
     outlined(d,[(hip[0]-5,hip[1]+1),(knee[0]-9,knee[1]+5),(foot[0]-12,foot[1]),(foot[0]-5,foot[1])],h*.025,C("C6CBD1"))
@@ -228,6 +228,7 @@ def office(d,f,scene):
         station(w,387,754,137,f*.62+3,"zip")
         # small distant desks behind, expanded floor and map board as the company grows.
         if f>=332:
+            station(w,90,686,84,f*.65+1,"zip");station(w,522,686,84,f*.60+5,"zip")
             w.rect(62,510,596,99,C("272D35"));w.rect(70,517,580,85,C("162831"))
             for k in range(9):w.line(79+k*63,522,79+k*63,598,.8,C("407065"))
             for k in range(4):w.line(76,526+k*23,643,526+k*23,.8,C("407065"))
@@ -253,8 +254,8 @@ def launch(d,f,scene):
     tower(world,126,754,474);equipment(world);platform(world,275,748,197)
     if scene=="SC04":
         q=local(f,554,664);rocket(world,305,742,345)
-        roadster(world,422-17*ease(q),752,205,0)
-        stick(world,490,754,111,"watch" if f>=609 else "ready")
+        if f>=609:roadster(world,422-17*ease(q),752,205,0)
+        stick(world,664,754,111,"watch" if f>=609 else "ready")
         # Blueprint concept panel distinguishes the 2004 investment from a delivered vehicle.
         if f>=609:
             world.rect(399,476,245,111,C("252E3D"));world.rect(405,483,233,96,C("172433"))
