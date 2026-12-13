@@ -1,4 +1,4 @@
-name: Semantic 2D Falcon 1 - independent geometry and motion gate R01
+name: Semantic 2D Falcon 1 - independent geometry and motion gate R02 direct source
 on:
   push:
     branches: [elon-falcon1-semantic-2d-20261214]
@@ -8,7 +8,7 @@ permissions:
   contents: read
 concurrency:
   group: semantic-2d-falcon1-qa
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   gate:
     if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/elon-falcon1-semantic-2d-20261214'
@@ -19,8 +19,8 @@ jobs:
       max-parallel: 4
       matrix:
         include:
-          - {key: pad_and_typing, still: '24,100,799,823,861', motion: '798-827'}
-          - {key: three_failures, still: '180,286,429,485,650,705,770', motion: '680-709'}
+          - {key: pad_and_typing, still: '24,100,316,799,823,861', motion: '798-827'}
+          - {key: three_failures, still: '180,286,429,485,543,650,705,770', motion: '299-328'}
           - {key: launch, still: '882,899,980,1070,1114', motion: '882-911'}
           - {key: orbit_and_payoff, still: '1150,1250,1447,1558,1585,1750,1799', motion: '1570-1599'}
     steps:
@@ -65,7 +65,7 @@ jobs:
       - name: Publish native images immediately before motion work
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: SEMANTIC_2D_R01_NATIVE_${{ matrix.key }}_ATTEMPT_${{ github.run_attempt }}
+          name: SEMANTIC_2D_R02_NATIVE_${{ matrix.key }}_ATTEMPT_${{ github.run_attempt }}
           path: still/
           retention-days: 7
           if-no-files-found: error
@@ -85,7 +85,7 @@ jobs:
           cp motion/render_receipt.json motion_publish/
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: SEMANTIC_2D_R01_MOTION_${{ matrix.key }}_ATTEMPT_${{ github.run_attempt }}
+          name: SEMANTIC_2D_R02_MOTION_${{ matrix.key }}_ATTEMPT_${{ github.run_attempt }}
           path: motion_publish/
           retention-days: 7
           if-no-files-found: error
