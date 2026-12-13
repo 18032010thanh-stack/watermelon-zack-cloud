@@ -3,12 +3,15 @@ import argparse
 import base64
 import hashlib
 import json
+import os
+import sys
 from pathlib import Path
 import re
 from zipfile import ZipFile
 
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from production import LOCAL_SHA
 
@@ -18,14 +21,14 @@ def main():
     parser.add_argument("--run-id", required=True, type=int)
     parser.add_argument("--run-attempt", required=True, type=int)
     parser.add_argument("--mode", required=True, choices=("gate", "full"))
-    parser.add_argument("--drive-file-id", required=True)
     parser.add_argument("--retry-shard", type=int, choices=(0, 276, 552, 828))
     parser.add_argument("--cipher-metadata", required=True, type=Path)
     parser.add_argument("--input-key", required=True, type=Path)
     parser.add_argument("--public-key-artifacts", required=True, type=Path, nargs="+")
     args = parser.parse_args()
-    if not re.fullmatch(r"[A-Za-z0-9_-]{10,100}", args.drive_file_id):
-        raise ValueError("Invalid ciphertext file ID")
+    link = sys.stdin.read().strip()
+    if not re.match(r"^https://sdmntpr[a-z0-9]+\.oaiusercontent\.com/", link):
+        raise ValueError("Expected a temporary ciphertext download link")
     metadata = json.loads(args.cipher_metadata.read_bytes())
     if (
         metadata["source_sha256"] != LOCAL_SHA or metadata["source_bytes"] != 47982929
@@ -66,11 +69,17 @@ def main():
         expected = {args.retry_shard}
     if shards != expected:
         raise ValueError("Exactly one public key per intended shard is required")
+    nonce = os.urandom(12)
+    aad = f"kay-done-link:v1:{args.run_id}:{args.run_attempt}".encode()
+    sealed_link = {
+        "nonce_b64": base64.b64encode(nonce).decode(),
+        "ciphertext_b64": base64.b64encode(AESGCM(key).encrypt(nonce, link.encode(), aad)).decode(),
+    }
     print(json.dumps({
         "run_id": args.run_id, "run_attempt": args.run_attempt,
         "source_sha256": metadata["source_sha256"], "source_bytes": metadata["source_bytes"],
         "nonce_b64": metadata["nonce_b64"], "cipher_sha256": metadata["cipher_sha256"],
-        "algorithm": "AES-256-GCM + RSA-OAEP-SHA256", "drive_file_id": args.drive_file_id,
+        "algorithm": "AES-256-GCM + RSA-OAEP-SHA256", "sealed_link": sealed_link,
         "keys": wrapped,
     }, indent=2))
 

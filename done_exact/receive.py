@@ -37,14 +37,25 @@ def keygen(shard):
              "private_key_exported":False,"algorithm":"RSA-OAEP-SHA256"}
     (PUBLIC.parent/"receipt.json").write_text(json.dumps(receipt,indent=2))
     print("PUBLIC_KEY_READY",json.dumps(receipt),flush=True)
-def get_ciphertext(manifest):
-    file_id = manifest["drive_file_id"]
-    if not re.fullmatch(r"[A-Za-z0-9_-]{10,100}", file_id):
-        raise ValueError("Invalid ciphertext file ID")
-    url = f"https://drive.usercontent.google.com/download?id={file_id}&export=download&confirm=t"
+def get_ciphertext(manifest, key):
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from urllib.parse import urlsplit
+    link = manifest["sealed_link"]
+    nonce = base64.b64decode(link["nonce_b64"], validate=True)
+    encrypted = base64.b64decode(link["ciphertext_b64"], validate=True)
+    aad = f"kay-done-link:v1:{RUN}:{ATTEMPT}".encode()
+    url = AESGCM(key).decrypt(nonce, encrypted, aad).decode()
+    target = urlsplit(url)
+    if target.scheme != "https" or not re.fullmatch(r"sdmntpr[a-z0-9]+\.oaiusercontent\.com", target.netloc):
+        raise ValueError("Invalid ciphertext download host")
     request = urllib.request.Request(url, headers={"User-Agent": "Kay exact render"})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        ciphertext = response.read(SOURCE_BYTES + 17)
+    try:
+        with urllib.request.urlopen(request, timeout=90) as response:
+            ciphertext = response.read(SOURCE_BYTES + 17)
+    except urllib.error.HTTPError as error:
+        raise RuntimeError(f"Ciphertext download returned HTTP {error.code}") from None
+    except (urllib.error.URLError, TimeoutError):
+        raise RuntimeError("Temporary ciphertext download was unavailable") from None
     if len(ciphertext) != SOURCE_BYTES + 16 or sha(ciphertext) != manifest["cipher_sha256"]:
         raise ValueError("Invalid source ciphertext size or SHA-256")
     return ciphertext
@@ -97,7 +108,7 @@ def receive(shard):
     if dest.exists() or temp.exists():
         raise FileExistsError("Source path already exists")
     try:
-        ciphertext = get_ciphertext(manifest)
+        ciphertext = get_ciphertext(manifest, key)
         nonce = base64.b64decode(manifest["nonce_b64"], validate=True)
         aad = ("kay-done-input:v2:" + SOURCE_SHA).encode()
         plaintext = AESGCM(key).decrypt(nonce, ciphertext, aad)
