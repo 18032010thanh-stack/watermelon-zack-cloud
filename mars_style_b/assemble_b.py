@@ -46,11 +46,11 @@ if a.music:
     music=Path(a.music)
     assert sha(music)=="4f0d3a67682563bcb50661287a13e069b9393f531e062826f55918247ff5c8aa","Wrong music source"
     # Retain exact 0–60s source excerpt. No speed adjustment; audio is private.
-    run(["ffmpeg","-v","error","-y","-i",silent,"-ss","0","-i",music,"-map","0:v:0","-map","1:a:0","-t","60","-c:v","copy","-c:a","aac","-b:a","320k","-movflags","+faststart",out])
+    run(["ffmpeg","-v","error","-y","-i",silent,"-ss","0","-i",music,"-map","0:v:0","-map","1:a:0","-t","60","-c:v","copy","-af","volume=-8dB","-c:a","aac","-b:a","320k","-movflags","+faststart",out])
 st=probe(out)
 assert (st["width"],st["height"],int(st["nb_read_frames"]))==(*expected_size,len(target))
 assert Fraction(st["avg_frame_rate"])==fps and abs(float(st["duration"])-60)<.04
 run(["ffmpeg","-v","error","-i",out,"-f","null","-"])
-report={"status":"TECHNICAL_ASSEMBLY_PASS_NOT_FINAL","mode":a.mode,"source_revision":a.revision,"fps":fps,"frame_count":len(target),"duration":float(st["duration"]),"width":st["width"],"height":st["height"],"sha256":sha(out),"private_music_muxed":bool(a.music),"segments":[{"start":s[0],"last":s[-1],"count":len(s),"sha256":h} for s,v,h in segments],"pending":"Continuous human visual and listening review; final release requires all three QA rounds."}
+report={"status":"TECHNICAL_ASSEMBLY_PASS_NOT_FINAL","mode":a.mode,"source_revision":a.revision,"fps":fps,"frame_count":len(target),"duration":float(st["duration"]),"width":st["width"],"height":st["height"],"sha256":sha(out),"private_music_muxed":bool(a.music),"music_gain_db":-8 if a.music else None,"segments":[{"start":s[0],"last":s[-1],"count":len(s),"sha256":h} for s,v,h in segments],"pending":"Continuous human visual and listening review; final release requires all three QA rounds."}
 out.with_suffix(".json").write_text(json.dumps(report,indent=2)+"\n")
 print(json.dumps(report,indent=2))
