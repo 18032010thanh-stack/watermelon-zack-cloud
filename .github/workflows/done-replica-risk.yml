@@ -1,4 +1,4 @@
-name: Done replica R06 selective continuity gate
+name: Done replica R06C measured motion and continuity gate
 on:
   push:
     branches: [done-is-better-replica-20261213]
@@ -45,13 +45,13 @@ jobs:
       matrix:
         include:
           - id: A
-            frames: '244,250,266,345'
+            frames: '440,480,491,505'
           - id: B
-            frames: '489,513,640,654'
+            frames: '640,650,700,714,720'
           - id: C
-            frames: '803,835,855,859,877'
+            frames: '835,855,859,868,870'
           - id: D
-            frames: '882,888,891,899,900,929'
+            frames: '878,888,891,900,929'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -84,7 +84,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always() && !cancelled()
         with:
-          name: done-replica-r06-risk-${{ matrix.id }}-attempt${{ github.run_attempt }}
+          name: done-replica-r06c-risk-${{ matrix.id }}-attempt${{ github.run_attempt }}
           path: output/
           compression-level: 0
           if-no-files-found: error
@@ -98,18 +98,15 @@ jobs:
       max-parallel: 4
       matrix:
         include:
-          - id: cutoff4
-            start: 480
-            end: 510
-          - id: cutoff5
-            start: 635
-            end: 665
-          - id: assembly-lower
-            start: 853
-            end: 883
-          - id: assembly-dock
-            start: 878
-            end: 908
+          - id: powered4
+            start: 482
+            end: 512
+          - id: parachute-land
+            start: 696
+            end: 726
+          - id: assembly-join
+            start: 862
+            end: 892
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -148,7 +145,7 @@ jobs:
           ffmpeg -v error -xerror -i "delivery/$CLIP.mp4" -f null -
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: done-r06-motion-${{ matrix.id }}-attempt${{ github.run_attempt }}
+          name: done-r06c-motion-${{ matrix.id }}-attempt${{ github.run_attempt }}
           path: delivery/
           if-no-files-found: error
           retention-days: 7
