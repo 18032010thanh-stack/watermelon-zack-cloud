@@ -1,0 +1,137 @@
+{
+  "project": "ELON MUSK — FROM CODE TO MARS",
+  "status": "production prototype; not final",
+  "fps": 30,
+  "width": 1440,
+  "height": 2560,
+  "frames": 1800,
+  "method": "Native Blender editable geometry, articulated character poses, scene cameras and procedural VFX; QMS2 reference only",
+  "reference": {
+    "run": 49114437233,
+    "commit": "0f7f45b9edc03dd9976f95246b4833cfbbdab49e",
+    "final_sha256": "809eaf7c7f5e14376fa28c84d254a8a6417c78972ad20fddc112609b2f9da80b"
+  },
+  "style": {
+    "horizon": "low, layered industrial skyline",
+    "camera": "near frontal, cinematic easing and scale changes",
+    "ground": "dark reflective, visible contact and reflected light",
+    "sky": "navy-violet gradient, pale moon",
+    "characters": "white round head and narrow articulated limbs",
+    "lighting": "cool ambient, amber practical lights and dynamic exhaust",
+    "vfx": "deterministic geometry and volume; no generated images"
+  },
+  "music": {
+    "track": "Fearless Funk",
+    "artists": "DR MØB & Chris Linton",
+    "source": "https://ncs.io/fearlessfunk",
+    "policy": "https://ncs.io/usage-policy",
+    "bpm": 130,
+    "version": "Original",
+    "offset_seconds": null,
+    "drop_verified": false,
+    "planned_drop_frame": 886,
+    "public_redistribution": false,
+    "credit": "Song: DR MØB & Chris Linton - Fearless Funk; Music provided by NoCopyrightSounds; https://ncs.io/fearlessfunk; @nocopyrightsounds #ncs"
+  },
+  "scenes": [
+    [
+      "SC01",
+      0,
+      222,
+      "1983 • AGE 12",
+      "Blastar on CRT; $500; seated typing, screen match cut"
+    ],
+    [
+      "SC02",
+      222,
+      443,
+      "1995 • ZIP2",
+      "Small office expands; coworkers; 1999 acquisition"
+    ],
+    [
+      "SC03",
+      443,
+      554,
+      "1999–2002 • X.COM / PAYPAL",
+      "Data flows; $1.5B acquisition, not personal proceeds"
+    ],
+    [
+      "SC04",
+      554,
+      665,
+      "2002 • SPACEX / 2004 • TESLA",
+      "Factory + early electric car; first rocket"
+    ],
+    [
+      "SC05",
+      665,
+      886,
+      "2006–2008 • THREE FAILURES",
+      "Three distinct symbolic attempts, team prepares fourth"
+    ],
+    [
+      "SC06",
+      886,
+      1108,
+      "2008 • ORBIT ACHIEVED",
+      "Falcon 1 successful liftoff; track upward; orbital view"
+    ],
+    [
+      "SC07",
+      1108,
+      1329,
+      "2015 • REUSABLE ROCKETS",
+      "Falcon 9 descends; legs deploy; upright landing"
+    ],
+    [
+      "SC08",
+      1329,
+      1551,
+      "2018 • FALCON HEAVY",
+      "Three cores launch; two side boosters land"
+    ],
+    [
+      "SC09",
+      1551,
+      1662,
+      "STARSHIP",
+      "Tiny human against stainless steel ship"
+    ],
+    [
+      "SC10",
+      1662,
+      1800,
+      "MARS • THE NEXT FRONTIER",
+      "Future aspiration, not accomplished Mars mission"
+    ]
+  ],
+  "qa": {
+    "risk_gate_frames": [
+      886,
+      920,
+      980,
+      1050
+    ],
+    "technical": [
+      "scene geometry independent of reference pixels",
+      "frame coverage",
+      "fps/resolution",
+      "nonblack frame",
+      "checksum"
+    ],
+    "visual": [
+      "reference style comparison",
+      "rocket silhouette",
+      "stickman contact",
+      "lighting and reflection",
+      "smoke readability"
+    ],
+    "motion": [
+      "foot contact",
+      "launch acceleration",
+      "camera continuity",
+      "beat synchronization"
+    ],
+    "release": "No final label before three QA passes and licensed audio verification"
+  }
+}
