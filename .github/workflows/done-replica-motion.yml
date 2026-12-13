@@ -1,4 +1,4 @@
-name: Done replica R02 continuous motion QA
+name: Done replica R03 continuous motion QA
 on:
   push:
     branches: [done-is-better-replica-20261213]
@@ -22,11 +22,11 @@ jobs:
             start: 430
             end: 460
           - id: parachute
-            start: 650
-            end: 680
+            start: 642
+            end: 672
           - id: launch7
-            start: 938
-            end: 968
+            start: 930
+            end: 960
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -65,7 +65,7 @@ jobs:
           ffmpeg -v error -xerror -i "delivery/$CLIP.mp4" -f null -
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: done-r02-motion-${{ matrix.id }}-attempt${{ github.run_attempt }}
+          name: done-r03-motion-${{ matrix.id }}-attempt${{ github.run_attempt }}
           path: delivery/
           if-no-files-found: error
           retention-days: 7
