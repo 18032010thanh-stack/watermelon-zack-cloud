@@ -92,7 +92,7 @@ FLIGHTS=[
  dict(n=3,start=7.07,end=11.40,boom=11.40,height=120,width=30,paint="green",
   path=[(7.07,198,632,0),(7.5,224,535,.02),(8,242,332,-.32),(8.3333333,180,406,-1.08),(8.5,134,542,-1.65),(8.72,147,613,1.0),(9,327,501,.91),(9.5,337,350,-.48),(10,258,290,-.60),(10.5,234,291,.19),(11,231,269,2.28),(11.22,210,436,2.95),(11.40,111,614,3.10)]),
  dict(n=4,start=14.32,end=17.10,boom=17.10,height=165,width=40,paint="blue",
-  path=[(14.32,252,664,0),(14.5,254,668,.03),(15,263,505,.10),(15.5,264,487,.14),(16,173,273,-.68),(16.5,126,189,-1.75),(17,130,478,-2.86),(17.10,122,591,3.02)]),
+  path=[(14.32,252,664,0),(14.5,254,668,.03),(14.6666667,252,619,.08),(15,268,504,.11),(15.1333333,269,465,.12),(15.5,264,487,.14),(15.6666667,256,498,-.02),(16,148,317,-.65),(16.1666667,119,205,-1.10),(16.3333333,122,170,-1.34),(16.5,123,179,-1.72),(16.8333333,137,371,-2.40),(17,130,478,-2.86),(17.10,122,591,3.02)]),
  dict(n=5,start=19.90,end=22.80,boom=22.80,height=282,width=43,paint="redwhite",
   path=[(19.90,264,670,0),(20,263,676,0),(20.5,269,407,.06),(21,278,352,.17),(21.35,302,370,.99),(21.5,302,470,1.58),(21.8,291,575,2.30),(22,337,583,3.10),(22.5,326,657,1.21),(22.80,377,705,2.50)]),
  dict(n=6,start=25.67,end=28.50,boom=None,height=397,width=53,paint="white",
@@ -448,7 +448,7 @@ PERF=[(0,(337,641),"inspect"),(1.4,(346,641),"work"),(2.8,(345,641),"stand"),(3.
 # a coast/ejection/reentry gap can never generate a connecting ribbon.
 ENGINE_INTERVALS={
     3:((7.07,8.15),(8.86,11.40)),
-    4:((14.32,16.30),),
+    4:((14.32,17.10),),
     5:((19.90,21.35),),
     6:((25.67,26.77),(27.82,28.47)),
 }
@@ -473,7 +473,7 @@ def smoke(b,d,t):
         smoke_segment(b,d,t,a,end,e)
 def smoke_segment(b,d,t,begin,end,cutoff):
     after=max(0,t-cutoff)
-    lifetime=1.9 if d["n"] in (1,2) else (2.3 if d["n"]==6 else 1.35)
+    lifetime=1.9 if d["n"] in (1,2) else (1.60 if d["n"]==6 else 1.75 if d["n"]==5 else 1.35)
     if after>lifetime:return
     start=max(begin,end-3.8)
     if end<=start:return
@@ -486,10 +486,11 @@ def smoke_segment(b,d,t,begin,end,cutoff):
         sx,sy=projection(t,wx,wy)
         r=clamp((6+d["width"]*.10+age*6.2)*b.z,2.1,27)
         if d["n"]>=3:
-            # Old plume drifts away from the vehicle rather than remaining a
-            # rigid path. This does not generate new centers after cutoff.
+            # Previously emitted smoke expands and loses its hard core.
+            # Bound the footprint in screen space; never fill an entire sky.
             sx+=math.sin(at*3.3+age*.9)*min(9,age*2.5)
             sy-=min(12,age*3.4)
+            r=min(41 if d["n"]==6 else 32,r*(1+.63*smooth(age/.9)+.48*smooth(after/.55)))
         if samples and math.hypot(sx-samples[-1][0],sy-samples[-1][1])<max(1.4,r*.32):continue
         samples.append((sx,sy,r,age,at))
     fade=1-smooth(after/lifetime);dense=[]
@@ -513,7 +514,7 @@ def smoke_segment(b,d,t,begin,end,cutoff):
     for a,c in zip(edges,edges[1:]):
         x,y,nx,ny,age,at=a;u,v,mx,my,ag2,at2=c
         op=fade*clamp(1-(age+ag2)*.5/5.8)
-        trail_gain=1 if d["n"] in (1,2) else .58
+        trail_gain=1 if d["n"] in (1,2) else .43*(1-.89*smooth((age+ag2)*.5/1.35))*(1-.85*smooth(after/.8))
         q.poly([(x+nx,y+ny),(u+mx,v+my),(u-mx,v-my),(x-nx,y-ny)],"#97999f",18.58,.36*op*trail_gain)
         q.poly([(x+nx*.64,y+ny*.64),(u+mx*.64,v+my*.64),(u-mx*.64,v-my*.64),(x-nx*.64,y-ny*.64)],"#b5b6bb",18.59,.34*op*trail_gain)
     stride=max(1,math.ceil(len(dense)/105));last=None
@@ -524,7 +525,13 @@ def smoke_segment(b,d,t,begin,end,cutoff):
         last=(x,y)
         op=fade*clamp(1-age/5.5)
         r*=1.35+.15*math.sin(at*32)
-        q.cloud(x,y,r,"#c7c7c8",18.72,.76*op,at*75+d["n"]*93)
+        if d["n"]>=3:
+            # The broad older plume is soft and translucent; the opaque
+            # fresh core is limited to the nozzle-adjacent short segment.
+            aged=smooth(age/1.15);after_f=smooth(after/.75)
+            q.cloud(x,y,r*(1.05+.35*aged),"#b4b5bd",18.70,.36*op,at*75+d["n"]*93+19)
+            q.cloud(x+r*.13*math.sin(at*17),y-r*.10,r*.83,"#dedddb",18.72,.67*op*(1-.60*aged)*(1-.38*after_f),at*75+d["n"]*93)
+        else:q.cloud(x,y,r,"#c7c7c8",18.72,.76*op,at*75+d["n"]*93)
     # A broad, localized ignition wash; scale with nozzle rather than
     # creating a cloud across the whole sky.
     age=t-begin
@@ -657,19 +664,24 @@ def actor_world(t,seq):
 def parachute(b,t):
     # (canopy center x, base y, halfwidth, actor feet x/y) fitted to reference.
     q=Brush(b.c)
-    seq=[(21.57,(306,288,7,307,458)),(21.8,(307,275,61,294,475)),
-         (22,(286,296,55,274,448)),(22.5,(248,292,35,249,390)),
-         (23,(250,274,33,249,391)),(23.5,(263,239,73,259,447)),
-         (23.9,(307,466,90,289,620)),(24,(315,638,72,291,650))]
+    seq=[(21.57,(306,288,7,307,458)),(650/30,(408,285,31,409,418)),
+         (655/30,(350,294,51,349,436)),(665/30,(273,294,44,262,412)),
+         (685/30,(245,282,32,245,365)),(700/30,(263,270,56,252,420)),
+         (707/30,(271,293,72,265,510)),(714/30,(266,343,116,280,700)),
+         (717/30,(300,525,99,280,694)),(24,(333,652,84,282,668)),
+         (24.22,(333,650,53,280,667)),(24.4,(334,650,24,282,666))]
     x,y,r,ax,ay=curve_keys(t,seq)
-    squash=1-smooth((t-23.82)/.18)
+    squash=1-smooth((t-23.86)/.14)
     for j in range(11):
         a=-1+2*j/11;aa=-1+2*(j+1)/11
         pts=[(x+a*r,y),(x+a*r,y-r*.62*math.sqrt(max(0,1-a*a))*squash)]
         for k in range(1,6):
             u=mix(a,aa,k/5);pts.append((x+u*r,y-r*.62*math.sqrt(max(0,1-u*u))*squash))
         pts.append((x+aa*r,y))
-        q.poly(pts,color("#932832","#d83239",.65+.25*math.cos(a*1.2)) if j%2==0 else color("#b7b9bd","#f4f4f2",.7+.25*math.cos(a*1.2)),28)
+        if t>=23.86:
+            # As suspension loses tension the fabric folds onto the pad.
+            pts=[(x+a*r,y+math.sin(a*math.pi)*7),(x+a*r,y-15*(1-abs(a))),(x+aa*r,y-15*(1-abs(aa))),(x+aa*r,y+math.sin(aa*math.pi)*7)]
+        q.poly(pts,color("#932832","#d83239",.65+.25*math.cos(a*1.2)) if j%2==0 else color("#b7b9bd","#f4f4f2",.7+.25*math.cos(a*1.2)),28,1-smooth((t-24.22)/.18))
     if t<23.92:
         scale=max(.3,min(.94,b.z))
         hand_y=ay-134*scale
@@ -693,13 +705,13 @@ def frame_track(frame,seq):
 def assembly6_7_state(frame):
     if frame<855 or frame>=930:return None
     if frame<858:phase="LANDED_6"
-    elif frame<878:phase="LOWER_7_HOIST"
+    elif frame<870:phase="LOWER_7_HOIST"
     elif frame<888:phase="UPPER_7_HOIST"
     elif frame<891:phase="JOINED_7_STANDING_6"
     elif frame<900:phase="HOIST_6"
     else:phase="DOCKED"
     return dict(phase=phase,capsules=1,lower_visible=frame>=858,
-                upper_visible=frame>=878,joined=frame>=888,
+                upper_visible=frame>=870,joined=frame>=888,
                 capsule_docked=frame>=900)
 def silver_section(b,x,y,h,w,lower):
     # Separate meshes, steel highlights, panel rings and lifting cap.
@@ -720,7 +732,13 @@ def silver_section(b,x,y,h,w,lower):
         b.poly([(x-hw,top),(x-hw*.72,top-w*.26),(x+hw*.72,top-w*.26),(x+hw,top)],"#3d444b",l+.07)
     return (x,top)
 def hoist_line(b,x,top_y,end_y=20):
-    b.line([(x,end_y),(x,top_y-6)],"#969c9f",.75,23.1,.73)
+    # Join the cable to the visible luffing boom. The mast head and lower
+    # brace share the hoist x coordinate rather than floating independently.
+    pivot_x=max(25,x-112);pivot_y=max(95,end_y+55)
+    tip_y=min(end_y,pivot_y-38)
+    b.line([(pivot_x,pivot_y),(x,tip_y)],"#62676e",1.8,23.06,.82)
+    b.line([(pivot_x,pivot_y+14),(x,tip_y),(pivot_x,pivot_y)],"#454c54",.7,23.065,.76)
+    b.line([(x,tip_y),(x,top_y-6)],"#969c9f",.75,23.1,.73)
     b.line([(x-3,top_y-8),(x,top_y-4),(x+4,top_y-8)],"#bba15b",1.3,23.15,.9)
 def assemble6_7(b,t,frame):
     q=Brush(b.c);z=b.z
@@ -756,8 +774,8 @@ def assemble6_7(b,t,frame):
         lowtop=silver_section(q,bx,by,bh,bwidth,True)
         if phase["upper_visible"]:
             ux,uy,uh,uw=frame_track(frame,[
-                 (878,(226,-25,95,32)),(879,(226,44,95,32)),
-                 (882,(228,334,107,35)),(885,(229,425,105,34)),
+                 (870,(214,120,95,32)),(871,(216,166,95,32)),(874,(221,240,101,34)),(878,(226,312,104,34)),(879,(226,325,105,35)),
+                 (882,(228,371,107,35)),(885,(229,425,105,34)),
                  (888,(228,602-635*.62*camera(29.6)[0],635*.38*camera(29.6)[0],100*camera(29.6)[0]))])
             silver_section(q,ux,uy,uh,uw,False);hoist_line(q,ux,uy-uh)
         else:hoist_line(q,*lowtop)
@@ -783,6 +801,13 @@ def assemble(frame):
     # chronological effects; old thin trajectories are allowed to disperse.
     for d in FLIGHTS:
         smoke(b,d,t)
+        if d["n"]==5 and 21.28<=t<22.2:
+            ex,ey,_=flight(d,21.35);age=t-21.28
+            for k in range(7):
+                rr=9+12*age+3*math.sin(k*2.3)**2
+                xx=ex+math.sin(k*2.4)*(12+age*12);yy=ey+35+math.cos(k*1.7)*14-age*18
+                b.cloud(xx,yy,rr*1.8,"#c89d82",23.2,.42*(1-age/.92),k+153)
+                if age<.35:b.glow(xx,yy,rr,"#ffcf98",23.3,.62*(1-age/.35))
         if d["boom"] is not None:
             x,y,_=flight(d,d["end"])
             # World explosion origin is tied to its exact source-frame contact.
@@ -821,17 +846,20 @@ def assemble(frame):
                 h=d["height"] if d["n"]!=1 else 69
                 top=rocket(b,x,y,h,d["width"],0,d["paint"],d["n"],t=t)
     apos,ap=actor_world(t,ACT_SCREEN);rot=0;ascale=1;visible=True
-    if active and active["n"]==4 and top and t<16.12:
+    if active and active["n"]==4 and top and t<16.0:
         apos=(top[0],top[1]+1);ap=POSES["ride"];rot=launch[2]
-    if 16.05<=t<16.52:
-        sx,sy,rot=curve_keys(t,[(16.05,(245,353,.0)),(16.23,(282,424,1.4)),(16.38,(317,535,1.8)),(16.52,(323,626,1.58))])
+    if 16.0<=t<16.43:
+        sx,sy,rot=frame_track(frame,[(480,(246,374,-.1)),(485,(254,457,.25)),(490,(286,607,.75)),(492,(296,663,1.4)),(493,(298,658,1.55))])
         apos=world(t,sx,sy);ap=POSES["fall"]
+    if 16.43<=t<17.8:
+        sx,sy=frame_track(frame,[(493,(301,653)),(495,(299,653)),(505,(297,637)),(513,(328,632)),(525,(345,632)),(534,(349,644))])
+        apos=world(t,sx,sy);ap=POSES["prone"];rot=0
     if (19.65<=t<21.34) or (25.45<=t<28.50) or t>=29.0:
         visible=False
     if 21.34<=t<21.57:
         sx,sy,rot=curve_keys(t,[(21.34,(403,431,0)),(21.45,(423,440,.8)),(21.57,(307,458,-.3))])
         apos=world(t,sx,sy);ap=POSES["fall"]
-    if 21.57<=t<=24.0:
+    if 21.57<=t<=24.4:
         apos=parachute(b,t);ap=POSES["hang"] if t<23.93 else POSES["work"];visible=True
     if t>=29.3 and t<34.4:
         # The lower service gantry is in front of the assembled booster.
