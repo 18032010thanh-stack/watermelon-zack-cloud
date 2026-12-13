@@ -1,0 +1,19 @@
+{
+  "run_id": 49110753885,
+  "run_attempt": 1,
+  "source_sha256": "6cdea7175722e512f52bf45b5fb2d370a27ef9482c0f9d76b9b8969ab2a3a384",
+  "source_bytes": 47982929,
+  "nonce_b64": "yy4zQIlatnRdPRQw",
+  "cipher_sha256": "636d9a374e04505260a7cbd11a0679f1c049ddd5f710f60228639f3769aab841",
+  "algorithm": "AES-256-GCM + RSA-OAEP-SHA256",
+  "sealed_link": {
+    "nonce_b64": "yllAAhw95tYwjZ/+",
+    "ciphertext_b64": "Vsn4OVg77gJfrI9SCXAe+vepeGRBsegtSnuLgTYN6Jl+hlgh+y5clKAYmiuH0gQh3LPChEU7Jim917qeezee2zSrm7AQwzRb//ehjJB0IYZ842/mP7wMYOrFds/U6yYIqYFrnh1TmAfrU8d2Z0/htwO1+q3ivh5LZ7sYsRLpUbzSs5r5lxpLzW2vcWXUm3ak2fh+HkhnugIOEpvhUHRSus4o9vCFcWRQdy85pih+r2fNrYw9BCOitErlFwxkm+HeJhuIe4iPAFc5uB7YjsQfEr5qiluqj7fH3CrCvWulN9t4wnFA2TpOc5XMElmUmAdVOT0zJoLICCgYBPYHJAZOXp49IvsFM/pfXOs7OVd2vJhDlc/S+Xx1TWekcDtxM8G+hisbbDEwCL0hyaQPjzoIxSPw3LP0r0XnWD2mDqJyjsnyHN7hpCKDVjs6WITdLTJ6nHvbDuvpHTPBLjH/vCVRjSVna2m4MwkIk4dBg8G4RK4pcA1fMr0Kj/ElVR2a5c6N97f4runj+UinlrnseBgp3cQlT+3RmOhLvcCfnegEQS8="
+  },
+  "keys": {
+    "dc8a346a9924959b065afeb8b0a067d27080b31040e26a769d64fc9a4ed11c7f": {
+      "shard": 0,
+      "wrapped_key_b64": "JTX0DL3MwtHCF+fk5RUm6yuC5Rpgt6Lsbjy1jwuBvHPDklISRynjbz747Ro6LMUatNB6HX07eIkiCh5p6zNkgOfI88EJjF9dmFbQ2reZo2SQWmwQHx7bvRIZMdpq86gVOe8N6pmUbWJIva5prPfP/P1l68ehkaWmO6+jhxVsQfw+wWsiwfaXIsju4T7sAck8PqlGGA+PMSlFpQvFQfniX6V+8hXDIqBnPgxgQQE6XW/8lqem3thXRzMnWZzkaG0licOvsE8zu0L+PQzRtLYlJaHklBjdblewlMHd73aiSlzFMlgY430EsRpDWyILIOnGFQ2+ZNXSNQZT6ZSNElFACiGRRfQMkbwkKDQBbEIb3IP3FCF09MuQ4KM3CeE8STYkhM854UPs6MDtL6jN9BsSwzJYYCszr390RWtud1HpX9WIL/8vwkbuWSpvNQmwBrcFsP0Yh07ZNFax5UP3eaIW4E4DhsufauPw3UgRwMcpAHYUokMHWcB6Qny58u8a/jGS"
+    }
+  }
+}
