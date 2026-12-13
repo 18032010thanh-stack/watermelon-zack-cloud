@@ -1,0 +1,196 @@
+name: BUILT DIFFERENT R04 - seated Musk repair and WILLFORGE dialogue layers
+on:
+  push:
+    branches: [from-code-to-mars-20261213]
+    paths: ['.github/workflows/built-different-r04-seated-dialogue.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: built-different-r04-seated-dialogue
+  cancel-in-progress: false
+jobs:
+  pose:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/from-code-to-mars-20261213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check scoped revision syntax
+        run: python3 -m py_compile built_different_v2/r03/render_scene_r04.py built_different_v2/r03/seated_musk_revision.py built_different_v2/r03/dialogue_layer.py
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Restore pinned Blender
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+          GH_TOKEN: ${{ github.token }}
+        run: bash from_code_to_mars/setup_blender.sh
+      - name: Evaluate all 120 seated poses and render three actual risk frames
+        run: |
+          set -euo pipefail
+          mkdir -p publish
+          blender -b --disable-autoexec -t 4 --python-exit-code 1 --python built_different_v2/r03/render_scene_r04.py -- --scene BD02 --frames "$(seq 90 209 | paste -sd, -)" --pose-audit-only --out publish
+          blender -b --disable-autoexec -t 4 --python-exit-code 1 --python built_different_v2/r03/render_scene_r04.py -- --scene BD02 --frames 120,150,180 --scale 50 --samples 16 --out publish --no-blend
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("publish")
+          a=json.loads((p/"pose_audit.json").read_text())
+          assert [f["frame"] for f in a["frames"]]==list(range(90,210))
+          for f in a["frames"]:
+              assert len(f["typing_qa"])==2
+              for m in f["typing_qa"]:
+                  assert abs(m["upper_length"]-.218)<1e-5 and abs(m["forearm_length"]-.202)<1e-5
+                  assert m["tip_error"]<1e-5 and -1e-5<=m["key_gap"]<=.01401
+          r=json.loads((p/"receipt.json").read_text())
+          assert [f["frame"] for f in r["frames"]]==[120,150,180]
+          assert (r["width"],r["height"])==(720,1280)
+          print("120 frames verified: short fixed-length arms, key-top contact, no unreachable wrist")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: BUILT_R04_SEATED_POSE_GATE
+          path: publish/
+          retention-days: 14
+          if-no-files-found: error
+  replacement:
+    needs: pose
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - {start: 90, end: 98, key: BD02_0090_0097}
+          - {start: 98, end: 106, key: BD02_0098_0105}
+          - {start: 106, end: 114, key: BD02_0106_0113}
+          - {start: 114, end: 122, key: BD02_0114_0121}
+          - {start: 122, end: 130, key: BD02_0122_0129}
+          - {start: 130, end: 138, key: BD02_0130_0137}
+          - {start: 138, end: 146, key: BD02_0138_0145}
+          - {start: 146, end: 154, key: BD02_0146_0153}
+          - {start: 154, end: 162, key: BD02_0154_0161}
+          - {start: 162, end: 170, key: BD02_0162_0169}
+          - {start: 170, end: 178, key: BD02_0170_0177}
+          - {start: 178, end: 186, key: BD02_0178_0185}
+          - {start: 186, end: 194, key: BD02_0186_0193}
+          - {start: 194, end: 202, key: BD02_0194_0201}
+          - {start: 202, end: 210, key: BD02_0202_0209}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Restore pinned Blender
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+          GH_TOKEN: ${{ github.token }}
+        run: bash from_code_to_mars/setup_blender.sh
+      - name: Render replacement BD02 only at original quality
+        env:
+          START: ${{ matrix.start }}
+          END: ${{ matrix.end }}
+          OMP_NUM_THREADS: '4'
+        run: |
+          set -euo pipefail
+          FRAMES="$(seq "$START" "$((END-1))" | paste -sd, -)"
+          blender -b --disable-autoexec -t 4 --python-exit-code 1 --python built_different_v2/r03/render_scene_r04.py -- --scene BD02 --frames "$FRAMES" --scale 100 --samples 24 --out preview --no-blend
+          python3 built_different_v2/r03/encode_shard.py --scene BD02 --start "$START" --end "$END" --revision R04-BD02-e7d1b4a4e42e
+          cp preview/receipt.json publish/typing_receipt.json
+          if [[ "$START" == "146" ]]; then cp preview/BD02_0150.png publish/; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: BUILT_R04_BD02_SHARD_${{ matrix.key }}_ATTEMPT_${{ github.run_attempt }}
+          path: publish/
+          retention-days: 14
+          if-no-files-found: error
+  speech:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/from-code-to-mars-20261213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - {scene: BD02, start: 112, end: 170, preview: 150}
+          - {scene: BD03, start: 255, end: 310, preview: 300}
+          - {scene: BD07, start: 816, end: 877, preview: 850}
+          - {scene: BD11, start: 1486, end: 1527, preview: 1515}
+          - {scene: BD13, start: 1594, end: 1626, preview: 1605}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Restore pinned Blender
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+          GH_TOKEN: ${{ github.token }}
+        run: bash from_code_to_mars/setup_blender.sh
+      - name: Render only actual transparent Blender speech geometry
+        env:
+          SCENE: ${{ matrix.scene }}
+          START: ${{ matrix.start }}
+          END: ${{ matrix.end }}
+          PREVIEW: ${{ matrix.preview }}
+        run: |
+          set -euo pipefail
+          FRAMES="$(seq "$START" "$((END-1))" | paste -sd, -)"
+          blender -b --disable-autoexec -t 4 --python-exit-code 1 --python built_different_v2/r03/render_scene_r04.py -- --scene "$SCENE" --frames "$FRAMES" --scale 100 --samples 8 --dialogue-only --out speech --no-blend
+          python3 - <<'PY'
+          import pathlib,json,hashlib,os,struct,subprocess
+          p=pathlib.Path("speech")
+          r=json.loads((p/"dialogue_receipt.json").read_text())
+          assert r["scene"]==os.environ["SCENE"]
+          assert [f["frame"] for f in r["frames"]]==list(range(int(os.environ["START"]),int(os.environ["END"])))
+          for f in r["frames"]:
+              d=(p/f["file"]).read_bytes()
+              assert d[:8]==b"\x89PNG\r\n\x1a\n" and struct.unpack(">II",d[16:24])==(1440,2560) and d[25]==6
+              assert hashlib.sha256(d).hexdigest()==f["sha256"]
+          sample=p/("speech_%04d.png"%int(os.environ["PREVIEW"]))
+          alpha=subprocess.check_output(["ffmpeg","-v","error","-i",str(sample),"-vf","alphaextract","-pix_fmt","gray","-f","rawvideo","-"])
+          assert len(alpha)==1440*2560 and max(alpha)>240 and 1000<sum(v>0 for v in alpha)<1440*2560*.04
+          print("Actual speech layer alpha present, safe and compact",r["scene"])
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: BUILT_R04_SPEECH_${{ matrix.scene }}_ATTEMPT_${{ github.run_attempt }}
+          path: speech/
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: matrix.scene != 'BD02'
+        with:
+          name: BUILT_R03_PRODUCTION_benchmark_${{ matrix.scene }}_ATTEMPT_1
+          run-id: 49143036124
+          github-token: ${{ github.token }}
+          path: benchmark
+      - name: Composite actual reference frame for local typography QA
+        if: matrix.scene != 'BD02'
+        env:
+          SCENE: ${{ matrix.scene }}
+          PREVIEW: ${{ matrix.preview }}
+        run: |
+          set -euo pipefail
+          F="$(printf '%04d' "$PREVIEW")"
+          mkdir -p review
+          ffmpeg -v error -y -i "benchmark/${SCENE}_${F}.png" -i "speech/speech_${F}.png" -filter_complex "[0:v][1:v]overlay=0:0:format=rgb:alpha=straight" -frames:v 1 "review/${SCENE}_R04_DIALOGUE.png"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: matrix.scene != 'BD02'
+        with:
+          name: BUILT_R04_SPEECH_REVIEW_${{ matrix.scene }}_ATTEMPT_${{ github.run_attempt }}
+          path: review/
+          retention-days: 14
+          if-no-files-found: error
