@@ -82,7 +82,12 @@ for tag,parts in groups.items():
     assert parts and treads[tag],(tag,"no actual wheel")
     lo,hi=bounds([coords(o) for o in treads[tag]])
     center=(lo+hi)/2;radius=float((hi[2]-lo[2])/2)
-    assert .22<radius<.49,(tag,radius)
+    # Cybertruck source has oversized truck tires compared with sedans.
+    # Keep its source silhouette for candidate review; do not apply sedan limits.
+    # The shape, roundness and ground-contact gates remain mandatory.
+    upper=.57 if r["key"]=="cybertruck" else .49
+    print("Wheel candidate measurement",r["key"],tag,"radius",radius,"min",lo.tolist(),"max",hi.tolist(),flush=True)
+    assert .22<radius<upper,(tag,radius)
     assert abs(center[1])>.5 and abs(center[0])>.65
     assert abs(lo[2])<.035,(tag,"ground contact",float(lo[2]))
     assert abs((hi[0]-lo[0])/2-radius)<.05,(tag,"roundness",lo.tolist(),hi.tolist())
