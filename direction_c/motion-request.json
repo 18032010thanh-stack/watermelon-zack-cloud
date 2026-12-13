@@ -1,7 +1,8 @@
 {
   "mode": "motion_preview_10fps",
-  "canvas_git_blob": "dc2bfecaec95bd87b8d6b6cdfc0e44ebdb929ebe",
+  "canvas_git_blob": "a1f14384e5fdad5a63e329de68c281d2f49a95a9",
   "frame_count": 600,
   "status": "PREVIEW_NOT_FINAL",
-  "reason": "run motion QA in parallel with R02 still-image QA"
+  "reason": "Final candidate motion QA after targeted R03-R05 corrections; original R02 preview preserved",
+  "revision": "R05"
 }
