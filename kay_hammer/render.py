@@ -46,9 +46,9 @@ def parent_group(name,items):
     for x in items:x.parent=ob
     return ob
 def text_obj(n,txt,x,y,h,c,z=30,maxw=600,font=None):
-    cu=bpy.data.curves.new(n,'FONT');cu.body=txt;cu.font=font or FONT;cu.align_x='LEFT'
+    cu=bpy.data.curves.new(n,'FONT');cu.body=txt if txt.strip() else ('1ST' if n=='rank' else 'Watch the signal.');cu.font=font or FONT;cu.align_x='LEFT'
     ob=bpy.data.objects.new(n,cu);bpy.context.collection.objects.link(ob);ob.location=(x,y,z);ob.color=rgba(c)
-    bpy.context.view_layer.update();k=h/max(ob.dimensions.y,.001);ob.scale=(min(k,maxw/max(ob.dimensions.x,.001)),k,k)
+    bpy.context.view_layer.update();k=h/max(ob.dimensions.y,.001);ob.scale=(min(k,maxw/max(ob.dimensions.x,.001)),k,k);cu.body=txt
     return ob
 def settext(ob,txt):ob.data.body=txt
 def segment(name,length,width,c,z):
@@ -274,7 +274,7 @@ class Lane:
         disk('lane label dot',80,y+h-24,6,COLORS[i],30)
         self.rank=text_obj('rank',' ',100+len(NAMES[i])*24,y+h-33,17,'#F1F2F5',30,maxw=100)
         self.caption=text_obj('story caption',' ',95,top-36,18,'#DADDE4',22,maxw=285)
-        self.flash=rect('override flash',54,y+5,972,h-57,'#F3F3EA',28);self.flash.hide_render=True
+        self.flash=rect('override flash',54,y+5,972,h-57,'#F3F3EA',15.5);self.flash.hide_render=True
         self.lastcaption=None
     def update(self,t):
         i=self.i;F=self.F;c=clearance(i,t);self.hammer.location.y=F+c
@@ -343,8 +343,9 @@ def main():
             # Test body and limb points strictly inside press core; allow intended tool contact outside.
             if any(425<x<646 and lanes[i].F+st['clearance']+5<yy<lanes[i].F+st['clearance']+52 for x,yy in points):
                 risks.append({'frame':n,'lane':NAMES[i],'reason':'body intersects press head'})
-        scene.render.filepath=str(OUT/f'{n:06d}.png');bpy.ops.render.render(write_still=True)
-        stats.append({'frame':n,'states':state})
+        if os.environ.get('AUDIT_ONLY')!='1':
+            scene.render.filepath=str(OUT/f'{n:06d}.png');bpy.ops.render.render(write_still=True)
+        if os.environ.get('AUDIT_ONLY')!='1' or n%60==0 or n==frames[-1]:stats.append({'frame':n,'states':state})
         if n==frames[0] and os.environ.get('SAVE_BLEND')=='1':
             bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'KAY_HAMMER_EDITABLE.blend'),compress=True)
     (OUT/'receipt.json').write_text(json.dumps({'blender':bpy.app.version_string,'frames':frames,'states':stats,'collision_risks':risks,'commit':os.environ.get('GITHUB_SHA'),'method':'native Blender layered geometry; fixed-length two-bone IK; new choreographed trajectories; no reference-frame replay'},indent=2))
