@@ -1,0 +1,82 @@
+name: Mars Style B - planar Workbench pilot
+on:
+  push:
+    branches: [from-code-to-mars-style-b-20261214]
+    paths: ['.github/workflows/mars-style-b-pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mars-style-b-pilot
+  cancel-in-progress: false
+jobs:
+  pilot:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/from-code-to-mars-style-b-20261214'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        frame: [831, 875, 882, 942, 980]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Check authored storyboard and source syntax
+        run: |
+          python3 -m py_compile mars_style_b/vector_pilot.py
+          python3 - <<'PY'
+          import json
+          a=json.load(open("mars_style_b/timeline_b.json"))
+          assert [f for s in a["shots"] for f in range(s["start"],s["end"])]==list(range(1800))
+          assert a["music"]["bass_ignition_frame"]==882
+          PY
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Prepare original pinned Workbench runtime with isolated Ubuntu apt fallback
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import pathlib,os
+          p=pathlib.Path("shredder/render_control/runtime/setup-blender.sh")
+          s=p.read_text()
+          old="sudo apt-get -o Acquire::Retries=2"
+          new="sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=2"
+          assert s.count(old)==2
+          pathlib.Path(os.environ["RUNNER_TEMP"],"setup-style-b.sh").write_text(s.replace(old,new))
+          PY
+          bash "$RUNNER_TEMP/setup-style-b.sh"
+      - name: Render actual planar Blender geometry
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          MESA_GL_VERSION_OVERRIDE: '4.5'
+          OMP_NUM_THREADS: '4'
+        run: |
+          xvfb-run -a -s '-screen 0 1600x2560x24' blender -b --threads 4 --python-exit-code 1 --python mars_style_b/vector_pilot.py -- --frames "${{ matrix.frame }}" --scale 50 --out preview
+      - name: Verify PNG receipt and actual renderer
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, struct
+          p=pathlib.Path("preview");r=json.loads((p/"receipt.json").read_text())
+          assert r["engine"]=="BLENDER_WORKBENCH" and r["no_image_textures"] is True
+          assert r["status"]=="STYLE_PILOT_NOT_FINAL" and len(r["frames"])==1
+          f=r["frames"][0];data=(p/f["file"]).read_bytes()
+          assert data[:8]==b"\x89PNG\r\n\x1a\n" and struct.unpack(">II",data[16:24])==(720,1280)
+          assert hashlib.sha256(data).hexdigest()==f["sha256"]
+          r["technical_gate"]="PASS";r["visual_gate"]="NOT_YET_REVIEWED"
+          (p/"receipt.json").write_text(json.dumps(r,indent=2))
+          PY
+          ffmpeg -v error -i preview/*.png -f null -
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: MARS_B01_FRAME_${{ matrix.frame }}_ATTEMPT_${{ github.run_attempt }}
+          path: preview/
+          retention-days: 7
+          if-no-files-found: error
