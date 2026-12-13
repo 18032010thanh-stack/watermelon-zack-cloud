@@ -3,10 +3,8 @@ No reference pixels, raster-to-mesh conversion, image textures or 3D models.
 Screen/world convention: x right, y down. z is draw order only.
 """
 import bpy, math, random, hashlib
-from mathutils import Vector
 from math import sin,cos,pi,sqrt
 from pathlib import Path
-import numpy as np
 W,H=720,1280
 def clamp(x,a=0.,b=1.):return max(a,min(b,x))
 def smooth(x):x=clamp(x);return x*x*(3-2*x)
@@ -77,6 +75,7 @@ class Batch:
             if max(-self.v[i][1] for i in face)<=ground+.001:q.poly(pts,colors)
         return q
     def build(self,collection,mats):
+        import numpy as np
         if not self.faces:return None
         m=bpy.data.meshes.new(self.name+" planar mesh")
         v=np.asarray(self.v,dtype=np.float32);f=np.asarray(self.faces,dtype=np.int32);n=len(f)
@@ -137,7 +136,7 @@ class Picture:
     def __init__(self,view):
         self.view=view;self.groups=[];self.audit={"contacts":[],"limbs":[]}
     def batch(self,n,z):
-        b=Batch(n,z);self.groups.append(b);return b
+        b=Batch(n,z+.015*len(self.groups));self.groups.append(b);return b
     def reflect(self,b,ground=842,gain=.46):
         self.groups.append(b.mirror(ground,"Reflection / "+b.name,40+b.z*.08,gain))
     def text(self,b,glyph,text,p,height,c=WHITE,emphasis="",track=1.3,maxwidth=500,alpha=1.,reveal=1.):
@@ -158,7 +157,7 @@ def walk_feet(x0,x1,u,steps=4,ground=842):
     placed=[x0-6,x0+6]
     for k in range(n):placed[k%2]=x0+(k+1.25)*step
     side=n%2;placed[side]=lerp(placed[side],x0+min(steps,n+1.25)*step,smooth(q))
-    return [(placed[i],ground-4-(10*sin(pi*q)**2 if i==side else 0)) for i in range(2)]
+    return [(placed[i],ground-3.05-(10*sin(pi*q)**2 if i==side else 0)) for i in range(2)]
 def actor(pic,name,x,ground=842,pose="stand",phase=0.,face=1,feet=None,hands=None,amount=1.,scale=1.,seat=None):
     """Fixed-length 2-link planar IK, authored contacts and rounded silhouette."""
     b=pic.batch(name,70)
@@ -168,7 +167,7 @@ def actor(pic,name,x,ground=842,pose="stand",phase=0.,face=1,feet=None,hands=Non
     if pose=="sad":hip=(x,ground-43*scale);lean=6*face*scale
     if pose=="work":hip=(x,ground-46*scale);lean=5*face*scale
     if feet is None:
-        feet=[(x-11*scale,ground-4*scale),(x+12*scale,ground-4*scale)] if pose!="sit" else [(x+20*face*scale,ground-4*scale),(x+28*face*scale,ground-4*scale)]
+        feet=[(x-11*scale,ground-3.05*scale),(x+12*scale,ground-3.05*scale)] if pose!="sit" else [(x+20*face*scale,ground-3.05*scale),(x+28*face*scale,ground-3.05*scale)]
     # Lower pelvis if a planted foot would otherwise be out of reach.
     hy=max([hip[1]]+[p[1]-sqrt(max(1,(l1+l2-.1)**2-(p[0]-x)**2)) for p in feet])
     hip=(x,hy);shoulder=(x+lean,hy-42*scale);head=(shoulder[0]+face*(4 if pose=="sad" else 0)*scale,shoulder[1]-16*scale+(2*amount*sin(phase) if pose=="sit" else 0))
