@@ -334,7 +334,8 @@ def history_nozzle(f,n):
         if f<450:
             q=sat(e/3.7);return 357+30*q*q,854-550*ease(q),1-.33*smooth(q),True
         v=(f-450)/111
-        return 387+50*v,854-550-40*math.sin(v*4),max(.32,.67-.3*v),v<.18
+        rs=max(.32,.67-.3*v)
+        return 387+50*v,854-550-40*math.sin(v*4)-261*rs,rs,v<.18
     if n==3:
         if f>=671:return 377,294,.60,False
         q=sat(e/3.67);return 357+20*q*q,854-560*ease(q),1-.4*smooth(q),True
@@ -370,7 +371,7 @@ def stage_scene(f):
     failed=0 if f<228 else 1 if f<450 else 2 if f<671 else 3
     success=f>=1336
     title="THREE FAILURES";sub="2006 — 2008  /  ONE BREAKTHROUGH"
-    pose="watch";rocket_on=True;rocket_base=854.;rx=357.;angle=0.;rs=1.
+    pose="watch";rocket_on=True;rocket_base=854.;rx=357.;angle=0.;rs=1.;part="full"
     flight=False;fire=False;strength=1;lift=0.;elapsed=0;zoom=1.;panx=0;pany=0
     # Return to original pad in each attempt. Smooth time functions avoid teleporting within shots.
     if 118<=f<339:
@@ -389,7 +390,9 @@ def stage_scene(f):
         if f<450:flight=True;fire=True;lift=550*ease(q);rx+=30*q*q;rs=1-.33*smooth(q)
         else:
             v=(f-450)/111;title="FAILED 02";sub="ORBIT NOT REACHED";pose="sad"
-            if v<.65:flight=True;fire=v<.18;lift=550+40*math.sin(v*4);rx=387+50*v;rs=.67-.30*v;angle=.15+1.0*v
+            if v<.65:
+                flight=True;fire=v<.18;rs=.67-.30*v;part="upper"
+                lift=550+40*math.sin(v*4)+261*rs;rx=387+50*v;angle=.10+1.0*v
             else:rocket_on=False
     elif 561<=f<782:
         elapsed=(f-561)/30;q=elapsed/3.67
@@ -398,11 +401,12 @@ def stage_scene(f):
         else:
             v=(f-671)/111;title="FAILED 03";sub="STAGE SEPARATION";pose="sad";rocket_on=False
             if v<.75:
-                flight=True;lift=560;rs=.65
-                gap=43*math.sin(math.pi*sat(v/.64))
-                paste_rocket(obj,377+16*v,294-gap,rs,.04,3,"lower")
-                paste_rocket(obj,377+16*v,294-261*rs-2*gap,rs,-.10*v,3,"upper")
-                if .45<v<.67:glow(obj,377,294-261*rs,30,40)
+                flight=True;lift=560;rs=.60
+                gap=24*math.sin(math.pi*sat(v/.64))
+                lower_base=345+18*v;upper_base=lower_base-261*rs-gap
+                paste_rocket(obj,377+16*v,lower_base,rs,.04,3,"lower")
+                paste_rocket(obj,377+16*v,upper_base,rs,-.10*v,3,"upper")
+                if .45<v<.67:glow(obj,377,lower_base-261*rs,24,32)
     elif 782<=f<882:
         title="ONE MORE TRY.";sub="SEPTEMBER 28, 2008  /  FLIGHT 04";pose="work"
         zoom=1+.035*smooth((f-782)/100)
@@ -430,7 +434,7 @@ def stage_scene(f):
     if rocket_on:
         rocket_base-=lift
         if flight and fire:exhaust(obj,rx,rocket_base,angle,elapsed,strength,rs,floor=GROUND)
-        paste_rocket(obj,rx,rocket_base,rs,angle,number)
+        paste_rocket(obj,rx,rocket_base,rs,angle,number,part)
     # Motion-history vapor remains after ignition fails; all layers share camera.
     fx=layer()
     if 118<=f<782 or 882<=f<1115:
@@ -449,7 +453,7 @@ def stage_scene(f):
             glow(im,357,GROUND+19,60,46*hit,(239,145,44))
         fg=layer()
         exhaust(fg,rx,rocket_base,angle,elapsed,strength,rs,floor=GROUND)
-        paste_rocket(fg,rx,rocket_base,rs,angle,number)
+        paste_rocket(fg,rx,rocket_base,rs,angle,number,part)
         im.alpha_composite(fg)
     if 228<=f<339:
         v=(f-228)/111
@@ -458,8 +462,8 @@ def stage_scene(f):
             glow(im,605,839,38+30*q,105*q)
             soft_clouds(im,[(605+math.sin(i*1.9)*32,838-5*i,10+i,8+i,85*q) for i in range(9)],5)
     if flight:
-        if rocket_on:shift=max(0,382-(rocket_base-385*rs))
-        else:shift=290 if 671<=f<782 else 0
+        if rocket_on:shift=max(0,382-(rocket_base-({"full":385,"upper":126,"lower":261}[part])*rs))
+        else:shift=270 if 671<=f<782 else 0
         im=shift_camera(im,min(360,shift))
     im=crop_camera(im,zoom,panx,pany)
     hud(im,f,title,sub,failed,success,number if not success else 0,end=f>=1773)
