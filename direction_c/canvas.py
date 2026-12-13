@@ -114,20 +114,25 @@ def base_world():
     im=Image.fromarray(a)
     d=D(im);d.line((0,GROUND,W,GROUND),fill=(72,74,90,255),width=2)
     yy=np.arange(H*S,dtype=np.float32)[:,None]/S
-    haze=np.exp(-((yy-760)/49)**2)*18
+    haze=np.exp(-((yy-760)/52)**2)*30
     ar=np.zeros((H*S,W*S,4),dtype=np.uint8)
     ar[:,:,:3]=(104,111,145);ar[:,:,3]=np.broadcast_to(haze,(H*S,W*S)).astype(np.uint8)
     im.alpha_composite(Image.fromarray(ar,"RGBA"))
     lm=layer();ld=D(lm)
     for x in (22,76,641,697):
-        ld.polygon([(x-7,754),(x+7,754),(x+40,GROUND),(x-40,GROUND)],fill=(153,168,199,18))
-        ld.ellipse((x-12,746,x+12,763),fill=(207,218,234,65))
-        ld.ellipse((x-12,GROUND+7,x+12,GROUND+83),fill=(130,150,184,17))
+        ld.polygon([(x-7,754),(x+7,754),(x+40,GROUND),(x-40,GROUND)],fill=(153,168,199,30))
+        ld.ellipse((x-12,746,x+12,763),fill=(207,218,234,100))
+        ld.ellipse((x-12,GROUND+7,x+12,GROUND+83),fill=(130,150,184,28))
     for x in (96,147,493,535):
         ld.ellipse((x-22,GROUND-8,x+22,GROUND+17),fill=(236,155,53,29))
     im.alpha_composite(lm.filter(ImageFilter.GaussianBlur(6*S)))
     d=D(im)
     for y in (GROUND+109,GROUND+235,GROUND+380):d.line((0,y,W,y),fill=(12,15,24,255),width=1)
+    # Longer soft floor sheen under each worklight, matching the original mood.
+    shine=layer();sd=D(shine)
+    for x in (22,76,641,697):
+        sd.ellipse((x-13,GROUND+9,x+13,GROUND+136),fill=(121,141,179,29))
+    im.alpha_composite(shine.filter(ImageFilter.GaussianBlur(8*S)))
     return im
 def layer():return new("RGBA",(W,H))
 def reflect(im,objects,gain=.56):
@@ -189,15 +194,17 @@ def equipment(d):
     d.line([(528,857),(543,863),(576,863),(590,858)],fill=(72,75,89,255),width=1)
     for x in (153,548):d.ellipse((x,849,x+3,852),fill=(255,189,78,255))
     for x in (247,468):d.rectangle((x-5,844,x+5,856),fill=(73,75,89,255))
-def person(d,x,y,scale=1,pose="watch",phase=0,mirror=1):
+def person(d,x,y,scale=1,pose="watch",phase=0,mirror=1,action=1):
     # World-space feet are planted. All joints are continuous 2D geometry.
     s=scale;w=3.1*s
+    action=smooth(action)
     def p(a,b):return (x+a*s*mirror,y-b*s)
     bob=.8*math.sin(phase)
     hip=p(0,34);chest=p(0,58+bob);neck=p(0,65+bob)
     head=p(-1 if pose=="sad" else 0,76+bob)
     if pose=="sad":chest=p(-5,54);neck=p(-8,59);head=p(-11,69)
-    if pose=="work":chest=p(7,53);neck=p(12,61);head=p(13,71)
+    if pose=="work":chest=p(7*action,58-5*action);neck=p(12*action,65-4*action);head=p(13*action,76-5*action)
+    if pose=="cheer":chest=p(0,58+2*action*math.sin(phase));neck=p(0,65+2*action*math.sin(phase));head=p(0,76+2*action*math.sin(phase))
     capsule(d,hip,neck,w,WHITE)
     for sg in (-1,1):
         knee=p(sg*10,18);foot=p(sg*12,2)
@@ -205,8 +212,8 @@ def person(d,x,y,scale=1,pose="watch",phase=0,mirror=1):
         capsule(d,foot,p(sg*12+5*mirror,2),w*.72,WHITE)
     for sg in (-1,1):
         shoulder=p(sg*3,58 if pose!="sad" else 53)
-        if pose=="cheer":elbow=p(sg*19,72);hand=p(sg*29,85+3*math.sin(phase+sg))
-        elif pose=="work":elbow=p(sg*11+9,44);hand=p(sg*8+22,47+3*math.sin(phase+sg))
+        if pose=="cheer":elbow=p(sg*(13+6*action),47+25*action);hand=p(sg*(19+10*action),34+(51+3*math.sin(phase+sg))*action)
+        elif pose=="work":elbow=p(sg*11+9*action,47-3*action);hand=p(sg*8+22*action,36+(11+3*math.sin(phase+sg))*action)
         elif pose=="sad":elbow=p(sg*10-5,40);hand=p(sg*8-4,24)
         else:elbow=p(sg*13,47);hand=p(sg*19,42+(10+3*math.sin(phase) if sg==1 else -11))
         capsule(d,shoulder,elbow,w*.83,WHITE);capsule(d,elbow,hand,w*.72,WHITE)
@@ -299,7 +306,7 @@ def hud(im,f,title,sub,failed,success=False,active=0,hook=False,end=False):
             d.line((x+11,y+21,x+20,y+29,x+35,y+12),fill=c,width=3,joint="curve")
         else:txt(d,x+23,y+20,f"{j+1:02d}",17,c)
     # Ground action stays clean; no low caption behind Shorts UI.
-    if end:txt(d,340,993,"THE FOURTH ATTEMPT",26,WHITE)
+    if end:txt(d,340,993,"2006  —  2008",17,(181,190,207))
 def shift_camera(im,shift):
     # When tracking upward, move the entire planar world down as one layer.
     # The revealed top uses the same night gradient; no rectangular inset.
@@ -362,6 +369,16 @@ def trail_layer(f,n):
         aa=rnd.random()*math.tau;rr=(rnd.random()**.65)*(15+105*q)
         points.append((357+math.cos(aa)*rr,GROUND-13-rnd.random()*31*q,12+17*q,5+8*q,(45+75*q)*fade))
     soft_clouds(fx,points,4.5)
+    if n==4:
+        # Denser irregular white plume core and a soft, broad cloud under it.
+        core=[]
+        for old in range(max(start,f-250),f+1,2):
+            x,y,s,on=history_nozzle(old,n)
+            if not on:continue
+            age=(f-old)/30;fade=max(.15,1-age/11)
+            r=(3.5+min(10,age*2.8))*max(.6,s)
+            core.append((x+math.sin(old*.17+age*.8)*min(9,age*2.3),y+5+min(18,age*3),r,r*2.0,114*fade))
+        soft_clouds(fx,core,2.2)
     return fx
 def stage_scene(f):
     # Complete timeline: 1800 frames at 30 fps. All time-driven effects deterministic.
@@ -409,7 +426,7 @@ def stage_scene(f):
                 if .45<v<.67:glow(obj,377,lower_base-261*rs,24,32)
     elif 782<=f<882:
         title="ONE MORE TRY.";sub="SEPTEMBER 28, 2008  /  FLIGHT 04";pose="work"
-        zoom=1+.035*smooth((f-782)/100)
+        zoom=1+.10*smooth((f-782)/100);panx=-14;pany=42
     elif 882<=f<1115:
         elapsed=(f-882)/30;q=elapsed/(233/30)
         title="FLIGHT 04" if f<1004 else "LIFTOFF"
@@ -422,15 +439,30 @@ def stage_scene(f):
     elif 1336<=f<1558:return space_scene(f,True)
     elif 1558<=f:
         rocket_on=False;pose="cheer";title="THREE FAILURES. ONE SUCCESS.";sub="SEPTEMBER 28, 2008  /  ORBIT ACHIEVED"
+        zoom=1+.12*smooth((f-1558)/190);panx=24*smooth((f-1558)/190);pany=38*smooth((f-1558)/190)
         if f>=1668:title="ONE MORE TRY";sub="CHANGED EVERYTHING."
         if f>=1773:title="THE FOURTH ATTEMPT";sub="2006 — 2008"
         # Distant fading trail is a memory of the successful flight.
         points=[(354+i*.65,850-i*7,5+i*.02,10,30*(1-i/95)) for i in range(95)]
         soft_clouds(obj,points,4)
-    # Draw characters at fixed contacts; no rigid 3D rigs.
-    person(d,465,GROUND-3,1,pose,t*4,-1)
-    person(d,557,GROUND-3,.92,"work" if pose!="cheer" else "cheer",t*5,1)
-    person(d,114,GROUND-3,.86,"work" if pose=="work" else "watch",t*4.7,1)
+    # Ground contacts remain fixed; gestures vary with the narrative and beat.
+    # For the preparation shot the lead straightens, the engineer checks the
+    # console and the other tightens a connection. No repeated foot sliding.
+    action=1.
+    if 782<=f<882:action=.62+.38*math.sin((f-782)*.12)
+    if f>=1558:action=smooth((f-1558)/20)
+    person(d,465,GROUND-3,1,pose,t*4,-1,action)
+    person(d,557,GROUND-3,.92,"work" if pose!="cheer" else "cheer",t*5,-1,action)
+    person(d,114,GROUND-3,.86,"work" if pose=="work" else ("cheer" if pose=="cheer" else "watch"),t*4.7,1,action)
+    if 782<=f<882:
+        # A practical console indicator responds to each work gesture.
+        for i in range(3):
+            pulse=.5+.5*math.sin((f-782)*.14+i*1.7)
+            d.ellipse((506+i*7,830,509+i*7,833),fill=mix((48,94,79),GREEN,pulse))
+        # Retracting access arm: draw a visible compact sliding rail.
+        q=smooth((f-790)/70)
+        d.line((231,401,340-85*q,401),fill=(146,151,163,255),width=3)
+        d.rectangle((336-85*q,397,343-85*q,405),fill=(212,168,80,255))
     if rocket_on:
         rocket_base-=lift
         if flight and fire:exhaust(obj,rx,rocket_base,angle,elapsed,strength,rs,floor=GROUND)
@@ -519,19 +551,28 @@ def space_scene(f,orbit):
     obj=layer()
     if orbit:
         d=D(obj)
-        pts=[(70+580*i/100,798-290*math.sin(math.pi*i/100)) for i in range(101)]
-        for i in range(0,100,4):d.line(pts[i:i+3],fill=(119,157,193,170),width=2)
-        x=180+320*u;y=798-290*math.sin(math.pi*(x-70)/580)
-        slope=-(290*math.pi/580)*math.cos(math.pi*(x-70)/580)
+        # Constant-radius visual orbit offset, concentric with the Earth limb.
+        radius=1270.;cy=1790.
+        def oy(x):return cy-math.sqrt(radius**2-(x-360)**2)
+        pts=[(65+590*i/100,oy(65+590*i/100)) for i in range(101)]
+        for i in range(0,100,4):d.line(pts[i:i+3],fill=(119,157,193,125),width=2)
+        x=145+430*u;y=oy(x)
+        slope=(x-360)/math.sqrt(radius**2-(x-360)**2)
         tangent=math.atan2(1,-slope)
         paste_rocket(obj,x,y,1.12,tangent,4,"upper")
         glow(obj,x-42,y+16,18,32,(124,178,244))
         title="ORBIT ACHIEVED";sub="SEPTEMBER 28, 2008  /  SUCCESS"
     else:
-        y=720-110*u;x=350+45*u;gap=115*smooth(u)
-        paste_rocket(obj,x-gap*.40,y+132+gap,.85,-.32*smooth(u),4,"lower")
-        paste_rocket(obj,x+gap*.38,y-104-gap,.94,.20*smooth(u),4,"upper")
-        if u>.22:exhaust(obj,x+gap*.38,y-104-gap,.20*smooth(u),u*7,.6,.8)
+        # Start with stages joined and keep the upper-stage nose below the HUD.
+        q=smooth(u);x=350+45*q;lower_base=852+8*q;upper_base=630-100*q
+        lower=layer()
+        paste_rocket(lower,x-42*q,lower_base,.85,-.32*q,4,"lower")
+        if u>.68:
+            arr=np.asarray(lower).copy();arr[:,:,3]=(arr[:,:,3]*max(0,1-(u-.68)/.32)).astype(np.uint8)
+            lower=Image.fromarray(arr,"RGBA")
+        obj.alpha_composite(lower)
+        paste_rocket(obj,x+44*q,upper_base,.94,.20*q,4,"upper")
+        if u>.22:exhaust(obj,x+44*q,upper_base,.20*q,u*7,.6,.8)
         title="STAGE SEPARATION";sub="FLIGHT 04  /  THE UPPER STAGE CONTINUES"
     im.alpha_composite(obj);hud(im,f,title,sub,3,orbit,4 if not orbit else 0)
     return im.convert("RGB")
