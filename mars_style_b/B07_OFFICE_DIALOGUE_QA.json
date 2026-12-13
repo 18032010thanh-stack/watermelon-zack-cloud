@@ -1,0 +1,66 @@
+{
+  "status": "B07_SOURCE_AND_GEOMETRY_VALIDATED_RENDER_PENDING",
+  "source_commit": "ff68f35610953a1057f0cc97c33c5ad8dca7b11b",
+  "render_revision": "aaab1cef7d0e3f8368e8c66e13b03bf7402046a2",
+  "run_id": 49166689682,
+  "replace_frames": [
+    0,
+    554
+  ],
+  "preserve": {
+    "B06_run": 49164545233,
+    "B06_successful_shards": 9,
+    "remaining_B04_ranges": [
+      [
+        554,
+        665
+      ],
+      [
+        1032,
+        1108
+      ],
+      [
+        1551,
+        1800
+      ]
+    ]
+  },
+  "method": "Native authored planar Blender Workbench only. No AI-generated images; no imported raster assets.",
+  "reference": "User-provided WILLFORGE_EP03_R07_FINAL(1).mp4 inspected at 16 timestamps; floating short uppercase white/red speech text, no bubble.",
+  "pose": {
+    "old_nominal_arm_length_units": 99.25358080206888,
+    "new_upper": 39,
+    "new_lower": 34,
+    "reduction_percent": 26.45,
+    "desk_shift_units": -20,
+    "keyboard_additional_shift_units": -10,
+    "analytical_primary_arm_tests": 1108,
+    "max_reach": 70.358,
+    "max_segment_length_error": 2.1316282072803006e-14,
+    "elbow_angle_range_degrees": [
+      78.56,
+      149
+    ],
+    "visual_qa": "pending render"
+  },
+  "dialogue": {
+    "kind": "authored dramatization, not actual quotation",
+    "language": "English",
+    "audio": "No added voice; keep approved Fearless Funk unchanged",
+    "phrases": 10,
+    "scope": "SC01-SC03",
+    "reference_style": "Floating uppercase white/red, staged reveal and short gesture, no comic bubble"
+  },
+  "render": {
+    "shards": 5,
+    "frames": 554,
+    "early_risk_frames": 15,
+    "resolution": [
+      1440,
+      2560
+    ],
+    "fps": 30,
+    "stage": "queued at last check"
+  },
+  "release": "After artifact inspection, replace SC01-SC03 only. Verify exact frame ranges, source revisions and hashes; retain B06 and unaffected B04. Do not label unreviewed result final."
+}
