@@ -1,5 +1,5 @@
 {
-  "status": "SEMANTIC_2D_R02_DIRECT_REFERENCE_REFINEMENT_NOT_FINAL",
+  "status": "SEMANTIC_2D_R03_CONSOLIDATED_PROOF_NOT_FINAL",
   "branch": "elon-falcon1-semantic-2d-20261214",
   "reference": {
     "done": {
@@ -210,6 +210,10 @@
       "Actual part follows hand during each recovery",
       "High-five away from tower with planted walking feet",
       "Darker curved Earth with softer land and clouds"
+    ],
+    "additional": [
+      "R01 native image punctuation at cap line rather than baseline: fixed shared font metrics.",
+      "R01 moon crater streaks: increased geometric layer separation and removed degenerate radial center quads."
     ]
   }
 }
