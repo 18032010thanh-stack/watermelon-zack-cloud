@@ -1,0 +1,395 @@
+"""Direction C / original planar vector artwork. No reference images are read.
+Pillow is used only to precompose original analytic shapes and masks; the
+original QMS2 region baker converts this canvas to colored mesh geometry.
+Final PNGs are rendered by Blender Workbench on GitHub.
+"""
+import math, random
+from functools import lru_cache
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+W,H=720,1280
+GROUND=864
+NAVY=(7,10,24); WHITE=(242,244,247); AMBER=(240,181,77)
+RED=(229,76,78); GREEN=(92,222,162)
+def sat(x):return max(0,min(1,x))
+def smooth(x):x=sat(x);return x*x*(3-2*x)
+def ease(x):x=sat(x);return 1-(1-x)**3
+def mix(a,b,q):return tuple(round(x+(y-x)*q) for x,y in zip(a,b))
+def font(size,bold=True):
+    name="DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
+    return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/"+name,max(8,int(size)))
+def txt(d,x,y,s,size,color=WHITE,anchor="mm",bold=True):
+    d.text((x,y),s,font=font(size,bold),fill=color,anchor=anchor,stroke_width=0)
+def capsule(d,a,b,w,c):
+    d.line([a,b],fill=c,width=max(1,round(w)))
+    r=w/2
+    for x,y in (a,b):d.ellipse((x-r,y-r,x+r,y+r),fill=c)
+def poly(d,pts,fill):d.polygon(pts,fill=fill)
+@lru_cache(maxsize=1)
+def sky():
+    rows=np.zeros((H,W,3),np.uint8)
+    for y in range(H):
+        q=sat(y/GROUND)
+        c=mix(NAVY,(56,43,70),q**2.0)
+        rows[y,:,:]=c
+    im=Image.fromarray(rows)
+    d=ImageDraw.Draw(im);rnd=random.Random(937)
+    for i in range(95):
+        x=rnd.randint(0,W-1);y=rnd.randint(30,590)
+        c=mix((16,19,33),(82,86,108),rnd.random()**4)
+        d.point((x,y),fill=c)
+    glow=Image.new("RGBA",(W,H));g=ImageDraw.Draw(glow)
+    mx,my=504,254
+    g.ellipse((mx-39,my-39,mx+39,my+39),fill=(170,178,210,27))
+    im=Image.alpha_composite(im.convert("RGBA"),glow.filter(ImageFilter.GaussianBlur(13)))
+    d=ImageDraw.Draw(im)
+    d.ellipse((mx-22,my-22,mx+22,my+22),fill=(190,191,187,255))
+    # Procedural crater markings clipped to disk.
+    moon=Image.new("RGBA",(44,44));md=ImageDraw.Draw(moon);md.ellipse((0,0,43,43),fill=(204,204,193,255))
+    for i in range(32):
+        x=rnd.randrange(4,40);y=rnd.randrange(4,40);r=rnd.randrange(2,8)
+        if (x-22)**2+(y-22)**2<(19-r)**2:md.ellipse((x-r,y-r,x+r,y+r),fill=(155+r*3,159+r*3,158+r*3,130))
+    im.alpha_composite(moon,(mx-22,my-22));return im
+@lru_cache(maxsize=1)
+def skyline():
+    im=Image.new("RGBA",(W,H));d=ImageDraw.Draw(im);rnd=random.Random(110)
+    # Layered shore; distant buildings are narrow and do not compete with rocket.
+    for layer in range(3):
+        base=740+layer*20
+        x=-8
+        while x<W+15:
+            bw=rnd.randint(8,26);bh=rnd.randint(28,125)+round(21*math.sin(x*.013))
+            bh=max(19,bh);top=base-bh
+            color=mix((27,27,45),(13,17,28),layer/2)
+            d.rectangle((x,top,x+bw,base),fill=(*color,255))
+            if rnd.random()<.22:d.line((x+bw*.65,top,x+bw*.65,top-rnd.randint(4,19)),fill=(*color,255),width=1)
+            for yy in range(top+6,base-4,7):
+                for xx in range(x+3,x+bw-2,5):
+                    if rnd.random()<(.21+.04*layer):
+                        cc=rnd.choice([(73,66,64),(91,80,58),(46,53,72),(53,58,74)])
+                        d.rectangle((xx,yy,xx+1,yy+2),fill=(*cc,230))
+            x+=bw+rnd.randint(1,4)
+    d.rectangle((0,780,W,GROUND),fill=(18,21,32,255))
+    for yy in (783,804,833,861):d.line((0,yy,W,yy),fill=(35,37,50,255),width=1)
+    for x in [22,76,641,697]:
+        d.line((x,GROUND,x,750),fill=(68,70,85,255),width=2)
+        d.rounded_rectangle((x-9,749,x+9,756),radius=2,fill=(95,99,112,255))
+        for j in (-5,0,5):d.rectangle((x+j-1,751,x+j+1,754),fill=(226,225,205,255))
+    for i in range(17):
+        x=rnd.randrange(W);y=rnd.randrange(789,851)
+        d.ellipse((x-1,y-1,x+1,y+1),fill=(144,104,51,255))
+    return im
+def base_world():
+    im=sky().copy();im.alpha_composite(skyline())
+    a=np.asarray(im).copy()
+    for y in range(GROUND,H):
+        q=(y-GROUND)/(H-GROUND)
+        a[y,:,:3]=mix((22,24,37),(6,8,16),q);a[y,:,3]=255
+    im=Image.fromarray(a)
+    d=ImageDraw.Draw(im);d.line((0,GROUND,W,GROUND),fill=(72,74,90,255),width=2)
+    return im
+def layer():return Image.new("RGBA",(W,H))
+def reflect(im,objects,gain=.56):
+    arr=np.asarray(objects).copy();out=np.zeros_like(arr)
+    n=min(GROUND,H-GROUND)
+    out[GROUND:GROUND+n]=arr[GROUND-n:GROUND][::-1]
+    fade=np.linspace(gain,.035,n)**1.15
+    out[GROUND:GROUND+n,:,3]=(out[GROUND:GROUND+n,:,3]*fade[:,None]).astype(np.uint8)
+    refl=Image.fromarray(out)
+    im.alpha_composite(refl.filter(ImageFilter.GaussianBlur(.6)))
+def tower(d,x=184,top=329,bottom=GROUND-7):
+    l=x-41;r=x+41; steel=(103,108,125,255);dim=(48,54,72,255);hi=(153,157,167,255)
+    for xx in (l-5,l,r,r+5):
+        d.line((xx,top,xx,bottom),fill=dim if xx in (l-5,r+5) else steel,width=2)
+    y=top
+    while y<bottom-4:
+        z=min(y+71,bottom)
+        d.line((l,y,r,z),fill=steel,width=2);d.line((r,y,l,z),fill=dim,width=2)
+        d.line((l,y,r,y),fill=hi,width=2);d.line((l,z,r,z),fill=steel,width=2)
+        for xx in (l,r):d.ellipse((xx-2,y-2,xx+2,y+2),fill=hi)
+        y=z
+    for y in (top+114,top+258,bottom-79):
+        d.rectangle((l-17,y,r+17,y+6),fill=(133,106,54,255))
+        d.line((l-17,y-28,l-17,y),fill=steel,width=2);d.line((r+17,y-28,r+17,y),fill=steel,width=2);d.line((l-17,y-28,r+17,y-28),fill=steel,width=2)
+        for xx in range(l-17,r+18,13):d.line((xx,y-28,xx,y),fill=dim,width=1)
+    d.line((x,top-35,x,top+12),fill=AMBER,width=3)
+    d.ellipse((x-3,top-40,x+3,top-34),fill=(255,204,108,255))
+    # A narrow access ladder, cable, retracting arm and counterweight.
+    for xx in (l+10,l+24):d.line((xx,top+12,xx,bottom-5),fill=(134,138,152,255),width=1)
+    for y in range(top+15,bottom,13):d.line((l+10,y,l+24,y),fill=(108,113,129,255),width=1)
+    d.line((r+6,top+72,340,top+72),fill=steel,width=3)
+    d.line((r+6,top+72,304,top+119),fill=dim,width=2)
+    d.line((339,top+72,339,top+130),fill=steel,width=1)
+    d.rectangle((335,top+130,343,top+139),fill=AMBER)
+    d.rectangle((l-12,bottom-4,r+12,bottom+7),fill=(73,76,91,255))
+def equipment(d):
+    d.rounded_rectangle((97,820,148,859),radius=3,fill=(61,66,79,255),outline=(110,116,128,255),width=1)
+    d.rectangle((103,824,139,836),fill=(35,40,52,255))
+    for i in range(3):d.ellipse((107+i*10,829,110+i*10,832),fill=AMBER if i==0 else (90,155,136,255))
+    d.rectangle((120,843,145,858),fill=(145,80,48,255));d.rectangle((123,841,142,845),fill=(186,131,73,255))
+    d.rounded_rectangle((495,820,536,859),radius=2,fill=(73,77,87,255),outline=(116,120,130,255))
+    d.rectangle((501,825,529,835),fill=(23,37,46,255));d.line((506,832,512,828,517,832,523,827),fill=(105,200,167,255),width=1)
+    d.line((507,859,507,864),fill=(35,39,48,255),width=3);d.line((529,859,529,864),fill=(35,39,48,255),width=3)
+    d.rectangle((247,855,468,864),fill=(54,57,69,255))
+    for x in range(247,461,19):poly(d,[(x,855),(x+9,855),(x+4,864),(x-5,864)],(203,157,61,255))
+    d.line((250,851,467,851),fill=(106,111,126,255),width=2)
+    for x in (247,468):d.rectangle((x-5,844,x+5,856),fill=(73,75,89,255))
+def person(d,x,y,scale=1,pose="watch",phase=0,mirror=1):
+    # World-space feet are planted. All joints are continuous 2D geometry.
+    s=scale;w=3.5*s
+    def p(a,b):return (x+a*s*mirror,y-b*s)
+    bob=.8*math.sin(phase)
+    hip=p(0,34);chest=p(0,58+bob);neck=p(0,65+bob)
+    head=p(-1 if pose=="sad" else 0,76+bob)
+    if pose=="sad":chest=p(-5,54);neck=p(-8,59);head=p(-11,69)
+    if pose=="work":chest=p(7,53);neck=p(12,61);head=p(13,71)
+    capsule(d,hip,neck,w,WHITE)
+    for sg in (-1,1):
+        knee=p(sg*10,18);foot=p(sg*12,2)
+        capsule(d,hip,knee,w*.88,WHITE);capsule(d,knee,foot,w*.80,WHITE)
+        capsule(d,foot,p(sg*12+5*mirror,2),w*.72,WHITE)
+    for sg in (-1,1):
+        shoulder=p(sg*3,58 if pose!="sad" else 53)
+        if pose=="cheer":elbow=p(sg*19,72);hand=p(sg*29,85+3*math.sin(phase+sg))
+        elif pose=="work":elbow=p(sg*11+9,44);hand=p(sg*8+22,47+3*math.sin(phase+sg))
+        elif pose=="sad":elbow=p(sg*10-5,40);hand=p(sg*8-4,24)
+        else:elbow=p(sg*13,47);hand=p(sg*19,42+(10+3*math.sin(phase) if sg==1 else -11))
+        capsule(d,shoulder,elbow,w*.83,WHITE);capsule(d,elbow,hand,w*.72,WHITE)
+    rr=9.4*s;d.ellipse((head[0]-rr,head[1]-rr,head[0]+rr,head[1]+rr),fill=WHITE)
+@lru_cache(maxsize=24)
+def rocket_sprite(part,number):
+    # Stylized Falcon 1, same family across all four attempts. 2D shading.
+    h={"full":385,"upper":126,"lower":261}[part];w=52
+    im=Image.new("RGBA",(w+8,h+12));d=ImageDraw.Draw(im);cx=(w+8)/2
+    top=5;bottom=h+4;left=9;right=w-1
+    shape=Image.new("L",im.size);sd=ImageDraw.Draw(shape)
+    if part in ("full","upper"):
+        pts=[(left,bottom),(left,top+40),(left+3,top+24),(cx-7,top+7),(cx,top),(cx+7,top+7),(right-3,top+24),(right,top+40),(right,bottom)]
+    else:pts=[(left,top),(right,top),(right,bottom),(left,bottom)]
+    sd.polygon(pts,fill=255)
+    col=Image.new("RGBA",im.size);cd=ImageDraw.Draw(col)
+    stops=[(0,(101,110,126)),(.14,(170,178,190)),(.38,(247,248,248)),(.57,(220,224,230)),(.82,(173,183,197)),(1,(85,94,111))]
+    for xx in range(left,right+1):
+        u=(xx-left)/(right-left)
+        for (a,c),(b,e) in zip(stops,stops[1:]):
+            if a<=u<=b:cc=mix(c,e,(u-a)/(b-a));break
+        cd.line((xx,0,xx,h+11),fill=(*cc,255),width=1)
+    im.paste(col,(0,0),shape);d=ImageDraw.Draw(im)
+    if part=="full":
+        for y in (top+115,top+119,top+315):
+            d.rectangle((left,y,right,y+3),fill=(71,76,89,255))
+        d.rectangle((left,top+122,right,top+132),fill=(39,44,56,255))
+        d.rectangle((left+1,top+139,right-1,top+141),fill=(151,59,54,255))
+        txt(d,cx,top+184,"FALCON",8,(42,49,61,255));txt(d,cx,top+196,"1",12,(42,49,61,255))
+        txt(d,cx,top+247,f"{number:02d}",17,(35,41,53,255))
+    if part=="upper":
+        d.rectangle((left,bottom-15,right,bottom-8),fill=(42,47,58,255))
+    if part in ("full","lower"):
+        d.rectangle((left,bottom-22,right,bottom),fill=(65,71,83,255))
+        poly(d,[(cx-9,bottom),(cx+9,bottom),(cx+13,bottom+7),(cx-13,bottom+7)],(36,42,55,255))
+    return im
+def paste_rocket(im,x,base_y,scale=1,angle=0,number=1,part="full"):
+    s=rocket_sprite(part,number)
+    s=s.resize((max(1,round(s.width*scale)),max(1,round(s.height*scale))),Image.Resampling.LANCZOS)
+    # rotate about center, preserving world base point analytically.
+    dy=(s.height/2-5*scale)
+    cx=x+math.sin(angle)*dy;cy=base_y-math.cos(angle)*dy
+    if abs(angle)>.001:s=s.rotate(-math.degrees(angle),resample=Image.Resampling.BICUBIC,expand=True)
+    im.alpha_composite(s,(round(cx-s.width/2),round(cy-s.height/2)))
+def exhaust(im,x,y,angle,t,strength=1,scale=1):
+    d=ImageDraw.Draw(im);length=(65+11*math.sin(t*26)+5*math.sin(t*53))*strength*scale;wid=13*scale*strength
+    def p(a,b):return (x+a*math.cos(angle)-b*math.sin(angle),y+a*math.sin(angle)+b*math.cos(angle))
+    poly(d,[p(-wid,0),p(-wid*.68,length*.46),p(0,length),p(wid*.68,length*.46),p(wid,0)],(242,104,26,225))
+    poly(d,[p(-wid*.60,0),p(-wid*.29,length*.56),p(0,length*.83),p(wid*.29,length*.56),p(wid*.60,0)],(255,194,65,255))
+    poly(d,[p(-wid*.28,0),p(0,length*.62),p(wid*.28,0)],(255,250,212,255))
+def soft_clouds(im,points,blur=6):
+    cloud=layer();d=ImageDraw.Draw(cloud)
+    for x,y,rx,ry,alpha in points:
+        if rx<1 or ry<1:continue
+        d.ellipse((x-rx,y-ry,x+rx,y+ry),fill=(187,190,201,int(max(0,min(220,alpha)))))
+    im.alpha_composite(cloud.filter(ImageFilter.GaussianBlur(blur)))
+def glow(im,x,y,r,alpha=65,color=(255,157,52)):
+    g=layer();d=ImageDraw.Draw(g);d.ellipse((x-r,y-r,x+r,y+r),fill=(*color,int(alpha)))
+    im.alpha_composite(g.filter(ImageFilter.GaussianBlur(r*.55)))
+def hud(im,f,title,sub,failed,success=False,active=0,hook=False,end=False):
+    d=ImageDraw.Draw(im);center=340
+    # Compact original mark, not a channel name or official company branding.
+    d.rounded_rectangle((56,125,172,169),radius=4,fill=(10,13,24,225),outline=(75,78,97,255))
+    txt(d,66,145,"4TH",22,WHITE,"lm")
+    txt(d,118,145,"TRY",16,AMBER,"lm")
+    txt(d,center,192,"ELON MUSK  /  SPACEX",19,(175,183,202),bold=False)
+    size=min(34,int(550/max(1,len(title))/.58))
+    txt(d,center,231,title,size,WHITE)
+    d.line((105,260,575,260),fill=(81,85,104,255),width=1)
+    txt(d,center,283,sub,19,(202,209,223),bold=False)
+    for j in range(4):
+        x=219+j*64;y=318
+        c=RED if j<failed else GREEN if success and j==3 else AMBER if active==j+1 else (88,96,115)
+        d.rounded_rectangle((x,y,x+46,y+40),radius=4,fill=(14,18,29,242),outline=(*c,255),width=2)
+        if j<failed:
+            d.line((x+16,y+12,x+30,y+28),fill=c,width=3);d.line((x+30,y+12,x+16,y+28),fill=c,width=3)
+        elif success and j==3:
+            d.line((x+11,y+21,x+20,y+29,x+35,y+12),fill=c,width=3,joint="curve")
+        else:txt(d,x+23,y+20,f"{j+1:02d}",17,c)
+    # Ground action stays clean; no low caption behind Shorts UI.
+    if end:txt(d,340,1014,"THE FOURTH ATTEMPT",26,WHITE)
+def crop_camera(im,zoom=1,panx=0,pany=0):
+    # camera is an affine viewport; no 3D transforms.
+    if zoom==1 and abs(panx)<.001 and abs(pany)<.001:return im
+    # Zoom-out uses a flat background, never stretches the graphic.
+    out=sky().copy()
+    if zoom>=1:
+        sw=W/zoom;sh=H/zoom;cx=W/2+panx;cy=H/2+pany
+        l=max(0,min(W-sw,cx-sw/2));top=max(0,min(H-sh,cy-sh/2))
+        return im.crop((l,top,l+sw,top+sh)).resize((W,H),Image.Resampling.BICUBIC)
+    s=im.resize((round(W*zoom),round(H*zoom)),Image.Resampling.LANCZOS)
+    out.alpha_composite(s,(round((W-s.width)/2-panx),round((H-s.height)/2-pany)))
+    return out
+def stage_scene(f):
+    # Complete timeline: 1800 frames at 30 fps. All time-driven effects deterministic.
+    t=f/30;im=base_world();obj=layer();d=ImageDraw.Draw(obj)
+    tower(d);equipment(d)
+    number=1 if f<339 else 2 if f<561 else 3 if f<782 else 4
+    failed=0 if f<228 else 1 if f<450 else 2 if f<671 else 3
+    success=f>=1336
+    title="THREE FAILURES";sub="2006 — 2008  /  ONE BREAKTHROUGH"
+    pose="watch";rocket_on=True;rocket_base=854.;rx=357.;angle=0.;rs=1.
+    flight=False;fire=False;strength=1;lift=0.;elapsed=0;zoom=1.;panx=0;pany=0
+    # Return to original pad in each attempt. Smooth time functions avoid teleporting within shots.
+    if 118<=f<339:
+        elapsed=(f-118)/30;q=elapsed/3.67
+        title="FLIGHT 01";sub="MARCH 2006  /  FIRST ATTEMPT"
+        if f<228:
+            flight=True;fire=True;lift=345*ease(q);rx+=45*q*q;angle=.14*q
+        else:
+            v=(f-228)/110;title="FAILED 01";sub="LOST AFTER LIFTOFF";pose="sad"
+            if v<.66:
+                k=v/.66;flight=True;lift=345*(1-k*k);rx=402+235*k;angle=.14+1.5*k;fire=k<.47
+            else:rocket_on=False
+    elif 339<=f<561:
+        elapsed=(f-339)/30;q=elapsed/3.7
+        title="FLIGHT 02";sub="MARCH 2007  /  SECOND ATTEMPT"
+        if f<450:flight=True;fire=True;lift=550*ease(q);rx+=30*q*q;rs=1-.33*smooth(q)
+        else:
+            v=(f-450)/111;title="FAILED 02";sub="ORBIT NOT REACHED";pose="sad"
+            if v<.65:flight=True;fire=v<.18;lift=550+40*math.sin(v*4);rx=387+50*v;rs=.67-.30*v;angle=.15+1.0*v
+            else:rocket_on=False
+    elif 561<=f<782:
+        elapsed=(f-561)/30;q=elapsed/3.67
+        title="FLIGHT 03";sub="AUGUST 2008  /  THIRD ATTEMPT"
+        if f<671:flight=True;fire=True;lift=560*ease(q);rs=1-.40*smooth(q);rx+=20*q*q
+        else:
+            v=(f-671)/111;title="FAILED 03";sub="STAGE SEPARATION";pose="sad";rocket_on=False
+            if v<.75:
+                flight=True;lift=560;rs=.65
+                gap=43*math.sin(math.pi*sat(v/.64))
+                paste_rocket(obj,377+16*v,294-gap,rs,.04,3,"lower")
+                paste_rocket(obj,377+16*v,294-261*rs-2*gap,rs,-.10*v,3,"upper")
+                if .45<v<.67:glow(obj,377,294-261*rs,30,40)
+    elif 782<=f<882:
+        title="ONE MORE TRY.";sub="SEPTEMBER 28, 2008  /  FLIGHT 04";pose="work"
+        zoom=1+.035*smooth((f-782)/100)
+    elif 882<=f<1115:
+        elapsed=(f-882)/30;q=elapsed/(233/30)
+        title="FLIGHT 04" if f<1004 else "LIFTOFF"
+        sub="SEPTEMBER 28, 2008  /  FALCON 1"
+        flight=True;fire=True;strength=1.2
+        lift=620*smooth(q);rx+=16*q;rs=1-.55*smooth(q);pose="watch"
+    elif 1115<=f<1336:
+        # Dedicated clean high-altitude graphic replaces the pad at the stage transition.
+        return space_scene(f,False)
+    elif 1336<=f<1558:return space_scene(f,True)
+    elif 1558<=f:
+        rocket_on=False;pose="cheer";title="THREE FAILURES. ONE SUCCESS.";sub="SEPTEMBER 28, 2008  /  ORBIT ACHIEVED"
+        if f>=1668:title="ONE MORE TRY";sub="CHANGED EVERYTHING."
+        if f>=1773:title="THE FOURTH ATTEMPT";sub="2006 — 2008"
+        # Distant fading trail is a memory of the successful flight.
+        points=[(354+i*.65,850-i*7,5+i*.02,10,30*(1-i/95)) for i in range(95)]
+        soft_clouds(obj,points,4)
+    # Draw characters at fixed contacts; no rigid 3D rigs.
+    person(d,465,GROUND-3,1,pose,t*4,-1)
+    person(d,557,GROUND-3,.92,"work" if pose!="cheer" else "cheer",t*5,1)
+    person(d,114,GROUND-3,.86,"work" if pose=="work" else "watch",t*4.7,1)
+    if rocket_on:
+        rocket_base-=lift
+        if flight and fire:exhaust(obj,rx,rocket_base,angle,elapsed,strength,rs)
+        paste_rocket(obj,rx,rocket_base,rs,angle,number)
+    # Reflection is of the actual code-authored object layer, not reference pixels.
+    reflect(im,obj,.60);im.alpha_composite(obj)
+    if flight and fire:
+        q=sat(elapsed/2.1);rnd=random.Random(number*127)
+        # Coherent white trail connected to the nozzle; soft lobes avoid bead pattern.
+        pts=[]
+        for i in range(42):
+            u=i/41
+            yy=rocket_base+(GROUND-rocket_base)*u
+            xx=rx+(357-rx)*u
+            if yy>GROUND:continue
+            a=150*(.7+.3*u)
+            pts.append((xx+math.sin(u*13+elapsed*1.5)*3*u,yy,5+14*u,7+19*u,a))
+        for i in range(29):
+            aa=rnd.random()*math.pi*2;rr=(rnd.random()**.6)*(22+105*q)
+            pts.append((357+math.cos(aa)*rr,GROUND-12-rnd.random()*29*q,12+18*q,5+8*q,45+75*q))
+        soft_clouds(im,pts,5)
+        glow(im,rx,rocket_base+7,37*rs,76 if number==4 else 45)
+        glow(im,357,GROUND+3,70*q,38 if number==4 else 20)
+        # Sharp flame and vehicle remain above smoke, with separate background/foreground.
+        fg=layer()
+        exhaust(fg,rx,rocket_base,angle,elapsed,strength,rs)
+        paste_rocket(fg,rx,rocket_base,rs,angle,number)
+        im.alpha_composite(fg)
+    if 228<=f<339:
+        v=(f-228)/111
+        if .55<v<.83:
+            q=math.sin(math.pi*(v-.55)/.28)
+            glow(im,626,839,38+30*q,105*q)
+            soft_clouds(im,[(626+math.sin(i*1.9)*32,838-5*i,10+i,8+i,85*q) for i in range(9)],5)
+    im=crop_camera(im,zoom,panx,pany)
+    hud(im,f,title,sub,failed,success,number if not success else 0,end=f>=1773)
+    # A small nameplate anchored over the lead character in pad scenes.
+    if not flight and f<1336:
+        d=ImageDraw.Draw(im);d.rounded_rectangle((413,755,503,773),radius=2,fill=(9,12,22,235));txt(d,458,764,"ELON MUSK",10,WHITE)
+    return im.convert("RGB")
+def space_scene(f,orbit):
+    im=Image.new("RGBA",(W,H),(*NAVY,255));d=ImageDraw.Draw(im);rnd=random.Random(208)
+    for i in range(140):
+        x=rnd.randrange(W);y=rnd.randrange(H);v=rnd.randint(39,135)
+        d.ellipse((x,y,x+1,y+1),fill=(v,v+5,min(255,v+19),255))
+    u=sat((f-(1336 if orbit else 1115))/(222 if orbit else 221))
+    # Analytic curved Earth limb, no external image.
+    earth=layer();ed=ImageDraw.Draw(earth);cx=360;cy=1790 if orbit else 1880;r=1020
+    for rr in range(r,r-15,-1):
+        c=mix((97,168,220),(22,70,124),(r-rr)/15)
+        ed.ellipse((cx-rr,cy-rr,cx+rr,cy+rr),outline=(*c,255),width=2)
+    ed.ellipse((cx-r+15,cy-r+15,cx+r-15,cy+r-15),fill=(17,43,79,255))
+    # Simple planar land forms clipped into the Earth disk.
+    land=layer();ld=ImageDraw.Draw(land)
+    for i in range(11):
+        xx=rnd.randrange(-100,800);yy=rnd.randrange(920,1270);sx=rnd.randrange(28,140);sy=rnd.randrange(19,70)
+        pts=[(xx+math.cos(j*math.tau/11)*sx*(.65+rnd.random()*.35),yy+math.sin(j*math.tau/11)*sy*(.65+rnd.random()*.35)) for j in range(11)]
+        ld.polygon(pts,fill=(52,91,91,255))
+    mask=Image.new("L",(W,H));ImageDraw.Draw(mask).ellipse((cx-r+18,cy-r+18,cx+r-18,cy+r-18),fill=255)
+    land.putalpha(Image.fromarray((np.asarray(land.getchannel("A")).astype(np.uint16)*np.asarray(mask).astype(np.uint16)//255).astype(np.uint8)))
+    earth.alpha_composite(land);im.alpha_composite(earth)
+    obj=layer()
+    if orbit:
+        d=ImageDraw.Draw(obj)
+        pts=[(70+580*i/100,798-290*math.sin(math.pi*i/100)) for i in range(101)]
+        for i in range(0,100,4):d.line(pts[i:i+3],fill=(119,157,193,170),width=2)
+        x=180+320*u;y=798-290*math.sin(math.pi*(x-70)/580)
+        paste_rocket(obj,x,y,1.12,1.05,4,"upper")
+        glow(obj,x-42,y+16,18,32,(124,178,244))
+        title="ORBIT ACHIEVED";sub="SEPTEMBER 28, 2008  /  SUCCESS"
+    else:
+        y=720-110*u;x=350+45*u;gap=115*smooth(u)
+        paste_rocket(obj,x-gap*.40,y+132+gap,.85,-.32*smooth(u),4,"lower")
+        paste_rocket(obj,x+gap*.38,y-104-gap,.94,.20*smooth(u),4,"upper")
+        if u>.22:exhaust(obj,x+gap*.38,y-104-gap,.20*smooth(u),u*7,.6,.8)
+        title="STAGE SEPARATION";sub="FLIGHT 04  /  THE UPPER STAGE CONTINUES"
+    im.alpha_composite(obj);hud(im,f,title,sub,3,orbit,4 if not orbit else 0)
+    return im.convert("RGB")
+def render(f,width=720):
+    assert 0<=f<1800
+    im=stage_scene(f)
+    if width!=W:im=im.resize((width,width*16//9),Image.Resampling.LANCZOS)
+    return im
