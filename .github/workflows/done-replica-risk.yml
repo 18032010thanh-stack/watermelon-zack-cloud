@@ -1,4 +1,4 @@
-name: Done replica R05B native procedural FX gate
+name: Done replica R06 selective continuity gate
 on:
   push:
     branches: [done-is-better-replica-20261213]
@@ -9,7 +9,7 @@ permissions:
 jobs:
   evaluator:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -24,20 +24,17 @@ jobs:
           6709a66e328d02a5eb182fcf9dd715fbda1f1939c64aa3c944c458462c958b31  discipline-stair/render.py
           bb8bbd19b823bdc9d99dec29147511a59b03fbebc37fa3720aaff441d7aa1365  discipline-stair/stage.py
           LOCK
-          python3 -m py_compile done-replica/scene.py
-          PYTHONPATH=done-replica python3 - <<'PY'
-          import scene, json, hashlib
-          def check(f):
-              c,m=scene.assemble(f)
-              assert m['frame']==f and m['commands']>100
-              return hashlib.sha256(json.dumps(c.commands,sort_keys=True,allow_nan=False).encode()).hexdigest()
-          for f in range(1104):
-              a=check(f)
-              if f in (0,92,180,345,440,512,654,710,823,945,1050,1103):
-                  assert a==check(f)
-              if f%120==0: print('EVALUATOR_PASS',f,flush=True)
-          print('ALL_1104_EVALUATOR_PASS',flush=True)
-          PY
+          python3 -m py_compile done-replica/scene.py done-replica/verify_r06.py
+          git fetch --depth=1 --no-tags origin e3074db47c1c36eedca92efe9a4eecc00ec9264e
+          git show e3074db47c1c36eedca92efe9a4eecc00ec9264e:done-replica/scene.py > done-replica/_baseline_r05b.py
+          git show e3074db47c1c36eedca92efe9a4eecc00ec9264e:done-replica/native_fx.py | cmp - done-replica/native_fx.py
+          PYTHONPATH=done-replica python3 done-replica/verify_r06.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: done-r06-command-diff-attempt${{ github.run_attempt }}
+          path: r06_evidence/
+          if-no-files-found: error
+          retention-days: 14
   risk:
     needs: evaluator
     runs-on: ubuntu-24.04
@@ -48,13 +45,13 @@ jobs:
       matrix:
         include:
           - id: A
-            frames: '0,92,180'
+            frames: '244,250,266,345'
           - id: B
-            frames: '250,342,390'
+            frames: '489,513,640,654'
           - id: C
-            frames: '440,570,654'
+            frames: '803,835,855,859,877'
           - id: D
-            frames: '780,942,960,1050'
+            frames: '882,888,891,899,900,929'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -87,7 +84,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always() && !cancelled()
         with:
-          name: done-replica-r05b-risk-${{ matrix.id }}-attempt${{ github.run_attempt }}
+          name: done-replica-r06-risk-${{ matrix.id }}-attempt${{ github.run_attempt }}
           path: output/
           compression-level: 0
           if-no-files-found: error
@@ -101,12 +98,18 @@ jobs:
       max-parallel: 4
       matrix:
         include:
-          - id: parachute
-            start: 642
-            end: 672
-          - id: launch7
-            start: 930
-            end: 960
+          - id: cutoff4
+            start: 480
+            end: 510
+          - id: cutoff5
+            start: 635
+            end: 665
+          - id: assembly-lower
+            start: 853
+            end: 883
+          - id: assembly-dock
+            start: 878
+            end: 908
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -145,7 +148,7 @@ jobs:
           ffmpeg -v error -xerror -i "delivery/$CLIP.mp4" -f null -
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: done-r05b-motion-${{ matrix.id }}-attempt${{ github.run_attempt }}
+          name: done-r06-motion-${{ matrix.id }}-attempt${{ github.run_attempt }}
           path: delivery/
           if-no-files-found: error
           retention-days: 7
