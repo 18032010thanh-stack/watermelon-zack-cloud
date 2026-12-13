@@ -68,9 +68,9 @@ class Batch:
             pts=[];colors=[]
             for i in face:
                 x,ny,zz=self.v[i];y=-ny;d=max(0,ground-y)
-                pts.append((x,ground+d))
-                col=self.c[i];a=col[3]*gain*math.exp(-d/250)
-                colors.append((col[0]*.81,col[1]*.85,col[2]*.94,a))
+                pts.append((x+sin(d*.082+x*.019)*min(2.8,d*.014),ground+d))
+                col=self.c[i];a=col[3]*gain*math.exp(-d/680)
+                colors.append((col[0]*.82,col[1]*.85,col[2]*.90,a))
             # All source primitives above the floor. Clip reflected triangles to floor.
             if max(-self.v[i][1] for i in face)<=ground+.001:q.poly(pts,colors)
         return q
@@ -151,13 +151,13 @@ def ik(a,target,l1,l2,pole):
     elbow=(a[0]+ux*along-pole*uy*h,a[1]+uy*along+pole*ux*h)
     end=(a[0]+ux*reach,a[1]+uy*reach)
     return elbow,end,dist(end,target)
-def walk_feet(x0,x1,u,steps=4,ground=842):
+def walk_feet(x0,x1,u,steps=4,ground=842,scale=1.):
     """Each planted foot stays fixed in world space for its stance interval."""
     u=clamp(u);n=min(steps-1,int(u*steps));q=clamp(u*steps-n);step=(x1-x0)/steps
     placed=[x0-6,x0+6]
     for k in range(n):placed[k%2]=x0+(k+1.25)*step
     side=n%2;placed[side]=lerp(placed[side],x0+min(steps,n+1.25)*step,smooth(q))
-    return [(placed[i],ground-3.05-(10*sin(pi*q)**2 if i==side else 0)) for i in range(2)]
+    return [(placed[i],ground-4.65*scale-(10*scale*sin(pi*q)**2 if i==side else 0)) for i in range(2)]
 def actor(pic,name,x,ground=842,pose="stand",phase=0.,face=1,feet=None,hands=None,amount=1.,scale=1.,seat=None):
     """Fixed-length 2-link planar IK, authored contacts and rounded silhouette."""
     b=pic.batch(name,70)
@@ -166,33 +166,40 @@ def actor(pic,name,x,ground=842,pose="stand",phase=0.,face=1,feet=None,hands=Non
     if pose=="sit":hip=(x,seat if seat is not None else ground-44*scale);lean=5*face*scale
     if pose=="sad":hip=(x,ground-43*scale);lean=6*face*scale
     if pose=="work":hip=(x,ground-46*scale);lean=5*face*scale
+    if pose=="repair":hip=(x,ground-42*scale);lean=9*face*scale
+    if pose=="brace":hip=(x,ground-37*scale);lean=-7*face*scale
     if feet is None:
-        feet=[(x-11*scale,ground-3.05*scale),(x+12*scale,ground-3.05*scale)] if pose!="sit" else [(x+20*face*scale,ground-3.05*scale),(x+28*face*scale,ground-3.05*scale)]
+        feet=[(x-11*scale,ground-4.65*scale),(x+12*scale,ground-4.65*scale)] if pose!="sit" else [(x+20*face*scale,ground-4.65*scale),(x+28*face*scale,ground-4.65*scale)]
     # Lower pelvis if a planted foot would otherwise be out of reach.
     hy=max([hip[1]]+[p[1]-sqrt(max(1,(l1+l2-.1)**2-(p[0]-x)**2)) for p in feet])
     hip=(x,hy);shoulder=(x+lean,hy-42*scale);head=(shoulder[0]+face*(4 if pose=="sad" else 0)*scale,shoulder[1]-16*scale+(2*amount*sin(phase) if pose=="sit" else 0))
     if hands is None:
         if pose=="cheer":hands=[(shoulder[0]-26*scale,shoulder[1]-24*scale*amount),(shoulder[0]+26*scale,shoulder[1]-24*scale*amount)]
+        elif pose=="brace":hands=[(shoulder[0]-20*scale,shoulder[1]-16*scale),(shoulder[0]+18*scale,shoulder[1]-11*scale)]
         elif pose=="sad":hands=[(shoulder[0]-9*scale,shoulder[1]+33*scale),(shoulder[0]+15*scale,shoulder[1]+29*scale)]
         elif pose=="work":hands=[(shoulder[0]+face*29*scale,shoulder[1]+11*scale),(shoulder[0]+face*25*scale,shoulder[1]+19*scale)]
         else:hands=[(shoulder[0]-13*scale,shoulder[1]+30*scale),(shoulder[0]+15*scale,shoulder[1]+31*scale)]
+    # Continuous black contour and white strokes measured against the source.
+    def ink(points,w,col):
+        b.stroke(points,(w+2.1)*scale,(8,11,17));b.stroke(points,w*scale,col)
     # Back limbs first and a slightly dimmer ink for readability.
     for i in range(2):
         col=FAR if i==0 else WHITE
         knee,ankle,error=ik(hip,feet[i],l1,l2,face*(1 if pose=="sit" else (-1 if i==0 else 1)))
         assert error<.15,(name,"foot",error,hip,feet[i])
-        b.stroke([hip,knee,ankle,(ankle[0]+face*9*scale,ankle[1]+1*scale)],4.1*scale,col)
+        ink([hip,knee,ankle,(ankle[0]+face*9*scale,ankle[1]+1*scale)],5.2,col)
         pic.audit["limbs"].append({"actor":name,"leg":i,"lengths":[dist(hip,knee),dist(knee,ankle)],"target_error":error})
     for i in range(2):
         col=FAR if i==0 else WHITE
         elbow,hand,error=ik(shoulder,hands[i],u1,u2,(-1 if i==0 else 1)*face)
         if hands is not None:pic.audit["contacts"].append({"actor":name,"hand":i,"target":list(hands[i]),"actual":list(hand),"error":error})
         assert error<.2,(name,"hand",error,shoulder,hands[i])
-        b.stroke([shoulder,elbow,hand],3.8*scale,col)
+        ink([shoulder,elbow,hand],5.1,col)
         pic.audit["limbs"].append({"actor":name,"arm":i,"lengths":[dist(shoulder,elbow),dist(elbow,hand)]})
-    b.stroke([hip,(lerp(hip[0],shoulder[0],.45),lerp(hip[1],shoulder[1],.45)),shoulder,(head[0],head[1]+8*scale)],4.8*scale,WHITE)
+    ink([hip,(lerp(hip[0],shoulder[0],.45),lerp(hip[1],shoulder[1],.45)),shoulder,(head[0],head[1]+8*scale)],5.9,WHITE)
+    b.circle(*head,11.8*scale,12*scale,(8,11,17),n=40)
     b.circle(*head,10.6*scale,10.8*scale,WHITE,n=40)
-    pic.reflect(b,ground,.54)
+    pic.reflect(b,ground,.72)
     return {"head":head,"shoulder":shoulder,"hip":hip,"hands":hands,"feet":feet}
 def create_material(name,transparent):
     m=bpy.data.materials.new(name);m.use_nodes=True;n=m.node_tree.nodes;n.clear();l=m.node_tree.links
