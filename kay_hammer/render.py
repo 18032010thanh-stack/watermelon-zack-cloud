@@ -125,8 +125,8 @@ def movement(i,t):
     # A displacement-based gait phase uses stance anchors, not a constant-rate run loop.
     for (a,xa),(b,xb) in zip(p,p[1:]):
         if a<=t<=b:
-            sign=1 if xb>=xa else -1;return x,vel,abs(x-xa),sign
-    return x,vel,0,1
+            sign=1 if xb>=xa else -1;return x,vel,abs(x-xa),sign,abs(xb-xa)/(b-a)
+    return x,vel,0,1,0
 class Character:
     def __init__(self,i):
         self.i=i;self.c=COLORS[i];self.f=FAR[i];self.parts=[]
@@ -137,8 +137,8 @@ class Character:
         self.head=disk('head',0,0,r,self.c,19);self.houtline=disk('head outline',0,0,r+2,'#F7F7F3',18.95);self.houtline.hide_render=True
         self.parts=[v[0] for v in self.seg.values()]+list(self.out.values())+[self.head,self.houtline]
     def update(self,t,F):
-        i=self.i;x,v,dist,sgn=movement(i,t);speed=abs(v)
-        walk=clamp(speed/48);running=clamp((speed-95)/95)
+        i=self.i;x,v,dist,sgn,avg=movement(i,t);speed=abs(v)
+        walk=clamp(speed/35);running=clamp((speed-95)/95);gait=clamp((avg-55)/100)
         direction=sgn if speed>3 else ( -1 if i==0 and 36<t<38 else 1)
         hip_y=F+84+2*sin(dist/80*2*pi)*walk
         lean=direction*(4+13*running)*walk
@@ -173,7 +173,7 @@ class Character:
         hip=Vector((x,hip_y));shoulder=hip+Vector((70*sin(radians(lean)),70*cos(radians(lean))))
         head=shoulder+Vector((22*sin(radians(lean*.65)),22*cos(radians(lean*.65))))
         joints={}
-        stride=mix(87,136,running);stance=mix(.64,.49,running)
+        stride=mix(87,136,gait);stance=mix(.64,.49,gait)
         for j,prefix in enumerate(('near','far')):
             phase=(dist/stride+j*.5)%1
             if phase<stance:rx=(stance*.5-phase)*stride;lift=0
@@ -185,14 +185,21 @@ class Character:
                 q=climb*1.85+j*.5;u=q-floor(q)
                 rung=12+48*floor(q)+48*smooth((u-.58)/.42)
                 foot=Vector((x+(-9 if j==0 else 13),F+mix(4,rung,smooth(climb*12))))
-            knee,foot=ik(hip,foot,46,46,-direction if fall<.5 else direction)
+            knee,foot=ik(hip,foot,46,46,direction if fall<.5 else -direction)
             a=2*pi*phase;armx=-cos(a)*mix(18,33,running)*direction*walk
             wrist=shoulder+Vector((armx+direction*(12+9*crouch),-mix(72,45,running)+sin(a)*9*walk))
             if reach and j==0:wrist=Vector(reach)
             if carry and j==1:wrist=Vector((reach[0]-27,reach[1]-15))
             if climb>.001 and j==1:wrist=Vector((x-12,F+min(174,hip_y-F+52)))
             if fall>.05:wrist=Vector((shoulder.x-24*j+17, F+8+8*j))
-            elbow,wrist=ik(shoulder,wrist,43,42,direction if j==0 else -direction)
+            if (reach and j==0) or carry or climb>.001 or fall>.05:
+                elbow,wrist=ik(shoulder,wrist,43,42,direction if j==0 else -direction)
+            else:
+                # Free swing: elbow flexes forward, arms oppose the advancing leg.
+                aa=radians(direction*(-cos(a)*mix(24,45,running)*walk-3))
+                bb=aa+radians(direction*mix(19,79,running))
+                elbow=shoulder+Vector((43*sin(aa),-43*cos(aa)))
+                wrist=elbow+Vector((42*sin(bb),-42*cos(bb)))
             joints[prefix+'_thigh']=(hip,knee);joints[prefix+'_shin']=(knee,foot)
             joints[prefix+'_arm']=(shoulder,elbow);joints[prefix+'_fore']=(elbow,wrist)
         joints['torso']=(hip,shoulder)
@@ -227,7 +234,9 @@ class Lane:
         # Exit recessed doorway and amber lighting; no sourced textures.
         bevel('exit frame',894,F,104,223,'#454D55',2.3,6)
         rect('exit recess',907,F+3,78,211,'#12161B',2.6)
-        for j in range(12):rect('door glow',908+j*6.2,F+5,6.3,208,shade('#B9A77A',.10+.033*j),2.7)
+        for j in range(36):
+            u=j/35;v=.10+.45*(u**1.5)
+            rect('door glow',908+j*2.067,F+5,2.09,208,shade('#B9A77A',v),2.7)
         rect('exit threshold',905,F,83,3,'#AB9A70',2.8)
         text_obj('exit label','EXIT',920,F+226,13,'#BFB7A0',3,maxw=60)
         # Fixed press frame: columns, rail slots, rivets, grating, motor casing and warning plate.
@@ -266,11 +275,26 @@ class Lane:
             rect('vent rim',x,36,5,1,'#717B86',8.1)
         for x in (418,650):
             rect('slide shoe',x-5,7,10,42,'#67727E',7.8)
+        # Steel strike plate and angled ribs make the moving part readable even when retracted.
+        for x,sgn in [(434,1),(636,-1)]:
+            poly('reinforcing cheek',[(x-9,9),(x+9,9),(x+sgn*14,46),(x-sgn*5,46)],'#53606C',7.9)
+            poly('cheek bevel',[(x-9,9),(x-6,12),(x+sgn*14,46),(x+sgn*11,43)],'#7A8792',8.0)
+        rect('strike plate',420,0,229,4,'#9FA8AF',8.2)
+        for j in range(10):
+            x=434+j*20
+            poly('lower warning stripe',[(x,5),(x+10,5),(x+14,11),(x+4,11)],'#997239',8.3)
         self.hammer=parent_group('PRESS_HEAD_RIG',set(bpy.data.objects)-old)
         self.piston=rect('piston shaft',522,0,28,1,'#A0A9B3',6)
         self.piston_dark=rect('piston shadow',522,0,7,1,'#626C78',6.1)
         self.piston_hi=rect('piston highlight',545,0,3,1,'#D0D5DA',6.2)
         self.top=top
+        self.alerts=[]
+        for x in (406,656):
+            for j in range(5):
+                ob=rect('rail reflected alert',x-1+j*1.5,F+13,1.6,top-F-48,'#303942',6.6)
+                self.alerts.append((ob,j))
+        self.warning=disk('warning beacon',684,top-14,5.8,'#8A3728',7)
+        self.warning_core=disk('warning beacon core',684,top-14,2.9,'#D8623E',7.1)
         # Shadow pool under machine and impact fragments.
         self.shadow=disk('press floor shadow',534,F+5,121,'#10151B',4.7,sy=.055)
         self.fx=[segment('impact spark',12,2.4,'#F1AE60',14) for j in range(12)]
@@ -291,6 +315,12 @@ class Lane:
         a=F+c+55;b=self.top-31
         for ob in [self.piston,self.piston_dark,self.piston_hi]:ob.location.y=a;ob.scale.y=max(1,b-a)
         safe=c>225;self.light.color=rgba('#59AC82' if safe else '#E54931')
+        danger=clamp((215-c)/170)
+        self.warning.color=rgba((mix(.17,.64,danger),mix(.20,.18,danger),mix(.23,.10,danger)))
+        self.warning_core.color=rgba((mix(.24,.99,danger),mix(.33,.38,danger),mix(.31,.14,danger)))
+        for ob,j in self.alerts:
+            glow=danger*(1-j/5)*.75
+            ob.color=rgba((mix(.20,.68,glow),mix(.25,.27,glow),mix(.29,.17,glow)))
         l=curve([(0,0),(26.6,0),(28.35,1),(41.8,1)],t) if i==0 else 0
         place(self.lever,Vector((351,F+218)),Vector((351+20*cos(mix(1.1,-.65,l)),F+218+20*sin(mix(1.1,-.65,l)))),20)
         info=self.character.update(t,F)
@@ -342,7 +372,7 @@ def merge_static_geometry(lanes):
     dyn=set()
     for q in lanes:
         dyn.update(q.character.parts)
-        dyn.update(q.fx+q.dust+[q.light,q.lever,q.piston,q.piston_dark,q.piston_hi,q.bar1,q.bar2,q.probe,q.probe_face,q.flash])
+        dyn.update(q.fx+q.dust+[q.light,q.lever,q.piston,q.piston_dark,q.piston_hi,q.bar1,q.bar2,q.probe,q.probe_face,q.flash,q.warning,q.warning_core]+[a for a,j in q.alerts])
     bpy.context.view_layer.update()
     buckets={}
     for ob in list(bpy.context.scene.objects):
