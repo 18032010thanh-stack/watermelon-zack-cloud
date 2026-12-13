@@ -492,8 +492,8 @@ def reflect(c,commands,floor):
     if floor>=1920:return
     sorted_cmds=sorted(enumerate(commands),key=lambda q:(q[1]["layer"],q[0]))
     for j,q in sorted_cmds:
-        if q["kind"]=="text" or q["layer"]<0:continue
-        if 18<=q["layer"]<=21:continue
+        if q["kind"]=="text" or q["layer"]<0 or q["layer"]>=60:continue
+        if 18<=q["layer"]<21:continue
         p=dict(q);p["layer"]=-45+(q["layer"]+20)*.01+j*.0000001
         p["opacity"]=q["opacity"]*(.48 if q["layer"]>=21 else .34)
         if q["kind"] in ("poly","line"):
@@ -637,7 +637,8 @@ def assemble(frame):
     elif t>=29.85 and t<33.6 and top:
         labels.append((top[0],top[1]-35,"ACTION TAKER"))
     ppos,pp=pose_at(t,PERF)
-    pp={k:tuple(v) for k,v in (POSES["check"] if (int(t*2)%5 in (0,1) and pp is not POSES["recoil"]) else pp).items()}
+    check_weight=.47*(.5+.5*math.sin(t*2.7))
+    pp={k:lerp(v,POSES["check"][k],check_weight) for k,v in pp.items()}
     pp["near_hand"]=(pp["near_hand"][0]+1.5*math.sin(t*4),pp["near_hand"][1]+1.5*math.sin(t*3.2))
     labels.append(actor(b,ppos,pp,"PERFECTIONIST",flip=1,clip=True))
     reflect(c,list(c.commands[begin:]),2*fy)
