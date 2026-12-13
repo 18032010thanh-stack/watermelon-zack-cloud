@@ -1,0 +1,32 @@
+name: From Code to Mars - licensed music analysis
+on:
+  push:
+    branches: [from-code-to-mars-20261213]
+    paths: ['.github/workflows/from-code-to-mars-audio.yml', 'from_code_to_mars/analyze_audio.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  beat:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/from-code-to-mars-20261213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Acquire from official NCS download endpoint and analyze locally
+        shell: bash
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          curl -fLsS --max-time 35 --connect-timeout 10 'https://ncs.io/api/download/fearlessfunk' -o "$work/track.mp3"
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name,duration -of json "$work/track.mp3" > "$work/probe.json"
+          python3 from_code_to_mars/analyze_audio.py "$work/track.mp3" --out beat_candidates.json
+      - name: Publish only beat candidates, never music
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: MARS_BEAT_CANDIDATES
+          path: beat_candidates.json
+          retention-days: 7
