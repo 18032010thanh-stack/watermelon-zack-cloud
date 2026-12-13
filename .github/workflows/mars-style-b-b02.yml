@@ -9,7 +9,7 @@ permissions:
   actions: read
 concurrency:
   group: mars-style-b-b02
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   scene:
     if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/from-code-to-mars-style-b-20261214'
