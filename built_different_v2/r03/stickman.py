@@ -90,6 +90,13 @@ class Stickman:
         walk=clamp(walk);sit=clamp(sit);g=clamp(gesture);reaction=max(-1,min(1,reaction))
         # Coordinated hip/shoulder motion: restrained, not mechanical.
         hips=Vector((.018*walk*sin(phase),.015*walk,.739-.221*sit-.055*max(0,-reaction)+.014*walk*cos(phase*2)))
+        if feet_override is not None:
+            # Lower the pelvis when needed so a planted target stays within reach.
+            heights=[]
+            for side,sg in (("L",-1),("R",1)):
+                ank=Vector(feet_override[side]);dx=ank.x-(hips.x+sg*.010);dy=ank.y-hips.y
+                heights.append(ank.z+sqrt(max(.035,.727**2-dx*dx-dy*dy)))
+            hips.z=min(hips.z,min(heights))
         shoulder=hips+Vector((-.019*walk*sin(phase),-.026-.045*sit+.071*max(0,-reaction),.421-.025*max(0,-reaction)))
         middle=hips.lerp(shoulder,.54)+Vector((-.010*walk*sin(phase),.014,0))
         neck=shoulder+Vector((0,.014*look-.025*reaction,.146))
