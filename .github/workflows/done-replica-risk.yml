@@ -1,4 +1,4 @@
-name: Done replica R02 native risk gate
+name: Done replica R03 native risk gate
 on:
   push:
     branches: [done-is-better-replica-20261213]
@@ -48,13 +48,13 @@ jobs:
       matrix:
         include:
           - id: A
-            frames: '0,92,180'
+            frames: '0,87,92,172,180'
           - id: B
-            frames: '250,345,390'
+            frames: '250,342,345,390'
           - id: C
-            frames: '440,512,570,654'
+            frames: '440,512,513,570,601,654'
           - id: D
-            frames: '710,780,945,1050'
+            frames: '710,772,780,942,945,1050'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -87,7 +87,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always() && !cancelled()
         with:
-          name: done-replica-r02-risk-${{ matrix.id }}-attempt${{ github.run_attempt }}
+          name: done-replica-r03-risk-${{ matrix.id }}-attempt${{ github.run_attempt }}
           path: output/
           compression-level: 0
           if-no-files-found: error
