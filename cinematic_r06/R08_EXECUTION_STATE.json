@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "R08_USER_STOP_HELD_E_PREVIEW_RECOVERED_ALL_16_GROUPS_MIGRATION_BLOCKED",
+  "status": "R08_USER_RESUMED_ORIGINAL_ACCOUNT_E_CORRECTION_SOURCE_READY",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -179,7 +179,8 @@
       "evidence": "All 16 render groups success, 778 unique native frames attested by receipts, 600 sample frames and 266 targeted motion frames decoded. GitHub assemble job 151847102597 failed: FileNotFoundError ffprobe (not missing frames). Recovered locally with FFmpeg stream copy; all 600 original packet hashes preserved and exact PTS/DTS. Full 60s private Fearless Funk mux technical pass. User stop and migration block retained."
     },
     "E03": {
-      "status": "PENDING"
+      "status": "TARGETED_ART_REPAIR_SOURCE_READY_NATIVE_PROOF_PENDING",
+      "evidence": "User explicitly cancelled migration and resumed original GitHub account 18032010thanh-stack. Existing E preview 778/778 preserved. Candidate changes repair action timing/pose/camera, console typing/decision, payoff stride and contact snap, hero background fade. Independent predicted reach margins (407 actual evaluated control states) max arm fractions repair .907553, console .858184, payoff .962262; feet gap 38.2 world units and min heads separation 68.218. Actual integrated Python audit and native shader proof still required. FFmpeg assembly dependency repaired without triggering old E batch."
     },
     "F01": {
       "status": "PENDING"
@@ -1626,6 +1627,100 @@
           "Final recovered F360–364 shows limited torso/foot motion and small button action; F366–498 samples depict second launch/separation and engine cut, but full native motion of those samples is not proven."
         ],
         "limits": "Preview 10fps, not final or E artistic approval. Audio technical validation only; no listening QA. Original PNGs unavailable in E artifacts; PNG hash attestations from receipts, encoded bytes independently verified. No new dispatch or migration."
+      },
+      "e_targeted_repair": {
+        "status": "SOURCE_READY_NOT_VISUALLY_APPROVED",
+        "resumption": "User chose existing original account and cancelled migration; no account switch.",
+        "prior_preview_source": "e55f2a720808211ff36c71f653bf0c6aac298801",
+        "prior_run": 49332821055,
+        "candidate_code_head": "6e8599e7e5bdd968f39760191f5c38fd52cb7ec6",
+        "changed_render_blobs": {
+          "cinematic_r06/r08_direction.json": "19d437111092ade4d62f75b304825fefd2022d48",
+          "cinematic_r06/r08_repairs.py": "869a685480381d60afd68d389be30b25d953ba73",
+          "cinematic_r06/r08_console.py": "1319d2906bd676598791829965ffb66ddab458eb",
+          "cinematic_r06/r08_continuity_delta.py": "2ca39571c8018fd98bad32cdb8cffc960483b24b",
+          "cinematic_r06/r08_quality_story.py": "5c082f4fc851e5a89ed726ee9dca0cb29120ef3b"
+        },
+        "audit_blob": "f86717ee8a4d2c756dfcacda924f1ee6e4c530ca",
+        "assembly_workflow_blob": "a715506d5b09ada79aa284c64894ad3833a31f83",
+        "changed_ranges": [
+          [
+            327,
+            365
+          ],
+          [
+            530,
+            561
+          ],
+          [
+            745,
+            841
+          ],
+          [
+            1035,
+            1062
+          ],
+          [
+            1591,
+            1689
+          ]
+        ],
+        "proof_groups": [
+          {
+            "start": 327,
+            "end": 337,
+            "still": "327,331"
+          },
+          {
+            "start": 337,
+            "end": 347,
+            "still": "339"
+          },
+          {
+            "start": 347,
+            "end": 365,
+            "still": "355,364"
+          },
+          {
+            "start": 530,
+            "end": 561,
+            "still": "541,547"
+          },
+          {
+            "start": 745,
+            "end": 782,
+            "still": "765,769"
+          },
+          {
+            "start": 782,
+            "end": 841,
+            "still": "794,834"
+          },
+          {
+            "start": 1035,
+            "end": 1062,
+            "still": "1039,1054"
+          },
+          {
+            "start": 1591,
+            "end": 1625,
+            "still": "1602,1623"
+          },
+          {
+            "start": 1625,
+            "end": 1657,
+            "still": "1637,1640,1643"
+          },
+          {
+            "start": 1657,
+            "end": 1689,
+            "still": "1675"
+          }
+        ],
+        "motion_frames": 290,
+        "native_stills": 19,
+        "numeric_scope": "Independent equation evaluation with exact authored proposed contact trajectories, not actual integrated audit; release high-five adjusted to avoid F1641/F1642 overreach. Geometry shaders untested.",
+        "preserve": "F882=29.4s and F1640 exact contact; frozen planar kernel; narrative 1800 frames; original preview/receipts remain unchanged. No unrelated shot revision."
       }
     }
   },
@@ -1634,18 +1729,17 @@
     "B": "PASS_DATA_VALIDATION_NOT_VISUAL_APPROVAL",
     "C": "PASS_ACTUAL_1800_CONTROL_STATES_AND_22_GEOMETRY_BUILDS",
     "D": "ACCEPTED_FOR_INTEGRATION",
-    "E": "PENDING",
+    "E": "REPAIR_REQUIRED_TARGETED_CORRECTION_PENDING",
     "F": "PENDING",
     "G": "PENDING"
   },
   "next_tasks": [
-    "Preserve complete recovered E preview and all original artifact shards. Hold new render until explicit user instruction and resolution of account restriction.",
-    "If resumed on permitted account, fix actual E art issues (F1039, acting, camera) and ensure assemble job installs/verifies ffmpeg/ffprobe before joining; reuse unaffected render ranges.",
-    "Only after E visual/motion/audio acceptance, render final on permitted account."
+    "Dispatch once on original branch via existing bounded quality workflow with exactly 10 groups covering changed ranges (290 motion frames). Verify actual run ID, preflight and all native artifacts; do not repeat old E run.",
+    "Use corrected 30fps proof samples to replace only changed 10fps preview frames; retain exact original source provenance on unaffected samples and reencode review once. Do not claim unchanged packet preservation across reencoded preview.",
+    "Compare motion/contrast/pacing against EP01 and complete audio QA. Final release only after E visual acceptance. No competing Bridge render."
   ],
   "blockers": [
-    "Migration target account suspension remains unresolved. User stop retained; no new runs.",
-    "E art review not accepted; EP01 acting, F1039 transition and audio listening QA outstanding."
+    "Native E repair proof and integrated preflight pending; art and audio listening QA remain open. Migration restriction no longer relevant because migration cancelled; original account retained."
   ],
   "decisions": [
     "Preserve 60s/F882 and existing branch; no new repo.",
@@ -1659,7 +1753,8 @@
     "Prepare and test private exact frame-indexed audio mux while hero proof queued; code only committed, no raw audio/media published. Audio resampled to 48 kHz for integer sample alignment, original preset retained. No change to active visual source.",
     "Based on actual new proof, preserve crew in final settled pose through natural camera exit; isolate correction and prove during E, maintain original proof provenance. Add 18 unique frames to dormant E matrix, update HERO_SKY relative cost using new native measurements, keep 16 groups. Tested exact encoder/join with local non-production fixture; no new render dispatched.",
     "D04 completed proof accepted for integration after actual image inspection; integration SHA has sole verified render-source continuity fix; preserve distinct proof provenance. Balance E 16 groups using measured hero timings and exact minimax partition. No approval of final art yet.",
-    "User instructed stop and switch to lufyffwe. No further dispatch, preserve old artifacts, do not circumvent GitHub account suspension."
+    "User instructed stop and switch to lufyffwe. No further dispatch, preserve old artifacts, do not circumvent GitHub account suspension.",
+    "User explicitly cancelled migration, resume original account. Keep complete E recovery. EP01 timing improvements targeted to actual deficiencies, no new repo or unrelated assets. Limit proof to changed intervals and critical native stills, E repair acceptance pending."
   ],
   "new_render_dispatched": true,
   "plan_commit": "4332baf2d1d1451f4b24af953085a026b4baf8d8",
