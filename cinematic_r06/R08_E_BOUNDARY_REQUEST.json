@@ -1,0 +1,22 @@
+{
+  "source_revision": "3534b18e6799a4f21f049f99754126aadd2eb070",
+  "main_run_id": 49349795520,
+  "main_preflight": "SUCCESS_CONFIRMED",
+  "control_artifact_id": 16791170366,
+  "ranges": [
+    [
+      365,
+      370
+    ],
+    [
+      561,
+      566
+    ],
+    [
+      841,
+      844
+    ]
+  ],
+  "frames": 13,
+  "purpose": "Complete delayed-actor boundaries only; no re-render of main correction or original E"
+}
