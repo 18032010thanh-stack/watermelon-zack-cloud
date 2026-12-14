@@ -1,0 +1,692 @@
+{
+  "title": "THE BRIDGE",
+  "status": "PROVISIONAL_ORIGINAL_EP_NEXT_DIRECTION_NOT_RENDERED",
+  "reason": "User requested productive next-episode work while the current GitHub proof renders. Fictional subject chosen provisionally because no new reference/topic was supplied.",
+  "style": "Native Blender semantic 2.5D, EP01 authored action/contact, 2D stick figures, layered industrial night scenery, selective effects. No AI imagery, QMS2 or reference textures.",
+  "fps": 30,
+  "frames": 1080,
+  "duration_seconds": 36,
+  "width": 1440,
+  "height": 2560,
+  "logical": [
+    720,
+    1280
+  ],
+  "audio": {
+    "status": "UNSELECTED",
+    "rule": "Use supplied or rights-cleared track only; choose beat positions from actual waveform, no unauthorized reuse."
+  },
+  "world": {
+    "coordinate_system": "x right, y down, logical world units",
+    "left_deck_edge": [
+      310,
+      842
+    ],
+    "right_deck_edge": [
+      630,
+      842
+    ],
+    "intermediate_support": [
+      462,
+      842
+    ],
+    "near_depth": "foreground deck edge and characters",
+    "background": "painted gorge, muted skyline, distant water, atmospheric haze",
+    "art_rule": "Fictional stylized structure, not a real engineering construction guide."
+  },
+  "shots": [
+    {
+      "id": "REVEAL",
+      "range": [
+        0,
+        90
+      ],
+      "action": "Start on moving white hero, stop at gap, look toward stranded companion; wide reveal.",
+      "pose_keys": [
+        [
+          0,
+          "walk_contact"
+        ],
+        [
+          18,
+          "walk_pass"
+        ],
+        [
+          35,
+          "walk_contact"
+        ],
+        [
+          49,
+          "inspect"
+        ],
+        [
+          62,
+          "track_down"
+        ],
+        [
+          89,
+          "look_up"
+        ]
+      ],
+      "camera_keys": [
+        [
+          0,
+          "hero",
+          1.65
+        ],
+        [
+          35,
+          "hero",
+          1.6
+        ],
+        [
+          65,
+          "gap",
+          1.06
+        ],
+        [
+          89,
+          "gap",
+          1.02
+        ]
+      ],
+      "event_ids": [
+        "GAP_REVEALED"
+      ]
+    },
+    {
+      "id": "TEST",
+      "range": [
+        90,
+        190
+      ],
+      "action": "Reach toward loose board, test step; board tilts, visible slipping end. Hero withdraws to planted deck before it drops.",
+      "pose_keys": [
+        [
+          90,
+          "inspect"
+        ],
+        [
+          112,
+          "reach"
+        ],
+        [
+          129,
+          "anticipate"
+        ],
+        [
+          144,
+          "step_back"
+        ],
+        [
+          155,
+          "recoil"
+        ],
+        [
+          172,
+          "recover_low"
+        ],
+        [
+          189,
+          "recover"
+        ]
+      ],
+      "camera_keys": [
+        [
+          90,
+          "test_board",
+          1.55
+        ],
+        [
+          129,
+          "test_board",
+          1.65
+        ],
+        [
+          145,
+          "hero_board",
+          1.58
+        ],
+        [
+          189,
+          "hero",
+          1.72
+        ]
+      ],
+      "event_ids": [
+        "BOARD_TEST",
+        "BOARD_FALLS"
+      ]
+    },
+    {
+      "id": "RECOVER",
+      "range": [
+        190,
+        280
+      ],
+      "action": "Observe falling board in background, look at stacked replacement panel, turn and take two purposeful steps.",
+      "pose_keys": [
+        [
+          190,
+          "recover_low"
+        ],
+        [
+          208,
+          "track_down"
+        ],
+        [
+          222,
+          "recognize"
+        ],
+        [
+          242,
+          "walk_contact"
+        ],
+        [
+          260,
+          "walk_pass"
+        ],
+        [
+          279,
+          "inspect"
+        ]
+      ],
+      "camera_keys": [
+        [
+          190,
+          "hero",
+          1.7
+        ],
+        [
+          225,
+          "hero",
+          1.68
+        ],
+        [
+          260,
+          "panel",
+          1.52
+        ],
+        [
+          279,
+          "panel",
+          1.62
+        ]
+      ],
+      "event_ids": [
+        "NEW_ROUTE_FOUND"
+      ]
+    },
+    {
+      "id": "LIFT",
+      "range": [
+        280,
+        405
+      ],
+      "action": "Crouch, grasp actual prop anchors with both hands, lift and carry panel with planted steps. Panel follows hand-owned transform.",
+      "pose_keys": [
+        [
+          280,
+          "lift_low"
+        ],
+        [
+          303,
+          "lift_low"
+        ],
+        [
+          328,
+          "lift"
+        ],
+        [
+          350,
+          "walk_contact"
+        ],
+        [
+          372,
+          "walk_pass"
+        ],
+        [
+          392,
+          "seat_part"
+        ],
+        [
+          404,
+          "seat_part"
+        ]
+      ],
+      "camera_keys": [
+        [
+          280,
+          "panel_hero",
+          1.75
+        ],
+        [
+          328,
+          "panel_hero",
+          1.7
+        ],
+        [
+          372,
+          "panel_hero",
+          1.5
+        ],
+        [
+          404,
+          "first_span",
+          1.44
+        ]
+      ],
+      "event_ids": [
+        "PANEL_GRASP",
+        "PANEL_SEATED"
+      ]
+    },
+    {
+      "id": "CROSS_FIRST",
+      "range": [
+        405,
+        535
+      ],
+      "action": "Step onto first span, retain moving center of gravity, cross to intermediate platform, look ahead. Avoid repeated launch-like sequence.",
+      "pose_keys": [
+        [
+          405,
+          "inspect"
+        ],
+        [
+          425,
+          "walk_contact"
+        ],
+        [
+          448,
+          "walk_pass"
+        ],
+        [
+          471,
+          "walk_contact"
+        ],
+        [
+          494,
+          "walk_pass"
+        ],
+        [
+          520,
+          "anticipate"
+        ],
+        [
+          534,
+          "inspect"
+        ]
+      ],
+      "camera_keys": [
+        [
+          405,
+          "hero",
+          1.48
+        ],
+        [
+          448,
+          "hero",
+          1.42
+        ],
+        [
+          490,
+          "hero_gap",
+          1.15
+        ],
+        [
+          534,
+          "joint",
+          1.55
+        ]
+      ],
+      "event_ids": [
+        "FIRST_SPAN_CROSSED"
+      ]
+    },
+    {
+      "id": "LOCK",
+      "range": [
+        535,
+        685
+      ],
+      "action": "Close-up of loose stylized joint. Reach and turn its distinct latch, secure second panel, visibly confirm changed prop state; companion responds.",
+      "pose_keys": [
+        [
+          535,
+          "lock_prepare"
+        ],
+        [
+          559,
+          "lock_turn"
+        ],
+        [
+          584,
+          "lock_turn"
+        ],
+        [
+          610,
+          "lock_end"
+        ],
+        [
+          632,
+          "withdraw"
+        ],
+        [
+          659,
+          "confirm"
+        ],
+        [
+          684,
+          "look_up"
+        ]
+      ],
+      "camera_keys": [
+        [
+          535,
+          "joint",
+          1.95
+        ],
+        [
+          584,
+          "joint_hero",
+          1.95
+        ],
+        [
+          632,
+          "joint_hero",
+          1.7
+        ],
+        [
+          684,
+          "gap",
+          1.08
+        ]
+      ],
+      "event_ids": [
+        "LATCH_GRASP",
+        "SECOND_SPAN_LOCKED"
+      ]
+    },
+    {
+      "id": "FINAL_CROSS",
+      "range": [
+        685,
+        850
+      ],
+      "action": "Slow first step, then accelerate across span. Camera follows laterally, background shifts less; companion moves toward hero.",
+      "pose_keys": [
+        [
+          685,
+          "anticipate"
+        ],
+        [
+          710,
+          "walk_contact"
+        ],
+        [
+          730,
+          "walk_pass"
+        ],
+        [
+          748,
+          "walk_contact"
+        ],
+        [
+          768,
+          "walk_pass"
+        ],
+        [
+          786,
+          "walk_contact"
+        ],
+        [
+          803,
+          "walk_pass"
+        ],
+        [
+          828,
+          "recognize"
+        ],
+        [
+          849,
+          "settle"
+        ]
+      ],
+      "camera_keys": [
+        [
+          685,
+          "hero",
+          1.35
+        ],
+        [
+          730,
+          "hero",
+          1.34
+        ],
+        [
+          786,
+          "hero",
+          1.44
+        ],
+        [
+          828,
+          "both",
+          1.62
+        ],
+        [
+          849,
+          "both",
+          1.62
+        ]
+      ],
+      "event_ids": [
+        "SECOND_SPAN_CROSSED"
+      ]
+    },
+    {
+      "id": "PAYOFF",
+      "range": [
+        850,
+        980
+      ],
+      "action": "Separate two figures with readable silhouettes. Approach, actual palm contact at arm height, short contact accent, separate and settle.",
+      "pose_keys": [
+        [
+          850,
+          "recognize"
+        ],
+        [
+          872,
+          "approach"
+        ],
+        [
+          894,
+          "highfive_prepare"
+        ],
+        [
+          905,
+          "highfive"
+        ],
+        [
+          908,
+          "highfive_recoil"
+        ],
+        [
+          925,
+          "celebrate"
+        ],
+        [
+          951,
+          "settle"
+        ],
+        [
+          979,
+          "neutral"
+        ]
+      ],
+      "camera_keys": [
+        [
+          850,
+          "both",
+          1.55
+        ],
+        [
+          894,
+          "both",
+          1.68
+        ],
+        [
+          905,
+          "both",
+          1.7
+        ],
+        [
+          951,
+          "both",
+          1.5
+        ],
+        [
+          979,
+          "both",
+          1.35
+        ]
+      ],
+      "event_ids": [
+        "PALM_CONTACT",
+        "REUNION_VISIBLE"
+      ]
+    },
+    {
+      "id": "WIDE_END",
+      "range": [
+        980,
+        1080
+      ],
+      "action": "Both walk on with distinct gait; camera widens to completed route, one concise editorial line then fade.",
+      "pose_keys": [
+        [
+          980,
+          "walk_contact"
+        ],
+        [
+          1002,
+          "walk_pass"
+        ],
+        [
+          1024,
+          "walk_contact"
+        ],
+        [
+          1045,
+          "settle"
+        ],
+        [
+          1079,
+          "neutral"
+        ]
+      ],
+      "camera_keys": [
+        [
+          980,
+          "both",
+          1.35
+        ],
+        [
+          1024,
+          "gap",
+          1.02
+        ],
+        [
+          1079,
+          "gap",
+          0.92
+        ]
+      ],
+      "event_ids": [
+        "FADE"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "GAP_REVEALED",
+      "frame": 65,
+      "predicate": "gap_and_companion_in_frame"
+    },
+    {
+      "id": "BOARD_TEST",
+      "frame": 129,
+      "predicate": "actual_foot_contact_board"
+    },
+    {
+      "id": "BOARD_FALLS",
+      "frame": 155,
+      "predicate": "board_detached_after_actor_withdrawal"
+    },
+    {
+      "id": "NEW_ROUTE_FOUND",
+      "frame": 222,
+      "predicate": "actor_head_turn_toward_panel"
+    },
+    {
+      "id": "PANEL_GRASP",
+      "frame": 303,
+      "predicate": "both_hand_anchors_contact"
+    },
+    {
+      "id": "PANEL_SEATED",
+      "frame": 404,
+      "predicate": "panel_attached_to_support"
+    },
+    {
+      "id": "FIRST_SPAN_CROSSED",
+      "frame": 520,
+      "predicate": "both_feet_on_intermediate_platform"
+    },
+    {
+      "id": "LATCH_GRASP",
+      "frame": 559,
+      "predicate": "palm_contact_latch"
+    },
+    {
+      "id": "SECOND_SPAN_LOCKED",
+      "frame": 610,
+      "predicate": "visible_latch_closed"
+    },
+    {
+      "id": "SECOND_SPAN_CROSSED",
+      "frame": 828,
+      "predicate": "hero_feet_on_far_deck"
+    },
+    {
+      "id": "PALM_CONTACT",
+      "frame": 905,
+      "predicate": "actual_shared_palm_anchor_separated_body_silhouettes"
+    },
+    {
+      "id": "REUNION_VISIBLE",
+      "frame": 951,
+      "predicate": "actors_recovered_and_separated"
+    },
+    {
+      "id": "FADE",
+      "frame": 1050,
+      "predicate": "end_fade"
+    }
+  ],
+  "reusable": [
+    "semantic_2d/planar.py fixed length IK and native renderer",
+    "cinematic_r06/r08_actor.py authored pose solver after current visual validation",
+    "EP01 concept of event-owned contact and variable-speed root progress",
+    "R08 camera intent/fit and reflection logic after actual quality gate"
+  ],
+  "constraints": [
+    "No EP01 or R08 output copied as texture",
+    "Distinct meaningful props and motions, not repeated actions",
+    "Foot/hand anchor validation plus silhouette/occlusion review",
+    "No next-episode render while current proof needs runner",
+    "Do not call accepted or final without actual native proof"
+  ],
+  "gate": "This is independent provisional direction source only; topic and audio can change. Do not displace current R08."
+}
