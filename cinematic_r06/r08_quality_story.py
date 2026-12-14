@@ -189,9 +189,15 @@ def hero_scene(f,glyph,draw):
         hero_core(pic,state,f,G)
         base.airframe(pic,glyph,state,4,mirror=pic.view.bounds[3]>G and lift<137)
         if f<871:cue(pic,glyph,"FLIGHT 04","28 SEPTEMBER 2008",1-phase(f,857,871))
-    if f<1021:
-        draw_pose(pic,"Elon / hero clearance and look-up",f,248,G+23,1.16,1,track="hero",draw=draw)
-        draw_pose(pic,"Technical crew / hero delayed motion",f,575,G+12,1.02,-1,frame_offset=4,draw=draw)
+    # A shot-table boundary is not a visibility boundary. Continue the
+    # settled look-up pose after F1020 while the pad remains in view, then
+    # let the camera carry the crew naturally off screen. The conservative
+    # bound is above the entire world-space head/limb extent of both actors.
+    # Evaluating the final ascent pose also preserves planted foot tracks.
+    if f<1021 or pic.view.bounds[3]>G-180:
+        crew_frame=min(f,1020)
+        draw_pose(pic,"Elon / hero clearance and look-up",crew_frame,248,G+23,1.16,1,track="hero",draw=draw)
+        draw_pose(pic,"Technical crew / hero delayed motion",crew_frame,575,G+12,1.02,-1,frame_offset=4,draw=draw)
     if draw:fx.light_receivers(pic,(392,G-12),power)
     pic.audit["event"]={"scene":shot_at(f)["id"],"rocket":state,"hero_projected_height":442*state["scale"]*pic.view.zoom,
                         "ignition_frame":882}
