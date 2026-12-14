@@ -44,7 +44,7 @@ def lift(n):
     rest=[sh+V(-32,-62),sh+V(10,-66)]
     wrists=[mix(rest[i],grips[i],g) for i in range(2)]
     if n>150:wrists=[mix(V(435,222)+V(37,-7 if i==0 else 7),rest[i],smooth((n-150)/12)) for i in range(2)]
-    p=assemble(h,ang,ha,[V(520,R),V(550,R)],wrists,-1,[1,1],-1)
+    p=assemble(h,ang,ha,[V(528,R),V(550,R)],wrists,-1,[1,1],-1)
     return p,{'crate':list(c),'grips':[list(v) for v in grips],'held':38<=n<=150,'feet':['near','far']}
 HITS=[(25,38,42,65,0,169,5),(80,94,98,120,1,183,8),(145,157,161,183,0,162,6),(205,217,221,245,1,179,10)]
 def punch(n):
@@ -146,7 +146,7 @@ def stage():
     text('footer','TECHNICAL STUDY / NO SOURCE FRAME GEOMETRY / 60 FPS',35,90,21,'#AAB2BE',20)
     return s,rigs,crate,wall,left,right
 def audit(s,rows):
-    minfloor=1e9;maxlen=0.;maxlock=0.;maxgrip=0.;wallgap=1e9;crate_gap=1e9;maxwallhit=0.;maxcable=0.;anchor_error=0.;seam_error=0.;final_gap=0.;prev={}
+    minfloor=1e9;maxlen=0.;maxlock=0.;maxgrip=0.;wallgap=1e9;crate_gap=1e9;maxwallhit=0.;maxcable=0.;anchor_error=0.;seam_error=0.;final_gap=0.;cable_floor=1e9;max_segment_join=0.;max_cable_path_grip=0.;crate_floor=1e9;prev={}
     for n,row in enumerate(rows):
         s.frame_set(n+1);bpy.context.view_layer.update()
         for i,name in enumerate(NAMES):
@@ -172,6 +172,8 @@ def audit(s,rows):
                     def gap(v):return math.hypot(max(cx-37-v.x,0,v.x-cx-37),max(cy-28-v.y,0,v.y-cy-28))
                     margin=min(gap(mix(p,q,j/40)) for j in range(41))-rad0-(q-p).length/80
                     crate_gap=min(crate_gap,margin*S)
+            if i==0:
+                crate_floor=min(crate_floor,xy('CTL_crate').y-O.y-28*S)
             if i==0 and r['held']:
                 for side in SIDES:maxgrip=max(maxgrip,(xy(pref+side+'_wrist')-xy('CTL_crate_grip_'+side)).length)
             if i==1:
@@ -179,16 +181,31 @@ def audit(s,rows):
             if i==2:
                 if r['held']:
                     for j,side in enumerate(SIDES):maxcable=max(maxcable,(xy(pref+side+'_wrist')-world(2,r['grips'][j])).length)
+                # Verify the actual persisted segment endpoints and lower edge against the floor.
+                path_points=[]
+                for chain in ('CABLE_FREE','CABLE_ANCHORED'):
+                    for j in range(SEG):
+                        o=bpy.data.objects[chain+'_segment_'+str(j)]
+                        v=o.matrix_world@Vector((1,0,0));start=xy(chain+'_joint_'+str(j));end_joint=xy(chain+'_joint_'+str(j+1))
+                        max_segment_join=max(max_segment_join,(xy(o.name)-start).length,(V(v.x,v.y)-end_joint).length)
+                        cable_floor=min(cable_floor,start.y-O.y-CABLE_W*S/2,end_joint.y-O.y-CABLE_W*S/2)
+                        if chain=='CABLE_FREE':path_points.append((start,end_joint))
+                if r['held']:
+                    for side in SIDES:
+                        wrist=xy(pref+side+'_wrist');dd=1e9
+                        for a0,b0 in path_points:
+                            d=b0-a0;t=max(0.,min(1.,(wrist-a0).dot(d)/d.length_squared));dd=min(dd,(wrist-a0-d*t).length)
+                        max_cable_path_grip=max(max_cable_path_grip,dd)
                 # Verify persisted cable endpoints rather than only authored equations.
                 a=xy('CABLE_FREE_joint_'+str(SEG));b=xy('CABLE_ANCHORED_joint_0')
                 end=xy('CABLE_ANCHORED_joint_'+str(SEG));anchor_error=max(anchor_error,(end-world(2,ANCHOR)).length)
                 if n<=SNAP:seam_error=max(seam_error,(a-b).length)
                 if n==N-1:final_gap=(a-b).length
-    assert max(maxlen,maxlock,maxgrip,maxwallhit,maxcable,anchor_error,seam_error)<.005,(maxlen,maxlock,maxgrip,maxwallhit,maxcable,anchor_error,seam_error)
-    assert minfloor>-.005 and wallgap>-.005 and crate_gap>-.005 and final_gap>20,(minfloor,wallgap,crate_gap,final_gap)
+    assert max(maxlen,maxlock,maxgrip,maxwallhit,maxcable,anchor_error,seam_error,max_segment_join)<.005,(maxlen,maxlock,maxgrip,maxwallhit,maxcable,anchor_error,seam_error)
+    assert minfloor>-.005 and wallgap>-.005 and crate_gap>-.005 and cable_floor>-.005 and crate_floor>-.005 and max_cable_path_grip<.5 and final_gap>20,(minfloor,wallgap,crate_gap,final_gap)
     return {'min_body_floor_margin_px':minfloor,'max_segment_length_error_px':maxlen,'max_locked_support_drift_px':maxlock,
       'max_crate_grip_error_px':maxgrip,'min_crate_body_clearance_px':crate_gap,'min_wall_clearance_px':wallgap,'max_punch_contact_error_px':maxwallhit,
-      'max_cable_grip_error_px':maxcable,'max_cable_anchor_error_px':anchor_error,'pre_snap_seam_error_px':seam_error,'final_split_gap_px':final_gap}
+      'max_cable_grip_error_px':maxcable,'max_cable_anchor_error_px':anchor_error,'pre_snap_seam_error_px':seam_error,'final_split_gap_px':final_gap,'minimum_cable_floor_margin_px':cable_floor,'maximum_segment_join_error_px':max_segment_join,'max_wrist_to_cable_path_px':max_cable_path_grip,'minimum_crate_floor_margin_px':crate_floor}
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);a=ap.parse_args(sys.argv[sys.argv.index('--')+1:]);out=Path(a.out).resolve();out.mkdir(parents=True,exist_ok=True)
     bpy.context.preferences.edit.keyframe_new_interpolation_type='LINEAR'
