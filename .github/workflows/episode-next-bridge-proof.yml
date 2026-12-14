@@ -36,12 +36,14 @@ jobs:
     timeout-minutes: 50
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 6
       matrix:
         include:
           - {shot: TEST, start: 124, end: 165, still: '35,65,129,155,172'}
           - {shot: LIFT, start: 298, end: 329, still: '303,328,392,404,490'}
-          - {shot: LOCK, start: 559, end: 589, still: '559,584,610,739,828'}
+          - {shot: LOCK, start: 559, end: 589, still: '559,584,610,739'}
+          - {shot: BOARD_EXIT, start: 184, end: 204, still: '190,208,229'}
+          - {shot: CROSS_PACE, start: 790, end: 829, still: '790,808,828'}
           - {shot: END, start: 894, end: 916, still: '894,905,908,951,1024'}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
