@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "R08_D04_HERO_COLUMN_PARTIAL_VERIFIED_CREW_CONTINUITY_FIXED_E_TOOLS_TESTED",
+  "status": "R08_D04_ACCEPTED_FOR_INTEGRATION_E_READY",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -167,15 +167,16 @@
       "evidence": "All eight 30fps shards and complete A191+B180 decoded and inspected at actual sampled frames. A and B private music review files assembled; no claim of real-time perceptual listening. Actual full proof artistically not accepted; relevant changed ranges re-dispatched only."
     },
     "D04": {
-      "status": "IN_PROGRESS_HERO_PROOF_2_OF_3_GROUPS_VERIFIED",
-      "evidence": "Run 49319950427, locked source 48482cecfa09112be0aa461615eb81d0d9c2f88b: configure success; two of three render groups success, 8/12 native and 32/62 motion checked against prior proof and actual event-matched Done frames. Connected plume improves high-altitude silhouette; round amber halo gone. Ignition timing preserved; ground light and soft cloud are less emphatic than Done. F1021 crew incorrectly disappears while apron visible. Isolated continuity correction committed e55f2a720808211ff36c71f653bf0c6aac298801, not part of running source or rendered yet. Remaining HERO 956–985 group in progress. No art approval."
+      "status": "ACCEPTED_FOR_INTEGRATION_NOT_FINAL_VISUAL_APPROVAL",
+      "evidence": "Completed 49319950427, all 3/3 groups success; exact 12 native images/62 motion frames reviewed. Final group native 16777280768 F936/960/985/1020 and motion 16775253094 F956–985 verified against receipt, prior same frames and event-matched Done. Coherent nozzle-connected ivory column, no broad amber optical halo, no visible detached segments across 30 reviewed frames. Remaining difference: softer cloud structure, weaker acceleration/reveal and human-led timing than EP01/Done; evaluate whole-story in E. Isolated F1021 crew continuity fix exact diff verified, integration source e55f2a720808211ff36c71f653bf0c6aac298801 not yet visually rendered. No final/user approval implied."
     },
     "E01": {
-      "status": "PENDING"
+      "status": "INTEGRATION_SOURCE_LOCKED_PREFLIGHT_PENDING",
+      "evidence": "Exact source e55f2a720808211ff36c71f653bf0c6aac298801 selected for E. Compared against proof source; sole existing render-source diff verified as crew continuation through natural camera exit. Existing E workflow checks exact source, frozen planar kernel, full integrated audit before rendering."
     },
     "E02": {
-      "status": "DORMANT_MATRIX_EXPANDED_ENCODER_JOIN_LOCAL_FIXTURE_PASS",
-      "evidence": "16 groups, 600 10fps timeline samples, targeted 30fps proof including first repair, payoff approach and crew exit F1018–1044; 778 unique frames; matrix commit 63340ae970d2871e89f198ec8f182e078ee8e9a3. Actual GitHub workflow remains dormant. Exact encoder/join Git blobs validated locally on explicitly test-only repeated decoded proof frames: 2 independently encoded 300-frame shards plus 9/6 proof frames, joined 600/600 payloads unchanged, exact PTS/DTS, full decode, missing-shard rejection. Not actual project preview."
+      "status": "READY_FOR_GATED_DISPATCH",
+      "evidence": "778 unique preview/proof frames, 600 10fps samples, 16 minimax-balanced standard-runner groups. Matrix commit 599966a120b62a34181625f714405a474235f6ca; relative max load 922 vs previous 1038. No runtime ETA. Local encoder/join technical fixture passed; actual workflow not yet dispatched."
     },
     "E03": {
       "status": "PENDING"
@@ -1183,10 +1184,10 @@
           "status": "queued"
         },
         "e_preparation": {
-          "matrix_commit": "63340ae970d2871e89f198ec8f182e078ee8e9a3",
+          "matrix_commit": "599966a120b62a34181625f714405a474235f6ca",
           "encoder_commit": "0cd9fe7544d642be5f4a3ad7d816dcd0b8b2fcd4",
           "workflow_commit": "661d76f577dcc2d307c2c7c43c487ca5385de0c0",
-          "status": "dormant; encoder and join local test fixture pass, GH workflow not executed",
+          "status": "D04 accepted for integration; E ready to dispatch",
           "groups": 16,
           "sampled_frames": 600,
           "unique_frames": 778
@@ -1418,9 +1419,65 @@
         "full_decode": true,
         "missing_shard_rejected": true,
         "fixture_output_sha256": "35b0db5b2a4d625947c4f9a04a33020024ac744460acf4299e749bd84d12d3ab",
-        "matrix_commit": "63340ae970d2871e89f198ec8f182e078ee8e9a3",
+        "matrix_commit": "599966a120b62a34181625f714405a474235f6ca",
         "unique_preview_render_frames": 778,
         "groups": 16
+      },
+      "d04_approved_source": {
+        "source_revision": "e55f2a720808211ff36c71f653bf0c6aac298801",
+        "proof_source_revision": "48482cecfa09112be0aa461615eb81d0d9c2f88b",
+        "proof_run_id": 49319950427,
+        "decision": "D04_ACCEPTED_FOR_INTEGRATION",
+        "native_checked": 12,
+        "motion_checked": 62,
+        "control_artifact": 16771917495,
+        "final_group": {
+          "native_artifact": 16777280768,
+          "native": [
+            {
+              "frame": 936,
+              "sha256": "c9b782a4ce4d5ff6f4b9d1a9504318bca3d7e3ac2df04f1fc28f592b878c9f38",
+              "seconds": 25.2008
+            },
+            {
+              "frame": 960,
+              "sha256": "2b8c081d03fac6eaaa96aa0cde834c7b6c1a9f4956bb229cfa7f61bae8b0607a",
+              "seconds": 20.9343
+            },
+            {
+              "frame": 985,
+              "sha256": "c8573ef856da3adeb29477e51a66666023c58d715f908ad9f8d6ee61b5a41be0",
+              "seconds": 18.6859
+            },
+            {
+              "frame": 1020,
+              "sha256": "707210e99afbc35c4cf9cab28660957fc508a4656c4b9865aa4d0115d620d397",
+              "seconds": 14.8442
+            }
+          ],
+          "motion_artifact": 16775253094,
+          "motion_range": [
+            956,
+            986
+          ],
+          "motion_sha256": "9c5c2eba9bf27c25004c75633dfd95914ba9374399fe09cdc62f883aa028e691",
+          "exact_pts": true,
+          "full_decode": true,
+          "motion_median_render_seconds": 3.70765,
+          "visual_method": "All 30 sequential decoded frames and four native stills inspected, previous F960/F1020 directly compared; event-matched reference Done F965/984/1002/1020 from SHA-verified original."
+        },
+        "integration_diff": {
+          "proof_blob": "4b29231e01c3b1042c5c4de2c1c29c4d8df9fddf",
+          "integration_blob": "eab9dfda51ec7d8a819ddacabdd545a397b7fb56",
+          "comparison": "Ahead 10 commits. Only existing render source changed: r08_quality_story.py, 9 added/3 removed lines, verified exact expected crew visibility replacement. Others are state, dormant E workflow/matrix and media helpers. No geometry/camera/rig/plume changes.",
+          "runtime": "Actual integration candidate audit and F1018–1044 native motion review required in E. Do not mislabel proof source as integration source."
+        },
+        "limitations": [
+          "Cloud column softer, less strongly lit than Done; camera/pacing and overall acting remain E review targets.",
+          "No full 60-second preview or realtime motion/audio QA yet.",
+          "Continuity fix not yet natively verified."
+        ],
+        "matrix_revision": "599966a120b62a34181625f714405a474235f6ca"
       }
     }
   },
@@ -1428,20 +1485,20 @@
     "A": "PASS_ACTUAL_COMPLETE_R07_TIMELINE_AND_CRITICAL_ART_REVIEW",
     "B": "PASS_DATA_VALIDATION_NOT_VISUAL_APPROVAL",
     "C": "PASS_ACTUAL_1800_CONTROL_STATES_AND_22_GEOMETRY_BUILDS",
-    "D": "FAIL_ART_GATE_REQUIRES_TARGETED_CORRECTION_AND_REFERENCE_CHECK",
+    "D": "ACCEPTED_FOR_INTEGRATION",
     "E": "PENDING",
     "F": "PENDING",
     "G": "PENDING"
   },
   "next_tasks": [
-    "Fetch remaining group from run 49319950427: verify native F936/960/985/1020 and motion F956–985, actual visual comparison. Do not dispatch duplicate proof.",
-    "If remaining hero art passes, record original proof source 48482cecfa09112be0aa461615eb81d0d9c2f88b and separately integration candidate e55f2a720808211ff36c71f653bf0c6aac298801 (only crew visibility correction in production code). Verify exact diff and re-evaluate weights; D gate may be accepted for integration, not final or user art approval. Set evidence.r08.d04_approved_source.source_revision to verified integration revision, include proof_source_revision and proof_run_id=49319950427 plus pending E continuity review.",
-    "Trigger existing E workflow only after D decision, exact integration source lock and revised matrix validation; 778 unique frames/16 groups. E must visually check changed crew exit F1018–1044 incl F1039 stage transition, EP01 action beats, and privately mux Fearless Funk. Then F/G."
+    "Create cinematic_r06/R08_E_REVIEW_REQUEST.json once with gate D04_ACCEPTED_FOR_INTEGRATION, source_revision e55f2a720808211ff36c71f653bf0c6aac298801 and proof_run_id 49319950427. Verify actual run ID by push commit; no duplicate trigger.",
+    "Inspect E preflight and all 16 artifact shards, 600-frame silent preview + 30fps proofs. Validate continuity F1018–1044, repairs, console, separation, payoff, EP01-level timing/acting/contrast; private exact Fearless Funk mux and integrated QA. Fix only deficient ranges.",
+    "Only after E actual review acceptance, lock F release and render 1800 native final frames. G full decode/image/motion/AV QA."
   ],
   "blockers": [
-    "Hero proof 2/3 groups verified; last group running, D04 still open.",
-    "Crew visibility correction committed, not visually rendered or approved. E workflow staged and media fixture tests pass; no actual 60s preview.",
-    "THE BRIDGE separate and not dispatched."
+    "E integration candidate has not yet completed actual audit and render; crew continuity visual check pending.",
+    "Full video quality/pacing/acting and audio QA outstanding; no final delivery.",
+    "THE BRIDGE separate; no competing render."
   ],
   "decisions": [
     "Preserve 60s/F882 and existing branch; no new repo.",
@@ -1453,7 +1510,8 @@
     "Full D04 candidate review complete; keep loss and other non-hero changes, bounded hero-only correction dispatched. 16-group E preview matrix/encoder/workflow prepared dormant; do not dispatch until new D04 actual art proof passes.",
     "Direct EP01 action/frame and source comparison: retain R08 native geometry and first-loss progress, but explicitly test human-led acting, weight shifts and camera emphasis in E; add 51 unique preview frames without expanding runner count. No new production code or run.",
     "Prepare and test private exact frame-indexed audio mux while hero proof queued; code only committed, no raw audio/media published. Audio resampled to 48 kHz for integer sample alignment, original preset retained. No change to active visual source.",
-    "Based on actual new proof, preserve crew in final settled pose through natural camera exit; isolate correction and prove during E, maintain original proof provenance. Add 18 unique frames to dormant E matrix, update HERO_SKY relative cost using new native measurements, keep 16 groups. Tested exact encoder/join with local non-production fixture; no new render dispatched."
+    "Based on actual new proof, preserve crew in final settled pose through natural camera exit; isolate correction and prove during E, maintain original proof provenance. Add 18 unique frames to dormant E matrix, update HERO_SKY relative cost using new native measurements, keep 16 groups. Tested exact encoder/join with local non-production fixture; no new render dispatched.",
+    "D04 completed proof accepted for integration after actual image inspection; integration SHA has sole verified render-source continuity fix; preserve distinct proof provenance. Balance E 16 groups using measured hero timings and exact minimax partition. No approval of final art yet."
   ],
   "new_render_dispatched": true,
   "plan_commit": "4332baf2d1d1451f4b24af953085a026b4baf8d8",
