@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "R08_USER_STOP_REQUESTED_MIGRATION_BLOCKED_TARGET_ACCOUNT_SUSPENDED",
+  "status": "R08_USER_STOP_HELD_E_PREVIEW_RECOVERED_ALL_16_GROUPS_MIGRATION_BLOCKED",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -171,12 +171,12 @@
       "evidence": "Completed 49319950427, all 3/3 groups success; exact 12 native images/62 motion frames reviewed. Final group native 16777280768 F936/960/985/1020 and motion 16775253094 F956–985 verified against receipt, prior same frames and event-matched Done. Coherent nozzle-connected ivory column, no broad amber optical halo, no visible detached segments across 30 reviewed frames. Remaining difference: softer cloud structure, weaker acceleration/reveal and human-led timing than EP01/Done; evaluate whole-story in E. Isolated F1021 crew continuity fix exact diff verified, integration source e55f2a720808211ff36c71f653bf0c6aac298801 not yet visually rendered. No final/user approval implied."
     },
     "E01": {
-      "status": "INTEGRATION_SOURCE_LOCKED_PREFLIGHT_PENDING",
-      "evidence": "Exact source e55f2a720808211ff36c71f653bf0c6aac298801 selected for E. Compared against proof source; sole existing render-source diff verified as crew continuation through natural camera exit. Existing E workflow checks exact source, frozen planar kernel, full integrated audit before rendering."
+      "status": "INTEGRATION_PREFLIGHT_PASSED_ACTUAL_E_RUN",
+      "evidence": "Run 49332821055 configure success, control audit artifact 16779786670, exact integration source e55f2a720808211ff36c71f653bf0c6aac298801."
     },
     "E02": {
-      "status": "STOP_REQUESTED_EXISTING_RUN_NOT_CANCELLED",
-      "evidence": "User explicitly requested stop and switch to lufyffwe. Target linked account lufyffwe-netizen returned HTTP 403 'Sorry. Your account was suspended' for both identity and repository listing. No migration or new dispatch performed. Existing run 49332821055 last observed configure success, 12/16 render jobs success, three in progress (00/06/08), one queued (07). Connector has no cancellation action; no claim of cancellation. Preserve all existing artifacts and source. User may cancel original workflow via GitHub UI."
+      "status": "COMPLETE_EXISTING_PREVIEW_RECOVERED_NO_NEW_RENDER",
+      "evidence": "All 16 render groups success, 778 unique native frames attested by receipts, 600 sample frames and 266 targeted motion frames decoded. GitHub assemble job 151847102597 failed: FileNotFoundError ffprobe (not missing frames). Recovered locally with FFmpeg stream copy; all 600 original packet hashes preserved and exact PTS/DTS. Full 60s private Fearless Funk mux technical pass. User stop and migration block retained."
     },
     "E03": {
       "status": "PENDING"
@@ -1582,6 +1582,50 @@
           ]
         },
         "next": "Hold production. Resume only after user authorizes and account access is restored; no duplicate batches. Existing artifact records are enumerated only, not newly verified."
+      },
+      "e_recovery_complete": {
+        "run_id": 49332821055,
+        "source_revision": "e55f2a720808211ff36c71f653bf0c6aac298801",
+        "groups": 16,
+        "unique_native_receipt_frames": 778,
+        "decoded_samples": 600,
+        "decoded_motion_proof_frames": 266,
+        "last_artifact_id": 16785677026,
+        "last_artifact_range": [
+          360,
+          501
+        ],
+        "last_artifact_zip_sha256": "868be57fb9854493bfd138e9876ecdb93c83257ab097cf044fae8d153197e7dd",
+        "assemble_failure": {
+          "job_id": 151847102597,
+          "reason": "FileNotFoundError: [Errno 2] No such file or directory: 'ffprobe'",
+          "workaround": "Local verified stream-copy from all original E artifacts; no rerun or new rendering."
+        },
+        "preview": {
+          "file": "R08_E_60S_PREVIEW.mp4",
+          "sha256": "2e1f4ba63cac06d2864312c9ca10864dbab93bbe6683799ed4c4d8657f10ca97",
+          "silent_sha256": "7e6286b9f1123a07061499a4fb8d15101993391dae2a3f5d123a83d4ec3fe807",
+          "resolution": [
+            720,
+            1280
+          ],
+          "fps": 10,
+          "seconds": 60,
+          "packet_hashes_preserved": 600,
+          "exact_pts_dts": true,
+          "full_decode": true,
+          "audio_start": 0,
+          "audio_seconds": 60,
+          "audio_peak_dbfs": -3.565357,
+          "hero_ignition_seconds": 29.4,
+          "private_media_not_uploaded_to_github": true
+        },
+        "known_art_issues": [
+          "F1021 crew continuity correction visually works; F1039 abrupt city/moon background change remains.",
+          "Repair/console/high-five approach motion still lacks EP01's decisive weight shift and action emphasis.",
+          "Final recovered F360–364 shows limited torso/foot motion and small button action; F366–498 samples depict second launch/separation and engine cut, but full native motion of those samples is not proven."
+        ],
+        "limits": "Preview 10fps, not final or E artistic approval. Audio technical validation only; no listening QA. Original PNGs unavailable in E artifacts; PNG hash attestations from receipts, encoded bytes independently verified. No new dispatch or migration."
       }
     }
   },
@@ -1595,15 +1639,13 @@
     "G": "PENDING"
   },
   "next_tasks": [
-    "Hold production and dispatch no new runs. Existing run cancellation must be confirmed in GitHub UI.",
-    "Preserve old source and completed E artifacts. Migration to lufyffwe-netizen blocked by account suspension; resolve with GitHub before migration.",
-    "On explicit resumption, check actual latest old-run status and reuse verified existing artifact shards; do not rerender completed groups unnecessarily."
+    "Preserve complete recovered E preview and all original artifact shards. Hold new render until explicit user instruction and resolution of account restriction.",
+    "If resumed on permitted account, fix actual E art issues (F1039, acting, camera) and ensure assemble job installs/verifies ffmpeg/ffprobe before joining; reuse unaffected render ranges.",
+    "Only after E visual/motion/audio acceptance, render final on permitted account."
   ],
   "blockers": [
-    "User-requested stop/migration hold.",
-    "GitHub target lufyffwe-netizen account suspended, 403; no migration performed.",
-    "No connector action for cancellation; old run cancellation unconfirmed.",
-    "E actual review and F/G not complete."
+    "Migration target account suspension remains unresolved. User stop retained; no new runs.",
+    "E art review not accepted; EP01 acting, F1039 transition and audio listening QA outstanding."
   ],
   "decisions": [
     "Preserve 60s/F882 and existing branch; no new repo.",
