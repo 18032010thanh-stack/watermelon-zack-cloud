@@ -1,4 +1,4 @@
-name: R06 cinematic 2D - explosion and hero launch proof
+name: R06B cinematic 2D - focused artistic correction proof
 on:
   push:
     branches: [elon-falcon1-cinematic-r06-20261214]
@@ -16,15 +16,13 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 4
       matrix:
         include:
-          - {shot: A, start: 174, end: 229, still: '174,203,226'}
-          - {shot: A, start: 229, end: 284, still: '249,270,283'}
-          - {shot: A, start: 284, end: 339, still: '286,294,299,309,324,338'}
-          - {shot: B, start: 841, end: 901, still: '841,881,882,894'}
-          - {shot: B, start: 901, end: 961, still: '920,950'}
-          - {shot: B, start: 961, end: 1021, still: '980,1020'}
+          - {shot: A, start: 284, end: 311, still: '286,294,297,300,309'}
+          - {shot: A, start: 311, end: 339, still: '315,324,338'}
+          - {shot: B, start: 882, end: 942, still: '881,882,894,920'}
+          - {shot: B, start: 1001, end: 1021, still: '950,980,1020'}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -66,7 +64,7 @@ jobs:
       - name: Publish images before motion
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: R06_CINEMATIC_NATIVE_${{ matrix.shot }}_${{ matrix.start }}_ATTEMPT_${{ github.run_attempt }}
+          name: R06B_CINEMATIC_NATIVE_${{ matrix.shot }}_${{ matrix.start }}_ATTEMPT_${{ github.run_attempt }}
           path: still/
           retention-days: 14
           if-no-files-found: error
@@ -84,30 +82,7 @@ jobs:
           python3 cinematic_r06/encode_motion.py --src motion --out publish --shot "$SHOT" --start "$START" --end "$END"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: R06_CINEMATIC_MOTION_${{ matrix.shot }}_${{ matrix.start }}_ATTEMPT_${{ github.run_attempt }}
+          name: R06B_CINEMATIC_MOTION_${{ matrix.shot }}_${{ matrix.start }}_ATTEMPT_${{ github.run_attempt }}
           path: publish/
-          retention-days: 14
-          if-no-files-found: error
-  assemble:
-    needs: proof
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-      - name: Ensure FFmpeg
-        run: bash direction_c/setup_ffmpeg.sh
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          pattern: R06_CINEMATIC_MOTION_*
-          path: collected
-      - run: python3 cinematic_r06/assemble_proofs.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: R06_CINEMATIC_TWO_COMPLETE_PROOFS
-          path: |
-            proofs/*.mp4
-            proofs/proof_receipt.json
           retention-days: 14
           if-no-files-found: error
