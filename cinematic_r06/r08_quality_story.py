@@ -13,7 +13,7 @@ from r08_art import ArtPicture,stage,finish,trail,exhaust,explosion
 from r08_repairs import repair_scene
 from r08_console import control_room
 from functools import lru_cache
-from r08_hero_quality_delta import wet_floor_attenuation,hero_core,hero_ground_billows
+from r08_hero_quality_delta import wet_floor_attenuation,hero_core,hero_ground_billows,hero_column
 from r08_continuity_delta import payoff_layout,contact_accent
 from r08_orbit_quality_delta import paint_orbit_earth
 from r08_loss_quality_delta import loss_art,panel_art
@@ -182,13 +182,10 @@ def hero_scene(f,glyph,draw):
             for i in range(110):
                 x=rng.uniform(-550,1800);y=rng.uniform(-5500,1000)
                 if l<x<r and t<y<b:bg.circle(x,y,.8,.8,(145,165,191),.37,n=8)
-        trail(pic,f,d.hero_state,d.LAUNCH,True)
         if pic.view.bounds[3]>G-260:hero_ground_billows(pic,f,d.LAUNCH,392,G)
-        exhaust(pic,state,f,True)
-        for g in pic.groups:
-            if isinstance(g,Batch) and 'optical halo' in g.name:
-                g.c=[(c[0],c[1],c[2],c[3]*.62) for c in g.c]
-        pic.groups=[g for g in pic.groups if g.name!='R08 / coherent ivory nozzle core']
+        # Only the last launch uses the connected art-directed white column.
+        # Retain the exact timeline, authored camera, airframe and actor rig.
+        hero_column(pic,f,d.hero_state,d.LAUNCH,G)
         hero_core(pic,state,f,G)
         base.airframe(pic,glyph,state,4,mirror=pic.view.bounds[3]>G and lift<137)
         if f<871:cue(pic,glyph,"FLIGHT 04","28 SEPTEMBER 2008",1-phase(f,857,871))
