@@ -130,9 +130,25 @@ def first_camera(f):
     if f>=174:return d.camera_a(f)
     # Continuous handoff to the already reviewed proof at frame174.
     return View(*d.hermite_track([(0,(358,640,1.03)),(96,(355,640,1.03)),(118,(355,627,1.03)),(146,(340,572,1.02)),(174,(330,515,.98)),(203,(393,425,1.))],f))
+def first_controller(pic,f):
+    if AUDIT:return
+    cab=pic.batch("Elon / launch controller pedestal",69)
+    gy=881
+    cab.quad(365,gy-100,31,91,(71,82,96),(29,39,52))
+    cab.quad(360,gy-105,41,7,(100,115,129),(58,69,81))
+    cab.quad(368,gy-91,24,16,(14,24,30))
+    cab.circle(383,gy-102,2.8,2.8,(208,72,58) if f<103 else (115,213,146),n=24)
+    cab.line((370,gy-9),(391,gy-9),3.3,(104,117,131))
+    pic.reflect(cab,gy,.49)
+def first_trail_state(f):
+    s=d.failure_state(f)
+    if s is not None and f>=270:return dict(s,thrust=max(s["thrust"],.12*(1-.56*smooth((f-270)/24))))
+    return s
 def first_scene(f,glyph):
     pic=Picture(first_camera(f));age=(f-d.T)/30
     stage(pic,f,False,burst_light(age) if f>=d.T else .1 if f>=118 else 0)
+    start_control=len(pic.groups);first_controller(pic,f)
+    d.depth_shift(pic.groups[start_control:],-(pic.view.x-360)*.13)
     if f<118:
         state=d.failure_state(118)
         airframe(pic,glyph,state,1)
@@ -140,26 +156,22 @@ def first_scene(f,glyph):
         # before the launch. Fixed-length arms contact actual drawn buttons.
         x=lerp(447,415,smooth(f/73));s=1.40;gy=881
         st=len(pic.groups)
-        if not AUDIT:
-            cab=pic.batch("Elon / launch controller pedestal",69)
-            cab.quad(365,gy-100,31,91,(71,82,96),(29,39,52))
-            cab.quad(360,gy-105,41,7,(100,115,129),(58,69,81))
-            cab.quad(368,gy-91,24,16,(14,24,30))
-            cab.circle(383,gy-102,2.8,2.8,(208,72,58) if f<103 else (115,213,146),n=24)
-            cab.line((370,gy-9),(391,gy-9),3.3,(104,117,131))
-            pic.reflect(cab,gy,.49)
         feet=walk_feet(447,415,smooth(f/73),3,gy,s)
-        # End at the identical pose position used in the next flight shot.
-        if 86<=f<111:
-            pose=actor(pic,"Elon / actual launch control",x,ground=gy,pose="work",face=-1,scale=s,feet=feet,hands=[(378,gy-103),(388,gy-101.8+1.4*smooth((f-98)/7))])
-        else:pose=actor(pic,"Elon / approach controller",x,ground=gy,pose="stand",face=-1,scale=s,feet=feet)
+        settle=smooth((f-73)/13)
+        restfeet=[(x-12*s,gy-4.65*s),(x+15*s,gy-4.65*s)]
+        feet=[xy(p,q,settle) for p,q in zip(feet,restfeet)]
+        hip=max([gy-53*s]+[p[1]-sqrt(max(1,(50.9*s)**2-(p[0]-x)**2)) for p in feet])
+        sh=(x,hip-42*s)
+        reach=smooth((f-80)/10)*(1-smooth((f-106)/12))
+        hands=[xy((sh[0]-16*s,sh[1]+31*s),(378,gy-103),reach),xy((sh[0]+13*s,sh[1]+31*s),(388,gy-101.8+1.4*smooth((f-98)/7)),reach)]
+        pose=actor(pic,"Elon / actual launch control",x,ground=gy,pose="stand",face=-1,scale=s,feet=feet,hands=hands)
         d.actor_pose(pic,"Technical crew / observation",563,G,1.,-1,0)
         d.depth_shift(pic.groups[st:],-(pic.view.x-360)*.13)
         title(pic,glyph,"THREE FAILURES. ONE BREAKTHROUGH." if f<78 else "FLIGHT 01","2006 - 2008" if f<78 else "MARCH 2006",1)
     else:
         state=d.failure_state(f)
         if not AUDIT:
-            plume(pic,f,d.failure_state,118,False)
+            plume(pic,f,first_trail_state,118,False)
             if f>=d.T:
                 # Source comparison: the old arc is too dominant after impact.
                 # Fade only the historical trail, not the fresh blast smoke.
@@ -311,7 +323,7 @@ def space_scene(f,glyph):
     if f<1336:
         q=smooth((f-1115)/221);x=330+46*q;y=564-116*q
         lower=make_state(x-65*q,y+264+100*q,.28*-q,.88,0,"lower")
-        upper=make_state(x+58*q,y-35*q,.22*q,.90,smooth((q-.2)/.15) if q>.2 else 0.,"upper")
+        upper=make_state(x+58*q,y-5.28-35*q,.22*q,.90,smooth((q-.2)/.15) if q>.2 else 0.,"upper")
         airframe(pic,glyph,lower,4,"lower",False);airframe(pic,glyph,upper,4,"upper",False)
         if upper["thrust"]>0:exhaust(pic,dict(upper,scale=.55),f,False)
         title(pic,glyph,"STAGE SEPARATION","FLIGHT 04",4)
