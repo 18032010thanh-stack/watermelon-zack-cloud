@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "project": "Rocket R08 — EP01-directed cinematic 2.5D",
+  "status": "PLAN_LOCKED_NOT_IMPLEMENTED",
+  "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
+  "spec": {
+    "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
+    "commit": "cb71010c6e014899aa5e83f683c599912dff39a5",
+    "blob": "a85b97b65690eb35749be18b174659b87775996f"
+  },
+  "branch": "elon-falcon1-cinematic-r06-20261214",
+  "repository": "18032010thanh-stack/watermelon-zack-cloud",
+  "continuation": {
+    "signal": ".",
+    "meaning": "Continue ready unfinished tasks in this fixed plan; no repeat planning or mid-step approvals; log actual evidence."
+  },
+  "target": {
+    "frames": 1800,
+    "width": 1440,
+    "height": 2560,
+    "fps": 30,
+    "hero_ignition_frame": 882,
+    "method": "Native Blender 2D/2.5D on GitHub, no QMS2 or AI imagery"
+  },
+  "current_phase": "A",
+  "tasks": {
+    "A01": {
+      "status": "VERIFIED_SNAPSHOT"
+    },
+    "A02": {
+      "status": "PENDING"
+    },
+    "A03": {
+      "status": "PENDING"
+    },
+    "A04": {
+      "status": "PENDING"
+    },
+    "B01": {
+      "status": "PENDING"
+    },
+    "B02": {
+      "status": "PENDING"
+    },
+    "B03": {
+      "status": "PENDING"
+    },
+    "B04": {
+      "status": "PENDING"
+    },
+    "B05": {
+      "status": "PENDING"
+    },
+    "C01": {
+      "status": "PENDING"
+    },
+    "C02": {
+      "status": "PENDING"
+    },
+    "C03": {
+      "status": "PENDING"
+    },
+    "C04": {
+      "status": "PENDING"
+    },
+    "C05": {
+      "status": "PENDING"
+    },
+    "C06": {
+      "status": "PENDING"
+    },
+    "D01": {
+      "status": "PENDING"
+    },
+    "D02": {
+      "status": "PENDING"
+    },
+    "D03": {
+      "status": "PENDING"
+    },
+    "D04": {
+      "status": "PENDING"
+    },
+    "E01": {
+      "status": "PENDING"
+    },
+    "E02": {
+      "status": "PENDING"
+    },
+    "E03": {
+      "status": "PENDING"
+    },
+    "F01": {
+      "status": "PENDING"
+    },
+    "F02": {
+      "status": "PENDING"
+    },
+    "F03": {
+      "status": "PENDING"
+    },
+    "G01": {
+      "status": "PENDING"
+    },
+    "G02": {
+      "status": "PENDING"
+    },
+    "G03": {
+      "status": "PENDING"
+    },
+    "G04": {
+      "status": "PENDING"
+    }
+  },
+  "evidence": {
+    "r07": {
+      "run_id": 49233540757,
+      "source_commit": "c73bca44094844a01f21eeabb149f56ae92f3ded",
+      "configure": "success",
+      "completed_groups": 3,
+      "total_groups": 12,
+      "queued_groups": 9,
+      "complete_master": false,
+      "complete_ranges": [
+        [
+          450,
+          600
+        ],
+        [
+          750,
+          900
+        ],
+        [
+          1050,
+          1200
+        ]
+      ],
+      "artifacts": {
+        "control_audit": 16725769966,
+        "native450": 16726735697,
+        "sample450": 16725583711,
+        "native750": 16725614625,
+        "sample750": 16727590673,
+        "native1050": 16727817370,
+        "sample1050": 16728035668
+      },
+      "reviewed_before_plan": [
+        16726735697,
+        16725583711,
+        16725769966
+      ],
+      "new_unreviewed": [
+        16725614625,
+        16727590673,
+        16727817370,
+        16728035668
+      ]
+    }
+  },
+  "gates": {
+    "A": "PENDING",
+    "B": "PENDING",
+    "C": "PENDING",
+    "D": "PENDING",
+    "E": "PENDING",
+    "F": "PENDING",
+    "G": "PENDING"
+  },
+  "next_tasks": [
+    "A02: retrieve and inspect actual new R07 25–30s and 35–40s artifacts; no duplicate downloads",
+    "A03: confirm exact reference/music/source manifest and reusable blobs",
+    "A04: keep/fix/replace list grounded in actual footage",
+    "B01–B05: lock director event/shot/pose/camera/art contract; do ready independent work while R07 queue remains"
+  ],
+  "blockers": [
+    "R07 incomplete: 9/12 groups queued at plan snapshot. Do not claim complete R07 visual review or trigger another full batch."
+  ],
+  "decisions": [
+    "Preserve 60s/F882 and existing branch; no new repo.",
+    "Use R08 as one fixed project, not a chain of revision experiments.",
+    "A new dot authorizes continuation without asking for step approvals. This is a persistent plan/checkpoint, not a background task."
+  ],
+  "new_render_dispatched": false,
+  "plan_commit": "4332baf2d1d1451f4b24af953085a026b4baf8d8"
+}
