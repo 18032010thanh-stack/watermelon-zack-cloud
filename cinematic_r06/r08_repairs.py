@@ -4,7 +4,7 @@ The visible prop state and actual hand anchors are evaluated together.
 from planar import *
 from r08_direction import camera_intent
 from r08_actor import draw_pose,soft_reflect
-import full_story as base
+from r08_art import ArtPicture,stage
 from native_fx import puffs
 G=842
 def layout(f,attempt):
@@ -83,9 +83,9 @@ def repair_scene(f,glyph,attempt,draw=True):
     state=layout(f,attempt)
     anchor={"REPAIR"+str(attempt)+"_GROUP":(289,G-111)}
     cx,cy,z=camera_intent(f,anchor)
-    pic=Picture(View(cx,cy,z))
+    pic=ArtPicture(View(cx,cy,z))
     if draw:
-        base.stage(pic,f)
+        stage(pic,f)
         (draw_panel if attempt==1 else draw_diagnostic if attempt==2 else draw_lock)(pic,f,state)
     pose=draw_pose(pic,"Elon / directed repair "+str(attempt),f,258,G,1.4,1,contacts=state["contacts"],draw=draw)
     if draw:
