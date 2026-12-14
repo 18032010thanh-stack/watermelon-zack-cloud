@@ -29,7 +29,7 @@ def city(pic):
     bands=[(0,(5,7,16)),(.34,(10,14,29)),(.64,(25,26,48)),(.82,(36,30,48)),(1,(11,14,24))]
     for (a,c),(b,d) in zip(bands,bands[1:]):srect(pic,sky,0,H*a,W,H*(b-a),c,d)
     m=pic.batch("Moon / native planar shading",3)
-    moon(m,255+(v.x-360)*.8,224+(v.y-640)*.72,34)
+    moon(m,558+(v.x-360)*.8,254+(v.y-640)*.72,34)
     # Three individually authored depth bands; building widths/heights deterministic.
     for depth in range(3):
         b=pic.batch("City / "+("far","middle","near")[depth],9+depth*3)
@@ -240,7 +240,7 @@ def flight(f,n):
         gap=34*sin(pi*clamp(q/.62)) if q<.62 else 0
         base=BASE-540+90*q
         return (ROCKET_X+15-12*q,base,.05+.10*q,0.,(ROCKET_X+15+9*q,base-300-gap,.05-.19*q,0.))
-    q=clamp(u);return (ROCKET_X+26*q*q,BASE-835*smooth(q),.045*q,1.,None)
+    q=clamp(u);return (ROCKET_X+26*q*q,BASE-835*smooth(q),.045*q,1.17,None)
 def nozzle_flame(pic,x,y,ang,strength,frame,scale=1.,clip=True):
     if strength<=.001:return
     b=pic.batch("Engine / hot inner core and tapered exhaust",64)
@@ -272,7 +272,7 @@ def trails(pic,f,n,residual=False):
         scale=.63 if residual else 1.
         px=x+drift;py=min(G-10,y+8+age*3.1)
         opacity=(.48 if not residual else .29)*max(0,1-age/9.2)*min(1,throttle+.18)
-        width=(6.2+min(20,age*3.4))*(.87+.13*sin(old*.26))*scale
+        width=(6.2+min(20,age*3.4))*(.87+.13*sin(old*.26))*scale*(1.38 if n==4 else 1.)
         pts.append((px,py,width,opacity,old))
     for i,(a,z) in enumerate(zip(pts,pts[1:])):
         if not a or not z:continue
@@ -293,7 +293,7 @@ def trails(pic,f,n,residual=False):
         for i in range(19):
             x=ROCKET_X+(i-9)*14*q+sin(i*3.9)*8
             y=G-8-(sin(i*1.7)**2)*24*q
-            b.radial(x,y,16+21*q,11+18*q,(164,170,181),.28*q*fade,4,20)
+            b.radial(x,y,(16+21*q)*(1.3 if n==4 else 1),(11+18*q)*(1.22 if n==4 else 1),(179,184,195) if n==4 else (164,170,181),(.35 if n==4 else .28)*q*fade,4,20)
     r=pic.batch("Smoke light / wet floor "+str(n),44)
     r.radial(ROCKET_X,G+24,74,35,(157,165,180),.14*max(0,1-age/6.))
 def flash(pic,x,y,q):
@@ -316,7 +316,7 @@ def speech(pic,glyph,text,emphasis,anchor,f,start,end):
 def hud(pic,glyph,f,n,status,detail):
     b=pic.batch("Editorial titles / Anton typography",110)
     # Small signature and compact timeline marks. No large opaque banner.
-    pic.text(b,glyph,"THE FOURTH ATTEMPT",(360,64),18,(190,194,204),track=3,maxwidth=460)
+    if status!="THE FOURTH ATTEMPT":pic.text(b,glyph,"THE FOURTH ATTEMPT",(360,64),18,(190,194,204),track=3,maxwidth=460)
     pic.text(b,glyph,status,(360,111),27,WHITE,track=2.0,maxwidth=570)
     if detail:pic.text(b,glyph,detail,(360,148),13,(166,173,187),track=1.5,maxwidth=570)
     for i in range(4):
@@ -330,7 +330,7 @@ def hud(pic,glyph,f,n,status,detail):
             b.line((p[0]+2.3/z,p[1]-2.3/z),(p[0]-2.3/z,p[1]+2.3/z),.9/z,(240,218,216))
 def control_room(f,glyph):
     # Deliberate side-on 2D shot: no perspective workstation geometry.
-    q=smooth((f-782)/59);pic=Picture(View(360,640,1.))
+    q=smooth((f-782)/59);pic=Picture(View(365,682,1.63+.08*q))
     b=pic.batch("Control room / wall gradient",0)
     b.quad(0,0,W,H,(9,11,22),(18,21,31))
     b.quad(34,250,652,575,(21,25,37),(12,15,22))
@@ -363,6 +363,10 @@ def control_room(f,glyph):
         w=36+14*sin(i*2.1+f*.045)
         desk.quad(411,G-212+i*9,w,2,(77,166,131),alpha=.72)
     desk.quad(403,G-137,83,3,(110,143,129),alpha=.6)
+    # Native cursor and a readable state change on the CRT; no image texture.
+    desk.quad(411,G-140,32+29*q,1.8,(84,153,125),alpha=.75)
+    if int((f-782)/6)%2==0:desk.quad(447+27*q,G-140,4,2.7,(163,223,175))
+    desk.circle(490,G-126,2,2,(106,179,120))
     # Visible keyboard and distinct two keys touched by the two wrists.
     desk.quad(300,G-125,86,8,(74,79,90),(37,42,50))
     p1=.5+.5*cos((f-782)*2*pi*2.5/30);p2=1-p1
@@ -415,7 +419,7 @@ def space(f,glyph):
     if f<1336:
         q=smooth((f-1115)/221);x=330+46*q;y=564-116*q
         # Lower/upper are independent flat objects, joined at first then separated.
-        rocket(pic,glyph,x-65*q,y+264+177*q,.88,-.28*q,"lower",4,"First stage",False)
+        rocket(pic,glyph,x-65*q,y+264+100*q,.88,-.28*q,"lower",4,"First stage",False)
         rocket(pic,glyph,x+58*q,y-35*q,.90,.22*q,"upper",4,"Second stage",False)
         if q>.2:nozzle_flame(pic,x+58*q,y-35*q,.22*q,smooth((q-.2)/.15),f,.90,False)
         hud(pic,glyph,f,4,"STAGE SEPARATION","FLIGHT 04")
@@ -436,8 +440,9 @@ def picture(f,glyph):
     if 782<=f<841:return control_room(f,glyph)
     if 1115<=f<1558:return space(f,glyph)
     n=1 if f<339 else 2 if f<561 else 3 if f<782 else 4
-    reset=(299,339) if 299<=f<339 else (530,561) if 530<=f<561 else (745,782) if 745<=f<782 else None
-    state=flight(f,n)
+    reset=(312,339) if 312<=f<339 else (530,561) if 530<=f<561 else (745,782) if 745<=f<782 else None
+    loss_hold=299<=f<312
+    state=flight(298,1) if loss_hold else flight(f,n)
     flight_on=state is not None and ((118<=f<782) or (882<=f<1115))
     if f>=1558:flight_on=False;state=None
     # Use actual moving orthographic camera. Track altitude with gradual zoom-out.
@@ -447,7 +452,7 @@ def picture(f,glyph):
     cy=640-.79*max(0,lift-100)
     cx=360+(state[0]-ROCKET_X)*.22 if flight_on else 360
     rs=1.
-    if n==1 and 228<=f<299:
+    if n==1 and 228<=f<312:
         rs=lerp(1.,.57,smooth((f-228)/71))
     if flight_on:
         # Camera must fit each semantic body's transformed nose and sides.
@@ -463,9 +468,9 @@ def picture(f,glyph):
     if reset:
         # Deliberate close cut to the actual repair task. A steady camera
         # keeps hands, component and speech large enough to read.
-        cx=295;cy=678;zoom=1.43
+        cx=289;cy=712;zoom=1.89
     if f>=1558:
-        q=smooth((f-1558)/240);zoom=1+.045*q;cy=640+16*q
+        q=smooth((f-1558)/240);zoom=1+.30*q;cy=640+65*q;cx=360+29*q
     pic=Picture(View(cx,cy,zoom));city(pic)
     water=pic.batch("Water surface / soft horizontal breakup",50)
     left,top,right,bottom=pic.view.bounds
@@ -490,11 +495,11 @@ def picture(f,glyph):
         # release component, operate test switch. All attachment points explicit.
         x=256
         move=smooth(q/.64);release=smooth((q-.73)/.22)
-        p=xy((283,G-77),(307,G-107),move)
+        p=xy((281,G-64),(307,G-107),move)
         angle=lerp(-.50,0.,move)
         h1=xy(transform((-9,1),*p,1,angle),(288,G-101),release)
         h2=xy(transform((8,0),*p,1,angle),(306,G-86),release)
-        elon=actor(pic,"Elon / replace failed component",x,pose="repair",face=1,hands=[h1,h2],scale=s)
+        elon=actor(pic,"Elon / replace failed component",x,pose="repair",face=1,hands=[h1,h2],scale=s,amount=1-move)
         prop=pic.batch("Repair / replaceable module and actual cradle",76)
         def pt(v):return transform(v,*p,1.,angle)
         prop.poly([pt(v) for v in [(-12,-7),(12,-7),(12,7),(-12,7)]],rgba((53,62,76)))
@@ -504,9 +509,12 @@ def picture(f,glyph):
         prop.line((294,G-111),(294,G-102),2.7,(111,117,131))
         prop.line((319,G-111),(319,G-102),2.7,(111,117,131))
         prop.circle(314,G-83,2.4,2.4,RED if q<.87 else (104,183,124))
+        prop.quad(305,G-79,16,2,(188,55,62) if q<.87 else (106,196,129))
+        # Spare tray is fixed at the pickup location; the part leaves it visibly.
+        prop.quad(267,G-58,29,3,(78,92,108),(35,42,53))
         pic.audit["repair_state"]="LIFT" if q<.64 else "SEAT" if q<.85 else "TEST"
         pic.reflect(prop,G,.58)
-    elif 228<=f<299 or 450<=f<530 or 671<=f<745:
+    elif 228<=f<312 or 450<=f<530 or 671<=f<745:
         elon=actor(pic,"Elon / failed attempt reaction",255,pose="brace" if (f<252 or 688<=f<718) else "sad",face=1,scale=s)
     elif f>=1558:
         amount=smooth((f-1558)/18)
@@ -516,14 +524,22 @@ def picture(f,glyph):
         u=smooth((f-1568)/15)*(1-smooth((f-1594)/16))
         h1=xy((sh1[0]+15*s,sh1[1]+29*s),meet,u)
         h2=xy((sh2[0]-15*s,sh2[1]+29*s),meet,u)
-        elon=actor(pic,"Elon / high-five",x,face=1,hands=[(sh1[0]-25*s*amount,sh1[1]-22*s*amount+25*s*(1-amount)),h1],feet=walk_feet(333,355,q,2,G,s),scale=s)
-        tech=actor(pic,"Engineer / high-five",other,face=-1,hands=[h2,(sh2[0]+23*s*amount,sh2[1]-20*s*amount+26*s*(1-amount))],feet=walk_feet(425,413,q,2,G,s),scale=s)
+        # Keep the original common contact during the high-five; afterwards
+        # a short asymmetric wave and a relaxed stance replace the frozen cheer.
+        settle=smooth((f-1660)/35)
+        wave=smooth((f-1600)/10)*(1-smooth((f-1647)/13))*sin((f-1600)*.25)
+        outer1=(sh1[0]-25*s*amount,sh1[1]-22*s*amount+25*s*(1-amount)+6*s*wave)
+        outer2=(sh2[0]+23*s*amount,sh2[1]-20*s*amount+26*s*(1-amount)-5*s*wave)
+        outer1=xy(outer1,(sh1[0]-13*s,sh1[1]+28*s),settle)
+        outer2=xy(outer2,(sh2[0]+13*s,sh2[1]+28*s),settle)
+        elon=actor(pic,"Elon / high-five",x,face=1,hands=[outer1,h1],feet=walk_feet(333,355,q,2,G,s),scale=s)
+        tech=actor(pic,"Engineer / high-five",other,face=-1,hands=[h2,outer2],feet=walk_feet(425,413,q,2,G,s),scale=s)
         pic.audit["high_five_gap"]=dist(h1,h2)
     else:
         elon=actor(pic,"Elon / pad crew",256,pose="work" if 841<=f<882 else "stand",face=1,scale=s)
     if f<1558:
         actor(pic,"Engineer / service cabinet",537,pose="work",face=-1,scale=1.16)
-    actor(pic,"Technician / support crew",626,pose="cheer" if f>=1558 else "stand",face=-1,scale=1.04,amount=smooth((f-1558)/20))
+    actor(pic,"Technician / support crew",626,pose="cheer" if 1558<=f<1695 else "stand",face=-1,scale=1.04,amount=smooth((f-1558)/20)*(1-smooth((f-1660)/35)))
     if n>1 and f<={2:365,3:587,4:913}.get(n,0):trails(pic,f,n-1,True)
     if reset:trails(pic,f,n,True)
     if flight_on:
@@ -534,13 +550,29 @@ def picture(f,glyph):
             ux,uy,ua,ut=upper
             rocket(pic,glyph,ux,uy,1,ua,"upper",n,"Falcon 1 second stage")
             nozzle_flame(pic,ux,uy,ua,ut,f)
-        else:
+        elif not loss_hold:
             nozzle_flame(pic,x,y,a,throttle,f,rs)
             rocket(pic,glyph,x,y,rs,a,"full",n)
-    elif f<1558 and not (299<=f<339 or 530<=f<561 or 745<=f<782):
+    elif f<1558 and not (312<=f<339 or 530<=f<561 or 745<=f<782):
         rocket(pic,glyph,ROCKET_X,BASE,1,0,"full",n)
-    if 295<=f<325:
-        q=sin(pi*(f-295)/30);flash(pic,604,G-111,q*.82)
+    if 294<=f<312:
+        # Symbolic visible loss, tied to the last actual airframe position.
+        # Hold the tracking camera for the loss beat before cutting to repair.
+        lx,ly,la,_,_=flight(298,1)
+        px,py=transform((0,-185),lx,ly,.57,la)
+        q=clamp((f-294)/17)
+        flash(pic,px,py,sin(pi*q)*.89)
+        debris=pic.batch("Flight 01 / dissipating loss fragments",79)
+        if f>=298:
+            t=(f-298)/13
+            for i in range(9):
+                ang=i*2.399;dx=cos(ang)*(22+49*t);dy=sin(ang)*(16+43*t)+26*t*t
+                xx=px+dx;yy=py+dy
+                rr=3.7*(1-.63*t)
+                debris.line((xx-rr,yy-rr*.5),(xx+rr,yy+rr*.5),2.2,(173,180,190),1-t)
+            for i in range(7):
+                a=i*2.399;rad=15+24*t
+                debris.radial(px+cos(a)*rad,py+sin(a)*rad,24+16*t,19+19*t,(135,140,153),.25*(1-t),3,20)
     if 693<=f<718 and state and state[4]:
         ux,uy,_,_=state[4];q=sin(pi*(f-693)/25);flash(pic,ux,uy+3,q*.42)
     if 882<=f<906:
@@ -557,7 +589,7 @@ def picture(f,glyph):
     elif 1558<=f<1668:status="ORBIT ACHIEVED";detail="THREE FAILURES. ONE SUCCESS."
     elif 1668<=f<1773:status="ONE MORE TRY";detail="CHANGED EVERYTHING"
     elif f>=1773:status="THE FOURTH ATTEMPT";detail="2006 - 2008"
-    if 300<=f<336:speech(pic,glyph,"TRY AGAIN.","AGAIN.",(256,G-150),f,300,336)
+    if 315<=f<338:speech(pic,glyph,"TRY AGAIN.","AGAIN.",(256,G-150),f,315,338)
     if 745<=f<779:speech(pic,glyph,"NOT DONE YET.","YET.",(256,G-150),f,745,779)
     if 841<=f<880:speech(pic,glyph,"LET'S GO.","GO.",(256,G-150),f,841,880)
     if 1600<=f<1650:speech(pic,glyph,"WE DID IT!","DID IT!",(355,G-150),f,1600,1650)
