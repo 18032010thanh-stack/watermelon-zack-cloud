@@ -1,4 +1,4 @@
-name: THE BRIDGE - original next episode native proof
+name: THE BRIDGE - complete 560x720 user review
 on:
   push:
     branches: [episode-next-the-bridge-20261214]
@@ -36,15 +36,18 @@ jobs:
     timeout-minutes: 50
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 9
       matrix:
         include:
-          - {shot: TEST, start: 124, end: 165, still: '35,65,129,155,172'}
-          - {shot: LIFT, start: 298, end: 329, still: '303,328,392,404,490'}
-          - {shot: LOCK, start: 559, end: 589, still: '559,584,610,739'}
-          - {shot: BOARD_EXIT, start: 184, end: 204, still: '190,208,229'}
-          - {shot: CROSS_PACE, start: 790, end: 829, still: '790,808,828'}
-          - {shot: END, start: 894, end: 916, still: '894,905,908,951,1024'}
+          - {shot: REVIEW_00, start: 0, end: 120}
+          - {shot: REVIEW_01, start: 120, end: 240}
+          - {shot: REVIEW_02, start: 240, end: 360}
+          - {shot: REVIEW_03, start: 360, end: 480}
+          - {shot: REVIEW_04, start: 480, end: 600}
+          - {shot: REVIEW_05, start: 600, end: 720}
+          - {shot: REVIEW_06, start: 720, end: 840}
+          - {shot: REVIEW_07, start: 840, end: 960}
+          - {shot: REVIEW_08, start: 960, end: 1080}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -68,21 +71,7 @@ jobs:
         env:
           RC1_BLENDER_ARTIFACT_ID: '0'
         run: bash direction_c/setup-blender.sh
-      - name: Native critical composition images
-        env:
-          STILL: ${{ matrix.still }}
-          OMP_NUM_THREADS: '4'
-          OPENBLAS_NUM_THREADS: '1'
-        run: |
-          set -euo pipefail
-          blender -b --disable-autoexec -t 4 --python-exit-code 1 --python episode_next/render_bridge.py -- --frames "$STILL" --font "$SEMANTIC_FONT" --out still --width 1440 --samples 20 --save-blend
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: THE_BRIDGE_NATIVE_${{ matrix.start }}_ATTEMPT_${{ github.run_attempt }}
-          path: still/
-          retention-days: 14
-          if-no-files-found: error
-      - name: Contiguous 720p next-episode motion proof
+      - name: Native 405x720 content; padded 560x720 full-motion review
         if: matrix.end > matrix.start
         env:
           START: ${{ matrix.start }}
@@ -93,12 +82,73 @@ jobs:
         run: |
           set -euo pipefail
           FRAMES="$(seq "$START" "$((END-1))" | paste -sd, -)"
-          blender -b --disable-autoexec -t 4 --python-exit-code 1 --python episode_next/render_bridge.py -- --frames "$FRAMES" --font "$SEMANTIC_FONT" --out motion --width 720 --samples 14
+          blender -b --disable-autoexec -t 4 --python-exit-code 1 --python episode_next/render_bridge.py -- --frames "$FRAMES" --font "$SEMANTIC_FONT" --out motion --width 405 --samples 8
           python3 episode_next/encode_bridge.py --src motion --out publish --shot "$SHOT" --start "$START" --end "$END"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: matrix.end > matrix.start
         with:
-          name: THE_BRIDGE_MOTION_${{ matrix.start }}_ATTEMPT_${{ github.run_attempt }}
+          name: THE_BRIDGE_REVIEW_${{ matrix.start }}
           path: publish/
+          retention-days: 14
+          if-no-files-found: error
+  assemble:
+    needs: [configure, render]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: THE_BRIDGE_REVIEW_*
+          path: collected
+      - name: Ensure media tools
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+          ffprobe -version
+      - name: Verify and assemble complete 36-second review; never final
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib,json,hashlib,subprocess,os
+          from fractions import Fraction
+          def sha(p):
+              with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+          def probe(p):
+              d=json.loads(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_streams','-show_packets','-show_data_hash','sha256','-show_entries','stream=width,height,avg_frame_rate,time_base,extradata_hash:packet=pts,dts,data_hash','-of','json',str(p)]))
+              s=d['streams'][0];pk=d['packets'];assert (s['width'],s['height'],s['avg_frame_rate'])==(560,720,'30/1')
+              assert s.get('extradata_hash')
+              tb=Fraction(s['time_base']);assert all(int(k['pts'])*tb==int(k['dts'])*tb==Fraction(i,30) for i,k in enumerate(pk))
+              return s['extradata_hash'],[k['data_hash'] for k in pk]
+          manifests=[]
+          for p in pathlib.Path('collected').rglob('motion_manifest.json'):
+              m=json.loads(p.read_text());manifests.append((m['start'],m['end'],p.parent,m))
+          manifests.sort();assert len(manifests)==9
+          hashes=[];lines=[];config=None
+          for i,(a,b,p,m) in enumerate(manifests):
+              assert (a,b)==(120*i,120*(i+1)) and m['source_revision']==os.environ['GITHUB_SHA']
+              assert [v['frame'] for v in m['frames']]==list(range(a,b))
+              v=(p/m['video']).resolve();assert sha(v)==m['sha256']
+              h,pk=probe(v);assert len(pk)==b-a
+              if config is None:config=h
+              assert h==config
+              hashes+=pk;lines+=["file '"+str(v)+"'","duration 4.000000"]
+          dest=pathlib.Path('assembled');dest.mkdir()
+          li=dest/'concat.txt';li.write_text('\n'.join(lines)+'\n')
+          out=dest/'THE_BRIDGE_560x720_SILENT_PREVIEW.mp4'
+          subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-auto_convert','0','-i',str(li),'-c:v','copy','-video_track_timescale','90000','-movflags','+faststart',str(out)],check=True)
+          h,pk=probe(out);assert h==config and pk==hashes and len(pk)==1080
+          subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(out),'-f','null','-'],check=True)
+          li.unlink()
+          receipt={'decision':'AWAITING_USER_APPROVAL','preview':{'source_revision':os.environ['GITHUB_SHA'],'sha256':sha(out),'width':560,'height':720,'content_width':405,'content_height':720,'timeline_frames':1080,'fps':30,'duration_seconds':36},'audio':'UNSELECTED_SILENT','full_decode':True,'packet_hashes_preserved':1080,'high_resolution_authorized':False}
+          (dest/'preview_receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: THE_BRIDGE_COMPLETE_560x720_PREVIEW
+          path: assembled/
           retention-days: 14
           if-no-files-found: error
