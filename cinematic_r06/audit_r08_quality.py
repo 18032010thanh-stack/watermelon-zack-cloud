@@ -58,7 +58,7 @@ def verify(out):
     # missing calls, geometry exceptions and invalid material inputs before
     # spending native render minutes. This does not evaluate Blender shaders.
     geometry=[]
-    for f in (84,174,270,294,297,303,313,326,327,351,364,486,547,689,769,807,881,882,894,920,960,1020,1092,1155,1200,1430,1640,1643,1675,1750,1799):
+    for f in (84,174,270,294,297,303,313,326,327,331,339,347,355,364,486,536,541,547,689,750,765,769,790,804,812,834,881,882,894,920,960,1020,1035,1039,1044,1058,1061,1092,1155,1200,1430,1598,1615,1637,1640,1642,1643,1675,1750,1799):
         p=s.cull(s.picture(f,g,draw=True));assert p.groups,(f,"empty scene")
         for b in p.groups:
             if isinstance(b,planar.Batch):
