@@ -113,6 +113,10 @@
   ],
   "extra_motion_ranges": [
     [
+      327,
+      365
+    ],
+    [
       530,
       561
     ],
@@ -127,138 +131,157 @@
     [
       1132,
       1195
+    ],
+    [
+      1591,
+      1630
     ]
   ],
   "sampled_frames": 600,
-  "unique_native_preview_frames": 709,
+  "unique_native_preview_frames": 760,
   "include": [
     {
       "id": "00",
       "start": 0,
-      "end": 99,
+      "end": 126,
       "proof": "",
-      "unique_frames": 33,
-      "relative_cost": 694
+      "unique_frames": 42,
+      "relative_cost": 885
     },
     {
       "id": "01",
-      "start": 99,
-      "end": 198,
+      "start": 126,
+      "end": 246,
       "proof": "",
-      "unique_frames": 33,
-      "relative_cost": 707
+      "unique_frames": 40,
+      "relative_cost": 886
     },
     {
       "id": "02",
-      "start": 198,
-      "end": 282,
+      "start": 246,
+      "end": 312,
       "proof": "",
-      "unique_frames": 28,
-      "relative_cost": 720
+      "unique_frames": 22,
+      "relative_cost": 906
     },
     {
       "id": "03",
-      "start": 282,
-      "end": 318,
-      "proof": "",
-      "unique_frames": 12,
-      "relative_cost": 703
+      "start": 312,
+      "end": 333,
+      "proof": "327-333",
+      "unique_frames": 11,
+      "relative_cost": 928
     },
     {
       "id": "04",
-      "start": 318,
+      "start": 333,
       "end": 342,
-      "proof": "",
-      "unique_frames": 8,
-      "relative_cost": 688
+      "proof": "333-342",
+      "unique_frames": 9,
+      "relative_cost": 842
     },
     {
       "id": "05",
       "start": 342,
-      "end": 366,
-      "proof": "",
-      "unique_frames": 8,
-      "relative_cost": 749
+      "end": 351,
+      "proof": "342-351",
+      "unique_frames": 9,
+      "relative_cost": 842
     },
     {
       "id": "06",
-      "start": 366,
-      "end": 540,
-      "proof": "530-540",
-      "unique_frames": 65,
-      "relative_cost": 686
+      "start": 351,
+      "end": 360,
+      "proof": "351-360",
+      "unique_frames": 9,
+      "relative_cost": 842
     },
     {
       "id": "07",
-      "start": 540,
-      "end": 663,
-      "proof": "540-561",
-      "unique_frames": 55,
-      "relative_cost": 682
+      "start": 360,
+      "end": 522,
+      "proof": "360-365",
+      "unique_frames": 57,
+      "relative_cost": 933
     },
     {
       "id": "08",
-      "start": 663,
-      "end": 771,
-      "proof": "745-771",
-      "unique_frames": 54,
-      "relative_cost": 731
+      "start": 522,
+      "end": 654,
+      "proof": "530-561",
+      "unique_frames": 65,
+      "relative_cost": 879
     },
     {
       "id": "09",
-      "start": 771,
-      "end": 873,
-      "proof": "771-782,794-825",
-      "unique_frames": 62,
-      "relative_cost": 680
+      "start": 654,
+      "end": 777,
+      "proof": "745-777",
+      "unique_frames": 63,
+      "relative_cost": 872
     },
     {
       "id": "10",
-      "start": 873,
-      "end": 960,
-      "proof": "",
-      "unique_frames": 29,
-      "relative_cost": 707
+      "start": 777,
+      "end": 915,
+      "proof": "777-782,794-825",
+      "unique_frames": 70,
+      "relative_cost": 893
     },
     {
       "id": "11",
-      "start": 960,
-      "end": 1092,
+      "start": 915,
+      "end": 1020,
       "proof": "",
-      "unique_frames": 44,
-      "relative_cost": 698
+      "unique_frames": 35,
+      "relative_cost": 879
     },
     {
       "id": "12",
-      "start": 1092,
+      "start": 1020,
       "end": 1320,
       "proof": "1132-1195",
-      "unique_frames": 118,
-      "relative_cost": 698
+      "unique_frames": 142,
+      "relative_cost": 894
     },
     {
       "id": "13",
       "start": 1320,
-      "end": 1593,
-      "proof": "",
-      "unique_frames": 91,
-      "relative_cost": 697
+      "end": 1599,
+      "proof": "1591-1599",
+      "unique_frames": 99,
+      "relative_cost": 861
     },
     {
       "id": "14",
-      "start": 1593,
-      "end": 1698,
-      "proof": "",
-      "unique_frames": 35,
-      "relative_cost": 719
+      "start": 1599,
+      "end": 1671,
+      "proof": "1599-1630",
+      "unique_frames": 44,
+      "relative_cost": 903
     },
     {
       "id": "15",
-      "start": 1698,
+      "start": 1671,
       "end": 1800,
       "proof": "",
-      "unique_frames": 34,
-      "relative_cost": 698
+      "unique_frames": 43,
+      "relative_cost": 883
     }
-  ]
+  ],
+  "ep01_acting_review_addendum": {
+    "reason": "Actual EP01 F472-502 has purposeful windup, fast impact and recovery; R08 F282-326 reactive acting has limited relocation and silhouettes competing with explosion. Full current first repair F327-364 and payoff approach F1591-1629 not yet motion-proven; must inspect before E approval. Preserve existing 30fps hero/loss proofs, no repeat of completed intervals.",
+    "added_ranges": [
+      [
+        327,
+        365
+      ],
+      [
+        1591,
+        1630
+      ]
+    ],
+    "additional_unique_frames": 51,
+    "qa": "Check whole body support, intentional acceleration, readable hand/prop result, framing and approach/release; no forced punches or invented action copied from EP01."
+  }
 }
