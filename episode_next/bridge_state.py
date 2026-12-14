@@ -46,9 +46,9 @@ def prop_state(f):
     # These are painted handles belonging to the same folded panel.
     panel_grips=[(center[0]-9,center[1]),(center[0]+9,center[1])]
     latch=(480+6*phase(f,559,610),737+12*phase(f,559,610))
-    return dict(test_board_visible=f<190,test_board_attached=f<155,
-                test_board_tilt=.35*phase(f,132,155)+1.15*phase(f,155,190),
-                test_board_drop=155*phase(f,155,190),
+    return dict(test_board_visible=f<B["board"]["visible_until"],test_board_attached=f<155,
+                test_board_tilt=.35*phase(f,132,155)+1.15*max(0.,(f-155)/35),
+                test_board_drop=155*max(0.,(f-155)/35)**2,
                 first_span_deploy=phase(f,392,404),
                 second_span_deploy=phase(f,559,610),
                 panel_center=center,panel_grips=panel_grips,
