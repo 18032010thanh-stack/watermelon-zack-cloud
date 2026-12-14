@@ -36,14 +36,12 @@ jobs:
     timeout-minutes: 50
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 3
       matrix:
         include:
-          - {shot: A, start: 270, end: 294, still: '203,270,282,293'}
-          - {shot: A, start: 294, end: 328, still: '294,297,303,311,326,327'}
-          - {shot: B, start: 882, end: 921, still: '881,882,894,909,920'}
-          - {shot: B, start: 936, end: 961, still: '960,1020,1092'}
-          - {shot: FLOOR, start: 0, end: 0, still: '84,351,486,547,689,769,823,1640,1750'}
+          - {shot: HERO, start: 882, end: 898, still: '881,882,894,920'}
+          - {shot: HERO, start: 956, end: 986, still: '936,960,985,1020'}
+          - {shot: SKY, start: 1015, end: 1031, still: '1021,1060,1092,1114'}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
