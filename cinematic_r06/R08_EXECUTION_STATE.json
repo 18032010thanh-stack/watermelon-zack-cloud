@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "R08_C06_PASSED_D01_NATIVE_RUNNERS_QUEUED",
+  "status": "R08_D_PARTIAL_NATIVE_VISUAL_QA_AND_NEXT_EP_DIRECTION_STARTED",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -155,14 +155,16 @@
       }
     },
     "D01": {
-      "status": "QUEUED_8_NATIVE_GROUPS",
-      "evidence": "Same run 49243657595; configure success. 8/8 render groups queued, 0 native/motion artifacts. No duplicate dispatch."
+      "status": "IN_PROGRESS_PARTIAL_VERIFIED",
+      "evidence": "14/29 native PNGs and 138/371 contiguous motion frames downloaded and verified against locked source, SHA256 and size; exact 30fps PTS and full decode for 3 motion shards. Other groups pending."
     },
     "D02": {
-      "status": "PENDING"
+      "status": "IN_PROGRESS_ACTUAL_VISUAL_REVIEW",
+      "evidence": "Actual F960 vs original ~32.3s: rocket proportions improved; white core lacks length and brightness, ground smoke flat horizontal band; disconnected airborne shell reflection and long hard tower/actor reflections. F222–264 trail remains rope-like and actor gestures held. F326 aftermath shows clear fragments and separate layers; F351,547,769 distinct repair fixtures; F823 CRT legible. F1640 bodies/legs overlap despite zero palm gap, need spacing and distinct reaction. F1155 Earth still simple. No full artistic acceptance."
     },
     "D03": {
-      "status": "PENDING"
+      "status": "IN_PROGRESS_PARTIAL_MOTION_QA",
+      "evidence": "Verified and inspected frame sequences F222–269, F841–885, F931–975; missing continuity through F270–364 and F886–930/F976–1020. Do not infer complete A/B motion from partial clips."
     },
     "D04": {
       "status": "PENDING"
@@ -487,6 +489,46 @@
         "configure_status": "success",
         "artifacts": [
           {
+            "id": 16732236095,
+            "name": "R08_NATIVE_222_ATTEMPT_1",
+            "size": 6467900
+          },
+          {
+            "id": 16731856545,
+            "name": "R08_MOTION_931_ATTEMPT_1",
+            "size": 1818247
+          },
+          {
+            "id": 16731502369,
+            "name": "R08_MOTION_841_ATTEMPT_1",
+            "size": 1389765
+          },
+          {
+            "id": 16731283112,
+            "name": "R08_NATIVE_318_ATTEMPT_1",
+            "size": 7446477
+          },
+          {
+            "id": 16730984862,
+            "name": "R08_NATIVE_886_ATTEMPT_1",
+            "size": 5600159
+          },
+          {
+            "id": 16730928317,
+            "name": "R08_NATIVE_841_ATTEMPT_1",
+            "size": 7343669
+          },
+          {
+            "id": 16730813713,
+            "name": "R08_NATIVE_931_ATTEMPT_1",
+            "size": 3470081
+          },
+          {
+            "id": 16730459958,
+            "name": "R08_MOTION_222_ATTEMPT_1",
+            "size": 1589886
+          },
+          {
             "id": 16729914192,
             "name": "R08_CONTROL_AND_GEOMETRY_AUDIT",
             "size": 809
@@ -557,12 +599,85 @@
           "verification": "Downloaded actual audit ZIP, inspected complete control_audit.json. Actual integrated Python and geometry build success; stub glyphs/no Blender shader evaluation in this audit. This is not visual approval."
         },
         "render_counts": {
-          "queued": 8,
-          "in_progress": 0,
-          "success": 0
+          "in_progress": 2,
+          "success": 3,
+          "queued": 3
         },
-        "native_ready": 0,
-        "motion_frames_ready": 0
+        "native_ready": 14,
+        "motion_frames_ready": 138,
+        "verified_native": [
+          {
+            "id": 16730813713,
+            "frames": [
+              960,
+              1155
+            ]
+          },
+          {
+            "id": 16730928317,
+            "frames": [
+              841,
+              869,
+              881,
+              882
+            ]
+          },
+          {
+            "id": 16732236095,
+            "frames": [
+              226,
+              547,
+              689,
+              769
+            ]
+          },
+          {
+            "id": 16731283112,
+            "frames": [
+              326,
+              351,
+              823,
+              1640
+            ]
+          }
+        ],
+        "verified_motion": [
+          {
+            "id": 16731502369,
+            "range": [
+              841,
+              886
+            ]
+          },
+          {
+            "id": 16731856545,
+            "range": [
+              931,
+              976
+            ]
+          },
+          {
+            "id": 16730459958,
+            "range": [
+              222,
+              270
+            ]
+          }
+        ],
+        "unreviewed_artifacts": [
+          {
+            "id": 16730984862,
+            "name": "R08_NATIVE_886_ATTEMPT_1",
+            "size": 5600159
+          }
+        ],
+        "visual_gate": "NOT PASSED; actual critical blast and complete A/B motion not yet reviewed."
+      },
+      "visual_correction_candidate": {
+        "path": "cinematic_r06/r08_hero_quality_delta.py",
+        "commit": "9fd2bfb5d23c08b90e0f58a47f5041942be1537e",
+        "status": "STAGED_NOT_IMPORTED_NOT_RENDERED",
+        "source_comparison": "r08_story.hero_scene calls mirror while floor visible, no altitude check; r08_actor.soft_reflect compresses without adequate distance fade; native_fx.ground_cloud places many puffs at similar heights; r08_art hero core length72. Candidate uses distance/lift attenuation, layered smoke bank and a longer tapered white core. Not applied to current source; combine with actual remaining QA findings before bounded correction."
       }
     }
   },
@@ -576,12 +691,13 @@
     "G": "PENDING"
   },
   "next_tasks": [
-    "D01: retrieve each new native artifact of run 49243657595; verify locked source revision and PNG SHA/size. Retrieve contiguous motion shards as available, verify every video PTS and source/frame coverage. Use existing reference and EP01 files, no unnecessary download or duplicate render.",
-    "D02: direct visual gate on actual native images, especially F270/282/294/297/303/313/326 (camera handoff, layered rear blast and readable foreground pose), F841/869/881/882/894/920/960/1020 (hero size, continuous exhaust and cloud depth); review remaining representative repair/console/separation/orbit/payoff frames. Check target character size and whether visual event actually reads; controller success is not proof.",
-    "D03: inspect both assembled 30fps clips A174–364 and B841–1020. Check variable speed, camera continuity, planted supports, impact/aftermath, cloud persistence/dispersion, beat ignition. Private music excerpts only; if faults, one bounded correction and affected ranges. D04 on actual evidence before E."
+    "Retrieve new R08 artifacts as published; verify exact locked source/SHA/PTS, inspect explosion F270–326 and remaining launch motion. Finish D02/D03 with actual A/B comparison.",
+    "Consolidate targeted quality fix: hero exhaust/billows/reflection module staged; improve first trail, character reaction and F1640 body spacing. Do not apply without reviewing remaining critical proof or open duplicate full batch.",
+    "Continue independent next episode preproduction when R08 has no ready QA tasks; build usable shot/prop/contact state module from provisional THE BRIDGE data without launching competing render. Return to R08 artifact review when available."
   ],
   "blockers": [
-    "GitHub standard runners are not yet assigned to any of 8 native proof jobs. C06 passed, but no R08 native output available. No duplicate dispatch or full render."
+    "Incomplete R08 native proof: {\"in_progress\":2,\"success\":3,\"queued\":3}. No final art gate. Staged correction not yet integrated or runtime/visual validated.",
+    "Next episode topic provisional, audio unselected; no video/render claimed."
   ],
   "decisions": [
     "Preserve 60s/F882 and existing branch; no new repo.",
@@ -591,5 +707,26 @@
     "Proof workflow gated by actual C06; eight standard runner groups, 29 stills + 371 motion frames. No speculative full 1800-frame render."
   ],
   "new_render_dispatched": true,
-  "plan_commit": "4332baf2d1d1451f4b24af953085a026b4baf8d8"
+  "plan_commit": "4332baf2d1d1451f4b24af953085a026b4baf8d8",
+  "execution_policy": {
+    "status": "LOCKED_USER_DIRECTED",
+    "plan_commit": "b67c6a15ca1bf14e3ba61ef6d369698e674fdd10",
+    "rule": "No idle runner waits: actual artifact/code review, targeted quality correction, optimization, then isolated next episode work; no competing renders or claims of background work."
+  },
+  "parallel_next_episode": {
+    "title": "THE BRIDGE",
+    "provisional": true,
+    "branch": "episode-next-the-bridge-20261214",
+    "source": "episode_next/direction.json",
+    "commit": "5db6ef256096b93cf8adeb1b1614ba9b0f29e10a",
+    "status": "ORIGINAL_DIRECTION_DATA_STARTED_NOT_RENDERED",
+    "frames": 1080,
+    "fps": 30,
+    "shots": 9,
+    "pose_keys": 62,
+    "camera_keys": 37,
+    "events": 13,
+    "audio": "not selected",
+    "decision": "No next episode subject or reference supplied. Chose a reversible fictional working concept; same existing repo separate branch. No new render."
+  }
 }
