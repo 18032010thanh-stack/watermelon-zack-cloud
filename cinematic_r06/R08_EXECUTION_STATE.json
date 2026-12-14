@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "R08_D04_ACCEPTED_FOR_INTEGRATION_E_READY",
+  "status": "R08_E_INTEGRATED_REVIEW_DISPATCHED_D04_ACCEPTED_FOR_INTEGRATION",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -175,8 +175,8 @@
       "evidence": "Exact source e55f2a720808211ff36c71f653bf0c6aac298801 selected for E. Compared against proof source; sole existing render-source diff verified as crew continuation through natural camera exit. Existing E workflow checks exact source, frozen planar kernel, full integrated audit before rendering."
     },
     "E02": {
-      "status": "READY_FOR_GATED_DISPATCH",
-      "evidence": "778 unique preview/proof frames, 600 10fps samples, 16 minimax-balanced standard-runner groups. Matrix commit 599966a120b62a34181625f714405a474235f6ca; relative max load 922 vs previous 1038. No runtime ETA. Local encoder/join technical fixture passed; actual workflow not yet dispatched."
+      "status": "DISPATCHED_CONFIGURE_QUEUED",
+      "evidence": "Actual run 49332821055 (push 2364ab5d0e488fdda56b8dc811c112927e3d0d2b), configure job 151806365423 queued. 778 unique native preview/proof frames in 16 balanced groups; actual artifacts pending."
     },
     "E03": {
       "status": "PENDING"
@@ -1478,6 +1478,20 @@
           "Continuity fix not yet natively verified."
         ],
         "matrix_revision": "599966a120b62a34181625f714405a474235f6ca"
+      },
+      "e_review_dispatch": {
+        "run_id": 49332821055,
+        "trigger_commit": "2364ab5d0e488fdda56b8dc811c112927e3d0d2b",
+        "workflow": ".github/workflows/cinematic-r08-e-review.yml",
+        "integration_source_revision": "e55f2a720808211ff36c71f653bf0c6aac298801",
+        "matrix_revision": "599966a120b62a34181625f714405a474235f6ca",
+        "native_unique_frames": 778,
+        "timeline_samples": 600,
+        "groups": 16,
+        "configure_job_id": 151806365423,
+        "status": "queued",
+        "artifacts_reviewed": 0,
+        "launch_count": 1
       }
     }
   },
@@ -1491,14 +1505,14 @@
     "G": "PENDING"
   },
   "next_tasks": [
-    "Create cinematic_r06/R08_E_REVIEW_REQUEST.json once with gate D04_ACCEPTED_FOR_INTEGRATION, source_revision e55f2a720808211ff36c71f653bf0c6aac298801 and proof_run_id 49319950427. Verify actual run ID by push commit; no duplicate trigger.",
-    "Inspect E preflight and all 16 artifact shards, 600-frame silent preview + 30fps proofs. Validate continuity F1018–1044, repairs, console, separation, payoff, EP01-level timing/acting/contrast; private exact Fearless Funk mux and integrated QA. Fix only deficient ranges.",
-    "Only after E actual review acceptance, lock F release and render 1800 native final frames. G full decode/image/motion/AV QA."
+    "Inspect run 49332821055 configure audit and 16 render groups. Do not dispatch duplicates; retry only failed groups if necessary. Download actual artifacts, verify source/ranges/PTS/digests and assemble 600-frame 60s review.",
+    "Review E continuity F1018–1044, repairs, console, separation, payoff, EP01 acting/pacing, contrast and audio. Use private exact Fearless Funk mux; no raw music/public reference upload. Fix only deficient ranges.",
+    "Only after E actual review acceptance, lock F release and render 1800 native final frames. Then G full visual, motion, AV QA."
   ],
   "blockers": [
-    "E integration candidate has not yet completed actual audit and render; crew continuity visual check pending.",
-    "Full video quality/pacing/acting and audio QA outstanding; no final delivery.",
-    "THE BRIDGE separate; no competing render."
+    "E run created and configure queued; no preview artifacts yet. Integration continuity correction still requires rendered visual proof.",
+    "Full video quality, acting/pacing and audio QA outstanding; no final delivery.",
+    "THE BRIDGE remains separate; no competing render."
   ],
   "decisions": [
     "Preserve 60s/F882 and existing branch; no new repo.",
