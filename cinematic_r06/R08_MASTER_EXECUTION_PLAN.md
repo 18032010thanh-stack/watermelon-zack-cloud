@@ -58,3 +58,9 @@ G04. Bàn giao MP4 cuối, link ZIP nếu người dùng yêu cầu (chỉ MP4 v
 ## 9. Luồng công việc
 A → B → C (C01/C02/C03/C04 độc lập) → C05/C06 → D → E → F → G. Các nhiệm vụ không phụ thuộc nhau (manifest, bảng pose, bố cục, asset art, chuẩn bị workflow/QA) làm song song khi đủ dữ liệu; không chờ vô ích.
 Tổng mục tiêu: một sản phẩm R08 thống nhất, không tạo R09/R10 tự phát. R08 chỉ thay đổi source có lý do, checkpoint có thể tiếp tục qua từng dấu ".". Không chia nhỏ một việc thành nhiều lượt khi thực hiện được ngay.
+
+## 10. Quy tắc KHÔNG CHỜ RUNNER — bổ sung theo chỉ đạo chủ dự án
+- Khi GitHub đang chạy/xếp hàng, không lặp lại thao tác poll hoặc mở batch trùng chỉ để chờ. Làm ngay công việc độc lập có ích theo thứ tự: (1) tải và kiểm tra artifact mới; (2) so sánh code thực thi, frame/clip thật với EP01 và video gốc, truy lỗi tới module/frame và chuẩn bị sửa gộp; (3) tối ưu pipeline, tái sử dụng phần hợp lệ và chuẩn bị QA/ghép; (4) khi các task khả thi của tập hiện tại đã xử lý, bắt đầu công việc thiết kế/source tập tiếp theo ở phạm vi riêng.
+- Tập mới không được tranh runner với tập hiện tại hoặc ghi đè source đang render; dùng thư mục/branch riêng trong repo hiện có. Nếu chưa có đề tài/ref mới, dựng một đề tài gốc tạm thời và dữ liệu đạo diễn có thể thay đổi, không tự tuyên bố người dùng đã duyệt. Chỉ render khi nội dung, tài nguyên và quyền sử dụng đủ; không để việc làm EP mới thay thế gate chất lượng của tập đang sản xuất.
+- Giữ review-first: sửa dựa trên bằng chứng thực tế, không suy đoán chất lượng từ audit kỹ thuật. Không đổi source release đang chạy; mọi sửa đổi để ở module/commit candidate, xác minh rồi mới khóa release tiếp theo. Ghi từng lỗi, bằng chứng, commit và next tasks vào checkpoint.
+- Quy tắc này áp dụng trong mỗi lượt thực thi; không hứa làm ngầm ngoài lượt chat. Khi không có công việc độc lập hữu ích hoặc thiếu quyền/tài nguyên thực sự, lưu checkpoint với blocker cụ thể thay vì đốt credit chờ/poll.
