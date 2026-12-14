@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "R08_D04_HERO_PROOF_QUEUED_PRIVATE_MUX_TESTED_E_STAGED",
+  "status": "R08_D04_HERO_COLUMN_PARTIAL_VERIFIED_CREW_CONTINUITY_FIXED_E_TOOLS_TESTED",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -167,15 +167,15 @@
       "evidence": "All eight 30fps shards and complete A191+B180 decoded and inspected at actual sampled frames. A and B private music review files assembled; no claim of real-time perceptual listening. Actual full proof artistically not accepted; relevant changed ranges re-dispatched only."
     },
     "D04": {
-      "status": "OPEN_HERO_COLUMN_CORRECTION_PROOF_QUEUED",
-      "evidence": "Run 49305331647 5/5 success: all 27 native and 122 motion frames actually verified and reviewed; prior reference bytes reverified. Retain loss/acting/continuity/floor art for integration. Hero column remains too thin versus Done; isolated correction source 48482cecfa09112be0aa461615eb81d0d9c2f88b dispatched as run 49319950427 (3 groups/12 native/62 motion); actual preflight and render pending. Details R08_D04_COMPLETE_REVIEW.json commit b39f2aa491ec7c130d1a4c09e13077a99aba4d9d."
+      "status": "IN_PROGRESS_HERO_PROOF_2_OF_3_GROUPS_VERIFIED",
+      "evidence": "Run 49319950427, locked source 48482cecfa09112be0aa461615eb81d0d9c2f88b: configure success; two of three render groups success, 8/12 native and 32/62 motion checked against prior proof and actual event-matched Done frames. Connected plume improves high-altitude silhouette; round amber halo gone. Ignition timing preserved; ground light and soft cloud are less emphatic than Done. F1021 crew incorrectly disappears while apron visible. Isolated continuity correction committed e55f2a720808211ff36c71f653bf0c6aac298801, not part of running source or rendered yet. Remaining HERO 956–985 group in progress. No art approval."
     },
     "E01": {
       "status": "PENDING"
     },
     "E02": {
-      "status": "STAGED_DORMANT_EP01_ACTING_COVERAGE_EXPANDED",
-      "evidence": "16 weighted shards, 600 sample frames plus targeted 30fps intervals, now 760 unique frames; added F327–364 and F1591–1629 from direct EP01 acting comparison, matrix commit be8185c610a26583d0c9c8cfb883958c36dc7037. No E dispatch or runtime test yet."
+      "status": "DORMANT_MATRIX_EXPANDED_ENCODER_JOIN_LOCAL_FIXTURE_PASS",
+      "evidence": "16 groups, 600 10fps timeline samples, targeted 30fps proof including first repair, payoff approach and crew exit F1018–1044; 778 unique frames; matrix commit 63340ae970d2871e89f198ec8f182e078ee8e9a3. Actual GitHub workflow remains dormant. Exact encoder/join Git blobs validated locally on explicitly test-only repeated decoded proof frames: 2 independently encoded 300-frame shards plus 9/6 proof frames, joined 600/600 payloads unchanged, exact PTS/DTS, full decode, missing-shard rejection. Not actual project preview."
     },
     "E03": {
       "status": "PENDING"
@@ -1183,13 +1183,13 @@
           "status": "queued"
         },
         "e_preparation": {
-          "matrix_commit": "be8185c610a26583d0c9c8cfb883958c36dc7037",
+          "matrix_commit": "63340ae970d2871e89f198ec8f182e078ee8e9a3",
           "encoder_commit": "0cd9fe7544d642be5f4a3ad7d816dcd0b8b2fcd4",
           "workflow_commit": "661d76f577dcc2d307c2c7c43c487ca5385de0c0",
-          "status": "staged dormant, EP01 acting proof coverage expanded, actual runtime untested",
+          "status": "dormant; encoder and join local test fixture pass, GH workflow not executed",
           "groups": 16,
           "sampled_frames": 600,
-          "unique_frames": 760
+          "unique_frames": 778
         }
       },
       "ep01_direct_comparison": {
@@ -1307,6 +1307,120 @@
           "decision": "48kHz gives exactly 1600 samples per 30fps timeline frame; cut audio using frame-indexed samples, no per-clip timing drift."
         },
         "limits": "Only existing prior-source hero proof tested. No latest hero artifact yet. No full preview/final audio, no listening or subjective QA, no music or rendered media uploaded to public repo."
+      },
+      "hero_column_partial_review": {
+        "proof_run_id": 49319950427,
+        "proof_source_revision": "48482cecfa09112be0aa461615eb81d0d9c2f88b",
+        "control_artifact": 16771917495,
+        "control": {
+          "frames": 1800,
+          "limbs": 9444,
+          "hand_targets": 4722,
+          "hard_contacts": 196,
+          "max_hand_error": 0
+        },
+        "native_artifacts": [
+          {
+            "id": 16771934301,
+            "frames": [
+              1021,
+              1060,
+              1092,
+              1114
+            ],
+            "seconds": [
+              14.4599,
+              7.765,
+              7.5694,
+              8.5519
+            ]
+          },
+          {
+            "id": 16776105665,
+            "frames": [
+              881,
+              882,
+              894,
+              920
+            ],
+            "seconds": [
+              13.2624,
+              14.2146,
+              19.0561,
+              22.4748
+            ]
+          }
+        ],
+        "motion_artifacts": [
+          {
+            "id": 16772308591,
+            "range": [
+              1015,
+              1031
+            ],
+            "sha256": "8fc88bef1c06c9106e29b067f22489b7c3411c1c7af3487ba95b87679747535f"
+          },
+          {
+            "id": 16776245803,
+            "range": [
+              882,
+              898
+            ],
+            "sha256": "35844fc8eb5c53dda2b49b35cec91d5841c65737294b741c5024638dd5622ffb"
+          }
+        ],
+        "native_checked": 8,
+        "motion_checked": 32,
+        "checks": "Exact source SHA; all eight PNG digests, dimensions and decode; both MP4 SHA, full decode and exact 30fps PTS; all 32 motion frames visually inspected as contact sheets, not listening/playback.",
+        "findings": [
+          "F1021/F1092 wide coherent vapor, no round orange halo. F1060 and F1114 clean rocket silhouette.",
+          "F882 initial ignition and progressively growing cloud verified; after F894/920 apron light soft rather than dramatic. Preserve beat and assess whole-story pacing and contrast in E.",
+          "Crew vanishes at F1021 although pad still in view; fix isolated below."
+        ],
+        "remaining": {
+          "job_id": 151771035228,
+          "range": [
+            956,
+            986
+          ],
+          "native_frames": [
+            936,
+            960,
+            985,
+            1020
+          ],
+          "status": "in_progress",
+          "last_seen": "2/3 render groups complete"
+        },
+        "continuity": {
+          "source_revision": "e55f2a720808211ff36c71f653bf0c6aac298801",
+          "blob": "eab9dfda51ec7d8a819ddacabdd545a397b7fb56",
+          "path": "cinematic_r06/r08_quality_story.py",
+          "scope": "Only crew visibility/pose retention after F1020; keep actor in world until viewport bottom <= G-180; final ascent pose F1020 (crew offset retained). No rig/camera/rocket/plume changes.",
+          "validation": "Camera equation re-evaluated from authored keys: F1021 bottom 1224.499 world units, exact match to receipt camera; F1030 bottom 925.398, F1034 bottom 696.199, F1035 bottom 632.985. Original crew removal at F1021 demonstrably premature. Natural exit by F1035; stage cutoff F1039 also needs review. Correction not native-render tested.",
+          "approval": "Integration source candidate distinct from actual proof source. Do not call new revision proven. Need exact diff verification, actual E preflight and contiguous E review F1018–1044."
+        }
+      },
+      "e_review_fixture": {
+        "status": "LOCAL_ENCODER_JOIN_TEST_PASS_NOT_PRODUCTION_PREVIEW",
+        "encoder_blob": "2f6936ff81c049dc26267e9860b1c454906d8301",
+        "join_blob": "ef41db75fcf99b232b47790550feb66753589a3c",
+        "fixture_source": "0000000000000000000000000000000000000001",
+        "fixture_input_artifact": 16772308591,
+        "method": "Repeated existing decoded proof frames, no production render. Test-only source ID and receipt marker.",
+        "shards": 2,
+        "frames": 600,
+        "fps": 10,
+        "width": 720,
+        "duration_seconds": 60,
+        "packet_hash_preserved": 600,
+        "exact_pts_dts": true,
+        "full_decode": true,
+        "missing_shard_rejected": true,
+        "fixture_output_sha256": "35b0db5b2a4d625947c4f9a04a33020024ac744460acf4299e749bd84d12d3ab",
+        "matrix_commit": "63340ae970d2871e89f198ec8f182e078ee8e9a3",
+        "unique_preview_render_frames": 778,
+        "groups": 16
       }
     }
   },
@@ -1320,14 +1434,14 @@
     "G": "PENDING"
   },
   "next_tasks": [
-    "Retrieve run 49319950427 only when available; verify exact source, preflight and 12 native + 62 motion proof, review actual hero column versus Done and EP01 visual hierarchy. No duplicate dispatch.",
-    "If D04 actual proof passes, set gates.D=ACCEPTED_FOR_INTEGRATION and evidence.r08.d04_approved_source with source_revision and proof_run_id. Recheck weights, then trigger existing E workflow with exact accepted source; 760 unique frames /16 groups with added EP01 acting intervals F327–364 and F1591–1629.",
-    "E QA must judge EP01-level timing, intentional weight shift, camera/prop legibility, story progression, then private Fearless Funk mux. Only then F/G."
+    "Fetch remaining group from run 49319950427: verify native F936/960/985/1020 and motion F956–985, actual visual comparison. Do not dispatch duplicate proof.",
+    "If remaining hero art passes, record original proof source 48482cecfa09112be0aa461615eb81d0d9c2f88b and separately integration candidate e55f2a720808211ff36c71f653bf0c6aac298801 (only crew visibility correction in production code). Verify exact diff and re-evaluate weights; D gate may be accepted for integration, not final or user art approval. Set evidence.r08.d04_approved_source.source_revision to verified integration revision, include proof_source_revision and proof_run_id=49319950427 plus pending E continuity review.",
+    "Trigger existing E workflow only after D decision, exact integration source lock and revised matrix validation; 778 unique frames/16 groups. E must visually check changed crew exit F1018–1044 incl F1039 stage transition, EP01 action beats, and privately mux Fearless Funk. Then F/G."
   ],
   "blockers": [
-    "Hero-only proof 49319950427 still queued at configure; zero artifacts. D04 remains open.",
-    "E preview and F final absent; private mux tested on existing proof only, not full AV QA.",
-    "THE BRIDGE remains provisional and separate; no competing render."
+    "Hero proof 2/3 groups verified; last group running, D04 still open.",
+    "Crew visibility correction committed, not visually rendered or approved. E workflow staged and media fixture tests pass; no actual 60s preview.",
+    "THE BRIDGE separate and not dispatched."
   ],
   "decisions": [
     "Preserve 60s/F882 and existing branch; no new repo.",
@@ -1338,7 +1452,8 @@
     "D04 review: retain corrected continuity/Earth/payoff layout; targeted camera/pose transition, VFX and reflection art deltas on same R08 branch, no renderer rewrite. Bounded matrix five standard runner groups; no full run.",
     "Full D04 candidate review complete; keep loss and other non-hero changes, bounded hero-only correction dispatched. 16-group E preview matrix/encoder/workflow prepared dormant; do not dispatch until new D04 actual art proof passes.",
     "Direct EP01 action/frame and source comparison: retain R08 native geometry and first-loss progress, but explicitly test human-led acting, weight shifts and camera emphasis in E; add 51 unique preview frames without expanding runner count. No new production code or run.",
-    "Prepare and test private exact frame-indexed audio mux while hero proof queued; code only committed, no raw audio/media published. Audio resampled to 48 kHz for integer sample alignment, original preset retained. No change to active visual source."
+    "Prepare and test private exact frame-indexed audio mux while hero proof queued; code only committed, no raw audio/media published. Audio resampled to 48 kHz for integer sample alignment, original preset retained. No change to active visual source.",
+    "Based on actual new proof, preserve crew in final settled pose through natural camera exit; isolate correction and prove during E, maintain original proof provenance. Add 18 unique frames to dormant E matrix, update HERO_SKY relative cost using new native measurements, keep 16 groups. Tested exact encoder/join with local non-production fixture; no new render dispatched."
   ],
   "new_render_dispatched": true,
   "plan_commit": "4332baf2d1d1451f4b24af953085a026b4baf8d8",
