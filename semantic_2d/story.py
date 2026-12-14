@@ -379,7 +379,15 @@ def control_room(f,glyph):
     pic.audit["typing_key_gaps"]=[2.2*(1-p1),2.2*(1-p2)]
     pose=actor(pic,"Elon / seated fixed-length typing rig",x,pose="sit",phase=f*.45,face=1,hands=hands,scale=scale,seat=hipy)
     glow=pic.batch("Monitor soft emission",64);glow.radial(414,G-177,112,89,(83,157,139),.085)
-    speech(pic,glyph,"ONE MORE TRY.","MORE TRY.",(258,G-44*scale-58*scale),f,793,836)
+    anchor=(258,G-44*scale-70*scale)
+    # Pure screen-space translation of the verified native glyph layout.
+    # Guarantee clearance above the actual animated head for the entire cue.
+    if 793<=f<836:
+        text_y=clamp(pic.view.screen(anchor)[1]-31,168,1010)
+        head_top=pic.view.screen(pose["head"])[1]-12*scale*pic.view.zoom
+        pic.audit["speech_clearance_px"]=head_top-(text_y+13)
+        assert pic.audit["speech_clearance_px"]>=10
+    speech(pic,glyph,"ONE MORE TRY.","MORE TRY.",anchor,f,793,836)
     hud(pic,glyph,f,4,"FLIGHT 04 / PREPARATION","SEPTEMBER 2008")
     return pic
 def space(f,glyph):
