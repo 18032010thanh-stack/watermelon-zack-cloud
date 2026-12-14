@@ -1,8 +1,6 @@
-"""R08 D02 candidate art correction; NOT imported by the running proof.
-Based on actual native F960 and contiguous F931–975, compared with original
-Done Is Better Than Perfect ~32.3s. Activate only after the bounded art
-review of both current proofs, and validate actual native frames.
-Uses existing planar batches and procedural puff shader; no new renderer.
+"""R08 targeted native hero art; retain verified planar renderer and rig.
+D04 proof identified a thin/detached white column during ascent. The hero
+column addition is isolated to the last launch, pending actual visual proof.
 """
 from planar import *
 import native_fx as fx
@@ -114,3 +112,90 @@ def apply_hero_delta(pic,state,f,start=882,ground=842):
     hero_ground_billows(pic,f,start,392,ground)
     hero_core(pic,state,f,ground)
     wet_floor_attenuation(pic,state,ground)
+
+def hero_column(pic,f,state_at,start,ground=842):
+    """Art-directed launch column following the exact authored nozzle path.
+    A continuous, soft-edged ivory ribbon beneath irregular shaded curls.
+    Not a physical exhaust simulation. Only the hero ascent uses this art.
+    """
+    if f<start:return
+    state=state_at(f)
+    q=clamp(state["thrust"],0.,1.2)/1.2
+    if q<.002:return
+    x,y=state["nozzle"]
+    # Sample backwards along the authored trajectory, preserving world-space
+    # registration. Keep a short ground bridge while the apron remains visible.
+    points=[(x,y,float(f))]
+    for k in range(f-1,max(start-1,f-270),-1):
+        st=state_at(k);xx,yy=st["nozzle"]
+        if dist((xx,yy),points[-1][:2])>=8.0:
+            points.append((xx,yy,float(k)))
+    initial=state_at(start)["nozzle"]
+    if f-start<=270 and dist(points[-1][:2],initial)>1.:
+        points.append((*initial,float(start)))
+    if f-start<=270 and points[-1][1]<ground-2:
+        points.append((initial[0],ground-2,float(start)))
+    # Resample the polyline at bounded spatial steps. Old source positions
+    # remain fixed; interpolated age/phase vary continuously between frames.
+    samples=[(*points[0],0.)]; length=0.
+    for a,b in zip(points,points[1:]):
+        d=dist(a[:2],b[:2])
+        if d<.01:continue
+        n=max(1,math.ceil(d/17.))
+        for i in range(1,n+1):
+            t=i/n
+            samples.append((lerp(a[0],b[0],t),lerp(a[1],b[1],t),
+                            lerp(a[2],b[2],t),length+d*t))
+        length+=d
+    if length<2.:return
+    def shape(p):
+        xx,yy,k,s=p
+        age=max(0.,(f-k)/30.)
+        open_=smooth(s/260.)
+        width=(11.+29.*open_+min(17.,.008*s)) * state["scale"]
+        phase=k*.115
+        width*=1.+(.08+.12*open_)*sin(phase)+.07*sin(k*.31)
+        drift=open_*(3.2*sin(phase+age*.32)+3.*sin(k*.24))
+        # Cold shaded silhouette at edges, broad opaque ivory interior.
+        color=mix((247,245,232),(205,218,232),smooth((s-100.)/370.))
+        density=q*(.96-.18*smooth((s-420.)/1700.))
+        if f-start>270:density*=1.-smooth((s-length*.83)/max(1.,length*.17))
+        return xx+drift,yy,width,color,density,age
+    b=pic.batch("R08 hero / connected ivory vapor spine",59.65)
+    cloud=fx.puffs(pic,"R08 hero / shaded expanding column curls",60.15)
+    l,t,r,bot=pic.view.bounds
+    profiles=[(-1.24,0.,.42),(-.89,.46,.59),(-.54,.86,.83),
+              (-.12,.97,1.),(.27,.94,.96),(.66,.77,.76),
+              (.98,.34,.48),(1.24,0.,.42)]
+    shape_data=[shape(p) for p in samples]
+    def cross(a,n,u):return (a[0]+n[0]*a[2]*u,min(ground-1,a[1]+n[1]*a[2]*u))
+    def shade(a,v):return rgba(tuple(c*v[2] for c in a[3]),a[4]*v[1])
+    # Use a shared normal at every vertex to avoid visible wedges at turns.
+    normals=[]
+    for i,a in enumerate(shape_data):
+        prev=shape_data[max(0,i-1)];nxt=shape_data[min(len(shape_data)-1,i+1)]
+        dx,dy=nxt[0]-prev[0],nxt[1]-prev[1];d=max(.001,math.hypot(dx,dy))
+        normals.append((-dy/d,dx/d))
+    last_card=-100.
+    for i,(a,z) in enumerate(zip(shape_data,shape_data[1:])):
+        if max(a[0],z[0])+150<l or min(a[0],z[0])-150>r or max(a[1],z[1])+150<t or min(a[1],z[1])-150>bot:continue
+        for u,v in zip(profiles,profiles[1:]):
+            b.poly([cross(a,normals[i],u[0]),cross(z,normals[i+1],u[0]),
+                    cross(z,normals[i+1],v[0]),cross(a,normals[i],v[0])],
+                   [shade(a,u),shade(z,u),shade(z,v),shade(a,v)])
+        xx,yy,k,s=samples[i];w=a[2]
+        if s<18. or s-last_card<max(13.,w*.71):continue
+        last_card=s
+        phase=k*.31
+        offset=w*.30*sin(phase)
+        nx,ny=normals[i]
+        cloud.add(a[0]+offset*nx,min(ground-2,a[1]+offset*ny),
+                  w*(1.04+.16*sin(phase)),w*(1.23+.19*cos(phase)),
+                  a[3],a[4]*.64,k*.077+a[5]*.19,0.)
+    # A restrained warm accent attached to the nozzle, not a round orange
+    # bloom competing with the white column. The existing ivory core supplies
+    # the bright moving jet in front of this spine.
+    s=state["scale"]
+    cx,cy=transform((0,15),x,y,s,state["angle"])
+    fx.soft_glow(pic,"R08 hero / local ivory nozzle light",64.,
+                 cx,min(ground-2,cy),24*s,43*s,(255,231,170),.17*q)
