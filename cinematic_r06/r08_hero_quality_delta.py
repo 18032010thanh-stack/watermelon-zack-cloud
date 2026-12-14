@@ -25,8 +25,8 @@ def wet_floor_attenuation(pic,state=None,ground=842):
             new=[]
             for (x,ny,z),c in zip(group.v,group.c):
                 depth=max(0,-ny-ground)
-                decay=math.exp(-depth/(118 if shell else 87))
-                new.append((c[0],c[1],c[2],c[3]*airborne*decay*.74))
+                decay=math.exp(-depth/(86 if shell else 51))
+                new.append((c[0],c[1],c[2],c[3]*airborne*decay*.48))
             group.c=new
         elif isinstance(group,fx.Puffs):
             group.cards=[(x,y,rx,ry,c,a*.60*math.exp(-max(0,y-ground)/85),seed,ang)
@@ -41,7 +41,7 @@ def hero_core(pic,state,f,ground=842):
     if q<.002:return
     x,y=state["nozzle"];s=state["scale"];angle=state["angle"]
     if y>=ground-1:return
-    length=(141+9*sin(f*.41)+4*sin(f*.97))*q
+    length=(163+9*sin(f*.41)+4*sin(f*.97))*q
     batch=pic.batch("R08 correction / long ivory exhaust artwork",65.8)
     def pt(u,v):
         xx,yy=transform((u,v),x,y,s,angle)
@@ -53,7 +53,7 @@ def hero_core(pic,state,f,ground=842):
            (.40,.96,(255,249,218)),(.74,.57,(255,220,133)),
            (1.,0.,(255,179,81))]
     def cross(t,k):
-        width=12.8*(1+.62*sin(pi*t))*(1-t)**.58
+        width=17.0*(1+.62*sin(pi*t))*(1-t)**.58
         width*=1+.11*sin(19*t-f*.31)+.05*sin(37*t+f*.27)
         shift=1.4*sin(t*15+f*.22)*t
         return pt(shift+k*width,length*t)
@@ -72,28 +72,28 @@ def hero_ground_billows(pic,f,start,x,ground=842):
     Keep the early attempts' existing smaller clouds unchanged."""
     age=(f-start)/30
     if age<=0:return
-    develop=smooth(age/.65);spread=smooth(age/1.55)
+    develop=smooth(age/.57);spread=smooth(age/1.35)
     fade=clamp(1-max(0,age-4.8)/3.2)
     if fade<=.001:return
     rng=random.Random(811)
     rear=fx.puffs(pic,"R08 correction / rear elevated smoke lobes",58.8)
     bank=fx.puffs(pic,"R08 correction / irregular main billow bank",59.3)
     front=fx.puffs(pic,"R08 correction / foreground thin drifting wisps",74)
-    width=338*spread
+    width=382*spread
     for i in range(24):
         side=-1 if i%2 else 1;u=(i//2+.42+rng.uniform(-.17,.17))/12
         xx=x+side*(18+width*u)+sin(i*1.7+age*.52)*6*develop
-        rr=(34+rng.uniform(0,37))*(.28+.74*develop)
+        rr=(37+rng.uniform(0,42))*(.28+.80*develop)
         hot=max(0.,1-u)*max(.23,1-age/4.5)
-        yy=ground-(20+rr*.44+14*sin(i*1.37))*develop
+        yy=ground-(24+rr*.56+22*sin(i*1.37))*develop
         tint=mix((162,172,188),(246,237,211),.65*hot)
         bank.add(xx,yy,rr*1.18,rr*.82,tint,
                  fade*develop*(.66+.13*rng.random()),i*.67+age*.15)
         if i%3!=1:
             # Elevated, staggered curls; let dark negative space outline
             # cloud masses instead of making them uniformly white.
-            raised=yy-rr*(.55+.34*rng.random())*develop
-            rear.add(xx+side*rr*.12,raised,rr*.75,rr*.94,
+            raised=yy-rr*(.82+.47*rng.random())*develop
+            rear.add(xx+side*rr*.12,raised,rr*.83,rr*1.13,
                      mix(tint,(219,225,235),.30),
                      fade*develop*(.45+.16*rng.random()),9+i*.39+age*.20)
         if i%4==0:
@@ -101,7 +101,7 @@ def hero_ground_billows(pic,f,start,x,ground=842):
                       fade*develop*.17,i*.23+age*.16)
     fx.soft_glow(pic,"R08 correction / broad wet floor ignition light",51,
                  x,ground+17,max(30,width*.71),64,(255,220,146),
-                 .49*develop*fade*max(.18,1-age/4.))
+                 .32*develop*fade*max(.18,1-age/4.))
 
 def apply_hero_delta(pic,state,f,start=882,ground=842):
     """Staged integration hook. Existing proof revision must not import this.

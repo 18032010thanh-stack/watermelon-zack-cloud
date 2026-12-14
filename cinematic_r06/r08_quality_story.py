@@ -185,6 +185,9 @@ def hero_scene(f,glyph,draw):
         trail(pic,f,d.hero_state,d.LAUNCH,True)
         if pic.view.bounds[3]>G-260:hero_ground_billows(pic,f,d.LAUNCH,392,G)
         exhaust(pic,state,f,True)
+        for g in pic.groups:
+            if isinstance(g,Batch) and 'optical halo' in g.name:
+                g.c=[(c[0],c[1],c[2],c[3]*.62) for c in g.c]
         pic.groups=[g for g in pic.groups if g.name!='R08 / coherent ivory nozzle core']
         hero_core(pic,state,f,G)
         base.airframe(pic,glyph,state,4,mirror=pic.view.bounds[3]>G and lift<137)

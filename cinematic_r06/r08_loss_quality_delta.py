@@ -9,18 +9,30 @@ def loss_art(pic,f,T,impact,ground=842):
     original_explosion(pic,f,T,impact,ground)
     # Actual R08 F294/297: circular yellow floor glow competes with
     # the white flash and the actor. Retain light but keep it local.
+    x,y=impact
+    age=max(0.,(f-T)/30.)
+    rise=smooth(age/.35)
     for g in pic.groups[start:]:
         if isinstance(g,Batch):
             if g.name=="Blast / stretched wet apron reflection":
-                g.c=[(c[0],c[1],c[2],c[3]*.34) for c in g.c]
+                g.c=[(c[0],c[1],c[2],c[3]*.19) for c in g.c]
             elif g.name=="Blast / amber atmospheric bloom":
-                g.c=[(c[0],c[1],c[2],c[3]*.64) for c in g.c]
+                g.c=[(c[0],c[1],c[2],c[3]*.46) for c in g.c]
+            elif g.name in ("Blast / sustained white-hot center","R08 blast / brief sharp ivory artwork"):
+                # Increase the readable local silhouette, not the floor glow.
+                g.v=[(x+(vx-x)*1.18,-(y+(-vy-y)*1.30-9*rise),vz)
+                     for vx,vy,vz in g.v]
+        elif isinstance(g,fx.Puffs) and g.name=="Blast / bright irregular expanding lobes":
+            g.cards=[(x+(cx-x)*1.20,y+(cy-y)*1.35-24*rise,
+                      rx*1.24,ry*1.52,col,a,seed,ang)
+                     for cx,cy,rx,ry,col,a,seed,ang in g.cards]
         elif isinstance(g,fx.Puffs) and g.name=="Blast / hot smoke cooling into layered ash":
             # More neutral deep ash in the tail; retain separate warm
             # highlights rather than a homogeneous orange fog.
             q=smooth((f-T-7)/19)
-            g.cards=[(x,y,rx,ry,mix(col,(116,116,128),.28*q),a,seed,ang)
-                     for x,y,rx,ry,col,a,seed,ang in g.cards]
+            g.cards=[(cx,min(ground-4,y+(cy-y)*1.19-20*rise),rx*1.07,ry*1.18,
+                      mix(col,(104,107,120),.34*q),a,seed,ang)
+                     for cx,cy,rx,ry,col,a,seed,ang in g.cards]
 def panel_art(pic,f,T,state,impact,ground=842):
     n=f-T
     if not 0<=n<70:return

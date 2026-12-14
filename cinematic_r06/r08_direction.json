@@ -707,9 +707,9 @@
           "target": "IMPACT_CREW_GROUP",
           "screen": [
             415,
-            790
+            760
           ],
-          "zoom": 1.28,
+          "zoom": 1.3,
           "zoom_kind": "world"
         },
         {
@@ -717,9 +717,9 @@
           "target": "IMPACT_CREW_GROUP",
           "screen": [
             400,
-            805
+            735
           ],
-          "zoom": 1.36,
+          "zoom": 1.45,
           "zoom_kind": "world"
         }
       ],
@@ -759,8 +759,8 @@
         },
         {
           "f": 311,
-          "pose": "crouch",
-          "hip_shift": -12,
+          "pose": "recover_low",
+          "hip_shift": -10,
           "contact": null
         },
         {
@@ -782,9 +782,9 @@
           "target": "IMPACT_CREW_GROUP",
           "screen": [
             400,
-            805
+            735
           ],
-          "zoom": 1.36,
+          "zoom": 1.45,
           "zoom_kind": "world"
         },
         {
@@ -792,9 +792,9 @@
           "target": "IMPACT_CREW_GROUP",
           "screen": [
             390,
-            805
+            720
           ],
-          "zoom": 1.43,
+          "zoom": 1.56,
           "zoom_kind": "world"
         },
         {
@@ -802,9 +802,9 @@
           "target": "MUSK",
           "screen": [
             315,
-            820
+            730
           ],
-          "zoom": 1.52,
+          "zoom": 1.63,
           "zoom_kind": "world"
         },
         {
@@ -812,9 +812,9 @@
           "target": "MUSK",
           "screen": [
             325,
-            805
+            715
           ],
-          "zoom": 1.63,
+          "zoom": 1.72,
           "zoom_kind": "world"
         }
       ],

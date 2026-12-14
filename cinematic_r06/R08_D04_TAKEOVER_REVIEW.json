@@ -1,0 +1,108 @@
+{
+  "source_revision": "5a932c011a5bf004b3798434cb115d8ae7dcffa4",
+  "run_id": 49251512892,
+  "native": [
+    {
+      "id": 16735822300,
+      "frames": [
+        203,
+        270,
+        282,
+        294,
+        297,
+        303,
+        313
+      ]
+    },
+    {
+      "id": 16735529171,
+      "frames": [
+        326,
+        327,
+        351
+      ]
+    },
+    {
+      "id": 16733279702,
+      "frames": [
+        881,
+        882,
+        894,
+        920
+      ]
+    },
+    {
+      "id": 16736772424,
+      "frames": [
+        84,
+        486,
+        547,
+        769,
+        823,
+        1155,
+        1430
+      ]
+    },
+    {
+      "id": 16735513371,
+      "frames": [
+        1640,
+        1643,
+        1750
+      ]
+    }
+  ],
+  "motion": [
+    {
+      "id": 16736720769,
+      "range": [
+        270,
+        318
+      ],
+      "frames": 48
+    },
+    {
+      "id": 16736518653,
+      "range": [
+        318,
+        343
+      ],
+      "frames": 25
+    },
+    {
+      "id": 16735260983,
+      "range": [
+        882,
+        910
+      ],
+      "frames": 28
+    },
+    {
+      "id": 16737235097,
+      "range": [
+        1630,
+        1655
+      ],
+      "frames": 25
+    }
+  ],
+  "native_checked_new": 24,
+  "motion_frames_checked_new": 126,
+  "prior_verified_native": 3,
+  "prior_verified_motion": 25,
+  "technical": "All 9 downloaded ZIPs opened. PNG SHA256/1440x2560/decode matched receipts; four MP4 SHA256/contiguous frame lists/720x1280 30fps exact PTS/full decode pass. Reviewed all 126 frames as contact sheets, not real-time playback. Original proof 49243657595 exact native pairs (22) and 18 same-frame A/B motion comparisons.",
+  "ep01": "Downloaded artifact16507634630, commit ec43a851996c767e95bfb10e3df790c719d95275, verified SHA of 70 native frames 490..559 and reviewed 14 representative frames. Exact reassembled MP4 not accessible.",
+  "finding": [
+    "F270–293: old trail is darker and airborne reflection gone; still rope-like and frame spends much space above action.",
+    "F294–313: fragment row improved; hot orb too small/low, amber floor light competes, pose holds crouch too long. Need readable local fire silhouette and more responsive camera.",
+    "F326–351: residual smoke/debris now persists across cut, improvement accepted for continuity; reflections remain mirror-like.",
+    "F882–920: white core and ground plume appear but remain low/thin; reflections and gold halo compete; hero scale maintained.",
+    "F1155/F1430: painterly Earth eliminates horizontal bands; keep.",
+    "F1630–1654: hands contact then separate, heads no overlap; keep layout, attenuate reflective copies."
+  ],
+  "missing": [
+    "Exact Done Is Better Than Perfect MP4 unavailable after two Library searches and prior-chat retrieval",
+    "Exact DISCIPLINE_REPLICA_V1_REASSEMBLED.mp4 unavailable; verified representative baseline shard instead",
+    "Fearless Funk original MP3 unavailable in active environment; do not publish or substitute"
+  ]
+}
