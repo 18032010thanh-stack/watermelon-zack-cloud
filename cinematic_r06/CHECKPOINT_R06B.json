@@ -1,0 +1,81 @@
+{
+  "status": "R06B_FOCUSED_ART_PROOF_DISPATCHED_NOT_FINAL",
+  "reference": {
+    "title": "Done Is Better Than Perfect",
+    "sha256": "6cdea7175722e512f52bf45b5fb2d370a27ef9482c0f9d76b9b8969ab2a3a384",
+    "review": "Reopened direct source explosion sequence at 4–8s and event-matched final launch comparisons at 31–33s. No reference pixels used by renderer."
+  },
+  "R06": {
+    "run": 49223470460,
+    "revision": "0df7bbb025e2dd2f38c80ad1f1f8fdf1044f0d75",
+    "all_jobs_success": true,
+    "native_artifacts": [
+      16721383932,
+      16722610316,
+      16722220988,
+      16722435316,
+      16722225806,
+      16721896955
+    ],
+    "native_frames": 20,
+    "complete_proof_artifact": 16723030628,
+    "motion_artifacts": [
+      16720989414,
+      16721807197,
+      16722760518,
+      16722272483,
+      16721722592,
+      16721238685
+    ],
+    "proof_A": {
+      "start": 174,
+      "end": 339,
+      "frames": 165
+    },
+    "proof_B": {
+      "start": 841,
+      "end": 1021,
+      "frames": 180
+    },
+    "width": 720,
+    "height": 1280,
+    "fps": 30,
+    "control_audit": {
+      "frames": 345,
+      "limbs": 2760,
+      "hand_targets": 1380,
+      "max_hand_error": 0,
+      "hero_height_fraction_min_max": [
+        0.5448858593749999,
+        0.576171171875
+      ],
+      "min_screen_margin": 118.0304317588799
+    },
+    "verification": "Downloaded all six motion shards and 20 native stills; verified source receipts, SHA and PTS, decoded 345 frames, inspected selected consecutive images and directly compared to actual source. Both tests assembled with supplied exact Fearless Funk private excerpt (5.8–11.3s and 28.033333–34.033333s); 345 video packets preserved, 11.5s. No claim of real-time perceptual listening.",
+    "visual_gate": "NOT YET ACCEPTED: foreground explosion composition works; hero scale achieved. Tube-like overly persistent smoke, insufficient white core, ringlike fire, confetti-like debris, rigid flame, absent full trail reflection, distracting floor grid and title clearance. Artistic quality below source."
+  },
+  "R06B": {
+    "run": 49225137433,
+    "revision": "6584c640ed3381ac7960285cb5d1e356710e1b29",
+    "native_fx_blob": "5f365c9c28d2ccd5d18b2855322a42d96b20b9b4",
+    "director_blob": "a4be4884b8e113581d3833b5cc50a8fe2e672c88",
+    "native_frames": 15,
+    "motion_frames": 135,
+    "planned_groups": 4,
+    "state": "Queued on standard GitHub runners; no artifacts yet.",
+    "changes": [
+      "Continuous soft flame contours and hot core accents",
+      "Tapered varied smoke width, older trail dissipates and corresponding mirrored geometry",
+      "Broad white-yellow explosion core over early smoke, larger hot lobes and evolving gray-brown ash",
+      "Recognizable irregular shell fragments with dark edges and some settling onto apron",
+      "Warm character rim light, larger ground reflection, reduced grid opacity",
+      "Smooth early tilt, camera clearance, editorial text fades during launch and impact"
+    ],
+    "remaining": [
+      "Inspect actual R06B 1440p native frames first, check visual quality vs exact source; motion ranges 284–338, 882–941, 1001–1020. Do not call R06B final on source edits.",
+      "If convincing, render remaining changed proof intervals and integrate approved shot method into other timeline events; inspect resulting cuts and art continuity. Preserve R05 rejected and R06 proof outputs.",
+      "No new full 1800-frame run until source-comparable explosion and successful launch visual gate actually passes. Render only necessary ranges and use parallel standard runners."
+    ]
+  },
+  "scope": "Blender semantic 2.5D artwork. No QMS2, image textures, generated AI imagery, public redistribution of supplied music. Historical loss stylized montage, no literal claim. No new full render."
+}
