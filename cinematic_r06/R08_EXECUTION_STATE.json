@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "R08_D04_TARGETED_FIX_PARTIAL_VERIFIED_REFERENCES_RESTORED",
+  "status": "R08_D04_FULL_PROOF_REVIEWED_HERO_COLUMN_CORRECTION_QUEUED_E_STAGED",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -167,14 +167,15 @@
       "evidence": "All eight 30fps shards and complete A191+B180 decoded and inspected at actual sampled frames. A and B private music review files assembled; no claim of real-time perceptual listening. Actual full proof artistically not accepted; relevant changed ranges re-dispatched only."
     },
     "D04": {
-      "status": "IN_PROGRESS_TARGETED_CORRECTION_PREFLIGHT_PASS_PARTIAL_VISUAL_REVIEW",
-      "evidence": "Run 49305331647: exact reference videos and music restored and SHA verified. Preflight passed, 7 new native and 25 motion frames verified and inspected; remaining 20 native/97 motion. See cinematic_r06/R08_D04_LIVE_REFERENCE_REVIEW.json commit 3c1758c4249395228046a11e498745ed74dd43fa. Gate D remains open."
+      "status": "OPEN_HERO_COLUMN_CORRECTION_PROOF_QUEUED",
+      "evidence": "Run 49305331647 5/5 success: all 27 native and 122 motion frames actually verified and reviewed; prior reference bytes reverified. Retain loss/acting/continuity/floor art for integration. Hero column remains too thin versus Done; isolated correction source 48482cecfa09112be0aa461615eb81d0d9c2f88b dispatched as run 49319950427 (3 groups/12 native/62 motion); actual preflight and render pending. Details R08_D04_COMPLETE_REVIEW.json commit b39f2aa491ec7c130d1a4c09e13077a99aba4d9d."
     },
     "E01": {
       "status": "PENDING"
     },
     "E02": {
-      "status": "PENDING"
+      "status": "STAGED_DORMANT_DEPENDENT_ON_D04_APPROVAL",
+      "evidence": "16 scene-weighted review shards, adapted verified encoder and dormant workflow; source checkout locked to approved proof commit. Trigger intentionally absent; full preview not rendered. Review matrix cost weights after hero proof."
     },
     "E03": {
       "status": "PENDING"
@@ -1165,6 +1166,30 @@
         "native_checked": 7,
         "motion_checked": 25,
         "assembly_helper_commit": "c9376e2bba40860aad9a479c554f37596f91e605"
+      },
+      "d04_complete_review": {
+        "path": "cinematic_r06/R08_D04_COMPLETE_REVIEW.json",
+        "commit": "b39f2aa491ec7c130d1a4c09e13077a99aba4d9d",
+        "reviewed_run_id": 49305331647,
+        "native_checked": 27,
+        "motion_checked": 122,
+        "new_candidate": {
+          "run_id": 49319950427,
+          "source_revision": "48482cecfa09112be0aa461615eb81d0d9c2f88b",
+          "scope": "Hero visual art F882-1114 only",
+          "native_count": 12,
+          "motion_count": 62,
+          "status": "queued"
+        },
+        "e_preparation": {
+          "matrix_commit": "5bc3db4a22c028339c866aa3aa713d594a74caea",
+          "encoder_commit": "0cd9fe7544d642be5f4a3ad7d816dcd0b8b2fcd4",
+          "workflow_commit": "661d76f577dcc2d307c2c7c43c487ca5385de0c0",
+          "status": "staged dormant, actual runtime untested",
+          "groups": 16,
+          "sampled_frames": 600,
+          "unique_frames": 709
+        }
       }
     }
   },
@@ -1178,13 +1203,14 @@
     "G": "PENDING"
   },
   "next_tasks": [
-    "Verify remaining run 49305331647 artifacts: 20 native, 97 motion frames. Compare exact restored EP01/Done, review F270–327 and F882–920 plus FLOOR. No duplicate dispatch.",
-    "Only after D04 art acceptance, E integrated preview + private exact Fearless Funk mux. Use tested join_r08_media.py if media contract matches; then measure weighted native shards and F/G. Keep Bridge separate."
+    "Retrieve run 49319950427, verify preflight and 12 native + 62 motion proof actual art. Compare exact reference at launch event; if convincing, mark D04 accepted and record evidence.r08.d04_approved_source with source_revision and proof_run_id, set gates.D=ACCEPTED_FOR_INTEGRATION. No duplicate dispatch.",
+    "After D approval, verify weights and create cinematic_r06/R08_E_REVIEW_REQUEST.json with gate D04_ACCEPTED_FOR_INTEGRATION, accepted source_revision and proof_run_id. Dormant E workflow renders 600 samples + targeted 30fps proof (709 unique frames/16 groups); private Fearless Funk mux and integrated QA.",
+    "F/G only after E QA. Keep THE BRIDGE separate, not competing for runners."
   ],
   "blockers": [
-    "D04 new proof incomplete; no art approval yet.",
-    "E/F/G pending. Exact EP01/Done/music access resolved in this turn; rematerialize by Library metadata and verify SHA in future sessions.",
-    "THE BRIDGE remains provisional, runtime proof pending; no competing render."
+    "New hero column proof queued; D04 remains open pending actual visual comparison. Earlier run fully reviewed and technical checks pass.",
+    "E/F/G pending. E workflow staged but actual runtime not yet tested; exact private input bytes currently accessible.",
+    "THE BRIDGE remains provisional, no competing render."
   ],
   "decisions": [
     "Preserve 60s/F882 and existing branch; no new repo.",
@@ -1192,7 +1218,8 @@
     "A new dot authorizes continuation without asking for step approvals. This is a persistent plan/checkpoint, not a background task.",
     "R07 complete 12/12 and assembled; private full review only. R08 separate integrated modules, no modifications to R07 source.",
     "Proof workflow gated by actual C06; eight standard runner groups, 29 stills + 371 motion frames. No speculative full 1800-frame render.",
-    "D04 review: retain corrected continuity/Earth/payoff layout; targeted camera/pose transition, VFX and reflection art deltas on same R08 branch, no renderer rewrite. Bounded matrix five standard runner groups; no full run."
+    "D04 review: retain corrected continuity/Earth/payoff layout; targeted camera/pose transition, VFX and reflection art deltas on same R08 branch, no renderer rewrite. Bounded matrix five standard runner groups; no full run.",
+    "Full D04 candidate review complete; keep loss and other non-hero changes, bounded hero-only correction dispatched. 16-group E preview matrix/encoder/workflow prepared dormant; do not dispatch until new D04 actual art proof passes."
   ],
   "new_render_dispatched": true,
   "plan_commit": "4332baf2d1d1451f4b24af953085a026b4baf8d8",
