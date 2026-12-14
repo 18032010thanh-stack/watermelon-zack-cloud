@@ -528,7 +528,7 @@ def picture(f,glyph):
         # a short asymmetric wave and a relaxed stance replace the frozen cheer.
         settle=smooth((f-1660)/35)
         wave=smooth((f-1600)/10)*(1-smooth((f-1647)/13))*sin((f-1600)*.25)
-        outer1=(sh1[0]-25*s*amount,sh1[1]-22*s*amount+25*s*(1-amount)+6*s*wave)
+        outer1=(sh1[0]-25*s*amount,sh1[1]-22*s*amount+25*s*(1-amount)+4*s*wave)
         outer2=(sh2[0]+23*s*amount,sh2[1]-20*s*amount+26*s*(1-amount)-5*s*wave)
         outer1=xy(outer1,(sh1[0]-13*s,sh1[1]+28*s),settle)
         outer2=xy(outer2,(sh2[0]+13*s,sh2[1]+28*s),settle)
