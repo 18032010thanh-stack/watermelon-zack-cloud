@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-14 Asia/Bangkok",
+  "source": "60d6f74b6335775f980b34a7866bc5f2cae1b0d0",
+  "run": 49305331647,
+  "resources": {
+    "method": "Library recursive metadata listing by mp4/mp3 extensions, materialize exact filenames; semantic search missed binaries. All three SHA256 exact, private only.",
+    "ep01": {
+      "name": "DISCIPLINE_REPLICA_V1_REASSEMBLED.mp4",
+      "library_path": "/DISCIPLINE_EP01_BASELINE/DISCIPLINE_REPLICA_V1_REASSEMBLED.mp4",
+      "sha256": "b196a9ea639bcfe0b7216b0d985af16c44cfb0cd536e377d640790019e245b38",
+      "frames": 1107,
+      "decode": "pass"
+    },
+    "reference": {
+      "name": "YTSave.to_Shorts_Media_AYezsLmT9Js_Done-Is-Better-Than-Perfect_002_1440p.mp4",
+      "sha256": "6cdea7175722e512f52bf45b5fb2d370a27ef9482c0f9d76b9b8969ab2a3a384",
+      "frames": 1104,
+      "decode": "pass"
+    },
+    "music": {
+      "name": "DR MØB & Chris Linton - Fearless Funk.mp3",
+      "sha256": "4f0d3a67682563bcb50661287a13e069b9393f531e062826f55918247ff5c8aa",
+      "duration": 138.501224,
+      "first60s_decoded": true,
+      "beat": "STFT bass rise near 29.335–29.365 and 29.555s; retain F882. Signal analysis, not listening QA."
+    }
+  },
+  "previous": {
+    "run": 49251512892,
+    "source": "5a932c011a5bf004b3798434cb115d8ae7dcffa4",
+    "native_artifacts": [
+      16735822300,
+      16735529171,
+      16733279702,
+      16736772424,
+      16735513371,
+      16733448288
+    ],
+    "motion_artifacts": [
+      16736720769,
+      16736518653,
+      16735260983,
+      16737235097,
+      16733979522
+    ],
+    "native_checked": 27,
+    "motion_checked": 151,
+    "original_complete_proof": 16732838900,
+    "original_decoded": 371,
+    "verification": "PNG SHA and dimensions, MP4 SHA/exact PTS/full decode, all motion contact sheets; direct event comparisons with recovered Done and EP01. Not realtime playback.",
+    "findings": "Blast too small, yellow floor glow, rigid vapor, modest hero plume, limited pose changes. Keep continuity at F327, Earth, payoff contact."
+  },
+  "latest": {
+    "control_artifact": 16762751007,
+    "control": "1800 states, 9444 limbs, 4722 hand targets, 196 hard contacts, 31 geometry builds, pass technical only",
+    "native": [
+      {
+        "id": 16762361700,
+        "frames": [
+          960,
+          1020,
+          1092
+        ],
+        "seconds": [
+          23.4472,
+          14.4539,
+          7.4012
+        ]
+      },
+      {
+        "id": 16761183703,
+        "frames": [
+          203,
+          270,
+          282,
+          293
+        ],
+        "seconds": [
+          20.427,
+          23.6951,
+          29.144,
+          31.2344
+        ]
+      }
+    ],
+    "motion": [
+      {
+        "id": 16762746859,
+        "range": [
+          936,
+          961
+        ],
+        "sha256": "2c9eff8c4137ae20dec047df98ed390229deaaa735cb908c3f16303b7c2f00d7"
+      }
+    ],
+    "native_checked": 7,
+    "motion_checked": 25,
+    "verification": "Source, PNG/MP4 SHA, dimensions, exact 30fps PTS and decode pass; visual native pairs and 25-frame contact sheet inspected.",
+    "findings": "F960/1020 cloud taller/broader, core stronger, reflection softer. F1092 still round amber halo and uniform column. F203/270/282/293 aged trail softer but still tube-like; F293 closer camera and clearer actor. Inspect new blast and ignition before further source changes.",
+    "pending_native": 20,
+    "pending_motion": 97,
+    "job_snapshot": "1 success, 1 running, 3 queued"
+  },
+  "media_helper": {
+    "path": "cinematic_r06/join_r08_media.py",
+    "commit": "c9376e2bba40860aad9a479c554f37596f91e605",
+    "blob": "ef41db75fcf99b232b47790550feb66753589a3c",
+    "actual_test": "F270–342 from artifacts 16736720769/16736518653: default FFmpeg concat inserted SPS/PPS, changed two packet hashes. Matching extradata and -auto_convert 0 with precise cumulative durations preserved 73/73 packets, PTS/DTS, full decode. Joined SHA256 3c043b6e238dcb13bdb23a0efbf30d63d4bfae5e5f5624f9ac9fb89389c7cfee. Negative gap test rejected. Private audio mux retained 73 packet hashes and exact PTS. Preview/final modes untested on full output."
+  },
+  "status": "D04 OPEN, not visual approval. Active source unchanged. No duplicate run, no new repo, no public reference/music, no AI image. Bridge remains dormant. F scene-aware cost measurements deferred until D/E."
+}
