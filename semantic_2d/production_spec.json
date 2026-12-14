@@ -1,5 +1,5 @@
 {
-  "status": "SEMANTIC_2D_R03_CONSOLIDATED_PROOF_NOT_FINAL",
+  "status": "R05_NATIVE_FULL_CANDIDATE_PREFLIGHT_REVIEWED_NOT_FINAL",
   "branch": "elon-falcon1-semantic-2d-20261214",
   "reference": {
     "done": {
@@ -90,7 +90,7 @@
       "id": "FLIGHT1_LOSS",
       "start": 228,
       "end": 339,
-      "action": "Symbolic loss after liftoff, deceleration and fall; contained amber flash; return to crew reaction.",
+      "action": "Symbolic loss at final actual airframe position 294–311; camera holds through loss, then cut to close module pickup, seat and test at 312–338.",
       "camera": "Track trajectory then intentional reset cut to pad.",
       "audio": "Short restrained failure accent; dramatized TRY AGAIN."
     },
@@ -131,7 +131,7 @@
       "start": 782,
       "end": 841,
       "action": "Musk seated in flat control room, short fixed upper arm/forearm, wrist targets on keyboard, planted feet, CRT code strokes.",
-      "camera": "Side-on 2D close composition; speech above head.",
+      "camera": "Side-on 2D close shot, zoom 1.63–1.71; stable Anton speech above animated head with explicit clearance.",
       "audio": "ONE MORE TRY. Dramatized text; no impersonation or real quotation."
     },
     {
@@ -186,7 +186,7 @@
       "id": "ENDING",
       "start": 1668,
       "end": 1800,
-      "action": "Three failure markers and one success; reference-style concise typography; fade to black at end.",
+      "action": "Gesture settles into relaxed stance, 1.30x camera push, one end title and fade to black.",
       "camera": "Small restrained push, no giant HUD.",
       "audio": "End fade aligned to music 60s."
     }
@@ -198,22 +198,29 @@
     "resource": "Four initial QA groups, actual native performance measurement. Avoid launch of full batch until visual and motion evidence. Use same source and exact ranges, only recover failed/missing shards. Limit runner setup overhead."
   },
   "refinement": {
-    "R01_run": 49169444020,
-    "R01_native_artifact": 16698818303,
-    "R01_motion_artifact": 16699311857,
-    "observed": "Native R01 actual orbit and payoff images: actors too small/thin, low skyline, tower too narrow, angular bright land masses, figures overlap tower, simple repair acting.",
-    "changes": [
-      "Source-measured white contour and actor scale",
-      "Denser taller skyline",
-      "Deeper rippled semantic reflection",
-      "Larger lattice and control equipment",
-      "Actual part follows hand during each recovery",
-      "High-five away from tower with planted walking feet",
-      "Darker curved Earth with softer land and clouds"
-    ],
-    "additional": [
-      "R01 native image punctuation at cap line rather than baseline: fixed shared font metrics.",
-      "R01 moon crater streaks: increased geometric layer separation and removed degenerate radial center quads."
-    ]
+    "R04": {
+      "run": 49170856731,
+      "native_frames": 23,
+      "preview_frames": 600,
+      "contiguous_frames": 150,
+      "observations": "Direct original comparison, all 60s sampled and five actual 30fps clips reviewed. Still simplified environmental richness and Earth artwork; no numerical resemblance claim."
+    },
+    "R05": {
+      "run": 49218085545,
+      "source_commit": "8fe6297231fb1e4fd753b81e23dffb19eb880bdc",
+      "native_frames": 21,
+      "contiguous_frames": 135,
+      "changes": [
+        "Moon safe composition",
+        "Readable symbolic loss event then close repair",
+        "Crouch and actual part pickup/seat/test",
+        "Larger flat CRT view",
+        "Stronger fourth plume",
+        "Stage clearance",
+        "Animated ending and single end title"
+      ],
+      "review": "All four native groups and four motion proof clips verified, decoded and visually reviewed at sampled timestamps; release is a production candidate, not final. No continuous real-time listening claim.",
+      "last_patch": "Pure console speech anchor translation from -58 to -70 scale, explicit >=10px animated head clearance assertion; not separately rendered; validate actual output during final QA."
+    }
   }
 }
