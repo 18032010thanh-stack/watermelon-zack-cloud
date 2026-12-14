@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "R08_D_ORIGINAL_COMPLETE_ART_CORRECTION_DISPATCHED",
+  "status": "R08_D_CORRECTED_PREFLIGHT_PASS_3_NATIVE_25_MOTION_VERIFIED",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -167,8 +167,8 @@
       "evidence": "All eight 30fps shards and complete A191+B180 decoded and inspected at actual sampled frames. A and B private music review files assembled; no claim of real-time perceptual listening. Actual full proof artistically not accepted; relevant changed ranges re-dispatched only."
     },
     "D04": {
-      "status": "NOT_PASSED_CORRECTION_GATE_QUEUED",
-      "evidence": "R08 quality candidate 5a932c011a5bf004b3798434cb115d8ae7dcffa4, run49251512892, six groups, 27 native images +151 contiguous corrected motion frames. Recheck all1800 control states and31 geometry constructions before native render. No full release."
+      "status": "IN_PROGRESS_CORRECTED_ART_REVIEW",
+      "evidence": "Actual corrected audit artifact16734091542 passed 1800 frames, 4722 hand targets, 31 geometry states. Native artifact16733448288 and motion16733979522 verified and compared. 1/6 render groups finished, other 5 queued. No visual gate approval yet."
     },
     "E01": {
       "status": "PENDING"
@@ -759,7 +759,7 @@
         "source_comparison": "r08_story.hero_scene calls mirror while floor visible, no altitude check; r08_actor.soft_reflect compresses without adequate distance fade; native_fx.ground_cloud places many puffs at similar heights; r08_art hero core length72. Candidate uses distance/lift attenuation, layered smoke bank and a longer tapered white core. Not applied to current source; combine with actual remaining QA findings before bounded correction."
       },
       "correction": {
-        "status": "INTEGRATED_IN_ISOLATED_SOURCE_DISPATCHED_NOT_RENDERED",
+        "status": "ACTUAL_CORRECTED_PREFLIGHT_PASS_PARTIAL_NATIVE_AND_MOTION_REVIEW",
         "revision": "5a932c011a5bf004b3798434cb115d8ae7dcffa4",
         "run_id": 49251512892,
         "modules": {
@@ -821,11 +821,178 @@
           {
             "name": "configure",
             "id": 151522488687,
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "render (B, 936, 961, 960,1020,1092)",
+            "id": 151525048926,
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 151525048939,
+            "name": "render (A, 270, 318)",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 151525048965,
+            "name": "render (A, 318, 343)",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 151525048974,
+            "name": "render (SPACE, 0, 0)",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 151525048997,
+            "name": "render (B, 882, 910)",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 151525049017,
+            "name": "render (P, 1630, 1655)",
             "status": "queued",
             "conclusion": null
           }
         ],
-        "latest_artifacts": []
+        "latest_artifacts": [
+          {
+            "id": 16734091542,
+            "name": "R08_QUALITY_CONTROL_AUDIT",
+            "size": 854
+          },
+          {
+            "id": 16733448288,
+            "name": "R08_QUALITY_NATIVE_936_ATTEMPT_1",
+            "size": 4233810
+          },
+          {
+            "id": 16733979522,
+            "name": "R08_QUALITY_MOTION_936_ATTEMPT_1",
+            "size": 849147
+          }
+        ],
+        "audit": {
+          "artifact_id": 16734091542,
+          "run_id": 49251512892,
+          "job_id": 151522488687,
+          "status": "R08_CORRECTED_CONTROL_AND_GEOMETRY_PASS_NOT_VISUAL_APPROVAL",
+          "frames": 1800,
+          "limbs": 9444,
+          "hand_targets": 4722,
+          "hard_contacts": 196,
+          "max_hand_error": 0,
+          "min_selected_airframe_margin": 40.41712231137717,
+          "hero_height_fraction": [
+            0.5448858593749999,
+            0.576171171875
+          ],
+          "min_highfive_gap": 0,
+          "first_failed02_caption": 486,
+          "first_failed03_caption": 689,
+          "geometry_frames": [
+            84,
+            174,
+            270,
+            294,
+            297,
+            303,
+            313,
+            326,
+            327,
+            351,
+            364,
+            486,
+            547,
+            689,
+            769,
+            807,
+            881,
+            882,
+            894,
+            920,
+            960,
+            1020,
+            1092,
+            1155,
+            1200,
+            1430,
+            1640,
+            1643,
+            1675,
+            1750,
+            1799
+          ],
+          "verified": "Downloaded actual control_audit.json; Python states and critical geometry passed, no visual approval implied."
+        },
+        "verified_native": [
+          {
+            "id": 16733448288,
+            "frames": [
+              960,
+              1020,
+              1092
+            ],
+            "source_revision": "5a932c011a5bf004b3798434cb115d8ae7dcffa4",
+            "dimensions": [
+              1440,
+              2560
+            ],
+            "sha256": [
+              "ad7696d64eaaed1f12bcb0201d75e58db93f4b47078ab1b9c16cd30332c8e218",
+              "0d4177211893be351bb3483a7e48d5a85c75235625d27e004a0bb6c1d6d880b2",
+              "db95a118bada16fb63c6d0f6ad3ae523d11627eba2ac28255019fd467473bc51"
+            ],
+            "render_seconds": [
+              20.8643,
+              13.66,
+              7.3857
+            ]
+          }
+        ],
+        "verified_motion": [
+          {
+            "id": 16733979522,
+            "range": [
+              936,
+              961
+            ],
+            "frames": 25,
+            "sha256": "48da2d6ae7893a8b315963b2bcce31fcc5f21605b230d75173a1b94944aa51f2",
+            "source_revision": "5a932c011a5bf004b3798434cb115d8ae7dcffa4",
+            "dimensions": [
+              720,
+              1280
+            ],
+            "fps": 30,
+            "all_pts_verified": true,
+            "decode_pass": true
+          }
+        ],
+        "native_ready": 3,
+        "motion_frames_ready": 25,
+        "render_counts": {
+          "success": 1,
+          "queued": 5
+        },
+        "visual_review": {
+          "status": "PARTIAL_IMPROVEMENT_NOT_FINAL",
+          "findings": [
+            "Actual F960 and all sampled frames F936–960 show removal of the disconnected airborne shell reflection, brighter longer ivory core, irregular ground billow top contours and attenuated floor reflections. F1020 also shows darker floor and more uneven low smoke.",
+            "F1092 retains a conspicuous warm halo and relatively uniform vapor column; not equivalent to approved reference quality yet. Ground smoke remains relatively low and small; evaluate corrected ignition and full loss before D04.",
+            "Compared the three exact native frame pairs and six sampled frame pairs from the verified contiguous 25-frame correction. No claim of full corrected clip or perceptual playback review."
+          ],
+          "comparison_files": [
+            "R08_CORRECTION_HERO_FIRST_COMPARE.jpg",
+            "R08_CORRECTION_MOTION_F936_960.jpg"
+          ]
+        }
       }
     }
   },
@@ -833,20 +1000,19 @@
     "A": "PASS_ACTUAL_COMPLETE_R07_TIMELINE_AND_CRITICAL_ART_REVIEW",
     "B": "PASS_DATA_VALIDATION_NOT_VISUAL_APPROVAL",
     "C": "PASS_ACTUAL_1800_CONTROL_STATES_AND_22_GEOMETRY_BUILDS",
-    "D": "ORIGINAL_TECHNICAL_PASS_ART_CORRECTION_REQUIRED",
+    "D": "PARTIAL_CORRECTED_IMPROVEMENT_ART_GATE_PENDING",
     "E": "PENDING",
     "F": "PENDING",
     "G": "PENDING"
   },
   "next_tasks": [
-    "Check R08 corrected preflight and retrieve artifacts of run49251512892 as they become available. Inspect exact errors if failed; do not launch duplicate workflow.",
-    "Compare 27 corrected native stills and151 motion frames against original R08/EP01/Done, especially impact, repair continuity, cloud shapes/white plume, orbital atmosphere and payoff spacing. Art gate D only passes on real visual evidence.",
-    "After gate D passes, proceed E integrated review, then F final locked source native 1800 frames. Do not mix rendered outputs from different revisions as if identical.",
-    "During runner activity, use actual independent work on THE BRIDGE; no competing episode render."
+    "D04: retrieve remaining corrected R08 native and motion groups from 49251512892. Verify exact revision, receipts, SHA/PTS/decode. Assess corrected loss flash/actor/fragment/repair continuity, hero ignition/billows, painted Earth, separated payoff silhouettes.",
+    "If corrected images and action qualify, progress E integrated preview; prepare single locked final production release only after visual gate. No duplicate render or speculative extra revision.",
+    "THE BRIDGE: actual source and art modules are now integrated, dormant workflow ready. Do not dispatch until current R08 runner demand clears. No audio selected."
   ],
   "blockers": [
-    "R08 corrected gate [{\"name\":\"configure\",\"status\":\"queued\",\"conclusion\":null}]. Original proof complete, corrected visual gate not yet passed.",
-    "THE BRIDGE authored state exists and independent arithmetic passes; actual Python/Blender integration and visual art not yet verified. Audio unselected."
+    "R08 corrected art gate remains incomplete: 3/27 native images,25/151 motion frames,1/6 groups complete; 5 queued. No complete corrected scene or final approval.",
+    "THE BRIDGE actual Python/Blender runtime and visual review pending. Local raw GitHub fetch blocked by DNS; no extra competing GH workflow launched."
   ],
   "decisions": [
     "Preserve 60s/F882 and existing branch; no new repo.",
@@ -868,7 +1034,7 @@
     "branch": "episode-next-the-bridge-20261214",
     "source": "episode_next/direction.json",
     "commit": "5db6ef256096b93cf8adeb1b1614ba9b0f29e10a",
-    "status": "AUTHORED_BLOCKING_AND_STATE_MODULE_IMPLEMENTED_INDEPENDENT_MATH_PASS_RUNTIME_PENDING",
+    "status": "INTEGRATED_NATIVE_ART_STORY_AND_DORMANT_PROOF_WORKFLOW_READY_ACTUAL_RUNTIME_PENDING",
     "frames": 1080,
     "fps": 30,
     "shots": 9,
@@ -896,9 +1062,30 @@
       "scope": "Independent JS arithmetic over exact authored direction/blocking and fixed-length rig reach equations; actual Python integrated IK and Blender visual render not yet executed."
     },
     "next": [
-      "Run actual bridge_state.audit() using retained planar IK, fix exact errors if any.",
-      "Develop native painted gorge, deck/bridge artwork and prop geometry from state; choose music only when rights-cleared and topic confirmed or provisionally retained.",
-      "Do not launch competing EP render while R08 corrected gate requires runners."
-    ]
+      "Actual bridge audit and proof remain unexecuted; source runtime verification requires GitHub or exact accessible source bytes. Local container could not resolve raw.githubusercontent.com; do not claim actual Python pass.",
+      "When R08 no longer needs shared runners, dispatch the next-episode proof by creating the trigger file, verify actual audit before rendering, review board/prop contacts and continuity.",
+      "Provisional topic and audio remain subject to user direction; no competing render."
+    ],
+    "integrated": {
+      "state_commit": "56de8e377ef4d3daeb5f7a6b2aa355083f53bdda",
+      "art_commit": "892fc74d8adf27a17aaa6af47f08bc823613c469",
+      "stable_city_commit": "1f7f32dd3c23e37179297391a79e60d528730f14",
+      "cartridge_continuity_commit": "fb4f60344fce129d1618dee54e4d4261772f761f",
+      "story_commit": "c5b9f328ac38fca111de2bb23eaf240f1ff72003",
+      "render_commit": "9d4f204bb4a11049b5d561b638b5d573bd9e9011",
+      "audit_commit": "02eca0722eeace0fbde6982937b4750ada65fad5",
+      "encoder_commit": "7f82120558867b771f9fd281b70c8f47706319d1",
+      "workflow_commit": "d84292dec29cbeccda29d581dafb0a4995a3f7d4"
+    },
+    "proof": {
+      "workflow": ".github/workflows/episode-next-bridge-proof.yml",
+      "trigger": "episode_next/PROOF_REQUEST.json (not created)",
+      "dispatched": false,
+      "native_stills": 20,
+      "motion_frames": 124,
+      "parallel_groups": 4,
+      "preflight_frames": 1080,
+      "preflight_geometry_frames": 33
+    }
   }
 }
