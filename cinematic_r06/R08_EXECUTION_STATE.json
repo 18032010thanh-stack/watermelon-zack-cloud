@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "R08_D04_EP01_ACTING_RECHECK_DONE_HERO_PROOF_QUEUED_E_REVIEW_STAGED",
+  "status": "R08_D04_HERO_PROOF_QUEUED_PRIVATE_MUX_TESTED_E_STAGED",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -193,7 +193,8 @@
       "status": "PENDING"
     },
     "G02": {
-      "status": "PENDING"
+      "status": "PREPARED_PROOF_TECHNICAL_TEST_PASS_NOT_FINAL",
+      "evidence": "Offline mux helper exact GitHub blob matches tested local script; 39 actual hero proof packets preserved and audio aligned F882–920 with 1.3s duration. Full 60s output requires E/F acceptance. See evidence.r08.private_mux_preparation."
     },
     "G03": {
       "status": "PENDING"
@@ -1271,6 +1272,41 @@
           "status": "configure queued; zero artifacts at last check"
         },
         "remaining_limit": "Full current R08 not rendered. New hero column unverified. E proof/preview runtime pending."
+      },
+      "private_mux_preparation": {
+        "status": "PROOF_MODE_ACTUAL_TEST_PASS_PREVIEW_FINAL_PENDING",
+        "path": "cinematic_r06/mux_r08_private.py",
+        "commit": "d48bdd735db5b6ddcc2520bd9f25f0c600e3fde2",
+        "blob": "5cbe11d8b53eea4e6e3bbd6c18c75248077a535c",
+        "github_blob_matches_tested_local": true,
+        "source_artifact": 16763435659,
+        "source_revision": "60d6f74b6335775f980b34a7866bc5f2cae1b0d0",
+        "range": [
+          882,
+          921
+        ],
+        "frames": 39,
+        "duration_seconds": 1.3,
+        "proof_sha256": "7f09792319035f5e4a101abe10c8b340475cb41f29e565a0da087e4790afa38c",
+        "music_sha256": "4f0d3a67682563bcb50661287a13e069b9393f531e062826f55918247ff5c8aa",
+        "checks": {
+          "video_packet_payloads_preserved": 39,
+          "video_pts_dts_exact": true,
+          "full_decode": true,
+          "audio_start_pts_zero": true,
+          "audio_duration": 1.3,
+          "decoded_peak_dbfs": -3.685094,
+          "negative_final_contract_test": "PASS: proof rejected as final"
+        },
+        "audio": {
+          "gain_db": -8.54,
+          "fade_seconds": 0.18,
+          "fade_scope": "global 0-60s project boundaries, not each proof clip",
+          "sample_rate": 48000,
+          "requested_aac_bitrate_kbps": 320,
+          "decision": "48kHz gives exactly 1600 samples per 30fps timeline frame; cut audio using frame-indexed samples, no per-clip timing drift."
+        },
+        "limits": "Only existing prior-source hero proof tested. No latest hero artifact yet. No full preview/final audio, no listening or subjective QA, no music or rendered media uploaded to public repo."
       }
     }
   },
@@ -1289,8 +1325,8 @@
     "E QA must judge EP01-level timing, intentional weight shift, camera/prop legibility, story progression, then private Fearless Funk mux. Only then F/G."
   ],
   "blockers": [
-    "Hero-only proof 49319950427 still queued (configure), no artifacts at latest check. D04 remains open.",
-    "E preview and final absent; E dormant matrix expanded after direct EP01 review.",
+    "Hero-only proof 49319950427 still queued at configure; zero artifacts. D04 remains open.",
+    "E preview and F final absent; private mux tested on existing proof only, not full AV QA.",
     "THE BRIDGE remains provisional and separate; no competing render."
   ],
   "decisions": [
@@ -1301,7 +1337,8 @@
     "Proof workflow gated by actual C06; eight standard runner groups, 29 stills + 371 motion frames. No speculative full 1800-frame render.",
     "D04 review: retain corrected continuity/Earth/payoff layout; targeted camera/pose transition, VFX and reflection art deltas on same R08 branch, no renderer rewrite. Bounded matrix five standard runner groups; no full run.",
     "Full D04 candidate review complete; keep loss and other non-hero changes, bounded hero-only correction dispatched. 16-group E preview matrix/encoder/workflow prepared dormant; do not dispatch until new D04 actual art proof passes.",
-    "Direct EP01 action/frame and source comparison: retain R08 native geometry and first-loss progress, but explicitly test human-led acting, weight shifts and camera emphasis in E; add 51 unique preview frames without expanding runner count. No new production code or run."
+    "Direct EP01 action/frame and source comparison: retain R08 native geometry and first-loss progress, but explicitly test human-led acting, weight shifts and camera emphasis in E; add 51 unique preview frames without expanding runner count. No new production code or run.",
+    "Prepare and test private exact frame-indexed audio mux while hero proof queued; code only committed, no raw audio/media published. Audio resampled to 48 kHz for integer sample alignment, original preset retained. No change to active visual source."
   ],
   "new_render_dispatched": true,
   "plan_commit": "4332baf2d1d1451f4b24af953085a026b4baf8d8",
