@@ -1,0 +1,30 @@
+{
+  "status": "B08_LOCKED_COMPLETE_HANDOFF",
+  "prior_checkpoint": "c480abaceb33e2790affbd3859c10affa2959395",
+  "video_sha256": "31e3a24e9049e09790b499187e066059ff05fecb085d4918551464336bb9e372",
+  "video_bytes": 40258474,
+  "private_delivery_zip_sha256": "47eb1f5fd7f6dd607169606b52d0e4455648985227663a452529a748ad23007d",
+  "private_delivery_zip_bytes": 41753072,
+  "format": {
+    "width": 1440,
+    "height": 2560,
+    "fps": 30,
+    "frames": 1800,
+    "duration_s": 60
+  },
+  "full_decode_additional_review": {
+    "frames": 1800,
+    "analysis_resolution": [
+      360,
+      640
+    ],
+    "max_near_static_run_by_scene": {
+      "SC04": 54,
+      "SC08": 55
+    },
+    "threshold_mean_adjacent_rgb_delta": 0.025,
+    "interpretation": "The two longest near-static intervals are the intended SpaceX and Falcon Heavy establishing/prelaunch holds. No prolonged near-static run in SC01-SC03. Largest jumps at specified scene or beat boundaries and final fade."
+  },
+  "visual_review": "Actual decoded frames at phone resolution and chronological pose samples reviewed. B07 shortened arms and B08 single-line white/red dialogue preserved. No reported arm-length or lamp/text collision issue seen in samples. B08 remains less elaborate than original rocket reference; wide-shot text small. Continuous human playback and manual listening not performed.",
+  "delivery": "Verified private ZIP contains only MP4 and three actual rendered-frame preview boards; zip integrity and embedded video SHA-256 checked. No audio, video or zip uploaded publicly. All visuals rendered on GitHub. No further rerender."
+}
