@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "R08_E_REPAIR_MAIN_PREFLIGHT_PASS_BOUNDARY_PROOF_READY",
+  "status": "R08_E_REPAIR_RENDERING_AND_BOUNDARY_PROOF_DISPATCHED",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -1806,7 +1806,7 @@
           "provenance": "Every input decoded YUV hash and source revision logged; reencode once, no claim original packet payloads preserved. Fixture output deleted; no production preview created."
         },
         "boundary_proof": {
-          "status": "READY_AFTER_MAIN_PREFLIGHT",
+          "status": "DISPATCHED_QUEUED",
           "workflow_commit": "7c96b583e9f2177d0c1e5cc60359846475743e8d",
           "workflow_path": ".github/workflows/cinematic-r08-e-boundary-proof.yml",
           "source_revision": "3534b18e6799a4f21f049f99754126aadd2eb070",
@@ -1826,7 +1826,17 @@
           ],
           "frames": 13,
           "runner_groups": 1,
-          "reason": "Correct 5 missing global 10fps samples and inspect 13 adjacent delayed-actor frames. Single Blender process, no native rerender of 290 main frames."
+          "reason": "Correct 5 missing global 10fps samples and inspect 13 adjacent delayed-actor frames. Single Blender process, no native rerender of 290 main frames.",
+          "run_id": 49350733260,
+          "request_commit": "6d012aae75764426b0dc9c455e474cf940d5f689"
+        },
+        "main_render_status": {
+          "groups": 10,
+          "completed": 0,
+          "in_progress": 1,
+          "queued": 9,
+          "native_artifacts_reviewed": 0,
+          "motion_frames_reviewed": 0
         }
       }
     }
@@ -1841,12 +1851,12 @@
     "G": "PENDING"
   },
   "next_tasks": [
-    "Trigger exact 13-frame delayed actor boundary request once after successful main preflight, confirm actual run.",
-    "Collect 290 motion frames and 19 native stills from main run 49349795520 and 13 boundary motion frames from the supplemental run. Verify exact source and art. Reuse 499 original 10fps samples, replace 101 corrected samples; verify source provenance and reencode preview once.",
-    "Compare against EP01 and complete AV QA. Only after E acceptance lock final F."
+    "Collect main run 49349795520 and boundary run 49350733260; verify 290+13 motion frames and 19 native stills, exact source revision 3534b18e6799a4f21f049f99754126aadd2eb070. Do not duplicate dispatch.",
+    "Review repaired acting and F1039 background continuity against actual EP01, verify boundary clips, splice 101 corrected samples and 499 original samples with tested helper. Private audio mux and E integrated QA.",
+    "Only after E acceptance lock and dispatch F final."
   ],
   "blockers": [
-    "Main proof native artifacts pending; control and geometry audit passed. Boundary proof ready, not yet run."
+    "Native proof results pending. Main 1/10 in progress, 9 queued; boundary run queued. Preflight technical pass is not artistic approval."
   ],
   "decisions": [
     "Preserve 60s/F882 and existing branch; no new repo.",
