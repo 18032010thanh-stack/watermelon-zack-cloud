@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "R08_E_INTEGRATED_REVIEW_DISPATCHED_D04_ACCEPTED_FOR_INTEGRATION",
+  "status": "R08_USER_STOP_REQUESTED_MIGRATION_BLOCKED_TARGET_ACCOUNT_SUSPENDED",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -175,8 +175,8 @@
       "evidence": "Exact source e55f2a720808211ff36c71f653bf0c6aac298801 selected for E. Compared against proof source; sole existing render-source diff verified as crew continuation through natural camera exit. Existing E workflow checks exact source, frozen planar kernel, full integrated audit before rendering."
     },
     "E02": {
-      "status": "DISPATCHED_CONFIGURE_QUEUED",
-      "evidence": "Actual run 49332821055 (push 2364ab5d0e488fdda56b8dc811c112927e3d0d2b), configure job 151806365423 queued. 778 unique native preview/proof frames in 16 balanced groups; actual artifacts pending."
+      "status": "STOP_REQUESTED_EXISTING_RUN_NOT_CANCELLED",
+      "evidence": "User explicitly requested stop and switch to lufyffwe. Target linked account lufyffwe-netizen returned HTTP 403 'Sorry. Your account was suspended' for both identity and repository listing. No migration or new dispatch performed. Existing run 49332821055 last observed configure success, 12/16 render jobs success, three in progress (00/06/08), one queued (07). Connector has no cancellation action; no claim of cancellation. Preserve all existing artifacts and source. User may cancel original workflow via GitHub UI."
     },
     "E03": {
       "status": "PENDING"
@@ -1492,6 +1492,96 @@
         "status": "queued",
         "artifacts_reviewed": 0,
         "launch_count": 1
+      },
+      "migration_hold": {
+        "requested_target": "lufyffwe-netizen",
+        "target_http_status": 403,
+        "target_error": "Sorry. Your account was suspended",
+        "migration_performed": false,
+        "new_run_dispatched": false,
+        "old_run_id": 49332821055,
+        "old_run_cancellation_confirmed": false,
+        "last_observed": {
+          "configure": "success",
+          "render_success": 12,
+          "in_progress": [
+            "00",
+            "06",
+            "08"
+          ],
+          "queued": [
+            "07"
+          ],
+          "successful_groups": [
+            "01",
+            "02",
+            "03",
+            "04",
+            "05",
+            "09",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15"
+          ],
+          "artifacts": [
+            {
+              "group": "05",
+              "id": 16784980598
+            },
+            {
+              "group": "14",
+              "id": 16784745735
+            },
+            {
+              "group": "03",
+              "id": 16784425609
+            },
+            {
+              "group": "11",
+              "id": 16782865922
+            },
+            {
+              "group": "04",
+              "id": 16782532019
+            },
+            {
+              "group": "10",
+              "id": 16782474908
+            },
+            {
+              "group": "13",
+              "id": 16782383678
+            },
+            {
+              "group": "12",
+              "id": 16782293929
+            },
+            {
+              "group": "01",
+              "id": 16782248659
+            },
+            {
+              "group": "15",
+              "id": 16781791683
+            },
+            {
+              "group": "02",
+              "id": 16781597438
+            },
+            {
+              "group": "09",
+              "id": 16781048082
+            },
+            {
+              "group": "control",
+              "id": 16779786670
+            }
+          ]
+        },
+        "next": "Hold production. Resume only after user authorizes and account access is restored; no duplicate batches. Existing artifact records are enumerated only, not newly verified."
       }
     }
   },
@@ -1505,14 +1595,15 @@
     "G": "PENDING"
   },
   "next_tasks": [
-    "Inspect run 49332821055 configure audit and 16 render groups. Do not dispatch duplicates; retry only failed groups if necessary. Download actual artifacts, verify source/ranges/PTS/digests and assemble 600-frame 60s review.",
-    "Review E continuity F1018–1044, repairs, console, separation, payoff, EP01 acting/pacing, contrast and audio. Use private exact Fearless Funk mux; no raw music/public reference upload. Fix only deficient ranges.",
-    "Only after E actual review acceptance, lock F release and render 1800 native final frames. Then G full visual, motion, AV QA."
+    "Hold production and dispatch no new runs. Existing run cancellation must be confirmed in GitHub UI.",
+    "Preserve old source and completed E artifacts. Migration to lufyffwe-netizen blocked by account suspension; resolve with GitHub before migration.",
+    "On explicit resumption, check actual latest old-run status and reuse verified existing artifact shards; do not rerender completed groups unnecessarily."
   ],
   "blockers": [
-    "E run created and configure queued; no preview artifacts yet. Integration continuity correction still requires rendered visual proof.",
-    "Full video quality, acting/pacing and audio QA outstanding; no final delivery.",
-    "THE BRIDGE remains separate; no competing render."
+    "User-requested stop/migration hold.",
+    "GitHub target lufyffwe-netizen account suspended, 403; no migration performed.",
+    "No connector action for cancellation; old run cancellation unconfirmed.",
+    "E actual review and F/G not complete."
   ],
   "decisions": [
     "Preserve 60s/F882 and existing branch; no new repo.",
@@ -1525,7 +1616,8 @@
     "Direct EP01 action/frame and source comparison: retain R08 native geometry and first-loss progress, but explicitly test human-led acting, weight shifts and camera emphasis in E; add 51 unique preview frames without expanding runner count. No new production code or run.",
     "Prepare and test private exact frame-indexed audio mux while hero proof queued; code only committed, no raw audio/media published. Audio resampled to 48 kHz for integer sample alignment, original preset retained. No change to active visual source.",
     "Based on actual new proof, preserve crew in final settled pose through natural camera exit; isolate correction and prove during E, maintain original proof provenance. Add 18 unique frames to dormant E matrix, update HERO_SKY relative cost using new native measurements, keep 16 groups. Tested exact encoder/join with local non-production fixture; no new render dispatched.",
-    "D04 completed proof accepted for integration after actual image inspection; integration SHA has sole verified render-source continuity fix; preserve distinct proof provenance. Balance E 16 groups using measured hero timings and exact minimax partition. No approval of final art yet."
+    "D04 completed proof accepted for integration after actual image inspection; integration SHA has sole verified render-source continuity fix; preserve distinct proof provenance. Balance E 16 groups using measured hero timings and exact minimax partition. No approval of final art yet.",
+    "User instructed stop and switch to lufyffwe. No further dispatch, preserve old artifacts, do not circumvent GitHub account suspension."
   ],
   "new_render_dispatched": true,
   "plan_commit": "4332baf2d1d1451f4b24af953085a026b4baf8d8",
