@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "R08_INTEGRATED_SOURCE_IMPLEMENTED_C06_PREFLIGHT_DISPATCHED",
+  "status": "R08_C06_PASSED_D01_NATIVE_RUNNERS_QUEUED",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -22,7 +22,7 @@
     "hero_ignition_frame": 882,
     "method": "Native Blender 2D/2.5D on GitHub, no QMS2 or AI imagery"
   },
-  "current_phase": "C",
+  "current_phase": "D",
   "tasks": {
     "A01": {
       "status": "DONE",
@@ -61,7 +61,7 @@
       "evidence": "caption_for requires actual visible condition plus cue; event data locked"
     },
     "C01": {
-      "status": "IMPLEMENTED_INTEGRATED_PENDING_RUNTIME_AND_VISUAL",
+      "status": "IMPLEMENTED_C06_PASS_VISUAL_PENDING",
       "evidence": "Integrated directed fixed-length poses, setup switch, actual distinct repair props, read/type/stop/decide CRT, step-back and common palm contact. Previous 1263 checks and new independent 2739 arithmetic checks, 61 new hard-contact evaluations, max arm 35.3412/37, zero new violations. Actual integrated Python C06 pending.",
       "files": [
         "cinematic_r06/r08_actor.py",
@@ -71,7 +71,7 @@
       ]
     },
     "C02": {
-      "status": "IMPLEMENTED_INTEGRATED_PENDING_RUNTIME_AND_VISUAL",
+      "status": "IMPLEMENTED_C06_PASS_VISUAL_PENDING",
       "evidence": "Actual camera target anchor mapping from authored 77 marks, shared geometry, selected subject fitting, impact-to-actor handoff, close stage framing, orbit and payoff. Native visual validation pending.",
       "files": [
         "cinematic_r06/r08_direction.py",
@@ -79,21 +79,21 @@
       ]
     },
     "C03": {
-      "status": "IMPLEMENTED_INTEGRATED_PENDING_RUNTIME_AND_VISUAL",
+      "status": "IMPLEMENTED_C06_PASS_VISUAL_PENDING",
       "evidence": "R08 ArtPicture shortens and dims wet-floor reflections, suppresses reflected exhaust, quiets lighting and adds diffuse horizontal floor bands, retains original shared shell.",
       "files": [
         "cinematic_r06/r08_art.py"
       ]
     },
     "C04": {
-      "status": "IMPLEMENTED_INTEGRATED_PENDING_RUNTIME_AND_VISUAL",
+      "status": "IMPLEMENTED_C06_PASS_VISUAL_PENDING",
       "evidence": "Adaptive arc-length smoke interpolation and overlapping shaded curls, short high-contrast ivory artwork at symbolic blast, coherent hero plume core, weaker orange halo, actual nozzle and body fragments retained.",
       "files": [
         "cinematic_r06/r08_art.py"
       ]
     },
     "C05": {
-      "status": "IMPLEMENTED_INTEGRATED_PENDING_RUNTIME_AND_VISUAL",
+      "status": "IMPLEMENTED_C06_PASS_VISUAL_PENDING",
       "evidence": "Integrated r08_story.picture for all 1800 frames; 3 distinct repairs; actual upper thrust cutoff F486 before FAILED02; stage gap closes at F689, caption state predicate; successful seam opens before upper ignition, orbit enlarged, actual contact at F1640. Changes are source, not yet render evidence.",
       "files": [
         "cinematic_r06/r08_story.py",
@@ -102,12 +102,61 @@
       ]
     },
     "C06": {
-      "status": "DISPATCHED_QUEUED",
-      "evidence": "Actual Python 1800-frame audit and 22 critical geometry constructions configured in audit_r08.py. Job 151496044021 queued, no audit artifact. Do not infer pass from prior arithmetic."
+      "status": "DONE_ACTUAL_INTEGRATED_PREFLIGHT",
+      "evidence": {
+        "artifact_id": 16729914192,
+        "run_id": 49243657595,
+        "job_id": 151496044021,
+        "source_revision": "593c727ebb5f29087d489d8e862ada9c57643578",
+        "status": "R08_INTEGRATED_CONTROL_AND_GEOMETRY_PASS_NOT_VISUAL_APPROVAL",
+        "frames": 1800,
+        "shots": 17,
+        "events": 20,
+        "poses": 39,
+        "pose_keys": 85,
+        "camera_keys": 77,
+        "limbs": 9444,
+        "hand_targets": 4722,
+        "hard_contacts": 198,
+        "max_hand_error": 0,
+        "min_selected_airframe_margin_logical_px": 40.41712231137717,
+        "hero_height_fraction": [
+          0.5448858593749999,
+          0.576171171875
+        ],
+        "min_highfive_gap": 0,
+        "first_failed02_caption": 486,
+        "first_failed03_caption": 689,
+        "geometry_frames": [
+          84,
+          174,
+          270,
+          294,
+          303,
+          326,
+          351,
+          486,
+          547,
+          689,
+          769,
+          807,
+          881,
+          882,
+          920,
+          1020,
+          1092,
+          1155,
+          1200,
+          1430,
+          1640,
+          1799
+        ],
+        "verification": "Downloaded actual audit ZIP, inspected complete control_audit.json. Actual integrated Python and geometry build success; stub glyphs/no Blender shader evaluation in this audit. This is not visual approval."
+      }
     },
     "D01": {
-      "status": "DISPATCHED_DEPENDS_ON_C06",
-      "evidence": "Single GH workflow run 49243657595, source 593c727ebb5f29087d489d8e862ada9c57643578, 8 groups, 29 native 1440x2560 stills, 371 contiguous 720x1280 30fps frames. A F174–364, B F841–1020. Native jobs cannot start until configure success."
+      "status": "QUEUED_8_NATIVE_GROUPS",
+      "evidence": "Same run 49243657595; configure success. 8/8 render groups queued, 0 native/motion artifacts. No duplicate dispatch."
     },
     "D02": {
       "status": "PENDING"
@@ -435,8 +484,14 @@
         "release_commit": "593c727ebb5f29087d489d8e862ada9c57643578",
         "workflow": ".github/workflows/cinematic-r08-directed-proofs.yml",
         "configure_job": 151496044021,
-        "configure_status": "queued",
-        "artifacts": [],
+        "configure_status": "success",
+        "artifacts": [
+          {
+            "id": 16729914192,
+            "name": "R08_CONTROL_AND_GEOMETRY_AUDIT",
+            "size": 809
+          }
+        ],
         "groups": 8,
         "native_stills": 29,
         "motion_frames": 371,
@@ -450,26 +505,83 @@
             1021
           ]
         ],
-        "full_release": false
+        "full_release": false,
+        "audit": {
+          "artifact_id": 16729914192,
+          "run_id": 49243657595,
+          "job_id": 151496044021,
+          "source_revision": "593c727ebb5f29087d489d8e862ada9c57643578",
+          "status": "R08_INTEGRATED_CONTROL_AND_GEOMETRY_PASS_NOT_VISUAL_APPROVAL",
+          "frames": 1800,
+          "shots": 17,
+          "events": 20,
+          "poses": 39,
+          "pose_keys": 85,
+          "camera_keys": 77,
+          "limbs": 9444,
+          "hand_targets": 4722,
+          "hard_contacts": 198,
+          "max_hand_error": 0,
+          "min_selected_airframe_margin_logical_px": 40.41712231137717,
+          "hero_height_fraction": [
+            0.5448858593749999,
+            0.576171171875
+          ],
+          "min_highfive_gap": 0,
+          "first_failed02_caption": 486,
+          "first_failed03_caption": 689,
+          "geometry_frames": [
+            84,
+            174,
+            270,
+            294,
+            303,
+            326,
+            351,
+            486,
+            547,
+            689,
+            769,
+            807,
+            881,
+            882,
+            920,
+            1020,
+            1092,
+            1155,
+            1200,
+            1430,
+            1640,
+            1799
+          ],
+          "verification": "Downloaded actual audit ZIP, inspected complete control_audit.json. Actual integrated Python and geometry build success; stub glyphs/no Blender shader evaluation in this audit. This is not visual approval."
+        },
+        "render_counts": {
+          "queued": 8,
+          "in_progress": 0,
+          "success": 0
+        },
+        "native_ready": 0,
+        "motion_frames_ready": 0
       }
     }
   },
   "gates": {
     "A": "PASS_ACTUAL_COMPLETE_R07_TIMELINE_AND_CRITICAL_ART_REVIEW",
     "B": "PASS_DATA_VALIDATION_NOT_VISUAL_APPROVAL",
-    "C": "PENDING_ACTUAL_INTEGRATED_PYTHON_AND_GEOMETRY_PREFLIGHT",
-    "D": "PENDING_NATIVE_VISUAL_MOTION_PROOF",
+    "C": "PASS_ACTUAL_1800_CONTROL_STATES_AND_22_GEOMETRY_BUILDS",
+    "D": "PENDING_ACTUAL_NATIVE_VISUAL_MOTION_PROOF",
     "E": "PENDING",
     "F": "PENDING",
     "G": "PENDING"
   },
   "next_tasks": [
-    "C06: Check run 49243657595 configure job 151496044021. If failed, inspect exact job logs and correct real cause; only recover required run/range, preserve any valid render. If pass, download R08_CONTROL_AND_GEOMETRY_AUDIT and verify actual state counts.",
-    "D01: retrieve completed native and motion artifacts as available, SHA/source/PTS/decode. Review A and B directly against EP01 and Done; assess posing, actual depth, impact, cloud continuity and hero scale.",
-    "D02/D03: fix actual visual issues in one bounded set, not new unrelated revision. D04 gate only on actual art and motion. Then E integrated full timeline review and F full native release if gate passes."
+    "D01: retrieve each new native artifact of run 49243657595; verify locked source revision and PNG SHA/size. Retrieve contiguous motion shards as available, verify every video PTS and source/frame coverage. Use existing reference and EP01 files, no unnecessary download or duplicate render.",
+    "D02: direct visual gate on actual native images, especially F270/282/294/297/303/313/326 (camera handoff, layered rear blast and readable foreground pose), F841/869/881/882/894/920/960/1020 (hero size, continuous exhaust and cloud depth); review remaining representative repair/console/separation/orbit/payoff frames. Check target character size and whether visual event actually reads; controller success is not proof.",
+    "D03: inspect both assembled 30fps clips A174–364 and B841–1020. Check variable speed, camera continuity, planted supports, impact/aftermath, cloud persistence/dispersion, beat ignition. Private music excerpts only; if faults, one bounded correction and affected ranges. D04 on actual evidence before E."
   ],
   "blockers": [
-    "GitHub R08 configure is queued; no R08 native images or actual Python audit result yet. Runtime preflight may identify errors requiring correction. No full production launched."
+    "GitHub standard runners are not yet assigned to any of 8 native proof jobs. C06 passed, but no R08 native output available. No duplicate dispatch or full render."
   ],
   "decisions": [
     "Preserve 60s/F882 and existing branch; no new repo.",
