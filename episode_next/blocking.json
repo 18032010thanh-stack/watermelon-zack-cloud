@@ -115,36 +115,36 @@
     ],
     [
       690,
-      714,
+      719,
       0,
       490
     ],
     [
-      714,
-      739,
+      719,
+      748,
       1,
       521
     ],
     [
-      739,
-      759,
+      748,
+      770,
       0,
       551
     ],
     [
-      759,
-      778,
+      770,
+      790,
       1,
       582
     ],
     [
-      778,
-      800,
+      790,
+      808,
       0,
       632
     ],
     [
-      800,
+      808,
       828,
       1,
       663
@@ -255,7 +255,7 @@
     ]
   ],
   "board": {
-    "visible_until": 190,
+    "visible_until": 230,
     "attached_until": 155,
     "tilt_after": 132
   },
@@ -279,10 +279,10 @@
       625
     ],
     "highfive": [
-      894,
+      900,
       905,
-      906,
-      914
+      905,
+      910
     ]
   },
   "note": "Fictional symbolic bridge artwork. Contact trajectories are animation coordinates, not practical construction instructions."
