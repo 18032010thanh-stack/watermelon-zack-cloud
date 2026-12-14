@@ -32,7 +32,7 @@ HEAD_Y=[
 [121,131,120,135,128,147,141,141,145,136,125,83,63,72,101,82,107,152,190,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200]]
 HEAD_R=[
 [16.8,16,15.2,15,15,15,15,15,15,15,15,15,15,15,15,19,19,19,22,9.5,8.5,14,11,11,25,25,28,22,20,18.2,18.0,18.0,18.0,18.0,18.0,18.0],
-[17.2,16,15,15,15,15,25,20,20,20,15,15,15,15,15,19,18,15,15,15,15,15,15,15,15,15,15,15,25,25,26,25,15,13,13,13],
+[17.2,16,15,15,15,15,25,20,20,20,15,15,15,15,15,19,18,15,15,15,15,15,15,15,15,15,15,15,25,25,26,25,17.5,16.8,16.8,16.8],
 [16.8,17.2,16.6,16.4,16.8,16.8,16.2,16.4,16.6,16.4,19.6,16.4,16,16.2,16.5,16.2,16.4,16.2,16.4,16,16.2,16.4,16.4,16.8,16.8,16.4,16.6,16.6,16.8,16.8,22.6,26,27.8,27.4,18.2,17.8],
 [16.8,15.8,14.8,14.8,14.6,14.8,15,15,15,14.8,14.6,22.8,24,24,23,22,22,23,22,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15]]
 DOTS=[
@@ -149,7 +149,7 @@ def climb(t):
     return p
 END_KEYS=[
 [(23.18,END+12),(23.5,END+75),(23.9,END+148),(25.7,END+148),(26.2,END+166),(26.6,END+175),(27.1,END+187),(27.45,END+199),(27.70,END+210),(28.2,END+285),(28.55,END+350),(29.35,END+407),(35.6,END+407)],
-[(26.8,END-250),(27.25,END+5),(27.9,END+210),(28.9,END+210),(29.4,END+235),(30.1,END+265),(30.6,END+340),(31.2,END+570),(32.3,END+790),(35.6,END+790)],
+[(26.8,END-250),(27.25,END+5),(27.9,END+150),(28.9,END+152),(29.4,END+164),(30.1,END+178),(30.6,END+196),(31.2,END+245),(32.3,END+397),(33.2,END+430),(35.6,END+430)],
 [(28.7,END-220),(29.2,END+35),(29.9,END+155),(32.8,END+155),(33.25,END+155),(33.8,END+257),(34.65,END+414),(35.6,END+414)]]
 CONTACTS=[(23.9,25.7,26.2,27.15),(27.9,28.9,29.4,30.6),(29.9,31.1,31.5,33.25)]
 def end_pose(i,t):
@@ -167,7 +167,7 @@ def end_pose(i,t):
             wave=math.sin((t-c)*math.tau*2.7)
             force=win(t,b,c,d-.15,d)
             p=standing(x,lean=8+26*force,floor=0)
-            aim_arm(p,'near',V(END+(223 if i==0 else 310)+9*wave,144+36*force),-1)
+            aim_arm(p,'near',V(END+223+9*wave,144+36*force),-1)
             aim_arm(p,'far',p['shoulder']+V(40+24*wave*force,-25+20*force),1)
         else:
             give=win(t,31.0,31.7,33.0,33.25)
@@ -179,9 +179,9 @@ def end_pose(i,t):
         j=grounded(make_pose(V(x,0),80,87,[(-60,-140),(-142,-69)],[(-111,-54),(-78,-95)]),0)
         j=translate(j,V(0,146*math.sin(math.pi*u)))
         return pose_blend(gait(i,t,x,walk=True),j,smooth(min(u,1-u)/.16))
-    if x<END+(400 if i in (0,2) else 755):
+    if x<END+(420 if i==1 else 400):
         return gait(i,t,x,walk=True,carry=i==2)
-    if i==1: p=standing(x,lean=22,floor=0)
+    if i==1:p=grounded(make_pose(V(x,0),69,79,[(-61,-123),(-102,-75)],[(-120,-53),(-100,-76)]),0)
     return p
 def character(i,t):
     x=path(i,t)
@@ -224,7 +224,7 @@ def character(i,t):
         if i in (0,3):aim_arm(p,'far',mix(p['far_arm'][2],hd+V(-31,15),bird*.85),1)
     return p
 def guard_pose(i,t):
-    x=END+(232. if i in (0,2) else 323.);p=standing(x,face=-1,lean=-2.,floor=0)
+    x=END+232.;p=standing(x,face=-1,lean=-2.,floor=0)
     if i==0 and t>=26.78:
         # Guard is knocked away from the platform and falls out of view, rather than remaining under the gate.
         q=t-26.78
@@ -232,13 +232,15 @@ def guard_pose(i,t):
     if i==3:return p
     a,b,c,d=CONTACTS[i]
     if a-.15<=t<d:
-        aim_arm(p,'near',V(END+(158 if i in (0,2) else 246),205 if i<2 else 136),1)
+        aim_arm(p,'near',V(END+158,205 if i<2 else 136),1)
         if i<2 and t>=b:
             aim_arm(p,'far',p['shoulder']+V(-35,8+40*math.sin(t*15)),1)
     if i<2:
         start=(26.6,30.15)[i];u=smooth((t-start)/.55)
         if u>0:
             f=grounded(make_pose(V(x+90*u,0),90-85*u,90-60*u,[(-93-75*u,-84-75*u),(-72-82*u,-110-62*u)],[(-120+30*u,-155),(-60+72*u,-120)],-1),0)
+            if i==1:
+                f=grounded(make_pose(V(x+58*u,0),-17,-54,[(145,220),(164,228)],[(-70,-117),(-40,-75)],-1),0)
             p=pose_blend(p,f,u)
     if i==2 and t>=33.0:aim_arm(p,'near',p['shoulder']+V(-25,48*win(t,32.9,33.2,33.65,34.1)),1)
     return p
@@ -391,18 +393,18 @@ def platform(world,i):
     for j in range(16):
         x=END+rng.randrange(40,1500);y=-rng.randrange(25,500)
         seg('rock_fissure_'+str(j),(x,y),(x+rng.randrange(18,90),y+rng.randrange(-15,5)),1.3,'#181923',1.5,world)
-    gx=END+(302 if i in (0,2) else 557);gh=110 if i in (0,2) else 141;arm=126 if i in (0,2) else 172
+    gx=END+(302 if i<3 else 557);gh=110 if i<3 else 141;arm=126 if i<3 else 172
     box('barrier_post',gx-6,0,12,gh+3,'#50515C',3.1,world)
     box('barrier_post_shadow',gx+2,0,4,gh+3,'#33343F',3.15,world)
     gate=empty('CTL_barrier_hinge',world,(gx,gh,0))
     box('barrier_arm_dark',-arm,-7,arm,14,'#20222B',7,gate)
     for j in range(8):box('barrier_stripe_'+str(j),-arm+2+j*(arm-4)/8,-5,(arm-4)/8,10,'#ECE9E7' if j%2 else '#C52B39',7.1,gate)
     circle('barrier_pivot',0,0,7,'#30333D',7.2,gate)
-    lx=END+(352 if i in (0,2) else 700);lh=182 if i in (0,2) else 266
+    lx=END+(352 if i<3 else 700);lh=182 if i<3 else 266
     box('lamp_pole',lx-4,0,8,lh+4,'#42424A',3,world)
     lamp=glow('warm_lamp_radial',95,'#645037','#121526',.8,world);lamp.location.x=lx;lamp.location.y=lh
     circle('lamp_bulb',lx,lh,5.5,'#FFE5A4',4,world)
-    bx=END+(435 if i in (0,2) else 795);sh=115 if i in (0,2) else 175
+    bx=END+(435 if i<3 else 795);sh=115 if i<3 else 175
     box('sensor_post',bx-5,0,10,sh,'#3B3B46',3,world);circle('sensor_red',bx,sh,6.3,'#F44846',4,world)
     return gate
 def guard_hat(rig):
@@ -466,7 +468,7 @@ def ui(i):
     hot=box('collapse_front_tick',-2,-6,4,12,'#FFD2AB',24);hot.location.y=16
     boxes=[]
     for j,(a,b,msg) in enumerate(dialogue(i)):
-        height=(56 if '\n' in msg else 32) if i in (0,2) and a>=23 else (34 if '\n' in msg else 20)
+        height=(56 if '\n' in msg else 32) if i<3 and a>=23 else (34 if '\n' in msg else 20)
         ob=label('dialogue_%02d'%j,msg,0,0,height,'#F1EFEB',32,maxw=420)
         vis(ob,False,0);vis(ob,True,round(a*FPS));vis(ob,False,min(N-1,round(b*FPS)))
         boxes.append((a,b,ob))
@@ -521,7 +523,7 @@ def lane(i,out,first=0,last=N-1):
             if t<10.08:pos=V(path(2,10.08)+18,deck(path(2,10.08))+19)
             else:pos=p['near_arm'][2]-V(0,20)
             loc(bag,pos.x,pos.y,n);rot(bag,.11*math.sin(t*13)*win(t,10.1,10.5,29.5,30),n)
-        theta=rad(78)*smooth((t-33.15)/.5) if i==2 else rad(65)*smooth((t-30.1)/.55) if i==1 else rad(78)*smooth((t-28.45)/.45) if i==0 else 0.
+        theta=rad(78)*smooth((t-33.15)/.5) if i==2 else rad(78)*smooth((t-30.1)/.55) if i==1 else rad(78)*smooth((t-28.45)/.45) if i==0 else 0.
         rot(gate,theta,n)
         if i==0:scale(gate,1-.62*smooth((t-28.45)/.45),1,n)
         bird_pose(flock,p,i,t,n)
@@ -533,7 +535,7 @@ def lane(i,out,first=0,last=N-1):
         for j,o in enumerate(rings):
             center=(26.5 if i==0 else 29.7)+j*.19;age=t-center
             u=clamp(age/.37);v=.3+u*2.8
-            loc(o,END+(206 if i==0 else 282)+15*j,134+10*j,n);scale(o,v,v,n);rot(o,age*7+j*.4,n)
+            loc(o,END+206+15*j,134+10*j,n);scale(o,v,v,n);rot(o,age*7+j*.4,n)
             if not 0<=age<.37:loc(o,-20000,-20000,n)
         if n%60==0:samples.append({'frame':n,'head_world':[float(p['head'].x),float(p['head'].y)],'camera_screen_target':[sx,sy,sc],'collapse':front(i,t),'dot':dot(i,t)})
     for r in (rig,guard):
