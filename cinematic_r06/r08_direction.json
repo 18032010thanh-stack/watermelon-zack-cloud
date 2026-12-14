@@ -1,0 +1,2238 @@
+{
+  "schema": 1,
+  "status": "DIRECTION_DATA_LOCKED_NOT_RENDERED",
+  "source_spec": "cb71010c6e014899aa5e83f683c599912dff39a5",
+  "coordinates": "720x1280 logical; screen target is absolute logical screen point; world zoom as starting key; camera controller fits actual transformed bounds only as safety",
+  "frame_count": 1800,
+  "fps": 30,
+  "ignition_frame": 882,
+  "pose_fields": [
+    "hip_height",
+    "torso_lean_deg",
+    "head_tilt_deg",
+    "left_hand_dx",
+    "left_hand_dy",
+    "right_hand_dx",
+    "right_hand_dy"
+  ],
+  "pose_units": "unscaled rig units; hand targets relative to shoulder; body lean angles in degrees; preserve 42 torso and 19/18 arm, 26/25 leg lengths. Poses interpolate distinct shapes; contact overrides are world anchored and separately validated.",
+  "poses": {
+    "neutral": [
+      50,
+      0,
+      0,
+      -15,
+      32,
+      15,
+      32
+    ],
+    "walk_contact": [
+      49,
+      8,
+      4,
+      -20,
+      24,
+      21,
+      23
+    ],
+    "walk_pass": [
+      51,
+      7,
+      0,
+      8,
+      31,
+      -13,
+      31
+    ],
+    "inspect": [
+      47,
+      12,
+      6,
+      -10,
+      31,
+      24,
+      15
+    ],
+    "reach": [
+      47,
+      13,
+      4,
+      -10,
+      29,
+      31,
+      8
+    ],
+    "switch": [
+      46,
+      14,
+      3,
+      24,
+      13,
+      31,
+      8
+    ],
+    "withdraw": [
+      48,
+      5,
+      0,
+      -10,
+      30,
+      17,
+      19
+    ],
+    "look_up": [
+      50,
+      -8,
+      -8,
+      -12,
+      32,
+      18,
+      9
+    ],
+    "track_up": [
+      50,
+      -12,
+      -10,
+      -10,
+      33,
+      23,
+      0
+    ],
+    "track_down": [
+      48,
+      7,
+      6,
+      -15,
+      26,
+      25,
+      13
+    ],
+    "anticipate": [
+      46,
+      -12,
+      4,
+      -18,
+      18,
+      22,
+      6
+    ],
+    "step_back": [
+      43,
+      -18,
+      7,
+      -27,
+      4,
+      28,
+      0
+    ],
+    "recoil": [
+      39,
+      -23,
+      5,
+      -25,
+      -9,
+      24,
+      -14
+    ],
+    "protect": [
+      34,
+      -17,
+      8,
+      -15,
+      -18,
+      13,
+      -22
+    ],
+    "crouch": [
+      32,
+      10,
+      8,
+      -18,
+      -8,
+      16,
+      -16
+    ],
+    "recover_low": [
+      40,
+      14,
+      7,
+      -15,
+      23,
+      24,
+      10
+    ],
+    "recover": [
+      48,
+      3,
+      0,
+      -17,
+      29,
+      15,
+      22
+    ],
+    "lift_low": [
+      34,
+      16,
+      8,
+      19,
+      22,
+      25,
+      25
+    ],
+    "lift": [
+      42,
+      12,
+      5,
+      22,
+      12,
+      29,
+      12
+    ],
+    "seat_part": [
+      46,
+      9,
+      3,
+      23,
+      9,
+      33,
+      3
+    ],
+    "test_part": [
+      47,
+      11,
+      4,
+      -10,
+      30,
+      31,
+      12
+    ],
+    "clipboard": [
+      47,
+      10,
+      9,
+      18,
+      15,
+      23,
+      17
+    ],
+    "diagnose": [
+      47,
+      13,
+      6,
+      18,
+      15,
+      31,
+      8
+    ],
+    "confirm": [
+      50,
+      0,
+      -5,
+      16,
+      19,
+      24,
+      1
+    ],
+    "lock_prepare": [
+      43,
+      15,
+      5,
+      20,
+      10,
+      29,
+      15
+    ],
+    "lock_turn": [
+      43,
+      12,
+      7,
+      22,
+      16,
+      30,
+      1
+    ],
+    "lock_end": [
+      47,
+      10,
+      4,
+      18,
+      7,
+      27,
+      18
+    ],
+    "sit_read": [
+      44,
+      8,
+      7,
+      7,
+      27,
+      17,
+      25
+    ],
+    "sit_type": [
+      44,
+      7,
+      5,
+      22,
+      16,
+      29,
+      14
+    ],
+    "sit_stop": [
+      44,
+      4,
+      3,
+      12,
+      24,
+      22,
+      21
+    ],
+    "sit_decide": [
+      44,
+      -6,
+      -5,
+      -8,
+      27,
+      12,
+      19
+    ],
+    "signal_ready": [
+      49,
+      4,
+      -2,
+      -13,
+      30,
+      19,
+      -23
+    ],
+    "recognize": [
+      49,
+      -7,
+      -6,
+      -12,
+      26,
+      20,
+      5
+    ],
+    "approach": [
+      49,
+      11,
+      4,
+      -21,
+      22,
+      22,
+      16
+    ],
+    "highfive_prepare": [
+      48,
+      7,
+      -3,
+      -17,
+      20,
+      20,
+      -14
+    ],
+    "highfive": [
+      48,
+      10,
+      -4,
+      -16,
+      19,
+      28,
+      -17
+    ],
+    "highfive_recoil": [
+      46,
+      -6,
+      -2,
+      -20,
+      19,
+      20,
+      -14
+    ],
+    "celebrate": [
+      49,
+      -3,
+      -4,
+      -24,
+      -19,
+      24,
+      -20
+    ],
+    "settle": [
+      50,
+      0,
+      0,
+      -15,
+      31,
+      15,
+      30
+    ]
+  },
+  "shots": [
+    {
+      "id": "SETUP",
+      "start": 0,
+      "end": 118,
+      "subjects": [
+        "MUSK",
+        "CONTROL",
+        "CREW",
+        "ROCKET"
+      ],
+      "action": "Walk to actual control, operate switch, withdraw, look up; motivated reveal.",
+      "pose_keys": [
+        {
+          "f": 0,
+          "pose": "walk_contact",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 15,
+          "pose": "walk_pass",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 30,
+          "pose": "walk_contact",
+          "hip_shift": 6,
+          "contact": null
+        },
+        {
+          "f": 47,
+          "pose": "inspect",
+          "hip_shift": 10,
+          "contact": null
+        },
+        {
+          "f": 62,
+          "pose": "reach",
+          "hip_shift": 10,
+          "contact": null
+        },
+        {
+          "f": 86,
+          "pose": "switch",
+          "hip_shift": 10,
+          "contact": "CONTROL_SWITCH"
+        },
+        {
+          "f": 103,
+          "pose": "withdraw",
+          "hip_shift": 10,
+          "contact": null
+        },
+        {
+          "f": 117,
+          "pose": "look_up",
+          "hip_shift": 10,
+          "contact": null
+        }
+      ],
+      "camera_keys": [
+        {
+          "f": 0,
+          "target": "CONTROL_GROUP",
+          "screen": [
+            350,
+            620
+          ],
+          "zoom": 1.65,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 47,
+          "target": "CONTROL_GROUP",
+          "screen": [
+            350,
+            595
+          ],
+          "zoom": 1.75,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 86,
+          "target": "CONTROL_GROUP",
+          "screen": [
+            345,
+            620
+          ],
+          "zoom": 1.52,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 117,
+          "target": "PAD_GROUP",
+          "screen": [
+            370,
+            690
+          ],
+          "zoom": 1.05,
+          "zoom_kind": "world"
+        }
+      ],
+      "vfx": "Practical lights; no exhaust until actual ignition.",
+      "event_ids": [
+        "CONTROL_READY"
+      ],
+      "caption_policy": "Opening title brief; remove on action.",
+      "contact_ids": [
+        "CONTROL_SWITCH"
+      ]
+    },
+    {
+      "id": "FLIGHT01_LIFT",
+      "start": 118,
+      "end": 174,
+      "subjects": [
+        "ROCKET",
+        "PAD",
+        "MUSK"
+      ],
+      "action": "Hold ignition, lift, follow upward; crew looks then tracks.",
+      "pose_keys": [
+        {
+          "f": 118,
+          "pose": "look_up",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 125,
+          "pose": "anticipate",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 140,
+          "pose": "track_up",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 173,
+          "pose": "track_up",
+          "hip_shift": 0,
+          "contact": null
+        }
+      ],
+      "camera_keys": [
+        {
+          "f": 118,
+          "target": "PAD_GROUP",
+          "screen": [
+            370,
+            690
+          ],
+          "zoom": 1.05,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 140,
+          "target": "ROCKET_CENTER",
+          "screen": [
+            410,
+            560
+          ],
+          "zoom": 1.02,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 173,
+          "target": "ROCKET_CENTER",
+          "screen": [
+            390,
+            470
+          ],
+          "zoom": 0.98,
+          "zoom_kind": "world"
+        }
+      ],
+      "vfx": "Small initial ground cloud; soft white-gold plume attached to nozzle.",
+      "event_ids": [
+        "IGNITION_01"
+      ],
+      "caption_policy": "Flight 01 label fades during lift.",
+      "contact_ids": []
+    },
+    {
+      "id": "FLIGHT01_TRACK",
+      "start": 174,
+      "end": 230,
+      "subjects": [
+        "ROCKET",
+        "TRAIL"
+      ],
+      "action": "Clearly visible arc, accelerate/pitch; reserve space along travel direction.",
+      "pose_keys": [
+        {
+          "f": 174,
+          "pose": "track_up",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 202,
+          "pose": "track_up",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 226,
+          "pose": "track_down",
+          "hip_shift": 0,
+          "contact": null
+        }
+      ],
+      "camera_keys": [
+        {
+          "f": 174,
+          "target": "ROCKET_CENTER",
+          "screen": [
+            390,
+            470
+          ],
+          "zoom": 0.98,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 203,
+          "target": "ROCKET_CENTER",
+          "screen": [
+            360,
+            430
+          ],
+          "zoom": 1.08,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 226,
+          "target": "ROCKET_CENTER",
+          "screen": [
+            405,
+            465
+          ],
+          "zoom": 1.03,
+          "zoom_kind": "world"
+        }
+      ],
+      "vfx": "World-anchored soft historical trail, aging width and fading density.",
+      "event_ids": [],
+      "caption_policy": "No persistent HUD.",
+      "contact_ids": []
+    },
+    {
+      "id": "FLIGHT01_DESCENT",
+      "start": 230,
+      "end": 294,
+      "subjects": [
+        "ROCKET",
+        "IMPACT",
+        "MUSK"
+      ],
+      "action": "Track descent then hand off focus to impact and foreground actor before loss.",
+      "pose_keys": [
+        {
+          "f": 230,
+          "pose": "track_down",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 250,
+          "pose": "track_down",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 270,
+          "pose": "anticipate",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 282,
+          "pose": "step_back",
+          "hip_shift": -3,
+          "contact": null
+        },
+        {
+          "f": 290,
+          "pose": "recoil",
+          "hip_shift": -7,
+          "contact": null
+        },
+        {
+          "f": 293,
+          "pose": "protect",
+          "hip_shift": -8,
+          "contact": null
+        }
+      ],
+      "camera_keys": [
+        {
+          "f": 230,
+          "target": "ROCKET_CENTER",
+          "screen": [
+            405,
+            465
+          ],
+          "zoom": 1.03,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 250,
+          "target": "ROCKET_CENTER",
+          "screen": [
+            435,
+            490
+          ],
+          "zoom": 1.1,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 270,
+          "target": "ROCKET_CENTER",
+          "screen": [
+            440,
+            540
+          ],
+          "zoom": 1.1,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 282,
+          "target": "IMPACT_CREW_GROUP",
+          "screen": [
+            415,
+            790
+          ],
+          "zoom": 1.28,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 293,
+          "target": "IMPACT_CREW_GROUP",
+          "screen": [
+            400,
+            805
+          ],
+          "zoom": 1.36,
+          "zoom_kind": "world"
+        }
+      ],
+      "vfx": "Old trail fades, rear airframe visible until event; thrust tapers.",
+      "event_ids": [],
+      "caption_policy": "No early failed title.",
+      "contact_ids": []
+    },
+    {
+      "id": "LOSS01",
+      "start": 294,
+      "end": 327,
+      "subjects": [
+        "MUSK",
+        "BLAST",
+        "CREW"
+      ],
+      "action": "Asymmetric recoil, planted step, cover head, crouch, recover; delayed secondary actor.",
+      "pose_keys": [
+        {
+          "f": 294,
+          "pose": "recoil",
+          "hip_shift": -9,
+          "contact": null
+        },
+        {
+          "f": 297,
+          "pose": "protect",
+          "hip_shift": -11,
+          "contact": null
+        },
+        {
+          "f": 303,
+          "pose": "crouch",
+          "hip_shift": -12,
+          "contact": null
+        },
+        {
+          "f": 311,
+          "pose": "crouch",
+          "hip_shift": -12,
+          "contact": null
+        },
+        {
+          "f": 319,
+          "pose": "recover_low",
+          "hip_shift": -9,
+          "contact": null
+        },
+        {
+          "f": 326,
+          "pose": "recover",
+          "hip_shift": -6,
+          "contact": null
+        }
+      ],
+      "camera_keys": [
+        {
+          "f": 294,
+          "target": "IMPACT_CREW_GROUP",
+          "screen": [
+            400,
+            805
+          ],
+          "zoom": 1.36,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 300,
+          "target": "IMPACT_CREW_GROUP",
+          "screen": [
+            390,
+            805
+          ],
+          "zoom": 1.43,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 312,
+          "target": "MUSK",
+          "screen": [
+            315,
+            820
+          ],
+          "zoom": 1.52,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 326,
+          "target": "MUSK",
+          "screen": [
+            325,
+            805
+          ],
+          "zoom": 1.63,
+          "zoom_kind": "world"
+        }
+      ],
+      "vfx": "Symbolic bright flash, irregular fire, identifiable painted fragments, layered smoke behind Musk, sparse near-leg haze, receiver light and wet-floor smear.",
+      "event_ids": [
+        "VISIBLE_LOSS_01"
+      ],
+      "caption_policy": "FAILED01 only after blast, allow focal action first.",
+      "contact_ids": []
+    },
+    {
+      "id": "REPAIR01",
+      "start": 327,
+      "end": 365,
+      "subjects": [
+        "MUSK",
+        "PANEL",
+        "CRADLE"
+      ],
+      "action": "Lift replacement panel, seat in cradle, release, press test.",
+      "pose_keys": [
+        {
+          "f": 327,
+          "pose": "lift_low",
+          "hip_shift": 0,
+          "contact": "PANEL_GRIPS"
+        },
+        {
+          "f": 337,
+          "pose": "lift",
+          "hip_shift": 0,
+          "contact": "PANEL_GRIPS"
+        },
+        {
+          "f": 347,
+          "pose": "seat_part",
+          "hip_shift": 0,
+          "contact": "PANEL_GRIPS"
+        },
+        {
+          "f": 355,
+          "pose": "test_part",
+          "hip_shift": 0,
+          "contact": "TEST_SWITCH"
+        },
+        {
+          "f": 364,
+          "pose": "confirm",
+          "hip_shift": 0,
+          "contact": null
+        }
+      ],
+      "camera_keys": [
+        {
+          "f": 327,
+          "target": "REPAIR1_GROUP",
+          "screen": [
+            355,
+            690
+          ],
+          "zoom": 1.86,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 347,
+          "target": "REPAIR1_GROUP",
+          "screen": [
+            360,
+            680
+          ],
+          "zoom": 1.9,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 364,
+          "target": "REPAIR1_GROUP",
+          "screen": [
+            360,
+            680
+          ],
+          "zoom": 1.84,
+          "zoom_kind": "world"
+        }
+      ],
+      "vfx": "Residual dust far; no new blast.",
+      "event_ids": [
+        "PANEL_SEATED",
+        "TEST_GREEN"
+      ],
+      "caption_policy": "Brief TRY AGAIN after test, never replaces action.",
+      "contact_ids": [
+        "PANEL_GRIPS",
+        "TEST_SWITCH"
+      ]
+    },
+    {
+      "id": "FLIGHT02",
+      "start": 365,
+      "end": 530,
+      "subjects": [
+        "ROCKET",
+        "UPPER_STAGE",
+        "LOWER_STAGE",
+        "MUSK"
+      ],
+      "action": "Liftoff, split, upper thrust fades visibly, coast/drift then reaction.",
+      "pose_keys": [
+        {
+          "f": 365,
+          "pose": "signal_ready",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 388,
+          "pose": "track_up",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 445,
+          "pose": "track_up",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 476,
+          "pose": "track_down",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 490,
+          "pose": "recognize",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 510,
+          "pose": "recover_low",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 529,
+          "pose": "withdraw",
+          "hip_shift": 0,
+          "contact": null
+        }
+      ],
+      "camera_keys": [
+        {
+          "f": 365,
+          "target": "PAD_GROUP",
+          "screen": [
+            370,
+            690
+          ],
+          "zoom": 1.05,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 402,
+          "target": "ROCKET_CENTER",
+          "screen": [
+            385,
+            480
+          ],
+          "zoom": 1.06,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 445,
+          "target": "STAGES_GROUP",
+          "screen": [
+            360,
+            625
+          ],
+          "zoom": 0.88,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 465,
+          "target": "UPPER_STAGE",
+          "screen": [
+            385,
+            530
+          ],
+          "zoom": 1.1,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 486,
+          "target": "UPPER_STAGE",
+          "screen": [
+            390,
+            550
+          ],
+          "zoom": 1.2,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 512,
+          "target": "UPPER_STAGE",
+          "screen": [
+            420,
+            600
+          ],
+          "zoom": 1.13,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 529,
+          "target": "UPPER_STAGE",
+          "screen": [
+            400,
+            605
+          ],
+          "zoom": 1.04,
+          "zoom_kind": "world"
+        }
+      ],
+      "vfx": "Fade upper plume; distinct two stages; no invented pad blast.",
+      "event_ids": [
+        "IGNITION_02",
+        "VISIBLE_ENGINE_CUT_02"
+      ],
+      "caption_policy": "FAILED02 only after actual visible upper thrust cut and coast.",
+      "contact_ids": []
+    },
+    {
+      "id": "REPAIR02",
+      "start": 530,
+      "end": 561,
+      "subjects": [
+        "MUSK",
+        "DIAGNOSTIC_PANEL",
+        "CLIPBOARD"
+      ],
+      "action": "Inspect status, hold clipboard, reach diagnostic switch, confirm change.",
+      "pose_keys": [
+        {
+          "f": 530,
+          "pose": "clipboard",
+          "hip_shift": 0,
+          "contact": "CLIPBOARD_GRIP"
+        },
+        {
+          "f": 540,
+          "pose": "diagnose",
+          "hip_shift": 0,
+          "contact": "DIAGNOSTIC_SWITCH"
+        },
+        {
+          "f": 547,
+          "pose": "diagnose",
+          "hip_shift": 0,
+          "contact": "DIAGNOSTIC_SWITCH"
+        },
+        {
+          "f": 554,
+          "pose": "clipboard",
+          "hip_shift": 0,
+          "contact": "CLIPBOARD_GRIP"
+        },
+        {
+          "f": 560,
+          "pose": "confirm",
+          "hip_shift": 0,
+          "contact": null
+        }
+      ],
+      "camera_keys": [
+        {
+          "f": 530,
+          "target": "REPAIR2_GROUP",
+          "screen": [
+            355,
+            670
+          ],
+          "zoom": 1.93,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 548,
+          "target": "REPAIR2_GROUP",
+          "screen": [
+            350,
+            670
+          ],
+          "zoom": 1.96,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 560,
+          "target": "REPAIR2_GROUP",
+          "screen": [
+            350,
+            675
+          ],
+          "zoom": 1.85,
+          "zoom_kind": "world"
+        }
+      ],
+      "vfx": "Red/green status light; no repeated lift panel.",
+      "event_ids": [
+        "DIAGNOSTIC_CONFIRMED"
+      ],
+      "caption_policy": "Minimal cue after confirmation.",
+      "contact_ids": [
+        "CLIPBOARD_GRIP",
+        "DIAGNOSTIC_SWITCH"
+      ]
+    },
+    {
+      "id": "FLIGHT03",
+      "start": 561,
+      "end": 745,
+      "subjects": [
+        "ROCKET",
+        "UPPER_STAGE",
+        "LOWER_STAGE",
+        "MUSK"
+      ],
+      "action": "Fast initial lift; separation gap opens, then visual recontact and localized flare; loss response.",
+      "pose_keys": [
+        {
+          "f": 561,
+          "pose": "signal_ready",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 590,
+          "pose": "track_up",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 665,
+          "pose": "track_up",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 680,
+          "pose": "anticipate",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 689,
+          "pose": "step_back",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 705,
+          "pose": "recover_low",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 725,
+          "pose": "inspect",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 744,
+          "pose": "withdraw",
+          "hip_shift": 0,
+          "contact": null
+        }
+      ],
+      "camera_keys": [
+        {
+          "f": 561,
+          "target": "PAD_GROUP",
+          "screen": [
+            370,
+            690
+          ],
+          "zoom": 1.05,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 620,
+          "target": "ROCKET_CENTER",
+          "screen": [
+            375,
+            480
+          ],
+          "zoom": 1.02,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 665,
+          "target": "STAGES_GROUP",
+          "screen": [
+            360,
+            625
+          ],
+          "zoom": 0.95,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 680,
+          "target": "STAGE_JOINT",
+          "screen": [
+            360,
+            615
+          ],
+          "zoom": 1.28,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 689,
+          "target": "STAGE_JOINT",
+          "screen": [
+            360,
+            625
+          ],
+          "zoom": 1.33,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 705,
+          "target": "STAGES_GROUP",
+          "screen": [
+            360,
+            630
+          ],
+          "zoom": 1.05,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 744,
+          "target": "STAGES_GROUP",
+          "screen": [
+            360,
+            630
+          ],
+          "zoom": 0.9,
+          "zoom_kind": "world"
+        }
+      ],
+      "vfx": "Only localized amber cue at actual visible recontact; no duplicate explosion.",
+      "event_ids": [
+        "IGNITION_03",
+        "VISIBLE_RECONTACT_03"
+      ],
+      "caption_policy": "FAILED03 after visible contact/loss.",
+      "contact_ids": []
+    },
+    {
+      "id": "REPAIR03",
+      "start": 745,
+      "end": 782,
+      "subjects": [
+        "MUSK",
+        "FITTING",
+        "LOCK"
+      ],
+      "action": "Inspect fitting, rotate/close visible locking latch, release and resolve.",
+      "pose_keys": [
+        {
+          "f": 745,
+          "pose": "lock_prepare",
+          "hip_shift": 0,
+          "contact": "FITTING_GRIP"
+        },
+        {
+          "f": 757,
+          "pose": "lock_turn",
+          "hip_shift": 0,
+          "contact": "LOCK_HANDLE"
+        },
+        {
+          "f": 769,
+          "pose": "lock_end",
+          "hip_shift": 0,
+          "contact": "LOCK_HANDLE"
+        },
+        {
+          "f": 777,
+          "pose": "withdraw",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 781,
+          "pose": "confirm",
+          "hip_shift": 0,
+          "contact": null
+        }
+      ],
+      "camera_keys": [
+        {
+          "f": 745,
+          "target": "REPAIR3_GROUP",
+          "screen": [
+            355,
+            680
+          ],
+          "zoom": 1.94,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 765,
+          "target": "REPAIR3_GROUP",
+          "screen": [
+            355,
+            680
+          ],
+          "zoom": 1.98,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 781,
+          "target": "REPAIR3_GROUP",
+          "screen": [
+            355,
+            680
+          ],
+          "zoom": 1.88,
+          "zoom_kind": "world"
+        }
+      ],
+      "vfx": "Distinct lock arc and visible secured state.",
+      "event_ids": [
+        "FITTING_LOCKED"
+      ],
+      "caption_policy": "Only short resolve cue.",
+      "contact_ids": [
+        "FITTING_GRIP",
+        "LOCK_HANDLE"
+      ]
+    },
+    {
+      "id": "CONSOLE",
+      "start": 782,
+      "end": 841,
+      "subjects": [
+        "MUSK",
+        "CRT",
+        "KEYBOARD"
+      ],
+      "action": "Read, short typing, stop, straighten/decide. Preserve prior short-arm contacts.",
+      "pose_keys": [
+        {
+          "f": 782,
+          "pose": "sit_read",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 794,
+          "pose": "sit_type",
+          "hip_shift": 0,
+          "contact": "KEYS"
+        },
+        {
+          "f": 807,
+          "pose": "sit_type",
+          "hip_shift": 0,
+          "contact": "KEYS"
+        },
+        {
+          "f": 824,
+          "pose": "sit_stop",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 840,
+          "pose": "sit_decide",
+          "hip_shift": 0,
+          "contact": null
+        }
+      ],
+      "camera_keys": [
+        {
+          "f": 782,
+          "target": "CONSOLE_GROUP",
+          "screen": [
+            360,
+            660
+          ],
+          "zoom": 1.63,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 810,
+          "target": "CONSOLE_GROUP",
+          "screen": [
+            360,
+            650
+          ],
+          "zoom": 1.69,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 840,
+          "target": "CONSOLE_GROUP",
+          "screen": [
+            360,
+            650
+          ],
+          "zoom": 1.71,
+          "zoom_kind": "world"
+        }
+      ],
+      "vfx": "CRT status state change; subdued reflection.",
+      "event_ids": [
+        "CONSOLE_READY"
+      ],
+      "caption_policy": "ONE MORE TRY as dramatized cue, above head; no quote claim.",
+      "contact_ids": [
+        "KEYS"
+      ]
+    },
+    {
+      "id": "HERO_REVEAL",
+      "start": 841,
+      "end": 882,
+      "subjects": [
+        "ROCKET",
+        "PAD",
+        "MUSK",
+        "CREW"
+      ],
+      "action": "Hero scale, retract visible access arm, crew moves back and settles.",
+      "pose_keys": [
+        {
+          "f": 841,
+          "pose": "walk_contact",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 855,
+          "pose": "walk_pass",
+          "hip_shift": -8,
+          "contact": null
+        },
+        {
+          "f": 869,
+          "pose": "withdraw",
+          "hip_shift": -15,
+          "contact": null
+        },
+        {
+          "f": 881,
+          "pose": "signal_ready",
+          "hip_shift": -15,
+          "contact": null
+        }
+      ],
+      "camera_keys": [
+        {
+          "f": 841,
+          "target": "HERO_PAD_GROUP",
+          "screen": [
+            360,
+            690
+          ],
+          "zoom": 1.045,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 869,
+          "target": "HERO_PAD_GROUP",
+          "screen": [
+            360,
+            690
+          ],
+          "zoom": 1.09,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 881,
+          "target": "HERO_PAD_GROUP",
+          "screen": [
+            360,
+            690
+          ],
+          "zoom": 1.105,
+          "zoom_kind": "world"
+        }
+      ],
+      "vfx": "Prelaunch silence visually; practical lights, no plume.",
+      "event_ids": [
+        "ACCESS_CLEAR"
+      ],
+      "caption_policy": "Brief Flight04 then fade before nose/action overlap.",
+      "contact_ids": []
+    },
+    {
+      "id": "HERO_ASCENT",
+      "start": 882,
+      "end": 1021,
+      "subjects": [
+        "ROCKET",
+        "PLUME",
+        "PAD",
+        "CREW"
+      ],
+      "action": "Strong beat ignition, rising body, expanding pad cloud and increasingly fast camera widening.",
+      "pose_keys": [
+        {
+          "f": 882,
+          "pose": "anticipate",
+          "hip_shift": -15,
+          "contact": null
+        },
+        {
+          "f": 889,
+          "pose": "step_back",
+          "hip_shift": -17,
+          "contact": null
+        },
+        {
+          "f": 900,
+          "pose": "look_up",
+          "hip_shift": -17,
+          "contact": null
+        },
+        {
+          "f": 920,
+          "pose": "track_up",
+          "hip_shift": -17,
+          "contact": null
+        },
+        {
+          "f": 960,
+          "pose": "track_up",
+          "hip_shift": -17,
+          "contact": null
+        },
+        {
+          "f": 1020,
+          "pose": "track_up",
+          "hip_shift": -17,
+          "contact": null
+        }
+      ],
+      "camera_keys": [
+        {
+          "f": 882,
+          "target": "HERO_PAD_GROUP",
+          "screen": [
+            360,
+            690
+          ],
+          "zoom": 1.105,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 894,
+          "target": "HERO_COLUMN",
+          "screen": [
+            390,
+            655
+          ],
+          "zoom": 1.06,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 920,
+          "target": "HERO_COLUMN",
+          "screen": [
+            385,
+            625
+          ],
+          "zoom": 0.97,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 960,
+          "target": "HERO_COLUMN",
+          "screen": [
+            385,
+            625
+          ],
+          "zoom": 0.75,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1020,
+          "target": "HERO_COLUMN",
+          "screen": [
+            385,
+            625
+          ],
+          "zoom": 0.46,
+          "zoom_kind": "world"
+        }
+      ],
+      "vfx": "White core attached to nozzle; broad irregular ground billows; dynamic rim and surface light.",
+      "event_ids": [
+        "HERO_IGNITION"
+      ],
+      "caption_policy": "Let art dominate; no title covering rocket.",
+      "contact_ids": []
+    },
+    {
+      "id": "HERO_SKY",
+      "start": 1021,
+      "end": 1115,
+      "subjects": [
+        "ROCKET",
+        "TRAIL"
+      ],
+      "action": "Continue ascent while shifting focus away from receding launch complex.",
+      "pose_keys": [],
+      "camera_keys": [
+        {
+          "f": 1021,
+          "target": "HERO_COLUMN",
+          "screen": [
+            385,
+            625
+          ],
+          "zoom": 0.46,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1050,
+          "target": "ROCKET_CENTER",
+          "screen": [
+            380,
+            465
+          ],
+          "zoom": 0.55,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1080,
+          "target": "ROCKET_CENTER",
+          "screen": [
+            375,
+            430
+          ],
+          "zoom": 0.64,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1114,
+          "target": "ROCKET_CENTER",
+          "screen": [
+            370,
+            445
+          ],
+          "zoom": 0.68,
+          "zoom_kind": "world"
+        }
+      ],
+      "vfx": "Tapered trail, varied wisps, no regular bead chain; seamless atmospheric transition.",
+      "event_ids": [],
+      "caption_policy": "No HUD.",
+      "contact_ids": []
+    },
+    {
+      "id": "SEPARATION",
+      "start": 1115,
+      "end": 1336,
+      "subjects": [
+        "UPPER_STAGE",
+        "LOWER_STAGE",
+        "EARTH"
+      ],
+      "action": "Attached seam, separation snap, brief drift, upper engine engages; upper moves out of lower's frame; meaningful camera transition.",
+      "pose_keys": [],
+      "camera_keys": [
+        {
+          "f": 1115,
+          "target": "STAGES_GROUP",
+          "screen": [
+            360,
+            535
+          ],
+          "zoom": 0.92,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1132,
+          "target": "STAGE_JOINT",
+          "screen": [
+            360,
+            580
+          ],
+          "zoom": 1.2,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1155,
+          "target": "STAGES_GROUP",
+          "screen": [
+            360,
+            605
+          ],
+          "zoom": 1.04,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1185,
+          "target": "UPPER_STAGE",
+          "screen": [
+            390,
+            515
+          ],
+          "zoom": 1.2,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1220,
+          "target": "UPPER_STAGE",
+          "screen": [
+            395,
+            520
+          ],
+          "zoom": 1.3,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1265,
+          "target": "UPPER_STAGE",
+          "screen": [
+            380,
+            495
+          ],
+          "zoom": 1.16,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1305,
+          "target": "UPPER_STAGE",
+          "screen": [
+            375,
+            530
+          ],
+          "zoom": 0.95,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1335,
+          "target": "UPPER_STAGE",
+          "screen": [
+            365,
+            550
+          ],
+          "zoom": 0.83,
+          "zoom_kind": "world"
+        }
+      ],
+      "vfx": "Shared painted shell, clear seam and independent stage motion; no explosion for success.",
+      "event_ids": [
+        "SEPARATED_04",
+        "UPPER_STAGE_LIT"
+      ],
+      "caption_policy": "Label follows actual separation, then fades.",
+      "contact_ids": []
+    },
+    {
+      "id": "ORBIT",
+      "start": 1336,
+      "end": 1558,
+      "subjects": [
+        "UPPER_STAGE",
+        "EARTH"
+      ],
+      "action": "Close stable orbit proof, then pull wide to show scale; subject keeps moving tangentially.",
+      "pose_keys": [],
+      "camera_keys": [
+        {
+          "f": 1336,
+          "target": "UPPER_STAGE",
+          "screen": [
+            360,
+            540
+          ],
+          "zoom": 1.05,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1380,
+          "target": "UPPER_STAGE",
+          "screen": [
+            375,
+            520
+          ],
+          "zoom": 1.17,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1430,
+          "target": "UPPER_STAGE",
+          "screen": [
+            380,
+            510
+          ],
+          "zoom": 1.04,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1475,
+          "target": "ORBIT_GROUP",
+          "screen": [
+            360,
+            625
+          ],
+          "zoom": 0.85,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1515,
+          "target": "ORBIT_GROUP",
+          "screen": [
+            360,
+            630
+          ],
+          "zoom": 0.72,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1557,
+          "target": "ORBIT_GROUP",
+          "screen": [
+            360,
+            630
+          ],
+          "zoom": 0.68,
+          "zoom_kind": "world"
+        }
+      ],
+      "vfx": "Soft atmospheric rim, selected cloud detail and stars; no static dotted HUD.",
+      "event_ids": [
+        "ORBIT_VISIBLE"
+      ],
+      "caption_policy": "ORBIT ACHIEVED once visual state established.",
+      "contact_ids": []
+    },
+    {
+      "id": "PAYOFF",
+      "start": 1558,
+      "end": 1800,
+      "subjects": [
+        "MUSK",
+        "CREW",
+        "SUCCESS_STATUS"
+      ],
+      "action": "Recognize success, step toward colleague, high-five, recoil, settle, final framing and fade.",
+      "pose_keys": [
+        {
+          "f": 1558,
+          "pose": "inspect",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 1574,
+          "pose": "recognize",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 1590,
+          "pose": "confirm",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 1598,
+          "pose": "approach",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 1612,
+          "pose": "walk_pass",
+          "hip_shift": 6,
+          "contact": null
+        },
+        {
+          "f": 1630,
+          "pose": "highfive_prepare",
+          "hip_shift": 12,
+          "contact": null
+        },
+        {
+          "f": 1640,
+          "pose": "highfive",
+          "hip_shift": 14,
+          "contact": "CREW_PALM"
+        },
+        {
+          "f": 1643,
+          "pose": "highfive_recoil",
+          "hip_shift": 14,
+          "contact": null
+        },
+        {
+          "f": 1653,
+          "pose": "celebrate",
+          "hip_shift": 14,
+          "contact": null
+        },
+        {
+          "f": 1680,
+          "pose": "settle",
+          "hip_shift": 14,
+          "contact": null
+        },
+        {
+          "f": 1700,
+          "pose": "withdraw",
+          "hip_shift": 14,
+          "contact": null
+        },
+        {
+          "f": 1769,
+          "pose": "neutral",
+          "hip_shift": 14,
+          "contact": null
+        },
+        {
+          "f": 1799,
+          "pose": "neutral",
+          "hip_shift": 14,
+          "contact": null
+        }
+      ],
+      "camera_keys": [
+        {
+          "f": 1558,
+          "target": "SUCCESS_GROUP",
+          "screen": [
+            360,
+            640
+          ],
+          "zoom": 1.65,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1590,
+          "target": "CREW_GROUP",
+          "screen": [
+            360,
+            680
+          ],
+          "zoom": 1.58,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1639,
+          "target": "CREW_GROUP",
+          "screen": [
+            360,
+            665
+          ],
+          "zoom": 1.68,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1660,
+          "target": "CREW_GROUP",
+          "screen": [
+            360,
+            685
+          ],
+          "zoom": 1.46,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1730,
+          "target": "PAD_GROUP",
+          "screen": [
+            360,
+            690
+          ],
+          "zoom": 1.08,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1799,
+          "target": "PAD_GROUP",
+          "screen": [
+            360,
+            690
+          ],
+          "zoom": 1.03,
+          "zoom_kind": "world"
+        }
+      ],
+      "vfx": "Warm status, short celebratory motion, residual atmosphere; fade F1770–1799.",
+      "event_ids": [
+        "SUCCESS_SIGNAL",
+        "HIGH_FIVE_CONTACT",
+        "FADE"
+      ],
+      "caption_policy": "One final statement, then fade.",
+      "contact_ids": [
+        "CREW_PALM"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "CONTROL_READY",
+      "expected_frame": 86,
+      "visible_condition": "CONTROL_SWITCH_ENGAGED",
+      "caption": null,
+      "policy": "expected_frame is direction target; caption requires confirmed rendered state predicate, not time alone",
+      "music_cue": "visual cue; align to actual supplied track where useful"
+    },
+    {
+      "id": "IGNITION_01",
+      "expected_frame": 118,
+      "visible_condition": "VISIBLE_NOZZLE_LIGHT",
+      "caption": null,
+      "policy": "expected_frame is direction target; caption requires confirmed rendered state predicate, not time alone",
+      "music_cue": "visual cue; align to actual supplied track where useful"
+    },
+    {
+      "id": "VISIBLE_LOSS_01",
+      "expected_frame": 294,
+      "visible_condition": "SYMBOLIC_BLAST_VISIBLE",
+      "caption": "FAILED 01",
+      "policy": "expected_frame is direction target; caption requires confirmed rendered state predicate, not time alone",
+      "music_cue": "visual cue; align to actual supplied track where useful"
+    },
+    {
+      "id": "PANEL_SEATED",
+      "expected_frame": 347,
+      "visible_condition": "PANEL_IN_CRADLE",
+      "caption": null,
+      "policy": "expected_frame is direction target; caption requires confirmed rendered state predicate, not time alone",
+      "music_cue": "visual cue; align to actual supplied track where useful"
+    },
+    {
+      "id": "TEST_GREEN",
+      "expected_frame": 355,
+      "visible_condition": "TEST_INDICATOR_GREEN",
+      "caption": null,
+      "policy": "expected_frame is direction target; caption requires confirmed rendered state predicate, not time alone",
+      "music_cue": "visual cue; align to actual supplied track where useful"
+    },
+    {
+      "id": "IGNITION_02",
+      "expected_frame": 365,
+      "visible_condition": "VISIBLE_NOZZLE_LIGHT",
+      "caption": null,
+      "policy": "expected_frame is direction target; caption requires confirmed rendered state predicate, not time alone",
+      "music_cue": "visual cue; align to actual supplied track where useful"
+    },
+    {
+      "id": "VISIBLE_ENGINE_CUT_02",
+      "expected_frame": 486,
+      "visible_condition": "UPPER_ENGINE_OFF_AFTER_VISIBLE_FADE_AND_COAST",
+      "caption": "FAILED 02",
+      "policy": "expected_frame is direction target; caption requires confirmed rendered state predicate, not time alone",
+      "music_cue": "visual cue; align to actual supplied track where useful"
+    },
+    {
+      "id": "DIAGNOSTIC_CONFIRMED",
+      "expected_frame": 547,
+      "visible_condition": "DIAGNOSTIC_STATE_CHANGED",
+      "caption": null,
+      "policy": "expected_frame is direction target; caption requires confirmed rendered state predicate, not time alone",
+      "music_cue": "visual cue; align to actual supplied track where useful"
+    },
+    {
+      "id": "IGNITION_03",
+      "expected_frame": 561,
+      "visible_condition": "VISIBLE_NOZZLE_LIGHT",
+      "caption": null,
+      "policy": "expected_frame is direction target; caption requires confirmed rendered state predicate, not time alone",
+      "music_cue": "visual cue; align to actual supplied track where useful"
+    },
+    {
+      "id": "VISIBLE_RECONTACT_03",
+      "expected_frame": 689,
+      "visible_condition": "VISIBLE_STAGE_GAP_THEN_RECONTACT",
+      "caption": "FAILED 03",
+      "policy": "expected_frame is direction target; caption requires confirmed rendered state predicate, not time alone",
+      "music_cue": "visual cue; align to actual supplied track where useful"
+    },
+    {
+      "id": "FITTING_LOCKED",
+      "expected_frame": 769,
+      "visible_condition": "LOCK_CLOSED_VISIBLE",
+      "caption": null,
+      "policy": "expected_frame is direction target; caption requires confirmed rendered state predicate, not time alone",
+      "music_cue": "visual cue; align to actual supplied track where useful"
+    },
+    {
+      "id": "CONSOLE_READY",
+      "expected_frame": 824,
+      "visible_condition": "CRT_READY_AND_TYPING_STOPS",
+      "caption": null,
+      "policy": "expected_frame is direction target; caption requires confirmed rendered state predicate, not time alone",
+      "music_cue": "visual cue; align to actual supplied track where useful"
+    },
+    {
+      "id": "ACCESS_CLEAR",
+      "expected_frame": 869,
+      "visible_condition": "ACCESS_ARM_CLEAR_VISIBLE",
+      "caption": null,
+      "policy": "expected_frame is direction target; caption requires confirmed rendered state predicate, not time alone",
+      "music_cue": "visual cue; align to actual supplied track where useful"
+    },
+    {
+      "id": "HERO_IGNITION",
+      "expected_frame": 882,
+      "visible_condition": "VISIBLE_NOZZLE_LIGHT",
+      "caption": null,
+      "policy": "expected_frame is direction target; caption requires confirmed rendered state predicate, not time alone",
+      "music_cue": "LOCKED_F882_BASS_DROP"
+    },
+    {
+      "id": "SEPARATED_04",
+      "expected_frame": 1155,
+      "visible_condition": "VISIBLE_STAGE_GAP",
+      "caption": "STAGE SEPARATION",
+      "policy": "expected_frame is direction target; caption requires confirmed rendered state predicate, not time alone",
+      "music_cue": "visual cue; align to actual supplied track where useful"
+    },
+    {
+      "id": "UPPER_STAGE_LIT",
+      "expected_frame": 1185,
+      "visible_condition": "UPPER_NOZZLE_LIGHT_VISIBLE",
+      "caption": null,
+      "policy": "expected_frame is direction target; caption requires confirmed rendered state predicate, not time alone",
+      "music_cue": "visual cue; align to actual supplied track where useful"
+    },
+    {
+      "id": "ORBIT_VISIBLE",
+      "expected_frame": 1430,
+      "visible_condition": "UPPER_STAGE_FOLLOWS_ORBITAL_ARC",
+      "caption": "ORBIT ACHIEVED",
+      "policy": "expected_frame is direction target; caption requires confirmed rendered state predicate, not time alone",
+      "music_cue": "visual cue; align to actual supplied track where useful"
+    },
+    {
+      "id": "SUCCESS_SIGNAL",
+      "expected_frame": 1574,
+      "visible_condition": "STATUS_VISIBLE_GREEN",
+      "caption": null,
+      "policy": "expected_frame is direction target; caption requires confirmed rendered state predicate, not time alone",
+      "music_cue": "visual cue; align to actual supplied track where useful"
+    },
+    {
+      "id": "HIGH_FIVE_CONTACT",
+      "expected_frame": 1640,
+      "visible_condition": "PALM_CONTACT_VISIBLE",
+      "caption": null,
+      "policy": "expected_frame is direction target; caption requires confirmed rendered state predicate, not time alone",
+      "music_cue": "visual cue; align to actual supplied track where useful"
+    },
+    {
+      "id": "FADE",
+      "expected_frame": 1770,
+      "visible_condition": "FINAL_FADE_STARTED",
+      "caption": null,
+      "policy": "expected_frame is direction target; caption requires confirmed rendered state predicate, not time alone",
+      "music_cue": "visual cue; align to actual supplied track where useful"
+    }
+  ],
+  "art": {
+    "palette": {
+      "sky": "#0B101E",
+      "haze": "#292638",
+      "steel": "#566578",
+      "metal": "#D7DEE5",
+      "white_hot": "#FFF7E1",
+      "warm": "#F6A23D",
+      "ember": "#B94C2A",
+      "smoke": "#69616B"
+    },
+    "hierarchy": "Action/rocket and actor dominate; background recedes, fewer competing HUD/lighting elements.",
+    "hero_height_fraction": [
+      0.48,
+      0.58
+    ],
+    "blast_actor_height_fraction": [
+      0.16,
+      0.22
+    ],
+    "repair_actor_height_fraction": [
+      0.22,
+      0.3
+    ],
+    "reflection_gain": {
+      "body": [
+        0.3,
+        0.45
+      ],
+      "character": [
+        0.22,
+        0.35
+      ],
+      "smoke": [
+        0.12,
+        0.25
+      ]
+    },
+    "depth_coefficients": {
+      "sky": 0.04,
+      "far_city": 0.12,
+      "mid_city": 0.35,
+      "tower": 0.72,
+      "pad": 1,
+      "near_crew": 1.16
+    },
+    "reflection": "shared projection, compressed vertically, soft horizontal breakup; not full-height mirror.",
+    "vfx": "native procedural planar only; direct art review determines parameter adjustments.",
+    "orbit": "same shell; larger upper stage near camera, atmospheric painted limb, cut or receding lower stage, meaningful relative motion."
+  },
+  "acceptance": "Data is proposal implementation contract, not visual approval. No new renderer or production release here."
+}
