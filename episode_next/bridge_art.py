@@ -25,23 +25,24 @@ def city(pic):
         z=6+layer*3;batch=pic.batch("Distant city / depth "+str(layer),z)
         horizon=768+layer*19;coef=(.14,.35,.57)[layer]
         shift=(pic.view.x-470)*(1-coef)
-        x=-1250
+        x=-1250;index=0
         while x<2000:
             w=rng.uniform(26,70)*(1+layer*.17)
             h=rng.uniform(45,210)*(1+layer*.14)
+            detail=random.Random(8901+layer*1000+index)
             xx=x+shift
             c=mix((53,61,82),(21,29,44),layer/2)
             if xx+w>l-100 and xx<r+100:
                 batch.quad(xx,horizon-h,w,h,c,mix(c,(15,24,37),.38))
                 batch.quad(xx+w*.83,horizon-h,w*.17,h,mix(c,(8,14,26),.26))
-                if rng.random()<.32:batch.line((xx+w*.38,horizon-h),(xx+w*.38,horizon-h-rng.uniform(6,18)),1.1,c,1,False)
+                if detail.random()<.32:batch.line((xx+w*.38,horizon-h),(xx+w*.38,horizon-h-detail.uniform(6,18)),1.1,c,1,False)
                 for yy in range(int(horizon-h+12),int(horizon-6),15):
                     for k in range(max(1,int((w-8)/11))):
                         wx=xx+6+k*11
-                        if rng.random()<(.28,.22,.17)[layer]:
-                            warm=rng.random()<.57
+                        if detail.random()<(.28,.22,.17)[layer]:
+                            warm=detail.random()<.57
                             batch.quad(wx,yy,3.4+layer*.65,5.2,(182,146,99) if warm else (105,147,166),alpha=(.29,.40,.48)[layer])
-            x+=w+rng.uniform(6,16)
+            x+=w+rng.uniform(6,16);index+=1
     haze=pic.batch("Distance / quiet horizontal haze",16)
     haze.quad(l-5,752,r-l+10,66,(95,107,126),(35,47,65),.22)
 def gorge(pic):
