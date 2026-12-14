@@ -1,0 +1,79 @@
+{
+  "status": "B08_COMPLETE_DELIVERY_TECHNICAL_PASS_SAMPLED_VISUAL_REVIEW",
+  "video_sha256": "31e3a24e9049e09790b499187e066059ff05fecb085d4918551464336bb9e372",
+  "duration_s": 60,
+  "frames": 1800,
+  "width": 1440,
+  "height": 2560,
+  "fps": 30,
+  "video_codec": "h264",
+  "audio_codec": "aac",
+  "source_audio_sha256": "4f0d3a67682563bcb50661287a13e069b9393f531e062826f55918247ff5c8aa",
+  "music_gain_db": -8,
+  "integrated_loudness_lufs": -13.27,
+  "true_peak_dbtp": -2.17,
+  "audio_alignment_ms": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "audio_alignment_points_s": [
+    2,
+    10,
+    20,
+    30,
+    42,
+    55
+  ],
+  "decoded_frames": 1800,
+  "decode_errors": 0,
+  "black_frames": 0,
+  "downscaled_identical_candidate_indices": [
+    1372,
+    1375,
+    1376,
+    1379
+  ],
+  "exact_identical_pair_confirmed_frame": 1375,
+  "duplicate_context": "Falcon Heavy prelaunch hold",
+  "new_office": {
+    "run": 49168001016,
+    "revision": "e968916bf2008f4bb94506d3aa604872250ea925",
+    "shards": [
+      [
+        0,
+        111,
+        16698763493
+      ],
+      [
+        111,
+        222,
+        16699242086
+      ],
+      [
+        222,
+        332,
+        16698963541
+      ],
+      [
+        332,
+        443,
+        16699631493
+      ],
+      [
+        443,
+        554,
+        16698484280
+      ]
+    ]
+  },
+  "remaining": "Use exact retained 15 shards in B08_TYPOGRAPHY_SELECTION.json; verified hashes, ranges, source revisions, packet counts for all 20 selected shards",
+  "visual": "Reviewed assembled video image sheets at 33 scene beat markers, 24 motion midpoints, 20 office speech and pose samples. No major previously reported office pose or lamp/text overlap in samples. Office motion remains restrained and wide-shot speech is small; no quantified reference match claim.",
+  "manual_listening": "NOT_PERFORMED",
+  "continuous_human_playback": "NOT_PERFORMED",
+  "music_redistribution": "No audio source or soundtrack-bearing video uploaded to GitHub",
+  "no_ai_image_in_production": true
+}
