@@ -418,12 +418,15 @@ def bird_pose(birds0,p,i,t,n):
     start=(14.25,14.25,13.7,13.9)[i]
     for j,(root,l,r) in enumerate(birds0):
         age=t-start-j*.075;alive=0<=age<2.85
+        first=math.ceil((start+j*.075)*FPS);last=math.ceil((start+j*.075+2.85)*FPS)
+        if not alive and n not in (0,first-1,last,N-1):continue
+        if not alive:
+            loc(root,-20000,-20000,n);continue
         u=clamp(age/2.85);h=p['head']
         x=h.x+mix(420,-260,u)+44*math.sin(age*5+j*1.7);y=h.y+110+48*math.sin(age*3.2+j*1.2)-85*math.exp(-((age-1.0)/.38)**2)
         loc(root,x,y,n);scale(root,.55+(j%4)*.14,.55+(j%4)*.14,n)
         rot(root,-.22+math.sin(age*4+j)*.16,n);f=rad(40)*math.sin(age*math.tau*5+j);rot(l,f,n);rot(r,-f,n)
-        # hidden well outside the shot when inactive; avoid per-frame visibility keys on wings.
-        if not alive:loc(root,-20000,-20000,n)
+
 def dialogue(i):
     return [
 [(16.55,17.4,"I've had enough."),(20.65,21.65,"Worth it."),(23.85,25.85,"You're not allowed\nthrough yet.")],
@@ -476,7 +479,7 @@ def lane(i,out):
             rings.append(ob)
     flash=box('impact_flash',0,0,W,H,'#B8B8C0',19)
     vis(flash,False,0)
-    impact_times=(26.83,30.15) if i==0 else (29.77,30.06) if i==1 else ()
+    impact_times=(26.83,27.02) if i==0 else (29.77,30.06) if i==1 else ()
     for tt in impact_times:
         vis(flash,True,round(tt*FPS));vis(flash,False,round(tt*FPS)+2)
     samples=[]
@@ -487,7 +490,9 @@ def lane(i,out):
                 q=p[key0]
                 assert all(abs((q[j+1]-q[j]).length-lengths[j])<.025 for j in range(2)),(i,n,key0)
         # All controllers store actual editable joint animation; no frame-dependent meshes.
-        rig.bake_pose(p,n+1);guard.bake_pose(gp,n+1)
+        rig.bake_pose(p,n+1)
+        guard_start=(22.9,26.5,28.3,35.6)[i]
+        if n==0 or n==max(0,round(guard_start*FPS)-1) or t>=guard_start:guard.bake_pose(gp,n+1)
         sx=measure(HEAD_X[i],t);sy=measure(HEAD_Y[i],t);sc=clamp(measure(HEAD_R[i],t)/20.,.41,1.39)
         if i==3 and t>18.7:
             # When Motivation falls the camera follows the surviving deck/collapse front.
@@ -541,7 +546,8 @@ def lane(i,out):
     (out/'receipt.json').write_text(json.dumps(rec,indent=2))
     risk=[0,240,360,420,600,900,1020,1080,1200,1320,1440,1560,1620,1680,1800,1920,2040,2100,2135]
     frames=out/'frames';frames.mkdir(exist_ok=True)
-    for n in risk+[j for j in range(N) if j not in risk]:
+    risk=set(risk)
+    for n in sorted(risk)+[j for j in range(N) if j not in risk]:
         s.frame_set(n+1);s.render.filepath=str(frames/f'{n:06d}.png');bpy.ops.render.render(write_still=True)
         if n%60==0:print('LANE',i,'FRAME',n,flush=True)
 def titles(out):
