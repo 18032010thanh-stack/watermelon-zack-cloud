@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "R08_USER_RESUMED_ORIGINAL_ACCOUNT_E_CORRECTION_SOURCE_READY",
+  "status": "R08_E_TARGETED_REPAIR_DISPATCHED_ORIGINAL_ACCOUNT",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -179,7 +179,7 @@
       "evidence": "All 16 render groups success, 778 unique native frames attested by receipts, 600 sample frames and 266 targeted motion frames decoded. GitHub assemble job 151847102597 failed: FileNotFoundError ffprobe (not missing frames). Recovered locally with FFmpeg stream copy; all 600 original packet hashes preserved and exact PTS/DTS. Full 60s private Fearless Funk mux technical pass. User stop and migration block retained."
     },
     "E03": {
-      "status": "TARGETED_ART_REPAIR_SOURCE_READY_NATIVE_PROOF_PENDING",
+      "status": "DISPATCHED_NATIVE_PROOF_PENDING",
       "evidence": "User explicitly cancelled migration and resumed original GitHub account 18032010thanh-stack. Existing E preview 778/778 preserved. Candidate changes repair action timing/pose/camera, console typing/decision, payoff stride and contact snap, hero background fade. Independent predicted reach margins (407 actual evaluated control states) max arm fractions repair .907553, console .858184, payoff .962262; feet gap 38.2 world units and min heads separation 68.218. Actual integrated Python audit and native shader proof still required. FFmpeg assembly dependency repaired without triggering old E batch."
     },
     "F01": {
@@ -1629,7 +1629,7 @@
         "limits": "Preview 10fps, not final or E artistic approval. Audio technical validation only; no listening QA. Original PNGs unavailable in E artifacts; PNG hash attestations from receipts, encoded bytes independently verified. No new dispatch or migration."
       },
       "e_targeted_repair": {
-        "status": "SOURCE_READY_NOT_VISUALLY_APPROVED",
+        "status": "DISPATCHED",
         "resumption": "User chose existing original account and cancelled migration; no account switch.",
         "prior_preview_source": "e55f2a720808211ff36c71f653bf0c6aac298801",
         "prior_run": 49332821055,
@@ -1720,7 +1720,33 @@
         "motion_frames": 290,
         "native_stills": 19,
         "numeric_scope": "Independent equation evaluation with exact authored proposed contact trajectories, not actual integrated audit; release high-five adjusted to avoid F1641/F1642 overreach. Geometry shaders untested.",
-        "preserve": "F882=29.4s and F1640 exact contact; frozen planar kernel; narrative 1800 frames; original preview/receipts remain unchanged. No unrelated shot revision."
+        "preserve": "F882=29.4s and F1640 exact contact; frozen planar kernel; narrative 1800 frames; original preview/receipts remain unchanged. No unrelated shot revision.",
+        "source_revision": "3534b18e6799a4f21f049f99754126aadd2eb070",
+        "proof_run_id": 49349795520,
+        "workflow_blob": "571d7970d873217b3847c364997613b6a2d8cdad",
+        "jobs_at_checkpoint": [
+          {
+            "id": 151867580113,
+            "name": "configure",
+            "status": "queued",
+            "conclusion": null
+          }
+        ],
+        "adjacent_delayed_actor_ranges": [
+          [
+            365,
+            370
+          ],
+          [
+            561,
+            566
+          ],
+          [
+            841,
+            844
+          ]
+        ],
+        "adjacent_note": "Crew pose_at(f-5) in secondary_scene and pose_at(f-4) in hero_scene can depend on revised prior-shot keys for 13 extra frames. These were found after single dispatch. Do not certify unchanged sample provenance within these adjacent ranges. Review boundary differences and include only needed boundary proof samples in a follow-up targeted correction or final preflight before E acceptance. Do not rerender main batch."
       }
     }
   },
@@ -1734,12 +1760,12 @@
     "G": "PENDING"
   },
   "next_tasks": [
-    "Dispatch once on original branch via existing bounded quality workflow with exactly 10 groups covering changed ranges (290 motion frames). Verify actual run ID, preflight and all native artifacts; do not repeat old E run.",
-    "Use corrected 30fps proof samples to replace only changed 10fps preview frames; retain exact original source provenance on unaffected samples and reencode review once. Do not claim unchanged packet preservation across reencoded preview.",
-    "Compare motion/contrast/pacing against EP01 and complete audio QA. Final release only after E visual acceptance. No competing Bridge render."
+    "Retrieve actual run 49349795520 preflight and 10 native/motion groups. Do not duplicate dispatch. Inspect exact 290 contiguous motion frames and 19 native stills; retry only failing jobs if necessary.",
+    "Review delayed-actor boundary ranges F365–369, F561–565, F841–843. Obtain missing affected boundary samples only if required for a truthful patched preview; do not falsely mark them unaffected. Replace corrected 10fps samples with exact source provenance; keep original E recovery.",
+    "Complete EP01 artistic, motion and AV QA, including F1039 atmosphere continuity and audio listening. Only after E acceptance lock final F."
   ],
   "blockers": [
-    "Native E repair proof and integrated preflight pending; art and audio listening QA remain open. Migration restriction no longer relevant because migration cancelled; original account retained."
+    "Actual correction proof queued; integrated audit, visual shader/continuity and AV review outstanding. Original account resumed; no migration."
   ],
   "decisions": [
     "Preserve 60s/F882 and existing branch; no new repo.",
