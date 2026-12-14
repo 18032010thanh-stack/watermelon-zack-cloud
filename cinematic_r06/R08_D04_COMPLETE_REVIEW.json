@@ -1,0 +1,226 @@
+{
+  "date": "2026-12-14 Asia/Bangkok",
+  "phase": "D04",
+  "reviewed": {
+    "run_id": 49305331647,
+    "source_revision": "60d6f74b6335775f980b34a7866bc5f2cae1b0d0",
+    "render_jobs_success": 5,
+    "control_audit": 16762751007,
+    "native": [
+      {
+        "id": 16760474022,
+        "frames": [
+          881,
+          882,
+          894,
+          909,
+          920
+        ]
+      },
+      {
+        "id": 16761183703,
+        "frames": [
+          203,
+          270,
+          282,
+          293
+        ]
+      },
+      {
+        "id": 16762273979,
+        "frames": [
+          84,
+          351,
+          486,
+          547,
+          689,
+          769,
+          823,
+          1640,
+          1750
+        ]
+      },
+      {
+        "id": 16762361700,
+        "frames": [
+          960,
+          1020,
+          1092
+        ]
+      },
+      {
+        "id": 16763751802,
+        "frames": [
+          294,
+          297,
+          303,
+          311,
+          326,
+          327
+        ]
+      }
+    ],
+    "motion": [
+      {
+        "id": 16762107363,
+        "range": [
+          270,
+          294
+        ],
+        "sha256": "7593db43fb3fd578d24a0af1a089a5e6011e37510c726e9e27fd783d40fa5de4",
+        "median_render_seconds": 5.164
+      },
+      {
+        "id": 16766355098,
+        "range": [
+          294,
+          328
+        ],
+        "sha256": "f32b5a3fb71b3ecf47e7f95ce13177936f2e9c9cbf7f04faaf045c88836b9c1b",
+        "median_render_seconds": 16.794
+      },
+      {
+        "id": 16763435659,
+        "range": [
+          882,
+          921
+        ],
+        "sha256": "e208ead3d034b8e405399dafd1938e22c6e4d9ce3a54fe48bf30b6cd5f21effc",
+        "median_render_seconds": 5.303
+      },
+      {
+        "id": 16762746859,
+        "range": [
+          936,
+          961
+        ],
+        "sha256": "2c9eff8c4137ae20dec047df98ed390229deaaa735cb908c3f16303b7c2f00d7",
+        "median_render_seconds": 4.064
+      }
+    ],
+    "native_count": 27,
+    "motion_count": 122,
+    "new_native_reviewed": 20,
+    "new_motion_reviewed": 97,
+    "verification": "Exact source revisions, native PNG SHA256/dimensions/full decode, MP4 SHA256/full decode and all exact 30fps PTS. All 122 candidate motion frames inspected in contact sheets. Actual event-matched Done reference and EP01 stills; not realtime playback, listening, or final audio QA.",
+    "inputs": "Prior private EP01, Done and Fearless Funk bytes accessible again, SHA256 reverified exactly.",
+    "technical_review_local_sha256": "ba7c9569bca78a4442e79675b74b9aea0a05d635064e08726b52ffea5e974656",
+    "native_timing_seconds": {
+      "LOSS01": {
+        "samples": 5,
+        "median": 73.29,
+        "max": 107.49
+      },
+      "REPAIR01": {
+        "samples": 2,
+        "median": 93.61,
+        "max": 108.07
+      },
+      "HERO_ASCENT": {
+        "samples": 6,
+        "median": 25.11,
+        "max": 31.04
+      },
+      "FLIGHT01_DESCENT": {
+        "samples": 3,
+        "median": 29.14,
+        "max": 31.23
+      }
+    }
+  },
+  "art_review": {
+    "findings": [
+      "F270-293: aged trail softens; closer camera and actor anticipation. Some tube-like contour remains, but no further first-flight rerender until whole-story review warrants it.",
+      "F294-326: larger irregular blast, white flash followed by fire and cooler layered smoke; foreground outline generally readable; actual crouch then recovery over consecutive frames. Fragments and haze persist at F327. Some broad amber floor light and simpler background versus Done remain; acceptable to retain for integrated review, not user approval.",
+      "F84/351/547/769/823/1640/1750: floor reflection noticeably reduced; keep current actor contacts, CRT and payoff layout.",
+      "F882-920: visible ignition at locked F882, broad elevated ground cloud develops. F936-960 rise still lacks sustained bright, connected vertical white column at increasing altitude; F1092 broad round amber halo remains. Major visual mismatch with Done F984. This is the remaining targeted art correction; do not rework rig or first-flight art."
+    ],
+    "gate": "OPEN_PENDING_HERO_COLUMN_PROOF",
+    "scope": "Keep other shots; stage E whole story QA for timing and remaining details; no art pass until actual new hero proof is inspected."
+  },
+  "candidate": {
+    "source_revision": "48482cecfa09112be0aa461615eb81d0d9c2f88b",
+    "run_id": 49319950427,
+    "source_commits": [
+      "ac80c800d047863fde79765db38c9777e6d0e6a9",
+      "b4e0e30d868cb7ff3e1c898db6d9b95d638197be"
+    ],
+    "workflow_commit": "48482cecfa09112be0aa461615eb81d0d9c2f88b",
+    "status": "configure queued; no artifacts yet at last check",
+    "affected_frames": [
+      882,
+      1115
+    ],
+    "description": "Isolated fourth-launch art. Connected world-space nozzle history ivory spine with shared normals and smoothly varied width, shaded procedural curls, restrained localized nozzle light; retains original core, ground cloud, camera, airframe, rig, ignition and timeline. No real-world rocket simulation. Other shot paths and engine unchanged. Pending actual preflight and visual proof.",
+    "native_frames": [
+      881,
+      882,
+      894,
+      920,
+      936,
+      960,
+      985,
+      1020,
+      1021,
+      1060,
+      1092,
+      1114
+    ],
+    "motion_ranges": [
+      [
+        882,
+        898
+      ],
+      [
+        956,
+        986
+      ],
+      [
+        1015,
+        1031
+      ]
+    ],
+    "motion_frames": 62,
+    "parallel_groups": 3
+  },
+  "e_preparation": {
+    "status": "DORMANT_NOT_DISPATCHED; new encoder/workflow pending actual execution; plan weights statically verified",
+    "matrix_commit": "5bc3db4a22c028339c866aa3aa713d594a74caea",
+    "encoder_commit": "0cd9fe7544d642be5f4a3ad7d816dcd0b8b2fcd4",
+    "workflow_commit": "661d76f577dcc2d307c2c7c43c487ca5385de0c0",
+    "workflow": ".github/workflows/cinematic-r08-e-review.yml",
+    "trigger": "cinematic_r06/R08_E_REVIEW_REQUEST.json absent (verified 404), create only after actual D04 approval; checkpoint D=ACCEPTED_FOR_INTEGRATION and evidence.r08.d04_approved_source.source_revision/proof_run_id must match request",
+    "preview": {
+      "width": 720,
+      "height": 1280,
+      "fps": 10,
+      "frames": 600,
+      "source_fps": 30,
+      "samples": 14,
+      "extra_motion_ranges": [
+        [
+          530,
+          561
+        ],
+        [
+          745,
+          782
+        ],
+        [
+          794,
+          825
+        ],
+        [
+          1132,
+          1195
+        ]
+      ],
+      "unique_frames": 709,
+      "groups": 16,
+      "relative_cost_min": 680,
+      "relative_cost_max": 749
+    },
+    "decision": "Relative weights from measured native still costs; one neighboring-shot estimate and prior separation/orbit measurements. Recheck weights after new hero proof; no ETA. Render each union sample/proof frame once; no duplicate D motion segments. Use accepted source checkout and explicit source SHA in renderer, existing packet-preserving join helper. Keep audio private."
+  },
+  "constraints": "No local Blender production render, no AI imagery, no EP02/The Drill, no new repository, no duplicated proof run, no Bridge dispatch competing with R08."
+}
