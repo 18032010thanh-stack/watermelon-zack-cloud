@@ -47,18 +47,19 @@ def control_room(f,glyph,draw=True):
     desk.circle(490,G-126,2,2,(106,179,120))
     # Visible keyboard and distinct two keys touched by the two wrists.
     desk.quad(300,G-125,86,8,(74,79,90),(37,42,50))
-    typing=smooth((f-786)/8)*(1-smooth((f-818)/7));wave=.5+.5*cos((f-782)*2*pi*2.5/30);p1=typing*wave;p2=typing*(1-wave)
+    typing=smooth((f-786)/7)*(1-smooth((f-800)/4))+.96*smooth((f-806)/4)*(1-smooth((f-818)/5))
+    wave=.5+.5*cos((f-782)*2*pi*3.75/30);p1=typing*wave;p2=typing*(1-wave)
     for i in range(10):
         press=(p1,p2)[i] if i<2 else 0
         desk.quad(303+i*8,G-128+press,5.7,3.2,(140,147,158))
     pic.reflect(desk,G,.37)
     # The original two keyboard targets and short-arm dimensions are retained.
-    hands=[(305.85,G-128+p1-3.6*scale-2.2*(1-p1)),(313.85,G-128+p2-3.6*scale-2.2*(1-p2))]
-    amount=smooth((f-786)/8)*(1-smooth((f-818)/7))
+    hands=[(305.85,G-128+p1-3.6*scale-3.2*(1-p1)),(313.85,G-128+p2-3.6*scale-3.2*(1-p2))]
+    amount=typing
     pose=draw_pose(pic,"Elon / R08 read type decide",f,x,G,scale,1,
                    contacts={0:(hands[0],amount),1:(hands[1],amount)},
                    feet_override=[(x+20*scale,G-4.65*scale),(x+28*scale,G-4.65*scale)],draw=draw)
-    pic.audit["typing_key_gaps"]=[dist(pose["hands"][i],hands[i])+2.2*(1-v) for i,v in enumerate((p1,p2))]
+    pic.audit["typing_key_gaps"]=[dist(pose["hands"][i],hands[i])+3.2*(1-v) for i,v in enumerate((p1,p2))]
     if draw:
         glow=pic.batch("Monitor soft emission",64);glow.radial(414,G-177,112,89,(83,157,139),.085)
         if 793<=f<836:
