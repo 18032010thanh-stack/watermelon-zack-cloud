@@ -68,10 +68,10 @@ def pose(t):
     i,local,h,lift,pulse,single=scene_state(t)
     # Side-view rigid plank, feet planted and torso/leg lengths fixed.
     # Two-bone arm IK has actual wrist constraints, not sliding hands.
-    near_ankle=(208.,FLOOR-39)
-    far_ankle=(176.,FLOOR-33 if not single else FLOOR-29)
-    mid=(192.,FLOOR-36)
-    dy=h-36
+    near_ankle=(193.,FLOOR-37)
+    far_ankle=(190.,FLOOR-34)
+    mid=(191.5,FLOOR-35.5)
+    dy=h-35.5
     shoulder=(mid[0]+math.sqrt(462**2-dy**2),FLOOR-h)
     axis=norm(vsub(shoulder,mid))
     hip=vsub(shoulder,mul(axis,194))
@@ -79,7 +79,7 @@ def pose(t):
     head=vadd(shoulder,vadd(mul(axis,70),(0,-12)))
     p={"hip":hip,"shoulder":shoulder,"neck":neck,"head":head}
     for which,ankle,offset in (("near",near_ankle,0.),("far",far_ankle,30.)):
-        knee=joint(hip,ankle,146,140,1 if which=="near" else -1)
+        knee=joint(hip,ankle,137,135,1 if which=="near" else -1)
         p[which+"_knee"]=knee;p[which+"_ankle"]=ankle
         p[which+"_toe"]=(ankle[0]+25,FLOOR-7)
         hand=(622.+offset,FLOOR-12-lift)
@@ -224,8 +224,9 @@ def validate():
         p,st=pose(f/FPS);i,local,h,lift,pulse,single=st
         for which in ("near","far"):
             a=p[which+"_ankle"];k=p[which+"_knee"]
-            assert abs(math.dist(p["hip"],k)-146)<1e-5
-            assert abs(math.dist(k,a)-140)<1e-5
+            assert abs(math.dist(p["hip"],k)-137)<1e-5
+            assert abs(math.dist(k,a)-135)<1e-5
+            assert k[1]<FLOOR-17
             assert abs(math.dist(p["shoulder"],p[which+"_elbow"])-125)<1e-5
             assert abs(math.dist(p[which+"_elbow"],p[which+"_hand"])-123)<1e-5
             if not (which=="far" and single):
