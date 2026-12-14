@@ -1,0 +1,171 @@
+name: R08 E - integrated 60s native review
+on:
+  push:
+    branches: [elon-falcon1-cinematic-r06-20261214]
+    paths: ['cinematic_r06/R08_E_REVIEW_REQUEST.json']
+permissions:
+  contents: read
+concurrency:
+  group: cinematic-r08-e-review
+  cancel-in-progress: false
+jobs:
+  configure:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/elon-falcon1-cinematic-r06-20261214'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      source: ${{ steps.plan.outputs.source }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: plan
+        name: Fail closed unless D04 art approval and exact revision recorded
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, os
+          root=pathlib.Path("cinematic_r06")
+          req=json.loads((root/"R08_E_REVIEW_REQUEST.json").read_text())
+          state=json.loads((root/"R08_EXECUTION_STATE.json").read_text())
+          assert req["gate"]=="D04_ACCEPTED_FOR_INTEGRATION"
+          assert state["gates"]["D"]=="ACCEPTED_FOR_INTEGRATION"
+          source=req["source_revision"]
+          assert re.fullmatch("[0-9a-f]{40}",source)
+          approval=state["evidence"]["r08"]["d04_approved_source"]
+          assert approval["source_revision"]==source and approval["proof_run_id"]==req["proof_run_id"]
+          data=json.loads((root/"R08_E_REVIEW_MATRIX.json").read_text())
+          assert (data["width"],data["height"],data["review_fps"],data["source_fps"],data["samples"])==(720,1280,10,30,14)
+          jobs=data["include"]; assert 1<=len(jobs)<=20
+          assert len({j["id"] for j in jobs})==len(jobs)
+          assert jobs[0]["start"]==0 and jobs[-1]["end"]==1800
+          assert all(a["end"]==b["start"] for a,b in zip(jobs,jobs[1:]))
+          sample=[];proof=[];unique=[]
+          for j in jobs:
+              a,b=j["start"],j["end"]
+              assert 0<=a<b<=1800 and a%3==b%3==0
+              xs=list(range(a,b,3)); sample+=xs; ex=[]
+              for spec in j["proof"].split(","):
+                  if spec:
+                      x,y=map(int,spec.split("-"));assert a<=x<y<=b
+                      ex+=list(range(x,y))
+              assert len(ex)==len(set(ex)); proof+=ex
+              ids=sorted(set(xs+ex));assert len(ids)==j["unique_frames"];unique+=ids
+          expected=[f for a,b in data["extra_motion_ranges"] for f in range(a,b)]
+          assert sample==list(range(0,1800,3)) and proof==expected
+          assert len(unique)==len(set(unique))==data["unique_native_preview_frames"]
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              print("source="+source,file=f)
+              print("matrix="+json.dumps({"include":jobs},separators=(",",":")),file=f)
+          PY
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ steps.plan.outputs.source }}
+          path: render_src
+          persist-credentials: false
+      - name: Revalidate exact accepted source
+        env:
+          SOURCE: ${{ steps.plan.outputs.source }}
+        run: |
+          set -euo pipefail
+          [[ "$(git -C render_src rev-parse HEAD)" == "$SOURCE" ]]
+          [[ "$(git -C render_src hash-object semantic_2d/planar.py)" == "66cba6122f5d88de79ae6da27628064a5e821a25" ]] || exit 1
+          python3 -m py_compile cinematic_r06/encode_r08_review.py cinematic_r06/join_r08_media.py
+          python3 render_src/cinematic_r06/audit_r08_quality.py audit/control_audit.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: R08_E_CONTROL_AUDIT
+          path: audit/control_audit.json
+          retention-days: 14
+          if-no-files-found: error
+  render:
+    needs: configure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix: ${{ fromJSON(needs.configure.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.configure.outputs.source }}
+          path: render_src
+          persist-credentials: false
+      - name: Exact licensed font
+        run: |
+          python3 - <<'PY'
+          import hashlib,urllib.request,pathlib,os
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"Anton-Regular.ttf"
+          d=urllib.request.urlopen("https://raw.githubusercontent.com/google/fonts/e0a8124cf36bb7c32ca68e5d46d6acdbc3df866a/ofl/anton/Anton-Regular.ttf",timeout=45).read()
+          assert hashlib.sha256(d).hexdigest()=="a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab"
+          p.write_bytes(d)
+          with open(os.environ["GITHUB_ENV"],"a") as f:f.write("SEMANTIC_FONT="+str(p)+"\n")
+          PY
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Restore Blender and FFmpeg
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+        run: bash render_src/direction_c/setup-blender.sh
+      - name: Render exact unique sampled and transition frames
+        env:
+          SOURCE: ${{ needs.configure.outputs.source }}
+          START: ${{ matrix.start }}
+          END: ${{ matrix.end }}
+          PROOF: ${{ matrix.proof }}
+          COUNT: ${{ matrix.unique_frames }}
+          OMP_NUM_THREADS: '4'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          [[ "$(git -C render_src rev-parse HEAD)" == "$SOURCE" ]]
+          FRAMES="$(python3 - <<'PY'
+          import os
+          a,b=int(os.environ["START"]),int(os.environ["END"])
+          fs=set(range(a,b,3))
+          for spec in os.environ["PROOF"].split(","):
+              if spec:
+                  x,y=map(int,spec.split("-"));fs.update(range(x,y))
+          assert len(fs)==int(os.environ["COUNT"])
+          print(",".join(map(str,sorted(fs))))
+          PY
+          )"
+          GITHUB_SHA="$SOURCE" blender -b --disable-autoexec -t 4 --python-exit-code 1 --python render_src/cinematic_r06/render_r08_quality.py -- --frames "$FRAMES" --font "$SEMANTIC_FONT" --out native --width 720 --samples 14
+          GITHUB_SHA="$SOURCE" python3 cinematic_r06/encode_r08_review.py --src native --out publish --start "$START" --end "$END" --proof "$PROOF"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: R08_E_REVIEW_${{ matrix.id }}
+          path: publish/
+          retention-days: 14
+          if-no-files-found: error
+  assemble:
+    needs: [configure, render]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: R08_E_REVIEW_*
+          path: collected
+      - name: Assemble 600-frame silent preview with exact PTS and packet hashes
+        env:
+          SOURCE: ${{ needs.configure.outputs.source }}
+        run: |
+          set -euo pipefail
+          mapfile -t manifests < <(find collected -type f -name preview_manifest.json | sort)
+          python3 cinematic_r06/join_r08_media.py --mode preview --source "$SOURCE" --width 720 --fps 10 --manifest "${manifests[@]}" --out assembled/R08_E_60S_SILENT_REVIEW.mp4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: R08_E_COMPLETE_SILENT_REVIEW
+          path: assembled/
+          retention-days: 14
+          if-no-files-found: error
