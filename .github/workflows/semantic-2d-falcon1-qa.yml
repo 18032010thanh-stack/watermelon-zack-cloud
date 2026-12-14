@@ -1,4 +1,4 @@
-name: Semantic 2D Falcon 1 - R04 directed motion and 60s proof
+name: Semantic 2D Falcon 1 - R05 bounded corrections gate
 on:
   push:
     branches: [elon-falcon1-semantic-2d-20261214]
@@ -20,10 +20,10 @@ jobs:
       max-parallel: 4
       matrix:
         include:
-          - {key: first_attempt, start: 0, end: 450, still: '0,100,180,286,316', proof: '299-328'}
-          - {key: recovery_and_preparation, start: 450, end: 930, still: '485,543,705,799,823,861,882,899', proof: '798-827,882-911'}
-          - {key: ascent_and_separation, start: 930, end: 1350, still: '980,1070,1114,1115,1250', proof: '1100-1129'}
-          - {key: orbit_and_payoff, start: 1350, end: 1800, still: '1447,1558,1585,1750,1799', proof: '1570-1599'}
+          - {key: loss_and_repair, still: '0,294,299,307,312,322,337', motion: '294-338'}
+          - {key: console, still: '799,823,861', motion: '798-827'}
+          - {key: fourth_launch, still: '882,912,980,1114,1335', motion: '882-911'}
+          - {key: payoff, still: '1447,1585,1620,1680,1750,1776', motion: '1620-1649'}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -65,58 +65,36 @@ jobs:
       - name: Publish native-size proof before timeline sampling
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: SEMANTIC_2D_R04_NATIVE_${{ matrix.key }}_ATTEMPT_${{ github.run_attempt }}
+          name: SEMANTIC_2D_R05_NATIVE_${{ matrix.key }}_ATTEMPT_${{ github.run_attempt }}
           path: still/
           retention-days: 14
           if-no-files-found: error
-      - name: Render exact union of sampled frames and contiguous 30fps proof
+      - name: Render changed action at exact 30fps
         env:
-          START: ${{ matrix.start }}
-          END: ${{ matrix.end }}
-          PROOF: ${{ matrix.proof }}
+          MOTION: ${{ matrix.motion }}
           OMP_NUM_THREADS: '4'
           OPENBLAS_NUM_THREADS: '1'
         run: |
           set -euo pipefail
-          FRAMES="$(python3 - <<'PY'
-          import os
-          s,e=map(int,(os.environ["START"],os.environ["END"]))
-          f=set(range(s,e,3))
-          for p in os.environ["PROOF"].split(","):
-              a,b=map(int,p.split("-"));assert s<=a<=b<e
-              f.update(range(a,b+1))
-          print(",".join(map(str,sorted(f))))
-          PY
-          )"
+          IFS=- read -r START END <<< "$MOTION"
+          FRAMES="$(seq "$START" "$END" | paste -sd, -)"
           blender -b --disable-autoexec -t 4 --python-exit-code 1 --python semantic_2d/render.py -- --frames "$FRAMES" --width 360 --samples 12 --font "$SEMANTIC_FONT" --out motion
-          python3 semantic_2d/encode_preview.py --src motion --out publish --start "$START" --end "$END" --proof "$PROOF"
+          mkdir -p publish
+          python3 - <<'PY'
+          import json,pathlib,hashlib,os
+          p=pathlib.Path("motion");r=json.loads((p/"render_receipt.json").read_text())
+          a,b=map(int,os.environ["MOTION"].split("-"))
+          assert r["source_revision"]==os.environ["GITHUB_SHA"] and [f["frame"] for f in r["frames"]]==list(range(a,b+1))
+          assert (r["width"],r["height"],r["fps"])==(360,640,30)
+          assert not r["qms_used"] and not r["reference_pixels_used"]
+          for f in r["frames"]:assert hashlib.sha256((p/f["file"]).read_bytes()).hexdigest()==f["sha256"]
+          PY
+          ffmpeg -v error -framerate 30 -pattern_type glob -i 'motion/*.png' -an -c:v libx264 -preset fast -crf 16 -pix_fmt yuv420p -bf 0 -video_track_timescale 90000 publish/MOTION_30FPS.mp4
+          ffmpeg -v error -xerror -i publish/MOTION_30FPS.mp4 -f null -
+          cp motion/render_receipt.json publish/
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: SEMANTIC_2D_R04_PREVIEW_${{ matrix.key }}_ATTEMPT_${{ github.run_attempt }}
+          name: SEMANTIC_2D_R05_MOTION_${{ matrix.key }}_ATTEMPT_${{ github.run_attempt }}
           path: publish/
-          retention-days: 14
-          if-no-files-found: error
-  assemble:
-    needs: gate
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-      - name: Ensure FFmpeg and ffprobe
-        run: bash direction_c/setup_ffmpeg.sh
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          pattern: SEMANTIC_2D_R04_PREVIEW_*
-          path: collected
-      - name: Verify every sampled frame and assemble all 60 seconds
-        run: python3 semantic_2d/assemble_preview.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: SEMANTIC_2D_R04_60S_MOTION_PREVIEW
-          path: |
-            SEMANTIC_2D_R04_60S_PREVIEW.mp4
-            preview_receipt.json
           retention-days: 14
           if-no-files-found: error
