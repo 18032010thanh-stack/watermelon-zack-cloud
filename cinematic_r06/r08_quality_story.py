@@ -173,16 +173,40 @@ def hero_scene(f,glyph,draw):
     pic=ArtPicture(camera(f,anchors,pts,margin=(26,60,26,42)))
     power=.86*state["thrust"]*max(.06,1-lift/620)
     if draw:
-        if pic.view.bounds[3]>G-425:stage(pic,f,True,power)
-        else:
+        def upper_sky():
             l,t,r,b=pic.view.bounds;bg=pic.batch("R08 / upper atmosphere",0)
             bg.quad(l-10,t-10,r-l+20,b-t+20,(4,7,17),(14,21,39))
-            # A fixed world-space star field, not a drifting screen pattern.
             rng=random.Random(93)
             for i in range(110):
                 x=rng.uniform(-550,1800);y=rng.uniform(-5500,1000)
                 if l<x<r and t<y<b:bg.circle(x,y,.8,.8,(145,165,191),.37,n=8)
-        if pic.view.bounds[3]>G-260:hero_ground_billows(pic,f,d.LAUNCH,392,G)
+        def attenuate(groups,keep):
+            for g in groups:
+                if isinstance(g,Batch):
+                    g.c=[(c[0],c[1],c[2],c[3]*keep) for c in g.c]
+                    g.material=[int(min(g.c[j][3] for j in face)<.999) for face in g.faces]
+                elif isinstance(g,fx.Puffs):
+                    g.cards=[(x,y,rx,ry,c,a*keep,seed,ang) for x,y,rx,ry,c,a,seed,ang in g.cards]
+                else:raise TypeError("Unexpected hero background group: "+type(g).__name__)
+        # Crossfade only the background, never the hero or plume.
+        # This removes the actual one-frame environment discontinuity at 1039.
+        if 1034<f<1062:
+            upper_sky()
+            begin=len(pic.groups)
+            stage(pic,f,True,power)
+            attenuate(pic.groups[begin:],1-phase(f,1034,1062))
+        elif pic.view.bounds[3]>G-425:
+            stage(pic,f,True,power)
+        else:
+            upper_sky()
+        bottom=pic.view.bounds[3]
+        if f<=1034:
+            if bottom>G-260:hero_ground_billows(pic,f,d.LAUNCH,392,G)
+        elif bottom>G-510:
+            # Retain elevated cloud cards through their natural camera exit.
+            begin=len(pic.groups)
+            hero_ground_billows(pic,f,d.LAUNCH,392,G)
+            attenuate(pic.groups[begin:],smooth((bottom-(G-510))/250))
         # Only the last launch uses the connected art-directed white column.
         # Retain the exact timeline, authored camera, airframe and actor rig.
         hero_column(pic,f,d.hero_state,d.LAUNCH,G)
