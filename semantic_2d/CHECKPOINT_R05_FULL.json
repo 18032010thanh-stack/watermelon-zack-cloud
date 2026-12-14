@@ -1,0 +1,101 @@
+{
+  "status": "R05_FULL_NATIVE_DISPATCHED_NOT_FINAL",
+  "branch": "elon-falcon1-semantic-2d-20261214",
+  "release_commit": "926bce57c10136752865ccbfe51d8e5c22f6a3e6",
+  "release_revision": "R05-04266410cb90",
+  "reference": {
+    "sha256": "6cdea7175722e512f52bf45b5fb2d370a27ef9482c0f9d76b9b8969ab2a3a384",
+    "frames": 1104,
+    "actual_source_examined": true
+  },
+  "R04": {
+    "run": 49170856731,
+    "all_jobs_success": true,
+    "preview_artifact": 16699649545,
+    "native_artifacts": [
+      16699609844,
+      16700152661,
+      16700525191,
+      16698864963
+    ],
+    "motion_artifacts": [
+      16700531324,
+      16700261763,
+      16699589277,
+      16699374978
+    ],
+    "actual_600_sample_frames": true,
+    "actual_150_proof_frames": true,
+    "native_count": 23,
+    "private_mux": {
+      "music_hash": "4f0d3a67682563bcb50661287a13e069b9393f531e062826f55918247ff5c8aa",
+      "video_packets_preserved": 600,
+      "lufs": -13.82,
+      "true_peak_db": -3.01
+    }
+  },
+  "R05": {
+    "run": 49218085545,
+    "reviewed_sha": "8fe6297231fb1e4fd753b81e23dffb19eb880bdc",
+    "all_jobs_success": true,
+    "native_artifacts": [
+      16719837542,
+      16720105866,
+      16720050587,
+      16718924785
+    ],
+    "motion_artifacts": [
+      16719916480,
+      16719707308,
+      16719158460,
+      16719414016
+    ],
+    "native_frames": 21,
+    "proof_frames": 135,
+    "all_state_audit": {
+      "frames": 1800,
+      "hand_targets": 7906,
+      "limbs_checked": 15812,
+      "max_hand_error": 0,
+      "high_five_min_gap": 0,
+      "keyboard_gap_min_max": [
+        0,
+        2.2
+      ]
+    },
+    "last_patch": "Console speech anchor moved up only; explicit >=10 logical pixel clearance test. Verify actual output in native full.",
+    "quality_limit": "Art still more schematic than reference's detailed industrial environment and effects; no unsupported 90% similarity claim. Actual visual sample checks and decode, not full real-time perceptual listening."
+  },
+  "full": {
+    "run": 49218807009,
+    "frames": 1800,
+    "width": 1440,
+    "height": 2560,
+    "fps": 30,
+    "samples": 16,
+    "expected_shards": 30,
+    "max_parallel": 20,
+    "jobs": [
+      {
+        "id": 151415392294,
+        "name": "configure",
+        "status": "in_progress",
+        "conclusion": null
+      }
+    ],
+    "artifacts": []
+  },
+  "next": [
+    "Check configure all-frame audit including console speech clearance and actual matrix coverage.",
+    "If job failure inspect logs and recover only failed ranges; no full duplicate render.",
+    "Download master, verify exact source revision, SHA, all 1800 PTS and full decode; inspect decoded frames and all cut boundaries. Check final console and effects.",
+    "Mux exact supplied audio privately (0–60s, -8.54dB, .18s fade, AAC320); verify preserved video packet hashes and audio metrics. Review visual and audiovisual limitations. Final only when accepted."
+  ],
+  "restrictions": [
+    "Native Blender semantic 2D polygons and glyph outlines only",
+    "No QMS2 or source image textures",
+    "No AI image generation",
+    "No public raw supplied music",
+    "No paid runners"
+  ]
+}
