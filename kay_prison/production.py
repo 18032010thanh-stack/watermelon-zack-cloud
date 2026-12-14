@@ -465,21 +465,28 @@ def header(out):
     s=configure(W,160);box('footer_bg',0,0,W,160,'#030407')
     s.render.filepath=str(out/'footer.png');bpy.ops.render.render(write_still=True)
 def main():
-    a=argparse.ArgumentParser();a.add_argument('--lane',type=int,default=0);a.add_argument('--first',type=int,default=0);a.add_argument('--last',type=int,default=2099);a.add_argument('--out',required=True);a.add_argument('--header',action='store_true');a.add_argument('--preview-only',action='store_true')
+    a=argparse.ArgumentParser();a.add_argument('--lane',type=int,default=0);a.add_argument('--first',type=int,default=0);a.add_argument('--last',type=int,default=2099);a.add_argument('--out',required=True);a.add_argument('--header',action='store_true');a.add_argument('--preview-only',action='store_true');a.add_argument('--render-saved',action='store_true')
     args=a.parse_args(sys.argv[sys.argv.index('--')+1:]);out=Path(args.out).resolve();out.mkdir(parents=True,exist_ok=True)
     if args.header:header(out);return
     lane=args.lane
+    if args.render_saved:
+        path=out/('lane_%d.blend'%lane);bpy.ops.wm.open_mainfile(filepath=str(path));s=bpy.context.scene
+        world=bpy.data.objects['CTL_STAGE_CAMERA_PAN_ZOOM'];water=bpy.data.objects['CTL_WATER_LEVEL']
+        install_effects(lane,s,world,water,None)
+        frames=out/'frames';frames.mkdir(exist_ok=True)
+        s.frame_start=args.first+1;s.frame_end=args.last+1;s.render.filepath=str(frames/'frame_')
+        bpy.ops.render.render(animation=True);return
     s,world,stool,portal,light,wedge,gate,hanger,chain=stage(lane)
     rig,tool,parts,accents=make_rig(lane)
     water=animation(lane,s,world,stool,portal,light,wedge,gate,hanger,chain,rig,tool,parts,accents)
     box('LANE_SEPARATOR',0,0,W,2,'#3D414B',25)
-    update=install_effects(lane,s,world,water,rig)
     assert not any(i.source in ('FILE','MOVIE','SEQUENCE') for i in bpy.data.images)
     assert all(all(abs(v.co.z)<1e-6 for v in o.data.vertices) for o in bpy.data.objects if o.type=='MESH')
     s['scope']='WHO ESCAPES PRISON / native independent planar lane';s['reference_method']='semantic joint/camera/water observations at 10 Hz; original raster never rendered or imported'
     s['effects_source']='kay_prison/production.py install_effects (procedural native tint/ribbons)'
-    s.frame_set(args.first+1);bpy.context.view_layer.update();update(s)
+    s.frame_set(args.first+1);bpy.context.view_layer.update()
     blend=out/('lane_%d.blend'%lane);bpy.ops.wm.save_as_mainfile(filepath=str(blend),compress=True)
+    update=install_effects(lane,s,world,water,rig);update(s)
     risks=sorted({args.first,args.last,*[n for n in (0,120,240,420,600,840,1080,1320,1500,1740,1860,1980,2099) if args.first<=n<=args.last]})
     review=out/'review';review.mkdir(exist_ok=True)
     for n in risks:
