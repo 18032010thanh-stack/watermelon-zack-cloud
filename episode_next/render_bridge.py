@@ -4,11 +4,13 @@ root=pathlib.Path(__file__).resolve().parent
 sys.path[:0]=[str(root),str(root.parent/"semantic_2d")]
 import planar,bridge_story as full_story
 from planar import Renderer
-p=argparse.ArgumentParser();p.add_argument("--frames",required=True);p.add_argument("--width",type=int,default=1440);p.add_argument("--samples",type=int,default=16);p.add_argument("--font",required=True);p.add_argument("--out",required=True);p.add_argument("--save-blend",action="store_true")
+from preview_approval_gate import require_preview_approval
+p=argparse.ArgumentParser();p.add_argument("--frames",required=True);p.add_argument("--width",type=int,default=405);p.add_argument("--samples",type=int,default=16);p.add_argument("--font",required=True);p.add_argument("--out",required=True);p.add_argument("--save-blend",action="store_true");p.add_argument("--approval")
 a=p.parse_args(sys.argv[sys.argv.index("--")+1:]);out=pathlib.Path(a.out).resolve();out.mkdir(parents=True,exist_ok=True)
 font=pathlib.Path(a.font);fh=hashlib.sha256(font.read_bytes()).hexdigest();assert fh=="a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab"
 ids=list(map(int,a.frames.split(",")));assert ids==sorted(set(ids)) and ids and all(0<=f<1080 for f in ids)
-assert a.width in (360,540,720,1440)
+assert a.width in (360,405,540,720,1080,1440)
+require_preview_approval(a.width,a.approval,1080,30)
 R=Renderer(a.width,font,a.samples);R.s.cycles.transparent_max_bounces=128;R.s.cycles.seed=83;records=[]
 for f in ids:
     st=time.perf_counter();pic=full_story.picture(f,R.glyph);full_story.cull(pic);metrics=R.install(pic,f);setup=time.perf_counter()-st
