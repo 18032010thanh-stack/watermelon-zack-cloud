@@ -1,0 +1,1222 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-14 Asia/Bangkok",
+  "purpose": "Frozen AI takeover index. Read live branch and Actions before changing anything. No production changes or new render from handoff.",
+  "repository": "18032010thanh-stack/watermelon-zack-cloud",
+  "r08": {
+    "branch": "elon-falcon1-cinematic-r06-20261214",
+    "source_head_before_handoff": "1ee47c2ba85d4aeaf8d418f25007ba94718b5824",
+    "execution_state": {
+      "path": "cinematic_r06/R08_EXECUTION_STATE.json",
+      "blob_sha": "d5c6cea49beb8a6698e59b9ee30ca7ee214e3973",
+      "ref": "1ee47c2ba85d4aeaf8d418f25007ba94718b5824",
+      "status_at_last_record": "R08_D_CORRECTED_PREFLIGHT_PASS_3_NATIVE_25_MOTION_VERIFIED"
+    },
+    "spec": {
+      "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
+      "commit": "cb71010c6e014899aa5e83f683c599912dff39a5",
+      "blob": "a85b97b65690eb35749be18b174659b87775996f"
+    },
+    "master_plan": {
+      "path": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
+      "ref": "1ee47c2ba85d4aeaf8d418f25007ba94718b5824",
+      "blob_sha": "51d47751c3ad69e603241994620b0c1579a27cba"
+    },
+    "asset_audit": {
+      "path": "cinematic_r06/R08_ASSET_AND_VISUAL_AUDIT.json",
+      "ref": "1ee47c2ba85d4aeaf8d418f25007ba94718b5824",
+      "blob_sha": "90e02af868c52a75456fb876cca4bd41aa517472"
+    },
+    "target": {
+      "frames": 1800,
+      "width": 1440,
+      "height": 2560,
+      "fps": 30,
+      "hero_ignition_frame": 882,
+      "method": "Native Blender 2D/2.5D on GitHub, no QMS2 or AI imagery"
+    },
+    "source_files": [
+      {
+        "path": ".github/workflows/cinematic-r08-directed-proofs.yml",
+        "blob_sha": "7a965d3adfe58ffbb2f9dc49c12e12ceec284605",
+        "size": 5420
+      },
+      {
+        "path": ".github/workflows/cinematic-r08-quality-gate.yml",
+        "blob_sha": "f9948b35bbffe7acc6dfd53cd42957b076ea01b5",
+        "size": 4645
+      },
+      {
+        "path": "cinematic_r06/CHECKPOINT_R06B.json",
+        "blob_sha": "8b82608b90501c4812c377d39397a184db43c4ce",
+        "size": 3819
+      },
+      {
+        "path": "cinematic_r06/CHECKPOINT_R07_INTEGRATED.json",
+        "blob_sha": "ed2897bbb833df0e913a7bec3578594a3fbbc534",
+        "size": 5618
+      },
+      {
+        "path": "cinematic_r06/R08_ASSET_AND_VISUAL_AUDIT.json",
+        "blob_sha": "90e02af868c52a75456fb876cca4bd41aa517472",
+        "size": 7037
+      },
+      {
+        "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
+        "blob_sha": "a85b97b65690eb35749be18b174659b87775996f",
+        "size": 19802
+      },
+      {
+        "path": "cinematic_r06/R08_EXECUTION_STATE.json",
+        "blob_sha": "d5c6cea49beb8a6698e59b9ee30ca7ee214e3973",
+        "size": 36949
+      },
+      {
+        "path": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
+        "blob_sha": "51d47751c3ad69e603241994620b0c1579a27cba",
+        "size": 18826
+      },
+      {
+        "path": "cinematic_r06/assemble_integrated_preview.py",
+        "blob_sha": "22b636ab1d61e9692ff5f22e1a05e680b4dbbcf7",
+        "size": 1996
+      },
+      {
+        "path": "cinematic_r06/assemble_proofs.py",
+        "blob_sha": "7a7227511be23e6c59323c5367976e60409c52e5",
+        "size": 2241
+      },
+      {
+        "path": "cinematic_r06/assemble_r08.py",
+        "blob_sha": "5b3262eb6201bf7d466c6df4bb548553bab86395",
+        "size": 2241
+      },
+      {
+        "path": "cinematic_r06/audit_full.py",
+        "blob_sha": "f5a7cbf6ca150c3f85085852d2f22d6ed6d97aeb",
+        "size": 2719
+      },
+      {
+        "path": "cinematic_r06/audit_r08.py",
+        "blob_sha": "f4324ddfe49dafa9ed0cabff5ad817eb285d3bb1",
+        "size": 4389
+      },
+      {
+        "path": "cinematic_r06/audit_r08_quality.py",
+        "blob_sha": "a0808047624f7c9547d29d30e00ba555fe694d47",
+        "size": 4838
+      },
+      {
+        "path": "cinematic_r06/director.py",
+        "blob_sha": "a4be4884b8e113581d3833b5cc50a8fe2e672c88",
+        "size": 18658
+      },
+      {
+        "path": "cinematic_r06/encode_integrated_preview.py",
+        "blob_sha": "0f2eb39eb0a349c2b2f6fe4f66702edc571da101",
+        "size": 2918
+      },
+      {
+        "path": "cinematic_r06/encode_motion.py",
+        "blob_sha": "ffefeb8afc5f056352ec9714963ec6ca3a7dbce3",
+        "size": 2261
+      },
+      {
+        "path": "cinematic_r06/encode_r08.py",
+        "blob_sha": "f420cf8143ab94d72e20d8def0fa2ebdd2efeec1",
+        "size": 2261
+      },
+      {
+        "path": "cinematic_r06/full_story.py",
+        "blob_sha": "b279c3e49d1459803f1c6148f324954c8ed26bfb",
+        "size": 20758
+      },
+      {
+        "path": "cinematic_r06/native_fx.py",
+        "blob_sha": "5f365c9c28d2ccd5d18b2855322a42d96b20b9b4",
+        "size": 17340
+      },
+      {
+        "path": "cinematic_r06/r08_actor.py",
+        "blob_sha": "427481be02e3fb15199f83a326b53282f0b8c529",
+        "size": 5244
+      },
+      {
+        "path": "cinematic_r06/r08_art.py",
+        "blob_sha": "17e7318bd442a8d59c9fd085e2f799185611b942",
+        "size": 6869
+      },
+      {
+        "path": "cinematic_r06/r08_console.py",
+        "blob_sha": "9cab0f41562441fba7c409d3182f968c2893265e",
+        "size": 4424
+      },
+      {
+        "path": "cinematic_r06/r08_continuity_delta.py",
+        "blob_sha": "4a5143b7bcadf04fe0ee60354f75dcddef3bfbf7",
+        "size": 2246
+      },
+      {
+        "path": "cinematic_r06/r08_direction.json",
+        "blob_sha": "e3fcf59ff8b8acda166e8da00bf6a28102bf1f99",
+        "size": 48677
+      },
+      {
+        "path": "cinematic_r06/r08_direction.py",
+        "blob_sha": "a63085f1d738599e03c8e48d26cf67cc7308fad1",
+        "size": 4956
+      },
+      {
+        "path": "cinematic_r06/r08_hero_quality_delta.py",
+        "blob_sha": "a83e7a63906a807129a2eb1b8646ad66322ca914",
+        "size": 5663
+      },
+      {
+        "path": "cinematic_r06/r08_loss_quality_delta.py",
+        "blob_sha": "f909893b1eea0053389839b8c5091a1c740b7bf5",
+        "size": 2937
+      },
+      {
+        "path": "cinematic_r06/r08_orbit_quality_delta.py",
+        "blob_sha": "a6fe17fe84daab06f381588920590b01131c5042",
+        "size": 3092
+      },
+      {
+        "path": "cinematic_r06/r08_quality_story.py",
+        "blob_sha": "77a57df51e5109fe755c0f50e598331ed5aa9988",
+        "size": 16731
+      },
+      {
+        "path": "cinematic_r06/r08_repairs.py",
+        "blob_sha": "eaa4f3440e5dbb8c8a96f4094a133cbdc56df697",
+        "size": 5459
+      },
+      {
+        "path": "cinematic_r06/r08_story.py",
+        "blob_sha": "2217fc5128a542ce6d8827e3e8e19e08952d6abd",
+        "size": 15780
+      },
+      {
+        "path": "cinematic_r06/r08_trail_quality_delta.py",
+        "blob_sha": "d4a1a1d5331bf14ec03c712e9d618eb73301fbb1",
+        "size": 3219
+      },
+      {
+        "path": "cinematic_r06/render_full.py",
+        "blob_sha": "a1b30510e6bb845652c62e438171eb3c7ffcebc6",
+        "size": 2755
+      },
+      {
+        "path": "cinematic_r06/render_proof.py",
+        "blob_sha": "48e4446786cfb31c06c391902a7547606ce943c0",
+        "size": 5288
+      },
+      {
+        "path": "cinematic_r06/render_r08.py",
+        "blob_sha": "851049ac4f54d29da51f373622d867c403b724ea",
+        "size": 2766
+      },
+      {
+        "path": "cinematic_r06/render_r08_quality.py",
+        "blob_sha": "d74415c5ccea78cb290b58d3f659b6ec74f6fb20",
+        "size": 2775
+      },
+      {
+        "path": "direction_c/setup-blender.sh",
+        "blob_sha": "d16d8eee4c0f5bdabe8c69d62aa5e1b952b552dc",
+        "size": 3851
+      },
+      {
+        "path": "direction_c/setup_ffmpeg.sh",
+        "blob_sha": "724abf706b9c1cd8454d9c9010885f35833a90b1",
+        "size": 539
+      },
+      {
+        "path": "semantic_2d/CHECKPOINT_R03.json",
+        "blob_sha": "7bb51b436c46274706d9f83a469799d8a578ed18",
+        "size": 2736
+      },
+      {
+        "path": "semantic_2d/CHECKPOINT_R04.json",
+        "blob_sha": "ae20aa536d423598e6464668d368c8a3ebbfbbab",
+        "size": 3824
+      },
+      {
+        "path": "semantic_2d/CHECKPOINT_R05_FULL.json",
+        "blob_sha": "6a12a1ef48f41bca954dff50e28d499ea4250506",
+        "size": 3158
+      },
+      {
+        "path": "semantic_2d/DIRECT_REFERENCE_STUDY.md",
+        "blob_sha": "0e8581117d44e076e55b6068b9219002d546beb7",
+        "size": 3065
+      },
+      {
+        "path": "semantic_2d/PRODUCTION.md",
+        "blob_sha": "88d1724b9ee797963b177c22076e570dd0d44436",
+        "size": 2051
+      },
+      {
+        "path": "semantic_2d/R05_VISUAL_REJECTION.json",
+        "blob_sha": "b3333c62dee4e2e050f8f7ce718e8947a7310630",
+        "size": 3341
+      },
+      {
+        "path": "semantic_2d/R06_CINEMATIC_25D_VFX_SPEC.md",
+        "blob_sha": "7e9f2a4eb471588cea18bf8ace646d74f7245f7a",
+        "size": 15531
+      },
+      {
+        "path": "semantic_2d/assemble.py",
+        "blob_sha": "271ff5825cef09459190b767af0bca733fc0cbca",
+        "size": 2945
+      },
+      {
+        "path": "semantic_2d/assemble_preview.py",
+        "blob_sha": "d046beadc68968b80362f278e4062e34ac499d69",
+        "size": 1921
+      },
+      {
+        "path": "semantic_2d/audit_fast.py",
+        "blob_sha": "a0dd833d7c5547f8b0e976d3e4cf637ebf07a93e",
+        "size": 1461
+      },
+      {
+        "path": "semantic_2d/encode_preview.py",
+        "blob_sha": "2d8019dbd7e3a6b8e0ae3bdd9db6a1f96fe03052",
+        "size": 2999
+      },
+      {
+        "path": "semantic_2d/encode_shard.py",
+        "blob_sha": "32a571861370ae322530640fe51a939db4a49f11",
+        "size": 2796
+      },
+      {
+        "path": "semantic_2d/full-release.json",
+        "blob_sha": "6b6885b12a71dbe6c801fc88eeb8a75e9b2165d9",
+        "size": 3441
+      },
+      {
+        "path": "semantic_2d/plan_release.py",
+        "blob_sha": "97a7456bab939928192467c40c90ae933acc5840",
+        "size": 2386
+      },
+      {
+        "path": "semantic_2d/planar.py",
+        "blob_sha": "66cba6122f5d88de79ae6da27628064a5e821a25",
+        "size": 16724
+      },
+      {
+        "path": "semantic_2d/production_spec.json",
+        "blob_sha": "bcf8a14c0c643d3cd252e747322c1d4df8fb48b8",
+        "size": 9659
+      },
+      {
+        "path": "semantic_2d/render.py",
+        "blob_sha": "a2eb3062a1a79738250c0daaf9c3a4696c691d5a",
+        "size": 4254
+      },
+      {
+        "path": "semantic_2d/story.py",
+        "blob_sha": "04266410cb90db5533bb61c9e86000f49f710697",
+        "size": 33922
+      }
+    ],
+    "original_proof": {
+      "revision": "593c727ebb5f29087d489d8e862ada9c57643578",
+      "run_id": 49243657595,
+      "visual_status": "FAIL_ART_REQUIRED_CORRECTION; 29 native/371 motion frames previously verified",
+      "complete_artifact": 16732838900,
+      "artifacts": [
+        {
+          "id": 16733440124,
+          "name": "R08_NATIVE_976_ATTEMPT_1",
+          "bytes": 4603957,
+          "expired": false,
+          "expires_at": "2026-12-28T08:58:07Z"
+        },
+        {
+          "id": 16733306731,
+          "name": "R08_NATIVE_270_ATTEMPT_1",
+          "bytes": 15896289,
+          "expired": false,
+          "expires_at": "2026-12-28T08:59:27Z"
+        },
+        {
+          "id": 16733160587,
+          "name": "R08_MOTION_318_ATTEMPT_1",
+          "bytes": 1636248,
+          "expired": false,
+          "expires_at": "2026-12-28T08:52:59Z"
+        },
+        {
+          "id": 16732944483,
+          "name": "R08_MOTION_174_ATTEMPT_1",
+          "bytes": 1760149,
+          "expired": false,
+          "expires_at": "2026-12-28T09:05:23Z"
+        },
+        {
+          "id": 16732838900,
+          "name": "R08_TWO_COMPLETE_DIRECTED_PROOFS",
+          "bytes": 14000114,
+          "expired": false,
+          "expires_at": "2026-12-28T09:09:08Z"
+        },
+        {
+          "id": 16732793560,
+          "name": "R08_MOTION_270_ATTEMPT_1",
+          "bytes": 2339494,
+          "expired": false,
+          "expires_at": "2026-12-28T09:08:00Z"
+        },
+        {
+          "id": 16732679771,
+          "name": "R08_NATIVE_174_ATTEMPT_1",
+          "bytes": 4828749,
+          "expired": false,
+          "expires_at": "2026-12-28T09:02:28Z"
+        },
+        {
+          "id": 16732236095,
+          "name": "R08_NATIVE_222_ATTEMPT_1",
+          "bytes": 6467900,
+          "expired": false,
+          "expires_at": "2026-12-28T08:43:36Z"
+        },
+        {
+          "id": 16732134410,
+          "name": "R08_MOTION_976_ATTEMPT_1",
+          "bytes": 1448709,
+          "expired": false,
+          "expires_at": "2026-12-28T09:01:03Z"
+        },
+        {
+          "id": 16731856545,
+          "name": "R08_MOTION_931_ATTEMPT_1",
+          "bytes": 1818247,
+          "expired": false,
+          "expires_at": "2026-12-28T08:45:25Z"
+        },
+        {
+          "id": 16731518914,
+          "name": "R08_MOTION_886_ATTEMPT_1",
+          "bytes": 2083170,
+          "expired": false,
+          "expires_at": "2026-12-28T08:56:16Z"
+        },
+        {
+          "id": 16731502369,
+          "name": "R08_MOTION_841_ATTEMPT_1",
+          "bytes": 1389765,
+          "expired": false,
+          "expires_at": "2026-12-28T08:44:31Z"
+        },
+        {
+          "id": 16731283112,
+          "name": "R08_NATIVE_318_ATTEMPT_1",
+          "bytes": 7446477,
+          "expired": false,
+          "expires_at": "2026-12-28T08:47:01Z"
+        },
+        {
+          "id": 16730984862,
+          "name": "R08_NATIVE_886_ATTEMPT_1",
+          "bytes": 5600159,
+          "expired": false,
+          "expires_at": "2026-12-28T08:50:16Z"
+        },
+        {
+          "id": 16730928317,
+          "name": "R08_NATIVE_841_ATTEMPT_1",
+          "bytes": 7343669,
+          "expired": false,
+          "expires_at": "2026-12-28T08:41:23Z"
+        },
+        {
+          "id": 16730813713,
+          "name": "R08_NATIVE_931_ATTEMPT_1",
+          "bytes": 3470081,
+          "expired": false,
+          "expires_at": "2026-12-28T08:40:55Z"
+        },
+        {
+          "id": 16730459958,
+          "name": "R08_MOTION_222_ATTEMPT_1",
+          "bytes": 1589886,
+          "expired": false,
+          "expires_at": "2026-12-28T08:46:44Z"
+        },
+        {
+          "id": 16729914192,
+          "name": "R08_CONTROL_AND_GEOMETRY_AUDIT",
+          "bytes": 809,
+          "expired": false,
+          "expires_at": "2026-12-28T08:33:07Z"
+        }
+      ],
+      "verified_native": [
+        {
+          "id": 16730813713,
+          "frames": [
+            960,
+            1155
+          ]
+        },
+        {
+          "id": 16730928317,
+          "frames": [
+            841,
+            869,
+            881,
+            882
+          ]
+        },
+        {
+          "id": 16732236095,
+          "frames": [
+            226,
+            547,
+            689,
+            769
+          ]
+        },
+        {
+          "id": 16731283112,
+          "frames": [
+            326,
+            351,
+            823,
+            1640
+          ]
+        },
+        {
+          "id": 16730984862,
+          "frames": [
+            894,
+            920,
+            1092
+          ]
+        },
+        {
+          "id": 16733440124,
+          "frames": [
+            1020,
+            1430,
+            1750
+          ]
+        },
+        {
+          "id": 16733306731,
+          "frames": [
+            270,
+            282,
+            294,
+            297,
+            303,
+            313
+          ]
+        },
+        {
+          "id": 16732679771,
+          "frames": [
+            84,
+            203,
+            486
+          ]
+        }
+      ],
+      "verified_motion": [
+        {
+          "id": 16732944483,
+          "range": [
+            174,
+            222
+          ]
+        },
+        {
+          "id": 16730459958,
+          "range": [
+            222,
+            270
+          ]
+        },
+        {
+          "id": 16732793560,
+          "range": [
+            270,
+            318
+          ]
+        },
+        {
+          "id": 16733160587,
+          "range": [
+            318,
+            365
+          ]
+        },
+        {
+          "id": 16731502369,
+          "range": [
+            841,
+            886
+          ]
+        },
+        {
+          "id": 16731518914,
+          "range": [
+            886,
+            931
+          ]
+        },
+        {
+          "id": 16731856545,
+          "range": [
+            931,
+            976
+          ]
+        },
+        {
+          "id": 16732134410,
+          "range": [
+            976,
+            1021
+          ]
+        }
+      ]
+    },
+    "corrected_proof": {
+      "revision": "5a932c011a5bf004b3798434cb115d8ae7dcffa4",
+      "run_id": 49251512892,
+      "workflow": ".github/workflows/cinematic-r08-quality-gate.yml",
+      "native_expected": 27,
+      "motion_expected": 151,
+      "motion_ranges": [
+        [
+          270,
+          318
+        ],
+        [
+          318,
+          343
+        ],
+        [
+          882,
+          910
+        ],
+        [
+          936,
+          961
+        ],
+        [
+          1630,
+          1655
+        ]
+      ],
+      "jobs": [
+        {
+          "id": 151522488687,
+          "name": "configure",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 151525048926,
+          "name": "render (B, 936, 961, 960,1020,1092)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 151525048939,
+          "name": "render (A, 270, 318, 203,270,282,294,297,303,313)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 151525048965,
+          "name": "render (A, 318, 343, 326,327,351)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 151525048974,
+          "name": "render (SPACE, 0, 0, 84,486,547,769,823,1155,1430)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 151525048997,
+          "name": "render (B, 882, 910, 881,882,894,920)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 151525049017,
+          "name": "render (P, 1630, 1655, 1640,1643,1750)",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 16737235097,
+          "name": "R08_QUALITY_MOTION_1630_ATTEMPT_1",
+          "bytes": 665318,
+          "expired": false,
+          "expires_at": "2026-12-28T09:44:23Z"
+        },
+        {
+          "id": 16736772424,
+          "name": "R08_QUALITY_NATIVE_0_ATTEMPT_1",
+          "bytes": 7912203,
+          "expired": false,
+          "expires_at": "2026-12-28T09:55:38Z"
+        },
+        {
+          "id": 16736720769,
+          "name": "R08_QUALITY_MOTION_270_ATTEMPT_1",
+          "bytes": 2126112,
+          "expired": false,
+          "expires_at": "2026-12-28T09:43:25Z"
+        },
+        {
+          "id": 16736518653,
+          "name": "R08_QUALITY_MOTION_318_ATTEMPT_1",
+          "bytes": 1171517,
+          "expired": false,
+          "expires_at": "2026-12-28T09:59:12Z"
+        },
+        {
+          "id": 16735822300,
+          "name": "R08_QUALITY_NATIVE_270_ATTEMPT_1",
+          "bytes": 16695272,
+          "expired": false,
+          "expires_at": "2026-12-28T09:34:58Z"
+        },
+        {
+          "id": 16735529171,
+          "name": "R08_QUALITY_NATIVE_318_ATTEMPT_1",
+          "bytes": 8756376,
+          "expired": false,
+          "expires_at": "2026-12-28T09:53:45Z"
+        },
+        {
+          "id": 16735513371,
+          "name": "R08_QUALITY_NATIVE_1630_ATTEMPT_1",
+          "bytes": 5655323,
+          "expired": false,
+          "expires_at": "2026-12-28T09:42:11Z"
+        },
+        {
+          "id": 16735260983,
+          "name": "R08_QUALITY_MOTION_882_ATTEMPT_1",
+          "bytes": 1100294,
+          "expired": false,
+          "expires_at": "2026-12-28T09:27:54Z"
+        },
+        {
+          "id": 16734091542,
+          "name": "R08_QUALITY_CONTROL_AUDIT",
+          "bytes": 854,
+          "expired": false,
+          "expires_at": "2026-12-28T09:15:40Z"
+        },
+        {
+          "id": 16733979522,
+          "name": "R08_QUALITY_MOTION_936_ATTEMPT_1",
+          "bytes": 849147,
+          "expired": false,
+          "expires_at": "2026-12-28T09:20:15Z"
+        },
+        {
+          "id": 16733448288,
+          "name": "R08_QUALITY_NATIVE_936_ATTEMPT_1",
+          "bytes": 4233810,
+          "expired": false,
+          "expires_at": "2026-12-28T09:18:31Z"
+        },
+        {
+          "id": 16733279702,
+          "name": "R08_QUALITY_NATIVE_882_ATTEMPT_1",
+          "bytes": 7765973,
+          "expired": false,
+          "expires_at": "2026-12-28T09:25:57Z"
+        }
+      ],
+      "verified_artifact_ids": [
+        16734091542,
+        16733448288,
+        16733979522
+      ],
+      "not_yet_reviewed": [
+        16737235097,
+        16736772424,
+        16736720769,
+        16736518653,
+        16735822300,
+        16735529171,
+        16735513371,
+        16735260983,
+        16733279702
+      ],
+      "previous_review": {
+        "native": 3,
+        "motion": 25,
+        "audit": {
+          "artifact_id": 16734091542,
+          "run_id": 49251512892,
+          "job_id": 151522488687,
+          "status": "R08_CORRECTED_CONTROL_AND_GEOMETRY_PASS_NOT_VISUAL_APPROVAL",
+          "frames": 1800,
+          "limbs": 9444,
+          "hand_targets": 4722,
+          "hard_contacts": 196,
+          "max_hand_error": 0,
+          "min_selected_airframe_margin": 40.41712231137717,
+          "hero_height_fraction": [
+            0.5448858593749999,
+            0.576171171875
+          ],
+          "min_highfive_gap": 0,
+          "first_failed02_caption": 486,
+          "first_failed03_caption": 689,
+          "geometry_frames": [
+            84,
+            174,
+            270,
+            294,
+            297,
+            303,
+            313,
+            326,
+            327,
+            351,
+            364,
+            486,
+            547,
+            689,
+            769,
+            807,
+            881,
+            882,
+            894,
+            920,
+            960,
+            1020,
+            1092,
+            1155,
+            1200,
+            1430,
+            1640,
+            1643,
+            1675,
+            1750,
+            1799
+          ],
+          "verified": "Downloaded actual control_audit.json; Python states and critical geometry passed, no visual approval implied."
+        },
+        "verified_native": [
+          {
+            "id": 16733448288,
+            "frames": [
+              960,
+              1020,
+              1092
+            ],
+            "source_revision": "5a932c011a5bf004b3798434cb115d8ae7dcffa4",
+            "dimensions": [
+              1440,
+              2560
+            ],
+            "sha256": [
+              "ad7696d64eaaed1f12bcb0201d75e58db93f4b47078ab1b9c16cd30332c8e218",
+              "0d4177211893be351bb3483a7e48d5a85c75235625d27e004a0bb6c1d6d880b2",
+              "db95a118bada16fb63c6d0f6ad3ae523d11627eba2ac28255019fd467473bc51"
+            ],
+            "render_seconds": [
+              20.8643,
+              13.66,
+              7.3857
+            ]
+          }
+        ],
+        "verified_motion": [
+          {
+            "id": 16733979522,
+            "range": [
+              936,
+              961
+            ],
+            "frames": 25,
+            "sha256": "48da2d6ae7893a8b315963b2bcce31fcc5f21605b230d75173a1b94944aa51f2",
+            "source_revision": "5a932c011a5bf004b3798434cb115d8ae7dcffa4",
+            "dimensions": [
+              720,
+              1280
+            ],
+            "fps": 30,
+            "all_pts_verified": true,
+            "decode_pass": true
+          }
+        ],
+        "findings": [
+          "Actual F960 and all sampled frames F936–960 show removal of the disconnected airborne shell reflection, brighter longer ivory core, irregular ground billow top contours and attenuated floor reflections. F1020 also shows darker floor and more uneven low smoke.",
+          "F1092 retains a conspicuous warm halo and relatively uniform vapor column; not equivalent to approved reference quality yet. Ground smoke remains relatively low and small; evaluate corrected ignition and full loss before D04.",
+          "Compared the three exact native frame pairs and six sampled frame pairs from the verified contiguous 25-frame correction. No claim of full corrected clip or perceptual playback review."
+        ]
+      },
+      "current_conclusion": "All 6 render groups and configure succeeded at handoff snapshot; only 3/27 native and 25/151 motion previously visually reviewed. D04 remains open. Remaining artifacts published; no new QA claim. Full release not dispatched."
+    },
+    "r07": {
+      "run_id": 49233540757,
+      "revision": "c73bca44094844a01f21eeabb149f56ae92f3ded",
+      "complete_preview_artifact": 16729247256,
+      "artifacts": [
+        {
+          "id": 16729247256,
+          "name": "R07_CINEMATIC_COMPLETE_60S_PREVIEW",
+          "bytes": 16833286,
+          "expired": false,
+          "expires_at": "2026-12-28T08:11:28Z"
+        },
+        {
+          "id": 16729156014,
+          "name": "R07_INTEGRATED_SAMPLE_0_ATTEMPT_1",
+          "bytes": 1677611,
+          "expired": false,
+          "expires_at": "2026-12-28T08:00:30Z"
+        },
+        {
+          "id": 16729155940,
+          "name": "R07_INTEGRATED_NATIVE_150_ATTEMPT_1",
+          "bytes": 5293265,
+          "expired": false,
+          "expires_at": "2026-12-28T08:00:00Z"
+        },
+        {
+          "id": 16729041119,
+          "name": "R07_INTEGRATED_SAMPLE_1350_ATTEMPT_1",
+          "bytes": 80202,
+          "expired": false,
+          "expires_at": "2026-12-28T08:00:19Z"
+        },
+        {
+          "id": 16729007022,
+          "name": "R07_INTEGRATED_SAMPLE_600_ATTEMPT_1",
+          "bytes": 1829471,
+          "expired": false,
+          "expires_at": "2026-12-28T08:02:38Z"
+        },
+        {
+          "id": 16728977998,
+          "name": "R07_INTEGRATED_NATIVE_600_ATTEMPT_1",
+          "bytes": 3967407,
+          "expired": false,
+          "expires_at": "2026-12-28T08:01:15Z"
+        },
+        {
+          "id": 16728970471,
+          "name": "R07_INTEGRATED_SAMPLE_1500_ATTEMPT_1",
+          "bytes": 1264414,
+          "expired": false,
+          "expires_at": "2026-12-28T07:55:29Z"
+        },
+        {
+          "id": 16728911505,
+          "name": "R07_INTEGRATED_NATIVE_0_ATTEMPT_1",
+          "bytes": 3953716,
+          "expired": false,
+          "expires_at": "2026-12-28T07:58:41Z"
+        },
+        {
+          "id": 16728775190,
+          "name": "R07_INTEGRATED_NATIVE_1650_ATTEMPT_1",
+          "bytes": 2524002,
+          "expired": false,
+          "expires_at": "2026-12-28T07:50:32Z"
+        },
+        {
+          "id": 16728483328,
+          "name": "R07_INTEGRATED_SAMPLE_150_ATTEMPT_1",
+          "bytes": 2230313,
+          "expired": false,
+          "expires_at": "2026-12-28T08:01:33Z"
+        },
+        {
+          "id": 16728463057,
+          "name": "R07_INTEGRATED_NATIVE_1350_ATTEMPT_1",
+          "bytes": 1279416,
+          "expired": false,
+          "expires_at": "2026-12-28T07:59:27Z"
+        },
+        {
+          "id": 16728371962,
+          "name": "R07_INTEGRATED_SAMPLE_1650_ATTEMPT_1",
+          "bytes": 2127577,
+          "expired": false,
+          "expires_at": "2026-12-28T07:51:46Z"
+        },
+        {
+          "id": 16728331520,
+          "name": "R07_INTEGRATED_NATIVE_1200_ATTEMPT_1",
+          "bytes": 1401112,
+          "expired": false,
+          "expires_at": "2026-12-28T07:45:28Z"
+        },
+        {
+          "id": 16728217712,
+          "name": "R07_INTEGRATED_NATIVE_900_ATTEMPT_1",
+          "bytes": 4834562,
+          "expired": false,
+          "expires_at": "2026-12-28T07:54:54Z"
+        },
+        {
+          "id": 16728141941,
+          "name": "R07_INTEGRATED_NATIVE_300_ATTEMPT_1",
+          "bytes": 6716645,
+          "expired": false,
+          "expires_at": "2026-12-28T07:48:44Z"
+        },
+        {
+          "id": 16728113761,
+          "name": "R07_INTEGRATED_SAMPLE_900_ATTEMPT_1",
+          "bytes": 2425366,
+          "expired": false,
+          "expires_at": "2026-12-28T07:56:56Z"
+        },
+        {
+          "id": 16728035668,
+          "name": "R07_INTEGRATED_SAMPLE_1050_ATTEMPT_1",
+          "bytes": 386913,
+          "expired": false,
+          "expires_at": "2026-12-28T07:39:44Z"
+        },
+        {
+          "id": 16727817370,
+          "name": "R07_INTEGRATED_NATIVE_1050_ATTEMPT_1",
+          "bytes": 1777909,
+          "expired": false,
+          "expires_at": "2026-12-28T07:38:54Z"
+        },
+        {
+          "id": 16727792342,
+          "name": "R07_INTEGRATED_SAMPLE_1200_ATTEMPT_1",
+          "bytes": 145967,
+          "expired": false,
+          "expires_at": "2026-12-28T07:46:05Z"
+        },
+        {
+          "id": 16727590673,
+          "name": "R07_INTEGRATED_SAMPLE_750_ATTEMPT_1",
+          "bytes": 1126351,
+          "expired": false,
+          "expires_at": "2026-12-28T07:31:09Z"
+        },
+        {
+          "id": 16727468594,
+          "name": "R07_INTEGRATED_SAMPLE_300_ATTEMPT_1",
+          "bytes": 2575703,
+          "expired": false,
+          "expires_at": "2026-12-28T07:51:50Z"
+        },
+        {
+          "id": 16727019692,
+          "name": "R07_INTEGRATED_NATIVE_1500_ATTEMPT_1",
+          "bytes": 2554722,
+          "expired": false,
+          "expires_at": "2026-12-28T07:53:54Z"
+        },
+        {
+          "id": 16726735697,
+          "name": "R07_INTEGRATED_NATIVE_450_ATTEMPT_1",
+          "bytes": 4212357,
+          "expired": false,
+          "expires_at": "2026-12-28T07:22:07Z"
+        },
+        {
+          "id": 16725769966,
+          "name": "R07_INTEGRATED_CONTROL_AUDIT",
+          "bytes": 558,
+          "expired": false,
+          "expires_at": "2026-12-28T07:19:39Z"
+        },
+        {
+          "id": 16725614625,
+          "name": "R07_INTEGRATED_NATIVE_750_ATTEMPT_1",
+          "bytes": 4215698,
+          "expired": false,
+          "expires_at": "2026-12-28T07:30:05Z"
+        },
+        {
+          "id": 16725583711,
+          "name": "R07_INTEGRATED_SAMPLE_450_ATTEMPT_1",
+          "bytes": 1772332,
+          "expired": false,
+          "expires_at": "2026-12-28T07:23:14Z"
+        }
+      ],
+      "status": "Full 60s sampled preview 10fps; rejected as final."
+    }
+  },
+  "baseline": {
+    "ep01": {
+      "file": "DISCIPLINE_REPLICA_V1_REASSEMBLED.mp4",
+      "sha256": "b196a9ea639bcfe0b7216b0d985af16c44cfb0cd536e377d640790019e245b38",
+      "bytes": 19240268,
+      "commit": "ec43a851996c767e95bfb10e3df790c719d95275",
+      "scope": "discipline-stair/ only",
+      "render_run": 48753618449,
+      "branch": "discipline-stair-20261211",
+      "allowed_scope": "EP01 only, no EP02 or later material.",
+      "availability": "Bytes matched previous session; not located in current container or two Library title searches; recover through same account or user reattach, verify SHA."
+    },
+    "reference": {
+      "file": "YTSave.to_Shorts_Media_AYezsLmT9Js_Done-Is-Better-Than-Perfect_002_1440p.mp4",
+      "sha256": "6cdea7175722e512f52bf45b5fb2d370a27ef9482c0f9d76b9b8969ab2a3a384",
+      "bytes": 47982929,
+      "frames": 1104,
+      "fps": 30,
+      "width": 1440,
+      "height": 2560,
+      "duration": 36.8,
+      "availability": "Bytes matched previous session; not located in current container or two Library title searches; recover or reattach, verify SHA."
+    },
+    "music": {
+      "file": "DR MØB & Chris Linton - Fearless Funk.mp3",
+      "sha256": "4f0d3a67682563bcb50661287a13e069b9393f531e062826f55918247ff5c8aa",
+      "bytes": 5677760,
+      "public_redistribution": false,
+      "availability": "Current container SHA-256 reverified on original MP3; transfer through private attachment or authorized same-account retrieval only; no public redistribution. New AI must verify accessible bytes.",
+      "private_mux": {
+        "trim_seconds": [
+          0,
+          60
+        ],
+        "gain_db": -8.54,
+        "fade_seconds": 0.18,
+        "codec": "AAC 320 kbps",
+        "hero_beat_frame": 882
+      }
+    },
+    "font": {
+      "name": "Anton",
+      "sha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab",
+      "license": "SIL OFL pinned Google Fonts source already verified in render receipts"
+    }
+  },
+  "bridge": {
+    "title": "THE BRIDGE",
+    "provisional": true,
+    "branch": "episode-next-the-bridge-20261214",
+    "head": "d84292dec29cbeccda29d581dafb0a4995a3f7d4",
+    "source_files": [
+      {
+        "path": ".github/workflows/episode-next-bridge-proof.yml",
+        "blob_sha": "a78ce982b7c826e81b8a267ad395bbd02534f959",
+        "size": 4546
+      },
+      {
+        "path": "episode_next/audit_bridge.py",
+        "blob_sha": "e4fe6a8dd5e9eef0cb1c02f99d29b631343fb8ee",
+        "size": 3767
+      },
+      {
+        "path": "episode_next/blocking.json",
+        "blob_sha": "defcd0694fe9b05b73d6d3bddcc439b7bee491a0",
+        "size": 2949
+      },
+      {
+        "path": "episode_next/bridge_art.py",
+        "blob_sha": "c4eda09b32de87421ed9e47c579e10d83ddc9adc",
+        "size": 8704
+      },
+      {
+        "path": "episode_next/bridge_state.py",
+        "blob_sha": "8d002031b179c01d85797ecca77471ae6210e2a1",
+        "size": 5369
+      },
+      {
+        "path": "episode_next/bridge_story.py",
+        "blob_sha": "2fb99195c7890a3e6351434cdbedd246d7cd5a14",
+        "size": 5076
+      },
+      {
+        "path": "episode_next/direction.json",
+        "blob_sha": "70ea7a0648aa160c4890b823648e99c32f00437a",
+        "size": 12855
+      },
+      {
+        "path": "episode_next/encode_bridge.py",
+        "blob_sha": "722e58dfa0f4eb00076691165f76d4282116fd0a",
+        "size": 2264
+      },
+      {
+        "path": "episode_next/render_bridge.py",
+        "blob_sha": "69b4f473f7a099ba6f1a9e20f5a5cd9d52d55fff",
+        "size": 2782
+      }
+    ],
+    "state": {
+      "title": "THE BRIDGE",
+      "provisional": true,
+      "branch": "episode-next-the-bridge-20261214",
+      "source": "episode_next/direction.json",
+      "commit": "5db6ef256096b93cf8adeb1b1614ba9b0f29e10a",
+      "status": "INTEGRATED_NATIVE_ART_STORY_AND_DORMANT_PROOF_WORKFLOW_READY_ACTUAL_RUNTIME_PENDING",
+      "frames": 1080,
+      "fps": 30,
+      "shots": 9,
+      "pose_keys": 62,
+      "camera_keys": 37,
+      "events": 13,
+      "audio": "not selected",
+      "decision": "No next episode subject or reference supplied. Chose a reversible fictional working concept; same existing repo separate branch. No new render.",
+      "blocking": {
+        "path": "episode_next/blocking.json",
+        "commit": "e1943ee5471b75d24d473a9b666f65e02998c440"
+      },
+      "state_module": {
+        "path": "episode_next/bridge_state.py",
+        "commit": "ecc2d38affb389090e602e1ebdcdab8359240af3"
+      },
+      "independent_check": {
+        "frames": 1080,
+        "foot_support_checks": 3696,
+        "hard_hand_contacts": 244,
+        "max_arm_units": 35.845354261768385,
+        "max_leg_units": 50.695410111723874,
+        "highfive_head_clearance": 36.768793962114806,
+        "violations": 0,
+        "scope": "Independent JS arithmetic over exact authored direction/blocking and fixed-length rig reach equations; actual Python integrated IK and Blender visual render not yet executed."
+      },
+      "next": [
+        "Actual bridge audit and proof remain unexecuted; source runtime verification requires GitHub or exact accessible source bytes. Local container could not resolve raw.githubusercontent.com; do not claim actual Python pass.",
+        "When R08 no longer needs shared runners, dispatch the next-episode proof by creating the trigger file, verify actual audit before rendering, review board/prop contacts and continuity.",
+        "Provisional topic and audio remain subject to user direction; no competing render."
+      ],
+      "integrated": {
+        "state_commit": "56de8e377ef4d3daeb5f7a6b2aa355083f53bdda",
+        "art_commit": "892fc74d8adf27a17aaa6af47f08bc823613c469",
+        "stable_city_commit": "1f7f32dd3c23e37179297391a79e60d528730f14",
+        "cartridge_continuity_commit": "fb4f60344fce129d1618dee54e4d4261772f761f",
+        "story_commit": "c5b9f328ac38fca111de2bb23eaf240f1ff72003",
+        "render_commit": "9d4f204bb4a11049b5d561b638b5d573bd9e9011",
+        "audit_commit": "02eca0722eeace0fbde6982937b4750ada65fad5",
+        "encoder_commit": "7f82120558867b771f9fd281b70c8f47706319d1",
+        "workflow_commit": "d84292dec29cbeccda29d581dafb0a4995a3f7d4"
+      },
+      "proof": {
+        "workflow": ".github/workflows/episode-next-bridge-proof.yml",
+        "trigger": "episode_next/PROOF_REQUEST.json (not created)",
+        "dispatched": false,
+        "native_stills": 20,
+        "motion_frames": 124,
+        "parallel_groups": 4,
+        "preflight_frames": 1080,
+        "preflight_geometry_frames": 33
+      }
+    },
+    "proof_dispatched": false
+  },
+  "operating_rules": "See R08_AI_HANDOFF.md. All artifacts listed are remote records, not a local ZIP. Do not confuse prior review with fresh review. No raw reference/audio copied to public GitHub. Verify access/expiry and rights at takeover."
+}
