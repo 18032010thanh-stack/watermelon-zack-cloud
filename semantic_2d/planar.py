@@ -190,7 +190,7 @@ def actor(pic,name,x,ground=842,pose="stand",phase=0.,face=1,feet=None,hands=Non
     if pose=="sit":hip=(x,seat if seat is not None else ground-44*scale);lean=5*face*scale
     if pose=="sad":hip=(x,ground-43*scale);lean=6*face*scale
     if pose=="work":hip=(x,ground-49*scale);lean=5*face*scale
-    if pose=="repair":hip=(x,ground-44*scale);lean=9*face*scale
+    if pose=="repair":hip=(x,ground-(44-10*clamp(amount))*scale);lean=(9+3*clamp(amount))*face*scale
     if pose=="brace":hip=(x,ground-40*scale);lean=-7*face*scale
     if feet is None:
         feet=[(x-11*scale,ground-4.65*scale),(x+12*scale,ground-4.65*scale)] if pose!="sit" else [(x+20*face*scale,ground-4.65*scale),(x+28*face*scale,ground-4.65*scale)]
