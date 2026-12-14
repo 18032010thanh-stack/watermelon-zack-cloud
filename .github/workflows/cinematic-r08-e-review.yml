@@ -156,6 +156,15 @@ jobs:
         with:
           pattern: R08_E_REVIEW_*
           path: collected
+      - name: Ensure FFmpeg and ffprobe before assembly
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+          ffprobe -version
       - name: Assemble 600-frame silent preview with exact PTS and packet hashes
         env:
           SOURCE: ${{ needs.configure.outputs.source }}
