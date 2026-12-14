@@ -1,0 +1,69 @@
+name: Kay EP01 independent direction T02b
+on:
+  push:
+    branches: [kay-ep01-v5-foundation-clean-20261214]
+    paths: ['kay_direction/**', '.github/workflows/kay-ep01-direction.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: kay-ep01-direction
+  cancel-in-progress: false
+jobs:
+  direction:
+    if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/kay-ep01-v5-foundation-clean-20261214'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - name: Reuse EP01 Blender runtime
+        timeout-minutes: 8
+        env:
+          RC1_BLENDER_ARTIFACT_ID: '0'
+          GH_TOKEN: ${{ github.token }}
+        run: bash shredder/render_control/runtime/setup-blender.sh
+      - name: Build and render native two-second direction test
+        run: |
+          python3 -m py_compile kay_direction/run_pan_study.py
+          xvfb-run -a blender -b --threads 4 --python-exit-code 1 --python kay_direction/run_pan_study.py -- --out output/t02b
+      - name: Encode and verify native microclip
+        run: |
+          ffmpeg -nostdin -v error -y -framerate 60 -start_number 0 -i output/t02b/%06d.png -frames:v 120 -an -c:v libx264 -preset fast -crf 12 -pix_fmt yuv420p -movflags +faststart output/t02b/KAY_T02B_NATIVE.mp4
+          ffprobe -v error -count_frames -show_entries stream=width,height,nb_read_frames,r_frame_rate,duration -of json output/t02b/KAY_T02B_NATIVE.mp4 > output/t02b/ffprobe.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('output/t02b');r=json.loads((p/'receipt.json').read_text());s=json.loads((p/'ffprobe.json').read_text())['streams'][0]
+          assert s['width']==1080 and s['height']==1920 and s['r_frame_rate']=='60/1' and int(s['nb_read_frames'])==120
+          assert r['all_planar'] and r['no_reference_images']
+          assert r['metrics']['world_foot_lock_error_px']<.005
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: kay-direction-t02b-native
+          path: |
+            output/t02b/KAY_T02B_NATIVE.blend
+            output/t02b/KAY_T02B_NATIVE.mp4
+            output/t02b/receipt.json
+            output/t02b/ffprobe.json
+            output/t02b/000000.png
+            output/t02b/000012.png
+            output/t02b/000024.png
+            output/t02b/000036.png
+            output/t02b/000048.png
+            output/t02b/000060.png
+            output/t02b/000072.png
+            output/t02b/000084.png
+            output/t02b/000096.png
+            output/t02b/000108.png
+            output/t02b/000119.png
+          if-no-files-found: error
+          retention-days: 14
