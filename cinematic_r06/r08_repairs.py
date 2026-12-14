@@ -10,13 +10,13 @@ G=842
 def layout(f,attempt):
     if attempt==1:
         assert 327<=f<365
-        q=smooth((f-327)/20)
+        q=.82*smooth((f-330)/14) if f<344 else .82+.18*smooth((f-344)/3)
         center=xy((284,G-75),(300,G-112),q)
         angle=lerp(-.40,0,q)
         def point(p):return transform(p,*center,1.,angle)
         grips=[point((-8,1)),point((8,1))]
         # Lift and seat, then release with a continuous handoff to the button.
-        release=smooth((f-347)/5);press=smooth((f-351)/4)*(1-smooth((f-358)/6))
+        release=smooth((f-347)/5);press=smooth((f-353)/2)*(1-smooth((f-358)/6))
         contacts={0:(grips[0],1-release),1:(xy(grips[1],(307,G-96),release),max(1-release,press))}
         return {"center":center,"angle":angle,"grips":grips,"contacts":contacts,"seated":f>=347,"tested":f>=355,"press":press}
     if attempt==2:
@@ -25,13 +25,15 @@ def layout(f,attempt):
         board=xy((280,G-91),(284,G-104),smooth((f-530)/7))
         grip=(board[0]-3,board[1]+9)
         switch=(308,G-103)
-        press=smooth((f-536)/4)*(1-smooth((f-549)/7))
+        press=smooth((f-538)/3)*(1-smooth((f-549)/7))
         return {"board":board,"grip":grip,"switch":switch,"contacts":{0:(grip,1.),1:(switch,press)},"tested":f>=547,"press":press}
     assert attempt==3 and 745<=f<782
-    pivot=(297,G-100);angle=lerp(-1.10,.65,smooth((f-750)/19))
+    pivot=(297,G-100)
+    turn=.73*smooth((f-750)/15) if f<765 else .73+.27*smooth((f-765)/4)
+    angle=lerp(-1.10,.65,turn)
     handle=(pivot[0]+12*cos(angle),pivot[1]+12*sin(angle))
     grip=(290,G-105)
-    hold=1-smooth((f-769)/9)
+    hold=1-smooth((f-769)/8)
     return {"pivot":pivot,"handle":handle,"angle":angle,"contacts":{0:(grip,hold),1:(handle,hold)},"locked":f>=769}
 def draw_panel(pic,f,state):
     b=pic.batch("Repair01 / panel fixture and independent seated module",69)
