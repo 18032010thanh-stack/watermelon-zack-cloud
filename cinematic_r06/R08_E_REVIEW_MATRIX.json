@@ -1,0 +1,264 @@
+{
+  "status": "DORMANT_PREVIEW_MATRIX_NOT_APPROVAL",
+  "width": 720,
+  "height": 1280,
+  "review_fps": 10,
+  "source_fps": 30,
+  "samples": 14,
+  "source_lock": "Use D04 accepted candidate exact commit, not branch HEAD; no trigger until D04 art approval.",
+  "weight_basis": "Relative weights from 27 actual native still timings in run 49305331647. FLIGHT01_LIFT is inferred from neighboring native shots; separation/orbit use prior 5a932c proof timing. These are relative scheduling weights, not runtime forecasts; remeasure after accepted hero proof.",
+  "scene_weights": [
+    {
+      "scene": "SETUP",
+      "start": 0,
+      "end": 118,
+      "weight": 21.03
+    },
+    {
+      "scene": "FLIGHT01_LIFT",
+      "start": 118,
+      "end": 174,
+      "weight": 22
+    },
+    {
+      "scene": "FLIGHT01_TRACK",
+      "start": 174,
+      "end": 230,
+      "weight": 20.43
+    },
+    {
+      "scene": "FLIGHT01_DESCENT",
+      "start": 230,
+      "end": 294,
+      "weight": 29.14
+    },
+    {
+      "scene": "LOSS01",
+      "start": 294,
+      "end": 327,
+      "weight": 73.29
+    },
+    {
+      "scene": "REPAIR01",
+      "start": 327,
+      "end": 365,
+      "weight": 93.61
+    },
+    {
+      "scene": "FLIGHT02",
+      "start": 365,
+      "end": 530,
+      "weight": 8.94
+    },
+    {
+      "scene": "REPAIR02",
+      "start": 530,
+      "end": 561,
+      "weight": 19.48
+    },
+    {
+      "scene": "FLIGHT03",
+      "start": 561,
+      "end": 745,
+      "weight": 8.02
+    },
+    {
+      "scene": "REPAIR03",
+      "start": 745,
+      "end": 782,
+      "weight": 19.49
+    },
+    {
+      "scene": "CONSOLE",
+      "start": 782,
+      "end": 841,
+      "weight": 6.91
+    },
+    {
+      "scene": "HERO_REVEAL",
+      "start": 841,
+      "end": 882,
+      "weight": 18.19
+    },
+    {
+      "scene": "HERO_ASCENT",
+      "start": 882,
+      "end": 1021,
+      "weight": 25.11
+    },
+    {
+      "scene": "HERO_SKY",
+      "start": 1021,
+      "end": 1115,
+      "weight": 7.4
+    },
+    {
+      "scene": "SEPARATION",
+      "start": 1115,
+      "end": 1336,
+      "weight": 5.81
+    },
+    {
+      "scene": "ORBIT",
+      "start": 1336,
+      "end": 1558,
+      "weight": 5.89
+    },
+    {
+      "scene": "PAYOFF",
+      "start": 1558,
+      "end": 1800,
+      "weight": 20.53
+    }
+  ],
+  "extra_motion_ranges": [
+    [
+      530,
+      561
+    ],
+    [
+      745,
+      782
+    ],
+    [
+      794,
+      825
+    ],
+    [
+      1132,
+      1195
+    ]
+  ],
+  "sampled_frames": 600,
+  "unique_native_preview_frames": 709,
+  "include": [
+    {
+      "id": "00",
+      "start": 0,
+      "end": 99,
+      "proof": "",
+      "unique_frames": 33,
+      "relative_cost": 694
+    },
+    {
+      "id": "01",
+      "start": 99,
+      "end": 198,
+      "proof": "",
+      "unique_frames": 33,
+      "relative_cost": 707
+    },
+    {
+      "id": "02",
+      "start": 198,
+      "end": 282,
+      "proof": "",
+      "unique_frames": 28,
+      "relative_cost": 720
+    },
+    {
+      "id": "03",
+      "start": 282,
+      "end": 318,
+      "proof": "",
+      "unique_frames": 12,
+      "relative_cost": 703
+    },
+    {
+      "id": "04",
+      "start": 318,
+      "end": 342,
+      "proof": "",
+      "unique_frames": 8,
+      "relative_cost": 688
+    },
+    {
+      "id": "05",
+      "start": 342,
+      "end": 366,
+      "proof": "",
+      "unique_frames": 8,
+      "relative_cost": 749
+    },
+    {
+      "id": "06",
+      "start": 366,
+      "end": 540,
+      "proof": "530-540",
+      "unique_frames": 65,
+      "relative_cost": 686
+    },
+    {
+      "id": "07",
+      "start": 540,
+      "end": 663,
+      "proof": "540-561",
+      "unique_frames": 55,
+      "relative_cost": 682
+    },
+    {
+      "id": "08",
+      "start": 663,
+      "end": 771,
+      "proof": "745-771",
+      "unique_frames": 54,
+      "relative_cost": 731
+    },
+    {
+      "id": "09",
+      "start": 771,
+      "end": 873,
+      "proof": "771-782,794-825",
+      "unique_frames": 62,
+      "relative_cost": 680
+    },
+    {
+      "id": "10",
+      "start": 873,
+      "end": 960,
+      "proof": "",
+      "unique_frames": 29,
+      "relative_cost": 707
+    },
+    {
+      "id": "11",
+      "start": 960,
+      "end": 1092,
+      "proof": "",
+      "unique_frames": 44,
+      "relative_cost": 698
+    },
+    {
+      "id": "12",
+      "start": 1092,
+      "end": 1320,
+      "proof": "1132-1195",
+      "unique_frames": 118,
+      "relative_cost": 698
+    },
+    {
+      "id": "13",
+      "start": 1320,
+      "end": 1593,
+      "proof": "",
+      "unique_frames": 91,
+      "relative_cost": 697
+    },
+    {
+      "id": "14",
+      "start": 1593,
+      "end": 1698,
+      "proof": "",
+      "unique_frames": 35,
+      "relative_cost": 719
+    },
+    {
+      "id": "15",
+      "start": 1698,
+      "end": 1800,
+      "proof": "",
+      "unique_frames": 34,
+      "relative_cost": 698
+    }
+  ]
+}
