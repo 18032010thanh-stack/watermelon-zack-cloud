@@ -10,8 +10,9 @@ for d in ('kay_machine','kay_structured','kay_foundation'):sys.path.insert(0,str
 from machine_study import stage,empty,polygon,strip,box,circ,TAU
 from structured_rig import interp,smooth
 W,H,FPS,N=1080,540,60,180
-RELEASE=48;DROP=90;FLOOR=44.
-XKEYS=[(0,0),(36,0),(48,0),(60,37),(75,129),(90,240),(104,329),(115,380),(130,414),(150,435),(179,438)]
+RELEASE=48;DROP=48;CLEAR_FRAME=75;FLOOR=44.
+VX=390.;VY=90.;GRAVITY=880.;ROLL_DECEL=680.
+
 def descendants(o):
     for c in o.children:
         yield c;yield from descendants(c)
@@ -50,13 +51,15 @@ def main():
     ar=.25+TAU*(.75*RELEASE/FPS+.28*(RELEASE/FPS)**2)
     omega=TAU*(.75+.56*RELEASE/FPS)
     for n in range(N):
-        t=n/FPS;dx=interp(XKEYS,n,1)
-        if n<=RELEASE:angle=.25+TAU*(.75*t+.28*t*t)
+        t=n/FPS;tt=max(0.,(n-RELEASE)/FPS)
+        if n<=RELEASE:dx=0.;angle=.25+TAU*(.75*t+.28*t*t)
+        elif impact is None:
+            dx=VX*tt;angle=ar+omega*(1-math.exp(-.85*tt))/.85
         else:
-            tt=(n-RELEASE)/FPS;angle=ar+omega*(1-math.exp(-.85*tt))/.85
-        if impact is not None:angle=impact_angle-(dx-impact_x)/98.
+            dt=min((n-impact)/FPS,VX/ROLL_DECEL);dx=impact_x+VX*dt-.5*ROLL_DECEL*dt*dt
+            angle=impact_angle-(dx-impact_x)/98.
         lo=min(x*math.sin(angle)+y*math.cos(angle) for x,y in pts)
-        free_y=base.y if n<DROP else base.y-.5*880*((n-DROP)/FPS)**2
+        free_y=base.y+VY*tt-.5*GRAVITY*tt*tt
         if impact is None and n>=DROP and free_y+lo<=FLOOR:
             impact=n;impact_x=dx;impact_angle=angle
         y=FLOOR-lo if impact is not None else free_y
@@ -77,13 +80,14 @@ def main():
             for k in (0,1):key(ob,'location',k,n);key(ob,'scale',k,n)
             key(ob,'rotation_euler',2,n);visibility(shape,alive,n)
         rows.append({'frame':n,'x':base.x+dx,'y':y,'angle':angle,'released':n>=RELEASE,'contact':impact is not None})
-    assert impact is not None and DROP<impact<155,impact
+    assert impact is not None and CLEAR_FRAME<impact<135,impact
     s.frame_set(1);bpy.context.view_layer.update()
     path=out/'SHREDDER_T05B_RELEASE.blend';bpy.ops.wm.save_as_mainfile(filepath=str(path),compress=True)
     bpy.ops.wm.open_mainfile(filepath=str(path));s=bpy.context.scene
     spin=bpy.data.objects['CTL_upper_spin'];low=bpy.data.objects['CTL_lower_carrier'];fr=bpy.data.objects['CTL_machine_frame']
     s.frame_set(1);bpy.context.view_layer.update();low0=low.matrix_world.translation.copy();fr0=fr.matrix_world.translation.copy()
-    minfloor=1e9;minframegap=1e9;minright=1e9;maxfix=0.;maxpose=0.;maxcontact=0.
+    minfloor=1e9;minframegap=1e9;minright=1e9;maxfix=0.;maxpose=0.;maxcontact=0.;min_lower_disc_gap=1e9
+    rotor_radius=max(math.hypot(x,y) for x,y in pts)
     meshes=[o for o in descendants(spin) if o.type=='MESH']
     for n,row in enumerate(rows):
         s.frame_set(n+1);bpy.context.view_layer.update()
@@ -93,17 +97,18 @@ def main():
         # Re-evaluate every actual mesh point from the persisted Blender hierarchy.
         verts=[o.matrix_world@v.co for o in meshes for v in o.data.vertices]
         fy=min(v.y for v in verts);minfloor=min(minfloor,fy-FLOOR);minright=min(minright,W-max(v.x for v in verts))
-        if n>=DROP:minframegap=min(minframegap,min(v.x for v in verts)-(fr0.x+210))
+        if n>=CLEAR_FRAME:minframegap=min(minframegap,min(v.x for v in verts)-(fr0.x+210))
+        if n>=RELEASE+12:min_lower_disc_gap=min(min_lower_disc_gap,(w-low0).length-2*rotor_radius)
         if n>=impact:maxcontact=max(maxcontact,abs(fy-FLOOR))
-    assert minfloor>-.005 and minright>4 and minframegap>5 and max(maxfix,maxpose,maxcontact)<.005,(minfloor,minright,minframegap,maxfix,maxpose,maxcontact)
+    assert minfloor>-.005 and minright>4 and minframegap>5 and min_lower_disc_gap>1 and max(maxfix,maxpose,maxcontact)<.005,(minfloor,minright,minframegap,min_lower_disc_gap,maxfix,maxpose,maxcontact)
     assert not any(im.source in ('FILE','MOVIE','SEQUENCE') for im in bpy.data.images)
     assert all(all(abs(v.co.z)<1e-7 for v in o.data.vertices) for o in bpy.data.objects if o.type=='MESH')
     risks=sorted({0,36,47,48,60,75,90,104,115,130,impact,150,179})
     for n in risks+[i for i in range(N) if i not in risks]:
         s.frame_set(n+1);s.render.filepath=str(out/f'{n:06d}.png');bpy.ops.render.render(write_still=True);print('T05B_FRAME',n,flush=True)
-    rec={'scope':'native 2D mechanical release diagnostic; authored kinematics and blade clearance, not a rigid-body simulation',
-      'frames':N,'fps':FPS,'resolution':[W,H],'release_frame':RELEASE,'fall_start_frame':DROP,'impact_frame':impact,
-      'metrics':{'min_floor_margin_px':minfloor,'min_clear_frame_after_drop_px':minframegap,'min_right_border_margin_px':minright,'max_stationary_lower_frame_drift_px':maxfix,'max_root_pose_error_px':maxpose,'max_ground_contact_error_px':maxcontact},
+    rec={'scope':'T05c immediate ballistic rotor release and damped ground roll; constrained native 2D mechanics, not full rigid-body simulation',
+      'frames':N,'fps':FPS,'resolution':[W,H],'release_frame':RELEASE,'fall_start_frame':DROP,'clearance_frame':CLEAR_FRAME,'impact_frame':impact,'launch_velocity_px_s':[VX,VY],'gravity_px_s2':GRAVITY,'roll_deceleration_px_s2':ROLL_DECEL,
+      'metrics':{'min_floor_margin_px':minfloor,'min_clear_frame_after_drop_px':minframegap,'min_lower_rotor_disc_separation_px':min_lower_disc_gap,'min_right_border_margin_px':minright,'max_stationary_lower_frame_drift_px':maxfix,'max_root_pose_error_px':maxpose,'max_ground_contact_error_px':maxcontact},
       'mesh_points_audited_per_frame':len(pts),'no_reference_images':True,'all_planar':True,'blend_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'records':rows}
     (out/'receipt.json').write_text(json.dumps(rec,indent=2))
 if __name__=='__main__':main()
