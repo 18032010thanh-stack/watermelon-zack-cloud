@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "R08_D04_TARGETED_FIX_PROOF_QUEUED",
+  "status": "R08_D04_TARGETED_FIX_PARTIAL_VERIFIED_REFERENCES_RESTORED",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -167,8 +167,8 @@
       "evidence": "All eight 30fps shards and complete A191+B180 decoded and inspected at actual sampled frames. A and B private music review files assembled; no claim of real-time perceptual listening. Actual full proof artistically not accepted; relevant changed ranges re-dispatched only."
     },
     "D04": {
-      "status": "FAIL_ART_TARGETED_CORRECTION_PROOF_QUEUED",
-      "evidence": "All remaining 9 artifacts reviewed; see evidence.r08.d04_takeover_review. D04 remains FAIL on art pending new bounded proof and missing exact references. Candidate source changes committed together with bounded matrix; run not yet verified. Candidate revision 60d6f74b6335775f980b34a7866bc5f2cae1b0d0; run 49305331647 confirmed queued by live branch run listing. No new visual results yet."
+      "status": "IN_PROGRESS_TARGETED_CORRECTION_PREFLIGHT_PASS_PARTIAL_VISUAL_REVIEW",
+      "evidence": "Run 49305331647: exact reference videos and music restored and SHA verified. Preflight passed, 7 new native and 25 motion frames verified and inspected; remaining 20 native/97 motion. See cinematic_r06/R08_D04_LIVE_REFERENCE_REVIEW.json commit 3c1758c4249395228046a11e498745ed74dd43fa. Gate D remains open."
     },
     "E01": {
       "status": "PENDING"
@@ -1155,6 +1155,16 @@
           },
           "decision": "Avoid equal-length final shards across expensive blast/repair and cheap orbit; balance based on actual native timing after D/E, preserve standard runners."
         }
+      },
+      "d04_live_reference_review": {
+        "path": "cinematic_r06/R08_D04_LIVE_REFERENCE_REVIEW.json",
+        "commit": "3c1758c4249395228046a11e498745ed74dd43fa",
+        "run_id": 49305331647,
+        "source_revision": "60d6f74b6335775f980b34a7866bc5f2cae1b0d0",
+        "all_three_private_inputs_verified": true,
+        "native_checked": 7,
+        "motion_checked": 25,
+        "assembly_helper_commit": "c9376e2bba40860aad9a479c554f37596f91e605"
       }
     }
   },
@@ -1168,13 +1178,12 @@
     "G": "PENDING"
   },
   "next_tasks": [
-    "Retrieve new bounded proof artifacts from run 49305331647 when available; verify actual all-frame preflight, revision, receipts, hashes, frame lists, PTS and decode. Do not dispatch duplicate.",
-    "Review corrected blast/trail/camera/recovery F270–327, hero F882–920/F936–960 and representative floor/sky frames. Restore exact reference MP4 and music before claiming direct reference or audio QA.",
-    "If D passes, continue E integrated preview, F locked production, G final. Keep THE BRIDGE separate; no competing render."
+    "Verify remaining run 49305331647 artifacts: 20 native, 97 motion frames. Compare exact restored EP01/Done, review F270–327 and F882–920 plus FLOOR. No duplicate dispatch.",
+    "Only after D04 art acceptance, E integrated preview + private exact Fearless Funk mux. Use tested join_r08_media.py if media contract matches; then measure weighted native shards and F/G. Keep Bridge separate."
   ],
   "blockers": [
-    "D04 artistic gate FAIL: residual rope-like trail, insufficient scale/visual weight of blast and hero plume, mirror-like ground and prolonged reaction hold; bounded corrections pending actual proof.",
-    "Exact EP01 reassembled MP4, Done Is Better Than Perfect and Fearless Funk missing in active file access; EP01 original native shard verified as partial benchmark. No direct comparison to exact Done media or audio QA.",
+    "D04 new proof incomplete; no art approval yet.",
+    "E/F/G pending. Exact EP01/Done/music access resolved in this turn; rematerialize by Library metadata and verify SHA in future sessions.",
     "THE BRIDGE remains provisional, runtime proof pending; no competing render."
   ],
   "decisions": [
