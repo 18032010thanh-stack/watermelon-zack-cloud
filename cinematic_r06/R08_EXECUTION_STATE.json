@@ -1806,7 +1806,7 @@
           "provenance": "Every input decoded YUV hash and source revision logged; reencode once, no claim original packet payloads preserved. Fixture output deleted; no production preview created."
         },
         "boundary_proof": {
-          "status": "DISPATCHED_QUEUED",
+          "status": "COMPLETED_ARTIFACT_VERIFIED",
           "workflow_commit": "7c96b583e9f2177d0c1e5cc60359846475743e8d",
           "workflow_path": ".github/workflows/cinematic-r08-e-boundary-proof.yml",
           "source_revision": "3534b18e6799a4f21f049f99754126aadd2eb070",
@@ -1828,7 +1828,8 @@
           "runner_groups": 1,
           "reason": "Correct 5 missing global 10fps samples and inspect 13 adjacent delayed-actor frames. Single Blender process, no native rerender of 290 main frames.",
           "run_id": 49350733260,
-          "request_commit": "6d012aae75764426b0dc9c455e474cf940d5f689"
+          "request_commit": "6d012aae75764426b0dc9c455e474cf940d5f689",
+          "artifact_id": 16791250890
         },
         "main_render_status": {
           "groups": 10,
@@ -1837,6 +1838,40 @@
           "queued": 9,
           "native_artifacts_reviewed": 0,
           "motion_frames_reviewed": 0
+        },
+        "partial_review": {
+          "source_revision": "3534b18e6799a4f21f049f99754126aadd2eb070",
+          "boundary_artifact": 16791250890,
+          "boundary_verified_frames": 13,
+          "motion": [
+            {
+              "artifact": 16792120724,
+              "range": [
+                1035,
+                1062
+              ],
+              "sha256": "cb6b27e42ba5f0f193b66f8f9e053c41fbc5cf100576ddb790ee7c18a81e8d8c",
+              "visual": "All 27 frames inspected: skyline exits progressively and moon fades, no old abrupt F1039 background cut."
+            },
+            {
+              "artifact": 16790902385,
+              "range": [
+                530,
+                561
+              ],
+              "sha256": "f06b207040c338b2f2a9779914101d99ecb264fab0cadc14038a505b3277e0a2",
+              "visual": "All 31 frames inspected: intentional press and withdrawal readable, stronger camera framing; limited overall torso/weight change still less dynamic than EP01."
+            }
+          ],
+          "native_technical_verified": [
+            16792205418,
+            16791691331,
+            16790727493,
+            16790571181,
+            16790387146
+          ],
+          "native_still_count": 9,
+          "scope": "SHA, exact dimensions and decode verified; no final art approval. Remaining motion groups pending."
         }
       }
     }
@@ -1847,16 +1882,17 @@
     "C": "PASS_ACTUAL_1800_CONTROL_STATES_AND_22_GEOMETRY_BUILDS",
     "D": "ACCEPTED_FOR_INTEGRATION",
     "E": "REPAIR_REQUIRED_TARGETED_CORRECTION_PENDING",
-    "F": "PENDING",
+    "F": "BLOCKED_UNTIL_EXPLICIT_USER_ACCEPTS_FULL_560x720_PREVIEW",
     "G": "PENDING"
   },
   "next_tasks": [
-    "Collect main run 49349795520 and boundary run 49350733260; verify 290+13 motion frames and 19 native stills, exact source revision 3534b18e6799a4f21f049f99754126aadd2eb070. Do not duplicate dispatch.",
-    "Review repaired acting and F1039 background continuity against actual EP01, verify boundary clips, splice 101 corrected samples and 499 original samples with tested helper. Private audio mux and E integrated QA.",
-    "Only after E acceptance lock and dispatch F final."
+    "Collect remaining existing run 49349795520 artifacts; no new high-resolution jobs. Verify actual repaired acting, compare EP01 and continuity.",
+    "Prepare full-motion 560x720 approval preview using corrected and reusable source-matched existing frames; render only missing low-resolution frames as needed. Do not present 10fps as a 30fps original-motion preview or fake frames. Complete audio and QA.",
+    "Deliver exact preview and await user's explicit acceptance. Only then create approval receipt and allow higher-resolution production render.",
+    "THE BRIDGE remains separate; staged 560x720 full preview workflow, no high-resolution proof or dispatch yet."
   ],
   "blockers": [
-    "Native proof results pending. Main 1/10 in progress, 9 queued; boundary run queued. Preflight technical pass is not artistic approval."
+    "R08 correction proof remaining; actual user approval of full 560x720 preview required before F. THE BRIDGE full preview workflow staged but not runtime-tested."
   ],
   "decisions": [
     "Preserve 60s/F882 and existing branch; no new repo.",
@@ -1871,7 +1907,8 @@
     "Based on actual new proof, preserve crew in final settled pose through natural camera exit; isolate correction and prove during E, maintain original proof provenance. Add 18 unique frames to dormant E matrix, update HERO_SKY relative cost using new native measurements, keep 16 groups. Tested exact encoder/join with local non-production fixture; no new render dispatched.",
     "D04 completed proof accepted for integration after actual image inspection; integration SHA has sole verified render-source continuity fix; preserve distinct proof provenance. Balance E 16 groups using measured hero timings and exact minimax partition. No approval of final art yet.",
     "User instructed stop and switch to lufyffwe. No further dispatch, preserve old artifacts, do not circumvent GitHub account suspension.",
-    "User explicitly cancelled migration, resume original account. Keep complete E recovery. EP01 timing improvements targeted to actual deficiencies, no new repo or unrelated assets. Limit proof to changed intervals and critical native stills, E repair acceptance pending."
+    "User explicitly cancelled migration, resume original account. Keep complete E recovery. EP01 timing improvements targeted to actual deficiencies, no new repo or unrelated assets. Limit proof to changed intervals and critical native stills, E repair acceptance pending.",
+    "New explicit standing user rule: 560x720 low-quality complete video first, high resolution only after user acceptance; preserve content aspect ratio and fps. Renderer gates committed for both R08 and next episode. Already-dispatched correction artifacts recovered, no new high-res work."
   ],
   "new_render_dispatched": true,
   "plan_commit": "4332baf2d1d1451f4b24af953085a026b4baf8d8",
@@ -1886,7 +1923,7 @@
     "branch": "episode-next-the-bridge-20261214",
     "source": "episode_next/direction.json",
     "commit": "5db6ef256096b93cf8adeb1b1614ba9b0f29e10a",
-    "status": "INTEGRATED_NATIVE_ART_STORY_AND_DORMANT_PROOF_WORKFLOW_READY_ACTUAL_RUNTIME_PENDING",
+    "status": "UPDATED_EP01_PACING_CONTINUITY_AND_LOW_RES_APPROVAL_WORKFLOW_STAGED",
     "frames": 1080,
     "fps": 30,
     "shots": 9,
@@ -1906,17 +1943,17 @@
     "independent_check": {
       "frames": 1080,
       "foot_support_checks": 3696,
-      "hard_hand_contacts": 244,
+      "hard_hand_contacts": 242,
       "max_arm_units": 35.845354261768385,
-      "max_leg_units": 50.695410111723874,
-      "highfive_head_clearance": 36.768793962114806,
+      "max_leg_units": 50.69129823477381,
+      "highfive_head_clearance": 66.14758191538006,
+      "palm_gap": 0,
       "violations": 0,
-      "scope": "Independent JS arithmetic over exact authored direction/blocking and fixed-length rig reach equations; actual Python integrated IK and Blender visual render not yet executed."
+      "scope": "Independent arithmetic of authored controls only; Python geometry preflight and native render remain unexecuted."
     },
     "next": [
-      "Actual bridge audit and proof remain unexecuted; source runtime verification requires GitHub or exact accessible source bytes. Local container could not resolve raw.githubusercontent.com; do not claim actual Python pass.",
-      "When R08 no longer needs shared runners, dispatch the next-episode proof by creating the trigger file, verify actual audit before rendering, review board/prop contacts and continuity.",
-      "Provisional topic and audio remain subject to user direction; no competing render."
+      "When current R08 runner work no longer competes, run only low-resolution full-motion review; verify actual audit and artifact. Select licensed audio before complete review or explicitly identify silent preview.",
+      "Send exact 560x720 video to user and await explicit approval before higher resolution; no automatic approval."
     ],
     "integrated": {
       "state_commit": "56de8e377ef4d3daeb5f7a6b2aa355083f53bdda",
@@ -1927,17 +1964,54 @@
       "render_commit": "9d4f204bb4a11049b5d561b638b5d573bd9e9011",
       "audit_commit": "02eca0722eeace0fbde6982937b4750ada65fad5",
       "encoder_commit": "7f82120558867b771f9fd281b70c8f47706319d1",
-      "workflow_commit": "d84292dec29cbeccda29d581dafb0a4995a3f7d4"
+      "workflow_commit": "d84292dec29cbeccda29d581dafb0a4995a3f7d4",
+      "direction_update": "a0c4d04cda5d6dc049c4ff1fc002067acaac5ecd",
+      "blocking_update": "c8d9a589d86e456d8d098ea531271bb9476ab9dd",
+      "state_update": "6b2b88f82a00396a26c3498f25c87a807b2b6c8a",
+      "art_update": "e2d01ab4f07a53f4511403d0695de86d00790b2d",
+      "audit_update": "ba09c1d7dad2dfbaa0e23e411a9c1205f9a94391",
+      "approval_gate": "605cef0080d9c4e40cf5c6bd352cc6afe36a2bba",
+      "renderer": "5ce6fc38391e358af19c71a130ffae0422ae50a7",
+      "encoder": "f136b2c866f1af9a672dc9b24697e1df89e87021",
+      "workflow": "6f98ed4bcf7bcd44fbfe073284384deec68d9b5d"
     },
     "proof": {
       "workflow": ".github/workflows/episode-next-bridge-proof.yml",
       "trigger": "episode_next/PROOF_REQUEST.json (not created)",
       "dispatched": false,
-      "native_stills": 20,
-      "motion_frames": 124,
-      "parallel_groups": 4,
-      "preflight_frames": 1080,
-      "preflight_geometry_frames": 33
+      "width": 560,
+      "height": 720,
+      "content_width": 405,
+      "content_height": 720,
+      "fps": 30,
+      "frames": 1080,
+      "seconds": 36,
+      "groups": 9,
+      "native_samples": 8,
+      "high_resolution_allowed": false,
+      "assembly": "Full verified 36s preview with exact frame coverage and stream-copy; audio unselected."
     }
+  },
+  "user_preview_approval": {
+    "required": true,
+    "status": "AWAITING_FULL_LOW_RES_VIDEO_AND_EXPLICIT_USER_APPROVAL",
+    "review": {
+      "width": 560,
+      "height": 720,
+      "native_content_width": 405,
+      "native_content_height": 720,
+      "aspect_ratio": "Preserve 9:16 with side padding",
+      "fps": 30,
+      "timeline_frames": 1800
+    },
+    "rule": "Before starting any new higher-resolution render, deliver a complete low-resolution preview video and obtain the user's explicit acceptance of that exact version. Generic continuation dots do not independently authorize high resolution. Preserve full motion cadence. No approval fabricated. If visuals or timing change materially, require a new preview approval.",
+    "renderer_guard": {
+      "path": "semantic_2d/preview_approval_gate.py",
+      "commit": "0161d8277a04229e8d26e8292078af4c9127c3ea",
+      "render_commit": "67b43a909b27867980dada6c62e4b0c0793b44a3",
+      "high_resolution_requires": "--approval receipt with exact approved preview source revision, video SHA, 560x720, full timeline frames and user confirmation"
+    },
+    "existing_runs": "R08 correction 49349795520 and boundary 49350733260 were submitted before this rule; collect already rendered artifacts, do not launch or repeat high-resolution jobs without user approval.",
+    "preview_approval_receipt": null
   }
 }
