@@ -90,7 +90,7 @@
       "scene": "HERO_SKY",
       "start": 1021,
       "end": 1115,
-      "weight": 7.4
+      "weight": 8.16
     },
     {
       "scene": "SEPARATION",
@@ -129,6 +129,10 @@
       825
     ],
     [
+      1018,
+      1045
+    ],
+    [
       1132,
       1195
     ],
@@ -138,7 +142,7 @@
     ]
   ],
   "sampled_frames": 600,
-  "unique_native_preview_frames": 760,
+  "unique_native_preview_frames": 778,
   "include": [
     {
       "id": "00",
@@ -151,18 +155,18 @@
     {
       "id": "01",
       "start": 126,
-      "end": 246,
+      "end": 249,
       "proof": "",
-      "unique_frames": 40,
-      "relative_cost": 886
+      "unique_frames": 41,
+      "relative_cost": 915
     },
     {
       "id": "02",
-      "start": 246,
+      "start": 249,
       "end": 312,
       "proof": "",
-      "unique_frames": 22,
-      "relative_cost": 906
+      "unique_frames": 21,
+      "relative_cost": 877
     },
     {
       "id": "03",
@@ -199,74 +203,74 @@
     {
       "id": "07",
       "start": 360,
-      "end": 522,
-      "proof": "360-365",
-      "unique_frames": 57,
-      "relative_cost": 933
+      "end": 534,
+      "proof": "360-365,530-534",
+      "unique_frames": 64,
+      "relative_cost": 1038
     },
     {
       "id": "08",
-      "start": 522,
-      "end": 654,
-      "proof": "530-561",
-      "unique_frames": 65,
-      "relative_cost": 879
+      "start": 534,
+      "end": 699,
+      "proof": "534-561",
+      "unique_frames": 73,
+      "relative_cost": 895
     },
     {
       "id": "09",
-      "start": 654,
-      "end": 777,
-      "proof": "745-777",
-      "unique_frames": 63,
-      "relative_cost": 872
+      "start": 699,
+      "end": 795,
+      "proof": "745-782,794-795",
+      "unique_frames": 58,
+      "relative_cost": 884
     },
     {
       "id": "10",
-      "start": 777,
-      "end": 915,
-      "proof": "777-782,794-825",
-      "unique_frames": 70,
-      "relative_cost": 893
+      "start": 795,
+      "end": 933,
+      "proof": "795-825",
+      "unique_frames": 66,
+      "relative_cost": 912
     },
     {
       "id": "11",
-      "start": 915,
-      "end": 1020,
-      "proof": "",
-      "unique_frames": 35,
-      "relative_cost": 879
+      "start": 933,
+      "end": 1032,
+      "proof": "1018-1032",
+      "unique_frames": 43,
+      "relative_cost": 893
     },
     {
       "id": "12",
-      "start": 1020,
-      "end": 1320,
-      "proof": "1132-1195",
-      "unique_frames": 142,
-      "relative_cost": 894
+      "start": 1032,
+      "end": 1299,
+      "proof": "1032-1045,1132-1195",
+      "unique_frames": 139,
+      "relative_cost": 892
     },
     {
       "id": "13",
-      "start": 1320,
+      "start": 1299,
       "end": 1599,
       "proof": "1591-1599",
-      "unique_frames": 99,
-      "relative_cost": 861
+      "unique_frames": 106,
+      "relative_cost": 901
     },
     {
       "id": "14",
       "start": 1599,
-      "end": 1671,
+      "end": 1668,
       "proof": "1599-1630",
-      "unique_frames": 44,
-      "relative_cost": 903
+      "unique_frames": 43,
+      "relative_cost": 883
     },
     {
       "id": "15",
-      "start": 1671,
+      "start": 1668,
       "end": 1800,
       "proof": "",
-      "unique_frames": 43,
-      "relative_cost": 883
+      "unique_frames": 44,
+      "relative_cost": 903
     }
   ],
   "ep01_acting_review_addendum": {
@@ -283,5 +287,15 @@
     ],
     "additional_unique_frames": 51,
     "qa": "Check whole body support, intentional acceleration, readable hand/prop result, framing and approach/release; no forced punches or invented action copied from EP01."
+  },
+  "hero_sky_continuity_addendum": {
+    "reason": "Actual proof F1015–1030 exposed crew disappearing at F1021 with the apron still visible. Source fix retains settled world-space poses until natural camera exit; separate integration revision e55f2a720808211ff36c71f653bf0c6aac298801, not rendered yet.",
+    "range": [
+      1018,
+      1045
+    ],
+    "additional_unique_frames": 18,
+    "qa": "Check visible crew across shot boundary, natural lower-edge exit, ground-cloud/sky/skyline transition including F1039, and plume continuity. No separate duplicate render; keep actual proof provenance distinct from integration source.",
+    "sky_weight_basis": "Four new 1440 native stills 14.4599,7.765,7.5694,8.5519 sec; median 8.15845 rounded 8.16. Relative weight, not ETA."
   }
 }
