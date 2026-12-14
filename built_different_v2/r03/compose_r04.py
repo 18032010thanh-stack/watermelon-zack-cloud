@@ -50,7 +50,10 @@ for f in rep.rglob("shard_manifest.json"):
 assert sorted(f for s,e in replacements for f in range(s,e))==list(range(90,210))
 cue_doc=json.loads(pathlib.Path(a.cues).read_text())
 cues={c["scene"]:c for c in cue_doc["cues"]}
-layers={};selected={}
+# Screen-space compositor corrections measured on actual R04 sample frames.
+# Keep the original Blender-rendered glyphs and per-frame reveal intact.
+placement_offsets={"BD02":(-176,-16),"BD03":(0,32)}
+layers={};layer_offsets={};selected={}
 for f in speech.rglob("dialogue_receipt.json"):
     d=json.loads(f.read_text());scene=d["scene"]
     assert d["status"]=="BLENDER_TRANSPARENT_SPEECH_LAYER_QA_ONLY" and d["cue"]==cues[scene]
@@ -68,7 +71,12 @@ for scene,(attempt,f,d) in selected.items():
         i=item["frame"];png=f.parent/item["file"];b=png.read_bytes()
         assert i not in layers and hashlib.sha256(b).hexdigest()==item["sha256"]
         assert b[:8]==b"\x89PNG\r\n\x1a\n" and struct.unpack(">II",b[16:24])==(1440,2560) and b[25]==6
-        layers[i]=png.resolve()
+        dx,dy=placement_offsets.get(scene,(0,0))
+        left=item["left_x"]+dx/1440
+        bottom=item["text_bottom_y"]-dy/2560
+        assert left>=.04 and left+item["width_fraction"]<=.96,(scene,i,"text horizontal safety")
+        assert bottom>=item["anchor_top_y"]+.006 and bottom<.80,(scene,i,"text vertical safety")
+        layers[i]=png.resolve();layer_offsets[i]=(dx,dy)
 # Only split at existing verified keyframe-aligned shard boundaries.
 # Merge consecutive untouched ranges to avoid processing hundreds of files.
 ranges=[]
@@ -102,9 +110,12 @@ with tempfile.TemporaryDirectory(prefix="r04-patch-") as tmp:
             for f in range(s,e):
                 (seq/f"alpha_{f:04d}.png").symlink_to(layers.get(f,blank))
             dst=root/f"patched_{i:04d}.mp4"
-            ff(["-i",src,"-framerate","30","-start_number",str(s),"-i",seq/"alpha_%04d.png",
-                "-filter_complex","[0:v][1:v]overlay=0:0:format=yuv420:alpha=straight,format=yuv420p[out]",
-                "-map","[out]","-frames:v",str(e-s),"-an","-c:v","libx264","-preset","medium",
+            offsets={layer_offsets[f] for f in range(s,e) if f in layer_offsets}
+            assert len(offsets)==1
+            dx,dy=offsets.pop()
+            ff(["-threads","4","-i",src,"-framerate","30","-start_number",str(s),"-i",seq/"alpha_%04d.png",
+                "-filter_complex_threads","2","-filter_complex",f"[0:v][1:v]overlay={dx}:{dy}:format=yuv420:alpha=straight,format=yuv420p[out]",
+                "-map","[out]","-frames:v",str(e-s),"-an","-c:v","libx264","-threads","4","-preset","medium",
                 "-crf","10","-profile:v","high","-pix_fmt","yuv420p","-bf","0","-g","60","-keyint_min","60",
                 "-sc_threshold","0","-video_track_timescale","90000","-movflags","+faststart",dst])
             shutil.rmtree(seq)
@@ -128,6 +139,7 @@ with tempfile.TemporaryDirectory(prefix="r04-patch-") as tmp:
             "max_pts_error_seconds":maxerr,"replaced_bd02_frames":120,"speech_frames":len(layers),
             "unchanged_decoded_frames_verified":len(unchanged),"ranges":records,
             "composition_note":"Only speech-bearing intervals receive a high-quality CRF10 encode. Unchanged intervals are copied and decoded-frame hashes are compared.",
+            "speech_placement_offsets_px":placement_offsets,
             "remaining_gates":["review new BD02 and speech against the reference","continuous final visual review","private music mux and audio QA"]}
     out.with_suffix(".json").write_text(json.dumps(result,indent=2)+"\n")
     print(json.dumps({k:v for k,v in result.items() if k!="ranges"},indent=2))
