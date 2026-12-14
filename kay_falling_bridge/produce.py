@@ -31,9 +31,9 @@ HEAD_Y=[
 [111,110,96,113,105,120,117,120,115,116,223,114,109,118,145,129,142,111,116,107,112,116,121,118,120,108,106,111,98,99,75,78,61,64,86,81],
 [121,131,120,135,128,147,141,141,145,136,125,83,63,72,101,82,107,152,190,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200]]
 HEAD_R=[
-[16.8,16,15.2,15,15,15,15,15,15,15,15,15,15,15,15,19,19,19,22,9.5,8.5,14,11,11,25,25,28,22,18,10.5,10.5,10.5,10.5,10.5,10.5,10.5],
+[16.8,16,15.2,15,15,15,15,15,15,15,15,15,15,15,15,19,19,19,22,9.5,8.5,14,11,11,25,25,28,22,20,18.2,18.0,18.0,18.0,18.0,18.0,18.0],
 [17.2,16,15,15,15,15,25,20,20,20,15,15,15,15,15,19,18,15,15,15,15,15,15,15,15,15,15,15,25,25,26,25,15,13,13,13],
-[16.8,17.2,16.6,16.4,16.8,16.8,16.2,16.4,16.6,16.4,19.6,16.4,16,16.2,16.5,16.2,16.4,16.2,16.4,16,16.2,16.4,16.4,16.8,16.8,16.4,16.6,16.6,16.8,16.8,22.6,26,27.8,27.4,17.6,16.8],
+[16.8,17.2,16.6,16.4,16.8,16.8,16.2,16.4,16.6,16.4,19.6,16.4,16,16.2,16.5,16.2,16.4,16.2,16.4,16,16.2,16.4,16.4,16.8,16.8,16.4,16.6,16.6,16.8,16.8,22.6,26,27.8,27.4,18.2,17.8],
 [16.8,15.8,14.8,14.8,14.6,14.8,15,15,15,14.8,14.6,22.8,24,24,23,22,22,23,22,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15]]
 DOTS=[
 [116,166,216,266,316,366,416,466,516,565,616,666,716,765,815,865,915,961,956,952,1000,1013,1012,1014,1015,1016,1016,1015,1016,1016,1015,1016,1015,1016,1015,1016],
@@ -148,13 +148,18 @@ def climb(t):
         p[side+'_leg']=(h,k,an,an+V(8,0))
     return p
 END_KEYS=[
-[(23.18,END+12),(23.5,END+90),(23.9,END+210),(25.7,END+210),(26.2,END+236),(26.6,END+268),(27.1,END+315),(27.45,END+400),(27.95,END+650),(28.9,END+778),(35.6,END+778)],
+[(23.18,END+12),(23.5,END+75),(23.9,END+148),(25.7,END+148),(26.2,END+166),(26.6,END+175),(27.1,END+187),(27.45,END+199),(27.70,END+210),(28.2,END+285),(28.55,END+350),(29.35,END+407),(35.6,END+407)],
 [(26.8,END-250),(27.25,END+5),(27.9,END+210),(28.9,END+210),(29.4,END+235),(30.1,END+265),(30.6,END+340),(31.2,END+570),(32.3,END+790),(35.6,END+790)],
-[(28.7,END-220),(29.2,END+35),(29.9,END+205),(32.8,END+205),(33.25,END+205),(33.8,END+365),(34.65,END+785),(35.6,END+785)]]
+[(28.7,END-220),(29.2,END+35),(29.9,END+155),(32.8,END+155),(33.25,END+155),(33.8,END+257),(34.65,END+414),(35.6,END+414)]]
 CONTACTS=[(23.9,25.7,26.2,27.15),(27.9,28.9,29.4,30.6),(29.9,31.1,31.5,33.25)]
 def end_pose(i,t):
     x=keys(END_KEYS[i],t,1);a,b,c,d=CONTACTS[i]
     p=standing(x,lean=(7,13,2)[i],floor=deck(x))
+    # Match the relaxed asymmetric stance, not two identical triangular legs.
+    if i in (0,2) and t>=(29.35 if i==0 else 34.65):
+        p=grounded(make_pose(V(x,0),87 if i==0 else 93,90,[(-48,-129),(-84,-96)],[(-111,-65),(-92,-87)]),0)
+        if i==2:aim_arm(p,'near',p['hip']+V(-12,16),-1)
+        return p
     if t<a:
         return gait(i,t,x,walk=True,carry=i==2)
     if t<d:
@@ -162,17 +167,20 @@ def end_pose(i,t):
             wave=math.sin((t-c)*math.tau*2.7)
             force=win(t,b,c,d-.15,d)
             p=standing(x,lean=8+26*force,floor=0)
-            aim_arm(p,'near',V(END+310+9*wave,144+36*force),-1)
+            aim_arm(p,'near',V(END+(223 if i==0 else 310)+9*wave,144+36*force),-1)
             aim_arm(p,'far',p['shoulder']+V(40+24*wave*force,-25+20*force),1)
         else:
             give=win(t,31.0,31.7,33.0,33.25)
-            aim_arm(p,'near',mix(p['hip']+V(-10,22),V(END+302,135),give),-1)
+            aim_arm(p,'near',mix(p['hip']+V(-10,22),V(END+213,135),give),-1)
             aim_arm(p,'far',p['shoulder']+V(30,-51),1)
         return p
-    if i==0 and 27.45<=t<=27.95:
-        u=(t-27.45)/.5;return fall_pose(x,96+142*math.sin(math.pi*u),t,70)
-    if x<END+755:
-        return gait(i,t,x,walk=True,carry=i==2 and t<33.25)
+    if i==0 and 27.70<=t<=28.55:
+        u=(t-27.70)/.85
+        j=grounded(make_pose(V(x,0),80,87,[(-60,-140),(-142,-69)],[(-111,-54),(-78,-95)]),0)
+        j=translate(j,V(0,146*math.sin(math.pi*u)))
+        return pose_blend(gait(i,t,x,walk=True),j,smooth(min(u,1-u)/.16))
+    if x<END+(400 if i in (0,2) else 755):
+        return gait(i,t,x,walk=True,carry=i==2)
     if i==1: p=standing(x,lean=22,floor=0)
     return p
 def character(i,t):
@@ -216,11 +224,15 @@ def character(i,t):
         if i in (0,3):aim_arm(p,'far',mix(p['far_arm'][2],hd+V(-31,15),bird*.85),1)
     return p
 def guard_pose(i,t):
-    x=END+323.;p=standing(x,face=-1,lean=-2.,floor=0)
+    x=END+(232. if i in (0,2) else 323.);p=standing(x,face=-1,lean=-2.,floor=0)
+    if i==0 and t>=26.78:
+        # Guard is knocked away from the platform and falls out of view, rather than remaining under the gate.
+        q=t-26.78
+        return fall_pose(x-365*q,78+320*q-440*q*q,t,98+130*smooth(q/.9))
     if i==3:return p
     a,b,c,d=CONTACTS[i]
     if a-.15<=t<d:
-        aim_arm(p,'near',V(END+246,205 if i<2 else 136),1)
+        aim_arm(p,'near',V(END+(158 if i in (0,2) else 246),205 if i<2 else 136),1)
         if i<2 and t>=b:
             aim_arm(p,'far',p['shoulder']+V(-35,8+40*math.sin(t*15)),1)
     if i<2:
@@ -379,16 +391,19 @@ def platform(world,i):
     for j in range(16):
         x=END+rng.randrange(40,1500);y=-rng.randrange(25,500)
         seg('rock_fissure_'+str(j),(x,y),(x+rng.randrange(18,90),y+rng.randrange(-15,5)),1.3,'#181923',1.5,world)
-    gx=END+557;box('barrier_post',gx-6,0,12,144,'#50515C',3.1,world)
-    box('barrier_post_shadow',gx+2,0,4,144,'#33343F',3.15,world)
-    gate=empty('CTL_barrier_hinge',world,(gx,141,0))
-    box('barrier_arm_dark',-172,-7,172,14,'#20222B',7,gate)
-    for j in range(8):box('barrier_stripe_'+str(j),-170+j*21, -5,21,10,'#ECE9E7' if j%2 else '#C52B39',7.1,gate)
+    gx=END+(302 if i in (0,2) else 557);gh=110 if i in (0,2) else 141;arm=126 if i in (0,2) else 172
+    box('barrier_post',gx-6,0,12,gh+3,'#50515C',3.1,world)
+    box('barrier_post_shadow',gx+2,0,4,gh+3,'#33343F',3.15,world)
+    gate=empty('CTL_barrier_hinge',world,(gx,gh,0))
+    box('barrier_arm_dark',-arm,-7,arm,14,'#20222B',7,gate)
+    for j in range(8):box('barrier_stripe_'+str(j),-arm+2+j*(arm-4)/8,-5,(arm-4)/8,10,'#ECE9E7' if j%2 else '#C52B39',7.1,gate)
     circle('barrier_pivot',0,0,7,'#30333D',7.2,gate)
-    lx=END+700;box('lamp_pole',lx-4,0,8,270,'#42424A',3,world)
-    lamp=glow('warm_lamp_radial',95,'#645037','#121526',.8,world);lamp.location.x=lx;lamp.location.y=266
-    circle('lamp_bulb',lx,266,5.5,'#FFE5A4',4,world)
-    bx=END+795;box('sensor_post',bx-5,0,10,175,'#3B3B46',3,world);circle('sensor_red',bx,175,6.3,'#F44846',4,world)
+    lx=END+(352 if i in (0,2) else 700);lh=182 if i in (0,2) else 266
+    box('lamp_pole',lx-4,0,8,lh+4,'#42424A',3,world)
+    lamp=glow('warm_lamp_radial',95,'#645037','#121526',.8,world);lamp.location.x=lx;lamp.location.y=lh
+    circle('lamp_bulb',lx,lh,5.5,'#FFE5A4',4,world)
+    bx=END+(435 if i in (0,2) else 795);sh=115 if i in (0,2) else 175
+    box('sensor_post',bx-5,0,10,sh,'#3B3B46',3,world);circle('sensor_red',bx,sh,6.3,'#F44846',4,world)
     return gate
 def guard_hat(rig):
     cap=empty('GUARD_cap',rig.head,(0,0,0));cap.rotation_euler.z=-math.pi/2
@@ -451,12 +466,12 @@ def ui(i):
     hot=box('collapse_front_tick',-2,-6,4,12,'#FFD2AB',24);hot.location.y=16
     boxes=[]
     for j,(a,b,msg) in enumerate(dialogue(i)):
-        height=34 if '\n' in msg else 20
-        ob=label('dialogue_%02d'%j,msg,0,0,height,'#F1EFEB',32,maxw=375)
+        height=(56 if '\n' in msg else 32) if i in (0,2) and a>=23 else (34 if '\n' in msg else 20)
+        ob=label('dialogue_%02d'%j,msg,0,0,height,'#F1EFEB',32,maxw=420)
         vis(ob,False,0);vis(ob,True,round(a*FPS));vis(ob,False,min(N-1,round(b*FPS)))
         boxes.append((a,b,ob))
     return bar,d,hot,boxes
-def lane(i,out):
+def lane(i,out,first=0,last=N-1):
     s=cfg(H);background();world=empty('WORLD_lane_%d'%i)
     spans,debris=bridge(i,world);animate_bridge(i,spans,debris);gate=platform(world,i)
     rig=CalibratedRig(NAMES[i],COLORS[i],{'scale':1.,'dimensions':D},V(0,0));rig.root.parent=world
@@ -504,11 +519,12 @@ def lane(i,out):
         if i==3 and t>19.2:loc(rig.root,-30000,-30000,n)
         if bag:
             if t<10.08:pos=V(path(2,10.08)+18,deck(path(2,10.08))+19)
-            elif t<33.1:pos=p['near_arm'][2]-V(0,20)
-            else:pos=gp['near_arm'][2]-V(0,20)
+            else:pos=p['near_arm'][2]-V(0,20)
             loc(bag,pos.x,pos.y,n);rot(bag,.11*math.sin(t*13)*win(t,10.1,10.5,29.5,30),n)
-        theta=-rad(83)*smooth((t-33.15)/.5) if i==2 else rad(65)*smooth((t-30.1)/.55) if i==1 else 0.
-        rot(gate,theta,n);bird_pose(flock,p,i,t,n)
+        theta=rad(78)*smooth((t-33.15)/.5) if i==2 else rad(65)*smooth((t-30.1)/.55) if i==1 else rad(78)*smooth((t-28.45)/.45) if i==0 else 0.
+        rot(gate,theta,n)
+        if i==0:scale(gate,1-.62*smooth((t-28.45)/.45),1,n)
+        bird_pose(flock,p,i,t,n)
         bar.scale.x=max(.001,front(i,t)-64);key(bar,'scale',0,n);loc(d,dot(i,t),16,n);loc(hot,front(i,t),16,n)
         for a,b,ob in messages:
             if a-.1<=t<=b+.1:
@@ -517,7 +533,7 @@ def lane(i,out):
         for j,o in enumerate(rings):
             center=(26.5 if i==0 else 29.7)+j*.19;age=t-center
             u=clamp(age/.37);v=.3+u*2.8
-            loc(o,END+282+15*j,134+10*j,n);scale(o,v,v,n);rot(o,age*7+j*.4,n)
+            loc(o,END+(206 if i==0 else 282)+15*j,134+10*j,n);scale(o,v,v,n);rot(o,age*7+j*.4,n)
             if not 0<=age<.37:loc(o,-20000,-20000,n)
         if n%60==0:samples.append({'frame':n,'head_world':[float(p['head'].x),float(p['head'].y)],'camera_screen_target':[sx,sy,sc],'collapse':front(i,t),'dot':dot(i,t)})
     for r in (rig,guard):
@@ -541,13 +557,13 @@ def lane(i,out):
                     maxlen=max(maxlen,abs((xy(pre+side+'_'+a)-xy(pre+side+'_'+b)).length/sc-L))
     assert maxlen<.15,maxlen
     rec={'reference':'user provided Falling Bridge','lane':i,'name':NAMES[i],'frames':N,'fps':FPS,'resolution':[W,H],
-         'blend_sha256':hashlib.sha256(blend.read_bytes()).hexdigest(),'objects':len(bpy.data.objects),
+         'blend_sha256':hashlib.sha256(blend.read_bytes()).hexdigest(),'objects':len(bpy.data.objects),'first':first,'last':last,
          'planar_only':True,'no_reference_images':True,'max_sampled_limb_length_error_world':maxlen,'samples':samples}
     (out/'receipt.json').write_text(json.dumps(rec,indent=2))
     risk=[0,240,360,420,600,900,1020,1080,1200,1320,1440,1560,1620,1680,1800,1920,2040,2100,2135]
     frames=out/'frames';frames.mkdir(exist_ok=True)
-    risk=set(risk)
-    for n in sorted(risk)+[j for j in range(N) if j not in risk]:
+    risk={n for n in risk if first<=n<=last}|{first,last}
+    for n in sorted(risk)+[j for j in range(first,last+1) if j not in risk]:
         s.frame_set(n+1);s.render.filepath=str(frames/f'{n:06d}.png');bpy.ops.render.render(write_still=True)
         if n%60==0:print('LANE',i,'FRAME',n,flush=True)
 def titles(out):
@@ -562,9 +578,10 @@ def titles(out):
     s=cfg(162);gradient('footer_background',W,162,'#030303','#08070D',0)
     as_vertex_colors();s.render.filepath=str(out/'footer.png');bpy.ops.render.render(write_still=True)
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--lane',type=int,required=True);ap.add_argument('--out',required=True)
+    ap=argparse.ArgumentParser();ap.add_argument('--lane',type=int,required=True);ap.add_argument('--out',required=True);ap.add_argument('--first',type=int,default=0);ap.add_argument('--last',type=int,default=N-1)
     a=ap.parse_args(sys.argv[sys.argv.index('--')+1:]);out=Path(a.out).resolve();out.mkdir(parents=True,exist_ok=True)
     bpy.context.preferences.edit.keyframe_new_interpolation_type='LINEAR'
-    if a.lane==0:titles(out)
-    lane(a.lane,out)
+    assert 0<=a.first<=a.last<N
+    if a.lane==0 and a.first==0:titles(out)
+    lane(a.lane,out,a.first,a.last)
 if __name__=='__main__':main()

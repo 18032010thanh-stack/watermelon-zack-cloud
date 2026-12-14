@@ -1,8 +1,5 @@
 name: Kay native Falling Bridge production
 on:
-  push:
-    branches: [kay-falling-bridge-native-20261214]
-    paths: ['kay_falling_bridge/**', '.github/workflows/kay-falling-bridge-native.yml']
   workflow_dispatch:
 permissions:
   contents: read
