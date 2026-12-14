@@ -61,7 +61,7 @@ def camera_b(f):
     lift=GROUND-18-state["nozzle"][1]
     # Native body occupies ~56% of the initial frame. Fit the whole active
     # column and ground-cloud history as the accelerating rocket climbs.
-    z0=lerp(1.045,1.12,smooth((f-841)/41))
+    z0=lerp(1.045,1.105,smooth((f-841)/41))
     z=z0/(1+(lift/2150.)**1.4*3.05)**.74
     z=min(z,865/(ROCKET_LENGTH*HERO_SCALE+lift+8))
     gy=lerp(993,1034,smooth(lift/1450))
