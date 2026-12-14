@@ -1,0 +1,192 @@
+{
+  "status": "R07_INTEGRATED_PREVIEW_DISPATCHED_NOT_FINAL",
+  "R06B": {
+    "run": 49225137433,
+    "source": "6584c640ed3381ac7960285cb5d1e356710e1b29",
+    "all_four_jobs_success": true,
+    "native_ids": [
+      16723788627,
+      16723694700,
+      16724698637,
+      16722719210
+    ],
+    "motion_ids": [
+      16725226121,
+      16724823374,
+      16725915111,
+      16723883254
+    ],
+    "native_frames": 15,
+    "motion_frames": 135,
+    "motion_intervals": [
+      [
+        284,
+        311
+      ],
+      [
+        311,
+        339
+      ],
+      [
+        882,
+        942
+      ],
+      [
+        1001,
+        1021
+      ]
+    ],
+    "control_audit": {
+      "frames": 345,
+      "limbs_checked": 2760,
+      "hand_targets": 1380,
+      "max_hand_error": 0,
+      "hero_height_fraction_min_max": [
+        0.5448858593749999,
+        0.576171171875
+      ],
+      "min_rocket_screen_margin": 159.04885693058594
+    },
+    "verified": "All eight artifacts downloaded; source receipt, native PNG checksums and dimensions, motion MP4 SHA, 135 decoded frames and exact 30fps PTS verified. Actual native/motion boards visually inspected against reference. Native setup+render time 21.82–55.59s on critical frames.",
+    "visual": "Better white/amber blast behind readable foreground character, actual debris, procedural smoke shading, flame and reflection. Still below reference industrial detail, cinematic lighting, broad smoke shape and acting. No final approval.",
+    "local_previews": [
+      {
+        "name": "R06B_EXPLOSION_30FPS.mp4",
+        "frames": 55,
+        "sha256": "326c54b6629773e228149c37249c50a53180202e4c70d8a7e0722a00c42aa5cc"
+      },
+      {
+        "name": "R06B_LAUNCH_30FPS.mp4",
+        "frames": 60,
+        "sha256": "fee0d736a571714c9dd25947753ca8b75dfba8fe30d6b1b512336c9f9f920dca"
+      }
+    ]
+  },
+  "R07": {
+    "run": 49233540757,
+    "source": "c73bca44094844a01f21eeabb149f56ae92f3ded",
+    "full_story_blob": "b279c3e49d1459803f1c6148f324954c8ed26bfb",
+    "status": "Configure queued; no visual artifacts yet.",
+    "timeline": [
+      [
+        "SETUP",
+        0,
+        118
+      ],
+      [
+        "FLIGHT01",
+        118,
+        294
+      ],
+      [
+        "LOSS01",
+        294,
+        339
+      ],
+      [
+        "REPAIR01",
+        339,
+        365
+      ],
+      [
+        "FLIGHT02",
+        365,
+        530
+      ],
+      [
+        "REPAIR02",
+        530,
+        561
+      ],
+      [
+        "FLIGHT03",
+        561,
+        745
+      ],
+      [
+        "REPAIR03",
+        745,
+        782
+      ],
+      [
+        "CONSOLE",
+        782,
+        841
+      ],
+      [
+        "HERO_REVEAL",
+        841,
+        882
+      ],
+      [
+        "HERO_ASCENT",
+        882,
+        1021
+      ],
+      [
+        "HERO_SKY",
+        1021,
+        1115
+      ],
+      [
+        "SEPARATION",
+        1115,
+        1336
+      ],
+      [
+        "ORBIT",
+        1336,
+        1558
+      ],
+      [
+        "PAYOFF",
+        1558,
+        1800
+      ]
+    ],
+    "decisions": [
+      "Integrate R06B as artistic candidate throughout all 1800 frames, no additional isolated revision loop.",
+      "Added actual first repair at 339–364 and compressed second-flight montage into 365–529. Main fourth launch remains frame882. All other later cuts preserved.",
+      "Same native painted rocket template for all full/lower/upper shell geometry; stage splits at shared -306 local y; original 2D rig and legacy console/high-five retained.",
+      "Practical floodlights, cart, pipes, depth and attenuation, dissipating first arc, upper sky camera handoff, hero smoke broadening. Historical scenes symbolic, no fabricated large fireball in flights2/3.",
+      "Cull completely invisible mesh groups or procedural cards; do not sacrifice visible art quality."
+    ],
+    "preview": {
+      "native_stills": 24,
+      "width": 1440,
+      "height": 2560,
+      "samples": 16,
+      "timeline_samples": 600,
+      "preview_width": 540,
+      "preview_height": 960,
+      "preview_fps": 10,
+      "duration": 60,
+      "transition_proofs": [
+        {
+          "start": 410,
+          "end": 440,
+          "fps": 30
+        },
+        {
+          "start": 1050,
+          "end": 1074,
+          "fps": 30
+        }
+      ],
+      "unique_low_resolution_frames": 636,
+      "max_parallel": 12
+    },
+    "full_release_created": false
+  },
+  "remaining": [
+    "Configure must pass actual all-frame controller audit (including actual new camera bounds, console clearance and high-five). If it fails fix exact issue before render, do not bypass.",
+    "Retrieve native frames as each artifact exists; inspect integrated visuals, especially shell stage split, first setup to lift, actual three repair poses, upper-sky camera and new practical lights. Download full 60s preview and two actual 30fps transition clips.",
+    "Only after visual and motion proof choose measured-cost final native shards. R07 native per-frame cost is higher than R05. Reuse valid outputs and avoid duplicate renders; full master must use single locked revision.",
+    "Private mux user supplied Fearless Funk exact SHA4f0d3a67682563bcb50661287a13e069b9393f531e062826f55918247ff5c8aa, 0–60s gain -8.54dB .18s fade, AAC320. Do not upload track to public repo. Full 1800 native frames exact 30fps PTS and visual/audio QA before final."
+  ],
+  "restrictions": [
+    "Blender native planar 2.5D, no QMS2, source image textures or AI imagery",
+    "All render on GitHub standard runners; no unnecessary repo or paid runners",
+    "R05 rejected, keep R06/R06B evidence untouched"
+  ]
+}
