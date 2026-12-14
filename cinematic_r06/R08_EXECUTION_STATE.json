@@ -816,7 +816,16 @@
           "New continuously shaded planar Earth, no images.",
           "Separate payoff silhouettes, distinct delayed poses and exact brief hand contact; release before recoil."
         ],
-        "full_release": false
+        "full_release": false,
+        "latest_jobs": [
+          {
+            "name": "configure",
+            "id": 151522488687,
+            "status": "queued",
+            "conclusion": null
+          }
+        ],
+        "latest_artifacts": []
       }
     }
   },
@@ -836,8 +845,8 @@
     "During runner activity, use actual independent work on THE BRIDGE; no competing episode render."
   ],
   "blockers": [
-    "Corrected R08 workflow queued at latest verified dispatch; no new runtime or render evidence yet. Original completed proof still below artistic standard.",
-    "Next episode provisional topic and music unselected; no episode video yet."
+    "R08 corrected gate [{\"name\":\"configure\",\"status\":\"queued\",\"conclusion\":null}]. Original proof complete, corrected visual gate not yet passed.",
+    "THE BRIDGE authored state exists and independent arithmetic passes; actual Python/Blender integration and visual art not yet verified. Audio unselected."
   ],
   "decisions": [
     "Preserve 60s/F882 and existing branch; no new repo.",
@@ -859,7 +868,7 @@
     "branch": "episode-next-the-bridge-20261214",
     "source": "episode_next/direction.json",
     "commit": "5db6ef256096b93cf8adeb1b1614ba9b0f29e10a",
-    "status": "ORIGINAL_DIRECTION_DATA_STARTED_NOT_RENDERED",
+    "status": "AUTHORED_BLOCKING_AND_STATE_MODULE_IMPLEMENTED_INDEPENDENT_MATH_PASS_RUNTIME_PENDING",
     "frames": 1080,
     "fps": 30,
     "shots": 9,
@@ -867,6 +876,29 @@
     "camera_keys": 37,
     "events": 13,
     "audio": "not selected",
-    "decision": "No next episode subject or reference supplied. Chose a reversible fictional working concept; same existing repo separate branch. No new render."
+    "decision": "No next episode subject or reference supplied. Chose a reversible fictional working concept; same existing repo separate branch. No new render.",
+    "blocking": {
+      "path": "episode_next/blocking.json",
+      "commit": "e1943ee5471b75d24d473a9b666f65e02998c440"
+    },
+    "state_module": {
+      "path": "episode_next/bridge_state.py",
+      "commit": "ecc2d38affb389090e602e1ebdcdab8359240af3"
+    },
+    "independent_check": {
+      "frames": 1080,
+      "foot_support_checks": 3696,
+      "hard_hand_contacts": 244,
+      "max_arm_units": 35.845354261768385,
+      "max_leg_units": 50.695410111723874,
+      "highfive_head_clearance": 36.768793962114806,
+      "violations": 0,
+      "scope": "Independent JS arithmetic over exact authored direction/blocking and fixed-length rig reach equations; actual Python integrated IK and Blender visual render not yet executed."
+    },
+    "next": [
+      "Run actual bridge_state.audit() using retained planar IK, fix exact errors if any.",
+      "Develop native painted gorge, deck/bridge artwork and prop geometry from state; choose music only when rights-cleared and topic confirmed or provisionally retained.",
+      "Do not launch competing EP render while R08 corrected gate requires runners."
+    ]
   }
 }
