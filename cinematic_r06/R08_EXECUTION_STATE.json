@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "PLAN_LOCKED_NOT_IMPLEMENTED",
+  "status": "DIRECTION_LOCKED_CORE_C_IMPLEMENTATION_STARTED_NOT_RENDERED",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -22,43 +22,59 @@
     "hero_ignition_frame": 882,
     "method": "Native Blender 2D/2.5D on GitHub, no QMS2 or AI imagery"
   },
-  "current_phase": "A",
+  "current_phase": "C",
   "tasks": {
     "A01": {
-      "status": "VERIFIED_SNAPSHOT"
+      "status": "DONE",
+      "evidence": "Current R07 run/job/artifact snapshot checked in this turn."
     },
     "A02": {
-      "status": "PENDING"
+      "status": "VERIFIED_AVAILABLE_PARTIAL_R07",
+      "evidence": "4/12 ranges reviewed, 150 new sample frames + 24 exact contiguous frames + 7 native images; receipts SHA and PTS/decode checked. Other R07 ranges remain pending."
     },
     "A03": {
-      "status": "PENDING"
+      "status": "DONE",
+      "evidence": "Actual source/media bytes verified against manifest, locked exact reusable blobs."
     },
     "A04": {
-      "status": "PENDING"
+      "status": "DONE_FOR_DIRECTION_WITH_PENDING_R07_REVIEW",
+      "evidence": "Keep/fix/replace recorded in R08_ASSET_AND_VISUAL_AUDIT.json. New R07 artifacts require supplemental review."
     },
     "B01": {
-      "status": "PENDING"
+      "status": "DONE_DIRECTION_DATA",
+      "evidence": "17 half-open ranges exactly 1800 frames; 20 event predicates and cue targets"
     },
     "B02": {
-      "status": "PENDING"
+      "status": "DONE_DIRECTION_DATA",
+      "evidence": "39 named authored poses and 85 pose marks; nominal arm-reach constraints checked"
     },
     "B03": {
-      "status": "PENDING"
+      "status": "DONE_DIRECTION_DATA",
+      "evidence": "77 camera marks with anchor and desired screen position, safety-fit controller"
     },
     "B04": {
-      "status": "PENDING"
+      "status": "DONE_DIRECTION_DATA",
+      "evidence": "Art palette, visual hierarchy, depth coefficients, reflection targets locked"
     },
     "B05": {
-      "status": "PENDING"
+      "status": "DONE_DIRECTION_DATA",
+      "evidence": "caption_for requires actual visible condition plus cue; event data locked"
     },
     "C01": {
-      "status": "PENDING"
+      "status": "IMPLEMENTED_MODULES_NOT_INTEGRATED",
+      "files": [
+        "cinematic_r06/r08_actor.py",
+        "cinematic_r06/r08_repairs.py"
+      ],
+      "evidence": "Authored joint solve with same fixed IK, explicit support-foot tracks, real anchor constraints, three distinct prop actions. Independent arithmetic check of 1263 designed actor states / 137 hard contacts, max arm 36.3865/37, max leg 50.4809/51, zero reach violations after moving lock pivot by 5 units. Not Python/Blender runtime verification; not integrated or rendered."
     },
     "C02": {
-      "status": "PENDING"
+      "status": "IN_PROGRESS",
+      "evidence": "r08_direction.py camera_intent and fit_camera implemented. Need actual shot-world anchors, actor/impact handoff and source integration; verify in Python and native render."
     },
     "C03": {
-      "status": "PENDING"
+      "status": "IN_PROGRESS",
+      "evidence": "r08_actor.soft_reflect implements shortened, attenuated reflection; full art pass still pending."
     },
     "C04": {
       "status": "PENDING"
@@ -122,18 +138,13 @@
       "queued_groups": 9,
       "complete_master": false,
       "complete_ranges": [
-        [
-          450,
-          600
-        ],
-        [
-          750,
-          900
-        ],
-        [
-          1050,
-          1200
-        ]
+        "render (750, 900, 823,881,894)",
+        "render (300, 450, 324,351,429, 410-440)",
+        "render (1500, 1650, 1585)",
+        "render (450, 600, 480,543)",
+        "render (1200, 1350, 1250)",
+        "render (1050, 1200, 1092,1115,1170, 1050-1074)",
+        "render (1650, 1800, 1750,1799)"
       ],
       "artifacts": {
         "control_audit": 16725769966,
@@ -150,30 +161,213 @@
         16725769966
       ],
       "new_unreviewed": [
+        16728970471,
+        16728775190,
+        16728371962,
+        16728217712,
+        16728141941,
+        16727468594,
+        16727019692
+      ],
+      "latest_counts": {
+        "success": 7,
+        "queued": 4,
+        "in_progress": 1
+      },
+      "reviewed_ranges": [
+        [
+          450,
+          600
+        ],
+        [
+          750,
+          900
+        ],
+        [
+          1050,
+          1200
+        ],
+        [
+          1200,
+          1350
+        ]
+      ],
+      "all_artifacts": [
+        {
+          "id": 16728970471,
+          "name": "R07_INTEGRATED_SAMPLE_1500_ATTEMPT_1",
+          "size": 1264414,
+          "expired": false
+        },
+        {
+          "id": 16728775190,
+          "name": "R07_INTEGRATED_NATIVE_1650_ATTEMPT_1",
+          "size": 2524002,
+          "expired": false
+        },
+        {
+          "id": 16728371962,
+          "name": "R07_INTEGRATED_SAMPLE_1650_ATTEMPT_1",
+          "size": 2127577,
+          "expired": false
+        },
+        {
+          "id": 16728331520,
+          "name": "R07_INTEGRATED_NATIVE_1200_ATTEMPT_1",
+          "size": 1401112,
+          "expired": false
+        },
+        {
+          "id": 16728217712,
+          "name": "R07_INTEGRATED_NATIVE_900_ATTEMPT_1",
+          "size": 4834562,
+          "expired": false
+        },
+        {
+          "id": 16728141941,
+          "name": "R07_INTEGRATED_NATIVE_300_ATTEMPT_1",
+          "size": 6716645,
+          "expired": false
+        },
+        {
+          "id": 16728035668,
+          "name": "R07_INTEGRATED_SAMPLE_1050_ATTEMPT_1",
+          "size": 386913,
+          "expired": false
+        },
+        {
+          "id": 16727817370,
+          "name": "R07_INTEGRATED_NATIVE_1050_ATTEMPT_1",
+          "size": 1777909,
+          "expired": false
+        },
+        {
+          "id": 16727792342,
+          "name": "R07_INTEGRATED_SAMPLE_1200_ATTEMPT_1",
+          "size": 145967,
+          "expired": false
+        },
+        {
+          "id": 16727590673,
+          "name": "R07_INTEGRATED_SAMPLE_750_ATTEMPT_1",
+          "size": 1126351,
+          "expired": false
+        },
+        {
+          "id": 16727468594,
+          "name": "R07_INTEGRATED_SAMPLE_300_ATTEMPT_1",
+          "size": 2575703,
+          "expired": false
+        },
+        {
+          "id": 16727019692,
+          "name": "R07_INTEGRATED_NATIVE_1500_ATTEMPT_1",
+          "size": 2554722,
+          "expired": false
+        },
+        {
+          "id": 16726735697,
+          "name": "R07_INTEGRATED_NATIVE_450_ATTEMPT_1",
+          "size": 4212357,
+          "expired": false
+        },
+        {
+          "id": 16725769966,
+          "name": "R07_INTEGRATED_CONTROL_AUDIT",
+          "size": 558,
+          "expired": false
+        },
+        {
+          "id": 16725614625,
+          "name": "R07_INTEGRATED_NATIVE_750_ATTEMPT_1",
+          "size": 4215698,
+          "expired": false
+        },
+        {
+          "id": 16725583711,
+          "name": "R07_INTEGRATED_SAMPLE_450_ATTEMPT_1",
+          "size": 1772332,
+          "expired": false
+        }
+      ],
+      "reviewed_artifact_ids": [
+        16725769966,
+        16726735697,
+        16725583711,
         16725614625,
         16727590673,
         16727817370,
-        16728035668
-      ]
+        16728035668,
+        16728331520,
+        16727792342
+      ],
+      "new_review": {
+        "native_frames": 7,
+        "sample_frames": 150,
+        "contiguous_frames": 24,
+        "all_video_pts_and_sha_verified": true
+      }
+    },
+    "r08": {
+      "asset_audit": {
+        "path": "cinematic_r06/R08_ASSET_AND_VISUAL_AUDIT.json",
+        "commit": "a70570745ff93267ac4b3853d36fd676944c08af"
+      },
+      "direction_data": {
+        "path": "cinematic_r06/r08_direction.json",
+        "commit": "5444696a29fa7bdb018482c6ae684aced42ba435",
+        "blob": "e3fcf59ff8b8acda166e8da00bf6a28102bf1f99",
+        "frames": 1800,
+        "shots": 17,
+        "poses": 39,
+        "pose_keys": 85,
+        "camera_keys": 77,
+        "events": 20
+      },
+      "direction_code": {
+        "path": "cinematic_r06/r08_direction.py",
+        "commit": "2990c1e24ab93ddb8334405ae846048184802068"
+      },
+      "actor": {
+        "path": "cinematic_r06/r08_actor.py",
+        "commit": "66da4662b329ab50e78c596e5db30e7247096402"
+      },
+      "repairs": {
+        "path": "cinematic_r06/r08_repairs.py",
+        "commit": "0004cff12015fb5395e0334b2e2804aa7e78e58d",
+        "blob": "53759deaadbc68e0e0aeeaf5b1f8e278cd36db58"
+      },
+      "independent_numeric_check": {
+        "states": 1263,
+        "hard_contacts": 137,
+        "max_arm_units": 36.38648316343396,
+        "max_leg_units": 50.48091223422966,
+        "errors": 0,
+        "corrected": "R08 repair3 F766–771 overreach, shifted pivot x302→297; rechecked all tested states",
+        "scope": "JS arithmetic using exact direction data and pose/contact equations; actual Python/Blender execution still pending."
+      }
     }
   },
   "gates": {
-    "A": "PENDING",
-    "B": "PENDING",
-    "C": "PENDING",
+    "A": "PASS_FOR_DIRECTION_DESIGN; R07 SUPPLEMENTAL REVIEW PENDING",
+    "B": "PASS_DATA_VALIDATION_NOT_VISUAL_APPROVAL",
+    "C": "PENDING_INTEGRATION_AND_RUNTIME",
     "D": "PENDING",
     "E": "PENDING",
     "F": "PENDING",
     "G": "PENDING"
   },
   "next_tasks": [
-    "A02: retrieve and inspect actual new R07 25–30s and 35–40s artifacts; no duplicate downloads",
-    "A03: confirm exact reference/music/source manifest and reusable blobs",
-    "A04: keep/fix/replace list grounded in actual footage",
-    "B01–B05: lock director event/shot/pose/camera/art contract; do ready independent work while R07 queue remains"
+    "A02 supplemental: inspect any newly arrived R07 native/sample/transition artifacts; do not duplicate prior downloads.",
+    "C02: implement world camera anchor mapping and directed camera paths including descent-to-impact-to-actor handoff; preserve actor/prop shared projection.",
+    "C03/C04: selectively improve actual art, reflection and smoke/fire; remove high-altitude bead chain and repetitive hard glow, preserve hero scale and shared shell.",
+    "C01: integrate r08_actor and distinct r08_repairs, explicit control/console and payoff palm contacts; validate actual all-frame Python controls, including secondary performers.",
+    "C05: implement R08 integrated story in new entry without altering R07; tie failure/success captions to actual visible events, distinct flight2/3 and quicker stage split/orbit camera.",
+    "C06: run actual integrated preflight before D01 native GH render. Do not mark independent arithmetic check as real renderer result."
   ],
   "blockers": [
-    "R07 incomplete: 9/12 groups queued at plan snapshot. Do not claim complete R07 visual review or trigger another full batch."
+    "R07 still incomplete; latest render states {\"success\":7,\"queued\":4,\"in_progress\":1}. Supplemental QA available as artifacts arrive.",
+    "No R08 visual artifacts yet; new Python modules have not been runtime-validated or connected to renderer. No new full/preview batch dispatched."
   ],
   "decisions": [
     "Preserve 60s/F882 and existing branch; no new repo.",
