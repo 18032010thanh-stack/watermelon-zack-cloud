@@ -88,7 +88,7 @@ def pose(t):
             hand=(mix(622.+offset,shoulder[0]+23+(-6 if which=="near" else 6),smooth(lift/60)),FLOOR-12-lift)
         if single and which=="far":
             hand=vadd(hip,(18,-58))
-            elbow=vadd(shoulder,(-97,-75))
+            elbow=joint(shoulder,hand,125,123,-1)
         else:
             elbow=joint(shoulder,hand,125,123,1)
         p[which+"_elbow"]=elbow;p[which+"_hand"]=hand
@@ -226,9 +226,9 @@ def validate():
             a=p[which+"_ankle"];k=p[which+"_knee"]
             assert abs(math.dist(p["hip"],k)-146)<1e-5
             assert abs(math.dist(k,a)-140)<1e-5
+            assert abs(math.dist(p["shoulder"],p[which+"_elbow"])-125)<1e-5
+            assert abs(math.dist(p[which+"_elbow"],p[which+"_hand"])-123)<1e-5
             if not (which=="far" and single):
-                assert abs(math.dist(p["shoulder"],p[which+"_elbow"])-125)<1e-5
-                assert abs(math.dist(p[which+"_elbow"],p[which+"_hand"])-123)<1e-5
                 assert abs(p[which+"_hand"][1]-(FLOOR-12-lift))<1e-6
         assert math.dist(p["shoulder"],p["hip"])>193.999
         c,m=render_frame(f)
