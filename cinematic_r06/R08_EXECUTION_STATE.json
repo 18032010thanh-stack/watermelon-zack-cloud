@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "R08_D04_ART_FAIL_TARGETED_FIX_CANDIDATE_PENDING_PROOF",
+  "status": "R08_D04_TARGETED_FIX_PROOF_QUEUED",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -167,8 +167,8 @@
       "evidence": "All eight 30fps shards and complete A191+B180 decoded and inspected at actual sampled frames. A and B private music review files assembled; no claim of real-time perceptual listening. Actual full proof artistically not accepted; relevant changed ranges re-dispatched only."
     },
     "D04": {
-      "status": "FAIL_ART_REVIEW_COMPLETED_BOUNDED_FIX_CANDIDATE",
-      "evidence": "All remaining 9 artifacts reviewed; see evidence.r08.d04_takeover_review. D04 remains FAIL on art pending new bounded proof and missing exact references. Candidate source changes committed together with bounded matrix; run not yet verified."
+      "status": "FAIL_ART_TARGETED_CORRECTION_PROOF_QUEUED",
+      "evidence": "All remaining 9 artifacts reviewed; see evidence.r08.d04_takeover_review. D04 remains FAIL on art pending new bounded proof and missing exact references. Candidate source changes committed together with bounded matrix; run not yet verified. Candidate revision 60d6f74b6335775f980b34a7866bc5f2cae1b0d0; run 49305331647 confirmed queued by live branch run listing. No new visual results yet."
     },
     "E01": {
       "status": "PENDING"
@@ -1100,7 +1100,61 @@
           "Exact Done Is Better Than Perfect MP4 unavailable after two Library searches and prior-chat retrieval",
           "Exact DISCIPLINE_REPLICA_V1_REASSEMBLED.mp4 unavailable; verified representative baseline shard instead",
           "Fearless Funk original MP3 unavailable in active environment; do not publish or substitute"
-        ]
+        ],
+        "candidate": {
+          "revision": "60d6f74b6335775f980b34a7866bc5f2cae1b0d0",
+          "run_id": 49305331647,
+          "workflow": ".github/workflows/cinematic-r08-quality-gate.yml",
+          "observed_run_status": "queued",
+          "groups": 5,
+          "requested_native_frames": 27,
+          "requested_motion_frames": 122,
+          "motion_ranges": [
+            [
+              270,
+              294
+            ],
+            [
+              294,
+              328
+            ],
+            [
+              882,
+              921
+            ],
+            [
+              936,
+              961
+            ]
+          ],
+          "full_release": false,
+          "verified_output": false,
+          "source_changes": [
+            "loss artwork scale/vertical rise and floor glow",
+            "trail support ribbon and age dispersion",
+            "hero exhaust core, higher smoke lobes, attenuation",
+            "camera F282–326, recovery F311",
+            "preserve F882 and 1800-frame contract"
+          ]
+        },
+        "cost_observations": {
+          "source_revision": "5a932c011a5bf004b3798434cb115d8ae7dcffa4",
+          "source": "Measured native render_seconds in five downloaded corrected native artifacts, 1440x2560 20 samples; samples sparse, not ETA; remeasure changed source before F",
+          "median_seconds": {
+            "LOSS01": 64.7,
+            "REPAIR01": 78.94,
+            "FLIGHT01_DESCENT": 40.38,
+            "PAYOFF": 27.91,
+            "HERO_ASCENT": 20.07,
+            "SEPARATION": 5.81,
+            "ORBIT": 5.89
+          },
+          "max_seconds": {
+            "LOSS01": 75.15,
+            "REPAIR01": 86.23
+          },
+          "decision": "Avoid equal-length final shards across expensive blast/repair and cheap orbit; balance based on actual native timing after D/E, preserve standard runners."
+        }
       }
     }
   },
@@ -1114,7 +1168,7 @@
     "G": "PENDING"
   },
   "next_tasks": [
-    "Verify bounded GitHub proof triggered by workflow path change; no duplicate dispatch. Preflight all 1800 control states, then verify only changed ranges.",
+    "Retrieve new bounded proof artifacts from run 49305331647 when available; verify actual all-frame preflight, revision, receipts, hashes, frame lists, PTS and decode. Do not dispatch duplicate.",
     "Review corrected blast/trail/camera/recovery F270–327, hero F882–920/F936–960 and representative floor/sky frames. Restore exact reference MP4 and music before claiming direct reference or audio QA.",
     "If D passes, continue E integrated preview, F locked production, G final. Keep THE BRIDGE separate; no competing render."
   ],
@@ -1131,7 +1185,7 @@
     "Proof workflow gated by actual C06; eight standard runner groups, 29 stills + 371 motion frames. No speculative full 1800-frame render.",
     "D04 review: retain corrected continuity/Earth/payoff layout; targeted camera/pose transition, VFX and reflection art deltas on same R08 branch, no renderer rewrite. Bounded matrix five standard runner groups; no full run."
   ],
-  "new_render_dispatched": false,
+  "new_render_dispatched": true,
   "plan_commit": "4332baf2d1d1451f4b24af953085a026b4baf8d8",
   "execution_policy": {
     "status": "LOCKED_USER_DIRECTED",
