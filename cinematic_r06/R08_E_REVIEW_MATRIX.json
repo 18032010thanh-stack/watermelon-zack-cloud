@@ -1,12 +1,12 @@
 {
-  "status": "DORMANT_PREVIEW_MATRIX_NOT_APPROVAL",
+  "status": "E_MATRIX_READY_FOR_INTEGRATION_GATE",
   "width": 720,
   "height": 1280,
   "review_fps": 10,
   "source_fps": 30,
   "samples": 14,
   "source_lock": "Use D04 accepted candidate exact commit, not branch HEAD; no trigger until D04 art approval.",
-  "weight_basis": "Relative weights from 27 actual native still timings in run 49305331647. FLIGHT01_LIFT is inferred from neighboring native shots; separation/orbit use prior 5a932c proof timing. These are relative scheduling weights, not runtime forecasts; remeasure after accepted hero proof.",
+  "weight_basis": "Relative weights from 27 actual native still timings in run 49305331647. FLIGHT01_LIFT is inferred from neighboring native shots; separation/orbit use prior 5a932c proof timing. These are relative scheduling weights, not runtime forecasts; remeasure after accepted hero proof. Updated HERO_REVEAL (F881), HERO_ASCENT median (7 actual native stills), HERO_SKY median (4 actual native stills) from completed run 49319950427. Minimax contiguous DP plus minimum squared cost deviation at optimal peak; sample phase stays global. Not ETA.",
   "scene_weights": [
     {
       "scene": "SETUP",
@@ -78,13 +78,13 @@
       "scene": "HERO_REVEAL",
       "start": 841,
       "end": 882,
-      "weight": 18.19
+      "weight": 13.26
     },
     {
       "scene": "HERO_ASCENT",
       "start": 882,
       "end": 1021,
-      "weight": 25.11
+      "weight": 19.06
     },
     {
       "scene": "HERO_SKY",
@@ -147,34 +147,34 @@
     {
       "id": "00",
       "start": 0,
-      "end": 126,
+      "end": 129,
       "proof": "",
-      "unique_frames": 42,
-      "relative_cost": 885
+      "unique_frames": 43,
+      "relative_cost": 907
     },
     {
       "id": "01",
-      "start": 126,
-      "end": 249,
+      "start": 129,
+      "end": 252,
       "proof": "",
       "unique_frames": 41,
-      "relative_cost": 915
+      "relative_cost": 922
     },
     {
       "id": "02",
-      "start": 249,
-      "end": 312,
+      "start": 252,
+      "end": 315,
       "proof": "",
       "unique_frames": 21,
-      "relative_cost": 877
+      "relative_cost": 921
     },
     {
       "id": "03",
-      "start": 312,
+      "start": 315,
       "end": 333,
       "proof": "327-333",
-      "unique_frames": 11,
-      "relative_cost": 928
+      "unique_frames": 10,
+      "relative_cost": 855
     },
     {
       "id": "04",
@@ -203,74 +203,74 @@
     {
       "id": "07",
       "start": 360,
-      "end": 534,
-      "proof": "360-365,530-534",
-      "unique_frames": 64,
-      "relative_cost": 1038
+      "end": 501,
+      "proof": "360-365",
+      "unique_frames": 50,
+      "relative_cost": 870
     },
     {
       "id": "08",
-      "start": 534,
-      "end": 699,
-      "proof": "534-561",
-      "unique_frames": 73,
-      "relative_cost": 895
+      "start": 501,
+      "end": 630,
+      "proof": "530-561",
+      "unique_frames": 64,
+      "relative_cost": 878
     },
     {
       "id": "09",
-      "start": 699,
-      "end": 795,
-      "proof": "745-782,794-795",
-      "unique_frames": 58,
-      "relative_cost": 884
+      "start": 630,
+      "end": 774,
+      "proof": "745-774",
+      "unique_frames": 68,
+      "relative_cost": 878
     },
     {
       "id": "10",
-      "start": 795,
-      "end": 933,
-      "proof": "795-825",
-      "unique_frames": 66,
-      "relative_cost": 912
+      "start": 774,
+      "end": 924,
+      "proof": "774-782,794-825",
+      "unique_frames": 76,
+      "relative_cost": 878
     },
     {
       "id": "11",
-      "start": 933,
-      "end": 1032,
-      "proof": "1018-1032",
-      "unique_frames": 43,
-      "relative_cost": 893
+      "start": 924,
+      "end": 1050,
+      "proof": "1018-1045",
+      "unique_frames": 60,
+      "relative_cost": 871
     },
     {
       "id": "12",
-      "start": 1032,
-      "end": 1299,
-      "proof": "1032-1045,1132-1195",
-      "unique_frames": 139,
-      "relative_cost": 892
+      "start": 1050,
+      "end": 1347,
+      "proof": "1132-1195",
+      "unique_frames": 141,
+      "relative_cost": 871
     },
     {
       "id": "13",
-      "start": 1299,
-      "end": 1599,
-      "proof": "1591-1599",
-      "unique_frames": 106,
-      "relative_cost": 901
+      "start": 1347,
+      "end": 1602,
+      "proof": "1591-1602",
+      "unique_frames": 93,
+      "relative_cost": 870
     },
     {
       "id": "14",
-      "start": 1599,
-      "end": 1668,
-      "proof": "1599-1630",
-      "unique_frames": 43,
-      "relative_cost": 883
+      "start": 1602,
+      "end": 1674,
+      "proof": "1602-1630",
+      "unique_frames": 42,
+      "relative_cost": 862
     },
     {
       "id": "15",
-      "start": 1668,
+      "start": 1674,
       "end": 1800,
       "proof": "",
-      "unique_frames": 44,
-      "relative_cost": 903
+      "unique_frames": 42,
+      "relative_cost": 862
     }
   ],
   "ep01_acting_review_addendum": {
@@ -297,5 +297,23 @@
     "additional_unique_frames": 18,
     "qa": "Check visible crew across shot boundary, natural lower-edge exit, ground-cloud/sky/skyline transition including F1039, and plume continuity. No separate duplicate render; keep actual proof provenance distinct from integration source.",
     "sky_weight_basis": "Four new 1440 native stills 14.4599,7.765,7.5694,8.5519 sec; median 8.15845 rounded 8.16. Relative weight, not ETA."
+  },
+  "final_hero_weight_update": {
+    "source_run": 49319950427,
+    "native_ascent_seconds": [
+      14.2146,
+      19.0561,
+      22.4748,
+      25.2008,
+      20.9343,
+      18.6859,
+      14.8442
+    ],
+    "hero_ascent_median": 19.0561,
+    "hero_reveal_seconds": 13.2624,
+    "algorithm": "16 contiguous groups, exact minimax relative weight then minimum squared deviation",
+    "previous_peak": 1038,
+    "min_cost": 842,
+    "max_cost": 922
   }
 }
