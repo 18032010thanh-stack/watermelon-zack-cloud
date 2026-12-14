@@ -28,7 +28,7 @@ def layout(f,attempt):
         press=smooth((f-536)/4)*(1-smooth((f-549)/7))
         return {"board":board,"grip":grip,"switch":switch,"contacts":{0:(grip,1.),1:(switch,press)},"tested":f>=547,"press":press}
     assert attempt==3 and 745<=f<782
-    pivot=(302,G-100);angle=lerp(-1.10,.65,smooth((f-750)/19))
+    pivot=(297,G-100);angle=lerp(-1.10,.65,smooth((f-750)/19))
     handle=(pivot[0]+12*cos(angle),pivot[1]+12*sin(angle))
     grip=(290,G-105)
     hold=1-smooth((f-769)/9)
