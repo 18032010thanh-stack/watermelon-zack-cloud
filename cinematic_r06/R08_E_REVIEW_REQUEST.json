@@ -1,0 +1,14 @@
+{
+  "gate": "D04_ACCEPTED_FOR_INTEGRATION",
+  "source_revision": "e55f2a720808211ff36c71f653bf0c6aac298801",
+  "proof_source_revision": "48482cecfa09112be0aa461615eb81d0d9c2f88b",
+  "proof_run_id": 49319950427,
+  "matrix_revision": "599966a120b62a34181625f714405a474235f6ca",
+  "purpose": "60-second integrated native visual review; not final; pending continuity and EP01 acting QA",
+  "width": 720,
+  "height": 1280,
+  "fps": 10,
+  "source_fps": 30,
+  "unique_frames": 778,
+  "groups": 16
+}
