@@ -1,8 +1,5 @@
 name: Kay EP01 remaining native capability batch
 on:
-  push:
-    branches: [kay-ep01-v5-foundation-clean-20261214]
-    paths: ['kay_batch/**', '.github/workflows/kay-ep01-batch.yml']
   workflow_dispatch:
 permissions:
   contents: read

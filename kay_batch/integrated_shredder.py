@@ -79,7 +79,7 @@ def main():
     machine.circ('bearing_socket',PIVOT.x,PIVOT.y,5,'#9FA8B4',z=12.4)
     # Decoupled moving cutter uses the verified T05c ballistic/drop/roll method.
     upper,spin,marker=up;lower,lowspin,lowmarker=dn
-    carrier=empty('CTL_T06_rotor_release',frame,(169,322));spin.parent=carrier;marker.parent=carrier
+    carrier=empty('CTL_T06_rotor_release',frame,(169,322,0));spin.parent=carrier;marker.parent=carrier
     spin.location=(0,0,0);marker.location=(0,0,0)
     bpy.context.view_layer.update();base=carrier.matrix_world.translation.copy();rotpts=spin_points(spin)
     radius=max(math.hypot(x,y) for x,y in rotpts)
