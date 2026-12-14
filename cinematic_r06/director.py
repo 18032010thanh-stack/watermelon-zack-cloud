@@ -45,7 +45,7 @@ def hero_state(f):
     lift=46*t*t+5.5*t*t*t
     x=392+5.8*t*t
     y=GROUND-18-lift
-    a=math.atan2(11.6*t,max(1,92*t+16.5*t*t))*.62
+    a=math.atan2(11.6*t,max(1,92*t+16.5*t*t))*.62*smooth(t/.85)
     center=transform((0,-ROCKET_LENGTH/2),x,y,HERO_SCALE,a)
     tip=transform((0,-ROCKET_LENGTH),x,y,HERO_SCALE,a)
     return dict(center=center,nozzle=(x,y),tip=tip,angle=a,scale=HERO_SCALE,thrust=(1.18*smooth((f-LAUNCH+1)/5)) if f>=LAUNCH else 0.,near_ground=lift<135)
@@ -63,7 +63,7 @@ def camera_b(f):
     # column and ground-cloud history as the accelerating rocket climbs.
     z0=lerp(1.045,1.105,smooth((f-841)/41))
     z=z0/(1+(lift/2150.)**1.4*3.05)**.74
-    z=min(z,865/(ROCKET_LENGTH*HERO_SCALE+lift+8))
+    z=min(z,823/(ROCKET_LENGTH*HERO_SCALE+lift+8))
     gy=lerp(993,1034,smooth(lift/1450))
     x=360+(state["nozzle"][0]-392)*.48
     y=GROUND-(gy-H/2)/z
@@ -99,9 +99,9 @@ def stage(pic,hero=False,f=0):
         for x in range(-1300,1700,145):
             end=(x,GROUND+670)
             p=xy(vp,end,(GROUND-vp[1])/(end[1]-vp[1]))
-            apron.line(p,end,.72,(57,64,79),.33,False)
+            apron.line(p,end,.58,(43,51,67),.12,False)
         for d in (18,41,76,134,225,367,585):
-            apron.line((left-50,GROUND+d),(right+50,GROUND+d),.8,(56,62,77),.24,False)
+            apron.line((left-50,GROUND+d),(right+50,GROUND+d),.7,(45,52,69),.16,False)
         apron.radial(394,GROUND+98,265,125,(90,102,124),.10,7,44)
     legacy.gantry(pic,smooth((f-855)/22) if hero else 1.)
     legacy.equipment(pic,1.,int(f/5))
@@ -190,24 +190,35 @@ def fragments(pic,f,T,state,impact):
     b=pic.batch("Blast / identifiable torn airframe pieces",67.5);rng=random.Random(613)
     x,y=state["nozzle"];s=state["scale"];angle=state["angle"]
     for j in range(16):
-        h=-427+j*25;side=-1 if j%2 else 1
+        h=-426+j*26;side=-1 if j%2 else 1
         center=transform((side*8,h+12),x,y,s,angle)
-        # Visual animation curves only. Preserve panel origin at first frame,
-        # then disperse and rotate across the symbolic flash.
-        spread=ease(age/.8);a=rng.uniform(-pi,pi);d=rng.uniform(48,130)
-        px=lerp(center[0],impact[0],smooth(age/.11)*.28)+cos(a)*d*spread
-        py=lerp(center[1],impact[1],smooth(age/.11)*.28)+sin(a)*d*.60*spread+age*age*22
-        py=min(GROUND-2,py)
-        sc=s*(1-.38*smooth(age/1.3));rotang=angle+side*age*(1.5+rng.random()*3)
-        shape=[(-8,-13),(8,-10),(11,2),(5,13),(-8,9),(-11,-2)]
+        # Distinct pieces of original painted shell artwork. The large bent
+        # panels read as metal instead of identical white confetti dots.
+        a=rng.uniform(-pi,pi);spread=ease(age/.74);d=rng.uniform(36,128)
+        px=lerp(center[0],impact[0],smooth(age/.18)*.47)+cos(a)*d*spread
+        py=lerp(center[1],impact[1],smooth(age/.18)*.44)+sin(a)*d*.67*spread
+        if j%3==0:
+            settle=smooth((age-.23)/.64);py=lerp(py,GROUND-5-j%4,settle)
+        py=min(GROUND-3,py)
+        sc=s*(1-.23*smooth(age/1.35));rotang=angle+side*age*(1.25+rng.random()*2.9)
+        if j%4==0:
+            shape=[(-10,-22),(8,-17),(12,7),(5,20),(-10,12),(-8,-2)]
+        elif j%4==1:
+            shape=[(-18,-9),(14,-11),(19,-3),(12,11),(-12,8)]
+        elif j%4==2:
+            shape=[(-9,-15),(8,-12),(11,4),(-2,13),(-10,6)]
+        else:
+            shape=[(-5,-10),(8,-8),(7,8),(-7,10)]
         p=[transform(v,px,py,sc,rotang) for v in shape]
-        col=(201,209,215) if j%4 else (90,103,124)
-        opacity=1-smooth((age-.76)/.64)
-        b.poly(p,rgba(col,opacity));b.line(p[0],p[1],1.5*sc,(45,51,65),opacity,False)
-        if j%3==0:b.line(p[2],p[3],1.6*sc,(191,70,55),opacity,False)
-    pic.reflect(b,GROUND,.43)
+        col=(195,201,207) if j%4 else (112,128,150)
+        opacity=1-smooth((age-1.01)/.39)
+        b.poly(p,rgba(col,opacity))
+        for v,w in zip(p,p[1:]+p[:1]):b.line(v,w,1.65*sc,(28,34,45),opacity,False)
+        b.line(p[0],p[1],1.25*sc,(254,232,195),opacity*.85,False)
+        if j%3==0:b.line(p[2],p[3],2.5*sc,(167,65,40),opacity,False)
+    pic.reflect(b,GROUND,.29)
 
-def actor_pose(pic,name,x,ground,scale,face,reaction=0.,wave=0.):
+def actor_pose(pic,name,x,ground,scale,face,reaction=0.,wave=0.,rim=0.):
     # Reuse original validated lengths, solver and contour drawing conventions.
     # Smooth pose offsets drive the same two-link IK, not a 3D skeleton.
     b=pic.batch(name,70)
@@ -227,6 +238,8 @@ def actor_pose(pic,name,x,ground,scale,face,reaction=0.,wave=0.):
     sh=(x-face*9*q*s,hip[1]-42*s);head=(sh[0]-face*3*q*s,sh[1]-(16-3*q)*s)
     # Hands are shoulder-relative. At extreme poses they remain inside reach.
     def ink(ps,w,col):
+        # A narrow amber edge on the blast-facing side, under the dark outline.
+        if rim>.01:b.stroke([(xx-face*.95*s,yy-.24*s) for xx,yy in ps],(w+3.15)*s,(255,194,113),clamp(rim*.78))
         b.stroke(ps,(w+2.1)*s,(8,11,17));b.stroke(ps,w*s,col)
     for i,foot in enumerate(feet):
         knee,ankle,err=ik(hip,foot,26*s,25*s,-face);assert err<.15
@@ -239,6 +252,7 @@ def actor_pose(pic,name,x,ground,scale,face,reaction=0.,wave=0.):
         pic.audit["contacts"].append({"actor":name,"hand":i,"target":target,"actual":hand,"error":err})
         pic.audit["limbs"].append({"actor":name,"arm":i,"lengths":[dist(sh,elbow),dist(elbow,hand)]})
     ink([hip,sh,(head[0],head[1]+8*s)],5.9,WHITE)
+    if rim>.01:b.circle(head[0]-face*1.12*s,head[1]-.18*s,12.3*s,12.4*s,(255,207,133),clamp(rim*.88),40)
     b.circle(*head,11.8*s,12*s,(8,11,17),n=40);b.circle(*head,10.6*s,10.8*s,WHITE,n=40)
     pic.reflect(b,ground,.68)
     return head
@@ -249,8 +263,8 @@ def crew(pic,f,kind):
         age=(f-T)/30
         recoil=smooth((f-(T-6))/10)*(1-smooth((f-(T+19))/22))
         delayed=smooth((f-(T-3))/13)*(1-smooth((f-(T+25))/16))
-        head=actor_pose(pic,"Elon / foreground reaction",415,881,1.40,-1,recoil)
-        actor_pose(pic,"Technical crew / secondary reaction",563,GROUND,1.00,-1,delayed)
+        head=actor_pose(pic,"Elon / foreground reaction",415,881,1.40,-1,recoil,rim=burst_light(age))
+        actor_pose(pic,"Technical crew / secondary reaction",563,GROUND,1.00,-1,delayed,rim=burst_light(age)*.52)
     else:
         q=smooth((f-LAUNCH)/12)*(1-smooth((f-LAUNCH-22)/22))
         head=actor_pose(pic,"Elon / launch foreground",248,GROUND+23,1.16,1,q*.44,smooth((f-LAUNCH+16)/18)*(1-smooth((f-LAUNCH-2)/10)))
@@ -261,17 +275,26 @@ def crew(pic,f,kind):
 def titles(pic,glyph,f,kind,head):
     b=pic.batch("Editorial / unobtrusive fixed-screen title",111)
     # Keep the hero art in the dominant value range; compact typography.
-    pic.text(b,glyph,"THE FOURTH ATTEMPT",(360,54),15,(178,185,199),track=2.7,maxwidth=435)
+    # Titles yield to the actual body and blast. Use a brief readable label,
+    # then let the visual action fill the composition rather than colliding
+    # with a persistent HUD.
     if kind=="A":
-        pic.text(b,glyph,"FLIGHT 01" if f<T else "FAILED 01",(360,91),25,WHITE,track=2.,maxwidth=460)
-        if f>=T+6:pic.text(b,glyph,"LOST AFTER LIFTOFF",(360,123),12,(170,176,189),track=1.4,maxwidth=420)
+        alpha=1-smooth((f-246)/20)
+        if f>=T+19:alpha=smooth((f-(T+19))/10)
     else:
-        pic.text(b,glyph,"FLIGHT 04" if f<LAUNCH else "LIFTOFF",(360,92),26,WHITE,track=2.,maxwidth=460)
-        pic.text(b,glyph,"28 SEPTEMBER 2008",(360,126),12,(170,176,189),track=1.4)
-    for i in range(4):
-        p=pic.view.world((315+i*30,153));z=pic.view.zoom
-        col=RED if (kind=="B" and i<3) or (kind=="A" and i==0 and f>=T) else AMBER if i==(3 if kind=="B" else 0) else (53,60,75)
-        b.circle(*p,4/z,4/z,col,n=18)
+        alpha=1-smooth((f-900)/22)
+    if alpha>.002:
+        pic.text(b,glyph,"THE FOURTH ATTEMPT",(360,49),15,(178,185,199),track=2.7,maxwidth=435,alpha=alpha)
+        if kind=="A":
+            pic.text(b,glyph,"FLIGHT 01" if f<T else "FAILED 01",(360,86),25,WHITE,track=2.,maxwidth=460,alpha=alpha)
+            if f>=T+19:pic.text(b,glyph,"LOST AFTER LIFTOFF",(360,116),12,(170,176,189),track=1.4,maxwidth=420,alpha=alpha)
+        else:
+            pic.text(b,glyph,"FLIGHT 04" if f<LAUNCH else "LIFTOFF",(360,86),26,WHITE,track=2.,maxwidth=460,alpha=alpha)
+            pic.text(b,glyph,"28 SEPTEMBER 2008",(360,118),12,(170,176,189),track=1.4,alpha=alpha)
+        for i in range(4):
+            p=pic.view.world((315+i*30,146));z=pic.view.zoom
+            col=RED if (kind=="B" and i<3) or (kind=="A" and i==0 and f>=T) else AMBER if i==(3 if kind=="B" else 0) else (53,60,75)
+            b.circle(*p,4/z,4/z,col,alpha,n=18)
     if kind=="A" and 319<=f<339:
         s=pic.view.screen(head);cx=clamp(s[0],115,605);cy=max(183,s[1]-40)
         alpha=min(smooth((f-318)/3),smooth((339-f)/4))
