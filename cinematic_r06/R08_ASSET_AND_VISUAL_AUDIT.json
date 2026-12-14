@@ -1,0 +1,193 @@
+{
+  "status": "VERIFIED_AVAILABLE_EVIDENCE_A_NOT_COMPLETE_R07",
+  "baseline": {
+    "ep01": {
+      "file": "DISCIPLINE_REPLICA_V1_REASSEMBLED.mp4",
+      "sha256": "b196a9ea639bcfe0b7216b0d985af16c44cfb0cd536e377d640790019e245b38",
+      "bytes": 19240268,
+      "commit": "ec43a851996c767e95bfb10e3df790c719d95275",
+      "scope": "discipline-stair/ only"
+    },
+    "reference": {
+      "file": "YTSave.to_Shorts_Media_AYezsLmT9Js_Done-Is-Better-Than-Perfect_002_1440p.mp4",
+      "sha256": "6cdea7175722e512f52bf45b5fb2d370a27ef9482c0f9d76b9b8969ab2a3a384",
+      "bytes": 47982929
+    },
+    "music": {
+      "file": "DR MØB & Chris Linton - Fearless Funk.mp3",
+      "sha256": "4f0d3a67682563bcb50661287a13e069b9393f531e062826f55918247ff5c8aa",
+      "bytes": 5677760,
+      "public_redistribution": false
+    },
+    "verified_by_actual_local_bytes": true
+  },
+  "R07": {
+    "run": 49233540757,
+    "source_revision": "c73bca44094844a01f21eeabb149f56ae92f3ded",
+    "reviewed_ranges": [
+      [
+        450,
+        600
+      ],
+      [
+        750,
+        900
+      ],
+      [
+        1050,
+        1200
+      ],
+      [
+        1200,
+        1350
+      ]
+    ],
+    "newly_verified_native": {
+      "16725614625": [
+        823,
+        881,
+        894
+      ],
+      "16727817370": [
+        1092,
+        1115,
+        1170
+      ],
+      "16728331520": [
+        1250
+      ]
+    },
+    "newly_verified_samples": {
+      "16727590673": [
+        750,
+        900
+      ],
+      "16728035668": [
+        1050,
+        1200
+      ],
+      "16727792342": [
+        1200,
+        1350
+      ]
+    },
+    "contiguous_motion": {
+      "artifact": 16728035668,
+      "start": 1050,
+      "end": 1074,
+      "frames": 24,
+      "fps": 30
+    },
+    "proof": "Source receipts exact; seven PNG SHA and dimensions; 150 sample frames and 24 contiguous frames MP4 SHA, every PTS, full decode checked. Actual frame contact sheets inspected, not real-time audio listening.",
+    "unreviewed_ranges": [
+      [
+        0,
+        450
+      ],
+      [
+        600,
+        750
+      ],
+      [
+        900,
+        1050
+      ],
+      [
+        1350,
+        1800
+      ]
+    ]
+  },
+  "assets": {
+    "source_revision": "c73bca44094844a01f21eeabb149f56ae92f3ded",
+    "blobs": {
+      "semantic_2d/planar.py": "66cba6122f5d88de79ae6da27628064a5e821a25",
+      "semantic_2d/story.py": "04266410cb90db5533bb61c9e86000f49f710697",
+      "cinematic_r06/full_story.py": "b279c3e49d1459803f1c6148f324954c8ed26bfb",
+      "cinematic_r06/director.py": "a4be4884b8e113581d3833b5cc50a8fe2e672c88",
+      "cinematic_r06/native_fx.py": "5f365c9c28d2ccd5d18b2855322a42d96b20b9b4",
+      "cinematic_r06/render_full.py": "a1b30510e6bb845652c62e438171eb3c7ffcebc6",
+      "cinematic_r06/audit_full.py": "f5a7cbf6ca150c3f85085852d2f22d6ed6d97aeb",
+      "cinematic_r06/encode_integrated_preview.py": "0f2eb39eb0a349c2b2f6fe4f66702edc571da101",
+      "cinematic_r06/assemble_integrated_preview.py": "22b636ab1d61e9692ff5f22e1a05e680b4dbbcf7",
+      "direction_c/setup-blender.sh": "d16d8eee4c0f5bdabe8c69d62aa5e1b952b552dc",
+      "direction_c/setup_ffmpeg.sh": "724abf706b9c1cd8454d9c9010885f35833a90b1"
+    },
+    "font": {
+      "name": "Anton",
+      "sha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab",
+      "license": "SIL OFL pinned Google Fonts source already verified in render receipts"
+    },
+    "method": "Reuse verified native planar geometry; no new third party assets required."
+  },
+  "keep_fix_replace": [
+    {
+      "scene": "All",
+      "action": "KEEP",
+      "evidence": "EP01 original source and R07 locked blobs",
+      "items": [
+        "fixed-length IK solver",
+        "shared shell template and planar renderer",
+        "deterministic frame state",
+        "exact music/beat and timeline"
+      ]
+    },
+    {
+      "scene": "F450–599",
+      "action": "REPLACE acting/event timing",
+      "evidence": "R07 artifact16725583711 and native16726735697",
+      "issue": "FAILED02 while upper flame active; repair panel repeated, no explicit diagnostic.",
+      "fix": "Event owns caption after extinguished upper thrust and visible coast; different prop action."
+    },
+    {
+      "scene": "F750–781",
+      "action": "REPLACE repair3",
+      "evidence": "R07 sampled F750/765/780",
+      "issue": "Same lift-and-test pose and fixture as repair1/2; exact inverted actor reflection.",
+      "fix": "Distinct assembly lock, visual state changed, softer shorter reflection."
+    },
+    {
+      "scene": "F782–840",
+      "action": "KEEP contact, FIX art/acting",
+      "evidence": "R07 F795–840 and native F823",
+      "issue": "CRT keyboard contact readable, torso/head almost unchanged; huge hard inverted desk/actor.",
+      "fix": "Read, type, stop, decide; preserve exact short arm/keyboard geometry; reflection attenuation."
+    },
+    {
+      "scene": "F841–894",
+      "action": "KEEP hero proportions, FIX",
+      "evidence": "R07 F855/870/885 and native F881/894",
+      "issue": "Large upright silhouette works but two observers stay near-static; lamps and repeated title compete.",
+      "fix": "Crew backs away and observes, compact title fade, selective illumination and irregular exhaust."
+    },
+    {
+      "scene": "F1050–1114",
+      "action": "FIX trail and ascent camera",
+      "evidence": "16728035668 contiguous F1050–1073 and sampled F1050–1110, F1092 native",
+      "issue": "White trail becomes regular bead column, shrinking/camera handoff loses industrial scale; hard glow orange dot.",
+      "fix": "Distance-based soft overlapping curls, vary emission density and decay, layered continuous taper, authored look-ahead; transition preserve shape."
+    },
+    {
+      "scene": "F1115–1335",
+      "action": "REPLACE pacing and camera",
+      "evidence": "16728035668 and 16727792342, F1115/1170/1250 native",
+      "issue": "Prolonged slow separation with tiny gradual angle/position change; static painted Earth. Upper engine orange glow rather than strong acceleration; title persists.",
+      "fix": "Visible attached seam then separation snap, brief pause, upper acceleration and reframing, lower exits, Earth motion/parallax; title only after event."
+    },
+    {
+      "scene": "F174–326",
+      "action": "FIX based on R06B",
+      "evidence": "R06B actual 55 contiguous frames and native comparison, R07 not yet available",
+      "issue": "small actor, white persistent trail, weak acting/impact differentiation",
+      "fix": "Distinct anticipation/step-back/recoil/crouch/recovery pose sequence and authored camera near impact."
+    },
+    {
+      "scene": "F1336–1799",
+      "action": "PROPOSED FIX, awaiting R07",
+      "evidence": "R04 full sample and spec",
+      "issue": "Earlier orbit tiny and long static payoff.",
+      "fix": "Closer orbital proof then wide, recognition/approach/highfive/settle."
+    }
+  ],
+  "gate_A": "PASS_FOR_DIRECTION_DESIGN; incomplete R07 remaining review tracked separately, do not claim all R07 verified."
+}
