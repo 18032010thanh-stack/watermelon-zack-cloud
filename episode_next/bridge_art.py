@@ -122,7 +122,7 @@ def deployed_span(pic,p,x0,x1,which):
     b=pic.batch("Prop / opening span "+str(which),50)
     # The animated panels are a stylized fictional visual metaphor.
     # Smoothly reveal from the already established platform, with
-    # the same teal surface and light strip as the folded prop.
+    # the same teal surface and light strip as the control cartridge.
     xend=lerp(x0+6,x1,q)
     h=10+4*sin(pi*q)
     b.poly([(x0,G),(xend,G),(xend,G+h),(x0,G+h)],
@@ -137,18 +137,27 @@ def deployed_span(pic,p,x0,x1,which):
         b.line((x0,G+h+2),(xend,G+h+2),2.8,(49,76,87),1,False)
 def folded_panel(pic,f,p):
     q=p["first_span_deploy"]
-    if q>=1:return
-    b=pic.batch("Prop / folded teal module and real hand grips",69)
+    # The hand-carried object remains a visible control cartridge in its
+    # receptacle after the span deploys; it never vanishes on the cut.
+    b=pic.batch("Prop / carried teal cartridge and real hand grips",69)
     x,y=p["panel_center"]
-    a=1-q
-    w=25;h=lerp(41,17,q)
+    a=1.
+    w=25;h=41
     b.quad(x-w*.5,y-h*.5,w,h,(99,143,149),(48,78,90),a)
     b.quad(x-w*.5+3,y-h*.5+3,w-6,h-6,(76,114,128),(39,62,76),a)
     for i in range(4):
         yy=y-h*.5+5+i*(h-10)/3
         b.line((x-9,yy),(x+9,yy),1.2,(147,191,191),a,False)
     for xx,yy in p["panel_grips"]:
-        b.circle(xx,yy,3.0,3.0,(184,194,194),max(a,.45*(1-q)),18)
+        b.circle(xx,yy,3.0,3.0,(184,194,194),a,18)
+    b.circle(x,y+14,2.5,2.5,(114,223,167) if q>=1 else (205,167,105),1,16)
+def cartridge_socket(pic):
+    b=pic.batch("Prop / permanent cartridge socket",65)
+    b.quad(300,731,28,111,(49,68,83),(25,39,53))
+    b.quad(299,730,30,46,(91,108,122),(43,57,70))
+    b.quad(301,732,26,43,(23,38,51))
+    b.line((300,777),(327,777),2.2,(105,125,138))
+    b.line((314,779),(314,G-2),2.2,(72,97,113))
 def latch(pic,p):
     # The small fictional control is visible from all shots. The
     # drawing's handle follows the same state as the hand constraint.
@@ -165,4 +174,4 @@ def art(pic,f,s):
     p=s["props"]
     test_board(pic,p)
     deployed_span(pic,p,310,462,1);deployed_span(pic,p,462,630,2)
-    folded_panel(pic,f,p);latch(pic,p)
+    cartridge_socket(pic);folded_panel(pic,f,p);latch(pic,p)
