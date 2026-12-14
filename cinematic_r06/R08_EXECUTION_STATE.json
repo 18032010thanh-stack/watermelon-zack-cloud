@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "R08_E_TARGETED_REPAIR_DISPATCHED_ORIGINAL_ACCOUNT",
+  "status": "R08_E_REPAIR_MAIN_PREFLIGHT_PASS_BOUNDARY_PROOF_READY",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -179,8 +179,8 @@
       "evidence": "All 16 render groups success, 778 unique native frames attested by receipts, 600 sample frames and 266 targeted motion frames decoded. GitHub assemble job 151847102597 failed: FileNotFoundError ffprobe (not missing frames). Recovered locally with FFmpeg stream copy; all 600 original packet hashes preserved and exact PTS/DTS. Full 60s private Fearless Funk mux technical pass. User stop and migration block retained."
     },
     "E03": {
-      "status": "DISPATCHED_NATIVE_PROOF_PENDING",
-      "evidence": "User explicitly cancelled migration and resumed original GitHub account 18032010thanh-stack. Existing E preview 778/778 preserved. Candidate changes repair action timing/pose/camera, console typing/decision, payoff stride and contact snap, hero background fade. Independent predicted reach margins (407 actual evaluated control states) max arm fractions repair .907553, console .858184, payoff .962262; feet gap 38.2 world units and min heads separation 68.218. Actual integrated Python audit and native shader proof still required. FFmpeg assembly dependency repaired without triggering old E batch."
+      "status": "MAIN_PREFLIGHT_PASS_CORRECTED_RENDER_IN_PROGRESS",
+      "evidence": "Actual control audit: 1800 states, 9556 limb checks, 4778 hand targets, maximum error 0, 50 geometry builds. Main 10 groups started, native art still pending. Boundary 13-frame proof staged; splice helper verified on actual prior artifact test fixture."
     },
     "F01": {
       "status": "PENDING"
@@ -1746,7 +1746,88 @@
             844
           ]
         ],
-        "adjacent_note": "Crew pose_at(f-5) in secondary_scene and pose_at(f-4) in hero_scene can depend on revised prior-shot keys for 13 extra frames. These were found after single dispatch. Do not certify unchanged sample provenance within these adjacent ranges. Review boundary differences and include only needed boundary proof samples in a follow-up targeted correction or final preflight before E acceptance. Do not rerender main batch."
+        "adjacent_note": "Crew pose_at(f-5) in secondary_scene and pose_at(f-4) in hero_scene can depend on revised prior-shot keys for 13 extra frames. These were found after single dispatch. Do not certify unchanged sample provenance within these adjacent ranges. Review boundary differences and include only needed boundary proof samples in a follow-up targeted correction or final preflight before E acceptance. Do not rerender main batch.",
+        "preflight_success": true,
+        "preflight": {
+          "artifact_id": 16791170366,
+          "zip_sha256": "b4b90cd3c67d4809d18a32679387ca99c00455de04e1bd38fbd1a3e5432e69da",
+          "frames": 1800,
+          "limbs": 9556,
+          "hand_targets": 4778,
+          "hard_contacts": 159,
+          "max_hand_error": 0,
+          "min_highfive_gap": 0,
+          "geometry_count": 50,
+          "actual_result": "PASS_CONTROL_AND_GEOMETRY_NOT_NATIVE_VISUAL_APPROVAL"
+        },
+        "preview_splice": {
+          "status": "LOCAL_FIXTURE_PASS_NOT_PRODUCTION_PREVIEW",
+          "base_sha256": "7e6286b9f1123a07061499a4fb8d15101993391dae2a3f5d123a83d4ec3fe807",
+          "local_script": "/mnt/data/rocket-r08-private/e-review/splice_r08_review.py",
+          "helper_sha256": "fc9ec7598aa365fb5b5075ac0d3d44d250700491e435ba71e3b5dc2373bd9e01",
+          "fixture_artifact": 16775253094,
+          "fixture_result_sha256": "714bfc751259ee90a93d4114628169a9eb1454af314da5848acfc007654b2928",
+          "fixture_decoded_frames": 600,
+          "fixture_replaced": 10,
+          "fixture_unchanged": 590,
+          "missing_sample_rejected": true,
+          "wrong_revision_rejected": true,
+          "production_affected_ranges": [
+            [
+              327,
+              370
+            ],
+            [
+              530,
+              566
+            ],
+            [
+              745,
+              844
+            ],
+            [
+              1035,
+              1062
+            ],
+            [
+              1591,
+              1689
+            ]
+          ],
+          "replacement_samples": 101,
+          "reuse_original_samples": 499,
+          "missing_boundary_samples": [
+            366,
+            369,
+            561,
+            564,
+            843
+          ],
+          "provenance": "Every input decoded YUV hash and source revision logged; reencode once, no claim original packet payloads preserved. Fixture output deleted; no production preview created."
+        },
+        "boundary_proof": {
+          "status": "READY_AFTER_MAIN_PREFLIGHT",
+          "workflow_commit": "7c96b583e9f2177d0c1e5cc60359846475743e8d",
+          "workflow_path": ".github/workflows/cinematic-r08-e-boundary-proof.yml",
+          "source_revision": "3534b18e6799a4f21f049f99754126aadd2eb070",
+          "ranges": [
+            [
+              365,
+              370
+            ],
+            [
+              561,
+              566
+            ],
+            [
+              841,
+              844
+            ]
+          ],
+          "frames": 13,
+          "runner_groups": 1,
+          "reason": "Correct 5 missing global 10fps samples and inspect 13 adjacent delayed-actor frames. Single Blender process, no native rerender of 290 main frames."
+        }
       }
     }
   },
@@ -1760,12 +1841,12 @@
     "G": "PENDING"
   },
   "next_tasks": [
-    "Retrieve actual run 49349795520 preflight and 10 native/motion groups. Do not duplicate dispatch. Inspect exact 290 contiguous motion frames and 19 native stills; retry only failing jobs if necessary.",
-    "Review delayed-actor boundary ranges F365–369, F561–565, F841–843. Obtain missing affected boundary samples only if required for a truthful patched preview; do not falsely mark them unaffected. Replace corrected 10fps samples with exact source provenance; keep original E recovery.",
-    "Complete EP01 artistic, motion and AV QA, including F1039 atmosphere continuity and audio listening. Only after E acceptance lock final F."
+    "Trigger exact 13-frame delayed actor boundary request once after successful main preflight, confirm actual run.",
+    "Collect 290 motion frames and 19 native stills from main run 49349795520 and 13 boundary motion frames from the supplemental run. Verify exact source and art. Reuse 499 original 10fps samples, replace 101 corrected samples; verify source provenance and reencode preview once.",
+    "Compare against EP01 and complete AV QA. Only after E acceptance lock final F."
   ],
   "blockers": [
-    "Actual correction proof queued; integrated audit, visual shader/continuity and AV review outstanding. Original account resumed; no migration."
+    "Main proof native artifacts pending; control and geometry audit passed. Boundary proof ready, not yet run."
   ],
   "decisions": [
     "Preserve 60s/F882 and existing branch; no new repo.",
