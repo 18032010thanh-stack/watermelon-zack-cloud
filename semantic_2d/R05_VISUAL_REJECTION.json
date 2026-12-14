@@ -1,0 +1,59 @@
+{
+  "status": "R05_REJECTED_VISUAL_NOT_FINAL",
+  "review": "User explicitly rejected rocket scale, explosion and overall quality relative to source and EP01.",
+  "basis": {
+    "original": "Done Is Better Than Perfect",
+    "source_sha256": "6cdea7175722e512f52bf45b5fb2d370a27ef9482c0f9d76b9b8969ab2a3a384",
+    "original_seconds": [
+      3,
+      31,
+      32,
+      33
+    ],
+    "candidate_native_frames": [
+      299,
+      882,
+      912,
+      1114
+    ],
+    "candidate_artifact_ids": [
+      16718924785,
+      16720105866
+    ],
+    "method": "Direct event-matched visual comparison; not identical timestamps or identical plot. EP01 not independently reopened in this review."
+  },
+  "findings": [
+    {
+      "severity": "BLOCKER",
+      "area": "Hero rocket",
+      "observation": "Original at 31s: complete final assembly occupies about half the vertical screen; R05 at 29.4s occupies about one third. R05 stage details and environmental scale cues insufficient."
+    },
+    {
+      "severity": "BLOCKER",
+      "area": "Explosion",
+      "observation": "Original at 3s: large white-hot expanding luminous blast, sparks, readable debris, evolving smoke, illumination and floor reflection. R05 frame299: small dim radial red glow; airframe disappears. Not a convincing explosion."
+    },
+    {
+      "severity": "BLOCKER",
+      "area": "Ignition and climb",
+      "observation": "Original at 32–33s: sustained bright exhaust, billowing broad ground cloud, dramatic widening and visible long vapor column. R05 frames912/1114: small pointed orange flame, weak apron glow and thin wavy smoke; no comparable scale or impact."
+    },
+    {
+      "severity": "MAJOR",
+      "area": "Acting and pace",
+      "observation": "Repeated near-static onlookers, four visually similar launches, insufficient variable-speed cinematic escalation."
+    }
+  ],
+  "next_acceptance": {
+    "method": "Native editable 2D Blender. No AI-generated images, QMS2, reference pixel reconstruction or modeled 3D characters. Keep 60s and supplied Fearless Funk. Focus on two short action proofs before approving any replacement full run.",
+    "hero": "Use framing, component separation, foreground scale cues and acceleration to achieve a source-comparable hero shot; aim for 48–58% frame-height at prelaunch, strong contrast with human silhouette. This is a visual goal, not a historical claim of different Falcon 1 vehicle sizes.",
+    "failure": "Original 2D art effects: visible fragmentation, white/yellow burst, expanding turbulent smoke, streaks, transient scene lighting, floor response and readable actor recoil. Symbolically depict first loss; no invented equivalent explosions for other historical failures.",
+    "proof": "Two contiguous 30fps shots, loss and fourth launch; direct side-by-side review at matching dramatic events. No full render approval based only on passing IK, decode or timestamp checks."
+  },
+  "existing_full_run": {
+    "id": 49218807009,
+    "release_commit": "926bce57c10136752865ccbfe51d8e5c22f6a3e6",
+    "state_at_review": "20 render jobs in progress, 9 queued, configure complete",
+    "action": "Keep already submitted run separate as rejected candidate; no additional full render dispatched. Direct cancel action is not exposed by available GitHub connector. Do not label any resulting master final."
+  }
+}
