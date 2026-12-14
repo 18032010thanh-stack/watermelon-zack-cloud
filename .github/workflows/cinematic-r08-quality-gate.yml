@@ -1,4 +1,4 @@
-name: R08 quality correction - bounded visual gate
+name: R08 E - targeted acting and continuity proof
 on:
   push:
     branches: [elon-falcon1-cinematic-r06-20261214]
@@ -36,12 +36,19 @@ jobs:
     timeout-minutes: 50
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 10
       matrix:
         include:
-          - {shot: HERO, start: 882, end: 898, still: '881,882,894,920'}
-          - {shot: HERO, start: 956, end: 986, still: '936,960,985,1020'}
-          - {shot: SKY, start: 1015, end: 1031, still: '1021,1060,1092,1114'}
+          - {shot: REPAIR1_A, start: 327, end: 337, still: '327,331'}
+          - {shot: REPAIR1_B, start: 337, end: 347, still: '339'}
+          - {shot: REPAIR1_C, start: 347, end: 365, still: '355,364'}
+          - {shot: REPAIR2, start: 530, end: 561, still: '541,547'}
+          - {shot: REPAIR3, start: 745, end: 782, still: '765,769'}
+          - {shot: CONSOLE, start: 782, end: 841, still: '794,834'}
+          - {shot: SKY_BLEND, start: 1035, end: 1062, still: '1039,1054'}
+          - {shot: APPROACH, start: 1591, end: 1625, still: '1602,1623'}
+          - {shot: HIGH_FIVE, start: 1625, end: 1657, still: '1637,1640,1643'}
+          - {shot: SETTLE, start: 1657, end: 1689, still: '1675'}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -72,7 +79,7 @@ jobs:
           OPENBLAS_NUM_THREADS: '1'
         run: |
           set -euo pipefail
-          blender -b --disable-autoexec -t 4 --python-exit-code 1 --python cinematic_r06/render_r08_quality.py -- --frames "$STILL" --font "$SEMANTIC_FONT" --out still --width 1440 --samples 20 --save-blend
+          blender -b --disable-autoexec -t 4 --python-exit-code 1 --python cinematic_r06/render_r08_quality.py -- --frames "$STILL" --font "$SEMANTIC_FONT" --out still --width 1440 --samples 20
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: R08_QUALITY_NATIVE_${{ matrix.start }}_ATTEMPT_${{ github.run_attempt }}
