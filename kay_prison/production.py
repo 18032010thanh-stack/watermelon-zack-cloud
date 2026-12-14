@@ -472,10 +472,22 @@ def main():
     if args.render_saved:
         path=out/('lane_%d.blend'%lane);bpy.ops.wm.open_mainfile(filepath=str(path));s=bpy.context.scene
         world=bpy.data.objects['CTL_STAGE_CAMERA_PAN_ZOOM'];water=bpy.data.objects['CTL_WATER_LEVEL']
-        install_effects(lane,s,world,water,None)
+        update=install_effects(lane,s,world,water,None)
+        # Identical evaluation path to the verified still-frame previews.
+        # render(animation=True) in this Workbench runtime retained stale procedural
+        # mesh/visibility state even though independent risk renders were correct.
+        bpy.app.handlers.frame_change_post.remove(update)
         frames=out/'frames';frames.mkdir(exist_ok=True)
-        s.frame_start=args.first+1;s.frame_end=args.last+1;s.render.filepath=str(frames/'frame_')
-        bpy.ops.render.render(animation=True);return
+        s.frame_start=args.first+1;s.frame_end=args.last+1
+        for n in range(args.first,args.last+1):
+            s.frame_set(n+1)
+            bpy.context.view_layer.update()
+            update(s)
+            bpy.context.view_layer.update()
+            s.render.filepath=str(frames/('frame_%04d.png'%(n+1)))
+            bpy.ops.render.render(write_still=True)
+            if n%60==0 or n==args.last:print('EXPLICIT_EFFECTS_FRAME',n,flush=True)
+        return
     s,world,stool,portal,light,wedge,gate,hanger,chain=stage(lane)
     rig,tool,parts,accents=make_rig(lane)
     water=animation(lane,s,world,stool,portal,light,wedge,gate,hanger,chain,rig,tool,parts,accents)

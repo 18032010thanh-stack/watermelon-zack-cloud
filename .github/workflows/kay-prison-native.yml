@@ -1,4 +1,4 @@
-name: Kay Prison native 2D full 35 seconds
+name: Kay Prison native 2D corrected frame evaluation
 on:
   push:
     branches: [kay-prison-native-20261214]
@@ -8,16 +8,16 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: kay-prison-native
+  group: kay-prison-corrected
   cancel-in-progress: false
 jobs:
   render:
     if: github.repository == '18032010thanh-stack/watermelon-zack-cloud' && github.ref == 'refs/heads/kay-prison-native-20261214'
     runs-on: ubuntu-24.04
-    timeout-minutes: 48
+    timeout-minutes: 60
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 4
       matrix:
         lane: [0, 1, 2, 3]
         part: [0, 1]
@@ -39,7 +39,9 @@ jobs:
           RC1_BLENDER_ARTIFACT_ID: '0'
           GH_TOKEN: ${{ github.token }}
         run: bash shredder/render_control/runtime/setup-blender.sh
-      - name: Build editable lane, render risk poses once
+      - name: Reuse verified native scene from original render
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           python3 -m py_compile kay_prison/production.py
@@ -47,21 +49,23 @@ jobs:
           LAST=$((FIRST+1049))
           echo "FIRST=$FIRST" >> "$GITHUB_ENV"
           echo "LAST=$LAST" >> "$GITHUB_ENV"
-          xvfb-run -a blender -b --threads 4 --python-exit-code 1 --python kay_prison/production.py -- --lane "$LANE" --first "$FIRST" --last "$LAST" --out output/prison --preview-only
+          mkdir -p output/prison
+          gh run download 49236509764 --repo "$GITHUB_REPOSITORY" --name "prison-risk-$LANE-0" --dir output/prison
+          python3 - <<'PY'
+          import os,json,hashlib
+          from pathlib import Path
+          p=Path('output/prison');f=p/'receipt.json';r=json.loads(f.read_text())
+          lane=int(os.environ['LANE']);part=int(os.environ['PART'])
+          assert r['lane']==lane and r['native_planar'] and r['no_reference_images']
+          assert hashlib.sha256((p/f'lane_{lane}.blend').read_bytes()).hexdigest()==r['blend_sha256']
+          r.update(first=part*1050,last=(part+1)*1050-1,frames=1050,reused_run_id=49236509764,effects_evaluation='explicit frame_set + view-layer update + native effects + still render')
+          f.write_text(json.dumps(r,indent=2))
+          PY
           if [ "$LANE" = 0 ] && [ "$PART" = 0 ]; then
-            xvfb-run -a blender -b --threads 4 --python-exit-code 1 --python kay_prison/production.py -- --out output/prison --header
+            gh run download 49236509764 --repo "$GITHUB_REPOSITORY" --name prison-lane-0-0 --dir previous-header
+            cp previous-header/header.png previous-header/header_end.png previous-header/footer.png output/prison/
           fi
-      - name: Publish early Blender and native risk images
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: prison-risk-${{ matrix.lane }}-${{ matrix.part }}
-          path: |
-            output/prison/*.blend
-            output/prison/receipt.json
-            output/prison/review/*.png
-          if-no-files-found: error
-          retention-days: 14
-      - name: Render all 1050 frames using the saved native lane
+      - name: Render all 1050 frames with explicit native effects evaluation
         run: |
           set -euo pipefail
           xvfb-run -a blender -b --threads 4 --python-exit-code 1 --python kay_prison/production.py -- --lane "$LANE" --first "$FIRST" --last "$LAST" --out output/prison --render-saved
@@ -114,8 +118,8 @@ jobs:
         run: |
           set -euo pipefail
           P=input/prison-lane-0-0
-          ffmpeg -nostdin -v error -y -filter_complex_threads 3 -loop 1 -framerate 60 -i "$P/header.png" -loop 1 -framerate 60 -i "$P/header_end.png" -i input/lane-0.mp4 -i input/lane-1.mp4 -i input/lane-2.mp4 -i input/lane-3.mp4 -loop 1 -framerate 60 -i "$P/footer.png" -filter_complex "[0:v][1:v]overlay=enable='gte(t,34.10)'[h];[h][2:v][3:v][4:v][5:v][6:v]vstack=inputs=6:shortest=1[v]" -map "[v]" -frames:v 2100 -an -c:v libx264 -preset fast -crf 15 -pix_fmt yuv420p -movflags +faststart output/KAY_WHO_ESCAPES_PRISON_NATIVE_SILENT.mp4
-          ffprobe -v error -count_frames -show_entries stream=width,height,nb_read_frames,r_frame_rate,duration -of json output/KAY_WHO_ESCAPES_PRISON_NATIVE_SILENT.mp4 > output/ffprobe.json
+          ffmpeg -nostdin -v error -y -filter_complex_threads 3 -loop 1 -framerate 60 -i "$P/header.png" -loop 1 -framerate 60 -i "$P/header_end.png" -i input/lane-0.mp4 -i input/lane-1.mp4 -i input/lane-2.mp4 -i input/lane-3.mp4 -loop 1 -framerate 60 -i "$P/footer.png" -filter_complex "[0:v][1:v]overlay=enable='gte(t,34.10)'[h];[h][2:v][3:v][4:v][5:v][6:v]vstack=inputs=6:shortest=1[v]" -map "[v]" -frames:v 2100 -an -c:v libx264 -preset fast -crf 15 -pix_fmt yuv420p -movflags +faststart output/KAY_WHO_ESCAPES_PRISON_CORRECTED_SILENT_REVIEW.mp4
+          ffprobe -v error -count_frames -show_entries stream=width,height,nb_read_frames,r_frame_rate,duration -of json output/KAY_WHO_ESCAPES_PRISON_CORRECTED_SILENT_REVIEW.mp4 > output/ffprobe.json
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -124,11 +128,11 @@ jobs:
           assert abs(float(s['duration'])-35)<.001
           PY
           for n in 0 120 240 420 600 840 1080 1320 1500 1740 1860 1980 2099; do
-            ffmpeg -nostdin -v error -y -i output/KAY_WHO_ESCAPES_PRISON_NATIVE_SILENT.mp4 -vf "select=eq(n\,${n})" -frames:v 1 "output/review-$n.png"
+            ffmpeg -nostdin -v error -y -i output/KAY_WHO_ESCAPES_PRISON_CORRECTED_SILENT_REVIEW.mp4 -vf "select=eq(n\,${n})" -frames:v 1 "output/review-$n.png"
           done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: KAY_WHO_ESCAPES_PRISON_NATIVE_2100
+          name: KAY_WHO_ESCAPES_PRISON_CORRECTED_REVIEW_2100
           path: output/
           if-no-files-found: error
           retention-days: 14
