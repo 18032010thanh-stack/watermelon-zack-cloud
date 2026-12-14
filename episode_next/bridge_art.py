@@ -15,7 +15,9 @@ def sky(pic):
     rng=random.Random(431)
     for i in range(42):
         x=rng.uniform(-500,1700);y=rng.uniform(0,610)
-        if l<x<r and t<y<b:halo.circle(x,y,rng.uniform(.5,1.1),rng.uniform(.5,1.1),(183,200,223),rng.uniform(.18,.45),10)
+        # Consume the same random numbers even for offscreen stars.
+        rx=rng.uniform(.5,1.1);ry=rng.uniform(.5,1.1);alpha=rng.uniform(.18,.45)
+        if l<x<r and t<y<b:halo.circle(x,y,rx,ry,(183,200,223),alpha,10)
 def city(pic):
     # Fixed world-space layered silhouettes, translated a little with
     # camera displacement for genuine depth. No flat screen sticker.
