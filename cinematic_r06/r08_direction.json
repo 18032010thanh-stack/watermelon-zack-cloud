@@ -367,6 +367,141 @@
       31,
       15,
       30
+    ],
+    "repair_brace": [
+      32,
+      20,
+      11,
+      19,
+      22,
+      25,
+      25
+    ],
+    "repair_drive": [
+      43,
+      16,
+      7,
+      22,
+      12,
+      29,
+      12
+    ],
+    "repair_windup": [
+      46,
+      2,
+      1,
+      -13,
+      30,
+      14,
+      22
+    ],
+    "repair_snap": [
+      45,
+      19,
+      6,
+      -12,
+      27,
+      31,
+      8
+    ],
+    "repair_ack": [
+      49,
+      -7,
+      -7,
+      -15,
+      29,
+      18,
+      0
+    ],
+    "diag_inspect": [
+      44,
+      17,
+      13,
+      18,
+      15,
+      23,
+      17
+    ],
+    "lock_brace": [
+      37,
+      19,
+      10,
+      20,
+      10,
+      29,
+      15
+    ],
+    "lock_drive": [
+      41,
+      20,
+      8,
+      22,
+      16,
+      30,
+      1
+    ],
+    "sit_focus": [
+      44,
+      13,
+      13,
+      22,
+      16,
+      29,
+      14
+    ],
+    "sit_resolve": [
+      44,
+      -11,
+      -9,
+      -10,
+      27,
+      12,
+      19
+    ],
+    "payoff_load": [
+      43,
+      15,
+      7,
+      -22,
+      20,
+      21,
+      12
+    ],
+    "payoff_stride": [
+      48,
+      18,
+      3,
+      -20,
+      24,
+      21,
+      15
+    ],
+    "payoff_anticipate": [
+      44,
+      -3,
+      -4,
+      -21,
+      22,
+      16,
+      -22
+    ],
+    "payoff_hit": [
+      49,
+      12,
+      -6,
+      -16,
+      19,
+      28,
+      -17
+    ],
+    "payoff_follow": [
+      45,
+      -12,
+      -5,
+      -23,
+      16,
+      18,
+      -21
     ]
   },
   "shots": [
@@ -843,26 +978,56 @@
           "contact": "PANEL_GRIPS"
         },
         {
-          "f": 337,
+          "f": 331,
+          "pose": "repair_brace",
+          "hip_shift": -2,
+          "contact": "PANEL_GRIPS"
+        },
+        {
+          "f": 339,
+          "pose": "repair_drive",
+          "hip_shift": 2,
+          "contact": "PANEL_GRIPS"
+        },
+        {
+          "f": 344,
           "pose": "lift",
-          "hip_shift": 0,
+          "hip_shift": 4,
           "contact": "PANEL_GRIPS"
         },
         {
           "f": 347,
           "pose": "seat_part",
-          "hip_shift": 0,
+          "hip_shift": 4,
           "contact": "PANEL_GRIPS"
         },
         {
+          "f": 351,
+          "pose": "repair_windup",
+          "hip_shift": 1,
+          "contact": null
+        },
+        {
+          "f": 353,
+          "pose": "repair_windup",
+          "hip_shift": 1,
+          "contact": null
+        },
+        {
           "f": 355,
-          "pose": "test_part",
-          "hip_shift": 0,
+          "pose": "repair_snap",
+          "hip_shift": 4,
+          "contact": "TEST_SWITCH"
+        },
+        {
+          "f": 358,
+          "pose": "repair_snap",
+          "hip_shift": 3,
           "contact": "TEST_SWITCH"
         },
         {
           "f": 364,
-          "pose": "confirm",
+          "pose": "repair_ack",
           "hip_shift": 0,
           "contact": null
         }
@@ -872,20 +1037,50 @@
           "f": 327,
           "target": "REPAIR1_GROUP",
           "screen": [
-            355,
-            690
+            365,
+            688
           ],
-          "zoom": 1.86,
+          "zoom": 2.28,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 331,
+          "target": "REPAIR1_GROUP",
+          "screen": [
+            365,
+            688
+          ],
+          "zoom": 2.28,
           "zoom_kind": "world"
         },
         {
           "f": 347,
           "target": "REPAIR1_GROUP",
           "screen": [
-            360,
-            680
+            350,
+            650
           ],
-          "zoom": 1.9,
+          "zoom": 2.68,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 351,
+          "target": "REPAIR1_GROUP",
+          "screen": [
+            352,
+            663
+          ],
+          "zoom": 2.55,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 355,
+          "target": "REPAIR1_GROUP",
+          "screen": [
+            345,
+            656
+          ],
+          "zoom": 2.85,
           "zoom_kind": "world"
         },
         {
@@ -893,9 +1088,9 @@
           "target": "REPAIR1_GROUP",
           "screen": [
             360,
-            680
+            675
           ],
-          "zoom": 1.84,
+          "zoom": 2.38,
           "zoom_kind": "world"
         }
       ],
@@ -1063,15 +1258,27 @@
           "contact": "CLIPBOARD_GRIP"
         },
         {
-          "f": 540,
-          "pose": "diagnose",
+          "f": 536,
+          "pose": "diag_inspect",
+          "hip_shift": 2,
+          "contact": "CLIPBOARD_GRIP"
+        },
+        {
+          "f": 538,
+          "pose": "clipboard",
           "hip_shift": 0,
+          "contact": "CLIPBOARD_GRIP"
+        },
+        {
+          "f": 541,
+          "pose": "repair_snap",
+          "hip_shift": 3,
           "contact": "DIAGNOSTIC_SWITCH"
         },
         {
           "f": 547,
           "pose": "diagnose",
-          "hip_shift": 0,
+          "hip_shift": 2,
           "contact": "DIAGNOSTIC_SWITCH"
         },
         {
@@ -1082,7 +1289,7 @@
         },
         {
           "f": 560,
-          "pose": "confirm",
+          "pose": "repair_ack",
           "hip_shift": 0,
           "contact": null
         }
@@ -1092,10 +1299,30 @@
           "f": 530,
           "target": "REPAIR2_GROUP",
           "screen": [
-            355,
-            670
+            365,
+            675
           ],
-          "zoom": 1.93,
+          "zoom": 2.3,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 536,
+          "target": "REPAIR2_GROUP",
+          "screen": [
+            355,
+            650
+          ],
+          "zoom": 2.5,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 541,
+          "target": "REPAIR2_GROUP",
+          "screen": [
+            350,
+            650
+          ],
+          "zoom": 2.75,
           "zoom_kind": "world"
         },
         {
@@ -1103,19 +1330,19 @@
           "target": "REPAIR2_GROUP",
           "screen": [
             350,
-            670
+            650
           ],
-          "zoom": 1.96,
+          "zoom": 2.58,
           "zoom_kind": "world"
         },
         {
           "f": 560,
           "target": "REPAIR2_GROUP",
           "screen": [
-            350,
+            360,
             675
           ],
-          "zoom": 1.85,
+          "zoom": 2.35,
           "zoom_kind": "world"
         }
       ],
@@ -1288,26 +1515,38 @@
           "contact": "FITTING_GRIP"
         },
         {
-          "f": 757,
-          "pose": "lock_turn",
-          "hip_shift": 0,
+          "f": 750,
+          "pose": "lock_brace",
+          "hip_shift": -1,
+          "contact": "FITTING_GRIP"
+        },
+        {
+          "f": 759,
+          "pose": "lock_drive",
+          "hip_shift": 3,
+          "contact": "LOCK_HANDLE"
+        },
+        {
+          "f": 765,
+          "pose": "lock_drive",
+          "hip_shift": 3,
           "contact": "LOCK_HANDLE"
         },
         {
           "f": 769,
           "pose": "lock_end",
-          "hip_shift": 0,
+          "hip_shift": 4,
           "contact": "LOCK_HANDLE"
         },
         {
-          "f": 777,
+          "f": 774,
           "pose": "withdraw",
-          "hip_shift": 0,
+          "hip_shift": 1,
           "contact": null
         },
         {
           "f": 781,
-          "pose": "confirm",
+          "pose": "repair_ack",
           "hip_shift": 0,
           "contact": null
         }
@@ -1317,10 +1556,20 @@
           "f": 745,
           "target": "REPAIR3_GROUP",
           "screen": [
-            355,
+            365,
             680
           ],
-          "zoom": 1.94,
+          "zoom": 2.35,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 750,
+          "target": "REPAIR3_GROUP",
+          "screen": [
+            365,
+            675
+          ],
+          "zoom": 2.45,
           "zoom_kind": "world"
         },
         {
@@ -1328,19 +1577,29 @@
           "target": "REPAIR3_GROUP",
           "screen": [
             355,
-            680
+            665
           ],
-          "zoom": 1.98,
+          "zoom": 2.55,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 769,
+          "target": "REPAIR3_GROUP",
+          "screen": [
+            350,
+            655
+          ],
+          "zoom": 2.85,
           "zoom_kind": "world"
         },
         {
           "f": 781,
           "target": "REPAIR3_GROUP",
           "screen": [
-            355,
+            360,
             680
           ],
-          "zoom": 1.88,
+          "zoom": 2.38,
           "zoom_kind": "world"
         }
       ],
@@ -1372,13 +1631,31 @@
           "contact": null
         },
         {
-          "f": 794,
+          "f": 790,
+          "pose": "sit_focus",
+          "hip_shift": 0,
+          "contact": "KEYS"
+        },
+        {
+          "f": 800,
           "pose": "sit_type",
           "hip_shift": 0,
           "contact": "KEYS"
         },
         {
-          "f": 807,
+          "f": 804,
+          "pose": "sit_read",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 812,
+          "pose": "sit_focus",
+          "hip_shift": 0,
+          "contact": "KEYS"
+        },
+        {
+          "f": 818,
           "pose": "sit_type",
           "hip_shift": 0,
           "contact": "KEYS"
@@ -1386,6 +1663,18 @@
         {
           "f": 824,
           "pose": "sit_stop",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 828,
+          "pose": "sit_stop",
+          "hip_shift": 0,
+          "contact": null
+        },
+        {
+          "f": 834,
+          "pose": "sit_resolve",
           "hip_shift": 0,
           "contact": null
         },
@@ -1404,17 +1693,37 @@
             360,
             660
           ],
-          "zoom": 1.63,
+          "zoom": 1.9,
           "zoom_kind": "world"
         },
         {
-          "f": 810,
+          "f": 793,
+          "target": "CONSOLE_GROUP",
+          "screen": [
+            360,
+            655
+          ],
+          "zoom": 2.15,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 812,
           "target": "CONSOLE_GROUP",
           "screen": [
             360,
             650
           ],
-          "zoom": 1.69,
+          "zoom": 2.15,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 828,
+          "target": "CONSOLE_GROUP",
+          "screen": [
+            365,
+            645
+          ],
+          "zoom": 2.22,
           "zoom_kind": "world"
         },
         {
@@ -1424,7 +1733,7 @@
             360,
             650
           ],
-          "zoom": 1.71,
+          "zoom": 2.05,
           "zoom_kind": "world"
         }
       ],
@@ -1888,15 +2197,33 @@
           "contact": null
         },
         {
-          "f": 1598,
-          "pose": "approach",
-          "hip_shift": 0,
+          "f": 1595,
+          "pose": "payoff_load",
+          "hip_shift": -2,
           "contact": null
         },
         {
-          "f": 1612,
+          "f": 1602,
+          "pose": "payoff_stride",
+          "hip_shift": 5,
+          "contact": null
+        },
+        {
+          "f": 1607,
           "pose": "walk_pass",
-          "hip_shift": 6,
+          "hip_shift": 7,
+          "contact": null
+        },
+        {
+          "f": 1615,
+          "pose": "payoff_load",
+          "hip_shift": 7,
+          "contact": null
+        },
+        {
+          "f": 1623,
+          "pose": "payoff_stride",
+          "hip_shift": 12,
           "contact": null
         },
         {
@@ -1906,14 +2233,26 @@
           "contact": null
         },
         {
+          "f": 1635,
+          "pose": "payoff_anticipate",
+          "hip_shift": 12,
+          "contact": null
+        },
+        {
+          "f": 1637,
+          "pose": "payoff_anticipate",
+          "hip_shift": 13,
+          "contact": null
+        },
+        {
           "f": 1640,
-          "pose": "highfive",
+          "pose": "payoff_hit",
           "hip_shift": 14,
           "contact": "CREW_PALM"
         },
         {
           "f": 1643,
-          "pose": "highfive_recoil",
+          "pose": "payoff_follow",
           "hip_shift": 14,
           "contact": null
         },
@@ -1970,13 +2309,53 @@
           "zoom_kind": "world"
         },
         {
-          "f": 1639,
+          "f": 1595,
+          "target": "CREW_GROUP",
+          "screen": [
+            360,
+            680
+          ],
+          "zoom": 1.62,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1623,
+          "target": "CREW_GROUP",
+          "screen": [
+            360,
+            675
+          ],
+          "zoom": 2,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1637,
+          "target": "CREW_GROUP",
+          "screen": [
+            360,
+            670
+          ],
+          "zoom": 2.03,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1640,
           "target": "CREW_GROUP",
           "screen": [
             360,
             665
           ],
-          "zoom": 1.68,
+          "zoom": 2.19,
+          "zoom_kind": "world"
+        },
+        {
+          "f": 1646,
+          "target": "CREW_GROUP",
+          "screen": [
+            360,
+            680
+          ],
+          "zoom": 1.96,
           "zoom_kind": "world"
         },
         {
