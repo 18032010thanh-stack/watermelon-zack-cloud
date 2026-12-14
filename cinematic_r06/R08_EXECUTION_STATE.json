@@ -156,11 +156,11 @@
     },
     "D01": {
       "status": "IN_PROGRESS_PARTIAL_VERIFIED",
-      "evidence": "14/29 native PNGs and 138/371 contiguous motion frames downloaded and verified against locked source, SHA256 and size; exact 30fps PTS and full decode for 3 motion shards. Other groups pending."
+      "evidence": "17/29 native PNGs and 138/371 contiguous motion frames downloaded and verified against locked source, SHA256 and size; exact 30fps PTS and full decode for 3 motion shards. Other groups pending."
     },
     "D02": {
       "status": "IN_PROGRESS_ACTUAL_VISUAL_REVIEW",
-      "evidence": "Actual F960 vs original ~32.3s: rocket proportions improved; white core lacks length and brightness, ground smoke flat horizontal band; disconnected airborne shell reflection and long hard tower/actor reflections. F222–264 trail remains rope-like and actor gestures held. F326 aftermath shows clear fragments and separate layers; F351,547,769 distinct repair fixtures; F823 CRT legible. F1640 bodies/legs overlap despite zero palm gap, need spacing and distinct reaction. F1155 Earth still simple. No full artistic acceptance."
+      "evidence": "Actual F960 vs original ~32.3s: rocket proportions improved; white core lacks length and brightness, ground smoke flat horizontal band; disconnected airborne shell reflection and long hard tower/actor reflections. F222–264 trail remains rope-like and actor gestures held. F326 aftermath shows clear fragments and separate layers; F351,547,769 distinct repair fixtures; F823 CRT legible. F1640 bodies/legs overlap despite zero palm gap, need spacing and distinct reaction. F1155 Earth still simple. No full artistic acceptance. Additional actual F894/F920/F1092 images confirm initial broad ignition light but horizontal fog-like bank, detached-looking compressed shell reflection, and remaining orange halo/rope-like vapor in upper sky. Include this evidence in bounded correction; do not mark candidate module as validated."
     },
     "D03": {
       "status": "IN_PROGRESS_PARTIAL_MOTION_QA",
@@ -603,7 +603,7 @@
           "success": 3,
           "queued": 3
         },
-        "native_ready": 14,
+        "native_ready": 17,
         "motion_frames_ready": 138,
         "verified_native": [
           {
@@ -639,6 +639,14 @@
               823,
               1640
             ]
+          },
+          {
+            "id": 16730984862,
+            "frames": [
+              894,
+              920,
+              1092
+            ]
           }
         ],
         "verified_motion": [
@@ -664,13 +672,7 @@
             ]
           }
         ],
-        "unreviewed_artifacts": [
-          {
-            "id": 16730984862,
-            "name": "R08_NATIVE_886_ATTEMPT_1",
-            "size": 5600159
-          }
-        ],
+        "unreviewed_artifacts": [],
         "visual_gate": "NOT PASSED; actual critical blast and complete A/B motion not yet reviewed."
       },
       "visual_correction_candidate": {
