@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "R08_D04_FULL_PROOF_REVIEWED_HERO_COLUMN_CORRECTION_QUEUED_E_STAGED",
+  "status": "R08_D04_EP01_ACTING_RECHECK_DONE_HERO_PROOF_QUEUED_E_REVIEW_STAGED",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -174,8 +174,8 @@
       "status": "PENDING"
     },
     "E02": {
-      "status": "STAGED_DORMANT_DEPENDENT_ON_D04_APPROVAL",
-      "evidence": "16 scene-weighted review shards, adapted verified encoder and dormant workflow; source checkout locked to approved proof commit. Trigger intentionally absent; full preview not rendered. Review matrix cost weights after hero proof."
+      "status": "STAGED_DORMANT_EP01_ACTING_COVERAGE_EXPANDED",
+      "evidence": "16 weighted shards, 600 sample frames plus targeted 30fps intervals, now 760 unique frames; added F327–364 and F1591–1629 from direct EP01 acting comparison, matrix commit be8185c610a26583d0c9c8cfb883958c36dc7037. No E dispatch or runtime test yet."
     },
     "E03": {
       "status": "PENDING"
@@ -1182,14 +1182,95 @@
           "status": "queued"
         },
         "e_preparation": {
-          "matrix_commit": "5bc3db4a22c028339c866aa3aa713d594a74caea",
+          "matrix_commit": "be8185c610a26583d0c9c8cfb883958c36dc7037",
           "encoder_commit": "0cd9fe7544d642be5f4a3ad7d816dcd0b8b2fcd4",
           "workflow_commit": "661d76f577dcc2d307c2c7c43c487ca5385de0c0",
-          "status": "staged dormant, actual runtime untested",
+          "status": "staged dormant, EP01 acting proof coverage expanded, actual runtime untested",
           "groups": 16,
           "sampled_frames": 600,
-          "unique_frames": 709
+          "unique_frames": 760
         }
+      },
+      "ep01_direct_comparison": {
+        "status": "DIRECT_EP01_ACTION_AND_CAMERA_COMPARISON_COMPLETE_NOT_ART_APPROVAL",
+        "date": "2026-12-14 Asia/Bangkok",
+        "ep01": {
+          "source_revision": "ec43a851996c767e95bfb10e3df790c719d95275",
+          "video": "DISCIPLINE_REPLICA_V1_REASSEMBLED.mp4",
+          "sha256": "b196a9ea639bcfe0b7216b0d985af16c44cfb0cd536e377d640790019e245b38",
+          "full_story_sample_frames": [
+            0,
+            60,
+            120,
+            180,
+            240,
+            300,
+            360,
+            420,
+            480,
+            540,
+            600,
+            660,
+            720,
+            780,
+            840,
+            900,
+            960,
+            1020,
+            1080,
+            1106
+          ],
+          "action_sample_frames": [
+            472,
+            478,
+            480,
+            482,
+            492,
+            502
+          ],
+          "motion_blob": "8cdaf6b87909777c206d7a7e5da18e660d44ff56",
+          "stage_blob": "a386005791816fc1fd3084e30d100d0665df059e"
+        },
+        "r08": {
+          "reviewed_revision": "60d6f74b6335775f980b34a7866bc5f2cae1b0d0",
+          "artifacts": [
+            16762107363,
+            16766355098
+          ],
+          "action_sample_frames": [
+            282,
+            290,
+            294,
+            297,
+            311,
+            326
+          ],
+          "method": "Exact extracted frames, verified source and artifact SHA; event-aligned distinct actions, not same-time pixel comparison or realtime playback claim.",
+          "findings": [
+            "EP01 hero drives causal action; visible strike has brief windup, 2-frame snap, distinct second contact and recovery. Motion.py root progress varies per interval; camera actively supports story. R08 first loss has readable anticipation/recoil/crouch/recovery but prolonged static footing, less forceful silhouette, and light competes with white actor.",
+            "R08 is not constant-speed: authored smoothstep between pose keys and explicit foot tracks. Every interval has similar ease-in/out profile, in contrast to EP01 action-specific impact windows and progress; inspect in context rather than assume more keyframes fix motion.",
+            "Current repair layouts genuinely have different prop states and anchored hands. However, all three use similar camera positions (repair zoom about 1.84–1.98) and fixed actor footing; exact hand target does not prove expressive motion. Focus QA on support, weight transfer, visible prop result and framing, not extra pointless steps.",
+            "Preserve EP01 principle of selective contrast and subject hierarchy, not staircase setting or punch/kick motions. Retain R08 scale and native rocket VFX."
+          ]
+        },
+        "decision": "Do not duplicate hero proof or mutate its locked source. Expand only dormant E review with first repair and pre-highfive approach at 30fps because full current contiguous acting evidence is missing. Existing 16 weighted groups retained; 51 more unique frames, 760 total. No E dispatch before D actual art approval.",
+        "matrix_commit": "be8185c610a26583d0c9c8cfb883958c36dc7037",
+        "matrix_blob": "b6411fd2fcf7e47bc0a7c7d4280061b59ff1f5a1",
+        "added_ranges": [
+          [
+            327,
+            365
+          ],
+          [
+            1591,
+            1630
+          ]
+        ],
+        "hero_proof": {
+          "run_id": 49319950427,
+          "status": "configure queued; zero artifacts at last check"
+        },
+        "remaining_limit": "Full current R08 not rendered. New hero column unverified. E proof/preview runtime pending."
       }
     }
   },
@@ -1203,14 +1284,14 @@
     "G": "PENDING"
   },
   "next_tasks": [
-    "Retrieve run 49319950427, verify preflight and 12 native + 62 motion proof actual art. Compare exact reference at launch event; if convincing, mark D04 accepted and record evidence.r08.d04_approved_source with source_revision and proof_run_id, set gates.D=ACCEPTED_FOR_INTEGRATION. No duplicate dispatch.",
-    "After D approval, verify weights and create cinematic_r06/R08_E_REVIEW_REQUEST.json with gate D04_ACCEPTED_FOR_INTEGRATION, accepted source_revision and proof_run_id. Dormant E workflow renders 600 samples + targeted 30fps proof (709 unique frames/16 groups); private Fearless Funk mux and integrated QA.",
-    "F/G only after E QA. Keep THE BRIDGE separate, not competing for runners."
+    "Retrieve run 49319950427 only when available; verify exact source, preflight and 12 native + 62 motion proof, review actual hero column versus Done and EP01 visual hierarchy. No duplicate dispatch.",
+    "If D04 actual proof passes, set gates.D=ACCEPTED_FOR_INTEGRATION and evidence.r08.d04_approved_source with source_revision and proof_run_id. Recheck weights, then trigger existing E workflow with exact accepted source; 760 unique frames /16 groups with added EP01 acting intervals F327–364 and F1591–1629.",
+    "E QA must judge EP01-level timing, intentional weight shift, camera/prop legibility, story progression, then private Fearless Funk mux. Only then F/G."
   ],
   "blockers": [
-    "New hero column proof queued; D04 remains open pending actual visual comparison. Earlier run fully reviewed and technical checks pass.",
-    "E/F/G pending. E workflow staged but actual runtime not yet tested; exact private input bytes currently accessible.",
-    "THE BRIDGE remains provisional, no competing render."
+    "Hero-only proof 49319950427 still queued (configure), no artifacts at latest check. D04 remains open.",
+    "E preview and final absent; E dormant matrix expanded after direct EP01 review.",
+    "THE BRIDGE remains provisional and separate; no competing render."
   ],
   "decisions": [
     "Preserve 60s/F882 and existing branch; no new repo.",
@@ -1219,7 +1300,8 @@
     "R07 complete 12/12 and assembled; private full review only. R08 separate integrated modules, no modifications to R07 source.",
     "Proof workflow gated by actual C06; eight standard runner groups, 29 stills + 371 motion frames. No speculative full 1800-frame render.",
     "D04 review: retain corrected continuity/Earth/payoff layout; targeted camera/pose transition, VFX and reflection art deltas on same R08 branch, no renderer rewrite. Bounded matrix five standard runner groups; no full run.",
-    "Full D04 candidate review complete; keep loss and other non-hero changes, bounded hero-only correction dispatched. 16-group E preview matrix/encoder/workflow prepared dormant; do not dispatch until new D04 actual art proof passes."
+    "Full D04 candidate review complete; keep loss and other non-hero changes, bounded hero-only correction dispatched. 16-group E preview matrix/encoder/workflow prepared dormant; do not dispatch until new D04 actual art proof passes.",
+    "Direct EP01 action/frame and source comparison: retain R08 native geometry and first-loss progress, but explicitly test human-led acting, weight shifts and camera emphasis in E; add 51 unique preview frames without expanding runner count. No new production code or run."
   ],
   "new_render_dispatched": true,
   "plan_commit": "4332baf2d1d1451f4b24af953085a026b4baf8d8",
