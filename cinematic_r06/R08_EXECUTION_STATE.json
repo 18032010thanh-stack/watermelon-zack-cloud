@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "R08_D_PARTIAL_NATIVE_VISUAL_QA_AND_NEXT_EP_DIRECTION_STARTED",
+  "status": "R08_D_ORIGINAL_COMPLETE_ART_CORRECTION_DISPATCHED",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -155,19 +155,20 @@
       }
     },
     "D01": {
-      "status": "IN_PROGRESS_PARTIAL_VERIFIED",
-      "evidence": "17/29 native PNGs and 138/371 contiguous motion frames downloaded and verified against locked source, SHA256 and size; exact 30fps PTS and full decode for 3 motion shards. Other groups pending."
+      "status": "DONE_ORIGINAL_NATIVE_AND_MOTION_VERIFIED",
+      "evidence": "All eight native proof groups and assembly of run49243657595 completed successfully. Exact source 593c727ebb5f29087d489d8e862ada9c57643578. All29 native images and371 contiguous frames across A174–364 and B841–1020 checked source, SHA, dimensions, 30fps PTS and decode. Complete GH proof artifact16732838900 verified."
     },
     "D02": {
-      "status": "IN_PROGRESS_ACTUAL_VISUAL_REVIEW",
-      "evidence": "Actual F960 vs original ~32.3s: rocket proportions improved; white core lacks length and brightness, ground smoke flat horizontal band; disconnected airborne shell reflection and long hard tower/actor reflections. F222–264 trail remains rope-like and actor gestures held. F326 aftermath shows clear fragments and separate layers; F351,547,769 distinct repair fixtures; F823 CRT legible. F1640 bodies/legs overlap despite zero palm gap, need spacing and distinct reaction. F1155 Earth still simple. No full artistic acceptance. Additional actual F894/F920/F1092 images confirm initial broad ignition light but horizontal fog-like bank, detached-looking compressed shell reflection, and remaining orange halo/rope-like vapor in upper sky. Include this evidence in bounded correction; do not mark candidate module as validated."
+      "status": "DONE_ORIGINAL_ART_REVIEW_CORRECTION_REQUIRED",
+      "evidence": "Actual F270–313: improved foreground reaction and blast silhouette; remaining oversized yellow floor glow, linear fragments and persistent white rope trail. F318–364: abrupt smoke reset on repair cut, hard actor reflection. F886–1020: narrow amber-biased core, flat fog-like bank, airborne shell mirror. F1155/F1430: stepped planar Earth with insufficient surface detail. F1640/F1750: feet and body silhouettes overlap. Both source and direct image comparisons reviewed; consolidated corrections implemented, not visually validated."
     },
     "D03": {
-      "status": "IN_PROGRESS_PARTIAL_MOTION_QA",
-      "evidence": "Verified and inspected frame sequences F222–269, F841–885, F931–975; missing continuity through F270–364 and F886–930/F976–1020. Do not infer complete A/B motion from partial clips."
+      "status": "DONE_ORIGINAL_PROOF_REVIEW_CORRECTION_PENDING",
+      "evidence": "All eight 30fps shards and complete A191+B180 decoded and inspected at actual sampled frames. A and B private music review files assembled; no claim of real-time perceptual listening. Actual full proof artistically not accepted; relevant changed ranges re-dispatched only."
     },
     "D04": {
-      "status": "PENDING"
+      "status": "NOT_PASSED_CORRECTION_GATE_QUEUED",
+      "evidence": "R08 quality candidate 5a932c011a5bf004b3798434cb115d8ae7dcffa4, run49251512892, six groups, 27 native images +151 contiguous corrected motion frames. Recheck all1800 control states and31 geometry constructions before native render. No full release."
     },
     "E01": {
       "status": "PENDING"
@@ -599,12 +600,10 @@
           "verification": "Downloaded actual audit ZIP, inspected complete control_audit.json. Actual integrated Python and geometry build success; stub glyphs/no Blender shader evaluation in this audit. This is not visual approval."
         },
         "render_counts": {
-          "in_progress": 2,
-          "success": 3,
-          "queued": 3
+          "success": 8
         },
-        "native_ready": 17,
-        "motion_frames_ready": 138,
+        "native_ready": 29,
+        "motion_frames_ready": 371,
         "verified_native": [
           {
             "id": 16730813713,
@@ -647,14 +646,76 @@
               920,
               1092
             ]
+          },
+          {
+            "id": 16733440124,
+            "frames": [
+              1020,
+              1430,
+              1750
+            ]
+          },
+          {
+            "id": 16733306731,
+            "frames": [
+              270,
+              282,
+              294,
+              297,
+              303,
+              313
+            ]
+          },
+          {
+            "id": 16732679771,
+            "frames": [
+              84,
+              203,
+              486
+            ]
           }
         ],
         "verified_motion": [
+          {
+            "id": 16732944483,
+            "range": [
+              174,
+              222
+            ]
+          },
+          {
+            "id": 16730459958,
+            "range": [
+              222,
+              270
+            ]
+          },
+          {
+            "id": 16732793560,
+            "range": [
+              270,
+              318
+            ]
+          },
+          {
+            "id": 16733160587,
+            "range": [
+              318,
+              365
+            ]
+          },
           {
             "id": 16731502369,
             "range": [
               841,
               886
+            ]
+          },
+          {
+            "id": 16731518914,
+            "range": [
+              886,
+              931
             ]
           },
           {
@@ -665,21 +726,97 @@
             ]
           },
           {
-            "id": 16730459958,
+            "id": 16732134410,
             "range": [
-              222,
-              270
+              976,
+              1021
             ]
           }
         ],
         "unreviewed_artifacts": [],
-        "visual_gate": "NOT PASSED; actual critical blast and complete A/B motion not yet reviewed."
+        "visual_gate": "FAIL_ART_REQUIRED_CORRECTION",
+        "assemble": "success",
+        "complete_artifact": 16732838900,
+        "complete_proofs": [
+          {
+            "shot": "A",
+            "frames": 191,
+            "sha256": "1ad26730e27bc018d0d55329367a471d481584a9e6039aacbf4373470fcce581",
+            "private_music_sha256": "e7dbeb17af0ff561999c25591bb2d5acf93480fb70d15d5d61a1fbfcad91d13e"
+          },
+          {
+            "shot": "B",
+            "frames": 180,
+            "sha256": "6d7e2025dc998f74ef6aea6cc3b56e52464856b15d25f0621a2a6940beaf9f71",
+            "private_music_sha256": "078c8845d1244e9136db6623f0010575d74d914d90bededfefa817ea676dedef"
+          }
+        ]
       },
       "visual_correction_candidate": {
         "path": "cinematic_r06/r08_hero_quality_delta.py",
         "commit": "9fd2bfb5d23c08b90e0f58a47f5041942be1537e",
         "status": "STAGED_NOT_IMPORTED_NOT_RENDERED",
         "source_comparison": "r08_story.hero_scene calls mirror while floor visible, no altitude check; r08_actor.soft_reflect compresses without adequate distance fade; native_fx.ground_cloud places many puffs at similar heights; r08_art hero core length72. Candidate uses distance/lift attenuation, layered smoke bank and a longer tapered white core. Not applied to current source; combine with actual remaining QA findings before bounded correction."
+      },
+      "correction": {
+        "status": "INTEGRATED_IN_ISOLATED_SOURCE_DISPATCHED_NOT_RENDERED",
+        "revision": "5a932c011a5bf004b3798434cb115d8ae7dcffa4",
+        "run_id": 49251512892,
+        "modules": {
+          "hero": "9fd2bfb5d23c08b90e0f58a47f5041942be1537e",
+          "continuity": "194b63c3c52bd481ffd1645f28b9b14588e40055",
+          "orbit": "3d93f9b7288a65f056d775b77a5a30606cae8aaf",
+          "loss": "00dc424015bc4d269f2c12960a38b2e2ab7fe593",
+          "trail": "068fcc3c6b9fcc6a84689207a691ab865e0dda6d",
+          "integrated": "79b3318df6e30d35940391cb79119b642c020a18",
+          "render": "9c7a983fce21a6300dc37a37f2de3a5af802ee9b",
+          "audit": "b2285b37ece5f6499e406833f8fca22a77bc7219"
+        },
+        "workflow": ".github/workflows/cinematic-r08-quality-gate.yml",
+        "groups": 6,
+        "still_count": 27,
+        "motion_count": 151,
+        "motion_ranges": [
+          [
+            270,
+            318
+          ],
+          [
+            318,
+            343
+          ],
+          [
+            882,
+            910
+          ],
+          [
+            936,
+            961
+          ],
+          [
+            1630,
+            1655
+          ]
+        ],
+        "correction_checks": {
+          "actor_states": 484,
+          "max_arm_units": 35.46932658647245,
+          "max_leg_units": 50.40458808481627,
+          "min_head_outline_clearance": 47.00737652959269,
+          "min_toe_clearance": 38.19999999999999,
+          "hard_contact_evaluations": 4,
+          "violations": 0,
+          "scope": "independent arithmetic, actual runtime still pending"
+        },
+        "changes": [
+          "Reduce overly broad yellow floor flash; replace linear fragment row with varied painted panel silhouettes.",
+          "Faster age-based trail decay for first three flights.",
+          "Retain same-world ash and fragments through repair cut.",
+          "Stronger white engine core, elevated overlapping billows, altitude and depth-based reflection attenuation.",
+          "New continuously shaded planar Earth, no images.",
+          "Separate payoff silhouettes, distinct delayed poses and exact brief hand contact; release before recoil."
+        ],
+        "full_release": false
       }
     }
   },
@@ -687,19 +824,20 @@
     "A": "PASS_ACTUAL_COMPLETE_R07_TIMELINE_AND_CRITICAL_ART_REVIEW",
     "B": "PASS_DATA_VALIDATION_NOT_VISUAL_APPROVAL",
     "C": "PASS_ACTUAL_1800_CONTROL_STATES_AND_22_GEOMETRY_BUILDS",
-    "D": "PENDING_ACTUAL_NATIVE_VISUAL_MOTION_PROOF",
+    "D": "ORIGINAL_TECHNICAL_PASS_ART_CORRECTION_REQUIRED",
     "E": "PENDING",
     "F": "PENDING",
     "G": "PENDING"
   },
   "next_tasks": [
-    "Retrieve new R08 artifacts as published; verify exact locked source/SHA/PTS, inspect explosion F270–326 and remaining launch motion. Finish D02/D03 with actual A/B comparison.",
-    "Consolidate targeted quality fix: hero exhaust/billows/reflection module staged; improve first trail, character reaction and F1640 body spacing. Do not apply without reviewing remaining critical proof or open duplicate full batch.",
-    "Continue independent next episode preproduction when R08 has no ready QA tasks; build usable shot/prop/contact state module from provisional THE BRIDGE data without launching competing render. Return to R08 artifact review when available."
+    "Check R08 corrected preflight and retrieve artifacts of run49251512892 as they become available. Inspect exact errors if failed; do not launch duplicate workflow.",
+    "Compare 27 corrected native stills and151 motion frames against original R08/EP01/Done, especially impact, repair continuity, cloud shapes/white plume, orbital atmosphere and payoff spacing. Art gate D only passes on real visual evidence.",
+    "After gate D passes, proceed E integrated review, then F final locked source native 1800 frames. Do not mix rendered outputs from different revisions as if identical.",
+    "During runner activity, use actual independent work on THE BRIDGE; no competing episode render."
   ],
   "blockers": [
-    "Incomplete R08 native proof: {\"in_progress\":2,\"success\":3,\"queued\":3}. No final art gate. Staged correction not yet integrated or runtime/visual validated.",
-    "Next episode topic provisional, audio unselected; no video/render claimed."
+    "Corrected R08 workflow queued at latest verified dispatch; no new runtime or render evidence yet. Original completed proof still below artistic standard.",
+    "Next episode provisional topic and music unselected; no episode video yet."
   ],
   "decisions": [
     "Preserve 60s/F882 and existing branch; no new repo.",
