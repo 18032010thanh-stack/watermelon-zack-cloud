@@ -2132,7 +2132,7 @@
     "branch": "episode-next-the-bridge-20261214",
     "source": "episode_next/direction.json",
     "commit": "5db6ef256096b93cf8adeb1b1614ba9b0f29e10a",
-    "status": "UPDATED_EP01_PACING_CONTINUITY_AND_LOW_RES_APPROVAL_WORKFLOW_STAGED",
+    "status": "LOW_RES_REVIEW_RUN_DISPATCHED",
     "frames": 1080,
     "fps": 30,
     "shots": 9,
@@ -2161,8 +2161,8 @@
       "scope": "Independent arithmetic of authored controls only; Python geometry preflight and native render remain unexecuted."
     },
     "next": [
-      "When current R08 runner work no longer competes, run only low-resolution full-motion review; verify actual audit and artifact. Select licensed audio before complete review or explicitly identify silent preview.",
-      "Send exact 560x720 video to user and await explicit approval before higher resolution; no automatic approval."
+      "Check exact low-resolution preview run, preflight, 9 render groups and assembly. No duplicate request. Provisional story and audio still subject to user direction.",
+      "Deliver 560x720 36-second silent preview and explicitly identify no audio; no high resolution until explicit approval."
     ],
     "integrated": {
       "state_commit": "56de8e377ef4d3daeb5f7a6b2aa355083f53bdda",
@@ -2186,8 +2186,8 @@
     },
     "proof": {
       "workflow": ".github/workflows/episode-next-bridge-proof.yml",
-      "trigger": "episode_next/PROOF_REQUEST.json (not created)",
-      "dispatched": false,
+      "trigger": "episode_next/PROOF_REQUEST.json (created once)",
+      "dispatched": true,
       "width": 560,
       "height": 720,
       "content_width": 405,
@@ -2198,7 +2198,10 @@
       "groups": 9,
       "native_samples": 8,
       "high_resolution_allowed": false,
-      "assembly": "Full verified 36s preview with exact frame coverage and stream-copy; audio unselected."
+      "assembly": "Full verified 36s preview with exact frame coverage and stream-copy; audio unselected.",
+      "request_commit": "677880849ee5e9a40494b2331b4e377b188093fd",
+      "run_id": 49478713383,
+      "run_status": "queued"
     }
   },
   "user_preview_approval": {
