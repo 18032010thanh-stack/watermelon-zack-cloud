@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "R08_E_REPAIR_RENDERING_AND_BOUNDARY_PROOF_DISPATCHED",
+  "status": "R08_LOW_RES_USER_REVIEW_DRAFT_READY_MISSING_FRAMES_PLANNED",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -179,8 +179,8 @@
       "evidence": "All 16 render groups success, 778 unique native frames attested by receipts, 600 sample frames and 266 targeted motion frames decoded. GitHub assemble job 151847102597 failed: FileNotFoundError ffprobe (not missing frames). Recovered locally with FFmpeg stream copy; all 600 original packet hashes preserved and exact PTS/DTS. Full 60s private Fearless Funk mux technical pass. User stop and migration block retained."
     },
     "E03": {
-      "status": "MAIN_PREFLIGHT_PASS_CORRECTED_RENDER_IN_PROGRESS",
-      "evidence": "Actual control audit: 1800 states, 9556 limb checks, 4778 hand targets, maximum error 0, 50 geometry builds. Main 10 groups started, native art still pending. Boundary 13-frame proof staged; splice helper verified on actual prior artifact test fixture."
+      "status": "ALL_CORRECTION_SHARDS_TECHNICAL_PASS_USER_LOW_RES_REVIEW_PENDING",
+      "evidence": "All 10 main groups and boundary proof succeeded; all 303 motion frames decoded at exact PTS, 19 native stills verified. 600-frame 10fps 560x720 private draft with audio created, not the 30fps approval video. F1039 smooth background and exact F1640 palm contact confirmed in actual proof; EP01 artistic equivalence still not approved."
     },
     "F01": {
       "status": "PENDING"
@@ -1629,7 +1629,7 @@
         "limits": "Preview 10fps, not final or E artistic approval. Audio technical validation only; no listening QA. Original PNGs unavailable in E artifacts; PNG hash attestations from receipts, encoded bytes independently verified. No new dispatch or migration."
       },
       "e_targeted_repair": {
-        "status": "DISPATCHED",
+        "status": "ALL_10_GROUPS_AND_BOUNDARY_TECHNICAL_PASS",
         "resumption": "User chose existing original account and cancelled migration; no account switch.",
         "prior_preview_source": "e55f2a720808211ff36c71f653bf0c6aac298801",
         "prior_run": 49332821055,
@@ -1833,11 +1833,12 @@
         },
         "main_render_status": {
           "groups": 10,
-          "completed": 0,
-          "in_progress": 1,
-          "queued": 9,
-          "native_artifacts_reviewed": 0,
-          "motion_frames_reviewed": 0
+          "completed": 10,
+          "in_progress": 0,
+          "queued": 0,
+          "motion_frames_technical_verified": 290,
+          "native_stills_technical_verified": 19,
+          "boundary_frames_technical_verified": 13
         },
         "partial_review": {
           "source_revision": "3534b18e6799a4f21f049f99754126aadd2eb070",
@@ -1873,6 +1874,30 @@
           "native_still_count": 9,
           "scope": "SHA, exact dimensions and decode verified; no final art approval. Remaining motion groups pending."
         }
+      },
+      "low_review": {
+        "status": "READY_TO_DISPATCH_LOW_RES_ONLY",
+        "source_revision": "67b43a909b27867980dada6c62e4b0c0793b44a3",
+        "matrix_commit": "72dafa516da27139d0a00a6158e9c57a2c84aa20",
+        "workflow_commit": "02710b4ba34f40d75f9ecae8f5e670c49d5d0876",
+        "inventory_sha256": "a1003836a45de2ef75f41f0a377eae68d20fc810f751f5aa478e2fce4659981d",
+        "reuse": 926,
+        "missing": 874,
+        "groups": 20,
+        "source_comparison": "E base to repair candidate changed only selected production shot code. Repair candidate to gate commit changed renderer defaults and approval guard only, no art. Prior D source differences restricted to hero_scene/hero_column; safely reused 70 additional frames from F270-326, F882-897, F956-985, F1015-1020 excluding frames already recovered. All reused frames are actual historical Blender renders, not interpolated.",
+        "draft": {
+          "file": "R08_560x720_DRAFT_10FPS.mp4",
+          "sha256": "e6831ea21a81f89435e954b509b2aca91cdaba9e65e80c2a9fde654382cdd730",
+          "width": 560,
+          "height": 720,
+          "fps": 10,
+          "frames": 600,
+          "duration": 60,
+          "full_decode": true,
+          "audio_copied_from_verified_private_preview": true,
+          "approval_valid": false
+        },
+        "quality": "Low-resolution only, native missing images 405x720 at 8 samples; padded 560x720 review, 30fps. Reuse previously rendered images downsized; acknowledge mixed native sample counts in preview."
       }
     }
   },
@@ -1881,18 +1906,16 @@
     "B": "PASS_DATA_VALIDATION_NOT_VISUAL_APPROVAL",
     "C": "PASS_ACTUAL_1800_CONTROL_STATES_AND_22_GEOMETRY_BUILDS",
     "D": "ACCEPTED_FOR_INTEGRATION",
-    "E": "REPAIR_REQUIRED_TARGETED_CORRECTION_PENDING",
+    "E": "AWAITING_COMPLETE_560x720_30FPS_REVIEW",
     "F": "BLOCKED_UNTIL_EXPLICIT_USER_ACCEPTS_FULL_560x720_PREVIEW",
     "G": "PENDING"
   },
   "next_tasks": [
-    "Collect remaining existing run 49349795520 artifacts; no new high-resolution jobs. Verify actual repaired acting, compare EP01 and continuity.",
-    "Prepare full-motion 560x720 approval preview using corrected and reusable source-matched existing frames; render only missing low-resolution frames as needed. Do not present 10fps as a 30fps original-motion preview or fake frames. Complete audio and QA.",
-    "Deliver exact preview and await user's explicit acceptance. Only then create approval receipt and allow higher-resolution production render.",
-    "THE BRIDGE remains separate; staged 560x720 full preview workflow, no high-resolution proof or dispatch yet."
+    "Dispatch missing-frame low-resolution request once. Collect exact 874 frames with source and PNG hash receipts, reuse 926 from verified inventory. Assemble all 1800 true motion frames at 30fps with side padding; mux private audio and QA, then deliver.",
+    "No new high-resolution render until explicit user acceptance of exact 560x720 video. THE BRIDGE remains separate and low-resolution-only; avoid competing runner use."
   ],
   "blockers": [
-    "R08 correction proof remaining; actual user approval of full 560x720 preview required before F. THE BRIDGE full preview workflow staged but not runtime-tested."
+    "Full 30fps low-resolution preview pending missing frames and user review; no high-resolution approval."
   ],
   "decisions": [
     "Preserve 60s/F882 and existing branch; no new repo.",
