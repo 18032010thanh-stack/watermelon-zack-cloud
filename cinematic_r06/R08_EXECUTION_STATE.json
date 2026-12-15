@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "R08_560x720_APPROVAL_PREVIEW_LOW_RES_MISSING_FRAME_RUN_DISPATCHED",
+  "status": "R08_560x720_30FPS_COMPLETE_AWAITING_EXPLICIT_USER_APPROVAL",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -179,7 +179,7 @@
       "evidence": "All 16 render groups success, 778 unique native frames attested by receipts, 600 sample frames and 266 targeted motion frames decoded. GitHub assemble job 151847102597 failed: FileNotFoundError ffprobe (not missing frames). Recovered locally with FFmpeg stream copy; all 600 original packet hashes preserved and exact PTS/DTS. Full 60s private Fearless Funk mux technical pass. User stop and migration block retained."
     },
     "E03": {
-      "status": "ALL_CORRECTION_SHARDS_TECHNICAL_PASS_USER_LOW_RES_REVIEW_PENDING",
+      "status": "LOW_RES_APPROVAL_PREVIEW_COMPLETE_NOT_YET_APPROVED",
       "evidence": "All 10 main groups and boundary proof succeeded; all 303 motion frames decoded at exact PTS, 19 native stills verified. 600-frame 10fps 560x720 private draft with audio created, not the 30fps approval video. F1039 smooth background and exact F1640 palm contact confirmed in actual proof; EP01 artistic equivalence still not approved."
     },
     "F01": {
@@ -1876,7 +1876,7 @@
         }
       },
       "low_review": {
-        "status": "DISPATCHED",
+        "status": "COMPLETE_ALL_20_GROUPS_SUCCESS_USER_APPROVAL_PENDING",
         "source_revision": "67b43a909b27867980dada6c62e4b0c0793b44a3",
         "matrix_commit": "72dafa516da27139d0a00a6158e9c57a2c84aa20",
         "workflow_commit": "02710b4ba34f40d75f9ecae8f5e670c49d5d0876",
@@ -2033,6 +2033,56 @@
           "sha256": "fc958680e8bbdf512bf14210d9f7aa29e5ffa16783908e8daa597fe589d4abe5",
           "file_id": "file_00000000ff9c820bb399ebe89ce43928",
           "includes": "Inventory with exact 926 frame source provenance + two deterministic recovery scripts + fail-closed assembly script. No redundant media. Script syntax checked; full assembly requires 874 actual new native images."
+        },
+        "complete": {
+          "run_id": 49474817302,
+          "source_revision": "67b43a909b27867980dada6c62e4b0c0793b44a3",
+          "new_native_frames": 874,
+          "reused_frames": 926,
+          "total": 1800,
+          "groups_success": 20,
+          "artifact_ids": [
+            16849580475,
+            16849505737,
+            16849415846,
+            16849325627,
+            16849316029,
+            16849280923,
+            16849151155,
+            16849121104,
+            16849015917,
+            16848946580,
+            16848841415,
+            16848826299,
+            16848771512,
+            16848332987,
+            16848272603,
+            16848209129,
+            16848109470,
+            16848099332,
+            16847984818,
+            16847924918
+          ],
+          "output": {
+            "source_revision": "67b43a909b27867980dada6c62e4b0c0793b44a3",
+            "sha256": "79f02c46ca75a99dcb9defd427bdc34a043da7c405aae0120a9a587c5abdc681",
+            "width": 560,
+            "height": 720,
+            "content_width": 405,
+            "content_height": 720,
+            "timeline_frames": 1800,
+            "fps": 30,
+            "duration_seconds": 60,
+            "filename": "R08_560x720_PREVIEW.mp4",
+            "decision": "AWAITING_USER_APPROVAL"
+          },
+          "bytes": 5603033,
+          "all_frame_hashes_and_dimensions_verified": true,
+          "exact_video_pts": true,
+          "full_decode": true,
+          "audio_packets_preserved": true,
+          "visual_review": "Decoded all 1800 frames; inspected 42 representative frames across the entire timeline. Largest adjacent-frame differences occur at intended editorial scene changes and the descent. Reused/new frame boundary mean absolute RGB difference on downsampled content 2.181; same-kind adjacent-frame difference mean 2.601. This does not prove absence of visible flicker or EP01 artistic equivalence. F1039 transition smooth in reviewed images and F1640 high-five visible. No listening QA performed.",
+          "limits": "Mixed historical and low native sample counts, no synthetic filler. User must review and explicitly accept this exact preview before high-resolution production."
         }
       }
     }
@@ -2042,17 +2092,16 @@
     "B": "PASS_DATA_VALIDATION_NOT_VISUAL_APPROVAL",
     "C": "PASS_ACTUAL_1800_CONTROL_STATES_AND_22_GEOMETRY_BUILDS",
     "D": "ACCEPTED_FOR_INTEGRATION",
-    "E": "AWAITING_COMPLETE_560x720_30FPS_REVIEW",
+    "E": "COMPLETE_LOW_RES_PREVIEW_AWAITING_USER_APPROVAL",
     "F": "BLOCKED_UNTIL_EXPLICIT_USER_ACCEPTS_FULL_560x720_PREVIEW",
     "G": "PENDING"
   },
   "next_tasks": [
-    "Collect run 49474817302 low-resolution artifact groups and receipts. Verify exact source, 405x720 dimensions, frame SHA and 874 unique missing frames; retry only failed groups. No new high-res render.",
-    "Recover 926 reused frame images from existing artifacts with recovery kit if needed. Run finish_r08_low_review.py using exact inventory, reuse-dir, prior private audio preview, and all 20 native ZIPs. Verify all 1800 true frames and exact audio payload, deliver 560x720 30fps video for explicit user acceptance.",
-    "High resolution remains blocked until user approval. THE BRIDGE low-resolution-only workflow staged."
+    "Await explicit user approval of exact 560x720, 30fps, 1800-frame preview SHA 79f02c46ca75a99dcb9defd427bdc34a043da7c405aae0120a9a587c5abdc681. A generic dot only continues permitted low-resolution work; not sufficient for high-resolution release. If user asks for changes, revise only necessary low-resolution ranges and obtain new approval.",
+    "THE BRIDGE separate provisional topic, low-resolution full-motion review only; no competing R08 render. High-resolution always requires separate user approval."
   ],
   "blockers": [
-    "User approval of full 560x720 30fps preview required. Current low-resolution render dispatched; full preview assembly pending."
+    "User approval not yet received. Audio listening QA and user art acceptance outstanding; no high-resolution rendering."
   ],
   "decisions": [
     "Preserve 60s/F882 and existing branch; no new repo.",
@@ -2154,7 +2203,7 @@
   },
   "user_preview_approval": {
     "required": true,
-    "status": "AWAITING_FULL_LOW_RES_VIDEO_AND_EXPLICIT_USER_APPROVAL",
+    "status": "COMPLETE_VIDEO_PRESENTED_AWAITING_EXPLICIT_USER_APPROVAL",
     "review": {
       "width": 560,
       "height": 720,
@@ -2172,6 +2221,19 @@
       "high_resolution_requires": "--approval receipt with exact approved preview source revision, video SHA, 560x720, full timeline frames and user confirmation"
     },
     "existing_runs": "R08 correction 49349795520 and boundary 49350733260 were submitted before this rule; collect already rendered artifacts, do not launch or repeat high-resolution jobs without user approval.",
-    "preview_approval_receipt": null
+    "preview_approval_receipt": null,
+    "pending_preview": {
+      "source_revision": "67b43a909b27867980dada6c62e4b0c0793b44a3",
+      "sha256": "79f02c46ca75a99dcb9defd427bdc34a043da7c405aae0120a9a587c5abdc681",
+      "width": 560,
+      "height": 720,
+      "content_width": 405,
+      "content_height": 720,
+      "timeline_frames": 1800,
+      "fps": 30,
+      "duration_seconds": 60,
+      "filename": "R08_560x720_PREVIEW.mp4",
+      "decision": "AWAITING_USER_APPROVAL"
+    }
   }
 }
