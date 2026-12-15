@@ -1,0 +1,15 @@
+{
+  "gate": "LOW_RES_ONLY",
+  "title": "THE BRIDGE",
+  "status": "PROVISIONAL_TOPIC_LOW_RES_VISUAL_PREVIEW",
+  "width": 560,
+  "height": 720,
+  "content_width": 405,
+  "content_height": 720,
+  "frames": 1080,
+  "fps": 30,
+  "samples": 8,
+  "audio": "UNSELECTED_SILENT",
+  "high_resolution_authorized": false,
+  "prior_R08_render_complete": true
+}
