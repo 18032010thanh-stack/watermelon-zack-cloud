@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "Rocket R08 — EP01-directed cinematic 2.5D",
-  "status": "R08_LOW_RES_USER_REVIEW_DRAFT_READY_MISSING_FRAMES_PLANNED",
+  "status": "R08_560x720_APPROVAL_PREVIEW_LOW_RES_MISSING_FRAME_RUN_DISPATCHED",
   "plan": "cinematic_r06/R08_MASTER_EXECUTION_PLAN.md",
   "spec": {
     "path": "cinematic_r06/R08_EP01_DIRECTED_REDESIGN_SPEC.md",
@@ -1876,7 +1876,7 @@
         }
       },
       "low_review": {
-        "status": "READY_TO_DISPATCH_LOW_RES_ONLY",
+        "status": "DISPATCHED",
         "source_revision": "67b43a909b27867980dada6c62e4b0c0793b44a3",
         "matrix_commit": "72dafa516da27139d0a00a6158e9c57a2c84aa20",
         "workflow_commit": "02710b4ba34f40d75f9ecae8f5e670c49d5d0876",
@@ -1897,7 +1897,143 @@
           "audio_copied_from_verified_private_preview": true,
           "approval_valid": false
         },
-        "quality": "Low-resolution only, native missing images 405x720 at 8 samples; padded 560x720 review, 30fps. Reuse previously rendered images downsized; acknowledge mixed native sample counts in preview."
+        "quality": "Low-resolution only, native missing images 405x720 at 8 samples; padded 560x720 review, 30fps. Reuse previously rendered images downsized; acknowledge mixed native sample counts in preview.",
+        "run_id": 49474817302,
+        "request_commit": "f4bb8b448ff3b0c6c4b1eec341b2bb802c575fef",
+        "jobs": [
+          {
+            "id": 152303707939,
+            "name": "configure",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 152303855203,
+            "name": "render (01, 35,37,38,40,41,43,44,46,47,49,50,52,53,55,56,58,59,61,62,64,65,67,68, 23, 35, 68, 155...",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 152303855214,
+            "name": "render (07, 406,407,409,410,412,413,415,416,418,419,421,422,424,425,427,428,430,431,433,434,436,4...",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 152303855230,
+            "name": "render (06, 259,260,262,263,265,266,268,269,370,371,373,374,376,377,379,380,382,383,385,386,388,3...",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 152303855245,
+            "name": "render (10, 617,619,620,622,623,625,626,628,629,631,632,634,635,637,638,640,641,643,644,646,647,6...",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 152303855255,
+            "name": "render (18, 1699,1700,1702,1703,1705,1706,1708,1709,1711,1712,1714,1715,1717,1718,1720,1721,1723,...",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 152303855269,
+            "name": "render (05, 218,220,221,223,224,226,227,229,230,232,233,235,236,238,239,241,242,244,245,247,248,2...",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 152303855273,
+            "name": "render (04, 157,158,160,161,163,164,166,167,169,170,172,173,175,176,178,179,181,182,184,185,187,1...",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 152303855281,
+            "name": "render (17, 1528,1529,1531,1532,1534,1535,1537,1538,1540,1541,1543,1544,1546,1547,1549,1550,1552,...",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 152303855288,
+            "name": "render (08, 460,461,463,464,466,467,469,470,472,473,475,476,478,479,481,482,484,485,487,488,490,4...",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 152303855297,
+            "name": "render (00, 1,2,4,5,7,8,10,11,13,14,16,17,19,20,22,23,25,26,28,29,31,32,34, 23, 1, 34, 155.986)",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 152303855302,
+            "name": "render (02, 70,71,73,74,76,77,79,80,82,83,85,86,88,89,91,92,94,95,97,98,100,101,103, 23, 70, 103,...",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 152303855319,
+            "name": "render (03, 104,106,107,109,110,112,113,115,116,118,119,121,122,124,125,127,128,130,131,133,134,1...",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 152303855323,
+            "name": "render (09, 514,515,517,518,520,521,523,524,526,527,529,566,568,569,571,572,574,575,577,578,580,5...",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 152303855325,
+            "name": "render (11, 689,691,692,694,695,697,698,700,701,703,704,706,707,709,710,712,713,715,716,718,719,7...",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 152303855327,
+            "name": "render (15, 1231,1232,1234,1235,1237,1238,1240,1241,1243,1244,1246,1247,1249,1250,1252,1253,1255,...",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 152303855330,
+            "name": "render (12, 862,863,865,866,868,869,871,872,874,875,877,878,880,881,898,899,901,902,904,905,907,9...",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 152303855349,
+            "name": "render (16, 1364,1366,1367,1369,1370,1372,1373,1375,1376,1378,1379,1381,1382,1384,1385,1387,1388,...",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 152303855357,
+            "name": "render (14, 1073,1075,1076,1078,1079,1081,1082,1084,1085,1087,1088,1090,1091,1093,1094,1096,1097,...",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 152303855367,
+            "name": "render (19, 1750,1751,1753,1754,1756,1757,1759,1760,1762,1763,1765,1766,1768,1769,1771,1772,1774,...",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 152303855370,
+            "name": "render (13, 938,940,941,943,944,946,947,949,950,952,953,955,986,988,989,991,992,994,995,997,998,1...",
+            "status": "in_progress",
+            "conclusion": null
+          }
+        ],
+        "local_recovery_kit": {
+          "filename": "R08_LOW_REVIEW_RECOVERY_KIT.zip",
+          "sha256": "fc958680e8bbdf512bf14210d9f7aa29e5ffa16783908e8daa597fe589d4abe5",
+          "file_id": "file_00000000ff9c820bb399ebe89ce43928",
+          "includes": "Inventory with exact 926 frame source provenance + two deterministic recovery scripts + fail-closed assembly script. No redundant media. Script syntax checked; full assembly requires 874 actual new native images."
+        }
       }
     }
   },
@@ -1911,11 +2047,12 @@
     "G": "PENDING"
   },
   "next_tasks": [
-    "Dispatch missing-frame low-resolution request once. Collect exact 874 frames with source and PNG hash receipts, reuse 926 from verified inventory. Assemble all 1800 true motion frames at 30fps with side padding; mux private audio and QA, then deliver.",
-    "No new high-resolution render until explicit user acceptance of exact 560x720 video. THE BRIDGE remains separate and low-resolution-only; avoid competing runner use."
+    "Collect run 49474817302 low-resolution artifact groups and receipts. Verify exact source, 405x720 dimensions, frame SHA and 874 unique missing frames; retry only failed groups. No new high-res render.",
+    "Recover 926 reused frame images from existing artifacts with recovery kit if needed. Run finish_r08_low_review.py using exact inventory, reuse-dir, prior private audio preview, and all 20 native ZIPs. Verify all 1800 true frames and exact audio payload, deliver 560x720 30fps video for explicit user acceptance.",
+    "High resolution remains blocked until user approval. THE BRIDGE low-resolution-only workflow staged."
   ],
   "blockers": [
-    "Full 30fps low-resolution preview pending missing frames and user review; no high-resolution approval."
+    "User approval of full 560x720 30fps preview required. Current low-resolution render dispatched; full preview assembly pending."
   ],
   "decisions": [
     "Preserve 60s/F882 and existing branch; no new repo.",
