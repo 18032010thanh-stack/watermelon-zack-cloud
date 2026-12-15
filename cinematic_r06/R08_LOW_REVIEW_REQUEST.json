@@ -1,0 +1,10 @@
+{
+  "gate": "LOW_RES_ONLY",
+  "source_revision": "67b43a909b27867980dada6c62e4b0c0793b44a3",
+  "inventory_sha256": "a1003836a45de2ef75f41f0a377eae68d20fc810f751f5aa478e2fce4659981d",
+  "matrix_revision": "72dafa516da27139d0a00a6158e9c57a2c84aa20",
+  "reuse": 926,
+  "missing": 874,
+  "groups": 20,
+  "high_resolution_authorized": false
+}
