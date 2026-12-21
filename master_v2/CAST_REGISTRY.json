@@ -1,0 +1,121 @@
+{
+  "hero": {
+    "label": "Minh",
+    "source_role": "hero",
+    "avatar": "principal",
+    "rig": "R6",
+    "scale": 1,
+    "nominal_height_studs": 5,
+    "skin": "#ebc766",
+    "hair": "BuzzCutBase tinted black",
+    "costume": "navy striped sailor shirt, piped collar, red scarf; left wrist device only during story",
+    "style": "r01_newspaper/scene/r01_sets.py::style_actor",
+    "sockets": {
+      "hands": "part local (0,0,-1)",
+      "dial": "hero only / Left Arm (0,.52,-.51), -90 X"
+    },
+    "face": "assets/generated/faces via full_story.FACE_FILE_FOR_MEANING, UV lip overlay in adapter.py"
+  },
+  "old": {
+    "label": "Ông bán đồ cũ",
+    "source_role": "leader",
+    "avatar": "teacher",
+    "rig": "R6",
+    "scale": 1,
+    "nominal_height_studs": 5,
+    "skin": "#f1e5ce",
+    "hair": "Homemade_Meal 5163620561, silver .86",
+    "costume": "original leader suit",
+    "style": "r01_newspaper/scene/repair_exterior_sets.py::style_leader_details",
+    "sockets": {
+      "hands": "part local (0,0,-1)",
+      "dial": "hero only / Left Arm (0,.52,-.51), -90 X"
+    },
+    "face": "assets/generated/faces via full_story.FACE_FILE_FOR_MEANING, UV lip overlay in adapter.py"
+  },
+  "kid": {
+    "label": "Tí",
+    "source_role": "pupil_blond",
+    "avatar": "ben",
+    "rig": "R6",
+    "scale": 0.79,
+    "nominal_height_studs": 3.95,
+    "skin": "#eac974",
+    "hair": "ben blonde hair fitted .78x/.88y",
+    "costume": "brown and cream stripes, blue trousers",
+    "style": "r01_newspaper/scene/repair_exterior_sets.py::style_pupil",
+    "sockets": {
+      "hands": "part local (0,0,-1)",
+      "dial": "hero only / Left Arm (0,.52,-.51), -90 X"
+    },
+    "face": "assets/generated/faces via full_story.FACE_FILE_FOR_MEANING, UV lip overlay in adapter.py"
+  },
+  "friend": {
+    "label": "Lan",
+    "source_role": "pupil_greencap",
+    "avatar": "pizza_guy",
+    "rig": "R6",
+    "scale": 1,
+    "nominal_height_studs": 5,
+    "skin": "#eac974",
+    "hair": "native cap tinted green",
+    "costume": "red with short sleeve, navy legs",
+    "style": "r01_newspaper/scene/repair_exterior_sets.py::style_pupil",
+    "sockets": {
+      "hands": "part local (0,0,-1)",
+      "dial": "hero only / Left Arm (0,.52,-.51), -90 X"
+    },
+    "face": "assets/generated/faces via full_story.FACE_FILE_FOR_MEANING, UV lip overlay in adapter.py"
+  },
+  "keeper": {
+    "label": "Chủ tiệm",
+    "source_role": "shopkeeper",
+    "avatar": "principal",
+    "rig": "R6",
+    "scale": 1,
+    "nominal_height_studs": 5,
+    "skin": "#eac974",
+    "hair": "bald, brown moustache",
+    "costume": "green apron top, dark trousers",
+    "style": "r01_newspaper/scene/repair_exterior_sets.py::style_shopkeeper",
+    "sockets": {
+      "hands": "part local (0,0,-1)",
+      "dial": "hero only / Left Arm (0,.52,-.51), -90 X"
+    },
+    "face": "assets/generated/faces via full_story.FACE_FILE_FOR_MEANING, UV lip overlay in adapter.py"
+  },
+  "teacher": {
+    "label": "Cô giáo",
+    "source_role": "teacher",
+    "avatar": "mom",
+    "rig": "R6",
+    "scale": 1,
+    "nominal_height_studs": 5,
+    "skin": "#eac974",
+    "hair": "high bun and original round glasses",
+    "costume": "blue blouse and long sleeves",
+    "style": "r01_newspaper/scene/full_sets.py::style_actor",
+    "sockets": {
+      "hands": "part local (0,0,-1)",
+      "dial": "hero only / Left Arm (0,.52,-.51), -90 X"
+    },
+    "face": "assets/generated/faces via full_story.FACE_FILE_FOR_MEANING, UV lip overlay in adapter.py"
+  },
+  "next": {
+    "label": "Khách mới",
+    "source_role": "pupil_denim",
+    "avatar": "kai",
+    "rig": "R6",
+    "scale": 1,
+    "nominal_height_studs": 5,
+    "skin": "#7d3816",
+    "hair": "kai fitted .84x/.92y",
+    "costume": "denim, white inset",
+    "style": "r01_newspaper/scene/repair_exterior_sets.py::style_pupil",
+    "sockets": {
+      "hands": "part local (0,0,-1)",
+      "dial": "hero only / Left Arm (0,.52,-.51), -90 X"
+    },
+    "face": "assets/generated/faces via full_story.FACE_FILE_FOR_MEANING, UV lip overlay in adapter.py"
+  }
+}

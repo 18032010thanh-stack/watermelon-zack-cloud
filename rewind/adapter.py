@@ -35,6 +35,10 @@ def dial(parent):
  B('short_hand',(-.09,.06,.128),(.037,.24,.014),gold,.007,root,(0,0,56))
  D('jewel',(0,0,.162),.043,.025,gold,root)
  knob=D('crown',(.507,0,0),.082,.15,red,root,(0,90,0))
+ H['trails']=[]
+ for i in range(5):
+    trail=R.curve('rewind_arc',[(.495*cos(a*.084),.495*sin(a*.084),.137) for a in range(9)],.012,blue,root)
+    H['trails'].append(trail)
  H.update(needle=needle,lamps=lamps,pieces=pieces,knob=knob,dial=root)
 def case(q):
  root=E('case',(13.3,0,3.15) if q['stage']=='market' else (12.45,.15,.11));root.rotation_euler.z=pi/2
@@ -47,10 +51,11 @@ def case(q):
     B('clasp',(.97*s,1.175,.32),(.23,.08,.32),gold,.025,root)
     B('hinge',(.97*s,-1.17,.39),(.42,.12,.16),gold,.03,root)
  R.curve('handle',[(-.52,1.18,.25),(-.48,1.5,.25),(0,1.58,.25),(.48,1.5,.25),(.52,1.18,.25)],.067,gold,root)
+ glasses=E('spectacles',parent=root);H['glasses']=glasses
  for x in [-1.52,-.85]:
-    T('glasses',(x,.46,.51),.272,.032,gold,root,(0,0,0))
-    R.curve('temple',[(x,.73,.5),(x+.13,.05,.52),(x+.13,-.2,.57)],.018,gold,root)
- B('bridge',(-1.18,.46,.51),(.18,.04,.04),gold,.015,root)
+    T('glasses',(x,.46,.51),.272,.032,gold,glasses,(0,0,0))
+    R.curve('temple',[(x,.73,.5),(x+.13,.05,.52),(x+.13,-.2,.57)],.018,gold,glasses)
+ B('bridge',(-1.18,.46,.51),(.18,.04,.04),gold,.015,glasses)
  B('camera',(1.07,-.27,.67),(1.27,.89,.45),navy,.09,root)
  B('viewfinder',(1.12,-.74,.76),(.52,.18,.24),gold,.048,root)
  for r,z,m in [(.393,.91,gold),(.348,.97,navy),(.24,1.04,blue)]:D('lens',(1,-.21,z),r,.11,m,root)
@@ -66,6 +71,7 @@ def setup_props(rigs,data):
  global gold,red,blue,navy,white,brown
  H.clear();base_props(rigs,data)
  lips(rigs)
+ if "kid" in rigs:rigs["kid"]["root"].scale=(.79,)*3
  gold=M('brass','#e9ab4c',.24);red=M('scarlet','#ff3422',.28,.46);blue=M('time','#2decff',.24,1.65);navy=M('enamel','#0b2533',.23);white=M('frost','#cdfaff',.2,.55);brown=M('saddle','#672e1f',.55)
  q=data['r01']['rewind'];props=q['props']
  if 'watch' in props:dial(rigs['hero']['parts']['Left Arm'])
@@ -104,6 +110,9 @@ def update(scene,rigs,data):
  if 'dial' in H:
     H['needle'].rotation_euler.z=-math.radians(c['angle']);H['knob'].location.x=.514-.063*c['press']
     broken=c['breakage']
+    for i,ob in enumerate(H['trails']):
+        ob.hide_render=c['rewind']<.1 or broken>0;ob.rotation_euler.z=2*pi*i/5-g*3
+        ob.scale=(1+.34*c['rewind'],)*3
     for i,p in enumerate(H['pieces']):
         a=i*pi/6;R.hide_tree(p,i>=c['cracks'] and not broken)
         p.location=(broken*sin(a)*.7,broken*cos(a)*.54,-broken*broken*(3+.05*i));p.rotation_euler.y=broken*(i+1)
@@ -113,9 +122,15 @@ def update(scene,rigs,data):
  if 'hinge' in H:
     H['hinge'].rotation_euler.x=c['lid']*1.87
     R.hide_tree(H['spare'],61<=g<444)
+    if g>=473:
+        m=rigs['old']['parts']['Right Arm'].matrix_world.copy()
+        H['glasses'].matrix_world=m
+        H['glasses'].matrix_world.translation=grip('old')+Vector((.3,-.22,.38))-(m.to_3x3()@Vector((-1.15,.46,.51)))
  if 'ball' in H:
     ball=H['ball'];ball.location=c['ball'];ball.rotation_euler.y=ball.location.x/.71
-    if g>=396:ball.location=(grip('kid')+grip('kid','Left Arm'))/2+Vector((0,.24,.12))
+    if g>=393:
+        anchor=(grip('kid')+grip('kid','Left Arm'))/2+Vector((0,.24,.12))
+        ball.location=ball.location.lerp(anchor,u(393,3))
  if 'pool' in H:
     v=c['spill'];w=v*(1-u(426,11));H['pool'].scale=(.76*w,.65*w,.037*w)
     if 'surface' in H:H['surface'].hide_render=v>.41
@@ -134,6 +149,14 @@ def update(scene,rigs,data):
     for i,(card,foil) in enumerate(H['cards']):
         v=[u(199,1.4)*(1-u(209,2)),u(216,1.5)*(1-u(227,2)),u(230,1.4)][i]
         foil.scale.x=1-v;foil.location.x=v*.42;foil.hide_render=v>=.995
+ if q['id']=='RC091' and fi>=209:
+    # An explicit terminal cut, inside the Blender render.
+    black=H.get('black')
+    if black is None:
+        black=B('blackout',(0,0,0),(2,2,.01),M('blackout','#000000',1),0)
+        black.parent=scene.camera;black.location=(0,0,-.19);H['black']=black
+        mat=black.data.materials[0];nt=mat.node_tree;node=nt.nodes.new('ShaderNodeEmission');node.inputs[1].default_value=0;nt.links.new(node.outputs[0],next(n for n in nt.nodes if n.type=='OUTPUT_MATERIAL').inputs[0])
+ if 'black' in H:H['black'].hide_render=fi<209
  if 'shards' in H:
     for i,ob in enumerate(H['shards']):
         ob.location=Vector((12.26+.5*cos(i*2),.32+.47*sin(i*2),.124)).lerp(grip('old'),u(451+i*.08,.7));ob.hide_render=g>455
