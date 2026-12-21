@@ -2,7 +2,7 @@ name: Rewind Clock • Blender native
 on:
   push:
     branches: [roblox-master-v2-rewind-clock-8min]
-    paths: [rewind/probe.json, rewind/dispatch.json]
+    paths: [rewind/probe.json]
 permissions:
   contents: read
   actions: read

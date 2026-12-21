@@ -1,0 +1,133 @@
+name: Rewind Clock • Production • 14 400 frames
+on:
+  push:
+    branches: [roblox-master-v2-rewind-clock-8min]
+    paths: [rewind/dispatch.json]
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  LIBGL_ALWAYS_SOFTWARE: '1'
+  OMP_NUM_THREADS: '4'
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            rewind
+            roblox_master_v2
+            r01_newspaper
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CocajolaOffical/town-story-engine
+          ref: 709befbdfc002d8065014fffa1e86fe174f5b930
+          path: author
+          persist-credentials: false
+      - run: python rewind/preflight.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: bake-evidence
+          path: evidence
+          overwrite: true
+          retention-days: 30
+      - id: m
+        run: |
+          echo "matrix=$(python rewind/control.py plan)" >> "$GITHUB_OUTPUT"
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            rewind
+            r01_newspaper
+            roblox_master_v2
+            ep01_gravity/assets
+            ep01_gravity/render_v10
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CocajolaOffical/town-story-engine
+          ref: 709befbdfc002d8065014fffa1e86fe174f5b930
+          path: author
+          persist-credentials: false
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/bo-blender-5.0.1
+          key: bo-blender-5.0.1-linux-x64-official-archive-v1
+      - run: |
+          PYTHONPATH=r01_newspaper/production python -c "from pathlib import Path; from common import verify_author; print(verify_author(Path('author')))"
+          python ep01_gravity/render_v10/VERIFY_SOURCE.py
+          bash rewind/runtime.sh
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: bake-evidence
+          path: rewind
+      - run: python rewind/control.py render "$KEY"
+        env:
+          KEY: ${{ matrix.key }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: film-${{ matrix.key }}
+          path: media
+          retention-days: 14
+          overwrite: true
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: interrupted-${{ matrix.key }}-${{ github.run_attempt }}
+          path: proof
+          compression-level: 0
+          retention-days: 5
+  assemble:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            rewind
+            roblox_master_v2
+      - run: |
+          sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- update -qq
+          sudo apt-get install -y ffmpeg
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: film-*
+          merge-multiple: true
+          path: media
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: bake-evidence
+          path: rewind
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: sound-50824484336
+          run-id: 50824484336
+          github-token: ${{ github.token }}
+          path: sound
+      - run: python rewind/control.py assemble
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          path: delivery
+          name: review-${{ github.run_id }}
+          compression-level: 0
+          retention-days: 60
+          if-no-files-found: error

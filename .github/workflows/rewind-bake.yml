@@ -1,0 +1,36 @@
+name: Rewind Clock • Bake check
+on:
+  push:
+    branches: [roblox-master-v2-rewind-clock-8min]
+    paths: [rewind/bake.lock]
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  LIBGL_ALWAYS_SOFTWARE: '1'
+  OMP_NUM_THREADS: '4'
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            rewind
+            roblox_master_v2
+            r01_newspaper
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CocajolaOffical/town-story-engine
+          ref: 709befbdfc002d8065014fffa1e86fe174f5b930
+          path: author
+          persist-credentials: false
+      - run: python rewind/preflight.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: bake-evidence
+          path: evidence
+          overwrite: true
+          retention-days: 30
