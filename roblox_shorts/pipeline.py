@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -30,8 +31,7 @@ def info(path):
     return json.loads(probe)["streams"][0]
 
 
-def plan(bakes):
-    manifest = json_from(bakes / "manifest.json")
+def ranges(manifest):
     jobs = []
     for shot in manifest["shots"]:
         n = shot["frames"]
@@ -40,10 +40,46 @@ def plan(bakes):
             a = index * n // groups
             b = (index+1) * n // groups
             jobs.append(dict(shot=shot["name"], start=a+1, end=b, index=len(jobs)))
+    return jobs
+
+
+def identity(job):
+    return job["shot"], job["start"], job["end"]
+
+
+def plan(bakes, request=None, previous=None):
+    manifest = json_from(bakes / "manifest.json")
+    jobs = ranges(manifest)
+    reuse = []
+    if previous:
+        configuration = json_from(request)
+        older = json_from(previous / "manifest.json")
+        if older["episode"] != manifest["episode"]:
+            raise ValueError("Previous renders must belong to the same episode")
+        old_jobs = {identity(job): job for job in ranges(older)}
+        forced = set(configuration.get("repair_shots", []))
+        shots = {shot["name"] for shot in manifest["shots"]}
+        if not forced <= shots:
+            raise ValueError(f"Unknown shots in correction batch: {sorted(forced - shots)}")
+        unchanged = set()
+        for shot in shots - forced:
+            name = shot + ".json"
+            if (previous / name).exists() and hashlib.sha256((bakes / name).read_bytes()).digest() == hashlib.sha256((previous / name).read_bytes()).digest():
+                unchanged.add(shot)
+        for job in jobs:
+            older_job = old_jobs.get(identity(job))
+            if older_job and job["shot"] in unchanged:
+                reuse.append(dict(job, source_index=older_job["index"], previous_run=configuration["previous_run"]))
+        if not forced and len(reuse) == len(jobs):
+            raise ValueError("No visual change detected. Use the audio finishing step for audio-only adjustments.")
+    skip = {item["index"] for item in reuse}
+    jobs = [job for job in jobs if job["index"] not in skip]
+    (bakes / "reuse.json").write_text(json.dumps(reuse, indent=2) + "\n", encoding="utf-8")
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
         out.write("matrix="+json.dumps(dict(include=jobs),separators=(",",":"))+"\n")
         out.write("episode="+manifest["episode"]+"\n")
-    print(json.dumps(dict(frames=manifest["frames"], shards=len(jobs), size=RESOLUTION)))
+        out.write("reused="+str(len(reuse))+"\n")
+    print(json.dumps(dict(frames=manifest["frames"], shards=len(jobs), reused=len(reuse), size=RESOLUTION)))
 
 
 def render(bakes, shot, start, end, index, output):
@@ -116,10 +152,33 @@ def add_audio(video, manifest, output, music=None, supplemental=None):
     run(*cmd)
 
 
-def assemble(parts, bakes, output):
+def restore_reused_ranges(parts, bakes, previous_parts):
+    reuse_file = bakes / "reuse.json"
+    reuse = json_from(reuse_file) if reuse_file.exists() else []
+    if reuse and not previous_parts:
+        raise RuntimeError("Reusable ranges were planned but earlier artifacts are missing")
+    if not reuse:
+        return
+    receipts = {p.stem: p for p in previous_parts.glob("**/[0-9][0-9][0-9].json")}
+    reuse_folder = parts / "reused"
+    reuse_folder.mkdir(parents=True, exist_ok=True)
+    for job in reuse:
+        source = receipts[f"{job['source_index']:03d}"]
+        receipt = json_from(source)
+        if identity(receipt) != identity(job):
+            raise RuntimeError(f"Prior render does not match planned range {job}")
+        target = reuse_folder / f"{job['index']:03d}"
+        shutil.copyfile(source.with_suffix(".mp4"), target.with_suffix(".mp4"))
+        shutil.copyfile(source.parent / (source.stem + "-proof.png"), target.parent / (target.name + "-proof.png"))
+        receipt.update(index=job["index"], previous_run=job["previous_run"])
+        target.with_suffix(".json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+
+
+def assemble(parts, bakes, output, previous_parts=None):
     output.mkdir(parents=True,exist_ok=True)
     manifest = json_from(bakes/"manifest.json")
-    receipts = sorted(parts.glob("**/[0-9][0-9][0-9].json"))
+    restore_reused_ranges(parts, bakes, previous_parts)
+    receipts = sorted(parts.glob("**/[0-9][0-9][0-9].json"), key=lambda p: p.stem)
     ordered = [json_from(p) for p in receipts]
     if [r["index"] for r in ordered] != list(range(len(ordered))):
         raise RuntimeError("Shards out of order")
@@ -156,6 +215,8 @@ if __name__ == "__main__":
     modes=parser.add_subparsers(dest="mode",required=True)
     p=modes.add_parser("plan")
     p.add_argument("bakes",type=Path)
+    p.add_argument("--request",type=Path)
+    p.add_argument("--previous",type=Path)
     p=modes.add_parser("render")
     p.add_argument("bakes",type=Path)
     p.add_argument("shot")
@@ -167,6 +228,7 @@ if __name__ == "__main__":
     p.add_argument("parts",type=Path)
     p.add_argument("bakes",type=Path)
     p.add_argument("output",type=Path)
+    p.add_argument("--previous-parts",type=Path)
     p=modes.add_parser("mix")
     p.add_argument("video",type=Path)
     p.add_argument("manifest",type=Path)

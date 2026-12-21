@@ -22,6 +22,8 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       episode: ${{ steps.plan.outputs.episode }}
+      reused: ${{ steps.plan.outputs.reused }}
+      previous_run: ${{ steps.request.outputs.previous_run }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -33,7 +35,7 @@ jobs:
           ref: 709befbdfc002d8065014fffa1e86fe174f5b930
           path: author
           persist-credentials: false
-      - id: plan
+      - id: request
         env:
           BEFORE_SHA: ${{ github.event.before }}
         run: |
@@ -44,8 +46,24 @@ jobs:
             mapfile -t requests < <(git diff --name-only --diff-filter=AM "$BEFORE_SHA" HEAD -- 'roblox_shorts/requests/*.json')
           fi
           [[ "${#requests[@]}" -eq 1 ]]
-          python roblox_shorts/scenes.py "${requests[0]}" baked
-          python roblox_shorts/pipeline.py plan baked
+          echo "path=${requests[0]}" >> "$GITHUB_OUTPUT"
+          jq -er '(.previous_run // 0) | select(type == "number" and . >= 0 and . == floor) | "previous_run="+tostring' "${requests[0]}" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: steps.request.outputs.previous_run != '0'
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.request.outputs.previous_run }}
+          name: shorts-bakes
+          path: previous-bakes
+      - id: plan
+        env:
+          SHORTS_REQUEST: ${{ steps.request.outputs.path }}
+        run: |
+          set -euo pipefail
+          python roblox_shorts/scenes.py "$SHORTS_REQUEST" baked
+          extra=()
+          if [[ -d previous-bakes ]]; then extra+=(--previous previous-bakes); fi
+          python roblox_shorts/pipeline.py plan baked --request "$SHORTS_REQUEST" "${extra[@]}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: shorts-bakes
@@ -55,7 +73,7 @@ jobs:
   render:
     needs: plan
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       max-parallel: 8
@@ -124,8 +142,19 @@ jobs:
         with:
           pattern: shorts-part-*
           path: parts
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: needs.plan.outputs.reused != '0'
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.plan.outputs.previous_run }}
+          pattern: shorts-part-*
+          path: previous-parts
       - name: Check frame coverage, join, and mix recorded Foley
-        run: python roblox_shorts/pipeline.py assemble parts baked delivery
+        run: |
+          set -euo pipefail
+          extra=()
+          if [[ -d previous-parts ]]; then extra+=(--previous-parts previous-parts); fi
+          python roblox_shorts/pipeline.py assemble parts baked delivery "${extra[@]}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ${{ needs.plan.outputs.episode }}-render-review
