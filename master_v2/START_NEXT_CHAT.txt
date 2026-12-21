@@ -1,1 +1,2 @@
 Đọc CHECKPOINT.md, sau đó MASTER.md. Khôi phục từ SHA trong VERSION.txt của ZIP hoặc HEAD của nhánh roblox-master-v2-rewind-clock-8min. Giữ nguyên các baseline. Dùng python master_v2/restore.py để xác thực. Không tạo push thay đổi dispatch.json nếu đã có lượt render. Xem trạng thái Actions theo commit, thu phần đã đạt và chỉ khôi phục phần lỗi. Không công nhận FINAL trước khi xem đủ 480 giây cùng âm thanh. Không chạy lại R01.
+Production run 50827485259 at c311308b4e01216613b9f5d1ace710a5c7aaa4fa. Read delivery and audit artifacts when ready. Do not relaunch the batch.

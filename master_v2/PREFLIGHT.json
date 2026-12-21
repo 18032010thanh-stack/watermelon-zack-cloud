@@ -1,7 +1,7 @@
 {
-  "commit": "1e405b0037eaba6eb04407919a46bb8e8123efa4",
-  "identity": "f8fcaab273f1f1c2919539402333473596bd5e2d05b9e3e81592b6690d9b806d",
-  "seconds": 17.179880619049072,
+  "commit": "c311308b4e01216613b9f5d1ace710a5c7aaa4fa",
+  "identity": "5435e4ec9f0ab6c31b02c8a0da4bdff0819d461ac882d6cc263a069c01372cce",
+  "seconds": 17.370671033859253,
   "total": 14400,
   "shots": [
     {
@@ -65,14 +65,14 @@
       "count": 150,
       "start": 480,
       "end": 630,
-      "min_lens_distance": 7.903013414556989,
+      "min_lens_distance": 7.90301341455699,
       "root_jump": 0.04560151980178086,
       "min_actor_gap": 4.400447390235272,
       "cracks": [
         10,
         10
       ],
-      "bake": "94ab8dd713baa5491cb70bf4ddcf2fcb723c25e012e6a8894443b279e608a504"
+      "bake": "78fa8e8f1060093ff77a95142a4b24ac31654b264d9c3fccf1aba17e87738834"
     },
     {
       "id": "RC006",
@@ -86,7 +86,7 @@
         10,
         10
       ],
-      "bake": "8d58f73792e8c7876783be26e2b1c0bee6cb68d8241beb286825f5c1cc6e9a7c"
+      "bake": "27949a527c696f82d2fb6c3eb79cfb9b331af92d9c18d4302bf0453c75b9ecd2"
     },
     {
       "id": "RC007",
@@ -296,7 +296,7 @@
         0,
         1
       ],
-      "bake": "6224bcd23c5acf3e4099208682e10d1aeca6a42beaf6e5ab663d856a0506122e"
+      "bake": "9a0979044b46f98a0c32b627c47f29dc90093e53883477acfa41bbd86b2e1a4e"
     },
     {
       "id": "RC022",
@@ -380,7 +380,7 @@
         1,
         2
       ],
-      "bake": "0500996638d565045ed0ac8a764df95cb39cc9d8b7de7b26d988643428bae41f"
+      "bake": "4d7a3dedec7c1aeca2691efd51b3fe73177be136258a2d59d5002b2ffc741e06"
     },
     {
       "id": "RC028",
@@ -436,7 +436,7 @@
         2,
         3
       ],
-      "bake": "7fd0c420ae21cc5804d49f7636bd855586090f019a46a4fa4a1a593ec24e33ba"
+      "bake": "4c98d5c7e1bbde3ae73fcbfb8f5d867e23bc63a434b96b103c73d63a99e16a9a"
     },
     {
       "id": "RC032",
@@ -492,7 +492,7 @@
         3,
         4
       ],
-      "bake": "600d1d174a012e45e0af17e47f97d3be64eef7d9384216f47429d3f04631c780"
+      "bake": "8030f7f39ee2a31e7ca4664778d9fb88e74f070722f5131975061b2d39d12d07"
     },
     {
       "id": "RC036",
@@ -604,7 +604,7 @@
         5,
         6
       ],
-      "bake": "673d2ea87a0b24b77da099920aae7735f1efb0bdde2ee88413baaeb050b756cb"
+      "bake": "1ac69a61b4fcd4c9ef33c04978ec63557ea5c6cef78e94ce4f1fe62057115b96"
     },
     {
       "id": "RC044",
@@ -646,7 +646,7 @@
         6,
         7
       ],
-      "bake": "dcf53c12e7bae1f40667a1dcb951c0037e3ca76ac4713fae375fb24cf5d6f2cb"
+      "bake": "c56f6ee35f43e59a07c64dca22c145f8f7d4c79e0ef122d7d2d0795e5974d9d4"
     },
     {
       "id": "RC047",
@@ -856,7 +856,7 @@
         7,
         7
       ],
-      "bake": "a50d629ef321e6b495ad6d90c92c2f81c89b86b5bf18100741769b0e4f3d4a99"
+      "bake": "57e01cd36c39e748e2f46fbb97082a69fb3608b8d41db0862048bc87660a8c65"
     },
     {
       "id": "RC062",
@@ -870,21 +870,21 @@
         7,
         8
       ],
-      "bake": "97c34fc71779747734541b52d1d4ede93460de10b009e9bee26dfb7da91371ad"
+      "bake": "d9f28d6c4128cb5b7d4d3f0e7273dd015b15fa8a4fa60c0f6d900535df6941a2"
     },
     {
       "id": "RC063",
       "count": 150,
       "start": 9450,
       "end": 9600,
-      "min_lens_distance": 7.903013414556989,
+      "min_lens_distance": 7.90301341455699,
       "root_jump": 0.05739895549135883,
       "min_actor_gap": 5.973140754925799,
       "cracks": [
         8,
         8
       ],
-      "bake": "15f9735bee150e7656aff7b58a075ea5e7876972068c1a71556ba643062ad42b"
+      "bake": "8666e03203e217bc389439538486424942b18e4213881e09c9252c390becaf8f"
     },
     {
       "id": "RC064",
@@ -912,7 +912,7 @@
         8,
         9
       ],
-      "bake": "e4434f6073429f1d33da79a92d299853bddce9ac493603fa32965bc876211498"
+      "bake": "b09e839a749e1dc4a303f0a8b0a77904ceb0700a03fc6d0146a000b4212ccc1a"
     },
     {
       "id": "RC066",
@@ -940,7 +940,7 @@
         9,
         9
       ],
-      "bake": "a80266d94a753a08de760c423795537e276458177b6c8f70ef9addc527cdf5ee"
+      "bake": "51bdaa2770330e1ae30bd3ff018f0587bc1270272cc27fdee19213e723ea7cd4"
     },
     {
       "id": "RC068",
@@ -954,7 +954,7 @@
         9,
         10
       ],
-      "bake": "044c71de2af649a1606cb6c4973368894000ecf4924a6377fe02b6ab5d60726d"
+      "bake": "c563dc4a5f1b8bc133d678921160697128a0447817a661c32d67fa25ca57e256"
     },
     {
       "id": "RC069",
@@ -996,7 +996,7 @@
         10,
         10
       ],
-      "bake": "ea47c61f653446c67b9eda1c6c74425653848adc029ebd10a5e0f393984e1d0a"
+      "bake": "c634cdc6bb104778db631ec5d03aa0ada4e571bad630c0295ee7d0f450e2e689"
     },
     {
       "id": "RC072",
@@ -1045,14 +1045,14 @@
       "count": 180,
       "start": 11310,
       "end": 11490,
-      "min_lens_distance": 7.902969778768096,
+      "min_lens_distance": 7.902969778768095,
       "root_jump": 0.003746395902119115,
       "min_actor_gap": 4.225221887664599,
       "cracks": [
         10,
         10
       ],
-      "bake": "2d44ac0b6a1345ce09eebb64c72f6cb4e9b5370d1413b596b75e1f0309dfe7af"
+      "bake": "8979b3fe49b8391f9d7980ee9ea2e3b6e0c532b5757b68457fea19f9b4df74c9"
     },
     {
       "id": "RC076",
@@ -1066,7 +1066,7 @@
         10,
         10
       ],
-      "bake": "a07afe04f177a002130519d3359cee36db7fc5db920f41d322501ab92f9aed9b"
+      "bake": "e120acc37cb5450b3b2baddb649a17db661b324ec42fa285ab0cfae53cc2c8bc"
     },
     {
       "id": "RC077",
@@ -1080,7 +1080,7 @@
         10,
         10
       ],
-      "bake": "d4c6bd5cd0848f0f5c4b9c707791c5baf024b339250025a68263e9b7e68200a8"
+      "bake": "95decee6510b3903e562f4cfd4358aaf15ce5d6d2a2253ded8e839241ec33ee0"
     },
     {
       "id": "RC078",
@@ -1088,13 +1088,13 @@
       "start": 11880,
       "end": 12060,
       "min_lens_distance": 10,
-      "root_jump": 0.07754568265805546,
+      "root_jump": 0.06580184038555072,
       "min_actor_gap": 2.8442925306655784,
       "cracks": [
         10,
         10
       ],
-      "bake": "c4445e529ded42f5cb48b479d66766b6515b79a24a158288e2bc617c9ca4b544"
+      "bake": "dd11228a3ae2e6506568d11d8a238d33b98af429361ec9004fd2c4a5d7ef603f"
     },
     {
       "id": "RC079",
@@ -1108,7 +1108,7 @@
         10,
         10
       ],
-      "bake": "47926a5152fd517623e20e3708a3dd564438833f0c81335b6f569807f629f934"
+      "bake": "6ea274b96a5b6aea1744b5e98f0f96c883fb083b56a46e7062a1086c2a111ab3"
     },
     {
       "id": "RC080",
@@ -1122,7 +1122,7 @@
         10,
         10
       ],
-      "bake": "44b5af91e3aa1fdd9c9d54725ced263897cf189e904d8c3245700c885ccacb35"
+      "bake": "0b8059dfe9e82fb40b8021d6e74d4971071abd07d2d07e183bff4524272f244e"
     },
     {
       "id": "RC081",
@@ -1136,7 +1136,7 @@
         10,
         10
       ],
-      "bake": "2c432d793a94ee3e8c6fa71e54c5b6bf27721f35cf0f82d59a33f62e3cd8a6c7"
+      "bake": "923a0b00fee77c2b196c1cb5e095335f04f007eb16942cab6c6342b06b0cc900"
     },
     {
       "id": "RC082",

@@ -9,8 +9,8 @@ Trạng thái UNKNOWN trên toàn bộ 480 giây. Chưa sử dụng vòng QA t�
 |03 Tư thế|UNKNOWN|RC023/77 có bàn ghế lớp. Chưa có kiểm chứng liên tục mặt đỡ.|
 |04 Chuyển động|UNKNOWN|PREFLIGHT.json kiểm khoảng cách và giới hạn bước. Không phát hiện seam vị trí cùng set trên 0,38 sau sửa.|
 |05 Tương tác|UNKNOWN|RC019/49 có dòng nước và cốc nghiêng. Cần xem chạm cốc, nút, tay đỡ bóng, nhặt kính.|
-|06 Bối cảnh|UNKNOWN|RC061/112 có nhà, cây và đường. RC015 từng bị vật cản.|
-|07 Đạo cụ|UNKNOWN|RC001/34 đồng hồ. RC044/155 ba thẻ trên bàn. RC089 cần kiểm lại sau sửa.|
+|06 Bối cảnh|UNKNOWN|RC061/112 có nhà, cây và đường. RC015 ảnh sửa đã nhìn rõ người bán, RC079 cần kiểm mặt trẻ sau khi hạ tay áo.|
+|07 Đạo cụ|UNKNOWN|RC001/34 đồng hồ. RC044/155 ba thẻ trên bàn. RC089/87 đã thấy đủ năm loại đồ vật.|
 |08 Máy quay|UNKNOWN|Không tính hình cũ bị che là đạt. Kiểm vùng mắt, ôm bóng, tránh lọt camera qua tường.|
 |09 Ánh sáng|UNKNOWN|Phòng và đường dùng lighting_v8. Kiểm độ sáng mặt trên đoạn quay tối.|
 |10 Hiệu ứng|UNKNOWN|Điểm reset F9000, F9450, F9900 và F10350 trùng vị trí trong bake. Cần xem liên tục.|
