@@ -1,0 +1,35 @@
+{
+  "as_of": "2026-12-21T21:54:47+07:00",
+  "fps": 30,
+  "final": 0,
+  "qa_seconds": 0,
+  "native_production_received": 0,
+  "baked_frames": 14400,
+  "proof_frames": 22,
+  "runner_hours": null,
+  "credit": null,
+  "tokens": null,
+  "projection_hours": [
+    12,
+    18
+  ],
+  "max_parallel": 18,
+  "estimated_wall_start": "2026-12-21T21:34:00+07:00",
+  "baseline": {
+    "source": "R01 gate3a pool",
+    "s_per_frame": 46.932,
+    "comparable": false
+  },
+  "proof_steady_seconds": [
+    57.209812,
+    35.148142,
+    83.306053
+  ],
+  "audio": "50824484336",
+  "stages": {
+    "street": 8730,
+    "classroom": 2970,
+    "corridor": 1050,
+    "grocery": 1650
+  }
+}

@@ -1,0 +1,114 @@
+L01 STORY [verified]
+658 khung proof không đủ chứng minh phim hoàn chỉnh. Đếm theo hợp các khoảng toàn cục và lưu QA riêng.
+18 jobs lịch sử. Đếm đầu ra.
+r01_newspaper/production/CHECKPOINT_WIP.md
+
+L02 CHARACTER [partial]
+Đổi màu và tóc toàn cục làm sai nhận dạng. Khóa style_actor theo vai và tên riêng, kiểm lại gần và xa.
+R01 EXTERIOR_REPAIR_NOTES, RC030. Cần kiểm chuyển động và độ phù hợp theo shot.
+r01_newspaper/scene/full_sets.py
+
+L03 EXPRESSION [verified]
+Tên ảnh sad và angry ngược ý mày mắt. Chuyển nghĩa ở FACE_FILE_FOR_MEANING, không ghi đè ảnh.
+R01 PREVIEW_REPAIR_REVISION_NOTES, xem bảng mặt. Ánh xạ texture gốc.
+r01_newspaper/scene/full_story.py
+
+L04 POSE [partial]
+Cánh tay dừng ngang vai, quỳ sai sàn. Dùng joint matrix, root.ground, đo lại khi đổi tỷ lệ.
+F1423, RC030. Cần kiểm chuyển động và độ phù hợp theo shot.
+r01_newspaper/production/PREVIEW_NATIVE_REPAIR_V5.md
+
+L05 INTERACTION [partial]
+Vật bị nhân đôi giữa tĩnh và động. Gắn một nguồn transform, đo điểm tựa theo chuyển động chủ.
+F1720, F2310. Cần kiểm chuyển động và độ phù hợp theo shot.
+r01_newspaper/production/INTERIOR_REPAIR_NOTES.md
+
+L06 PROPS [partial]
+Đổi pivot làm lệch điểm va chạm. Giữ gốc đáy, tách vật sau tác động, kiểm ba thời điểm.
+Baker 192 frame thiết kế. Cần kiểm chuyển động và độ phù hợp theo shot.
+r01_newspaper/scene/baker_scene_notes.md
+
+L07 ENVIRONMENT [partial]
+Mặt tiền phẳng và thiếu nền lộ ở góc rộng. Nhà đủ chiều sâu, đất và đồi phủ xa, kiểm frustum.
+RC061/112. Cần kiểm chuyển động và độ phù hợp theo shot.
+r01_newspaper/production/EXTERIOR_REPAIR_NOTES.md
+
+L08 ENVIRONMENT [partial]
+Giá đỡ lệch mặt bàn và cửa sổ thiếu cảnh. Dùng support thật, phòng có trần, ngoại cảnh qua cửa.
+RC023/77, RC019/49. Cần kiểm chuyển động và độ phù hợp theo shot.
+r01_newspaper/scene/full_interior_sets.py
+
+L09 PROPS [partial]
+Tên asset đúng nhưng hình học sai. Kiểm thumbnail, mesh và kích thước rồi mới fit.
+Bể và 192 tam giác phao ở V7. Cần kiểm chuyển động và độ phù hợp theo shot.
+r01_newspaper/production/POOL_SOURCE_FIT_REPAIR.md
+
+L10 CAMERA [partial]
+Đảo góc qua ±180 độ hoặc lọt vật chắn. Đi cung ngắn, kiểm đường nhìn và biên ở cả hai đầu.
+F2271, RC015/46. Cần kiểm chuyển động và độ phù hợp theo shot.
+r01_newspaper/production/PREVIEW_REPAIR_REVISION_NOTES.md
+
+L11 LIGHTING [partial]
+Tăng sáng làm cháy mặt khi key sai hướng. Tách profile nội ngoại và cân fill, giữ bóng tiếp xúc.
+R01 F3832, RC030/9. Cần kiểm chuyển động và độ phù hợp theo shot.
+r01_newspaper/scene/lighting_v8.py
+
+L12 VFX [partial]
+Nguồn và đích nước sinh độc lập. Dùng một kênh tiến độ cho vật, nước và reset.
+R01 gate3a, RC019/49. Cần kiểm chuyển động và độ phù hợp theo shot.
+r01_newspaper/scene/climax_water_v8.py
+
+L13 MOTION [verified]
+Tích lũy delta khiến render ngẫu nhiên sai. Đánh giá khả năng truy cập từng frame, truyền lỗi ra ngoài.
+R01 RUNNER_INTERFACE, kiểm 55 file. Nhận diện nguồn engine.
+r01_newspaper/scene/render_r01.py
+
+L14 QA [verified]
+PNG tồn tại sau crash không chứng minh hợp lệ. Bắt buộc mã thoát, receipt và checksum, tách kiểm hình.
+48742161802 có 132 PNG và 131 receipt. Đối chiếu receipt.
+r01_newspaper/production/V8_QA_LOG.md
+
+L15 RENDER [partial]
+Nhân thời gian khung đầu làm sai dự báo. Tách setup, first và steady-state cùng preset.
+Pool V8 69.460 xuống 46.932 s. Loại ca exit139. Cần kiểm chuyển động và độ phù hợp theo shot.
+r01_newspaper/production/R01_V8_QA_GATE3A.md
+
+L16 RENDER [partial]
+Khoảng frame và attempt dễ trộn phiên bản. Khóa cây, bake, cài đặt và checksum từng phần.
+V2 r02_request, rewind/control.py. Cần kiểm chuyển động và độ phù hợp theo shot.
+r01_newspaper/production/RUNNER_INTERFACE.md
+
+L17 AUDIO [partial]
+Metadata âm thanh không bảo đảm nhịp và giọng. Giữ stems, kiểm câu đủ thời lượng và nghe trực tiếp.
+R02 20s chỉ diagnostic, 50824484336 92 câu. Cần kiểm chuyển động và độ phù hợp theo shot.
+r01_newspaper/production/R01_V8_PLAN.md
+
+L18 INTERACTION [partial]
+Hai anchor trùng vẫn có thể xuyên mesh. Kiểm mesh tại mốc tiếp xúc và động tác nối.
+R02 chuyển vị carry 1.02952 xuống 0.19998. Cần kiểm chuyển động và độ phù hợp theo shot.
+roblox_master_v2/build_pilot.py
+
+L19 STORY [verified]
+Áp nguyên giới hạn lịch sử sang phim mới. Chỉ tái dùng kỹ thuật, giữ quy tắc riêng cho từng phim.
+480s độc lập, 91 shot. Khóa tổng thời lượng.
+r01_newspaper/production/REPAIR_PREVIEW_PLAN_V2.md
+
+L20 RENDER [verified]
+Máy cài gói thất bại khi nguồn Microsoft trả 403. Giới hạn danh sách apt ở nguồn Ubuntu trên runner.
+50824975157 job 156857206522 và 50825521276 RC019. Máy chạy lại RC019.
+rewind/runtime.sh
+
+L21 MOTION [partial]
+Hai tuyến cắt nhau ở RC067, khoảng cách gốc 0.13. Tách làn chạy, lấy cùng drive cho reset, so khoảng cách gốc.
+50825650085 và 50826361207. Cần kiểm chuyển động và độ phù hợp theo shot.
+rewind/bake.py
+
+L22 CAMERA [partial]
+RC089 ông già che ngăn vali, RC015 máy trong nhà. Đổi mốc người bán và đưa máy ra phía mặt đường.
+50824975157 RC089 và 50825521276 RC015. Cần kiểm chuyển động và độ phù hợp theo shot.
+rewind/adapter.py
+
+L23 AUDIO [partial]
+Đổi cả mặt khi nói mất lông mày. Giữ vùng mắt và chỉ thay phần miệng bằng mask UV.
+50825521276 RC030/9, chưa xác minh toàn bộ chuyển động. Cần kiểm chuyển động và độ phù hợp theo shot.
+rewind/mix.py

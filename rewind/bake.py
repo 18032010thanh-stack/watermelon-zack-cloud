@@ -56,8 +56,8 @@ def make(q):
             return road(u)[1][:2]
         x,y=path(a);tx,ty=path(b)
         z=.1 if x>=11 else .035
-        if name=='kid' and start>=396:yaw=-12
-        if name=='hero' and start>=396:yaw=188
+        if name=='kid' and start>=396:yaw=30
+        if name=='hero' and start>=396:yaw=166
         if name=='hero' and start in (330,335):yaw=154
         if name=='kid' and start<396:yaw=83
         if a>b:tx,ty=x,y
@@ -84,7 +84,7 @@ def make(q):
         actor.move(.25,.54,{'head.turn':direction*(-14 if num%2 else 16),'head.nod':-6 if speak else 12,'torso.pitch':5 if speak else 2})
         actor.move(d*.51,.4,{'head.nod':11 if speak else -5,'head.turn':direction*8,'torso.twist':direction*7})
         actor.move(d*.73,.55,{'head.nod':-2,'torso.pitch':0,'head.turn':direction*(-4),'torso.twist':0})
-        if speak and target!='watch' and not (name=='kid' and start>=396):
+        if speak and target!='watch' and not (stage=='road' and start>=396):
             arm='larm' if num%2 else 'rarm'
             actor.move(.6,.45,{arm+'.swing':92 if num%3 else 118,arm+'.raise':10})
             actor.move(d*.62,.6,{arm+'.swing':62 if stage=='class' else 17,arm+'.raise':3})
@@ -114,13 +114,16 @@ def make(q):
         actor.move(.45,.7,{'larm.swing':76,'larm.twist':28,'head.turn':19,'head.nod':23})
     if name=='hero' and start in [330,335]:actor.move(.1,.5,{'arms.swing':148,'arms.raise':29})
     if name=='kid' and start>=396:actor.key(0,{'arms.swing':75,'arms.twist':36})
-    if name=='hero' and start in [396,402]:actor.move(.4,.53,{'arms.swing':79,'head.nod':13})
+    if name=='hero' and start in [396,402]:
+        actor.move(.4,.53,{'arms.swing':59,'head.nod':13})
+        actor.move(1.75,.6,{'rarm.swing':29,'larm.swing':26,'head.nod':17})
+        actor.move(3.8,.5,{'arms.swing':14,'head.nod':10})
     if name=='hero' and start in [40,245,261,290,432]:actor.move(.42,.51,{'torso.pitch':17,'head.nod':28})
     if name=='hero' and start in [140,150,171,218,408,438]:actor.face(d*.65,'happy' if start!=140 else 'worried')
     if name=='friend' and start in [150,166,171]:actor.face(1.1,'shock')
  if 'hero' in act and target=='watch':
     # Last layer uses the same press function as the crown.
-    act['hero'].layer(lambda a,t:{'rarm.twist':36*state(start+t)['press'],'rarm.swing':16*state(start+t)['press']})
+    act['hero'].layer(lambda a,t:{'rarm.twist':52*state(start+t)['press'],'rarm.swing':26*state(start+t)['press']})
  if stage=='hall':
     act['friend'].nospring('arms',0,d)
     act['friend'].move(0,.53,{'arms.swing':88,'arms.raise':-3})
@@ -173,7 +176,7 @@ def make(q):
     elif target=='ball':aim(road(drive(g))[0],(-5.5,3,1.65))
     elif target=='truck':aim(offset(road(drive(g))[2],(0,3,3.1)),(-4.6,16.5,1.35))
     elif target in ['pair','wide']:
-        cen,delta={'road':((9.1,0,2.45),(3.6,20,8)) if start<396 else ((13.4,-1.7,2.6),(-16,5,5)),'class':((1.95,.45,3.38),(-1.5,17,3.7)),'market':((13.3,0,3),(-23,1,5)),'empty':((13.4,-3,2.9),(-14,6,4)),'street':((8,-2,6),(-5,23,5)),'relic':((13.3,-1,2.8),(-18,-2,6)),'hall':((0,-4,2.4),(2,18,4)),'shop':((3.9,1.8,3.25),(-15,1.7,5))}[stage]
+        cen,delta={'road':((9.1,0,2.45),(-10,18,8)) if start<396 else ((13.4,-1.7,2.6),(-16,5,5)),'class':((1.95,.45,3.38),(-1.5,17,3.7)),'market':((13.3,0,3),(-23,1,5)),'empty':((13.4,-3,2.9),(-14,6,4)),'street':((8,-2,6),(-5,23,5)),'relic':((13.3,-1,2.8),(-18,-2,6)),'hall':((0,-4,2.4),(2,18,4)),'shop':((3.9,1.8,3.25),(-15,1.7,5))}[stage]
         if stage=='road' and target=='pair' and start<396:cen=(8.55,1,2.8);delta=(-13,4,4)
         if stage=='road' and start>=396 and target=='wide':cen=(10.65,-1.5,2.65);delta=(-7,17,6)
         if stage=='relic' and start==444:cen=(13.3,-3.7,2.25);delta=(-21,7,5)
@@ -186,8 +189,8 @@ def make(q):
         close=target=='eyes';dist=4.9 if close else 8.9
         head=F.part_anchor(actor,t,'Head',(0,0,0))
         angle=yaw+(.29 if num%2 else -.32)+f*.14
-        if stage=='road' and target=='hero':angle=yaw-1.0 if start<396 else yaw+.78
-        if stage=='road' and target=='kid':angle=yaw+.48 if start<396 else yaw+.95
+        if stage=='road' and target=='hero':angle=yaw-.78 if start<396 else yaw+.78
+        if stage=='road' and target=='kid':angle=yaw+.48 if start<396 else 1.56+f*.14
         if stage=='shop' and target in ['hero','keeper']:angle=yaw+(.78 if target=='hero' else -.74)
         if stage=='market' and target in ['hero','old']:angle=yaw+(.49 if target=='hero' else -.49)
         if stage=='class' and target=='teacher':angle=yaw+.56;dist=6.4

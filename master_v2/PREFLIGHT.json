@@ -1,0 +1,1375 @@
+{
+  "commit": "1e405b0037eaba6eb04407919a46bb8e8123efa4",
+  "identity": "f8fcaab273f1f1c2919539402333473596bd5e2d05b9e3e81592b6690d9b806d",
+  "seconds": 17.179880619049072,
+  "total": 14400,
+  "shots": [
+    {
+      "id": "RC001",
+      "count": 90,
+      "start": 0,
+      "end": 90,
+      "min_lens_distance": 2.802619935260068,
+      "root_jump": 0.011094442271802063,
+      "min_actor_gap": 7.038029112934737,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "1f03d314f22fe1070318c61c14e6ea2b76224e4bf350edb97d3ed657da64e9f2"
+    },
+    {
+      "id": "RC002",
+      "count": 120,
+      "start": 90,
+      "end": 210,
+      "min_lens_distance": 5.8956637979847955,
+      "root_jump": 0.04363155802681072,
+      "min_actor_gap": 6.348209970515851,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "4c075441cca74aaae6b03d64ae2b147a4937b1e0e06a645b91b39a6f14a8b4f2"
+    },
+    {
+      "id": "RC003",
+      "count": 120,
+      "start": 210,
+      "end": 330,
+      "min_lens_distance": 6.740624227829042,
+      "root_jump": 0.04560151980178086,
+      "min_actor_gap": 5.705743270659353,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "28c505b9c0876c4fb9849a2e488d401648ebde4fa1ba4d85a090942091129a75"
+    },
+    {
+      "id": "RC004",
+      "count": 150,
+      "start": 330,
+      "end": 480,
+      "min_lens_distance": 10,
+      "root_jump": 0.04560151980178086,
+      "min_actor_gap": 4.985789662926106,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "96766d890bce23cb7b018516df3eed2a6fac0df7ef6cb45ec2d210dde233552e"
+    },
+    {
+      "id": "RC005",
+      "count": 150,
+      "start": 480,
+      "end": 630,
+      "min_lens_distance": 7.903013414556989,
+      "root_jump": 0.04560151980178086,
+      "min_actor_gap": 4.400447390235272,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "94ab8dd713baa5491cb70bf4ddcf2fcb723c25e012e6a8894443b279e608a504"
+    },
+    {
+      "id": "RC006",
+      "count": 150,
+      "start": 630,
+      "end": 780,
+      "min_lens_distance": 10,
+      "root_jump": 0.04560151980178086,
+      "min_actor_gap": 4.225221887664599,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "8d58f73792e8c7876783be26e2b1c0bee6cb68d8241beb286825f5c1cc6e9a7c"
+    },
+    {
+      "id": "RC007",
+      "count": 150,
+      "start": 780,
+      "end": 930,
+      "min_lens_distance": 2.802512777111327,
+      "root_jump": 0,
+      "min_actor_gap": 4.225221887664599,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "a5318c7cb8441c96a96608b751c9b2d22f4db75e9cca1b975b8ce3d3b3c71f98"
+    },
+    {
+      "id": "RC008",
+      "count": 120,
+      "start": 930,
+      "end": 1050,
+      "min_lens_distance": 4.342224944116285,
+      "root_jump": 0.003746395902119115,
+      "min_actor_gap": 4.225221887664599,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "b4af616e5214002ad37bac7ea303d9849566a1be37517bc01ce26fefcfec609a"
+    },
+    {
+      "id": "RC009",
+      "count": 150,
+      "start": 1050,
+      "end": 1200,
+      "min_lens_distance": 10,
+      "root_jump": 0.09689989117055683,
+      "min_actor_gap": null,
+      "cracks": [
+        0,
+        0
+      ],
+      "bake": "f66928271764f23b1539aa2c03a074b9c7def55e29990571b77338bbb65f02e0"
+    },
+    {
+      "id": "RC010",
+      "count": 150,
+      "start": 1200,
+      "end": 1350,
+      "min_lens_distance": 7.90301341455699,
+      "root_jump": 0.018728082271243895,
+      "min_actor_gap": null,
+      "cracks": [
+        0,
+        0
+      ],
+      "bake": "96b7c6baa3d0977d7cdb54eb01aaa1af72ffbb5fbf7beb4602349e992324915f"
+    },
+    {
+      "id": "RC011",
+      "count": 150,
+      "start": 1350,
+      "end": 1500,
+      "min_lens_distance": 7.90301341455699,
+      "root_jump": 0.0042305108772850986,
+      "min_actor_gap": null,
+      "cracks": [
+        0,
+        0
+      ],
+      "bake": "d5b9c2c2f8af8e4028b242dc56fba4a1c384e7385374b73cd1e128e0929b0999"
+    },
+    {
+      "id": "RC012",
+      "count": 180,
+      "start": 1500,
+      "end": 1680,
+      "min_lens_distance": 9.274580607925213,
+      "root_jump": 0.003746395902119115,
+      "min_actor_gap": null,
+      "cracks": [
+        0,
+        0
+      ],
+      "bake": "8953cb2726008e4be1eac93b7836e2f1054b905db6905208dbfab494ee8a234e"
+    },
+    {
+      "id": "RC013",
+      "count": 150,
+      "start": 1680,
+      "end": 1830,
+      "min_lens_distance": 10,
+      "root_jump": 0.0042305108772850986,
+      "min_actor_gap": null,
+      "cracks": [
+        0,
+        0
+      ],
+      "bake": "0b2b39a8effbf4d76c0c6462912443db7c5e7e2d725e19cbcf36623ff76a45d0"
+    },
+    {
+      "id": "RC014",
+      "count": 150,
+      "start": 1830,
+      "end": 1980,
+      "min_lens_distance": 2.802512777111328,
+      "root_jump": 0.004184687467433612,
+      "min_actor_gap": null,
+      "cracks": [
+        0,
+        0
+      ],
+      "bake": "3a48c2add910b669d154a7220505b9d7c6d41c74607d4693c1b6e5668a0fe253"
+    },
+    {
+      "id": "RC015",
+      "count": 150,
+      "start": 1980,
+      "end": 2130,
+      "min_lens_distance": 7.90301341455699,
+      "root_jump": 0.0042305108772850986,
+      "min_actor_gap": null,
+      "cracks": [
+        0,
+        0
+      ],
+      "bake": "6d86268eb2173aafe1e6a18eba6f66cd72b7e043cd64c01cdef2dbaddbef4769"
+    },
+    {
+      "id": "RC016",
+      "count": 150,
+      "start": 2130,
+      "end": 2280,
+      "min_lens_distance": 2.802512777111328,
+      "root_jump": 0.0042305108772850986,
+      "min_actor_gap": null,
+      "cracks": [
+        0,
+        0
+      ],
+      "bake": "22eb09f1e2ac28482ca914b63b48d1c605afe7ac8252d910348dd7998bebfe15"
+    },
+    {
+      "id": "RC017",
+      "count": 120,
+      "start": 2280,
+      "end": 2400,
+      "min_lens_distance": 10,
+      "root_jump": 0.003746395902119115,
+      "min_actor_gap": null,
+      "cracks": [
+        0,
+        0
+      ],
+      "bake": "e8efea70f4db220851d46c31e75f016daa52d94694db0d5cc17211bcc9cd86ca"
+    },
+    {
+      "id": "RC018",
+      "count": 180,
+      "start": 2400,
+      "end": 2580,
+      "min_lens_distance": 10,
+      "root_jump": 0,
+      "min_actor_gap": null,
+      "cracks": [
+        0,
+        0
+      ],
+      "bake": "82dc0bc60c6dfa87f76bcf1f69e8bd7f459a70f93e7a3d3cf7bdbeccbc4f3c9c"
+    },
+    {
+      "id": "RC019",
+      "count": 150,
+      "start": 2580,
+      "end": 2730,
+      "min_lens_distance": 5.875561585891461,
+      "root_jump": 0,
+      "min_actor_gap": null,
+      "cracks": [
+        0,
+        0
+      ],
+      "bake": "9340b4bb3dfbf3e7f692e3ffd7b9b06745adcbd6da53244266ef993b54844f64"
+    },
+    {
+      "id": "RC020",
+      "count": 150,
+      "start": 2730,
+      "end": 2880,
+      "min_lens_distance": 7.903013414556989,
+      "root_jump": 0,
+      "min_actor_gap": null,
+      "cracks": [
+        0,
+        0
+      ],
+      "bake": "2291fcddbd29308f0af6e17897aace7a1175ad0a859defc78ce5be7dec53f6dd"
+    },
+    {
+      "id": "RC021",
+      "count": 120,
+      "start": 2880,
+      "end": 3000,
+      "min_lens_distance": 2.8025467354217763,
+      "root_jump": 0,
+      "min_actor_gap": null,
+      "cracks": [
+        0,
+        1
+      ],
+      "bake": "6224bcd23c5acf3e4099208682e10d1aeca6a42beaf6e5ab663d856a0506122e"
+    },
+    {
+      "id": "RC022",
+      "count": 150,
+      "start": 3000,
+      "end": 3150,
+      "min_lens_distance": 5.875561585891461,
+      "root_jump": 0,
+      "min_actor_gap": null,
+      "cracks": [
+        1,
+        1
+      ],
+      "bake": "443f3a2b42779effd557cac39385a060406c355ca1a31d83fde56a5660d0efaf"
+    },
+    {
+      "id": "RC023",
+      "count": 150,
+      "start": 3150,
+      "end": 3300,
+      "min_lens_distance": 10,
+      "root_jump": 0,
+      "min_actor_gap": null,
+      "cracks": [
+        1,
+        1
+      ],
+      "bake": "75a3330131d974954aa86f29dd9d3ebd667db777dc52c68e0071b67bef5d62f4"
+    },
+    {
+      "id": "RC024",
+      "count": 150,
+      "start": 3300,
+      "end": 3450,
+      "min_lens_distance": 7.903013414556989,
+      "root_jump": 0,
+      "min_actor_gap": null,
+      "cracks": [
+        1,
+        1
+      ],
+      "bake": "8fdd980376d537efaacc88cbbb1050269d9e53f9e5d80b626bb3eb7d19b65a22"
+    },
+    {
+      "id": "RC025",
+      "count": 150,
+      "start": 3450,
+      "end": 3600,
+      "min_lens_distance": 7.903013414556991,
+      "root_jump": 0,
+      "min_actor_gap": null,
+      "cracks": [
+        1,
+        1
+      ],
+      "bake": "d1f89abbb1f099f3e9e50f4bba83353c3e752ed342501e1e4a125da474154747"
+    },
+    {
+      "id": "RC026",
+      "count": 150,
+      "start": 3600,
+      "end": 3750,
+      "min_lens_distance": 4.511677342719607,
+      "root_jump": 0,
+      "min_actor_gap": null,
+      "cracks": [
+        1,
+        1
+      ],
+      "bake": "72f804ffb3fe3fbc0a2c0d087bd3aa8d8264b15d3927525b12fcc6f92c3ec529"
+    },
+    {
+      "id": "RC027",
+      "count": 150,
+      "start": 3750,
+      "end": 3900,
+      "min_lens_distance": 2.8025127771113283,
+      "root_jump": 0,
+      "min_actor_gap": null,
+      "cracks": [
+        1,
+        2
+      ],
+      "bake": "0500996638d565045ed0ac8a764df95cb39cc9d8b7de7b26d988643428bae41f"
+    },
+    {
+      "id": "RC028",
+      "count": 150,
+      "start": 3900,
+      "end": 4050,
+      "min_lens_distance": 4.511677342719606,
+      "root_jump": 0,
+      "min_actor_gap": null,
+      "cracks": [
+        2,
+        2
+      ],
+      "bake": "645c510ce69b799a0b38564e3b11cff63d80c6426322932990de3695c03e065e"
+    },
+    {
+      "id": "RC029",
+      "count": 150,
+      "start": 4050,
+      "end": 4200,
+      "min_lens_distance": 5.730248571236904,
+      "root_jump": 0.0042305108772850986,
+      "min_actor_gap": null,
+      "cracks": [
+        2,
+        2
+      ],
+      "bake": "5f1afa6cad4ec119f47665589f565b5a25f921ee9ec38f5e4edcce0241eb0a45"
+    },
+    {
+      "id": "RC030",
+      "count": 150,
+      "start": 4200,
+      "end": 4350,
+      "min_lens_distance": 7.903013414556989,
+      "root_jump": 0.0024653500433071684,
+      "min_actor_gap": null,
+      "cracks": [
+        2,
+        2
+      ],
+      "bake": "3fa3714423a7de2450f4ae298710d1b7a929145907981ba08173f4a55d0333c7"
+    },
+    {
+      "id": "RC031",
+      "count": 150,
+      "start": 4350,
+      "end": 4500,
+      "min_lens_distance": 2.8025127771113283,
+      "root_jump": 0.0042305108772850986,
+      "min_actor_gap": null,
+      "cracks": [
+        2,
+        3
+      ],
+      "bake": "7fd0c420ae21cc5804d49f7636bd855586090f019a46a4fa4a1a593ec24e33ba"
+    },
+    {
+      "id": "RC032",
+      "count": 150,
+      "start": 4500,
+      "end": 4650,
+      "min_lens_distance": 10,
+      "root_jump": 0.0024653500433071684,
+      "min_actor_gap": null,
+      "cracks": [
+        3,
+        3
+      ],
+      "bake": "ef25117cfbf10d6f4648f9c2c267f286100b5f433b0b1ebc1cf389cc9aad29f0"
+    },
+    {
+      "id": "RC033",
+      "count": 180,
+      "start": 4650,
+      "end": 4830,
+      "min_lens_distance": 10,
+      "root_jump": 0.003746395902119115,
+      "min_actor_gap": null,
+      "cracks": [
+        3,
+        3
+      ],
+      "bake": "fcb1dd22f87cbd4ae3c41556d7ed0d68d4e17ca5bcd4d6276011fc9a6f3b29b6"
+    },
+    {
+      "id": "RC034",
+      "count": 150,
+      "start": 4830,
+      "end": 4980,
+      "min_lens_distance": 7.903013414556991,
+      "root_jump": 0.0042305108772850986,
+      "min_actor_gap": null,
+      "cracks": [
+        3,
+        3
+      ],
+      "bake": "2035ddffb3ced7746152969340465969b1827e5826b7ede4fb9184ad1c6edce1"
+    },
+    {
+      "id": "RC035",
+      "count": 150,
+      "start": 4980,
+      "end": 5130,
+      "min_lens_distance": 2.802512777111328,
+      "root_jump": 0.004184687467433612,
+      "min_actor_gap": null,
+      "cracks": [
+        3,
+        4
+      ],
+      "bake": "600d1d174a012e45e0af17e47f97d3be64eef7d9384216f47429d3f04631c780"
+    },
+    {
+      "id": "RC036",
+      "count": 150,
+      "start": 5130,
+      "end": 5280,
+      "min_lens_distance": 7.903013414556989,
+      "root_jump": 0.0042305108772850986,
+      "min_actor_gap": null,
+      "cracks": [
+        4,
+        4
+      ],
+      "bake": "de094c4fc46c69975223ae1f5754ee41d29e2a5ddcc259bface7a5a9b1a4ce02"
+    },
+    {
+      "id": "RC037",
+      "count": 150,
+      "start": 5280,
+      "end": 5430,
+      "min_lens_distance": 10,
+      "root_jump": 0.2828199433284313,
+      "min_actor_gap": null,
+      "cracks": [
+        4,
+        5
+      ],
+      "bake": "5fcab2c2d9869a141d4074e3388e124094f0804e090e35dac555e123ef1f9eea"
+    },
+    {
+      "id": "RC038",
+      "count": 120,
+      "start": 5430,
+      "end": 5550,
+      "min_lens_distance": 10,
+      "root_jump": 0.04537590849002579,
+      "min_actor_gap": null,
+      "cracks": [
+        5,
+        5
+      ],
+      "bake": "a2ccdb9efd9a6cc88aa4eb02ee8af38c19677df9396b18ba8add0d5a22779e82"
+    },
+    {
+      "id": "RC039",
+      "count": 150,
+      "start": 5550,
+      "end": 5700,
+      "min_lens_distance": 4.3421808706817115,
+      "root_jump": 0.0042305108772850986,
+      "min_actor_gap": null,
+      "cracks": [
+        5,
+        5
+      ],
+      "bake": "7806dd69575b8159ec1509dd1f8726edd5d13135858275c0122a4de0b520e104"
+    },
+    {
+      "id": "RC040",
+      "count": 180,
+      "start": 5700,
+      "end": 5880,
+      "min_lens_distance": 10,
+      "root_jump": 0.003746395902119115,
+      "min_actor_gap": null,
+      "cracks": [
+        5,
+        5
+      ],
+      "bake": "1bc806cbadf6916c3b022b1fd349d5d2d5b9ea2d69af6de0ccbf9f2df52e8631"
+    },
+    {
+      "id": "RC041",
+      "count": 180,
+      "start": 5880,
+      "end": 6060,
+      "min_lens_distance": 6.922913973897098,
+      "root_jump": 0.003746395902119115,
+      "min_actor_gap": null,
+      "cracks": [
+        5,
+        5
+      ],
+      "bake": "03f7c68722ccc514004adb52bd045ac3a59b42da45a4e1b8bcdfd630bbe628a0"
+    },
+    {
+      "id": "RC042",
+      "count": 150,
+      "start": 6060,
+      "end": 6210,
+      "min_lens_distance": 7.903013414556989,
+      "root_jump": 0.0042305108772850986,
+      "min_actor_gap": null,
+      "cracks": [
+        5,
+        5
+      ],
+      "bake": "6b2504f2f608a934aaf2be7db548dec67cf6ce450d1cc267d12fc0407b44b319"
+    },
+    {
+      "id": "RC043",
+      "count": 150,
+      "start": 6210,
+      "end": 6360,
+      "min_lens_distance": 2.802512777111328,
+      "root_jump": 0.004184687467433612,
+      "min_actor_gap": null,
+      "cracks": [
+        5,
+        6
+      ],
+      "bake": "673d2ea87a0b24b77da099920aae7735f1efb0bdde2ee88413baaeb050b756cb"
+    },
+    {
+      "id": "RC044",
+      "count": 180,
+      "start": 6360,
+      "end": 6540,
+      "min_lens_distance": 6.922913973897098,
+      "root_jump": 0.003746395902119115,
+      "min_actor_gap": null,
+      "cracks": [
+        6,
+        6
+      ],
+      "bake": "d0c6886b7b1b7ea95aaad02b74d3858279e7710c89af9b7e8be1cec529baacac"
+    },
+    {
+      "id": "RC045",
+      "count": 180,
+      "start": 6540,
+      "end": 6720,
+      "min_lens_distance": 7.902969778768097,
+      "root_jump": 0.003746395902119115,
+      "min_actor_gap": null,
+      "cracks": [
+        6,
+        6
+      ],
+      "bake": "c5399fb969417fb005f78fa5d2df5b76b6bc94f1e980f945cd354750b9f4e2f7"
+    },
+    {
+      "id": "RC046",
+      "count": 180,
+      "start": 6720,
+      "end": 6900,
+      "min_lens_distance": 2.8024943045464186,
+      "root_jump": 0.003756903899144959,
+      "min_actor_gap": null,
+      "cracks": [
+        6,
+        7
+      ],
+      "bake": "dcf53c12e7bae1f40667a1dcb951c0037e3ca76ac4713fae375fb24cf5d6f2cb"
+    },
+    {
+      "id": "RC047",
+      "count": 150,
+      "start": 6900,
+      "end": 7050,
+      "min_lens_distance": 6.922905083407639,
+      "root_jump": 0.0042305108772850986,
+      "min_actor_gap": null,
+      "cracks": [
+        7,
+        7
+      ],
+      "bake": "13317843b2b724b77d36b493f1b5426f41c5451334ab669c0250fe5edb12bcae"
+    },
+    {
+      "id": "RC048",
+      "count": 150,
+      "start": 7050,
+      "end": 7200,
+      "min_lens_distance": 10,
+      "root_jump": 0.0042305108772850986,
+      "min_actor_gap": null,
+      "cracks": [
+        7,
+        7
+      ],
+      "bake": "1b9fa8789697ee9330fa8ef5b17e8e8093c2e0331cc9a150afe0ff8598e269c2"
+    },
+    {
+      "id": "RC049",
+      "count": 150,
+      "start": 7200,
+      "end": 7350,
+      "min_lens_distance": 7.903013414556989,
+      "root_jump": 0.0042305108772850986,
+      "min_actor_gap": null,
+      "cracks": [
+        7,
+        7
+      ],
+      "bake": "b5334ccff9377dba6ccb72803140b3d6a3cc5ed8f40636b10aef336c314d09b8"
+    },
+    {
+      "id": "RC050",
+      "count": 150,
+      "start": 7350,
+      "end": 7500,
+      "min_lens_distance": 10,
+      "root_jump": 0.018728082271243895,
+      "min_actor_gap": null,
+      "cracks": [
+        7,
+        7
+      ],
+      "bake": "24af4a2a11f7d732fb4a51057387557dc5dca6f724359eb7a27dc0f3c6011580"
+    },
+    {
+      "id": "RC051",
+      "count": 180,
+      "start": 7500,
+      "end": 7680,
+      "min_lens_distance": 8.387904538849623,
+      "root_jump": 0.003746395902119115,
+      "min_actor_gap": null,
+      "cracks": [
+        7,
+        7
+      ],
+      "bake": "662448e6613980f1131ca456222db2144905c726d84f3b37c62fcc4bb21db921"
+    },
+    {
+      "id": "RC052",
+      "count": 150,
+      "start": 7680,
+      "end": 7830,
+      "min_lens_distance": 4.511677342719607,
+      "root_jump": 0.0042305108772850986,
+      "min_actor_gap": null,
+      "cracks": [
+        7,
+        7
+      ],
+      "bake": "5c12f84ef6e5aa6583a08428d02ff0fad30bfdb5edf477d9ade0c114dc7f45a7"
+    },
+    {
+      "id": "RC053",
+      "count": 150,
+      "start": 7830,
+      "end": 7980,
+      "min_lens_distance": 2.802512777111328,
+      "root_jump": 0.015643893753207294,
+      "min_actor_gap": null,
+      "cracks": [
+        7,
+        7
+      ],
+      "bake": "d9a051b496930202c9b4e222ed01ae2d8af25ae506f927119128a3128cc4f6d8"
+    },
+    {
+      "id": "RC054",
+      "count": 180,
+      "start": 7980,
+      "end": 8160,
+      "min_lens_distance": 7.902969778768096,
+      "root_jump": 0.003746395902119115,
+      "min_actor_gap": null,
+      "cracks": [
+        7,
+        7
+      ],
+      "bake": "32684c77787d39a419b764c5ccf7407923391511f619dccd4e2f4ac65edf3c6b"
+    },
+    {
+      "id": "RC055",
+      "count": 180,
+      "start": 8160,
+      "end": 8340,
+      "min_lens_distance": 10,
+      "root_jump": 0.12234279575616325,
+      "min_actor_gap": null,
+      "cracks": [
+        7,
+        7
+      ],
+      "bake": "a0fc79c514cacad7c1f969615b57bc8b748c711760ab43bfc378a2defb5923b7"
+    },
+    {
+      "id": "RC056",
+      "count": 180,
+      "start": 8340,
+      "end": 8520,
+      "min_lens_distance": 10,
+      "root_jump": 0.003746395902119115,
+      "min_actor_gap": null,
+      "cracks": [
+        7,
+        7
+      ],
+      "bake": "d0762b416a70c550ed03165477bd5a330756655147d89834ae2ce9033dda436f"
+    },
+    {
+      "id": "RC057",
+      "count": 180,
+      "start": 8520,
+      "end": 8700,
+      "min_lens_distance": 4.342156895714459,
+      "root_jump": 0.003746395902119115,
+      "min_actor_gap": null,
+      "cracks": [
+        7,
+        7
+      ],
+      "bake": "3014047620b2e2d816eb889b945f4e69e7a38fdc01f76d6f8b996dd1c4084ac9"
+    },
+    {
+      "id": "RC058",
+      "count": 150,
+      "start": 8700,
+      "end": 8850,
+      "min_lens_distance": 2.8025127771113283,
+      "root_jump": 0.016067315750335265,
+      "min_actor_gap": null,
+      "cracks": [
+        7,
+        7
+      ],
+      "bake": "013c0e5047b3b9dfd9e458e9ba002d8eb9a6c66da888f592770a478e1e9421bc"
+    },
+    {
+      "id": "RC059",
+      "count": 150,
+      "start": 8850,
+      "end": 9000,
+      "min_lens_distance": 7.90301341455699,
+      "root_jump": 0.0024653500433071684,
+      "min_actor_gap": null,
+      "cracks": [
+        7,
+        7
+      ],
+      "bake": "26b2d85e43343bbabab6b945b91fad3c0d28d798ddda60f44da6098a608b602f"
+    },
+    {
+      "id": "RC060",
+      "count": 150,
+      "start": 9000,
+      "end": 9150,
+      "min_lens_distance": 5.895620396638488,
+      "root_jump": 0.07056840800487334,
+      "min_actor_gap": 5.479546634653702,
+      "cracks": [
+        7,
+        7
+      ],
+      "bake": "50701f37c9aaa79032d7ea76242591ae5a50d882b13a85f2c7aa8e2ccd7ae118"
+    },
+    {
+      "id": "RC061",
+      "count": 150,
+      "start": 9150,
+      "end": 9300,
+      "min_lens_distance": 10,
+      "root_jump": 0.05971121449456755,
+      "min_actor_gap": 4.0985730282493105,
+      "cracks": [
+        7,
+        7
+      ],
+      "bake": "a50d629ef321e6b495ad6d90c92c2f81c89b86b5bf18100741769b0e4f3d4a99"
+    },
+    {
+      "id": "RC062",
+      "count": 150,
+      "start": 9300,
+      "end": 9450,
+      "min_lens_distance": 2.8025127771113274,
+      "root_jump": 0.10493160064911732,
+      "min_actor_gap": 4.1979349433524815,
+      "cracks": [
+        7,
+        8
+      ],
+      "bake": "97c34fc71779747734541b52d1d4ede93460de10b009e9bee26dfb7da91371ad"
+    },
+    {
+      "id": "RC063",
+      "count": 150,
+      "start": 9450,
+      "end": 9600,
+      "min_lens_distance": 7.903013414556989,
+      "root_jump": 0.05739895549135883,
+      "min_actor_gap": 5.973140754925799,
+      "cracks": [
+        8,
+        8
+      ],
+      "bake": "15f9735bee150e7656aff7b58a075ea5e7876972068c1a71556ba643062ad42b"
+    },
+    {
+      "id": "RC064",
+      "count": 150,
+      "start": 9600,
+      "end": 9750,
+      "min_lens_distance": 5.895620396638488,
+      "root_jump": 0.054553537561913626,
+      "min_actor_gap": 4.581402388864426,
+      "cracks": [
+        8,
+        8
+      ],
+      "bake": "21d8ecea545c746aed4eaf53664ac5a9410c46965da4cf2a35267280fba9c580"
+    },
+    {
+      "id": "RC065",
+      "count": 150,
+      "start": 9750,
+      "end": 9900,
+      "min_lens_distance": 2.8025127771113274,
+      "root_jump": 0.10493160064911732,
+      "min_actor_gap": 4.5793012567421245,
+      "cracks": [
+        8,
+        9
+      ],
+      "bake": "e4434f6073429f1d33da79a92d299853bddce9ac493603fa32965bc876211498"
+    },
+    {
+      "id": "RC066",
+      "count": 150,
+      "start": 9900,
+      "end": 10050,
+      "min_lens_distance": 10,
+      "root_jump": 0.11468811997650064,
+      "min_actor_gap": 6.532255518772382,
+      "cracks": [
+        9,
+        9
+      ],
+      "bake": "00c914b07d9932a6eb87e3405156af2f9f3a76e2870b910f2e846cdc496b3c0c"
+    },
+    {
+      "id": "RC067",
+      "count": 150,
+      "start": 10050,
+      "end": 10200,
+      "min_lens_distance": 10,
+      "root_jump": 0.09407016963191231,
+      "min_actor_gap": 5.800397803111733,
+      "cracks": [
+        9,
+        9
+      ],
+      "bake": "a80266d94a753a08de760c423795537e276458177b6c8f70ef9addc527cdf5ee"
+    },
+    {
+      "id": "RC068",
+      "count": 150,
+      "start": 10200,
+      "end": 10350,
+      "min_lens_distance": 2.8025127771113274,
+      "root_jump": 0.10493160064911732,
+      "min_actor_gap": 5.8,
+      "cracks": [
+        9,
+        10
+      ],
+      "bake": "044c71de2af649a1606cb6c4973368894000ecf4924a6377fe02b6ab5d60726d"
+    },
+    {
+      "id": "RC069",
+      "count": 150,
+      "start": 10350,
+      "end": 10500,
+      "min_lens_distance": 6.740555810723821,
+      "root_jump": 0.07056840800487334,
+      "min_actor_gap": 5.479546634653702,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "7e3ea3b5be54301f1590504f04a2809ddc04956f7cdf2d1e8771cea61ce1a5a4"
+    },
+    {
+      "id": "RC070",
+      "count": 150,
+      "start": 10500,
+      "end": 10650,
+      "min_lens_distance": 10,
+      "root_jump": 0.05971121449456755,
+      "min_actor_gap": 4.0985730282493105,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "1687bc0370895faef52affce0fcf92df7db4f9aa48cb889e32330994e9546d92"
+    },
+    {
+      "id": "RC071",
+      "count": 150,
+      "start": 10650,
+      "end": 10800,
+      "min_lens_distance": 2.8025127771113274,
+      "root_jump": 0.004184687467433612,
+      "min_actor_gap": 4.225221887664599,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "ea47c61f653446c67b9eda1c6c74425653848adc029ebd10a5e0f393984e1d0a"
+    },
+    {
+      "id": "RC072",
+      "count": 180,
+      "start": 10800,
+      "end": 10980,
+      "min_lens_distance": 4.342156895714459,
+      "root_jump": 0.003746395902119115,
+      "min_actor_gap": 4.225221887664599,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "d1de904602f328f15c03ef1b54ace4d081e529695f8eaeab8335b6a779eb2a5b"
+    },
+    {
+      "id": "RC073",
+      "count": 180,
+      "start": 10980,
+      "end": 11160,
+      "min_lens_distance": 5.895596787272291,
+      "root_jump": 0.003746395902119115,
+      "min_actor_gap": 4.225221887664599,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "b10e5b287b9883bd090a3162a47a6244b850016811320ce540aed86976970cf9"
+    },
+    {
+      "id": "RC074",
+      "count": 150,
+      "start": 11160,
+      "end": 11310,
+      "min_lens_distance": 2.8025127771113274,
+      "root_jump": 0.0024653500433071684,
+      "min_actor_gap": 4.225221887664599,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "082ba488f375d2df486f9eca8a71447534f972bc34bc49391852e7d360eace0f"
+    },
+    {
+      "id": "RC075",
+      "count": 180,
+      "start": 11310,
+      "end": 11490,
+      "min_lens_distance": 7.902969778768096,
+      "root_jump": 0.003746395902119115,
+      "min_actor_gap": 4.225221887664599,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "2d44ac0b6a1345ce09eebb64c72f6cb4e9b5370d1413b596b75e1f0309dfe7af"
+    },
+    {
+      "id": "RC076",
+      "count": 210,
+      "start": 11490,
+      "end": 11700,
+      "min_lens_distance": 2.8024831554243805,
+      "root_jump": 0.08462440154253818,
+      "min_actor_gap": 4.196910476598463,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "a07afe04f177a002130519d3359cee36db7fc5db920f41d322501ab92f9aed9b"
+    },
+    {
+      "id": "RC077",
+      "count": 180,
+      "start": 11700,
+      "end": 11880,
+      "min_lens_distance": 10,
+      "root_jump": 0,
+      "min_actor_gap": 7.337915235269484,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "d4c6bd5cd0848f0f5c4b9c707791c5baf024b339250025a68263e9b7e68200a8"
+    },
+    {
+      "id": "RC078",
+      "count": 180,
+      "start": 11880,
+      "end": 12060,
+      "min_lens_distance": 10,
+      "root_jump": 0.07754568265805546,
+      "min_actor_gap": 2.8442925306655784,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "c4445e529ded42f5cb48b479d66766b6515b79a24a158288e2bc617c9ca4b544"
+    },
+    {
+      "id": "RC079",
+      "count": 180,
+      "start": 12060,
+      "end": 12240,
+      "min_lens_distance": 6.740518593341672,
+      "root_jump": 0.003746395902119115,
+      "min_actor_gap": 2.8442925306655784,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "47926a5152fd517623e20e3708a3dd564438833f0c81335b6f569807f629f934"
+    },
+    {
+      "id": "RC080",
+      "count": 180,
+      "start": 12240,
+      "end": 12420,
+      "min_lens_distance": 10,
+      "root_jump": 0.003746395902119115,
+      "min_actor_gap": 2.8442925306655784,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "44b5af91e3aa1fdd9c9d54725ced263897cf189e904d8c3245700c885ccacb35"
+    },
+    {
+      "id": "RC081",
+      "count": 180,
+      "start": 12420,
+      "end": 12600,
+      "min_lens_distance": 2.802494304546419,
+      "root_jump": 0.003756903899144959,
+      "min_actor_gap": 2.8442925306655784,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "2c432d793a94ee3e8c6fa71e54c5b6bf27721f35cf0f82d59a33f62e3cd8a6c7"
+    },
+    {
+      "id": "RC082",
+      "count": 180,
+      "start": 12600,
+      "end": 12780,
+      "min_lens_distance": 10,
+      "root_jump": 0,
+      "min_actor_gap": null,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "62efe132f4779aa8329406ececfab025ae763c291011a798be3a0feffa8ddb0d"
+    },
+    {
+      "id": "RC083",
+      "count": 180,
+      "start": 12780,
+      "end": 12960,
+      "min_lens_distance": 7.902969778768097,
+      "root_jump": 0,
+      "min_actor_gap": null,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "d9fd3b3fac66cd8cfe0da25e348e9e4b8eeb9a4d207916070174cf49334cc350"
+    },
+    {
+      "id": "RC084",
+      "count": 180,
+      "start": 12960,
+      "end": 13140,
+      "min_lens_distance": 7.902969778768098,
+      "root_jump": 0,
+      "min_actor_gap": null,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "e0482b3d039e9c462fd2667820149b1650be58ff852dfd2d8326244f23cd6bcb"
+    },
+    {
+      "id": "RC085",
+      "count": 180,
+      "start": 13140,
+      "end": 13320,
+      "min_lens_distance": 10,
+      "root_jump": 0,
+      "min_actor_gap": null,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "28296fd3120ea0c1140c9d7bce2ad19b510f3cba83cd23af45be4af75fe2b983"
+    },
+    {
+      "id": "RC086",
+      "count": 180,
+      "start": 13320,
+      "end": 13500,
+      "min_lens_distance": 10,
+      "root_jump": 0.08154635755522194,
+      "min_actor_gap": null,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "39d1ed6d5c6df4323a436f47ac8c3112ce97643402ba5fec663dcc3d731e8547"
+    },
+    {
+      "id": "RC087",
+      "count": 150,
+      "start": 13500,
+      "end": 13650,
+      "min_lens_distance": 4.611525383448856,
+      "root_jump": 0.2591879439614502,
+      "min_actor_gap": null,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "ec3e3025d848fce7dd83163ae68733d29b9ea4270cb50f44560f2280fc72f855"
+    },
+    {
+      "id": "RC088",
+      "count": 180,
+      "start": 13650,
+      "end": 13830,
+      "min_lens_distance": 9.274580607925214,
+      "root_jump": 0.001919134845597359,
+      "min_actor_gap": null,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "03f4f73de552d5526a78e9f98b393dc85a48e8fae892e01117a86dbe35f3034d"
+    },
+    {
+      "id": "RC089",
+      "count": 180,
+      "start": 13830,
+      "end": 14010,
+      "min_lens_distance": 8.585933615032614,
+      "root_jump": 0.001919134845597359,
+      "min_actor_gap": null,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "6c0d2e68c1c22edb5be725a0443e12de2a1aea77a1cbdc8175aebaad63459c7a"
+    },
+    {
+      "id": "RC090",
+      "count": 180,
+      "start": 14010,
+      "end": 14190,
+      "min_lens_distance": 10,
+      "root_jump": 0.08154635755522194,
+      "min_actor_gap": null,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "ea5be1e59939437ec3605510b4680c123faa6ce2932dac5ad822feef70de6540"
+    },
+    {
+      "id": "RC091",
+      "count": 210,
+      "start": 14190,
+      "end": 14400,
+      "min_lens_distance": 7.902943442374749,
+      "root_jump": 0.004124002454892306,
+      "min_actor_gap": null,
+      "cracks": [
+        10,
+        10
+      ],
+      "bake": "131ab58d35da1682446131723fd33b8314c781834834065d7e38785ee2a1cf41"
+    }
+  ],
+  "seams": [],
+  "speech": {
+    "kid": 108,
+    "hero": 1688,
+    "old": 327,
+    "friend": 370,
+    "teacher": 76,
+    "keeper": 211,
+    "next": 42
+  },
+  "resets": {
+    "9000": [
+      [
+        13.65,
+        -1.39,
+        2.91
+      ],
+      [
+        5.1,
+        -76.1,
+        0.035
+      ],
+      [
+        12.0,
+        4.3
+      ],
+      [
+        13.65,
+        -2.85
+      ]
+    ],
+    "9450": [
+      [
+        13.65,
+        -1.39,
+        2.91
+      ],
+      [
+        5.1,
+        -76.1,
+        0.035
+      ],
+      [
+        12.0,
+        4.3
+      ],
+      [
+        13.65,
+        -2.85
+      ]
+    ],
+    "9900": [
+      [
+        13.65,
+        -1.39,
+        2.91
+      ],
+      [
+        5.1,
+        -76.1,
+        0.035
+      ],
+      [
+        12.0,
+        4.3
+      ],
+      [
+        13.65,
+        -2.85
+      ]
+    ],
+    "10350": [
+      [
+        13.65,
+        -1.39,
+        2.91
+      ],
+      [
+        5.1,
+        -76.1,
+        0.035
+      ],
+      [
+        12.0,
+        4.3
+      ],
+      [
+        13.65,
+        -2.85
+      ]
+    ]
+  },
+  "visual": "UNKNOWN"
+}

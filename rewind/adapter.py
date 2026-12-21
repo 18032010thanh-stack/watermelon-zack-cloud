@@ -101,6 +101,11 @@ def setup_props(rigs,data):
         H['cards'].append((a,cover))
  if 'shards' in props:
     H['shards']=[R.mesh('fragment',[(0,0,0),(.26,.05,0),(.14,.22,.05)],[(0,1,2)],gold if i%2 else white) for i in range(10)]
+ if q['id']=='RC091':
+    black=B('blackout',(0,0,0),(2,2,.01),M('blackout','#000000',1),0)
+    black.parent=bpy.context.scene.camera;black.location=(0,0,-.19);H['black']=black
+    mat=black.data.materials[0];nt=mat.node_tree;node=nt.nodes.new('ShaderNodeEmission');node.inputs[1].default_value=0;nt.links.new(node.outputs[0],next(n for n in nt.nodes if n.type=='OUTPUT_MATERIAL').inputs[0])
+    black.hide_render=True
 def update(scene,rigs,data):
  base_update(scene,rigs,data)
  fi=scene.frame_current-1;q=data['r01']['rewind'];c=data['r01']['action_frames'][fi]['channels'];g=c['time']
@@ -149,13 +154,6 @@ def update(scene,rigs,data):
     for i,(card,foil) in enumerate(H['cards']):
         v=[u(199,1.4)*(1-u(209,2)),u(216,1.5)*(1-u(227,2)),u(230,1.4)][i]
         foil.scale.x=1-v;foil.location.x=v*.42;foil.hide_render=v>=.995
- if q['id']=='RC091' and fi>=209:
-    # An explicit terminal cut, inside the Blender render.
-    black=H.get('black')
-    if black is None:
-        black=B('blackout',(0,0,0),(2,2,.01),M('blackout','#000000',1),0)
-        black.parent=scene.camera;black.location=(0,0,-.19);H['black']=black
-        mat=black.data.materials[0];nt=mat.node_tree;node=nt.nodes.new('ShaderNodeEmission');node.inputs[1].default_value=0;nt.links.new(node.outputs[0],next(n for n in nt.nodes if n.type=='OUTPUT_MATERIAL').inputs[0])
  if 'black' in H:H['black'].hide_render=fi<209
  if 'shards' in H:
     for i,ob in enumerate(H['shards']):

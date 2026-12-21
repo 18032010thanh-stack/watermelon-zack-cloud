@@ -6,6 +6,7 @@ dest=proof/$id
 cp rewind/adapter.py r01_newspaper/scene/adapter.py
 mkdir -p "$dest"
 python rewind/bake.py generated "$id"
+if test -f rewind/bake_lock.json; then python rewind/control.py verify "$id"; fi
 # Load project callbacks in memory, preserving both source trees.
 python - <<'PY'
 from pathlib import Path

@@ -83,7 +83,7 @@ jobs:
         with:
           name: film-${{ matrix.key }}
           path: media
-          retention-days: 14
+          retention-days: 21
           overwrite: true
           compression-level: 0
           if-no-files-found: error
@@ -129,5 +129,11 @@ jobs:
           path: delivery
           name: review-${{ github.run_id }}
           compression-level: 0
+          retention-days: 60
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          path: audit
+          name: audit-${{ github.run_id }}
           retention-days: 60
           if-no-files-found: error

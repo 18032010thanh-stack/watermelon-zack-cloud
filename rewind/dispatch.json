@@ -1,0 +1,18 @@
+{
+  "project": "rewind-clock-8min",
+  "identity": "5435e4ec9f0ab6c31b02c8a0da4bdff0819d461ac882d6cc263a069c01372cce",
+  "limits": {
+    "street": 150,
+    "classroom": 105,
+    "corridor": 120,
+    "grocery": 120
+  },
+  "source_audio": 50824484336,
+  "profile": "shadow_budget_1_6",
+  "fps": 30,
+  "native": [
+    1080,
+    1920
+  ],
+  "samples": 24
+}

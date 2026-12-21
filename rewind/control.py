@@ -26,6 +26,10 @@ def check(s,n):
 def read(path):return json.loads(path.read_text())
 def batch():
  return read(base/'dispatch.json')
+def verify_bake(name):
+ expected=read(base/'bake_lock.json')[name]
+ actual=sha(pathlib.Path('generated')/(name+'.json'))
+ if expected!=actual:raise ValueError((name,'bake mismatch before render',expected,actual))
 def render(key):
  req=batch();ident=signature();assert req['identity']==ident
  job=next(j for j in schedule(req['limits']) if j['key']==key)
@@ -67,10 +71,17 @@ def assemble():
  with open(dst/'markers.log','w') as log:sp.run(['ffmpeg','-nostats','-i',str(f),'-vf','blackdetect=d=0.12:pix_th=0.04,freezedetect=n=-55dB:d=0.45','-af','ebur128=peak=true','-f','null','-'],check=True,stderr=log)
  write(dst/'assembly.json',dict(frames=len(seen),video=v,audio=a,identity=ident,sha256=sha(f),parts=rows,run=os.environ['GITHUB_RUN_ID'],review='PENDING'))
  shutil.copy2(base/'NOTICE.md',dst)
+ # Preserve a small downloadable evidence bundle even if the master is large.
+ review=pathlib.Path('audit');review.mkdir(exist_ok=True)
+ for item in dst.iterdir():
+    if item.suffix!='.mp4':shutil.copy2(item,review)
+ shutil.copy2(base/'bake_report.json',review)
+ shutil.copy2(base/'bake_lock.json',review)
 if __name__=='__main__':
  mode=sys.argv[1]
  if mode=='plan':
     req=batch();assert req['identity']==signature()
     jobs=schedule(req['limits']);print(json.dumps({'include':[dict(key=j['key']) for j in sorted(jobs,key=lambda a:a['start']-a['end'])]},separators=(',',':')))
  elif mode=='assemble':assemble()
+ elif mode=='verify':verify_bake(sys.argv[2])
  elif mode=='render':render(sys.argv[2])
