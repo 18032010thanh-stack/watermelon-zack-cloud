@@ -1,0 +1,138 @@
+{
+  "Madness": {
+    "FK_arm_upper.near": [
+      0.15661,
+      25
+    ],
+    "FK_arm_lower.near": [
+      0.15249,
+      68
+    ],
+    "FK_arm_upper.far": [
+      0.11556,
+      69
+    ],
+    "FK_arm_lower.far": [
+      0.12073,
+      68
+    ],
+    "FK_leg_upper.near": [
+      0.09463,
+      32
+    ],
+    "FK_leg_lower.near": [
+      0.09475,
+      33
+    ],
+    "FK_leg_upper.far": [
+      0.06916,
+      25
+    ],
+    "FK_leg_lower.far": [
+      0.08126,
+      56
+    ]
+  },
+  "Obsession": {
+    "FK_arm_upper.near": [
+      0.18304,
+      79
+    ],
+    "FK_arm_lower.near": [
+      0.17586,
+      79
+    ],
+    "FK_arm_upper.far": [
+      0.15382,
+      40
+    ],
+    "FK_arm_lower.far": [
+      0.14613,
+      40
+    ],
+    "FK_leg_upper.near": [
+      0.07284,
+      40
+    ],
+    "FK_leg_lower.near": [
+      0.10143,
+      67
+    ],
+    "FK_leg_upper.far": [
+      0.10729,
+      47
+    ],
+    "FK_leg_lower.far": [
+      0.10712,
+      47
+    ]
+  },
+  "Discipline": {
+    "FK_arm_upper.near": [
+      0.10791,
+      51
+    ],
+    "FK_arm_lower.near": [
+      0.11636,
+      85
+    ],
+    "FK_arm_upper.far": [
+      0.06706,
+      51
+    ],
+    "FK_arm_lower.far": [
+      0.08515,
+      84
+    ],
+    "FK_leg_upper.near": [
+      0.07921,
+      56
+    ],
+    "FK_leg_lower.near": [
+      0.07796,
+      57
+    ],
+    "FK_leg_upper.far": [
+      0.06571,
+      54
+    ],
+    "FK_leg_lower.far": [
+      0.06129,
+      77
+    ]
+  },
+  "Motivation": {
+    "FK_arm_upper.near": [
+      0.24939,
+      59
+    ],
+    "FK_arm_lower.near": [
+      0.14477,
+      63
+    ],
+    "FK_arm_upper.far": [
+      0.14503,
+      62
+    ],
+    "FK_arm_lower.far": [
+      0.12495,
+      63
+    ],
+    "FK_leg_upper.near": [
+      0.0806,
+      70
+    ],
+    "FK_leg_lower.near": [
+      0.08011,
+      70
+    ],
+    "FK_leg_upper.far": [
+      0.06665,
+      63
+    ],
+    "FK_leg_lower.far": [
+      0.07786,
+      98
+    ]
+  }
+}
