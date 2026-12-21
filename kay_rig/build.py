@@ -14,10 +14,10 @@ from mathutils import Vector
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from motion import FEET, FPS, FRAMES, Motion
+from jump import JUMP_FRAMES, Jump
 
 PROFILES = json.loads((HERE / "profiles.json").read_text())
 LANE_HEIGHTS = (379, 377, 375, 378)
-LATO = Path("/usr/share/fonts/truetype/lato/Lato-Heavy.ttf")
 VO = "#101115"
 
 
@@ -70,18 +70,6 @@ def bind(obj, rig, bone):
     obj.parent = rig
 
 
-def text(scene, camera, name, value, x, y, size, color):
-    curve = bpy.data.curves.new(name, "FONT")
-    curve.body = value
-    curve.size = size
-    if LATO.is_file():
-        curve.font = bpy.data.fonts.get("Lato Heavy") or bpy.data.fonts.load(str(LATO))
-    obj = link(scene, name, curve)
-    obj.parent = camera
-    obj.location = (x, y, -19.0)
-    obj.color = rgba(color)
-
-
 def configure(scene, width, height, scale):
     scene.render.engine = "BLENDER_WORKBENCH"
     scene.render.resolution_x = width
@@ -113,28 +101,72 @@ def configure(scene, width, height, scale):
 
 
 def set_dressing(scene):
-    rectangle(scene, "Room · dark background", -20, -0.24, 40, 4.1, "#141922", -3)
-    rectangle(scene, "Room · ceiling band", -20, 2.92, 40, 1.0, "#0E1117", -2.7)
-    for index in range(-7, 8):
-        x = 2.68 * index + 0.48
-        rectangle(scene, f"Wall panel {index}", x, 0.045, 2.47, 2.70, "#181E29", -2.8)
-        rectangle(scene, f"Wall panel inset {index}", x+0.065, 0.39, 2.33, 2.24, "#1B222D", -2.75)
-        rectangle(scene, f"Wall seam {index}", x-0.025, 0.00, 0.032, 2.75, "#27313D", -2.65)
-    rectangle(scene, "Floor surface", -20, -0.24, 40, 0.24, "#11151D", -1.0)
-    rectangle(scene, "Floor contact edge", -20, -0.020, 40, 0.021, "#58616E", -0.98)
-    rectangle(scene, "Floor lower edge", -20, -0.046, 40, 0.016, "#232B37", -0.98)
+    rectangle(scene, "Wall", -14, 0, 28, 3.8, "#11161D", -3)
+    rectangle(scene, "Lower rail", -14, 0.59, 28, 0.024, "#252B33", -2.95)
+    for index in range(-4, 5):
+        x = index*3.24 + 0.28
+        rectangle(scene, "Recess", x, 0.62, 2.88, 2.3, "#191E29", -2.9)
+        rectangle(scene, "Panel bevel", x, 0.62, 2.88, 0.018, "#242A33", -2.87)
+        rectangle(scene, "Steel upright", x-0.37, 0, 0.35, 3.06, "#0C1016", -2.8)
+        rectangle(scene, "Steel edge", x-0.395, 0, 0.028, 3.06, "#242A32", -2.7)
+        rectangle(scene, "Ceiling bracket", x-0.44, 2.89, 0.51, 0.17, "#0C0E15", -2.6)
+    rectangle(scene, "Upper lintel", -14, 2.62, 28, 0.12, "#10141F", -2.91)
+    rectangle(scene, "Ceiling shadow", -14, 3.03, 28, 0.8, "#090C13", -2.5)
+    rectangle(scene, "Floor surface", -14, -0.28, 28, 0.28, "#0D1118", -1.0)
+    rectangle(scene, "Floor edge", -14, -0.02, 28, 0.02, "#44494F", -0.98)
+    rectangle(scene, "Floor lip", -14, -0.049, 28, 0.023, "#1C2229", -0.98)
 
 
-def camera_overlay(scene, camera, height, name, color):
-    def attached(obj):
-        obj.parent = camera
-        return obj
-    edge = height / 200
-    attached(rectangle(scene, "Left mask", -5.41, -edge, 0.55, 2*edge, "#0D0F13", -18.98))
-    attached(rectangle(scene, "Right mask", 4.86, -edge, 0.55, 2*edge, "#0D0F13", -18.98))
-    attached(rectangle(scene, "Lane label band", -4.86, edge-0.42, 9.72, 0.42, "#0D1016", -19.05))
-    attached(disk(scene, "Lane dot", -4.60, edge-0.25, 0.125, color, -18.95))
-    text(scene, camera, "Lane label", name.upper(), -4.43, edge-0.36, 0.47, color)
+def machine(scene, name, profile, speed):
+    """Editable EP01 mechanism. Each rotor turns about a separate hub."""
+    anchor = profile["camera"][1]
+    body = link(scene, name + " · Shredder", None)
+    body.empty_display_size = 0.15
+    for f in range(1, scene.frame_end + 1):
+        progress = (f-1) / (scene.frame_end-1)
+        body.location.x = anchor - 4.16 + 0.92*progress*(1.52 - 0.52*progress)
+        body.keyframe_insert("location", index=0, frame=f)
+    linear(body.animation_data.action)
+    for x, y, w, h, color, z in (
+        (-1.9, 0.02, 2.35, 3.01, "#05070D", -0.86),
+        (-1.9, 0.05, 2.31, 2.94, "#373E49", -0.83),
+        (-1.9, 0.22, 2.28, 2.55, "#121520", -0.81),
+        (-1.9, 0.26, 2.22, 2.48, "#333B47", -0.79),
+        (0.26, 0.27, 0.035, 2.43, "#68717F", -0.77),
+    ):
+        rectangle(scene, "Casing", x, y, w, h, color, z).parent = body
+    for y in (0.13, 2.88):
+        for x in (-0.42, 0.24):
+            disk(scene, "Bolt rim", x, y, 0.117, "#0B101C", -0.71).parent = body
+            disk(scene, "Bolt", x, y, 0.076, "#858A9B", -0.69).parent = body
+    for row, y in enumerate((0.785, 2.195)):
+        axle = link(scene, f"Axle {row+1}", None)
+        axle.parent = body
+        axle.empty_display_size = 0.08
+        axle.location = (0, y, 0)
+        for frame in range(1, scene.frame_end + 1):
+            t = (frame - 1)*speed / FPS
+            axle.rotation_euler.z = (1-2*row) * (3.5*t + 0.85*t*t)
+            axle.keyframe_insert("rotation_euler", index=2, frame=frame)
+        linear(axle.animation_data.action)
+        for index in range(9):
+            angle = index * 2*pi/9
+            for delta, color, z in ((0.015, "#050812", -0.65), (0, "#A2A8B7", -0.63)):
+                points = []
+                for radius, offset in ((0.42, -0.31), (0.51, -0.27), (0.585, -0.16),
+                                       (0.635, -0.04), (0.675, 0.17), (0.61, 0.066),
+                                       (0.557, 0.035), (0.47, 0.065), (0.40, 0.18)):
+                    a = angle + (1-2*row)*offset
+                    points.append(((radius+delta)*cos(a), (radius+delta)*sin(a)))
+                polygon(scene, "Cutter", points, color, z).parent = axle
+        for i, (diameter, color) in enumerate(((1.03, "#05070C"), (0.98, "#292F3B"),
+                (0.89, "#131822"), (0.55, "#070B14"), (0.49, "#353D4D"),
+                (0.36, "#05080E"), (0.31, "#A6ADBA"), (0.285, "#555D6A"))):
+            disk(scene, "Hub", 0, 0, diameter, color, -0.59+0.012*i).parent = axle
+        for bolt in range(4):
+            a = (bolt+0.5)*pi/2
+            disk(scene, "Hub screw", 0.218*cos(a), 0.218*sin(a), 0.046, "#979FAC", -0.48).parent = axle
+        rectangle(scene, "Spindle mark", 0, -0.021, 0.14, 0.042, "#CAD0DC", -0.47).parent = axle
 
 
 def bone_data(arm, name, head, tail, collection, parent=None, deform=False):
@@ -300,7 +332,10 @@ def linear(action):
 
 def write_action(character, mode, speed, stride, amplitude):
     profile = character.profile
-    motion = Motion(profile, speed=speed, stride=stride, amplitude=amplitude, mode=mode)
+    if mode == "jump":
+        motion = Jump(profile, speed, stride, amplitude)
+    else:
+        motion = Motion(profile, speed=speed, stride=stride, amplitude=amplitude, mode=mode)
     rig = character.rig
     action = bpy.data.actions.new(f"{rig['profile']} · {mode.title()}")
     action.use_fake_user = True
@@ -308,7 +343,9 @@ def write_action(character, mode, speed, stride, amplitude):
     action.asset_data.description = "Pose controls in metres, 60 fps. Contact uses planar IK."
     rig.animation_data_create().action = action
     body = rig.pose.bones
-    duration = character.scene.frame_end if mode == "demo" else {
+    duration = {
+        "demo": round(FRAMES/speed),
+        "jump": round(JUMP_FRAMES/speed),
         "advance": round((profile["advance"]["end"] + 0.35)*FPS/speed),
         "retreat": round((profile["retreat"]["end"] - profile["retreat"]["start"] + 0.64)*FPS/speed),
         "idle": FPS,
@@ -326,7 +363,7 @@ def write_action(character, mode, speed, stride, amplitude):
             x, y = pose["hands"][side]
             key_position(body[f"CTRL_arm_target.{side}"], (x, y), frame)
             key_position(body[f"CTRL_arm_pole.{side}"], (pose["root"]-0.96, y+0.17), frame)
-        if mode == "demo":
+        if mode == character.scene["performance"]:
             tracking, anchor = profile["camera"]
             camera = character.camera
             camera.location.x = anchor + tracking * pose["root"]
@@ -338,42 +375,35 @@ def write_action(character, mode, speed, stride, amplitude):
     return action
 
 
-def build_character(name, height, scale, speed, stride, amplitude):
+def build_character(name, height, scale, speed, stride, amplitude, performance):
     scene = bpy.data.scenes.new(name)
     bpy.context.window.scene = scene
     camera = configure(scene, 1080, height, scale)
-    scene.frame_end = round(FRAMES/speed)
+    scene["performance"] = performance
+    scene.frame_end = round((JUMP_FRAMES if performance == "jump" else FRAMES)/speed)
     profile = PROFILES[name]
     set_dressing(scene)
-    camera_overlay(scene, camera, height, name, profile["color"])
+    machine(scene, name, profile, speed)
     rig = build_rig(scene, name, profile)
-    character = Character(scene, rig, camera, create_slider(scene, profile, stride), profile)
-    for mode in ("idle", "advance", "retreat", "demo"):
+    slider = create_slider(scene, profile, stride) if performance == "demo" else None
+    character = Character(scene, rig, camera, slider, profile)
+    modes = ["idle", "advance", "retreat", "demo", "jump"]
+    modes.remove(performance)
+    for mode in [*modes, performance]:
         write_action(character, mode, speed, stride, amplitude)
     for obj in (camera, character.prop):
         if obj is not None:
             linear(obj.animation_data.action)
-    scene.timeline_markers.new("Forward", frame=1+round(profile["advance"]["start"]*FPS/speed))
-    scene.timeline_markers.new("Brake / Hold", frame=1+round(profile["advance"]["end"]*FPS/speed))
-    scene.timeline_markers.new("Backward", frame=1+round(profile["retreat"]["start"]*FPS/speed))
+    if performance == "jump":
+        jump = Jump(profile, speed, stride, amplitude)
+        markers = {"Takeoff": jump.takeoff, "Land": jump.touch, "Recover": jump.touch + profile["jump"]["settle"]}
+    else:
+        markers = {"Forward": profile["advance"]["start"], "Brake": profile["advance"]["end"],
+                   "Backward": profile["retreat"]["start"]}
+    for label, time in markers.items():
+        scene.timeline_markers.new(label, frame=1+round(time*FPS/speed))
     scene.frame_set(1)
     return character
-
-
-def build_bars(scale):
-    header = bpy.data.scenes.new("Header")
-    camera = configure(header, 1080, 205, scale)
-    camera.location.y = 0
-    for index in range(41):
-        c = round(12+7*(40-index)/40)
-        rectangle(header, "Header gradient", -5.4, -1.025+index*0.05, 10.8, 0.05, f"#{c:02x}{c+1:02x}{c+3:02x}", -0.2)
-    rectangle(header, "Accent", -5.10, -0.75, 0.06, 1.50, "#FF9147", 0)
-    rectangle(header, "Header bottom edge", -5.4, -1.025, 10.8, 0.022, "#2A2D35", 0)
-    text(header, camera, "Series title", "KAY SERIES", -4.90, 0.06, 0.90, "#FF9147")
-    text(header, camera, "Study subtitle", "RIG & MOTION STUDY", -4.88, -0.52, 0.32, "#EDEDF0")
-    footer = bpy.data.scenes.new("Footer")
-    configure(footer, 1080, 200, scale)
-    return header, footer
 
 
 def render(scene, path, frame):
@@ -386,6 +416,7 @@ def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--render", choices=("none", "stills", "clip"), default="stills")
+    parser.add_argument("--performance", choices=("demo", "jump"), default="demo")
     parser.add_argument("--scale", type=int, default=100)
     parser.add_argument("--lane", choices=tuple(PROFILES))
     parser.add_argument("--speed", type=float, default=1.0)
@@ -395,7 +426,7 @@ def arguments():
 
 
 def main():
-    from verify import verify_blender
+    from verify import verify_blender, verify_jump
 
     args = arguments()
     out = args.out.resolve()
@@ -404,14 +435,17 @@ def main():
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
     views = {
-        name: build_character(name, height, args.scale, args.speed, args.stride, args.amplitude)
+        name: build_character(name, height, args.scale, args.speed, args.stride, args.amplitude, args.performance)
         for name, height in zip(PROFILES, LANE_HEIGHTS)
     }
-    header, footer = build_bars(args.scale)
     bpy.context.window.scene = views["Madness"].scene
     bpy.data.scenes.remove(original)
     settings = (args.speed, args.stride, args.amplitude)
-    report = verify_blender(views, settings)
+    report = verify_jump(views, settings) if args.performance == "jump" else verify_blender(views, settings)
+    report["performance"] = args.performance
+    report["stills"] = sorted({min(views["Madness"].scene.frame_end, round(f / args.speed))
+                               for f in ((1, 18, 42, 59, 81, 112, 144) if args.performance == "jump"
+                                         else (1, 46, 87, 143, 181, 224))})
     report.update({
         "blender": bpy.app.version_string, "commit": os.environ.get("GITHUB_SHA"),
         "run": os.environ.get("GITHUB_RUN_ID"), "scale": args.scale,
@@ -427,19 +461,17 @@ def main():
                     space.shading.light = "FLAT"
                     space.shading.color_type = "OBJECT"
         bpy.ops.file.pack_all()
-        bpy.ops.wm.save_as_mainfile(filepath=str(out / "Kay_V5_P1.blend"), compress=True)
+        bpy.ops.wm.save_as_mainfile(filepath=str(out / f"Kay_V5_{args.performance}.blend"), compress=True)
     if args.render == "none":
         return
-    if args.lane is None:
-        render(header, out / "header.png", 1)
-        render(footer, out / "footer.png", 1)
     for name, character in views.items():
         if args.lane is not None and args.lane != name:
             continue
         lane_dir = out / name.lower()
         lane_dir.mkdir(exist_ok=True)
-        for frame in (1, 46, 87, 143, 181, 224):
-            render(character.scene, lane_dir / f"still-{frame:03d}.png", frame)
+        if args.render == "stills":
+            for frame in report["stills"]:
+                render(character.scene, lane_dir / f"frame-{frame:04d}.png", frame)
         if args.render == "clip":
             character.scene.render.filepath = str(lane_dir / "frame-")
             bpy.ops.render.render(animation=True, scene=character.scene.name)

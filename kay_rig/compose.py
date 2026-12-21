@@ -6,41 +6,43 @@ import json
 from pathlib import Path
 import subprocess
 
+from v5_layout import HEADER_SHA, Layout, NAMES
+
 FPS = 60
-LANES = ("madness", "obsession", "discipline", "motivation")
-STILLS = (1, 46, 87, 143, 181, 224)
-LAYOUT = (
-    "color=c=0x0a0b0c:s=1080x2:r=60,format=rgb24,split=3[g0][g1][g2];"
-    "[0:v][1:v][g0][2:v][g1][3:v][g2][4:v][5:v]vstack=inputs=9:shortest=1[out]"
-)
+LANES = tuple(name.lower() for name in NAMES)
 
 
 def run(command):
     return subprocess.run(command, check=True, text=True, stdout=subprocess.PIPE).stdout
 
 
-def render_paths(root, frame=None):
-    path = "frame-%04d.png" if frame is None else f"still-{frame:03d}.png"
-    return [root / "header.png", *(root / lane / path for lane in LANES), root / "footer.png"]
-
-
-def stack(paths, dest, frame=None, frames=None):
-    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-filter_complex_threads", "2"]
-    for index, path in enumerate(paths):
-        if frame is None:
-            cmd += ["-framerate", str(FPS), "-threads", "2"]
-            if index in (0, len(paths)-1):
-                cmd += ["-loop", "1"]
-        cmd += ["-i", str(path)]
-    cmd += ["-filter_complex", LAYOUT, "-map", "[out]"]
-    if frame is not None:
-        cmd += ["-frames:v", "1", "-threads", "2"]
-    else:
-        cmd += [
-            "-frames:v", str(frames), "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "17",
-            "-threads", "4", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-video_track_timescale", "60000",
+def assemble(source, out, qa, stem, stills_only):
+    layout = Layout()
+    total = qa["frames"]["Madness"]
+    frames = qa["stills"] if stills_only else range(1, total+1)
+    encoder = None
+    if not stills_only:
+        command = [
+            "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo",
+            "-pixel_format", "rgb24", "-video_size", "1080x1920", "-framerate", str(FPS),
+            "-i", "pipe:0", "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "16",
+            "-threads", "4", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+            "-video_track_timescale", "60000", str(out / f"{stem}.mp4")
         ]
-    run([*cmd, str(dest)])
+        encoder = subprocess.Popen(command, stdin=subprocess.PIPE)
+    try:
+        for frame in frames:
+            paths = [source / lane / f"frame-{frame:04d}.png" for lane in LANES]
+            image = layout.frame(paths)
+            if frame in qa["stills"]:
+                image.save(out / f"{stem}_{frame:03d}.png")
+            if encoder:
+                encoder.stdin.write(image.tobytes())
+    finally:
+        if encoder:
+            encoder.stdin.close()
+            if encoder.wait():
+                raise RuntimeError("FFmpeg encoding failed")
 
 
 def inspect_clip(clip, expected_frames):
@@ -76,11 +78,11 @@ def main():
     args = parser.parse_args()
     source, out = args.render_root, args.deliverable
     out.mkdir(parents=True, exist_ok=True)
-    for frame in STILLS:
-        stack(render_paths(source, frame), out / f"Kay_V5_P1_{frame:03d}.png", frame=frame)
-    if args.stills_only:
-        return
     qa = json.loads((source / "rig-qa.json").read_text())
+    stem = "Kay_V5_" + qa["performance"]
+    if args.stills_only:
+        assemble(source, out, qa, stem, True)
+        return
     expected = set(qa["frames"].values())
     if len(expected) != 1:
         raise RuntimeError("Lane timelines disagree")
@@ -89,10 +91,10 @@ def main():
         files = source.joinpath(lane).glob("frame-*.png")
         if sorted(file.name for file in files) != [f"frame-{i:04d}.png" for i in range(1, frame_count+1)]:
             raise RuntimeError(f"{lane} has a missing or duplicated PNG frame")
-    clip = out / "Kay_V5_P1.mp4"
-    stack(render_paths(source), clip, frames=frame_count)
+    clip = out / f"{stem}.mp4"
+    assemble(source, out, qa, stem, False)
     media = inspect_clip(clip, frame_count)
-    for name in ("Kay_V5_P1.blend", "rig-qa.json", "blender-render.log"):
+    for name in (f"{stem}.blend", "rig-qa.json", "blender-render.log"):
         path = source / name
         if path.is_file():
             out.joinpath(name).write_bytes(path.read_bytes())
@@ -102,7 +104,7 @@ def main():
             with path.open("rb") as stream:
                 digest = hashlib.file_digest(stream, "sha256").hexdigest()
             files[path.name] = {"bytes": path.stat().st_size, "sha256": digest}
-    manifest = {"commit": qa["commit"], "run": qa["run"], "blender": qa["blender"], "video": media, "files": files}
+    manifest = {"header_sha256": HEADER_SHA, "commit": qa["commit"], "run": qa["run"], "blender": qa["blender"], "video": media, "files": files}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(f"Verified {frame_count} decoded, continuous frames at 1080×1920/60 fps.", flush=True)
 

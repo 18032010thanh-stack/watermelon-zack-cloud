@@ -149,3 +149,67 @@ def verify_blender(views, settings):
         raise RuntimeError("Discipline did not maintain slider contact")
     bpy.context.window.scene = views["Madness"].scene
     return report
+
+
+def verify_jump(views, settings):
+    from jump import Jump
+
+    report = {"frames": {}, "characters": {}}
+    for name, character in views.items():
+        scene = character.scene
+        bpy.context.window.scene = scene
+        jump = Jump(character.profile, *settings)
+        previous = {}
+        airborne = []
+        hip_heights = []
+        max_error = 0.0
+        drift = 0.0
+        floor = float("inf")
+        min_clearance = float("inf")
+        for frame in range(1, scene.frame_end+1):
+            scene.frame_set(frame)
+            pose = jump.sample((frame-1)/FPS)
+            rig = character.rig.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            bones = rig.pose.bones
+            hip_heights.append(bones["CTRL_Pelvis"].head.y)
+            crown = bones["CTRL_Head"].tail.y + character.profile["head"]
+            min_clearance = min(min_clearance, scene.camera.location.y + scene.render.resolution_y/200 - 0.48 - crown)
+            soles = []
+            for side in FEET:
+                x, lift, planted = pose["feet"][side]
+                radius = character.profile["stroke"]/2
+                foot = bones[f"FK_leg_lower.{side}"].tail.copy()
+                wrist = bones[f"FK_arm_lower.{side}"].tail
+                soles.append(foot.y-radius)
+                max_error = max(max_error, (foot-Vector((x, lift+radius, 0))).length,
+                                (wrist-Vector((*pose["hands"][side], 0))).length)
+                if planted and side in previous:
+                    drift = max(drift, (foot-previous[side]).length)
+                if planted:
+                    previous[side] = foot
+                else:
+                    previous.pop(side, None)
+            floor = min(floor, *soles)
+            if min(soles) > 0.001:
+                airborne.append(frame)
+        if not airborne or airborne != list(range(airborne[0], airborne[-1]+1)):
+            raise ValueError(f"Missing or interrupted jump in {name}")
+        landing = airborne[-1] + 1
+        measured = {
+            "first_airborne_frame": airborne[0], "ground_contact_frame": landing,
+            "peak_hip_rise_m": max(hip_heights)-hip_heights[0],
+            "landing_compression_m": hip_heights[landing-1]-min(hip_heights[landing-1:]),
+            "max_target_error_m": max_error, "max_planted_drift_m": drift,
+            "minimum_floor_m": floor, "minimum_label_clearance_m": min_clearance,
+        }
+        if (max_error > 0.002 or drift > 0.001 or floor < -0.001 or min_clearance < 0
+                or measured["landing_compression_m"] < 0.04
+                or abs(landing-1-jump.touch*FPS/jump.speed) > 1.1):
+            raise ValueError(f"{name} jump QA failed: {measured}")
+        scene.frame_set(1)
+        measured.update(verify_editability(character))
+        scene.frame_set(42)
+        report["characters"][name] = measured
+        report["frames"][name] = scene.frame_end
+    bpy.context.window.scene = views["Madness"].scene
+    return report

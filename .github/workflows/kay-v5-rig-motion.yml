@@ -1,4 +1,4 @@
-name: Kay V5 rig and motion P1
+name: Kay V5 rig and motion
 
 on:
   push:
@@ -6,8 +6,14 @@ on:
     paths:
       - 'kay_rig/*.py'
       - 'kay_rig/profiles.json'
+      - 'kay_rig/assets/header_05_one_leg_extended.png'
       - '.github/workflows/kay-v5-rig-motion.yml'
   workflow_dispatch:
+    inputs:
+      performance:
+        type: choice
+        default: jump
+        options: [jump, demo]
 
 permissions:
   contents: read
@@ -22,6 +28,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 28
     env:
+      PERFORMANCE: ${{ inputs.performance || 'jump' }}
       LIBGL_ALWAYS_SOFTWARE: '1'
     steps:
       - uses: actions/checkout@v4
@@ -31,20 +38,20 @@ jobs:
       - name: Install Blender, FFmpeg and Lato
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends blender ffmpeg xvfb xauth fonts-lato libgl1-mesa-dri
+          sudo apt-get install -y --no-install-recommends blender ffmpeg xvfb xauth fonts-lato python3-pil libgl1-mesa-dri
           blender --version
       - name: Build rigs, measure actual joint endpoints and render
         shell: bash
         run: |
           mkdir -p renders
           xvfb-run -a blender -b --factory-startup -t 4 --python-exit-code 1 \
-            --python kay_rig/build.py -- --out renders --render clip 2>&1 | tee renders/blender-render.log
+            --python kay_rig/build.py -- --out renders --performance "$PERFORMANCE" --render clip 2>&1 | tee renders/blender-render.log
       - name: Assemble and verify native media
-        run: python3 kay_rig/compose.py renders deliverable
+        run: /usr/bin/python3 kay_rig/compose.py renders deliverable
       - name: Upload editable Blender scene and verified media
         uses: actions/upload-artifact@v4
         with:
-          name: kay-v5-p1-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          name: kay-v5-${{ env.PERFORMANCE }}-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: deliverable/
           if-no-files-found: error
           retention-days: 14
@@ -52,7 +59,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: kay-v5-p1-diagnostics-attempt-${{ github.run_attempt }}
+          name: kay-v5-${{ env.PERFORMANCE }}-diagnostics-attempt-${{ github.run_attempt }}
           path: |
             renders/blender-render.log
             renders/rig-qa.json

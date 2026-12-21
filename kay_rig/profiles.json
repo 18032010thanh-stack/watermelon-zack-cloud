@@ -1,5 +1,6 @@
 {
   "Madness": {
+    "jump": {"takeoff": 23, "flight": 39, "distance": 1.48, "windup": 0.36, "dip": 0.24, "absorb": 0.26, "settle": 0.37, "lean": 33, "recoil": 36, "split": [0.31, -0.23], "tuck": [0.43, 0.25], "reach": [[0.53, 0.10], [-0.36, -0.19]]},
     "color": "#FFFFFF", "far": "#A3A69E", "head": 0.177, "torso": 0.77, "leg": [0.47, 0.46], "arm": [0.37, 0.35], "stroke": 0.084, "hip": 0.79,
     "advance": {"start": 0.24, "end": 1.96, "distance": 2.18, "beats": [1.08, 0.80, 0.73, 1.13, 0.79, 0.90, 1.24], "lift": 0.29, "lean": 29, "swing": 0.33},
     "retreat": {"start": 2.47, "end": 3.86, "distance": 1.17, "beats": [0.74, 1.17, 0.82, 1.22, 1.05], "lift": 0.17, "lean": -11, "swing": 0.15},
@@ -7,6 +8,7 @@
     "stance": [0.045, -0.18], "idle_rise": 0.065, "hands": {"hold": [[-0.03, -0.62], [0.07, -0.65]], "advance": [0.06, -0.37], "retreat": [0.23, -0.32]}
   },
   "Obsession": {
+    "jump": {"takeoff": 38, "flight": 35, "distance": 1.68, "windup": 0.50, "dip": 0.26, "absorb": 0.28, "settle": 0.65, "lean": 39, "recoil": 48, "split": [-0.37, 0.36], "tuck": [0.20, 0.35], "reach": [[-0.32, -0.32], [0.52, 0.06]]},
     "color": "#DA1452", "far": "#92173D", "head": 0.159, "torso": 0.73, "leg": [0.455, 0.455], "arm": [0.34, 0.33], "stroke": 0.077, "hip": 0.78,
     "advance": {"start": 0.17, "end": 2.06, "distance": 2.35, "beats": [1.24, 1.15, 1.00, 0.90, 0.81, 0.78, 1.04], "lift": 0.20, "lean": 34, "swing": 0.25},
     "retreat": {"start": 2.66, "end": 4.05, "distance": 0.93, "beats": [1.20, 1.01, 0.84, 1.18], "lift": 0.125, "lean": 6, "swing": 0.10},
@@ -14,6 +16,7 @@
     "stance": [0.15, -0.16], "idle_rise": 0.039, "hands": {"hold": [[0.12, -0.54], [0.01, -0.61]], "advance": [0.12, -0.28], "retreat": [0.25, -0.37]}
   },
   "Discipline": {
+    "jump": {"takeoff": 49, "flight": 30, "distance": 1.03, "windup": 0.41, "dip": 0.17, "absorb": 0.17, "settle": 0.35, "lean": 18, "recoil": 20, "split": [0.18, -0.04], "tuck": [0.24, 0.13], "reach": [[0.40, -0.13], [0.04, -0.49]]},
     "color": "#3F7FE9", "far": "#2B4E92", "head": 0.177, "torso": 0.73, "leg": [0.45, 0.45], "arm": [0.375, 0.365], "stroke": 0.083, "hip": 0.80,
     "advance": {"start": 0.31, "end": 1.94, "distance": 1.76, "beats": [1.13, 0.99, 0.96, 0.94, 1.12], "lift": 0.155, "lean": 16, "swing": 0.20},
     "retreat": {"start": 2.76, "end": 4.14, "distance": 0.99, "beats": [1.10, 0.95, 0.91, 1.11], "lift": 0.13, "lean": -7, "swing": 0.09},
@@ -22,6 +25,7 @@
     "push": {"contact": 2.10, "release": 2.43, "glide": 0.42, "travel": 0.18, "wrist_y": 1.18}
   },
   "Motivation": {
+    "jump": {"takeoff": 61, "flight": 43, "distance": 1.20, "windup": 0.63, "dip": 0.30, "absorb": 0.29, "settle": 0.43, "lean": 17, "recoil": 30, "split": [0.16, -0.24], "tuck": [0.45, 0.35], "reach": [[0.32, 0.38], [-0.26, 0.26]]},
     "color": "#F6C93A", "far": "#9E7426", "head": 0.175, "torso": 0.75, "leg": [0.465, 0.45], "arm": [0.35, 0.35], "stroke": 0.088, "hip": 0.77,
     "advance": {"start": 0.40, "end": 2.18, "distance": 1.98, "beats": [1.14, 0.89, 0.79, 1.19, 0.99, 1.13], "lift": 0.31, "lean": 23, "swing": 0.32},
     "retreat": {"start": 2.83, "end": 4.23, "distance": 0.87, "beats": [1.12, 1.33, 0.84, 1.17], "lift": 0.22, "lean": -15, "swing": 0.17},
