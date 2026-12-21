@@ -258,12 +258,12 @@ def build_rig(scene, name, profile):
     return rig
 
 
-def create_slider(scene, profile):
+def create_slider(scene, profile, stride):
     push = profile.get("push")
     if not push:
         return None
     height = push["wrist_y"]
-    start = profile["advance"]["distance"]
+    start = stride * profile["advance"]["distance"]
     rectangle(scene, "Slider rail", start+0.26, height-0.14, 1.39, 0.035, "#566170", -0.53)
     rectangle(scene, "Slider mount left", start+0.43, 0, 0.048, height-0.14, "#333E4C", -0.56)
     rectangle(scene, "Slider mount right", start+1.47, 0, 0.048, height-0.14, "#333E4C", -0.56)
@@ -347,7 +347,7 @@ def build_character(name, height, scale, speed, stride, amplitude):
     set_dressing(scene)
     camera_overlay(scene, camera, height, name, profile["color"])
     rig = build_rig(scene, name, profile)
-    character = Character(scene, rig, camera, create_slider(scene, profile), profile)
+    character = Character(scene, rig, camera, create_slider(scene, profile, stride), profile)
     for mode in ("idle", "advance", "retreat", "demo"):
         write_action(character, mode, speed, stride, amplitude)
     for obj in (camera, character.prop):

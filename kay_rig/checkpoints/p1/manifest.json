@@ -1,0 +1,85 @@
+{
+  "commit": "1415b488d4851e6c965edd10412b068303b26109",
+  "run": "50819620047",
+  "blender": "4.0.2",
+  "video": {
+    "codec_name": "h264",
+    "codec_type": "video",
+    "width": 1080,
+    "height": 1920,
+    "pix_fmt": "yuv420p",
+    "r_frame_rate": "60/1",
+    "time_base": "1/60000",
+    "nb_frames": "264",
+    "disposition": {
+      "default": 1,
+      "dub": 0,
+      "original": 0,
+      "comment": 0,
+      "lyrics": 0,
+      "karaoke": 0,
+      "forced": 0,
+      "hearing_impaired": 0,
+      "visual_impaired": 0,
+      "clean_effects": 0,
+      "attached_pic": 0,
+      "timed_thumbnails": 0,
+      "non_diegetic": 0,
+      "captions": 0,
+      "descriptions": 0,
+      "metadata": 0,
+      "dependent": 0,
+      "still_image": 0
+    },
+    "tags": {
+      "language": "und",
+      "handler_name": "VideoHandler",
+      "vendor_id": "[0][0][0][0]",
+      "encoder": "Lavc60.31.102 libx264"
+    },
+    "verified_frames": 264,
+    "duration_s": 4.4
+  },
+  "files": {
+    "Kay_V5_P1.blend": {
+      "bytes": 952524,
+      "sha256": "1079152f655ab55a08967f705a1cf5bd90905812ef233d8e275d3c04ceb31ace"
+    },
+    "Kay_V5_P1.mp4": {
+      "bytes": 1617651,
+      "sha256": "c8bcfc50f1b367b8e680c9bc5524a46219d8122364d140330eed9f0abfd03da4"
+    },
+    "Kay_V5_P1_001.png": {
+      "bytes": 713243,
+      "sha256": "4474299e7a3376b26255971b8baf84ed292dbc5047314726c3c32e3693f30cad"
+    },
+    "Kay_V5_P1_046.png": {
+      "bytes": 713196,
+      "sha256": "7a8e38b5c2ff556b1bc219d41cb293353566e70e589d78683e1821732cfd0da6"
+    },
+    "Kay_V5_P1_087.png": {
+      "bytes": 713921,
+      "sha256": "d4221810ace3eda6c72758ef7615a3d069ded420b74196833128292baf2f02e3"
+    },
+    "Kay_V5_P1_143.png": {
+      "bytes": 711940,
+      "sha256": "2fb8d3f95c4f3ab731da03e0f2ae0bf386f923cc5f50ccfc48af7bfc34cacab9"
+    },
+    "Kay_V5_P1_181.png": {
+      "bytes": 713017,
+      "sha256": "6c7b0963967f08badff936d85ced738ea07f71c93ac4e1abdc1a7e9f221ad8ee"
+    },
+    "Kay_V5_P1_224.png": {
+      "bytes": 713421,
+      "sha256": "6495888db6ea9611196220083ed8532a409d0b233737bdbeec0c097700a38c5e"
+    },
+    "blender-render.log": {
+      "bytes": 150470,
+      "sha256": "96a81d5ad0974c73b9a97b2245c5278cc9137d95d0cd63e52dbaebcd9eec7235"
+    },
+    "rig-qa.json": {
+      "bytes": 5545,
+      "sha256": "61c69b5ab99e0493c7c078de1f0e7e4da2ef5e3542dc83cc45e127579eeb63df"
+    }
+  }
+}

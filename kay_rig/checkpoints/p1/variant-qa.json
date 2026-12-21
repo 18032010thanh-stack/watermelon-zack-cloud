@@ -1,0 +1,159 @@
+{
+  "frames": {
+    "Madness": 211,
+    "Obsession": 211,
+    "Discipline": 211,
+    "Motivation": 211
+  },
+  "characters": {
+    "Madness": {
+      "max_ankle_target_error_m": 3.860127040558439e-07,
+      "max_stance_frame_drift_m": 3.7697287323097954e-07,
+      "min_foot_surface_height_m": -1.533031463649137e-07,
+      "max_hand_contact_error_m": 0.0,
+      "max_wrist_target_error_m": 5.623090941939713e-07,
+      "contact_frames": 0,
+      "ankle_error_frame": 122,
+      "ankle_error_side": "near",
+      "forward_distance_m": 1.74399995803833,
+      "backward_distance_m": 0.9359999299049377,
+      "forward_speed_range_mps": [
+        0.14265060424804688,
+        1.9009673595428467
+      ],
+      "backward_speed_range_mps": [
+        0.13104557991027832,
+        1.2622976303100586
+      ],
+      "minimum_advance_torso_degrees": 10.681816307409198,
+      "maximum_advance_torso_degrees": 32.16478262086728,
+      "minimum_retreat_torso_degrees": -7.699999999999999,
+      "maximum_retreat_torso_degrees": 3.497520100145063,
+      "candidate_variant_wrist_change_m": 0.0,
+      "camera_x_at_start_peak_end_m": [
+        1.2599999904632568,
+        2.3064000606536865,
+        1.7447999715805054
+      ],
+      "rig_bones": 20,
+      "ik_target_edit_m": 0.17464252627655982,
+      "ik_target_error_m": 1.4675941767984836e-07,
+      "fk_pose_edit_m": 0.21044228071029986
+    },
+    "Obsession": {
+      "max_ankle_target_error_m": 6.510737504996617e-07,
+      "max_stance_frame_drift_m": 5.331201499700048e-07,
+      "min_foot_surface_height_m": -5.552768707270395e-07,
+      "max_hand_contact_error_m": 0.0,
+      "max_wrist_target_error_m": 7.251217997429632e-07,
+      "contact_frames": 0,
+      "ankle_error_frame": 131,
+      "ankle_error_side": "far",
+      "forward_distance_m": 1.8799999952316284,
+      "backward_distance_m": 0.7439999580383301,
+      "forward_speed_range_mps": [
+        0.10849109385162592,
+        1.8650007247924805
+      ],
+      "backward_speed_range_mps": [
+        0.1064443588256836,
+        1.0033249855041504
+      ],
+      "minimum_advance_torso_degrees": 12.066341293822063,
+      "maximum_advance_torso_degrees": 29.52842499938765,
+      "minimum_retreat_torso_degrees": 0.8876695625666795,
+      "maximum_retreat_torso_degrees": 7.778845201967353,
+      "candidate_variant_wrist_change_m": 0.0,
+      "camera_x_at_start_peak_end_m": [
+        -0.3199999928474426,
+        0.6388000249862671,
+        0.2593599855899811
+      ],
+      "rig_bones": 20,
+      "ik_target_edit_m": 0.17464251427790228,
+      "ik_target_error_m": 8.940696716308595e-08,
+      "fk_pose_edit_m": 0.20865246561638362
+    },
+    "Discipline": {
+      "max_ankle_target_error_m": 8.061187344931968e-07,
+      "max_stance_frame_drift_m": 2.5463115409963e-07,
+      "min_foot_surface_height_m": -1.4686584472872743e-07,
+      "max_hand_contact_error_m": 5.331201499700045e-07,
+      "max_wrist_target_error_m": 6.07850493620966e-07,
+      "contact_frames": 16,
+      "ankle_error_frame": 146,
+      "ankle_error_side": "far",
+      "forward_distance_m": 1.4079999923706055,
+      "backward_distance_m": 0.7919999957084656,
+      "forward_speed_range_mps": [
+        0.1312708854675293,
+        1.6192781925201416
+      ],
+      "backward_speed_range_mps": [
+        0.12717962265014648,
+        1.0759949684143066
+      ],
+      "minimum_advance_torso_degrees": 7.7756350829761,
+      "maximum_advance_torso_degrees": 11.299791581788043,
+      "minimum_retreat_torso_degrees": -4.8999999999999995,
+      "maximum_retreat_torso_degrees": 4.243481749241986,
+      "candidate_variant_wrist_change_m": 0.0,
+      "camera_x_at_start_peak_end_m": [
+        0.27000001072883606,
+        0.8613600134849548,
+        0.5287200212478638
+      ],
+      "rig_bones": 20,
+      "ik_target_edit_m": 0.17464262759852398,
+      "ik_target_error_m": 5.960464477539063e-08,
+      "fk_pose_edit_m": 0.21333429276067778
+    },
+    "Motivation": {
+      "max_ankle_target_error_m": 5.331201499700045e-07,
+      "max_stance_frame_drift_m": 4.470348358154299e-07,
+      "min_foot_surface_height_m": -1.7905235290271992e-07,
+      "max_hand_contact_error_m": 0.0,
+      "max_wrist_target_error_m": 4.915124923727108e-07,
+      "contact_frames": 0,
+      "ankle_error_frame": 135,
+      "ankle_error_side": "far",
+      "forward_distance_m": 1.5839999914169312,
+      "backward_distance_m": 0.6959999799728394,
+      "forward_speed_range_mps": [
+        0.16289949417114258,
+        1.6683018207550049
+      ],
+      "backward_speed_range_mps": [
+        0.13553738594055176,
+        0.9320712089538574
+      ],
+      "minimum_advance_torso_degrees": 9.224428730526284,
+      "maximum_advance_torso_degrees": 21.693866636322255,
+      "minimum_retreat_torso_degrees": -10.5,
+      "maximum_retreat_torso_degrees": 2.7079108607928646,
+      "candidate_variant_wrist_change_m": 0.0,
+      "camera_x_at_start_peak_end_m": [
+        0.8500000238418579,
+        1.9429600238800049,
+        1.4627200365066528
+      ],
+      "rig_bones": 20,
+      "ik_target_edit_m": 0.1746424836146626,
+      "ik_target_error_m": 7.028863677424699e-08,
+      "fk_pose_edit_m": 0.20438576719155396
+    }
+  },
+  "limits_m": {
+    "ankle_target_error": 0.009,
+    "wrist_target_error": 0.009,
+    "stance_frame_drift": 0.009,
+    "hand_contact_error": 0.009
+  },
+  "blender": "4.3.2",
+  "commit": null,
+  "run": null,
+  "scale": 100,
+  "speed": 1.25,
+  "stride": 0.8,
+  "amplitude": 0.7
+}
