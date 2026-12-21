@@ -1,0 +1,55 @@
+{
+  "id": "EP01-kay_v5-v1",
+  "kind": "baseline",
+  "title": "Chuẩn hình ảnh EP01",
+  "evidence": {
+    "commit": "6d008807fc4de4b1bc48672c05f0726e315e67a4",
+    "run": "48963333215",
+    "artifact": "16611834728",
+    "sha256": "0d0722b65018e576857e01dd89df17b828f9693128956ed72c9f1725fc007096"
+  },
+  "stages": {
+    "brief": "Chuẩn hình ảnh EP01",
+    "reuse": "Bố cục bốn làn và bảng màu",
+    "animation": "Nguồn có chuyển động và camera đã bake.",
+    "qa": "Receipt xác nhận 1080 × 1920, 60 fps, 41,8 giây.",
+    "delivery": "Bản V5 silent 2508 frame đã duyệt, lưu định danh theo receipt.",
+    "archive": "Dựng rig độc lập."
+  },
+  "qa": {
+    "visual": "Bản V5 được chủ dự án chọn làm chuẩn.",
+    "motion": "Nguồn có chuyển động và camera đã bake.",
+    "integration": "Receipt xác nhận 1080 × 1920, 60 fps, 41,8 giây."
+  },
+  "limit": "Giữ riêng timeline, thứ hạng và câu chuyện EP01. Nguồn âm thanh chưa được cấp.",
+  "next": "Dựng rig độc lập.",
+  "assets": [
+    {
+      "name": "Bố cục bốn làn và bảng màu",
+      "use": "reuse",
+      "how": "Dùng kay_rig/v5_layout.py và Lato Black."
+    },
+    {
+      "name": "Header 05",
+      "use": "adapt",
+      "how": "Giữ mascot, tỉ lệ và chữ V5. Tiêu đề THE SHREDDER thuộc EP01."
+    },
+    {
+      "name": "Video Kay V5",
+      "use": "reference",
+      "how": "Đối chiếu silhouette, chi gần và xa, ánh hắt và cơ cấu."
+    }
+  ],
+  "lessons": [
+    {
+      "issue": "Camera làm sai hướng dịch chuyển trên màn hình",
+      "rule": "Đo theo mốc nền và kiểm chân trụ trước khi gán hướng.",
+      "scope": "Gait"
+    },
+    {
+      "issue": "Geometry đã bake chứa chuyển động gốc",
+      "rule": "Cần kiểm sửa đích IK và xương FK trên rig độc lập.",
+      "scope": "Rig"
+    }
+  ]
+}

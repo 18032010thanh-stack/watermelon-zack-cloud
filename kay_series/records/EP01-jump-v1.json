@@ -1,0 +1,45 @@
+{
+  "id": "EP01-jump-v1",
+  "kind": "study",
+  "title": "Bật nhảy và tiếp đất",
+  "evidence": {
+    "commit": "24366206c1e99c1255c043564582d06d016369a6",
+    "run": "50822651441",
+    "manifest": "kay_rig/checkpoints/jump/manifest.json",
+    "sha256": "ba1e49fd0ae595662c94f289fb4a7070103bdff354be86d1ee23ec013aae1738"
+  },
+  "stages": {
+    "brief": "Bật nhảy và tiếp đất",
+    "reuse": "Jump",
+    "animation": "Bốn lần chạm sàn ở frame 63, 74, 80 và 105.",
+    "qa": "144 frame liên tục, 4 camera.",
+    "delivery": "Blender, PNG và MP4 144 frame tại checkpoint jump.",
+    "archive": "Nối chuyển động chạy và nhảy."
+  },
+  "qa": {
+    "visual": "7 PNG khớp header đã duyệt.",
+    "motion": "Bốn lần chạm sàn ở frame 63, 74, 80 và 105.",
+    "integration": "144 frame liên tục, 4 camera."
+  },
+  "limit": "Mô hình sàn phẳng, cơ cấu được phục dựng.",
+  "next": "Nối chuyển động chạy và nhảy.",
+  "assets": [
+    {
+      "name": "Jump",
+      "use": "adapt",
+      "how": "Chỉnh thời gian bay, độ co chân và độ chùng hông của từng rig."
+    },
+    {
+      "name": "Ánh hắt và trục quay",
+      "use": "reuse",
+      "how": "Trong EP01 dùng vị trí trục theo camera khi ghép làn."
+    }
+  ],
+  "lessons": [
+    {
+      "issue": "Cổ tay đúng đích nhưng khuỷu tay lật",
+      "rule": "Đặt pole theo hướng chuỗi xương và kiểm dịch chuyển từng khớp.",
+      "scope": "IK"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "EP01-p1-v1",
+  "kind": "study",
+  "title": "Bốn rig và điều khiển tiếp xúc",
+  "evidence": {
+    "commit": "1415b488d4851e6c965edd10412b068303b26109",
+    "run": "50819620047",
+    "manifest": "kay_rig/checkpoints/p1/manifest.json",
+    "sha256": "1fe168e851b19449f304d96d9069716563554fab24b2bcc89d1622f1dadfb0be"
+  },
+  "stages": {
+    "brief": "Bốn rig và điều khiển tiếp xúc",
+    "reuse": "Rig IK/FK",
+    "animation": "Kiểm tiến, lùi và thay đổi sải trên bốn rig.",
+    "qa": "Bốn camera, đẩy vật trên ray một tay.",
+    "delivery": "Blender, PNG và MP4 264 frame tại checkpoint p1.",
+    "archive": "Kiểm bật nhảy và phục hồi."
+  },
+  "qa": {
+    "visual": "P1 có header cũ.",
+    "motion": "Kiểm tiến, lùi và thay đổi sải trên bốn rig.",
+    "integration": "Bốn camera, đẩy vật trên ray một tay."
+  },
+  "limit": "Dùng chuyển động P1, bỏ phần trình bày thử nghiệm.",
+  "next": "Kiểm bật nhảy và phục hồi.",
+  "assets": [
+    {
+      "name": "Rig IK/FK",
+      "use": "reuse",
+      "how": "Dùng build.py với bốn profile riêng."
+    },
+    {
+      "name": "Tiến, lùi, đổi tốc",
+      "use": "adapt",
+      "how": "Sửa beats, lean, lift trong profiles.json."
+    },
+    {
+      "name": "Đẩy một tay",
+      "use": "adapt",
+      "how": "Dùng slider của Discipline trong demo. Kiểm 20 frame tiếp xúc ở cấu hình gốc."
+    }
+  ],
+  "lessons": [
+    {
+      "issue": "Chân trụ có thể trượt dù root đúng",
+      "rule": "Đo xương đã evaluate trong từng pha đặt chân.",
+      "scope": "Gait"
+    },
+    {
+      "issue": "Bản P1 dùng header thử",
+      "rule": "Lấy header đã ghim từ v5_layout.py cho đầu ra EP01.",
+      "scope": "Hình ảnh"
+    }
+  ]
+}

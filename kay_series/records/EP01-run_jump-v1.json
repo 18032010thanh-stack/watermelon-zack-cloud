@@ -1,0 +1,50 @@
+{
+  "id": "EP01-run_jump-v1",
+  "kind": "study",
+  "title": "Chạy, nhảy và chạy tiếp",
+  "evidence": {
+    "commit": "3f84ccd5968ce1061b10b661094c91aedd8c2dae",
+    "run": "50824385116",
+    "manifest": "kay_rig/checkpoints/run_jump/manifest.json",
+    "sha256": "f67afc314d13c707ed86f7b827676d2d9bb84a49c8c9b44fcb292b816ad8d699"
+  },
+  "stages": {
+    "brief": "Chạy, nhảy và chạy tiếp",
+    "reuse": "RunJump",
+    "animation": "Chênh vận tốc tại điểm nối tối đa 0,0365 m/s.",
+    "qa": "204 frame, 24 action, 4 camera.",
+    "delivery": "Blender, PNG và MP4 204 frame tại checkpoint run_jump.",
+    "archive": "Nâng, giữ và thả vật với hai điểm nắm."
+  },
+  "qa": {
+    "visual": "Đã đối chiếu 7 PNG và xem frame 89.",
+    "motion": "Chênh vận tốc tại điểm nối tối đa 0,0365 m/s.",
+    "integration": "204 frame, 24 action, 4 camera."
+  },
+  "limit": "Chưa kiểm vật nặng, hai tay hay chất lượng toàn cảnh ngang V5.",
+  "next": "Nâng, giữ và thả vật với hai điểm nắm.",
+  "assets": [
+    {
+      "name": "RunJump",
+      "use": "adapt",
+      "how": "Dùng --performance run_jump. Nội suy theo profile từ mẫu Madness."
+    },
+    {
+      "name": "QA chuyển động",
+      "use": "reuse",
+      "how": "Dùng kay_rig/qa/review.py để kiểm hash và xem 28 pose."
+    }
+  ],
+  "lessons": [
+    {
+      "issue": "Sải quá dài khiến hông tụt",
+      "rule": "Chia bước theo tốc độ và quãng đường, kiểm tầm với của hai chân.",
+      "scope": "Gait"
+    },
+    {
+      "issue": "Đổi action dễ gây khựng",
+      "rule": "Đo chênh vận tốc root trước và sau bật, tiếp đất.",
+      "scope": "Chuyển động"
+    }
+  ]
+}

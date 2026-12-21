@@ -1,0 +1,22 @@
+name: Kay production library
+on:
+  push:
+    branches: [kay-v5-rig-motion-codex-handoff-20261221]
+    paths:
+      - 'kay_series/**'
+      - 'kay_rig/checkpoints/**'
+      - '.github/workflows/kay-library.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            kay_series
+            kay_rig/checkpoints
+          persist-credentials: false
+      - run: python3 kay_series/library.py check
