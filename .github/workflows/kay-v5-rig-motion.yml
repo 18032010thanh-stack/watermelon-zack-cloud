@@ -12,8 +12,8 @@ on:
     inputs:
       performance:
         type: choice
-        default: jump
-        options: [jump, demo]
+        default: run_jump
+        options: [run_jump, jump, demo]
 
 permissions:
   contents: read
@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 28
     env:
-      PERFORMANCE: ${{ inputs.performance || 'jump' }}
+      PERFORMANCE: ${{ inputs.performance || 'run_jump' }}
       LIBGL_ALWAYS_SOFTWARE: '1'
     steps:
       - uses: actions/checkout@v4

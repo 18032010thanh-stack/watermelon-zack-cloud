@@ -152,13 +152,14 @@ def verify_blender(views, settings):
 
 
 def verify_jump(views, settings):
-    from jump import Jump
+    from jump import Jump, RunJump
 
     report = {"frames": {}, "characters": {}}
     for name, character in views.items():
         scene = character.scene
         bpy.context.window.scene = scene
-        jump = Jump(character.profile, *settings)
+        jump = (RunJump if scene["performance"] == "run_jump" else Jump)(character.profile, *settings)
+        roots = []
         previous = {}
         last_joints = {}
         largest_delta = 0.0
@@ -182,6 +183,7 @@ def verify_jump(views, settings):
                         if change > 0.31 * jump.speed:
                             raise ValueError(f"{name} {bone.name} discontinuity at {frame}: {change} m")
                     last_joints[bone.name] = tip
+            roots.append(bones["CTRL_Root"].head.x)
             hip_heights.append(bones["CTRL_Pelvis"].head.y)
             crown = bones["CTRL_Head"].tail.y + character.profile["head"]
             min_clearance = min(min_clearance, scene.camera.location.y + scene.render.resolution_y/200 - 0.48 - crown)
@@ -218,6 +220,17 @@ def verify_jump(views, settings):
                 or measured["landing_compression_m"] < 0.04
                 or abs(landing-1-jump.touch*FPS/jump.speed) > 1.1):
             raise ValueError(f"{name} jump QA failed: {measured}")
+        if isinstance(jump, RunJump):
+            velocities = [(b-a)*FPS for a,b in zip(roots,roots[1:])]
+            if min(velocities) <= 0:
+                raise ValueError(f"{name} stopped between actions")
+            for event, time in (("takeoff", jump.takeoff), ("landing", jump.touch)):
+                k = round(time*FPS/jump.speed)
+                delta = abs(velocities[k]-velocities[k-1])
+                measured[event+"_speed_delta_mps"] = delta
+                if delta > 0.12*jump.speed**2:
+                    raise ValueError(f"{name} {event} speed discontinuity: {delta}")
+            measured["travel_m"] = roots[-1]-roots[0]
         scene.frame_set(1)
         measured.update(verify_editability(character))
         scene.frame_set(42)

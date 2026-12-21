@@ -14,7 +14,9 @@ from mathutils import Vector
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from motion import FEET, FPS, FRAMES, Motion
-from jump import JUMP_FRAMES, Jump
+from jump import JUMP_FRAMES, RUN_FRAMES, Jump, RunJump
+
+JUMPS = {"jump": Jump, "run_jump": RunJump}
 
 PROFILES = json.loads((HERE / "profiles.json").read_text())
 LANE_HEIGHTS = (379, 377, 375, 378)
@@ -117,14 +119,17 @@ def set_dressing(scene):
     rectangle(scene, "Floor lip", -14, -0.049, 28, 0.023, "#1C2229", -0.98)
 
 
-def machine(scene, name, profile, speed):
+def machine(scene, name, profile, speed, stride, amplitude):
     """Editable EP01 mechanism. Each rotor turns about a separate hub."""
     anchor = profile["camera"][1]
     body = link(scene, name + " · Shredder", None)
     body.empty_display_size = 0.15
+    pursuit = RunJump(profile, speed, stride, amplitude) if scene["performance"] == "run_jump" else None
     for f in range(1, scene.frame_end + 1):
         progress = (f-1) / (scene.frame_end-1)
         body.location.x = anchor - 4.16 + 0.92*progress*(1.52 - 0.52*progress)
+        if pursuit:
+            body.location.x += profile["camera"][0] * pursuit.travel((f-1)*speed/FPS)
         body.keyframe_insert("location", index=0, frame=f)
     linear(body.animation_data.action)
     for x, y, w, h, color, z in (
@@ -341,8 +346,8 @@ def linear(action):
 
 def write_action(character, mode, speed, stride, amplitude):
     profile = character.profile
-    if mode == "jump":
-        motion = Jump(profile, speed, stride, amplitude)
+    if mode in JUMPS:
+        motion = JUMPS[mode](profile, speed, stride, amplitude)
     else:
         motion = Motion(profile, speed=speed, stride=stride, amplitude=amplitude, mode=mode)
     rig = character.rig
@@ -355,6 +360,7 @@ def write_action(character, mode, speed, stride, amplitude):
     duration = {
         "demo": round(FRAMES/speed),
         "jump": round(JUMP_FRAMES/speed),
+        "run_jump": round(RUN_FRAMES/speed),
         "advance": round((profile["advance"]["end"] + 0.35)*FPS/speed),
         "retreat": round((profile["retreat"]["end"] - profile["retreat"]["start"] + 0.64)*FPS/speed),
         "idle": FPS,
@@ -397,22 +403,22 @@ def build_character(name, height, scale, speed, stride, amplitude, performance):
     bpy.context.window.scene = scene
     camera = configure(scene, 1080, height, scale)
     scene["performance"] = performance
-    scene.frame_end = round((JUMP_FRAMES if performance == "jump" else FRAMES)/speed)
+    scene.frame_end = round({"jump": JUMP_FRAMES, "demo": FRAMES, "run_jump": RUN_FRAMES}[performance]/speed)
     profile = PROFILES[name]
     set_dressing(scene)
-    machine(scene, name, profile, speed)
+    machine(scene, name, profile, speed, stride, amplitude)
     rig = build_rig(scene, name, profile)
     slider = create_slider(scene, profile, stride) if performance == "demo" else None
     character = Character(scene, rig, camera, slider, profile)
-    modes = ["idle", "advance", "retreat", "demo", "jump"]
+    modes = ["idle", "advance", "retreat", "demo", *JUMPS]
     modes.remove(performance)
     for mode in [*modes, performance]:
         write_action(character, mode, speed, stride, amplitude)
     for obj in (camera, character.prop):
         if obj is not None:
             linear(obj.animation_data.action)
-    if performance == "jump":
-        jump = Jump(profile, speed, stride, amplitude)
+    if performance in JUMPS:
+        jump = JUMPS[performance](profile, speed, stride, amplitude)
         markers = {"Takeoff": jump.takeoff, "Land": jump.touch, "Recover": jump.touch + profile["jump"]["settle"]}
     else:
         markers = {"Forward": profile["advance"]["start"], "Brake": profile["advance"]["end"],
@@ -433,7 +439,7 @@ def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--render", choices=("none", "stills", "clip"), default="stills")
-    parser.add_argument("--performance", choices=("demo", "jump"), default="demo")
+    parser.add_argument("--performance", choices=("demo", *JUMPS), default="demo")
     parser.add_argument("--scale", type=int, default=100)
     parser.add_argument("--lane", choices=tuple(PROFILES))
     parser.add_argument("--speed", type=float, default=1.0)
@@ -458,7 +464,7 @@ def main():
     bpy.context.window.scene = views["Madness"].scene
     bpy.data.scenes.remove(original)
     settings = (args.speed, args.stride, args.amplitude)
-    report = verify_jump(views, settings) if args.performance == "jump" else verify_blender(views, settings)
+    report = verify_jump(views, settings) if args.performance in JUMPS else verify_blender(views, settings)
     # Keep the reflected light registered to the machine as each camera moves.
     report["axle_px"] = {}
     for name, character in views.items():
@@ -472,9 +478,10 @@ def main():
         report["axle_px"][name] = positions
         scene.frame_set(42)
     report["performance"] = args.performance
+    samples = {"jump": (1, 18, 42, 59, 81, 112, 144), "demo": (1, 46, 87, 143, 181, 224),
+               "run_jump": (15, 60, 89, 110, 128, 154, 185)}
     report["stills"] = sorted({min(views["Madness"].scene.frame_end, round(f / args.speed))
-                               for f in ((1, 18, 42, 59, 81, 112, 144) if args.performance == "jump"
-                                         else (1, 46, 87, 143, 181, 224))})
+                               for f in samples[args.performance]})
     report.update({
         "blender": bpy.app.version_string, "commit": os.environ.get("GITHUB_SHA"),
         "run": os.environ.get("GITHUB_RUN_ID"), "scale": args.scale,
