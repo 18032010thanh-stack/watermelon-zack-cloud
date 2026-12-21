@@ -1,0 +1,22 @@
+{
+  "baseline":"Kay V5 EP01 only",
+  "status_meaning":{"verified":"Observed source and evidence; does not imply independent animation", "partial":"Limited proof only", "planned":"Not implemented"},
+  "techniques":[
+    {"id":"QMS2_BAKE","status":"verified","reuse":"direct","evidence":"03_SOURCE/geometry_original/shredder/tools/region_bake.cpp; 3 original gate caches; geometry test"},
+    {"id":"GEOMETRY_RENDER","status":"verified","reuse":"direct","evidence":"render_mesh.py; run 48823917685; runtime check 49086282553","limit":"screen-space mesh, no independent character rig"},
+    {"id":"RENDER_ORCHESTRATION","status":"verified","reuse":"adapt","evidence":"runner.py, shredder.yml, receipts","limit":"hardcoded original branch/input/ranges, expired source shards"},
+    {"id":"KAY_V5_IDENTITY","status":"verified","reuse":"direct_then_parameterize","evidence":"restyle.py, header_05 PNG hash, V5 MP4 and receipt"},
+    {"id":"MASCOT_GEOMETRY","status":"verified","reuse":"direct","evidence":"5 blend files and render.py","limit":"static mascot poses, not episode character rig"},
+    {"id":"GEOMETRY_RECOVERY","status":"partial","reuse":"available","evidence":"02_EVIDENCE/recovery_test.json","limit":"4 previous RGB samples; full cache unavailable"},
+    {"id":"SILHOUETTE_ESTIMATION","status":"partial","reuse":"review","evidence":"frame0_kay_v5_head_measurement.png","limit":"single frame and color threshold only"},
+    {"id":"TIMELINE_DIRECTING","status":"partial","reuse":"design principles","evidence":"timeline.json and 84 half-second samples","limit":"not measured motion curve or analytics"},
+    {"id":"POSE_RECOVERY","status":"planned","priority":"P1"},
+    {"id":"INDEPENDENT_CHARACTER_RIG","status":"planned","priority":"P1"},
+    {"id":"VARIABLE_SPEED_MOTION_LIBRARY","status":"planned","priority":"P1","requirement":"progressive and story-driven pace; separate forward/backward"},
+    {"id":"INDEPENDENT_ART_SYSTEM","status":"planned","priority":"P1"},
+    {"id":"CONTACT_AND_OBJECT_STATE","status":"planned","priority":"P1"},
+    {"id":"CAMERA_PER_LANE","status":"planned","priority":"P1"},
+    {"id":"AUDIO","status":"planned","limit":"V5 silent; original AAC not recovered"},
+    {"id":"INTEGRATED_NEW_MICROCLIP","status":"planned","requirement":"Original controlled motion; Blender/GitHub; 3 QA passes"}
+  ]
+}
