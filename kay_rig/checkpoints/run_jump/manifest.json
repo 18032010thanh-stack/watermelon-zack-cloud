@@ -1,0 +1,90 @@
+{
+  "header_sha256": "a664c3f384f9c1bb6277066a06fc12b40adf5f7ccdb42a75665e44c83e30cb05",
+  "commit": "3f84ccd5968ce1061b10b661094c91aedd8c2dae",
+  "run": "50824385116",
+  "blender": "4.0.2",
+  "video": {
+    "codec_name": "h264",
+    "codec_type": "video",
+    "width": 1080,
+    "height": 1920,
+    "pix_fmt": "yuv420p",
+    "r_frame_rate": "60/1",
+    "time_base": "1/60000",
+    "nb_frames": "204",
+    "disposition": {
+      "default": 1,
+      "dub": 0,
+      "original": 0,
+      "comment": 0,
+      "lyrics": 0,
+      "karaoke": 0,
+      "forced": 0,
+      "hearing_impaired": 0,
+      "visual_impaired": 0,
+      "clean_effects": 0,
+      "attached_pic": 0,
+      "timed_thumbnails": 0,
+      "non_diegetic": 0,
+      "captions": 0,
+      "descriptions": 0,
+      "metadata": 0,
+      "dependent": 0,
+      "still_image": 0
+    },
+    "tags": {
+      "language": "und",
+      "handler_name": "VideoHandler",
+      "vendor_id": "[0][0][0][0]",
+      "encoder": "Lavc60.31.102 libx264"
+    },
+    "verified_frames": 204,
+    "duration_s": 3.4
+  },
+  "files": {
+    "Kay_V5_run_jump.blend": {
+      "bytes": 1216721,
+      "sha256": "17af077c91ab23135188c861153dd65d45119a7d92b1d5cd532bf3cf1d7d5ab9"
+    },
+    "Kay_V5_run_jump.mp4": {
+      "bytes": 2737979,
+      "sha256": "a37b1802fc1c3003501d0d1ad0ea7dfea907d9625d498288fa876e76b8387581"
+    },
+    "Kay_V5_run_jump_015.png": {
+      "bytes": 1005454,
+      "sha256": "7f4d7cd89a48894bafa014247f59a33e63969206d8523686194a4c815c750cee"
+    },
+    "Kay_V5_run_jump_060.png": {
+      "bytes": 1010783,
+      "sha256": "70e1a7842ce393a850c802a393ea9254f8a5f30abb0e241f4def438e3548c68a"
+    },
+    "Kay_V5_run_jump_089.png": {
+      "bytes": 1018358,
+      "sha256": "cf95cd0113e997e51b3677f7131badb0a3e0a63d8e943bfab3377be6d3ea3378"
+    },
+    "Kay_V5_run_jump_110.png": {
+      "bytes": 1019880,
+      "sha256": "4df8a815c1efa529b5a2aa9d0520f8c1d07de74558f0c83f145e91a3cf7a5a61"
+    },
+    "Kay_V5_run_jump_128.png": {
+      "bytes": 1025029,
+      "sha256": "75a195655414c759f52698ae1d15766413c495ac17135cd2c700f8e353700808"
+    },
+    "Kay_V5_run_jump_154.png": {
+      "bytes": 1030739,
+      "sha256": "19b313ffb25fb2fd8ca3ba8d7b3380d696eca7f68f9ab371f20deef19d716025"
+    },
+    "Kay_V5_run_jump_185.png": {
+      "bytes": 1027941,
+      "sha256": "de3115855ba4478fa062318377c8bcc2d40645e65aa19006e1d612bc82f538da"
+    },
+    "blender-render.log": {
+      "bytes": 113567,
+      "sha256": "a86586e99351da712a32431e41e8a85bf95a31d3ad6ea3dc16d35b9c8d82f4b3"
+    },
+    "rig-qa.json": {
+      "bytes": 12485,
+      "sha256": "338c983dfa10132dfc61e581dbd0f3e6edb4b32efba2d6333d17dc110d964505"
+    }
+  }
+}

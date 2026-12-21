@@ -2,7 +2,7 @@
 
 Áp dụng cho công việc Kay trên nhánh kay-v5-rig-motion-codex-handoff-20261221.
 
-- Tiếp quản từ kay_rig/checkpoints/jump/CHECKPOINT.md và mục việc tiếp theo. Cập nhật đường dẫn này mỗi lần có checkpoint mới. Chỉ đọc phần nguồn liên quan. Dùng KAY_CODEX_RIG_MOTION_HANDOFF.md cho phạm vi và nguồn đã ghim. Không quét repo, nghiên cứu EP02, R1–R7, lặp smoke-test hay render lại EP01. Bảo toàn baseline, tài sản đã duyệt và nhánh mặc định.
+- Tiếp quản từ kay_rig/checkpoints/run_jump/CHECKPOINT.md và mục việc tiếp theo. Cập nhật đường dẫn này mỗi lần có checkpoint mới. Chỉ đọc phần nguồn liên quan. Dùng KAY_CODEX_RIG_MOTION_HANDOFF.md cho phạm vi và nguồn đã ghim. Không quét repo, nghiên cứu EP02, R1–R7, lặp smoke-test hay render lại EP01. Bảo toàn baseline, tài sản đã duyệt và nhánh mặc định.
 - Giữ nguyên phong cách Kay V5, header 05, Lato, bảng màu, tỉ lệ và bố cục. Không AI tạo ảnh, không tự sản xuất tập mới.
 - Làm một mẫu chuyển động trên Madness. Nội suy sang ba rig độc lập theo tỉ lệ, tính cách, nhịp, trạng thái và điểm tiếp xúc riêng. Kiểm từng nhân vật, tiến và lùi riêng. Tránh vận tốc đều.
 - Tiết kiệm token bằng cách tự động hóa, gom các phép kiểm tương thích và chỉ đưa tóm tắt hoặc lỗi vào hội thoại. Lưu log đầy đủ ra file. QA số trước khi render. Mọi tác vụ nặng và render video chạy trên GitHub Actions. Chờ workflow hoàn tất, tránh polling dày. Xem contact sheet trước, chỉ mở rộng ảnh khi có lỗi.
