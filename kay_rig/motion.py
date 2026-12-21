@@ -3,7 +3,7 @@
 from copy import deepcopy
 from dataclasses import dataclass
 from itertools import accumulate
-from math import cos, pi, sin
+from math import cos, hypot, pi, sin, sqrt
 
 FPS = 60
 FRAMES = 264
@@ -84,7 +84,7 @@ class Motion:
             destinations = []
             for index, step in enumerate(steps):
                 next_lift = steps[index + 1].lift if index + 1 < len(steps) else step.land + 0.30
-                rest_offset = 0.11 if side == "near" else -0.11
+                rest_offset = self.profile["stance"][FEET.index(side)]
                 before_short_pause = min(next_lift, step.land + 0.46)
                 x = self.root((step.land + before_short_pause) / 2) + rest_offset
                 destinations.append((step, x))
@@ -107,7 +107,7 @@ class Motion:
         return "hold", None
 
     def foot(self, side, time):
-        x = 0.11 if side == "near" else -0.11
+        x = self.profile["stance"][FEET.index(side)]
         for step, landing in self.foot_steps[side]:
             if time < step.lift:
                 break
@@ -140,7 +140,8 @@ class Motion:
         root_x = self.root(t)
         state, _ = self.phase(t)
         weights = [
-            pulse(t, phase["start"] - 0.11, phase["start"] + 0.19, phase["end"] + 0.16)
+            ramp(t, phase["start"] - 0.10, phase["start"] + 0.26)
+            * (1 - ramp(t, phase["end"] - 0.25, phase["end"] + 0.16))
             if phase else 0.0
             for phase in (self.advance, self.retreat)
         ]
@@ -151,7 +152,7 @@ class Motion:
         arm_swing = sum(
             phase["swing"] * weight for phase, weight in zip((self.advance, self.retreat), weights) if phase
         ) * self.amplitude
-        arm_wave = self.arms(t)
+        arm_wave = -self.arms(t)
         intro = (self.advance or self.retreat or {"start": 0.15})["start"]
         anticipate = pulse(t, 0.0, intro * 0.88, intro + 0.15)
         brake = sum(
@@ -160,7 +161,7 @@ class Motion:
         )
         accent = self.profile.get("accent") if self.advance else None
         accent_weight = pulse(t, *accent["time"]) if accent else 0.0
-        hip = profile["hip"] + self.amplitude * (
+        hip = profile["hip"] + profile["idle_rise"] * (1-effort) + self.amplitude * (
             -profile["anticipation"] * anticipate - 0.07 * brake
             - profile["bounce"] * abs(arm_wave) * effort + 0.010 * sin(2 * pi * t * 1.25)
         )
@@ -179,21 +180,32 @@ class Motion:
             )
             prop_x = self.prop(t)
             lean += 13 * push_weight
+        feet = {side: self.foot(side, t) for side in FEET}
+        reach = sum(profile["leg"]) - 0.010
+        for x, height, _ in feet.values():
+            hip = min(hip, height + profile["stroke"]/2 + sqrt(max(0, reach**2 - (x-root_x)**2)))
         lean *= self.amplitude
         angle = lean * pi / 180
         shoulder = (root_x + profile["torso"] * sin(angle), hip + profile["torso"] * cos(angle))
         hands = {}
         for sign, side in ((1, "near"), (-1, "far")):
-            forward = 0.11 + sign * arm_wave * arm_swing + 0.14 * weights[1]
-            hang = -0.40 + 0.15 * effort + 0.04 * arm_wave * sign + 0.07 * weights[1]
-            x, y = shoulder[0] + forward, shoulder[1] + hang
+            idle_x, idle_y = profile["hands"]["hold"][FEET.index(side)]
+            advance_x, advance_y = profile["hands"]["advance"]
+            retreat_x, retreat_y = profile["hands"]["retreat"]
+            dx = idle_x * (1-effort) + advance_x*weights[0] + retreat_x*weights[1]
+            dy = idle_y * (1-effort) + advance_y*weights[0] + retreat_y*weights[1]
+            dx += sign * arm_wave * arm_swing
+            dy += 0.10 * max(0, sign * arm_wave) * effort
+            x, y = shoulder[0] + dx, shoulder[1] + dy
             if side == "near" and self.push:
                 surface = prop_x - profile["stroke"] / 2
                 x += (surface - x) * push_weight
                 y += (self.push["wrist_y"] - y) * push_weight
-            hands[side] = (x, y)
+            dx, dy = x-shoulder[0], y-shoulder[1]
+            reach_fraction = min(1.0, (sum(profile["arm"])-0.012)/max(hypot(dx, dy), 0.001))
+            hands[side] = (shoulder[0] + dx*reach_fraction, shoulder[1] + dy*reach_fraction)
         return {
             "root": root_x, "hip": hip, "lean": lean, "head_tilt": 0.24 * lean - 5 * brake,
-            "feet": {side: self.foot(side, t) for side in FEET}, "hands": hands,
+            "feet": feet, "hands": hands,
             "prop": prop_x, "grip": contact, "state": state,
         }

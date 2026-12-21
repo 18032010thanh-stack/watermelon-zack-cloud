@@ -56,7 +56,8 @@ def verify_editability(character):
 
 def verify_blender(views, settings):
     report = {"frames": {}, "characters": {}, "limits_m": {
-        "ankle_target_error": 0.009, "stance_frame_drift": 0.009, "hand_contact_error": 0.009,
+        "ankle_target_error": 0.009, "wrist_target_error": 0.009,
+        "stance_frame_drift": 0.009, "hand_contact_error": 0.009,
     }}
     trajectories = {}
     for name, character in views.items():
@@ -70,7 +71,7 @@ def verify_blender(views, settings):
         stats = {
             "max_ankle_target_error_m": 0.0, "max_stance_frame_drift_m": 0.0,
             "min_foot_surface_height_m": 0.0, "max_hand_contact_error_m": 0.0,
-            "contact_frames": 0,
+            "max_wrist_target_error_m": 0.0, "contact_frames": 0,
         }
         previous = {}
         camera_path = []
@@ -100,6 +101,9 @@ def verify_blender(views, settings):
                     drift = (point - previous[side][0]).length
                     stats["max_stance_frame_drift_m"] = max(stats["max_stance_frame_drift_m"], drift)
                 previous[side] = point.copy(), planted
+                wrist = evaluated.pose.bones[f"FK_arm_lower.{side}"].tail
+                wrist_error = (wrist - Vector((*pose["hands"][side], 0))).length
+                stats["max_wrist_target_error_m"] = max(stats["max_wrist_target_error_m"], wrist_error)
             if pose["grip"]:
                 tip = evaluated.pose.bones["FK_arm_lower.near"].tail
                 surface = character.prop.location.x
@@ -107,9 +111,13 @@ def verify_blender(views, settings):
                 stats["contact_frames"] += 1
                 stats["max_hand_contact_error_m"] = max(stats["max_hand_contact_error_m"], (tip-target).length)
         peak_x = max(root_path)
+        speeds = [(b-a)*FPS for a, b in zip(root_path, root_path[1:])]
+        forward_speeds = [s for s in speeds if s > 0.10]
+        backward_speeds = [-s for s in speeds if s < -0.10]
         stats.update({
             "forward_distance_m": peak_x - root_path[0], "backward_distance_m": peak_x - root_path[-1],
-            "peak_frame_speed_mps": max(abs(a-b)*FPS for a, b in zip(root_path, root_path[1:])),
+            "forward_speed_range_mps": [min(forward_speeds), max(forward_speeds)],
+            "backward_speed_range_mps": [min(backward_speeds), max(backward_speeds)],
             "minimum_advance_torso_degrees": min(advance_lean), "maximum_advance_torso_degrees": max(advance_lean),
             "minimum_retreat_torso_degrees": min(retreat_lean), "maximum_retreat_torso_degrees": max(retreat_lean),
             "candidate_variant_wrist_change_m": option_change,
@@ -125,11 +133,14 @@ def verify_blender(views, settings):
     for name, stats in report["characters"].items():
         if (
             stats["max_ankle_target_error_m"] > report["limits_m"]["ankle_target_error"]
+            or stats["max_wrist_target_error_m"] > report["limits_m"]["wrist_target_error"]
             or stats["max_stance_frame_drift_m"] > report["limits_m"]["stance_frame_drift"]
             or stats["max_hand_contact_error_m"] > report["limits_m"]["hand_contact_error"]
             or min(stats["forward_distance_m"], stats["backward_distance_m"]) < 0.35
             or stats["minimum_retreat_torso_degrees"] >= stats["maximum_advance_torso_degrees"] - 5
             or stats["min_foot_surface_height_m"] < -0.006
+            or stats["forward_speed_range_mps"][1] - stats["forward_speed_range_mps"][0] < 0.40
+            or stats["backward_speed_range_mps"][1] - stats["backward_speed_range_mps"][0] < 0.40
         ):
             raise RuntimeError(f"{name} motion/contact verification: {stats}")
     if len({tuple(path) for path in trajectories.values()}) != len(views):

@@ -24,6 +24,6 @@ blender -b --factory-startup --python-exit-code 1 --python kay_rig/build.py -- \
 
 ## Phạm vi P1
 
-Cấu trúc hình ảnh bám vào nguồn Kay V5 đã duyệt. Dữ liệu trích từ MP4 giúp tách chuyển động tương đối với nền, chọn độ nghiêng thân và biên độ hạ người. Tỷ lệ thế giới từ MP4 một góc có sai số. Mức tương đồng hình ảnh cần xem cùng PNG từ bản render mới. 
+Cấu trúc hình ảnh bám vào nguồn Kay V5 đã duyệt. Dữ liệu trích từ MP4 giúp tách chuyển động tương đối với nền, chọn độ nghiêng thân và biên độ hạ người. Tỷ lệ thế giới từ MP4 một góc có sai số. Mức tương đồng hình ảnh cần xem cùng PNG từ bản render mới.
 
 Slider của Discipline chỉ dùng một tay trên ray với gia tốc và giảm tốc mô hình hóa. Các chuyển động tiếp xúc phức tạp, hai tay, va đập, cầu thang, xoay cả thân và thư viện hành động mở rộng nằm ngoài lần nghiệm thu P1. Kiểm tra sai số chân dưới mức mô hình trong các đoạn chân trụ, rồi xem riêng timing, tiếp đất và cảm giác lực trên clip. Bản tham chiếu V5, các ảnh gốc và video mẫu ngoài repo không đính kèm trong artifact này.

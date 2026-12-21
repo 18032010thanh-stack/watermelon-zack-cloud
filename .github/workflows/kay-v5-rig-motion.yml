@@ -4,7 +4,8 @@ on:
   push:
     branches: [kay-v5-rig-motion-codex-handoff-20261221]
     paths:
-      - 'kay_rig/**'
+      - 'kay_rig/*.py'
+      - 'kay_rig/profiles.json'
       - '.github/workflows/kay-v5-rig-motion.yml'
   workflow_dispatch:
 

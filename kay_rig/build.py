@@ -132,9 +132,9 @@ def camera_overlay(scene, camera, height, name, color):
     edge = height / 200
     attached(rectangle(scene, "Left mask", -5.41, -edge, 0.55, 2*edge, "#0D0F13", -18.98))
     attached(rectangle(scene, "Right mask", 4.86, -edge, 0.55, 2*edge, "#0D0F13", -18.98))
-    attached(rectangle(scene, "Lane label band", -4.86, edge-0.40, 9.72, 0.40, "#0D1016", -19.05))
-    attached(disk(scene, "Lane dot", -4.60, edge-0.22, 0.125, color, -18.95))
-    text(scene, camera, "Lane label", name.upper(), -4.43, edge-0.31, 0.395, color)
+    attached(rectangle(scene, "Lane label band", -4.86, edge-0.42, 9.72, 0.42, "#0D1016", -19.05))
+    attached(disk(scene, "Lane dot", -4.60, edge-0.25, 0.125, color, -18.95))
+    text(scene, camera, "Lane label", name.upper(), -4.43, edge-0.36, 0.47, color)
 
 
 def bone_data(arm, name, head, tail, collection, parent=None, deform=False):
@@ -369,7 +369,7 @@ def build_bars(scale):
         rectangle(header, "Header gradient", -5.4, -1.025+index*0.05, 10.8, 0.05, f"#{c:02x}{c+1:02x}{c+3:02x}", -0.2)
     rectangle(header, "Accent", -5.10, -0.75, 0.06, 1.50, "#FF9147", 0)
     rectangle(header, "Header bottom edge", -5.4, -1.025, 10.8, 0.022, "#2A2D35", 0)
-    text(header, camera, "Series title", "KAY SERIES", -4.90, 0.06, 0.75, "#FF9147")
+    text(header, camera, "Series title", "KAY SERIES", -4.90, 0.06, 0.90, "#FF9147")
     text(header, camera, "Study subtitle", "RIG & MOTION STUDY", -4.88, -0.52, 0.32, "#EDEDF0")
     footer = bpy.data.scenes.new("Footer")
     configure(footer, 1080, 200, scale)
