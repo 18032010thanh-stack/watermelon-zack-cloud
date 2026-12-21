@@ -1,0 +1,1420 @@
+{
+  "voice": [
+    {
+      "shot": "RC002",
+      "frame": 108,
+      "id": "kid",
+      "text": "Bóng của em!",
+      "limit": 210
+    },
+    {
+      "shot": "RC003",
+      "frame": 231,
+      "id": "hero",
+      "text": "Khoan! Đừng chạy xuống đường!",
+      "limit": 330
+    },
+    {
+      "shot": "RC005",
+      "frame": 510,
+      "id": "hero",
+      "text": "Nhìn anh này! Dừng lại!",
+      "limit": 630
+    },
+    {
+      "shot": "RC006",
+      "frame": 696,
+      "id": "hero",
+      "text": "Không kịp rồi!",
+      "limit": 780
+    },
+    {
+      "shot": "RC007",
+      "frame": 795,
+      "id": "hero",
+      "text": "Quay đi. Làm ơn, một lần nữa thôi!",
+      "limit": 930
+    },
+    {
+      "shot": "RC008",
+      "frame": 945,
+      "id": "hero",
+      "text": "Sao lại đứng im rồi?",
+      "limit": 1050
+    },
+    {
+      "shot": "RC009",
+      "frame": 1080,
+      "id": "old",
+      "text": "Cậu học trò! Dây giày kìa.",
+      "limit": 1200
+    },
+    {
+      "shot": "RC010",
+      "frame": 1221,
+      "id": "hero",
+      "text": "Cháu đi giày không dây mà ông.",
+      "limit": 1350
+    },
+    {
+      "shot": "RC011",
+      "frame": 1362,
+      "id": "old",
+      "text": "Ừ nhỉ. Nhưng suýt nữa thì cháu muộn học.",
+      "limit": 1500
+    },
+    {
+      "shot": "RC012",
+      "frame": 1518,
+      "id": "hero",
+      "text": "Cái đồng hồ kia hỏng rồi ạ? Kim chạy ngược kìa.",
+      "limit": 1680
+    },
+    {
+      "shot": "RC013",
+      "frame": 1692,
+      "id": "old",
+      "text": "Đổi lấy đồng xu trong tay cháu, được chứ?",
+      "limit": 1830
+    },
+    {
+      "shot": "RC014",
+      "frame": 1848,
+      "id": "hero",
+      "text": "Chỉ một đồng thôi ạ? Thế thì gần như miễn phí!",
+      "limit": 1980
+    },
+    {
+      "shot": "RC015",
+      "frame": 2004,
+      "id": "old",
+      "text": "Thời gian không bao giờ miễn phí.",
+      "limit": 2130
+    },
+    {
+      "shot": "RC016",
+      "frame": 2139,
+      "id": "old",
+      "text": "Bấm một cái, lùi mười giây. Đừng giữ lâu.",
+      "limit": 2280
+    },
+    {
+      "shot": "RC017",
+      "frame": 2290,
+      "id": "old",
+      "text": "Giữ đến đỏ là hết đấy.",
+      "limit": 2400
+    },
+    {
+      "shot": "RC018",
+      "frame": 2418,
+      "id": "friend",
+      "text": "Vở của tớ đấy. Cậu chép xong nhớ trả nhé.",
+      "limit": 2580
+    },
+    {
+      "shot": "RC019",
+      "frame": 2628,
+      "id": "hero",
+      "text": "Ôi, vở của Lan!",
+      "limit": 2730
+    },
+    {
+      "shot": "RC020",
+      "frame": 2744,
+      "id": "friend",
+      "text": "Trời ơi! Mai tớ phải nộp đấy!",
+      "limit": 2880
+    },
+    {
+      "shot": "RC021",
+      "frame": 2889,
+      "id": "hero",
+      "text": "Tớ xin lỗi, để tớ...",
+      "limit": 3000
+    },
+    {
+      "shot": "RC023",
+      "frame": 3162,
+      "id": "friend",
+      "text": "Vở của tớ đấy. Cậu chép xong nhớ trả nhé.",
+      "limit": 3300
+    },
+    {
+      "shot": "RC024",
+      "frame": 3318,
+      "id": "hero",
+      "text": "Cậu vừa nói câu đó rồi mà. Vở khô rồi này!",
+      "limit": 3450
+    },
+    {
+      "shot": "RC025",
+      "frame": 3465,
+      "id": "friend",
+      "text": "Nói hồi nào? Coi chừng cái cốc kìa.",
+      "limit": 3600
+    },
+    {
+      "shot": "RC026",
+      "frame": 3612,
+      "id": "hero",
+      "text": "Cho tớ mượn đồng xu một tí nhé. Nhìn này.",
+      "limit": 3750
+    },
+    {
+      "shot": "RC027",
+      "frame": 3759,
+      "id": "hero",
+      "text": "Chín, mười. Bấm!",
+      "limit": 3900
+    },
+    {
+      "shot": "RC028",
+      "frame": 3909,
+      "id": "hero",
+      "text": "Đúng mười giây! Chỉ có mình nhớ chuyện vừa rồi.",
+      "limit": 4050
+    },
+    {
+      "shot": "RC029",
+      "frame": 4064,
+      "id": "teacher",
+      "text": "Minh, bảy lần tám bằng bao nhiêu?",
+      "limit": 4200
+    },
+    {
+      "shot": "RC030",
+      "frame": 4206,
+      "id": "hero",
+      "text": "Năm tư ạ!",
+      "limit": 4260
+    },
+    {
+      "shot": "RC030",
+      "frame": 4260,
+      "id": "friend",
+      "text": "Năm mươi sáu cơ!",
+      "limit": 4350
+    },
+    {
+      "shot": "RC031",
+      "frame": 4413,
+      "id": "teacher",
+      "text": "Bảy lần tám bằng bao nhiêu?",
+      "limit": 4500
+    },
+    {
+      "shot": "RC032",
+      "frame": 4509,
+      "id": "hero",
+      "text": "Năm mươi sáu ạ!",
+      "limit": 4584
+    },
+    {
+      "shot": "RC032",
+      "frame": 4584,
+      "id": "friend",
+      "text": "Nhanh thế!",
+      "limit": 4650
+    },
+    {
+      "shot": "RC033",
+      "frame": 4668,
+      "id": "friend",
+      "text": "Giỏi thế thì đoán xem đồng xu ở tay nào.",
+      "limit": 4830
+    },
+    {
+      "shot": "RC034",
+      "frame": 4839,
+      "id": "hero",
+      "text": "Tay phải!",
+      "limit": 4890
+    },
+    {
+      "shot": "RC034",
+      "frame": 4890,
+      "id": "friend",
+      "text": "Sai rồi. Bên này cơ!",
+      "limit": 4980
+    },
+    {
+      "shot": "RC035",
+      "frame": 5040,
+      "id": "hero",
+      "text": "Tay trái chứ gì!",
+      "limit": 5130
+    },
+    {
+      "shot": "RC036",
+      "frame": 5142,
+      "id": "friend",
+      "text": "Sao cậu biết?",
+      "limit": 5190
+    },
+    {
+      "shot": "RC036",
+      "frame": 5190,
+      "id": "hero",
+      "text": "Tớ có bao giờ sai đâu.",
+      "limit": 5280
+    },
+    {
+      "shot": "RC037",
+      "frame": 5322,
+      "id": "hero",
+      "text": "Ối! Đừng nhìn!",
+      "limit": 5430
+    },
+    {
+      "shot": "RC038",
+      "frame": 5445,
+      "id": "friend",
+      "text": "Cẩn thận!",
+      "limit": 5490
+    },
+    {
+      "shot": "RC038",
+      "frame": 5490,
+      "id": "hero",
+      "text": "Biết rồi!",
+      "limit": 5550
+    },
+    {
+      "shot": "RC039",
+      "frame": 5559,
+      "id": "friend",
+      "text": "Cậu cứ nhìn đồng hồ làm gì thế?",
+      "limit": 5700
+    },
+    {
+      "shot": "RC040",
+      "frame": 5715,
+      "id": "keeper",
+      "text": "Thẻ khuyến mãi cuối ngày. Mỗi người một lượt thôi nhé.",
+      "limit": 5880
+    },
+    {
+      "shot": "RC041",
+      "frame": 5895,
+      "id": "hero",
+      "text": "Cái này đi ạ. Chắc hôm nay mình gặp may.",
+      "limit": 6060
+    },
+    {
+      "shot": "RC042",
+      "frame": 6072,
+      "id": "keeper",
+      "text": "Tiếc quá. Hẹn lần sau vậy.",
+      "limit": 6210
+    },
+    {
+      "shot": "RC043",
+      "frame": 6228,
+      "id": "hero",
+      "text": "Lần sau à? Ngay bây giờ cũng được.",
+      "limit": 6360
+    },
+    {
+      "shot": "RC044",
+      "frame": 6402,
+      "id": "hero",
+      "text": "Cháu đổi ý. Lấy cái này cơ.",
+      "limit": 6540
+    },
+    {
+      "shot": "RC045",
+      "frame": 6555,
+      "id": "keeper",
+      "text": "Trúng rồi! Đây, tiền thưởng của cháu.",
+      "limit": 6720
+    },
+    {
+      "shot": "RC046",
+      "frame": 6738,
+      "id": "hero",
+      "text": "Hay là còn cái lớn hơn? Thử nốt lần này.",
+      "limit": 6900
+    },
+    {
+      "shot": "RC047",
+      "frame": 6909,
+      "id": "keeper",
+      "text": "Ồ, giải lớn! Cháu may thật đấy.",
+      "limit": 7050
+    },
+    {
+      "shot": "RC048",
+      "frame": 7064,
+      "id": "keeper",
+      "text": "Tay cháu sao thế? Kính vỡ rồi kìa.",
+      "limit": 7200
+    },
+    {
+      "shot": "RC049",
+      "frame": 7212,
+      "id": "hero",
+      "text": "Xước tí thôi ạ. Cháu mua cái mới là xong.",
+      "limit": 7350
+    },
+    {
+      "shot": "RC050",
+      "frame": 7380,
+      "id": "hero",
+      "text": "Ủa, tan học chưa được bao lâu mà?",
+      "limit": 7500
+    },
+    {
+      "shot": "RC051",
+      "frame": 7521,
+      "id": "hero",
+      "text": "Sao kim phút đi tới, kim giờ lại đi lùi?",
+      "limit": 7680
+    },
+    {
+      "shot": "RC052",
+      "frame": 7728,
+      "id": "hero",
+      "text": "Mình có bấm đâu!",
+      "limit": 7830
+    },
+    {
+      "shot": "RC053",
+      "frame": 7842,
+      "id": "hero",
+      "text": "Đừng tắt. Khoan đã, đừng tắt!",
+      "limit": 7980
+    },
+    {
+      "shot": "RC054",
+      "frame": 7995,
+      "id": "hero",
+      "text": "Ông bán đồng hồ! Phải tìm ông ấy.",
+      "limit": 8160
+    },
+    {
+      "shot": "RC055",
+      "frame": 8190,
+      "id": "hero",
+      "text": "Ông ơi! Ông còn ở đây không?",
+      "limit": 8340
+    },
+    {
+      "shot": "RC056",
+      "frame": 8352,
+      "id": "hero",
+      "text": "Đúng cái cây này mà. Cả cái quầy cũng biến mất rồi.",
+      "limit": 8520
+    },
+    {
+      "shot": "RC057",
+      "frame": 8541,
+      "id": "hero",
+      "text": "Mình trả hết. Ông cho cháu trả lại được không?",
+      "limit": 8700
+    },
+    {
+      "shot": "RC058",
+      "frame": 8715,
+      "id": "echo",
+      "text": "Giữ đến đỏ là hết đấy.",
+      "limit": 8850
+    },
+    {
+      "shot": "RC059",
+      "frame": 8880,
+      "id": "kid",
+      "text": "Anh ơi, bắt bóng này!",
+      "limit": 9000
+    },
+    {
+      "shot": "RC060",
+      "frame": 9030,
+      "id": "kid",
+      "text": "Ơ, bóng của em!",
+      "limit": 9150
+    },
+    {
+      "shot": "RC061",
+      "frame": 9186,
+      "id": "hero",
+      "text": "Coi chừng xe!",
+      "limit": 9300
+    },
+    {
+      "shot": "RC062",
+      "frame": 9309,
+      "id": "hero",
+      "text": "Mười giây. Mình chạy kịp mà!",
+      "limit": 9450
+    },
+    {
+      "shot": "RC063",
+      "frame": 9468,
+      "id": "hero",
+      "text": "Để anh lấy bóng cho! Em đứng yên đấy!",
+      "limit": 9600
+    },
+    {
+      "shot": "RC064",
+      "frame": 9610,
+      "id": "kid",
+      "text": "Bên này cơ!",
+      "limit": 9666
+    },
+    {
+      "shot": "RC064",
+      "frame": 9666,
+      "id": "hero",
+      "text": "Đừng theo nó!",
+      "limit": 9750
+    },
+    {
+      "shot": "RC065",
+      "frame": 9762,
+      "id": "hero",
+      "text": "Không được. Phải gọi bác tài.",
+      "limit": 9900
+    },
+    {
+      "shot": "RC066",
+      "frame": 9918,
+      "id": "hero",
+      "text": "Bác ơi! Phanh lại! Có em bé!",
+      "limit": 10050
+    },
+    {
+      "shot": "RC067",
+      "frame": 10065,
+      "id": "hero",
+      "text": "Gần quá rồi!",
+      "limit": 10200
+    },
+    {
+      "shot": "RC068",
+      "frame": 10214,
+      "id": "hero",
+      "text": "Chỉ còn một vạch thôi sao?",
+      "limit": 10350
+    },
+    {
+      "shot": "RC069",
+      "frame": 10365,
+      "id": "kid",
+      "text": "Bóng em lăn xuống kia rồi!",
+      "limit": 10500
+    },
+    {
+      "shot": "RC070",
+      "frame": 10518,
+      "id": "hero",
+      "text": "Nhìn anh này! Dừng lại!",
+      "limit": 10650
+    },
+    {
+      "shot": "RC071",
+      "frame": 10659,
+      "id": "hero",
+      "text": "Quay đi. Làm ơn, một lần nữa thôi!",
+      "limit": 10800
+    },
+    {
+      "shot": "RC072",
+      "frame": 10824,
+      "id": "hero",
+      "text": "Lần nào quay lại, bóng cũng rời tay em ấy rồi.",
+      "limit": 10980
+    },
+    {
+      "shot": "RC073",
+      "frame": 10992,
+      "id": "hero",
+      "text": "Phải về trước cả lúc em ấy ném bóng.",
+      "limit": 11160
+    },
+    {
+      "shot": "RC074",
+      "frame": 11178,
+      "id": "echo",
+      "text": "Đừng giữ lâu. Giữ đến đỏ là hết đấy.",
+      "limit": 11310
+    },
+    {
+      "shot": "RC075",
+      "frame": 11331,
+      "id": "hero",
+      "text": "Hết thì hết. Cho mình thêm một chút thôi.",
+      "limit": 11490
+    },
+    {
+      "shot": "RC076",
+      "frame": 11520,
+      "id": "hero",
+      "text": "Mười rồi. Nữa đi. Lùi thêm nữa đi!",
+      "limit": 11700
+    },
+    {
+      "shot": "RC078",
+      "frame": 11894,
+      "id": "hero",
+      "text": "Khoan ném! Quay lại đây với anh.",
+      "limit": 12060
+    },
+    {
+      "shot": "RC079",
+      "frame": 12072,
+      "id": "kid",
+      "text": "Sao thế anh?",
+      "limit": 12120
+    },
+    {
+      "shot": "RC079",
+      "frame": 12120,
+      "id": "hero",
+      "text": "Ôm chặt bóng vào nhé.",
+      "limit": 12240
+    },
+    {
+      "shot": "RC080",
+      "frame": 12273,
+      "id": "kid",
+      "text": "May mà anh giữ em lại.",
+      "limit": 12420
+    },
+    {
+      "shot": "RC081",
+      "frame": 12441,
+      "id": "hero",
+      "text": "Ừ. May quá.",
+      "limit": 12600
+    },
+    {
+      "shot": "RC082",
+      "frame": 12660,
+      "id": "hero",
+      "text": "Ôi! Lại nữa rồi.",
+      "limit": 12780
+    },
+    {
+      "shot": "RC083",
+      "frame": 12795,
+      "id": "hero",
+      "text": "Lan ơi, tớ làm ướt vở cậu. Tớ xin lỗi.",
+      "limit": 12960
+    },
+    {
+      "shot": "RC084",
+      "frame": 12978,
+      "id": "friend",
+      "text": "Giữ bên kia đi. Hai đứa cùng lau cho nhanh.",
+      "limit": 13140
+    },
+    {
+      "shot": "RC085",
+      "frame": 13152,
+      "id": "hero",
+      "text": "Trang nào nhòe tớ chép lại nhé.",
+      "limit": 13230
+    },
+    {
+      "shot": "RC085",
+      "frame": 13230,
+      "id": "friend",
+      "text": "Nhớ viết đẹp đấy!",
+      "limit": 13320
+    },
+    {
+      "shot": "RC087",
+      "frame": 13524,
+      "id": "old",
+      "text": "Cuối cùng cũng biết dùng rồi.",
+      "limit": 13650
+    },
+    {
+      "shot": "RC090",
+      "frame": 14028,
+      "id": "next",
+      "text": "Ông ơi, cái kính này có gì hay ạ?",
+      "limit": 14190
+    },
+    {
+      "shot": "RC091",
+      "frame": 14223,
+      "id": "old",
+      "text": "Cậu có muốn biết trước tương lai không?",
+      "limit": 14400
+    }
+  ],
+  "sfx": [
+    {
+      "shot": "RC001",
+      "frame": 3,
+      "id": "metal_0",
+      "text": "",
+      "limit": 90
+    },
+    {
+      "shot": "RC002",
+      "frame": 126,
+      "id": "hit_soft_1",
+      "text": "",
+      "limit": 210
+    },
+    {
+      "shot": "RC003",
+      "frame": 219,
+      "id": "step_concrete_1",
+      "text": "",
+      "limit": 330
+    },
+    {
+      "shot": "RC004",
+      "frame": 330,
+      "id": "bus_pass",
+      "text": "",
+      "limit": 480
+    },
+    {
+      "shot": "RC005",
+      "frame": 480,
+      "id": "cloth_0",
+      "text": "",
+      "limit": 630
+    },
+    {
+      "shot": "RC006",
+      "frame": 720,
+      "id": "whoosh_0",
+      "text": "",
+      "limit": 780
+    },
+    {
+      "shot": "RC007",
+      "frame": 816,
+      "id": "ui_toggle_1",
+      "text": "",
+      "limit": 870
+    },
+    {
+      "shot": "RC007",
+      "frame": 870,
+      "id": "ui_glitch_1",
+      "text": "",
+      "limit": 930
+    },
+    {
+      "shot": "RC008",
+      "frame": 990,
+      "id": "metal_heavy_0",
+      "text": "",
+      "limit": 1050
+    },
+    {
+      "shot": "RC009",
+      "frame": 1050,
+      "id": "bird_1",
+      "text": "",
+      "limit": 1200
+    },
+    {
+      "shot": "RC010",
+      "frame": 1230,
+      "id": "cloth_1",
+      "text": "",
+      "limit": 1350
+    },
+    {
+      "shot": "RC011",
+      "frame": 1470,
+      "id": "ui_pop_0",
+      "text": "",
+      "limit": 1500
+    },
+    {
+      "shot": "RC012",
+      "frame": 1590,
+      "id": "metal_1",
+      "text": "",
+      "limit": 1680
+    },
+    {
+      "shot": "RC013",
+      "frame": 1788,
+      "id": "metal_2",
+      "text": "",
+      "limit": 1830
+    },
+    {
+      "shot": "RC014",
+      "frame": 1902,
+      "id": "ui_toggle_2",
+      "text": "",
+      "limit": 1980
+    },
+    {
+      "shot": "RC015",
+      "frame": 2100,
+      "id": "wood_knock_2",
+      "text": "",
+      "limit": 2130
+    },
+    {
+      "shot": "RC016",
+      "frame": 2250,
+      "id": "ui_question_2",
+      "text": "",
+      "limit": 2280
+    },
+    {
+      "shot": "RC017",
+      "frame": 2340,
+      "id": "cloth_2",
+      "text": "",
+      "limit": 2400
+    },
+    {
+      "shot": "RC018",
+      "frame": 2430,
+      "id": "cloth_1",
+      "text": "",
+      "limit": 2580
+    },
+    {
+      "shot": "RC019",
+      "frame": 2613,
+      "id": "plate_1",
+      "text": "",
+      "limit": 2730
+    },
+    {
+      "shot": "RC020",
+      "frame": 2790,
+      "id": "cloth_3",
+      "text": "",
+      "limit": 2880
+    },
+    {
+      "shot": "RC021",
+      "frame": 2928,
+      "id": "ui_toggle_0",
+      "text": "",
+      "limit": 2940
+    },
+    {
+      "shot": "RC021",
+      "frame": 2940,
+      "id": "whoosh_1",
+      "text": "",
+      "limit": 3000
+    },
+    {
+      "shot": "RC022",
+      "frame": 3084,
+      "id": "plate_1",
+      "text": "",
+      "limit": 3150
+    },
+    {
+      "shot": "RC023",
+      "frame": 3177,
+      "id": "cloth_1",
+      "text": "",
+      "limit": 3300
+    },
+    {
+      "shot": "RC024",
+      "frame": 3390,
+      "id": "ui_question_1",
+      "text": "",
+      "limit": 3450
+    },
+    {
+      "shot": "RC025",
+      "frame": 3510,
+      "id": "cloth_1",
+      "text": "",
+      "limit": 3600
+    },
+    {
+      "shot": "RC026",
+      "frame": 3660,
+      "id": "metal_3",
+      "text": "",
+      "limit": 3750
+    },
+    {
+      "shot": "RC027",
+      "frame": 3810,
+      "id": "ui_toggle_1",
+      "text": "",
+      "limit": 3822
+    },
+    {
+      "shot": "RC027",
+      "frame": 3822,
+      "id": "whoosh_2",
+      "text": "",
+      "limit": 3900
+    },
+    {
+      "shot": "RC028",
+      "frame": 3909,
+      "id": "metal_1",
+      "text": "",
+      "limit": 4050
+    },
+    {
+      "shot": "RC029",
+      "frame": 4110,
+      "id": "wood_knock_0",
+      "text": "",
+      "limit": 4200
+    },
+    {
+      "shot": "RC030",
+      "frame": 4245,
+      "id": "ui_error_2",
+      "text": "",
+      "limit": 4350
+    },
+    {
+      "shot": "RC031",
+      "frame": 4365,
+      "id": "whoosh_0",
+      "text": "",
+      "limit": 4500
+    },
+    {
+      "shot": "RC032",
+      "frame": 4560,
+      "id": "ui_confirm_1",
+      "text": "",
+      "limit": 4650
+    },
+    {
+      "shot": "RC033",
+      "frame": 4734,
+      "id": "cloth_0",
+      "text": "",
+      "limit": 4830
+    },
+    {
+      "shot": "RC034",
+      "frame": 4920,
+      "id": "metal_2",
+      "text": "",
+      "limit": 4980
+    },
+    {
+      "shot": "RC035",
+      "frame": 4995,
+      "id": "whoosh_0",
+      "text": "",
+      "limit": 5130
+    },
+    {
+      "shot": "RC036",
+      "frame": 5160,
+      "id": "ui_confirm_2",
+      "text": "",
+      "limit": 5280
+    },
+    {
+      "shot": "RC037",
+      "frame": 5316,
+      "id": "hit_soft_3",
+      "text": "",
+      "limit": 5370
+    },
+    {
+      "shot": "RC037",
+      "frame": 5370,
+      "id": "whoosh_2",
+      "text": "",
+      "limit": 5430
+    },
+    {
+      "shot": "RC038",
+      "frame": 5445,
+      "id": "step_tile_2",
+      "text": "",
+      "limit": 5550
+    },
+    {
+      "shot": "RC039",
+      "frame": 5640,
+      "id": "ui_question_0",
+      "text": "",
+      "limit": 5700
+    },
+    {
+      "shot": "RC040",
+      "frame": 5700,
+      "id": "door_open_1",
+      "text": "",
+      "limit": 5880
+    },
+    {
+      "shot": "RC041",
+      "frame": 5970,
+      "id": "ui_scratch_2",
+      "text": "",
+      "limit": 6060
+    },
+    {
+      "shot": "RC042",
+      "frame": 6114,
+      "id": "ui_error_1",
+      "text": "",
+      "limit": 6210
+    },
+    {
+      "shot": "RC043",
+      "frame": 6270,
+      "id": "ui_toggle_1",
+      "text": "",
+      "limit": 6282
+    },
+    {
+      "shot": "RC043",
+      "frame": 6282,
+      "id": "whoosh_1",
+      "text": "",
+      "limit": 6360
+    },
+    {
+      "shot": "RC044",
+      "frame": 6480,
+      "id": "ui_scratch_1",
+      "text": "",
+      "limit": 6540
+    },
+    {
+      "shot": "RC045",
+      "frame": 6633,
+      "id": "metal_1",
+      "text": "",
+      "limit": 6642
+    },
+    {
+      "shot": "RC045",
+      "frame": 6642,
+      "id": "metal_3",
+      "text": "",
+      "limit": 6720
+    },
+    {
+      "shot": "RC046",
+      "frame": 6810,
+      "id": "whoosh_0",
+      "text": "",
+      "limit": 6840
+    },
+    {
+      "shot": "RC046",
+      "frame": 6840,
+      "id": "metal_4",
+      "text": "",
+      "limit": 6900
+    },
+    {
+      "shot": "RC047",
+      "frame": 6960,
+      "id": "ui_confirm_2",
+      "text": "",
+      "limit": 7050
+    },
+    {
+      "shot": "RC048",
+      "frame": 7110,
+      "id": "cloth_5",
+      "text": "",
+      "limit": 7200
+    },
+    {
+      "shot": "RC049",
+      "frame": 7230,
+      "id": "metal_2",
+      "text": "",
+      "limit": 7350
+    },
+    {
+      "shot": "RC050",
+      "frame": 7380,
+      "id": "metal_heavy_1",
+      "text": "",
+      "limit": 7500
+    },
+    {
+      "shot": "RC051",
+      "frame": 7530,
+      "id": "ui_glitch_1",
+      "text": "",
+      "limit": 7680
+    },
+    {
+      "shot": "RC052",
+      "frame": 7704,
+      "id": "metal_0",
+      "text": "",
+      "limit": 7740
+    },
+    {
+      "shot": "RC052",
+      "frame": 7740,
+      "id": "ui_glitch_0",
+      "text": "",
+      "limit": 7830
+    },
+    {
+      "shot": "RC053",
+      "frame": 7890,
+      "id": "cloth_1",
+      "text": "",
+      "limit": 7980
+    },
+    {
+      "shot": "RC054",
+      "frame": 8070,
+      "id": "step_concrete_3",
+      "text": "",
+      "limit": 8160
+    },
+    {
+      "shot": "RC055",
+      "frame": 8280,
+      "id": "bird_0",
+      "text": "",
+      "limit": 8340
+    },
+    {
+      "shot": "RC056",
+      "frame": 8430,
+      "id": "cloth_1",
+      "text": "",
+      "limit": 8520
+    },
+    {
+      "shot": "RC057",
+      "frame": 8640,
+      "id": "metal_1",
+      "text": "",
+      "limit": 8700
+    },
+    {
+      "shot": "RC058",
+      "frame": 8760,
+      "id": "ui_glitch_2",
+      "text": "",
+      "limit": 8850
+    },
+    {
+      "shot": "RC059",
+      "frame": 8919,
+      "id": "hit_soft_1",
+      "text": "",
+      "limit": 9000
+    },
+    {
+      "shot": "RC060",
+      "frame": 9030,
+      "id": "hit_soft_1",
+      "text": "",
+      "limit": 9150
+    },
+    {
+      "shot": "RC061",
+      "frame": 9180,
+      "id": "bus_pass",
+      "text": "",
+      "limit": 9300
+    },
+    {
+      "shot": "RC062",
+      "frame": 9330,
+      "id": "ui_toggle_2",
+      "text": "",
+      "limit": 9345
+    },
+    {
+      "shot": "RC062",
+      "frame": 9345,
+      "id": "whoosh_1",
+      "text": "",
+      "limit": 9450
+    },
+    {
+      "shot": "RC063",
+      "frame": 9480,
+      "id": "step_concrete_0",
+      "text": "",
+      "limit": 9600
+    },
+    {
+      "shot": "RC064",
+      "frame": 9618,
+      "id": "hit_soft_0",
+      "text": "",
+      "limit": 9750
+    },
+    {
+      "shot": "RC065",
+      "frame": 9792,
+      "id": "whoosh_1",
+      "text": "",
+      "limit": 9900
+    },
+    {
+      "shot": "RC066",
+      "frame": 9930,
+      "id": "bus_pass",
+      "text": "",
+      "limit": 10050
+    },
+    {
+      "shot": "RC067",
+      "frame": 10140,
+      "id": "ui_glitch_1",
+      "text": "",
+      "limit": 10200
+    },
+    {
+      "shot": "RC068",
+      "frame": 10230,
+      "id": "whoosh_0",
+      "text": "",
+      "limit": 10350
+    },
+    {
+      "shot": "RC069",
+      "frame": 10410,
+      "id": "hit_soft_3",
+      "text": "",
+      "limit": 10500
+    },
+    {
+      "shot": "RC070",
+      "frame": 10530,
+      "id": "cloth_3",
+      "text": "",
+      "limit": 10560
+    },
+    {
+      "shot": "RC070",
+      "frame": 10560,
+      "id": "bus_pass",
+      "text": "",
+      "limit": 10650
+    },
+    {
+      "shot": "RC071",
+      "frame": 10686,
+      "id": "ui_toggle_1",
+      "text": "",
+      "limit": 10740
+    },
+    {
+      "shot": "RC071",
+      "frame": 10740,
+      "id": "ui_glitch_1",
+      "text": "",
+      "limit": 10800
+    },
+    {
+      "shot": "RC072",
+      "frame": 10920,
+      "id": "metal_0",
+      "text": "",
+      "limit": 10980
+    },
+    {
+      "shot": "RC073",
+      "frame": 11040,
+      "id": "ui_glitch_0",
+      "text": "",
+      "limit": 11160
+    },
+    {
+      "shot": "RC074",
+      "frame": 11280,
+      "id": "metal_1",
+      "text": "",
+      "limit": 11310
+    },
+    {
+      "shot": "RC075",
+      "frame": 11340,
+      "id": "metal_3",
+      "text": "",
+      "limit": 11346
+    },
+    {
+      "shot": "RC075",
+      "frame": 11346,
+      "id": "metal_2",
+      "text": "",
+      "limit": 11490
+    },
+    {
+      "shot": "RC076",
+      "frame": 11550,
+      "id": "ui_glitch_2",
+      "text": "",
+      "limit": 11610
+    },
+    {
+      "shot": "RC076",
+      "frame": 11610,
+      "id": "metal_heavy_2",
+      "text": "",
+      "limit": 11700
+    },
+    {
+      "shot": "RC077",
+      "frame": 11700,
+      "id": "whoosh_2",
+      "text": "",
+      "limit": 11760
+    },
+    {
+      "shot": "RC077",
+      "frame": 11760,
+      "id": "whoosh_1",
+      "text": "",
+      "limit": 11820
+    },
+    {
+      "shot": "RC077",
+      "frame": 11820,
+      "id": "whoosh_0",
+      "text": "",
+      "limit": 11880
+    },
+    {
+      "shot": "RC078",
+      "frame": 11940,
+      "id": "step_concrete_2",
+      "text": "",
+      "limit": 12060
+    },
+    {
+      "shot": "RC079",
+      "frame": 12090,
+      "id": "cloth_1",
+      "text": "",
+      "limit": 12240
+    },
+    {
+      "shot": "RC080",
+      "frame": 12249,
+      "id": "bus_pass",
+      "text": "",
+      "limit": 12420
+    },
+    {
+      "shot": "RC081",
+      "frame": 12480,
+      "id": "metal_4",
+      "text": "",
+      "limit": 12483
+    },
+    {
+      "shot": "RC081",
+      "frame": 12483,
+      "id": "plate_2",
+      "text": "",
+      "limit": 12492
+    },
+    {
+      "shot": "RC081",
+      "frame": 12492,
+      "id": "metal_1",
+      "text": "",
+      "limit": 12600
+    },
+    {
+      "shot": "RC082",
+      "frame": 12636,
+      "id": "plate_1",
+      "text": "",
+      "limit": 12780
+    },
+    {
+      "shot": "RC083",
+      "frame": 12870,
+      "id": "cloth_3",
+      "text": "",
+      "limit": 12960
+    },
+    {
+      "shot": "RC084",
+      "frame": 13050,
+      "id": "cloth_2",
+      "text": "",
+      "limit": 13140
+    },
+    {
+      "shot": "RC085",
+      "frame": 13260,
+      "id": "bird_1",
+      "text": "",
+      "limit": 13320
+    },
+    {
+      "shot": "RC086",
+      "frame": 13350,
+      "id": "step_concrete_1",
+      "text": "",
+      "limit": 13500
+    },
+    {
+      "shot": "RC087",
+      "frame": 13560,
+      "id": "metal_1",
+      "text": "",
+      "limit": 13650
+    },
+    {
+      "shot": "RC088",
+      "frame": 13680,
+      "id": "ui_toggle_2",
+      "text": "",
+      "limit": 13710
+    },
+    {
+      "shot": "RC088",
+      "frame": 13710,
+      "id": "door_open_1",
+      "text": "",
+      "limit": 13830
+    },
+    {
+      "shot": "RC089",
+      "frame": 13860,
+      "id": "metal_3",
+      "text": "",
+      "limit": 13950
+    },
+    {
+      "shot": "RC089",
+      "frame": 13950,
+      "id": "ui_question_1",
+      "text": "",
+      "limit": 14010
+    },
+    {
+      "shot": "RC090",
+      "frame": 14019,
+      "id": "step_concrete_3",
+      "text": "",
+      "limit": 14190
+    },
+    {
+      "shot": "RC091",
+      "frame": 14376,
+      "id": "ui_toggle_3",
+      "text": "",
+      "limit": 14400
+    }
+  ]
+}

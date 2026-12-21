@@ -1,0 +1,92 @@
+# absolute end in seconds | stage | lens target | action | voice @ local seconds | foley @ local seconds
+3 road watch Vết rạn sáng lên trên cổ tay Minh.| |metal_0@0.1
+7 road ball Bóng đỏ tuột khỏi tay Tí, nảy qua mép vỉa hè.|kid@0.6:Bóng của em!|hit_soft_1@1.2
+11 road kid Tí lao theo, không nhìn về phía xe.|hero@0.7:Khoan! Đừng chạy xuống đường!|step_concrete_1@0.3
+16 road truck Đèn xe ló qua hàng cây, đầu xe che khuất vạch vàng.| |bus_pass@0
+21 road hero Minh nhìn từ bánh xe sang đứa bé, lao tới.|hero@1:Nhìn anh này! Dừng lại!|cloth_0@0
+26 road wide Hai đường chạy sắp cắt nhau, Minh hụt tay.|hero@2.2:Không kịp rồi!|whoosh_0@3
+31 road watch Cậu ép nút đồng, kim giật mà không quay.|hero@0.5:Quay đi. Làm ơn, một lần nữa thôi!|ui_toggle_1@1.2,ui_glitch_1@3
+35 road eyes Đồng tử mở to, kim đứng, tiếng xe tắt.|hero@0.5:Sao lại đứng im rồi?|metal_heavy_0@2
+40 market wide Nắng sớm. Minh tới quầy vali dưới cây, ông già ngoắc tay.|old@1:Cậu học trò! Dây giày kìa.|bird_1@0
+45 market hero Cậu cúi nhìn chân rồi quay sang ông.|hero@0.7:Cháu đi giày không dây mà ông.|cloth_1@1
+50 market old Ông cười, nhấc cổ tay trống lên nhìn.|old@0.4:Ừ nhỉ. Nhưng suýt nữa thì cháu muộn học.|ui_pop_0@4
+56 market case Minh thấy một mặt số xanh nằm trong vali cũ.|hero@0.6:Cái đồng hồ kia hỏng rồi ạ? Kim chạy ngược kìa.|metal_1@3
+61 market pair Ông chỉ vào đồng xu cuối trong tay cậu.|old@0.4:Đổi lấy đồng xu trong tay cháu, được chứ?|metal_2@3.6
+66 market watch Đồng xu chạm khay, dây da ôm cổ tay, nút đồng bật ra.|hero@0.6:Chỉ một đồng thôi ạ? Thế thì gần như miễn phí!|ui_toggle_2@2.4
+71 market old Ông cúi gần, nét cười biến mất.|old@0.8:Thời gian không bao giờ miễn phí.|wood_knock_2@4
+76 market watch Ông chỉ vòng số và chốt đỏ dưới mặt kính.|old@0.3:Bấm một cái, lùi mười giây. Đừng giữ lâu.|ui_question_2@4
+80 market pair Minh giấu cổ tay, ông gập nắp vali.|old@0.35:Giữ đến đỏ là hết đấy.|cloth_2@2
+86 class pair Lan đẩy sách về phía Minh, cậu mải nhìn đồng hồ.|friend@0.6:Vở của tớ đấy. Cậu chép xong nhớ trả nhé.|cloth_1@1
+91 class cup Tay áo quệt miệng cốc, nước loang lên bìa sách.|hero@1.6:Ôi, vở của Lan!|plate_1@1.1
+96 class friend Lan chồm tới, Minh giật cổ tay.|friend@0.45:Trời ơi! Mai tớ phải nộp đấy!|cloth_3@2
+100 class watch Minh đập vào nút khi tìm khăn.|hero@0.3:Tớ xin lỗi, để tớ...|ui_toggle_0@1.6,whoosh_1@2
+105 class cup Giọt nước rút vào miệng cốc, cốc đứng thẳng.| |plate_1@2.8
+110 class pair Lan lặp đúng cử chỉ, Minh rụt tay trước mép cốc.|friend@0.4:Vở của tớ đấy. Cậu chép xong nhớ trả nhé.|cloth_1@0.9
+115 class hero Cậu lật tay, nhìn bìa sách khô.|hero@0.6:Cậu vừa nói câu đó rồi mà. Vở khô rồi này!|ui_question_1@3
+120 class friend Lan lắc đầu rồi giơ hai ngón tay chỉ cốc.|friend@0.5:Nói hồi nào? Coi chừng cái cốc kìa.|cloth_1@2
+125 class coin Minh thả đồng xu mượn của Lan, dõi theo nó lăn.|hero@0.4:Cho tớ mượn đồng xu một tí nhé. Nhìn này.|metal_3@2
+130 class watch Cậu đếm vạch, nhấn nút. Xu bật ngược lên.|hero@0.3:Chín, mười. Bấm!|ui_toggle_1@2,whoosh_2@2.4
+135 class coin Đồng xu lại trong tay. Cậu nhận ra Lan không nhớ gì.|hero@0.3:Đúng mười giây! Chỉ có mình nhớ chuyện vừa rồi.|metal_1@0.3
+140 class teacher Cô giáo giơ tay gọi, Minh chưa kịp mở vở.|teacher@0.45:Minh, bảy lần tám bằng bao nhiêu?|wood_knock_0@2
+145 class hero Cậu đáp liều, Lan ghé tai nhắc.|hero@0.2:Năm tư ạ!;friend@2:Năm mươi sáu cơ!|ui_error_2@1.5
+150 class watch Minh chạm nút, cánh tay cô hạ ngược rồi lại giơ.|teacher@2.1:Bảy lần tám bằng bao nhiêu?|whoosh_0@0.5
+155 class pair Cậu giơ tay trước cả khi cô dứt câu.|hero@0.3:Năm mươi sáu ạ!;friend@2.8:Nhanh thế!|ui_confirm_1@2
+161 hall pair Lan giấu đồng xu trong một bàn tay, chìa cả hai ra.|friend@0.6:Giỏi thế thì đoán xem đồng xu ở tay nào.|cloth_0@2.8
+166 hall friend Minh chỉ nhầm, Lan mở tay trái.|hero@0.3:Tay phải!;friend@2:Sai rồi. Bên này cơ!|metal_2@3
+171 hall watch Nút lún, xu trở về tay trái. Minh đổi hướng chỉ.|hero@2:Tay trái chứ gì!|whoosh_0@0.5
+176 hall hero Lan sửng sốt, Minh ưỡn ngực lùi một bước.|friend@0.4:Sao cậu biết?;hero@2:Tớ có bao giờ sai đâu.|ui_confirm_2@1
+181 hall wide Gót chân vướng cặp, cậu ngã ngửa và vội bấm nút.|hero@1.4:Ối! Đừng nhìn!|hit_soft_3@1.2,whoosh_2@3
+185 hall pair Minh bước tránh chiếc cặp, cúi chào như diễn xiếc.|friend@0.5:Cẩn thận!;hero@2:Biết rồi!|step_tile_2@0.5
+190 hall eyes Lan nhận ra cậu liên tục che mặt kính.|friend@0.3:Cậu cứ nhìn đồng hồ làm gì thế?|ui_question_0@3
+196 shop wide Trên đường về, Minh dừng trước khay thẻ cào.|keeper@0.5:Thẻ khuyến mãi cuối ngày. Mỗi người một lượt thôi nhé.|door_open_1@0
+202 shop tickets Minh chọn chiếc thẻ màu xanh, kéo lớp bạc.|hero@0.5:Cái này đi ạ. Chắc hôm nay mình gặp may.|ui_scratch_2@3
+207 shop hero Không có phần thưởng. Nụ cười tắt rồi trở lại.|keeper@0.4:Tiếc quá. Hẹn lần sau vậy.|ui_error_1@1.8
+212 shop watch Cậu che cổ tay dưới quầy, bấm lén.|hero@0.6:Lần sau à? Ngay bây giờ cũng được.|ui_toggle_1@2,whoosh_1@2.4
+218 shop tickets Lớp bạc khép lại. Minh kéo chiếc thẻ có viền đỏ.|hero@1.4:Cháu đổi ý. Lấy cái này cơ.|ui_scratch_1@4
+224 shop keeper Chủ tiệm nhấc túi xu. Minh cười, mắt nhìn khay kế bên.|keeper@0.5:Trúng rồi! Đây, tiền thưởng của cháu.|metal_1@3.1,metal_3@3.4
+230 shop watch Ngón tay chần chừ rồi bấm nữa. Vết nứt tách đôi.|hero@0.6:Hay là còn cái lớn hơn? Thử nốt lần này.|whoosh_0@3,metal_4@4
+235 shop tickets Một thẻ khác mở ra, phần thưởng lớn hơn nhưng mất thẻ cũ.|keeper@0.3:Ồ, giải lớn! Cháu may thật đấy.|ui_confirm_2@2
+240 shop pair Ông đưa tiền, chợt thấy mặt kính nứt.|keeper@0.45:Tay cháu sao thế? Kính vỡ rồi kìa.|cloth_5@2
+245 shop hero Minh siết túi xu vào ngực, giấu tay, lùi về cửa.|hero@0.4:Xước tí thôi ạ. Cháu mua cái mới là xong.|metal_2@1
+250 street wide Ra đường, cậu nghe chuông đồng hồ lúc trời còn sáng.|hero@1:Ủa, tan học chưa được bao lâu mà?|metal_heavy_1@1
+256 street clock Hai kim trên tháp chạy ngược chiều nhau.|hero@0.7:Sao kim phút đi tới, kim giờ lại đi lùi?|ui_glitch_1@1
+261 street coin Xu rơi xuống, bỗng nằm lại trong tay dù cậu chưa bấm.|hero@1.6:Mình có bấm đâu!|metal_0@0.8,ui_glitch_0@2
+266 street watch Vòng sáng tắt dần từng nấc. Cậu thử lau kính.|hero@0.4:Đừng tắt. Khoan đã, đừng tắt!|cloth_1@2
+272 street hero Cậu né người qua một bên, xác định hướng quầy cũ.|hero@0.5:Ông bán đồng hồ! Phải tìm ông ấy.|step_concrete_3@3
+278 empty wide Minh chạy dọc những ngôi nhà, rẽ về gốc cây quen.|hero@1:Ông ơi! Ông còn ở đây không?|bird_0@4
+284 empty pair Chỉ còn vết hằn dưới gốc cây. Cậu nhìn hai phía.|hero@0.4:Đúng cái cây này mà. Cả cái quầy cũng biến mất rồi.|cloth_1@3
+290 empty eyes Minh thở dốc, thả lỏng bàn tay đựng tiền.|hero@0.7:Mình trả hết. Ông cho cháu trả lại được không?|metal_1@4
+295 empty watch Một tia đỏ rò qua vết nứt, tiếng ông vọng về.|echo@0.5:Giữ đến đỏ là hết đấy.|ui_glitch_2@2
+300 empty hero Cậu quay phắt lại về phía tiếng bóng nảy.|kid@1:Anh ơi, bắt bóng này!|hit_soft_1@2.3
+305 road ball Bóng chạm mép đường bật chéo khỏi tay Tí.|kid@1:Ơ, bóng của em!|hit_soft_1@1
+310 road wide Bé trượt khỏi vỉa hè. Xe tiến đến từ khúc cua.|hero@1.2:Coi chừng xe!|bus_pass@1
+315 road watch Minh bấm trước khi xe tới. Cả phố lùi mười giây.|hero@0.3:Mười giây. Mình chạy kịp mà!|ui_toggle_2@1,whoosh_1@1.5
+320 road hero Lần đầu Minh đuổi theo bóng thay vì chặn đứa bé.|hero@0.6:Để anh lấy bóng cho! Em đứng yên đấy!|step_concrete_0@1
+325 road ball Bóng bật qua tay, Tí lách qua phía bên kia.|kid@0.35:Bên này cơ!;hero@2.2:Đừng theo nó!|hit_soft_0@0.6
+330 road watch Minh quay lại khi tay vẫn còn vươn ra hụt.|hero@0.4:Không được. Phải gọi bác tài.|whoosh_1@1.4
+335 road truck Lần hai Minh chạy dọc đường, vẫy cả hai tay.|hero@0.6:Bác ơi! Phanh lại! Có em bé!|bus_pass@1
+340 road wide Xe hãm nhưng quãng đường còn lại quá ngắn.|hero@0.5:Gần quá rồi!|ui_glitch_1@3
+345 road watch Thêm một lần lùi. Vòng sáng chỉ còn một vạch.|hero@0.45:Chỉ còn một vạch thôi sao?|whoosh_0@1
+350 road kid Lần ba cậu chắn lối. Đứa bé đổi hướng theo cú nảy.|kid@0.5:Bóng em lăn xuống kia rồi!|hit_soft_3@2
+355 road pair Minh quay lại, cánh tay hụt qua vai Tí.|hero@0.6:Nhìn anh này! Dừng lại!|cloth_3@1,bus_pass@2
+360 road watch Đúng khoảnh khắc mở phim. Kim kẹt ở vết nứt.|hero@0.3:Quay đi. Làm ơn, một lần nữa thôi!|ui_toggle_1@1.2,ui_glitch_1@3
+366 road eyes Nhìn qua vai Tí, Minh nhớ cú nảy đầu tiên.|hero@0.8:Lần nào quay lại, bóng cũng rời tay em ấy rồi.|metal_0@4
+372 road ball Bóng lơ lửng trong khoảnh khắc thời gian mắc kẹt.|hero@0.4:Phải về trước cả lúc em ấy ném bóng.|ui_glitch_0@2
+377 road watch Minh nhìn vạch đỏ, nhớ lời cảnh báo.|echo@0.6:Đừng giữ lâu. Giữ đến đỏ là hết đấy.|metal_1@4
+383 road hero Minh buông tiền, lấy tay phải giữ nút đồng.|hero@0.7:Hết thì hết. Cho mình thêm một chút thôi.|metal_3@1,metal_2@1.2
+390 road watch Núm chìm hẳn. Kim vượt vạch mười, vòng số cháy đỏ.|hero@1:Mười rồi. Nữa đi. Lùi thêm nữa đi!|ui_glitch_2@2,metal_heavy_2@4
+396 road wide Xe lùi xa. Bóng bay qua vỉa hè trở về tay Tí.| |whoosh_2@0,whoosh_1@2,whoosh_0@4
+402 road pair Minh lao tới khi bóng vẫn trong tay cậu bé.|hero@0.45:Khoan ném! Quay lại đây với anh.|step_concrete_2@2
+408 road kid Minh đỡ bóng và kéo em về phía hàng cây.|kid@0.4:Sao thế anh?;hero@2:Ôm chặt bóng vào nhé.|cloth_1@1
+414 road wide Xe lướt qua. Cả hai vẫn đứng trên hè, ôm bóng.|kid@1.1:May mà anh giữ em lại.|bus_pass@0.3
+420 road watch Mặt đồng hồ vỡ, mảnh kính rơi xuống vỉa hè.|hero@0.7:Ừ. May quá.|metal_4@2,plate_2@2.1,metal_1@2.4
+426 class pair Sáng sau Minh lại làm đổ nước, bàn tay tìm cổ tay trống.|hero@2:Ôi! Lại nữa rồi.|plate_1@1.2
+432 class hero Cậu ngừng lại, lấy khăn lau thay vì bấm nút.|hero@0.5:Lan ơi, tớ làm ướt vở cậu. Tớ xin lỗi.|cloth_3@3
+438 class friend Cô bạn giữ góc sách, đưa tay giúp.|friend@0.6:Giữ bên kia đi. Hai đứa cùng lau cho nhanh.|cloth_2@3
+444 class pair Hai đứa nhìn nhau cười. Cậu nhận chép lại bài.|hero@0.4:Trang nào nhòe tớ chép lại nhé.;friend@3:Nhớ viết đẹp đấy!|bird_1@4
+450 relic wide Chiều xuống. Ông lão đi về đúng vết nứt trên hè.| |step_concrete_1@1
+455 relic shards Ông cúi gom những mảnh đồng hồ không còn sáng.|old@0.8:Cuối cùng cũng biết dùng rồi.|metal_1@2
+461 relic case Khóa bật, nắp vali hé, ông đặt mảnh vỡ vào ô trống.| |ui_toggle_2@1,door_open_1@2
+467 relic case Dưới lớp nhung hiện đồng hồ, kính, máy ảnh, bút và chìa khóa.| |metal_3@1,ui_question_1@4
+473 relic pair Một cậu học sinh khác đi ngang. Ông chỉ vào chiếc kính.|next@0.6:Ông ơi, cái kính này có gì hay ạ?|step_concrete_3@0.3
+480 relic old Ông nghiêng đầu mỉm cười, đưa kính ra. Cắt đen.|old@1.1:Cậu có muốn biết trước tương lai không?|ui_toggle_3@6.2
