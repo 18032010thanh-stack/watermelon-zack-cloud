@@ -51,9 +51,9 @@ def stride(actor, t, x, y, scene, gait="walk"):
     return walk.walk(actor, t, x, y, scene=scene, gait=gait)
 
 
-def mesh(scene, label, asset, span, positions, angles=None, parent=None):
+def mesh(scene, label, asset, span, positions, angles=None, parent=None, **options):
     scene.short_props.append(dict(name=label, asset=asset, span=span,
-                                  poses=positions, angles=angles or [], parent=parent))
+                                  poses=positions, angles=angles or [], parent=parent, **options))
 
 
 def graphic(scene, start, end, kind, text="", detail=""):

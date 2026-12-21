@@ -105,10 +105,15 @@ def objects_for_scene():
     for spec in DATA.get("short_props", []):
         obj = model(spec["asset"], spec["name"], spec["span"])
         named[spec["name"]] = obj
-        props.append((obj,spec))
+        wheels = [(child,child.rotation_euler.x) for child in obj.children_recursive
+                  if child.type == "MESH" and child.name.lower().startswith("wheel")]
+        for wheel,_ in wheels:
+            if wheel.name.lower().startswith(spec.get("hide_wheel","__none__")):
+                wheel.hide_render = True
+        props.append((obj,spec,wheels))
         if spec.get("robot") and spec["name"] == "head":
             add_eyes(obj)
-    for obj,spec in props:
+    for obj,spec,wheels in props:
         if spec.get("parent"):
             obj.parent = named[spec["parent"]]
     return props
@@ -209,7 +214,7 @@ def build(name, scene, look):
 
     def update(current_scene, *_):
         t = (current_scene.frame_current-1)/FPS
-        for obj,spec in props:
+        for obj,spec,wheels in props:
             if "robot" in spec:
                 pos,angles = robot_pose(spec["name"],spec["robot"],t)
             else:
@@ -217,6 +222,12 @@ def build(name, scene, look):
                 angles = interpolate(spec["angles"],t) if spec.get("angles") else (0,0,0)
             obj.location = pos
             obj.rotation_euler = tuple(math.radians(degree) for degree in angles)
+            rolling = spec.get("rolling")
+            if rolling:
+                a,b,speed = rolling
+                turn = max(0,min(t,b)-a)*speed
+                for wheel,original in wheels:
+                    wheel.rotation_euler.x = original + turn
         for spec,objects,counter in cards:
             visible = spec["start"] <= t < spec["end"]
             for obj in objects:
