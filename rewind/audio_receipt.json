@@ -1,0 +1,23 @@
+{
+  "commit": "5d51d7ba2d0da811be142a74fd2ede46d5171290",
+  "rate": 48000,
+  "n": 23040000,
+  "peak": 0.6614961624145508,
+  "tracks": {
+    "The Descent": "f097d51700b970efffc62499473ea3a31e09aad4172e787978bc9c2a644d53a2",
+    "Investigations": "699f7a3cd227dfe5c1e88099b45af57202bfe9d56f86b8b43e4252b65dd96768",
+    "Sneaky Snitch": "db1710333d68a215277f77e4e17e1a64bf4ed38f87c70f8d0f56b16b6aa4f884",
+    "Long Note One": "665aef3a5eaba25a0108f632e85895516868813a764a58bc203702829ac4c6c1",
+    "At Rest": "ec30f84d2acd6ddaefbb16246b050ba89e26e7396a2d48d7e0d0eccaff51f141"
+  },
+  "files": {
+    "voices": "62b7632ef5c3b57b494b81cd01d73f15f7ac2f076a52a1f6f9c74639e51cfcf4",
+    "foley": "1f728819918a985590b8e00b97005c72ec0c5d3d7472ebd8edc620d775fc5ca6",
+    "score": "dbe3a6da1176e53e6fec47607cee91249b40a543d955832a612d716dab97ae72",
+    "mix": "87d29d03a982af76a3351606cf817dd496fb72e02554932002a27658e0bb53b9"
+  },
+  "voice_count": 92,
+  "mouth_frames": 2843,
+  "max_tempo": 1,
+  "model": "0567643f67b8329a46b3f0b549befc58e1e7e21ef558677768068d23a41d8471"
+}

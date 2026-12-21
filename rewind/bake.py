@@ -61,6 +61,8 @@ def make(q):
         if math.hypot(tx-x,ty-y)>.28 and target!='watch':walk=(tx,ty,d,'run' if name=='hero' else 'scurry')
     if start in [35,272,444,467] and name=={35:'hero',272:'hero',444:'old',467:'next'}[start]:walk=(x,y,d*.76,'walk' if start!=272 else 'run');y-=10;yaw=0
     if stage=='hall' and name=='hero' and start==181:walk=(-.4,-1.5,d*.72,'walk')
+    if stage=='hall' and name=='hero' and start==185:x,y=-.4,-1.5
+    if stage=='hall' and name=='friend' and start in [155,161,166,171]:yaw=27
     actor=act[name]=S.person(name,role=cast[name][0],avatar=cast[name][1],loc=(x,y,z),yaw=yaw,face=face)
     F.alive(actor,d,.75)
     if stage=='class' and name!='teacher':F.seated(actor);actor.key(0,{'arms.swing':58})
@@ -72,10 +74,14 @@ def make(q):
         actor.move(.25,.54,{'head.turn':direction*(-14 if num%2 else 16),'head.nod':-6 if speak else 12,'torso.pitch':5 if speak else 2})
         actor.move(d*.51,.4,{'head.nod':11 if speak else -5,'head.turn':direction*8,'torso.twist':direction*7})
         actor.move(d*.73,.55,{'head.nod':-2,'torso.pitch':0,'head.turn':direction*(-4),'torso.twist':0})
-        if speak:
+        if speak and target!='watch':
             arm='larm' if num%2 else 'rarm'
             actor.move(.6,.45,{arm+'.swing':92 if num%3 else 118,arm+'.raise':10})
             actor.move(d*.62,.6,{arm+'.swing':62 if stage=='class' else 17,arm+'.raise':3})
+    if name=='hero' and stage=='shop' and target=='tickets':
+        actor.move(.25,1.2,{'rarm.swing':88,'rarm.twist':12,'torso.pitch':12})
+        actor.move(2.3,.8,{'rarm.swing':83,'rarm.twist':24,'head.nod':20})
+        actor.move(3.4,.7,{'rarm.swing':62,'rarm.twist':8})
     if name=='hero' and target=='watch':
         actor.nospring(['arms','head','torso'],0,d)
         actor.key(0,{'larm.swing':72,'larm.twist':36,'rarm.swing':88,'rarm.twist':9})
@@ -94,6 +100,9 @@ def make(q):
  if 'hero' in act and target=='watch':
     # Last layer uses the same press function as the crown.
     act['hero'].layer(lambda a,t:{'rarm.twist':36*state(start+t)['press'],'rarm.swing':16*state(start+t)['press']})
+ if stage=='hall':
+    act['friend'].nospring('arms',0,d)
+    act['friend'].move(0,.53,{'arms.swing':88,'arms.raise':-3})
  if 'van' in q['props']:S.prop('van','deliverytruck',lambda t:F.world('van',road(drive(start+t))[2],(0,0,180)))
  if stage=='class':
     S.prop('book','book',lambda t:F.world('book',(-.47,1.66,3.05)))
@@ -105,7 +114,10 @@ def make(q):
  for j,fr in enumerate(data['frames']):
     t=j/30;g=start+t;f=t/d
     who=mouth.get(str(q['start']+j))
-    if who in fr['actors']:fr['actors'][who]['face']='talk'
+    if who in fr['actors']:
+        # Keep the brows/eyes of the semantic base decal. The speech material
+        # switches only the mouth, scaled by the measured syllable envelope.
+        fr['speaker']=who
     nm=target if target in act else ('hero' if 'hero' in act else 'old')
     actor=act[nm];w=actor.world(t);yaw=w['yaw'];x,y,z=w['loc']
     def forward(a):return (-sin(a),cos(a),0)
@@ -117,7 +129,9 @@ def make(q):
         aim(wrist,offset((0,0,2.85),forward(yaw+.12-f*.27),1.58),.14)
     elif target=='cup':aim((.12,1.73,3.37),(-.8+f,4.9,4.2))
     elif target=='tickets':aim((3.9,1.88,3.25),(.5-f,1.9,7.35))
-    elif target=='case':aim((13.3,0,3.53),(-5.5,1.5-3*f,7.4),.18)
+    elif target=='case':
+        point=(13.3,0,3.53) if stage=='market' else (12.45,.15,.72)
+        aim(point,(-5.4,1.5-3*f,8.4) if start!=461 else (-2.4,-1.5+2.5*f,8.97),.08)
     elif target=='shards':aim((12.3,.4,.24),(-3.8,1,3.2))
     elif target=='clock':aim((8.5,-7.8,11.7),(2-4*f,9,1))
     elif target=='coin':aim(F.part_anchor(actor,t),offset((0,0,2),forward(yaw+.38),4.6))
@@ -126,6 +140,10 @@ def make(q):
     elif target in ['pair','wide']:
         cen,delta={'road':((10,0,2.45),(-8,18,8)) if start<396 else ((13.4,-1.7,2.6),(-16,5,5)),'class':((1.95,.45,3.38),(-1.5,17,3.7)),'market':((13.3,0,3),(-19,1,5)),'empty':((13.4,-3,2.9),(-14,6,4)),'street':((8,-2,6),(-5,23,5)),'relic':((13.3,-1,2.8),(-18,-2,6)),'hall':((0,-4,2.4),(2,18,4)),'shop':((3.9,1.8,3.25),(-15,1.7,5))}[stage]
         if stage=='road' and target=='pair' and start<396:cen=(8.55,1,2.8);delta=(-6,13,3)
+        if stage=='road' and start>=396 and target=='wide':cen=(10.65,-1.5,2.65);delta=(-7,17,6)
+        if stage=='relic' and start==444:cen=(13.3,-3.7,2.25);delta=(-21,7,5)
+        if stage=='relic' and start==467:cen=(13.3,-4.5+3*f,2.6);delta=(-22,2,6)
+        if stage=='market' and start==35:cen=(13.3,-6.5+6*f,2.85);delta=(-25,4,5)
         if target=='wide':delta=tuple(v*1.32 for v in delta)
         aim(cen,offset(delta,forward(yaw+pi/2),1.4*f),.16)
     else:
@@ -133,6 +151,10 @@ def make(q):
         head=F.part_anchor(actor,t,'Head',(0,0,0))
         angle=yaw+(.29 if num%2 else -.32)+f*.14
         if stage=='road' and target=='hero' and not close:angle=yaw-.38
+        if stage=='shop' and target in ['hero','keeper']:angle=yaw+(.78 if target=='hero' else -.74)
+        if stage=='market' and target in ['hero','old']:angle=yaw+(-.65 if target=='hero' else .64)
+        if stage=='class' and target=='teacher':angle=yaw-.27
+        if stage=='relic' and target=='old':angle=yaw+.55
         aim(offset(head,(0,0,-.08 if close else -.62)),offset((0,0,.58 if close else 1.2),forward(angle),dist),.12)
  assert len(data['frames'])==q['end']-q['start']
  return data

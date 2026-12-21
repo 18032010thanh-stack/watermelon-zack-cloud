@@ -19,9 +19,8 @@ def build(name,scene,look,data):
 def dial(parent):
  root=E('chronometer',(0,.52,-.51),parent);root.rotation_euler.x=-pi/2
  for i in [-1,1]:
-    B('leather_band',(0,i*.505,-.53),(1.1,.069,.5),brown,.03,root,(90,0,0))
+    B('leather_band',(0,0,-.02 if i==1 else -1.04),(1.05,.46,.054),brown,.02,root)
     B('side_band',(i*.511,0,-.53),(.058,.46,1.06),brown,.02,root)
- B('back_band',(0,0,-1.04),(1,.46,.07),brown,.02,root)
  D('brass_housing',(0,0,0),.48,.15,gold,root,vertices=64)
  D('midnight_enamel',(0,0,.085),.441,.03,navy,root,vertices=64)
  T('bezel',(0,0,.115),.441,.034,gold,root,(0,0,0))
@@ -66,6 +65,7 @@ def case(q):
 def setup_props(rigs,data):
  global gold,red,blue,navy,white,brown
  H.clear();base_props(rigs,data)
+ lips(rigs)
  gold=M('brass','#e9ab4c',.24);red=M('scarlet','#ff3422',.28,.46);blue=M('time','#2decff',.24,1.65);navy=M('enamel','#0b2533',.23);white=M('frost','#cdfaff',.2,.55);brown=M('saddle','#672e1f',.55)
  q=data['r01']['rewind'];props=q['props']
  if 'watch' in props:dial(rigs['hero']['parts']['Left Arm'])
@@ -98,6 +98,7 @@ def setup_props(rigs,data):
 def update(scene,rigs,data):
  base_update(scene,rigs,data)
  fi=scene.frame_current-1;q=data['r01']['rewind'];c=data['r01']['action_frames'][fi]['channels'];g=c['time']
+ for name,socket in H["voices"].items():socket.default_value=float(data["frames"][fi].get("speaker")==name)
  def grip(name,arm='Right Arm'):return rigs[name]['parts'][arm].matrix_world@Vector((0,0,-1.03))
  def u(t,d=1):return max(0,min(1,(g-t)/d))
  if 'dial' in H:
@@ -136,3 +137,22 @@ def update(scene,rigs,data):
  if 'shards' in H:
     for i,ob in enumerate(H['shards']):
         ob.location=Vector((12.26+.5*cos(i*2),.32+.47*sin(i*2),.124)).lerp(grip('old'),u(451+i*.08,.7));ob.hide_render=g>455
+
+def lips(rigs):
+ # Keep the actor's own expressions. Insert lower-face UV mask after the
+ # engine has bound its original face nodes for frame-by-frame changes.
+ H['voices']={}
+ for name,rig in rigs.items():
+    for ma in rig['parts']['Head'].data.materials:
+        if not ma.use_nodes:continue
+        nt=ma.node_tree;nodes=nt.nodes;link=nt.links.new
+        origin=next((n for n in nodes if n.type=='TEX_IMAGE'),None)
+        if not origin:continue
+        uv=nodes.new('ShaderNodeTexCoord');split=nodes.new('ShaderNodeSeparateXYZ');link(uv.outputs['UV'],split.inputs[0])
+        mask=nodes.new('ShaderNodeMath');mask.operation='LESS_THAN';mask.inputs[1].default_value=.355;link(split.outputs[1],mask.inputs[0])
+        level=nodes.new('ShaderNodeMath');level.operation='MULTIPLY';link(mask.outputs[0],level.inputs[0]);H['voices'][name]=level.inputs[1]
+        talk=nodes.new('ShaderNodeTexImage');talk.image=bpy.data.images.load(str(R.STATE['author_root']/'assets/generated/faces/talk.png'),check_existing=True);talk.extension='CLIP'
+        for port in ['Color','Alpha']:
+            sockets=[l.to_socket for l in origin.outputs[port].links]
+            mx=nodes.new('ShaderNodeMixRGB');link(level.outputs[0],mx.inputs[0]);link(origin.outputs[port],mx.inputs[1]);link(talk.outputs[port],mx.inputs[2])
+            for sock in sockets:link(mx.outputs[0],sock)

@@ -53,7 +53,7 @@ jobs:
       - run: |
           PYTHONPATH=r01_newspaper/production python -c "from pathlib import Path; from common import verify_author; print(verify_author(Path('author')))"
           python ep01_gravity/render_v10/VERIFY_SOURCE.py
-          bash ep01_gravity/render_v10/runtime/setup-blender.sh
+          bash rewind/runtime.sh
       - run: bash rewind/render.sh "$SHOT" "$FRAMES"
         env:
           SHOT: ${{ matrix.id }}
