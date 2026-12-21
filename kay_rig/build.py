@@ -356,13 +356,21 @@ def write_action(character, mode, speed, stride, amplitude):
         key_y(body["CTRL_Pelvis"], pose["hip"] - profile["hip"], frame)
         key_rotate(body["CTRL_Torso"], -pose["lean"], frame)
         key_rotate(body["CTRL_Head"], pose["lean"] - pose["head_tilt"], frame)
+        angle = pose["lean"] * pi / 180
+        sx = pose["root"] + profile["torso"] * sin(angle)
+        sy = pose["hip"] + profile["torso"] * cos(angle)
+        # Place each pole on a consistent side of its own moving chain.
+        # A fixed world-space pole can cross the chain when an arm goes overhead.
         for side in FEET:
             x, lift, _ = pose["feet"][side]
             key_position(body[f"CTRL_leg_target.{side}"], (x, lift+profile["stroke"]/2), frame)
-            key_position(body[f"CTRL_leg_pole.{side}"], (pose["root"]+1.10, 0.41), frame)
+            dy = lift + profile["stroke"]/2 - pose["hip"]
+            leg_pole = (pose["root"] - 2*dy, pose["hip"] + 2*(x-pose["root"]))
+            key_position(body[f"CTRL_leg_pole.{side}"], leg_pole, frame)
             x, y = pose["hands"][side]
             key_position(body[f"CTRL_arm_target.{side}"], (x, y), frame)
-            key_position(body[f"CTRL_arm_pole.{side}"], (pose["root"]-0.96, y+0.17), frame)
+            arm_pole = (sx + 2*(y-sy), sy - 2*(x-sx))
+            key_position(body[f"CTRL_arm_pole.{side}"], arm_pole, frame)
         if mode == character.scene["performance"]:
             tracking, anchor = profile["camera"]
             camera = character.camera

@@ -160,6 +160,8 @@ def verify_jump(views, settings):
         bpy.context.window.scene = scene
         jump = Jump(character.profile, *settings)
         previous = {}
+        last_joints = {}
+        largest_delta = 0.0
         airborne = []
         hip_heights = []
         max_error = 0.0
@@ -171,6 +173,15 @@ def verify_jump(views, settings):
             pose = jump.sample((frame-1)/FPS)
             rig = character.rig.evaluated_get(bpy.context.evaluated_depsgraph_get())
             bones = rig.pose.bones
+            for bone in bones:
+                if bone.name.startswith("FK_"):
+                    tip = bone.tail.copy()
+                    if bone.name in last_joints:
+                        change = (tip - last_joints[bone.name]).length
+                        largest_delta = max(largest_delta, change)
+                        if change > 0.31 * jump.speed:
+                            raise ValueError(f"{name} {bone.name} discontinuity at {frame}: {change} m")
+                    last_joints[bone.name] = tip
             hip_heights.append(bones["CTRL_Pelvis"].head.y)
             crown = bones["CTRL_Head"].tail.y + character.profile["head"]
             min_clearance = min(min_clearance, scene.camera.location.y + scene.render.resolution_y/200 - 0.48 - crown)
@@ -196,6 +207,7 @@ def verify_jump(views, settings):
             raise ValueError(f"Missing or interrupted jump in {name}")
         landing = airborne[-1] + 1
         measured = {
+            "max_limb_delta_m_per_frame": largest_delta,
             "first_airborne_frame": airborne[0], "ground_contact_frame": landing,
             "peak_hip_rise_m": max(hip_heights)-hip_heights[0],
             "landing_compression_m": hip_heights[landing-1]-min(hip_heights[landing-1:]),
