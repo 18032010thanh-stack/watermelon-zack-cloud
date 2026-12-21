@@ -1,0 +1,59 @@
+name: Kay V5 rig and motion P1
+
+on:
+  push:
+    branches: [kay-v5-rig-motion-codex-handoff-20261221]
+    paths:
+      - 'kay_rig/**'
+      - '.github/workflows/kay-v5-rig-motion.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kay-v5-rig-motion-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    if: github.ref == 'refs/heads/kay-v5-rig-motion-codex-handoff-20261221'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: kay_rig
+          persist-credentials: false
+      - name: Install Blender, FFmpeg and Lato
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender ffmpeg xvfb xauth fonts-lato libgl1-mesa-dri
+          blender --version
+      - name: Build rigs, measure actual joint endpoints and render
+        shell: bash
+        run: |
+          mkdir -p renders
+          xvfb-run -a blender -b --factory-startup -t 4 --python-exit-code 1 \
+            --python kay_rig/build.py -- --out renders --render clip 2>&1 | tee renders/blender-render.log
+      - name: Assemble and verify native media
+        run: python3 kay_rig/compose.py renders deliverable
+      - name: Upload editable Blender scene and verified media
+        uses: actions/upload-artifact@v4
+        with:
+          name: kay-v5-p1-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: deliverable/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload diagnostic render log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kay-v5-p1-diagnostics-attempt-${{ github.run_attempt }}
+          path: |
+            renders/blender-render.log
+            renders/rig-qa.json
+          if-no-files-found: ignore
+          retention-days: 7
