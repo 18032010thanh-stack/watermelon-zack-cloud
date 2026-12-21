@@ -1,0 +1,41 @@
+name: Rewind Clock • Vietnamese soundtrack
+on:
+  push:
+    branches: [roblox-master-v2-rewind-clock-8min]
+    paths: [rewind/audio.lock]
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            rewind
+            r01_newspaper/production
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CocajolaOffical/town-story-engine
+          ref: 709befbdfc002d8065014fffa1e86fe174f5b930
+          path: author
+          persist-credentials: false
+      - run: |
+          PYTHONPATH=r01_newspaper/production python -c "from pathlib import Path; from common import verify_author; print(verify_author(Path('author')))"
+          python -m pip install piper-tts==1.9.2 scipy soundfile
+          python rewind/sources.py
+          mkdir out
+          if test -f rewind/mix.py; then
+            sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+            python rewind/mix.py
+          else
+            python -m piper -m voice.onnx -f out/test.wav -- 'Thời gian không bao giờ miễn phí.'
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sound-${{ github.run_id }}
+          path: out
+          retention-days: 30
+          if-no-files-found: error
