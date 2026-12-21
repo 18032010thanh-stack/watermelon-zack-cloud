@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from v5_layout import HEADER_SHA, Layout, NAMES
+from v5_layout import COLORS, HEADER_SHA, Layout, NAMES
 
 FPS = 60
 LANES = tuple(name.lower() for name in NAMES)
@@ -17,6 +17,10 @@ def run(command):
 
 
 def assemble(source, out, qa, stem, stills_only):
+    profiles = json.loads(Path(__file__).with_name("profiles.json").read_text())
+    for name, color in zip(NAMES, COLORS):
+        if profiles[name.title()]["color"] != color:
+            raise ValueError(f"Unapproved change to the V5 palette for {name}")
     layout = Layout()
     total = qa["frames"]["Madness"]
     frames = qa["stills"] if stills_only else range(1, total+1)
@@ -33,7 +37,8 @@ def assemble(source, out, qa, stem, stills_only):
     try:
         for frame in frames:
             paths = [source / lane / f"frame-{frame:04d}.png" for lane in LANES]
-            image = layout.frame(paths)
+            axles = [qa["axle_px"][name.title()][frame-1] for name in NAMES]
+            image = layout.frame(paths, axles)
             if frame in qa["stills"]:
                 image.save(out / f"{stem}_{frame:03d}.png")
             if encoder:

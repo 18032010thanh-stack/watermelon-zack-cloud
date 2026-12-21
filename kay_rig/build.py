@@ -140,6 +140,14 @@ def machine(scene, name, profile, speed):
             disk(scene, "Bolt rim", x, y, 0.117, "#0B101C", -0.71).parent = body
             disk(scene, "Bolt", x, y, 0.076, "#858A9B", -0.69).parent = body
     for row, y in enumerate((0.785, 2.195)):
+        for tilt in (-1, 1):
+            pivot = (-0.12, y + tilt*0.08)
+            mount = (-1.22, y + tilt*0.45)
+            for width, color, z in ((0.189, "#06080F", -0.445), (0.148, "#393F4B", -0.441),
+                                    (0.062, "#171A23", -0.437)):
+                capsule(scene, "Axle brace", pivot, mount, width, color, z).parent = body
+        for side, color, z in ((0.49, "#07090E", -0.43), (0.446, "#272B36", -0.425)):
+            rectangle(scene, "Bearing plate", -side/2, y-side/2, side, side, color, z).parent = body
         axle = link(scene, f"Axle {row+1}", None)
         axle.parent = body
         axle.empty_display_size = 0.08
@@ -162,11 +170,12 @@ def machine(scene, name, profile, speed):
         for i, (diameter, color) in enumerate(((1.03, "#05070C"), (0.98, "#292F3B"),
                 (0.89, "#131822"), (0.55, "#070B14"), (0.49, "#353D4D"),
                 (0.36, "#05080E"), (0.31, "#A6ADBA"), (0.285, "#555D6A"))):
-            disk(scene, "Hub", 0, 0, diameter, color, -0.59+0.012*i).parent = axle
+            depth = -0.59+0.012*i if i < 5 else -0.41+0.01*(i-5)
+            disk(scene, "Hub", 0, 0, diameter, color, depth).parent = axle
         for bolt in range(4):
             a = (bolt+0.5)*pi/2
-            disk(scene, "Hub screw", 0.218*cos(a), 0.218*sin(a), 0.046, "#979FAC", -0.48).parent = axle
-        rectangle(scene, "Spindle mark", 0, -0.021, 0.14, 0.042, "#CAD0DC", -0.47).parent = axle
+            disk(scene, "Hub screw", 0.254*cos(a), y+0.254*sin(a), 0.044, "#979FAC", -0.385).parent = body
+        rectangle(scene, "Spindle mark", 0, -0.021, 0.14, 0.042, "#CAD0DC", -0.38).parent = axle
 
 
 def bone_data(arm, name, head, tail, collection, parent=None, deform=False):
@@ -450,6 +459,18 @@ def main():
     bpy.data.scenes.remove(original)
     settings = (args.speed, args.stride, args.amplitude)
     report = verify_jump(views, settings) if args.performance == "jump" else verify_blender(views, settings)
+    # Keep the reflected light registered to the machine as each camera moves.
+    report["axle_px"] = {}
+    for name, character in views.items():
+        scene = character.scene
+        machine_body = scene.objects[name + " · Shredder"]
+        positions = []
+        for frame in range(1, scene.frame_end+1):
+            scene.frame_set(frame)
+            x = 540 + (machine_body.location.x - scene.camera.location.x)*1080/scene.camera.data.ortho_scale
+            positions.append(round(x))
+        report["axle_px"][name] = positions
+        scene.frame_set(42)
     report["performance"] = args.performance
     report["stills"] = sorted({min(views["Madness"].scene.frame_end, round(f / args.speed))
                                for f in ((1, 18, 42, 59, 81, 112, 144) if args.performance == "jump"
