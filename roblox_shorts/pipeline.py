@@ -75,7 +75,7 @@ def render(bakes, shot, start, end, index, output):
         start=start,end=end,frames=count,render_seconds=round(elapsed,2),video=probe),indent=2)+"\n")
 
 
-def add_audio(video, manifest, output, music=None):
+def add_audio(video, manifest, output, music=None, supplemental=None):
     """Mix supplied recordings at the authored cue times; never synthesize sound effects."""
     stage = Path(os.environ["SHORTS_AUTHOR"]) / "assets" / "sfx"
     duration = manifest["frames"] / manifest["fps"]
@@ -92,10 +92,15 @@ def add_audio(video, manifest, output, music=None):
         filters.append(f"[1:a]aresample=48000,volume='{level}':eval=frame,afade=t=out:st={duration-.35}:d=.35[music]")
         tracks.append("[music]")
     base = 2 if music else 1
-    for index,sound in enumerate(manifest["cues"]):
-        sample = stage / (sound["sample"]+".wav")
+    sounds = manifest["cues"] + (supplemental or [])
+    for index,sound in enumerate(sounds):
+        sample = Path(sound["path"]) if "path" in sound else stage / (sound["sample"]+".wav")
         if not sample.is_file():
             raise FileNotFoundError(sample)
+        if sound.get("source_in"):
+            cmd += ["-ss",str(sound["source_in"])]
+        if sound.get("length"):
+            cmd += ["-t",str(sound["length"])]
         cmd += ["-i",str(sample)]
         label = f"s{index}"
         delay = round(sound["t"]*1000)
@@ -105,7 +110,7 @@ def add_audio(video, manifest, output, music=None):
     if not tracks:
         raise RuntimeError("An episode needs actual sound cues")
     filters.append("".join(tracks)+f"amix=inputs={len(tracks)}:normalize=0,"
-                   f"apad=whole_dur={duration},atrim=duration={duration},alimiter=limit=0.94[a]")
+                   f"apad=whole_dur={duration},atrim=duration={duration},alimiter=limit=0.94:level=0[a]")
     cmd += ["-filter_complex",";".join(filters),"-map","0:v:0","-map","[a]","-c:v","copy",
             "-c:a","aac","-b:a","160k","-movflags","+faststart",str(output)]
     run(*cmd)
@@ -167,10 +172,13 @@ if __name__ == "__main__":
     p.add_argument("manifest",type=Path)
     p.add_argument("music",type=Path)
     p.add_argument("output",type=Path)
+    p.add_argument("--supplemental",type=Path)
     opts=vars(parser.parse_args())
     mode=opts.pop("mode")
     if mode=="mix":
         opts["manifest"]=json_from(opts["manifest"])
+        if opts["supplemental"]:
+            opts["supplemental"]=json_from(opts["supplemental"])
         add_audio(**opts)
     else:
         {"plan":plan,"render":render,"assemble":assemble}[mode](**opts)

@@ -1,0 +1,47 @@
+name: Roblox shorts review retrieval
+on:
+  push:
+    branches: [roblox-subscriber-shorts]
+    paths: ['roblox_shorts/export/*.json']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+      - id: request
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          mapfile -t requests < <(git diff --name-only --diff-filter=AM "$BEFORE" HEAD -- 'roblox_shorts/export/*.json')
+          [[ "${#requests[@]}" == 1 ]]
+          jq -er '.episode | select(test("^ep0[123]$")) | "episode=" + .' "${requests[0]}" >> "$GITHUB_OUTPUT"
+          jq -er '.run_id | select(type == "number" and . > 0) | "run_id=" + tostring' "${requests[0]}" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.request.outputs.run_id }}
+          name: ${{ steps.request.outputs.episode }}-render-review
+          path: ${{ runner.temp }}/shorts-review
+      - name: Save the review artifact as a Git branch for Cloud retrieval
+        env:
+          EPISODE: ${{ steps.request.outputs.episode }}
+          RUN_ID: ${{ steps.request.outputs.run_id }}
+        run: |
+          set -euo pipefail
+          folder="$RUNNER_TEMP/shorts-review"
+          [[ -s "$folder/$EPISODE-foley.mp4" ]]
+          [[ $(stat -c %s "$folder/$EPISODE-foley.mp4") -lt 98000000 ]]
+          branch="shorts-review/$EPISODE-$RUN_ID"
+          git switch --orphan "$branch"
+          cp "$folder/$EPISODE-foley.mp4" "$folder/manifest.json" "$folder/render-receipts.json" .
+          cp -r "$folder/proofs" .
+          git add -- "$EPISODE-foley.mp4" manifest.json render-receipts.json proofs
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Render review for $EPISODE run $RUN_ID"
+          git push origin "HEAD:refs/heads/$branch"
