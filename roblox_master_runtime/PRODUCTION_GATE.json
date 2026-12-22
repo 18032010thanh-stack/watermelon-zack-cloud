@@ -1,0 +1,23 @@
+{
+  "goal": "Produce original Roblox stories with cumulative verified techniques, not document-only revisions.",
+  "entrypoint": "roblox_master_runtime/build_benchmarks.py",
+  "source_pins": {
+    "r01": "3384988bff211f40483c8842c21b7991a4257aaa",
+    "engine": "709befbdfc002d8065014fffa1e86fe174f5b930"
+  },
+  "production_qa_rounds": 1,
+  "policy": {
+    "reuse_native_rig_and_acquired_props": true,
+    "no_ai_images": true,
+    "no_synthetic_sfx": true,
+    "final_render_only_github_actions": true,
+    "require_preflight_actual_blender_frames": true,
+    "require_full_episode_media_and_receipts_before_final": true,
+    "require_visual_review_distinct_from_technical_pass": true,
+    "preserve_old_good_ranges": true
+  },
+  "required_diagnostics": ["MOTION", "ATTACH", "RAIN", "STEAM"],
+  "readiness": "DIAGNOSTIC_ONLY",
+  "production_preset": {"min_height":1080,"native":true,"source_fps":30},
+  "not_approved": ["full_film","mesh_contact","all_cast","all_sets","dialogue_lip_sync","water_fire_physics","run_turn","handoff","seat_support","cut_continuity","github_final"]
+}
