@@ -61,6 +61,7 @@ jobs:
           SHORTS_REQUEST: ${{ steps.request.outputs.path }}
         run: |
           set -euo pipefail
+          python -m unittest discover -s roblox_shorts -p 'test_pipeline.py'
           python roblox_shorts/scenes.py "$SHORTS_REQUEST" baked
           extra=()
           if [[ -d previous-bakes ]]; then extra+=(--previous previous-bakes); fi
