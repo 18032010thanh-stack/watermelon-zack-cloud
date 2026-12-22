@@ -1,0 +1,151 @@
+{
+  "episode": "ep02",
+  "fps": 30,
+  "frames": 954,
+  "shots": [
+    {
+      "name": "01_gate_closed",
+      "frames": 128,
+      "offset": 0,
+      "camera_positions": 128,
+      "actor_states": 113
+    },
+    {
+      "name": "02_patch_wheel",
+      "frames": 141,
+      "offset": 128,
+      "camera_positions": 141,
+      "actor_states": 141
+    },
+    {
+      "name": "03_skid",
+      "frames": 147,
+      "offset": 269,
+      "camera_positions": 147,
+      "actor_states": 136
+    },
+    {
+      "name": "04_change_angle",
+      "frames": 172,
+      "offset": 416,
+      "camera_positions": 172,
+      "actor_states": 169
+    },
+    {
+      "name": "05_beat_the_curve",
+      "frames": 180,
+      "offset": 588,
+      "camera_positions": 180,
+      "actor_states": 179
+    },
+    {
+      "name": "loading",
+      "frames": 81,
+      "offset": 768,
+      "camera_positions": 81,
+      "actor_states": 50
+    },
+    {
+      "name": "reveal",
+      "frames": 105,
+      "offset": 849,
+      "camera_positions": 105,
+      "actor_states": 104
+    }
+  ],
+  "cues": [
+    {
+      "t": 2.12,
+      "sample": "wood_knock_1",
+      "gain": 0.55
+    },
+    {
+      "t": 3.2,
+      "sample": "hit_soft_light_2",
+      "gain": 0.48
+    },
+    {
+      "t": 5.36667,
+      "sample": "cloth_1",
+      "gain": 0.39
+    },
+    {
+      "t": 6.28667,
+      "sample": "hit_soft_light_2",
+      "gain": 0.56
+    },
+    {
+      "t": 7.63667,
+      "sample": "wood_knock_0",
+      "gain": 0.68
+    },
+    {
+      "t": 9.72667,
+      "sample": "wood_knock_3",
+      "gain": 0.55
+    },
+    {
+      "t": 11.82667,
+      "sample": "wood_knock_2",
+      "gain": 0.67
+    },
+    {
+      "t": 12.24667,
+      "sample": "hit_soft_light_3",
+      "gain": 0.51
+    },
+    {
+      "t": 17.79667,
+      "sample": "cloth_2",
+      "gain": 0.36
+    },
+    {
+      "t": 19.43667,
+      "sample": "wood_knock_0",
+      "gain": 0.41
+    },
+    {
+      "t": 24.46,
+      "sample": "ui_confirm_1",
+      "gain": 0.51
+    },
+    {
+      "t": 26.56,
+      "sample": "ui_pop_0",
+      "gain": 0.45
+    },
+    {
+      "t": 28.38,
+      "sample": "ui_confirm_0",
+      "gain": 0.64
+    },
+    {
+      "t": 29.35,
+      "sample": "step_wood_1",
+      "gain": 0.4
+    }
+  ],
+  "music": {
+    "track": "Royalty Funk",
+    "source_drop": 46.48,
+    "video_drop": 19.6,
+    "quiet": [
+      [
+        1.0,
+        3.1
+      ],
+      [
+        7.3,
+        9.1
+      ],
+      [
+        12.0,
+        13.3
+      ],
+      [
+        25.0,
+        27.5
+      ]
+    ]
+  }
+}
