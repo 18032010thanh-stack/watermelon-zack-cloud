@@ -30,9 +30,17 @@ def verify_bake(name):
  expected=read(base/'bake_lock.json')[name]
  actual=sha(pathlib.Path('generated')/(name+'.json'))
  if expected!=actual:raise ValueError((name,'bake mismatch before render',expected,actual))
+def recovery_parts(job):
+ if job != dict(id='RC050',first=1,last=150,key='RC050_0001',start=7350,end=7500):
+    raise ValueError(('unexpected original range',job))
+ return [dict(job,key='RC050_REC%02d'%i,first=1+i*50,last=(i+1)*50,
+              start=7350+i*50,end=7350+(i+1)*50) for i in range(3)]
 def render(key):
  req=batch();ident=signature();assert req['identity']==ident
- job=next(j for j in schedule(req['limits']) if j['key']==key)
+ jobs=schedule(req['limits'])
+ if key.startswith('RC050_REC'):
+    jobs=recovery_parts(next(j for j in jobs if j['key']=='RC050_0001'))
+ job=next(j for j in jobs if j['key']==key)
  name=job['id'];a=job['first'];b=job['last'];n=b-a+1
  root=pathlib.Path('proof')/name;dst=pathlib.Path('media')/key;dst.mkdir(parents=True,exist_ok=True)
  f=dst/'part.mp4'
