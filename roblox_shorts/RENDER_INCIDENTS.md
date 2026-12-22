@@ -22,6 +22,12 @@ Ghi sự cố ở đây ngay khi có log xác nhận. Mỗi mục cần có tậ
 - **Khôi phục**. Workflow `roblox-shorts-review-export.yml` tải artifact trên GitHub Actions rồi lưu bản review và biên bản vào nhánh review riêng để Cloud lấy bằng Git. Track nhạc người dùng vẫn được ghép riêng trong workspace. [Workflow lấy bản review](../.github/workflows/roblox-shorts-review-export.yml)
 - **Ngăn tái diễn**. Kiểm được cả hai việc riêng biệt khi bàn giao. GitHub có artifact và môi trường kiểm hình thực sự tải được file.
 
+## RENDER-004 · Push nhiều commit làm thiếu SHA gốc
+
+- **Triệu chứng**. Lượt khôi phục đầu của EP01 dừng ở bước lập kế hoạch với `fatal: bad object`, trước khi tải các dải cũ. [Log khôi phục EP01](https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/51053725449/job/157632071110)
+- **Nguyên nhân**. Push chứa hai commit mới. Checkout sâu hai commit chứa đầu nhánh và cha trực tiếp, còn `github.event.before` nằm sâu hơn nên `git diff` thiếu đối tượng.
+- **Khôi phục và ngăn tái diễn**. Workflow xác nhận SHA gốc tồn tại, chỉ fetch thêm đúng SHA đó khi thiếu, rồi chạy `git diff` và yêu cầu đúng một tệp tập đã đổi. Lượt ghép lại EP01 vẫn dùng 16 dải gốc.
+
 ## Trình tự QA
 
 1. Chạy kiểm thử `python3 -m unittest discover -s roblox_shorts -p 'test_pipeline.py'` và xác nhận danh sách dải render so với kế hoạch.

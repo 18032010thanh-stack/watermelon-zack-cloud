@@ -42,10 +42,15 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$BEFORE_SHA" == 0000000000000000000000000000000000000000 ]]; then
-            mapfile -t requests < <(git ls-files 'roblox_shorts/requests/*.json')
+            changed=$(git ls-files 'roblox_shorts/requests/*.json')
           else
-            mapfile -t requests < <(git diff --name-only --diff-filter=AM "$BEFORE_SHA" HEAD -- 'roblox_shorts/requests/*.json')
+            if ! git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
+              git fetch --no-tags --depth=1 origin "$BEFORE_SHA"
+            fi
+            changed=$(git diff --name-only --diff-filter=AM "$BEFORE_SHA" HEAD -- 'roblox_shorts/requests/*.json')
           fi
+          [[ -n "$changed" ]]
+          mapfile -t requests <<< "$changed"
           [[ "${#requests[@]}" -eq 1 ]]
           echo "path=${requests[0]}" >> "$GITHUB_OUTPUT"
           jq -er '(.previous_run // 0) | select(type == "number" and . >= 0 and . == floor) | "previous_run="+tostring' "${requests[0]}" >> "$GITHUB_OUTPUT"
