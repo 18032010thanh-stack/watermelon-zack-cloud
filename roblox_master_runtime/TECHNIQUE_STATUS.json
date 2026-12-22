@@ -1,0 +1,485 @@
+[
+  {
+    "id": "L01",
+    "subsystem": "STORY",
+    "path": "r01_newspaper/production/CHECKPOINT_WIP.md",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "verified",
+    "evidence": "18 jobs lịch sử",
+    "scope": "Đếm đầu ra",
+    "parameters": "Đếm theo hợp các khoảng toàn cục và lưu QA riêng",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "plan_segments / verify_ranges",
+      "fixture": "unit tests",
+      "remaining": "Scope only; no full assembly",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "BOUNDED_TEST"
+    }
+  },
+  {
+    "id": "L02",
+    "subsystem": "CHARACTER",
+    "path": "r01_newspaper/scene/full_sets.py",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "partial",
+    "evidence": "R01 EXTERIOR_REPAIR_NOTES, RC030",
+    "scope": "Cần kiểm chuyển động và độ phù hợp theo shot",
+    "parameters": "Khóa style_actor theo vai và tên riêng, kiểm lại gần và xa",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "Shot.person / style_actor",
+      "fixture": "MOTION, ATTACH",
+      "remaining": "Two cast members only",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "BOUNDED_TEST"
+    }
+  },
+  {
+    "id": "L03",
+    "subsystem": "EXPRESSION",
+    "path": "r01_newspaper/scene/full_story.py",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "verified",
+    "evidence": "R01 PREVIEW_REPAIR_REVISION_NOTES, xem bảng mặt",
+    "scope": "Ánh xạ texture gốc",
+    "parameters": "Chuyển nghĩa ở FACE_FILE_FOR_MEANING, không ghi đè ảnh",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "face / native textures",
+      "fixture": "MOTION, ATTACH, RAIN",
+      "remaining": "No lip-sync or tears test",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "BOUNDED_TEST"
+    }
+  },
+  {
+    "id": "L04",
+    "subsystem": "POSE",
+    "path": "r01_newspaper/production/PREVIEW_NATIVE_REPAIR_V5.md",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "partial",
+    "evidence": "F1423, RC030",
+    "scope": "Cần kiểm chuyển động và độ phù hợp theo shot",
+    "parameters": "Dùng joint matrix, root.ground, đo lại khi đổi tỷ lệ",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "pose / seat / native keys",
+      "fixture": "MOTION, ATTACH, STEAM",
+      "remaining": "Seated/support contact not tested",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "BOUNDED_TEST"
+    }
+  },
+  {
+    "id": "L05",
+    "subsystem": "INTERACTION",
+    "path": "r01_newspaper/production/INTERIOR_REPAIR_NOTES.md",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "partial",
+    "evidence": "F1720, F2310",
+    "scope": "Cần kiểm chuyển động và độ phù hợp theo shot",
+    "parameters": "Gắn một nguồn transform, đo điểm tựa theo chuyển động chủ",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "hand / held / carry_world / handoff",
+      "fixture": "MOTION, ATTACH, STEAM",
+      "remaining": "Nominal socket only; handoff & mesh overlap not tested",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "BOUNDED_TEST"
+    }
+  },
+  {
+    "id": "L06",
+    "subsystem": "PROPS",
+    "path": "r01_newspaper/scene/baker_scene_notes.md",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "partial",
+    "evidence": "Baker 192 frame thiết kế",
+    "scope": "Cần kiểm chuyển động và độ phù hợp theo shot",
+    "parameters": "Giữ gốc đáy, tách vật sau tác động, kiểm ba thời điểm",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "Shot.prop / real imported model",
+      "fixture": "MOTION, ATTACH, STEAM",
+      "remaining": "Bag, book, cup only; release not tested",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "BOUNDED_TEST"
+    }
+  },
+  {
+    "id": "L07",
+    "subsystem": "ENVIRONMENT",
+    "path": "r01_newspaper/production/EXTERIOR_REPAIR_NOTES.md",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "partial",
+    "evidence": "RC061/112",
+    "scope": "Cần kiểm chuyển động và độ phù hợp theo shot",
+    "parameters": "Nhà đủ chiều sâu, đất và đồi phủ xa, kiểm frustum",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "Shot(set=street)",
+      "fixture": "RAIN",
+      "remaining": "One outdoor set, limited camera",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "BOUNDED_TEST"
+    }
+  },
+  {
+    "id": "L08",
+    "subsystem": "ENVIRONMENT",
+    "path": "r01_newspaper/scene/full_interior_sets.py",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "partial",
+    "evidence": "RC023/77, RC019/49",
+    "scope": "Cần kiểm chuyển động và độ phù hợp theo shot",
+    "parameters": "Dùng support thật, phòng có trần, ngoại cảnh qua cửa",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "Shot(set=corridor)",
+      "fixture": "MOTION, ATTACH, STEAM",
+      "remaining": "Other rooms, furniture contact not tested",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "BOUNDED_TEST"
+    }
+  },
+  {
+    "id": "L09",
+    "subsystem": "PROPS",
+    "path": "r01_newspaper/production/POOL_SOURCE_FIT_REPAIR.md",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "partial",
+    "evidence": "Bể và 192 tam giác phao ở V7",
+    "scope": "Cần kiểm chuyển động và độ phù hợp theo shot",
+    "parameters": "Kiểm thumbnail, mesh và kích thước rồi mới fit",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "native imported_props_v7",
+      "fixture": "MOTION, ATTACH, STEAM",
+      "remaining": "Pool & float not retested",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "BOUNDED_TEST"
+    }
+  },
+  {
+    "id": "L10",
+    "subsystem": "CAMERA",
+    "path": "r01_newspaper/production/PREVIEW_REPAIR_REVISION_NOTES.md",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "partial",
+    "evidence": "F2271, RC015/46",
+    "scope": "Cần kiểm chuyển động và độ phù hợp theo shot",
+    "parameters": "Đi cung ngắn, kiểm đường nhìn và biên ở cả hai đầu",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "track_camera / head projection",
+      "fixture": "MOTION, ATTACH, RAIN, STEAM",
+      "remaining": "Head center only; occlusion not quantified",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "BOUNDED_TEST"
+    }
+  },
+  {
+    "id": "L11",
+    "subsystem": "LIGHTING",
+    "path": "r01_newspaper/scene/lighting_v8.py",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "partial",
+    "evidence": "R01 F3832, RC030/9",
+    "scope": "Cần kiểm chuyển động và độ phù hợp theo shot",
+    "parameters": "Tách profile nội ngoại và cân fill, giữ bóng tiếp xúc",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "lighting_v8 / profile adapter",
+      "fixture": "MOTION, RAIN, STEAM",
+      "remaining": "Interior/rain tested; other profiles pending",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "BOUNDED_TEST"
+    }
+  },
+  {
+    "id": "L12",
+    "subsystem": "VFX",
+    "path": "r01_newspaper/scene/climax_water_v8.py",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "partial",
+    "evidence": "R01 gate3a, RC019/49",
+    "scope": "Cần kiểm chuyển động và độ phù hợp theo shot",
+    "parameters": "Dùng một kênh tiến độ cho vật, nước và reset",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "effect / bitmap_fx",
+      "fixture": "RAIN, STEAM",
+      "remaining": "Rain/steam only; water surge, smoke, fire and reset pending",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "PARTIAL"
+    }
+  },
+  {
+    "id": "L13",
+    "subsystem": "MOTION",
+    "path": "r01_newspaper/scene/render_r01.py",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "verified",
+    "evidence": "R01 RUNNER_INTERFACE, kiểm 55 file",
+    "scope": "Nhận diện nguồn engine",
+    "parameters": "Đánh giá khả năng truy cập từng frame, truyền lỗi ra ngoài",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "configure / render_master",
+      "fixture": "all four fixtures",
+      "remaining": "55 source files verified; Blender 4.3.2 local",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "BOUNDED_TEST"
+    }
+  },
+  {
+    "id": "L14",
+    "subsystem": "QA",
+    "path": "r01_newspaper/production/V8_QA_LOG.md",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "verified",
+    "evidence": "48742161802 có 132 PNG và 131 receipt",
+    "scope": "Đối chiếu receipt",
+    "parameters": "Bắt buộc mã thoát, receipt và checksum, tách kiểm hình",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "quality.verify",
+      "fixture": "all four fixtures",
+      "remaining": "Technical PASS independent of visual approval",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "BOUNDED_TEST"
+    }
+  },
+  {
+    "id": "L15",
+    "subsystem": "RENDER",
+    "path": "r01_newspaper/production/R01_V8_QA_GATE3A.md",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "partial",
+    "evidence": "Pool V8 69.460 xuống 46.932 s. Loại ca exit139",
+    "scope": "Cần kiểm chuyển động và độ phù hợp theo shot",
+    "parameters": "Tách setup, first và steady-state cùng preset",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "run_benchmarks",
+      "fixture": "all four fixtures",
+      "remaining": "Timings local; no like-for-like performance claim",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "BOUNDED_TEST"
+    }
+  },
+  {
+    "id": "L16",
+    "subsystem": "RENDER",
+    "path": "r01_newspaper/production/RUNNER_INTERFACE.md",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "partial",
+    "evidence": "V2 r02_request, rewind/control.py",
+    "scope": "Cần kiểm chuyển động và độ phù hợp theo shot",
+    "parameters": "Khóa cây, bake, cài đặt và checksum từng phần",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "run_benchmarks / workflow",
+      "fixture": "local jobs / planned GHA",
+      "remaining": "GitHub run not verified initially",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "PARTIAL"
+    }
+  },
+  {
+    "id": "L17",
+    "subsystem": "AUDIO",
+    "path": "r01_newspaper/production/R01_V8_PLAN.md",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "partial",
+    "evidence": "R02 20s chỉ diagnostic, 50824484336 92 câu",
+    "scope": "Cần kiểm chuyển động và độ phù hợp theo shot",
+    "parameters": "Giữ stems, kiểm câu đủ thời lượng và nghe trực tiếp",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "cue / footsteps / audio.mix",
+      "fixture": "MOTION",
+      "remaining": "Real Foley; no full dialogue/music mix",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "BOUNDED_TEST"
+    }
+  },
+  {
+    "id": "L18",
+    "subsystem": "INTERACTION",
+    "path": "roblox_master_v2/build_pilot.py",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "partial",
+    "evidence": "R02 chuyển vị carry 1.02952 xuống 0.19998",
+    "scope": "Cần kiểm chuyển động và độ phù hợp theo shot",
+    "parameters": "Kiểm mesh tại mốc tiếp xúc và động tác nối",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "carry_world / handoff",
+      "fixture": "MOTION, STEAM",
+      "remaining": "Nominal carry only, no handoff",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "BOUNDED_TEST"
+    }
+  },
+  {
+    "id": "L19",
+    "subsystem": "STORY",
+    "path": "r01_newspaper/production/REPAIR_PREVIEW_PLAN_V2.md",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "verified",
+    "evidence": "480s độc lập, 91 shot",
+    "scope": "Khóa tổng thời lượng",
+    "parameters": "Chỉ tái dùng kỹ thuật, giữ quy tắc riêng cho từng phim",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "Shot / core.validate",
+      "fixture": "150 baked frames",
+      "remaining": "No new episode or 480-second QA",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "BOUNDED_TEST"
+    }
+  },
+  {
+    "id": "L20",
+    "subsystem": "RENDER",
+    "path": "rewind/runtime.sh",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "verified",
+    "evidence": "50824975157 job 156857206522 và 50825521276 RC019",
+    "scope": "Máy chạy lại RC019",
+    "parameters": "Giới hạn danh sách apt ở nguồn Ubuntu trên runner",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "workflow, existing setup-blender.sh",
+      "fixture": "local 4.3.2",
+      "remaining": "GitHub Blender 5.0.1 pending",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "PARTIAL"
+    }
+  },
+  {
+    "id": "L21",
+    "subsystem": "MOTION",
+    "path": "rewind/bake.py",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "partial",
+    "evidence": "50825650085 và 50826361207",
+    "scope": "Cần kiểm chuyển động và độ phù hợp theo shot",
+    "parameters": "Tách làn chạy, lấy cùng drive cho reset, so khoảng cách gốc",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "walk / idle / pose",
+      "fixture": "MOTION",
+      "remaining": "Walk only; run/reversal, foot sliding need review",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "BOUNDED_TEST"
+    }
+  },
+  {
+    "id": "L22",
+    "subsystem": "CAMERA",
+    "path": "rewind/adapter.py",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "partial",
+    "evidence": "50824975157 RC089 và 50825521276 RC015",
+    "scope": "Cần kiểm chuyển động và độ phù hợp theo shot",
+    "parameters": "Đổi mốc người bán và đưa máy ra phía mặt đường",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "track_camera",
+      "fixture": "all four fixtures",
+      "remaining": "No cut continuity or vendor shot",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "BOUNDED_TEST"
+    }
+  },
+  {
+    "id": "L23",
+    "subsystem": "AUDIO",
+    "path": "rewind/mix.py",
+    "dependencies": [
+      "roblox_master_v2/r02_request.json",
+      "r01_newspaper/production/author_source_lock.json"
+    ],
+    "status": "partial",
+    "evidence": "50825521276 RC030/9, chưa xác minh toàn bộ chuyển động",
+    "scope": "Cần kiểm chuyển động và độ phù hợp theo shot",
+    "parameters": "Giữ vùng mắt và chỉ thay phần miệng bằng mask UV",
+    "limitation": "Thay rig, set, tham số hoặc thời điểm có thể làm sai kết quả. Kiểm lại cùng kiểu cảnh.",
+    "executable_upgrade": {
+      "module": "existing V8 material implementation",
+      "fixture": "not tested",
+      "remaining": "No runtime lip-sync integration",
+      "new_visual_approval": "NOT_APPROVED",
+      "new_status": "NOT_RETESTED"
+    }
+  }
+]
