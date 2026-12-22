@@ -1,0 +1,191 @@
+{
+  "episode": "ep03",
+  "fps": 30,
+  "frames": 953,
+  "shots": [
+    {
+      "name": "01_table_taken",
+      "frames": 138,
+      "offset": 0,
+      "camera_positions": 138,
+      "actor_states": 122
+    },
+    {
+      "name": "02_take_the_tray",
+      "frames": 132,
+      "offset": 138,
+      "camera_positions": 132,
+      "actor_states": 132
+    },
+    {
+      "name": "03_first_wobble",
+      "frames": 144,
+      "offset": 270,
+      "camera_positions": 144,
+      "actor_states": 143
+    },
+    {
+      "name": "04_grip_and_balance",
+      "frames": 170,
+      "offset": 414,
+      "camera_positions": 170,
+      "actor_states": 169
+    },
+    {
+      "name": "05_cake_lands",
+      "frames": 183,
+      "offset": 584,
+      "camera_positions": 183,
+      "actor_states": 182
+    },
+    {
+      "name": "loading",
+      "frames": 81,
+      "offset": 767,
+      "camera_positions": 81,
+      "actor_states": 50
+    },
+    {
+      "name": "reveal",
+      "frames": 105,
+      "offset": 848,
+      "camera_positions": 105,
+      "actor_states": 104
+    }
+  ],
+  "cues": [
+    {
+      "t": 1.71,
+      "sample": "step_tile_2",
+      "gain": 0.43
+    },
+    {
+      "t": 3.1,
+      "sample": "ui_drop_2",
+      "gain": 0.44
+    },
+    {
+      "t": 5.2,
+      "sample": "cloth_2",
+      "gain": 0.35
+    },
+    {
+      "t": 6.02,
+      "sample": "plate_0",
+      "gain": 0.66
+    },
+    {
+      "t": 7.2,
+      "sample": "cloth_4",
+      "gain": 0.42
+    },
+    {
+      "t": 9.69,
+      "sample": "step_tile_0",
+      "gain": 0.52
+    },
+    {
+      "t": 10.37,
+      "sample": "step_tile_2",
+      "gain": 0.52
+    },
+    {
+      "t": 11.05,
+      "sample": "step_tile_1",
+      "gain": 0.52
+    },
+    {
+      "t": 11.73,
+      "sample": "step_tile_3",
+      "gain": 0.52
+    },
+    {
+      "t": 10.93,
+      "sample": "plate_2",
+      "gain": 0.48
+    },
+    {
+      "t": 14.75,
+      "sample": "step_tile_1",
+      "gain": 0.43
+    },
+    {
+      "t": 15.44,
+      "sample": "step_tile_3",
+      "gain": 0.43
+    },
+    {
+      "t": 16.13,
+      "sample": "step_tile_2",
+      "gain": 0.43
+    },
+    {
+      "t": 16.83,
+      "sample": "step_tile_0",
+      "gain": 0.43
+    },
+    {
+      "t": 15.92,
+      "sample": "plate_1",
+      "gain": 0.42
+    },
+    {
+      "t": 20.26667,
+      "sample": "cloth_3",
+      "gain": 0.29
+    },
+    {
+      "t": 21.71667,
+      "sample": "plate_0",
+      "gain": 0.77
+    },
+    {
+      "t": 22.96667,
+      "sample": "step_tile_1",
+      "gain": 0.44
+    },
+    {
+      "t": 23.53667,
+      "sample": "ui_confirm_1",
+      "gain": 0.43
+    },
+    {
+      "t": 26.52667,
+      "sample": "ui_pop_0",
+      "gain": 0.45
+    },
+    {
+      "t": 28.34667,
+      "sample": "ui_confirm_0",
+      "gain": 0.64
+    },
+    {
+      "t": 29.31667,
+      "sample": "step_wood_1",
+      "gain": 0.4
+    }
+  ],
+  "music": {
+    "track": "Fearless Funk",
+    "source_drop": 103.23,
+    "video_drop": 21.72,
+    "quiet": [
+      [
+        1.1,
+        3.8
+      ],
+      [
+        8.1,
+        10.2
+      ],
+      [
+        14.1,
+        17.3
+      ],
+      [
+        26.0,
+        28.4
+      ]
+    ]
+  }
+}
