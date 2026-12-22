@@ -1,0 +1,231 @@
+{
+  "episode": "ep01",
+  "fps": 30,
+  "frames": 951,
+  "shots": [
+    {
+      "name": "01_excluded",
+      "frames": 126,
+      "offset": 0,
+      "camera_positions": 126,
+      "actor_states": 120
+    },
+    {
+      "name": "02_arm_drop",
+      "frames": 120,
+      "offset": 126,
+      "camera_positions": 120,
+      "actor_states": 119
+    },
+    {
+      "name": "03_repair",
+      "frames": 138,
+      "offset": 246,
+      "camera_positions": 138,
+      "actor_states": 138
+    },
+    {
+      "name": "04_find_move",
+      "frames": 171,
+      "offset": 384,
+      "camera_positions": 171,
+      "actor_states": 171
+    },
+    {
+      "name": "05_duet",
+      "frames": 210,
+      "offset": 555,
+      "camera_positions": 210,
+      "actor_states": 210
+    },
+    {
+      "name": "loading",
+      "frames": 81,
+      "offset": 765,
+      "camera_positions": 81,
+      "actor_states": 50
+    },
+    {
+      "name": "reveal",
+      "frames": 105,
+      "offset": 846,
+      "camera_positions": 105,
+      "actor_states": 104
+    }
+  ],
+  "cues": [
+    {
+      "t": 1.64,
+      "sample": "step_tile_2",
+      "gain": 0.45
+    },
+    {
+      "t": 2.55,
+      "sample": "ui_drop_0",
+      "gain": 0.38
+    },
+    {
+      "t": 3.25,
+      "sample": "step_tile_1",
+      "gain": 0.49
+    },
+    {
+      "t": 4.86,
+      "sample": "wood_knock_0",
+      "gain": 0.48
+    },
+    {
+      "t": 5.69,
+      "sample": "hit_soft_light_2",
+      "gain": 0.73
+    },
+    {
+      "t": 9.0,
+      "sample": "cloth_0",
+      "gain": 0.41
+    },
+    {
+      "t": 9.98,
+      "sample": "wood_knock_1",
+      "gain": 0.62
+    },
+    {
+      "t": 10.87,
+      "sample": "cloth_3",
+      "gain": 0.37
+    },
+    {
+      "t": 13.55,
+      "sample": "step_tile_0",
+      "gain": 0.47
+    },
+    {
+      "t": 16.27,
+      "sample": "step_tile_3",
+      "gain": 0.48
+    },
+    {
+      "t": 17.35,
+      "sample": "ui_pop_0",
+      "gain": 0.34
+    },
+    {
+      "t": 18.73,
+      "sample": "step_tile_0",
+      "gain": 0.36
+    },
+    {
+      "t": 19.185,
+      "sample": "step_tile_1",
+      "gain": 0.36
+    },
+    {
+      "t": 19.64,
+      "sample": "step_tile_2",
+      "gain": 0.36
+    },
+    {
+      "t": 20.095,
+      "sample": "step_tile_3",
+      "gain": 0.36
+    },
+    {
+      "t": 20.55,
+      "sample": "step_tile_4",
+      "gain": 0.36
+    },
+    {
+      "t": 21.005,
+      "sample": "step_tile_0",
+      "gain": 0.36
+    },
+    {
+      "t": 21.46,
+      "sample": "step_tile_1",
+      "gain": 0.36
+    },
+    {
+      "t": 21.915,
+      "sample": "step_tile_2",
+      "gain": 0.36
+    },
+    {
+      "t": 22.37,
+      "sample": "step_tile_3",
+      "gain": 0.36
+    },
+    {
+      "t": 22.825,
+      "sample": "step_tile_4",
+      "gain": 0.36
+    },
+    {
+      "t": 23.28,
+      "sample": "step_tile_0",
+      "gain": 0.36
+    },
+    {
+      "t": 23.735,
+      "sample": "step_tile_1",
+      "gain": 0.36
+    },
+    {
+      "t": 24.19,
+      "sample": "step_tile_2",
+      "gain": 0.36
+    },
+    {
+      "t": 24.645,
+      "sample": "step_tile_3",
+      "gain": 0.36
+    },
+    {
+      "t": 25.1,
+      "sample": "step_tile_4",
+      "gain": 0.36
+    },
+    {
+      "t": 22.41,
+      "sample": "ui_confirm_2",
+      "gain": 0.44
+    },
+    {
+      "t": 26.46,
+      "sample": "ui_pop_0",
+      "gain": 0.45
+    },
+    {
+      "t": 28.28,
+      "sample": "ui_confirm_0",
+      "gain": 0.64
+    },
+    {
+      "t": 29.25,
+      "sample": "step_wood_1",
+      "gain": 0.4
+    }
+  ],
+  "music": {
+    "track": "Fearless Funk",
+    "source_drop": 29.38,
+    "video_drop": 18.5,
+    "quiet": [
+      [
+        2.0,
+        3.6
+      ],
+      [
+        6.5,
+        7.9
+      ],
+      [
+        11.0,
+        12.4
+      ],
+      [
+        25.5,
+        28.2
+      ]
+    ]
+  }
+}
