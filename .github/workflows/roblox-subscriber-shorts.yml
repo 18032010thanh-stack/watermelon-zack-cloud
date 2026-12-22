@@ -26,7 +26,8 @@ jobs:
       fresh: ${{ steps.plan.outputs.fresh }}
       previous_run: ${{ steps.request.outputs.previous_run }}
       replacement_run: ${{ steps.request.outputs.replacement_run }}
-      replacement_range: ${{ steps.request.outputs.replacement_range }}
+      fallback_run: ${{ steps.request.outputs.fallback_run }}
+      render_only: ${{ steps.request.outputs.render_only }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -57,7 +58,8 @@ jobs:
           echo "path=${requests[0]}" >> "$GITHUB_OUTPUT"
           jq -er '(.previous_run // 0) | select(type == "number" and . >= 0 and . == floor) | "previous_run="+tostring' "${requests[0]}" >> "$GITHUB_OUTPUT"
           jq -er '(.replacement_run // 0) | select(type == "number" and . >= 0 and . == floor) | "replacement_run="+tostring' "${requests[0]}" >> "$GITHUB_OUTPUT"
-          jq -er '(.replacement_range // 0) | select(type == "number" and . >= 0 and . == floor) | "replacement_range="+tostring' "${requests[0]}" >> "$GITHUB_OUTPUT"
+          jq -er '(.fallback_run // 0) | select(type == "number" and . >= 0 and . == floor) | "fallback_run="+tostring' "${requests[0]}" >> "$GITHUB_OUTPUT"
+          jq -er '(.render_only // false) | select(type == "boolean") | "render_only="+tostring' "${requests[0]}" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         if: steps.request.outputs.previous_run != '0'
         with:
@@ -72,6 +74,13 @@ jobs:
           run-id: ${{ steps.request.outputs.replacement_run }}
           name: shorts-bakes
           path: replacement-bakes
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: steps.request.outputs.fallback_run != '0'
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.request.outputs.fallback_run }}
+          name: shorts-bakes
+          path: fallback-bakes
       - id: plan
         env:
           SHORTS_REQUEST: ${{ steps.request.outputs.path }}
@@ -82,6 +91,7 @@ jobs:
           extra=()
           if [[ -d previous-bakes ]]; then extra+=(--previous previous-bakes); fi
           if [[ -d replacement-bakes ]]; then extra+=(--supplement replacement-bakes); fi
+          if [[ -d fallback-bakes ]]; then extra+=(--fallback fallback-bakes); fi
           python roblox_shorts/pipeline.py plan baked --request "$SHORTS_REQUEST" "${extra[@]}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -140,7 +150,7 @@ jobs:
           compression-level: 0
   assemble:
     needs: [plan, render]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.render.result == 'success' || (needs.render.result == 'skipped' && needs.plan.outputs.fresh == '0')) }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.render_only != 'true' && (needs.render.result == 'success' || (needs.render.result == 'skipped' && needs.plan.outputs.fresh == '0')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -180,14 +190,21 @@ jobs:
           github-token: ${{ github.token }}
           run-id: ${{ needs.plan.outputs.previous_run }}
           pattern: shorts-part-*
-          path: previous-parts
+          path: previous-parts/${{ needs.plan.outputs.previous_run }}
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         if: needs.plan.outputs.replacement_run != '0'
         with:
           github-token: ${{ github.token }}
           run-id: ${{ needs.plan.outputs.replacement_run }}
-          name: shorts-part-${{ needs.plan.outputs.replacement_range }}
-          path: previous-parts/replacement-only
+          pattern: shorts-part-*
+          path: previous-parts/${{ needs.plan.outputs.replacement_run }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: needs.plan.outputs.fallback_run != '0'
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.plan.outputs.fallback_run }}
+          pattern: shorts-part-*
+          path: previous-parts/${{ needs.plan.outputs.fallback_run }}
       - name: Check frame coverage, join, and mix recorded Foley
         run: |
           set -euo pipefail

@@ -61,3 +61,35 @@ class RenderRecoveryTest(unittest.TestCase):
             values = dict(line.split("=", 1) for line in outputs.read_text().splitlines())
             self.assertEqual([job["index"] for job in json.loads(values["matrix"])["include"]], [1])
             self.assertEqual([job["index"] for job in pipeline.json_from(bakes / "reuse.json")], [0])
+
+    def test_assembly_can_reuse_exact_ranges_from_distinct_runs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            bakes = root / "bakes"
+            primary, fallback, replacement = (root / name for name in ("primary", "fallback", "replacement"))
+            shots = [{"name": name, "frames": 1} for name in ("keep", "fix", "loading")]
+            manifest = {"episode": "ep01", "shots": shots, "frames": 3, "fps": 30}
+            for folder in (bakes, primary, fallback, replacement):
+                folder.mkdir()
+                (folder / "manifest.json").write_text(json.dumps(manifest))
+                for shot in shots:
+                    (folder / f"{shot['name']}.json").write_text("{}")
+            (primary / "loading.json").write_text('{"old":true}')
+            request = root / "request.json"
+            request.write_text(json.dumps({"episode": "ep01", "previous_run": 1,
+                "fallback_run": 2, "fallback_ranges": [0], "replacement_run": 3,
+                "replacement_ranges": [2], "assemble_only": True}))
+            with patch.dict(os.environ, {"GITHUB_OUTPUT": str(root / "outputs")}):
+                pipeline.plan(bakes, request, primary, replacement, fallback)
+
+            parts = root / "parts"
+            previous_parts = root / "previous-parts"
+            for run in (1, 2, 3):
+                for job in pipeline.ranges(manifest):
+                    filename = previous_parts / str(run) / f"shorts-part-{job['index']}" / f"{job['index']:03d}"
+                    filename.parent.mkdir(parents=True)
+                    filename.with_suffix(".json").write_text(json.dumps(job))
+                    filename.with_suffix(".mp4").write_text(str(run))
+                    (filename.parent / (filename.name + "-proof.png")).touch()
+            pipeline.restore_reused_ranges(parts, bakes, previous_parts)
+            self.assertEqual([p.read_text() for p in sorted(parts.rglob("*.mp4"))], ["2", "1", "3"])

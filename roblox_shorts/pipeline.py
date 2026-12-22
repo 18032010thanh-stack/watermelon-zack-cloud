@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
 import os
@@ -47,7 +46,7 @@ def identity(job):
     return job["shot"], job["start"], job["end"]
 
 
-def plan(bakes, request=None, previous=None, supplement=None):
+def plan(bakes, request=None, previous=None, supplement=None, fallback=None):
     manifest = json_from(bakes / "manifest.json")
     jobs = ranges(manifest)
     reuse = []
@@ -64,24 +63,37 @@ def plan(bakes, request=None, previous=None, supplement=None):
             raise ValueError(f"Unknown shots in correction batch: {sorted(forced - shots)}")
         if not forced_ranges <= {job["index"] for job in jobs}:
             raise ValueError("Unknown range index in correction batch")
-        unchanged = set()
-        for shot in shots - forced:
-            name = shot + ".json"
-            if (previous / name).exists() and hashlib.sha256((bakes / name).read_bytes()).digest() == hashlib.sha256((previous / name).read_bytes()).digest():
-                unchanged.add(shot)
+        alternate = {}
+        for folder, run_key, ranges_key in ((supplement, "replacement_run", "replacement_ranges"),
+                                             (fallback, "fallback_run", "fallback_ranges")):
+            if not folder:
+                continue
+            selected = configuration.get(ranges_key, [])
+            if folder == supplement and "replacement_range" in configuration:
+                selected = [configuration["replacement_range"]]
+            if not selected or not set(selected) <= {job["index"] for job in jobs}:
+                raise ValueError(f"Invalid alternate source ranges for {run_key}")
+            if len(selected) != len(set(selected)) or set(selected) & alternate.keys():
+                raise ValueError("Alternate source ranges must be unique")
+            alternate.update({index: (folder, configuration[run_key]) for index in selected})
+
+        def matches(job, folder):
+            name = job["shot"] + ".json"
+            return (folder / name).is_file() and (bakes / name).read_bytes() == (folder / name).read_bytes()
+
         for job in jobs:
             older_job = old_jobs.get(identity(job))
-            if older_job and job["shot"] in unchanged and job["index"] not in forced_ranges:
+            if job["shot"] in forced or job["index"] in forced_ranges:
+                continue
+            if job["index"] in alternate:
+                folder, run_id = alternate[job["index"]]
+                source_manifest = json_from(folder / "manifest.json")
+                source_ranges = {identity(item): item["index"] for item in ranges(source_manifest)}
+                if source_manifest["episode"] != manifest["episode"] or identity(job) not in source_ranges or not matches(job, folder):
+                    raise ValueError(f"Alternate source range {job['index']} does not match the current bake")
+                reuse.append(dict(job, source_index=source_ranges[identity(job)], previous_run=run_id))
+            elif older_job and matches(job, previous):
                 reuse.append(dict(job, source_index=older_job["index"], previous_run=configuration["previous_run"]))
-        replacement = configuration.get("replacement_range")
-        if supplement:
-            substitute = next((item for item in reuse if item["source_index"] == replacement), None)
-            if substitute is None:
-                raise ValueError("Replacement range must match an unchanged source range")
-            name = substitute["shot"] + ".json"
-            if (bakes / name).read_bytes() != (supplement / name).read_bytes():
-                raise ValueError("Replacement range was rendered from a different bake")
-            substitute["previous_run"] = configuration["replacement_run"]
         if configuration.get("assemble_only", False):
             if len(reuse) != len(jobs):
                 raise ValueError("Assembly-only recovery requires every range to be reusable")
@@ -177,13 +189,17 @@ def restore_reused_ranges(parts, bakes, previous_parts):
         return
     receipts = {}
     for p in previous_parts.glob("**/[0-9][0-9][0-9].json"):
-        if p.stem in receipts:
-            raise RuntimeError(f"Duplicate source receipt for range {p.stem}")
-        receipts[p.stem] = p
+        receipt_key = (p.relative_to(previous_parts).parts[0], p.stem)
+        if receipt_key in receipts:
+            raise RuntimeError(f"Duplicate source receipt for run and range {receipt_key}")
+        receipts[receipt_key] = p
     reuse_folder = parts / "reused"
     reuse_folder.mkdir(parents=True, exist_ok=True)
     for job in reuse:
-        source = receipts[f"{job['source_index']:03d}"]
+        receipt_key = (str(job["previous_run"]), f"{job['source_index']:03d}")
+        source = receipts.get(receipt_key)
+        if source is None:
+            raise RuntimeError(f"Missing source receipt for run and range {receipt_key}")
         receipt = json_from(source)
         if identity(receipt) != identity(job):
             raise RuntimeError(f"Prior render does not match planned range {job}")
@@ -238,6 +254,7 @@ if __name__ == "__main__":
     p.add_argument("--request",type=Path)
     p.add_argument("--previous",type=Path)
     p.add_argument("--supplement",type=Path)
+    p.add_argument("--fallback",type=Path)
     p=modes.add_parser("render")
     p.add_argument("bakes",type=Path)
     p.add_argument("shot")

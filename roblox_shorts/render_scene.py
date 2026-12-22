@@ -249,7 +249,7 @@ def overlay(scene):
                      text("▶  SUBSCRIBE",0,-.60,.096,white,.055),
                      panel("Subscribe timer",0,-.738,.86*half_width,.016*half_height,ink,.035),
                      text("↓",0,-.805,.097,white,.055), bar, *click]
-            dynamic = (bar, click)
+            dynamic = (bar, click, half_width, half_height)
         else:
             raise ValueError(f"Unknown graphic: {kind}")
         rows.append((spec,items,dynamic))
@@ -302,7 +302,7 @@ def build(name, scene, look):
                 for polygon in progress.data.polygons:
                     polygon.material_index = int(polygon.index < filled)
             elif spec["kind"] == "cta":
-                bar, click = dynamic
+                bar, click, half_width, half_height = dynamic
                 elapsed = max(0, t-spec["start"])
                 fraction = min(1, elapsed/(spec["end"]-spec["start"]))
                 bar.scale.x = max(.01, fraction)

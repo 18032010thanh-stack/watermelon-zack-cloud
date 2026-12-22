@@ -71,8 +71,8 @@ def camera(tx=0, ty=0, tz=2.7, dist=12, az=0, el=7, fov=45):
 
 
 def subscriber_ending(set_name, count, pose="celebrate"):
-    scene = shot("loading", 2.7, set_name, camera(tx=-.9, dist=9, az=-8),
-                 camera(tx=-.8, dist=8.5, az=-4))
+    scene = shot("loading", 2.7, set_name, camera(tx=-2.5, dist=9, az=-8),
+                 camera(tx=-2.4, dist=8.5, az=-4))
     lead = avatar(scene, "GAX", -1.45, 0, "worried")
     rival = avatar(scene, "Rival", 2.5, -.5, "neutral", 18)
     keys(lead, [(0, {"rarm.swing": 68, "head.nod": 8}),
