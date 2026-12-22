@@ -69,12 +69,12 @@ def robot_pose(name, spec, time):
     offsets = {"body": (0,0,1.04), "head": (0,0,2.5), "arm_left": (-1.02,0,1.5),
                "arm_right": (1.02,0,1.5), "foot_left": (-.46,0,.03), "foot_right": (.46,0,.03)}
     dx,dy,z = offsets[name]
-    if action == "drop" and name == "arm_right" and time >= .95:
+    if action == "drop" and name == "arm_left" and time >= .95:
         u = min((time-.95)/.54,1)
-        return ((x+dx+u*.52,y+dy+.18*u,z*(1-u*u)+.03), (0,79*u,21*u))
-    if action == "repair" and name == "arm_right":
+        return ((x+dx-u*.48,y+dy+.29*u,z*(1-u*u)+.03), (0,-79*u,-21*u))
+    if action == "repair" and name == "arm_left":
         u = min(1,max(0,(time-.72)/1.06))
-        return ((x+dx+.52*(1-u),y+dy+.18*(1-u),.03+(z-.03)*u), (0,79*(1-u),21*(1-u)))
+        return ((x+dx-.48*(1-u),y+dy+.29*(1-u),.03+(z-.03)*u), (0,-79*(1-u),-21*(1-u)))
     side = -1 if name.endswith("left") else 1
     degrees = ripple * (26*side if name.startswith("arm") else 6)
     if name.startswith("arm") and action == "stutter":
@@ -105,6 +105,19 @@ def objects_for_scene():
     for spec in DATA.get("short_props", []):
         obj = model(spec["asset"], spec["name"], spec["span"])
         named[spec["name"]] = obj
+        if "hue" in spec:
+            for child in obj.children_recursive:
+                if child.type != "MESH" or child.name.lower().startswith("wheel"):
+                    continue
+                for slot in child.material_slots:
+                    slot.material = slot.material.copy()
+                    tree = slot.material.node_tree
+                    base = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED").inputs["Base Color"]
+                    if base.is_linked:
+                        color = tree.nodes.new("ShaderNodeHueSaturation")
+                        color.inputs["Hue"].default_value = spec["hue"]
+                        tree.links.new(base.links[0].from_socket, color.inputs["Color"])
+                        tree.links.new(color.outputs["Color"], base)
         wheels = [(child,child.rotation_euler.x) for child in obj.children_recursive
                   if child.type == "MESH" and child.name.lower().startswith("wheel")]
         for wheel,_ in wheels:
@@ -140,6 +153,8 @@ def overlay(scene):
     white = emissive("paper", (.94,.96,1))
     aqua = emissive("mint", (.22,.94,.65))
     red = emissive("subscribe coral", (.95,.038,.055))
+    screen = emissive("phone screen", (.96,.87,.75))
+    track = emissive("progress track", (.60,.49,.41))
 
     def panel(name,x,y,w,h,material,depth=0):
         body = bpy.data.meshes.new(name)
@@ -163,6 +178,44 @@ def overlay(scene):
         obj.location = (x*half_width,y*half_height,-2.6+depth)
         return obj
 
+    def ring(x, y, size, depth):
+        segments = 60
+        vertices = []
+        for index in range(segments):
+            angle = math.pi / 2 - index * math.tau / segments
+            for radius in (size, size - .014):
+                vertices.append((radius*math.cos(angle)*half_height, radius*math.sin(angle)*half_height, 0))
+        faces = [(2*i, (2*i+2)%(2*segments), (2*i+3)%(2*segments), 2*i+1)
+                 for i in range(segments)]
+        mesh = bpy.data.meshes.new("Subscriber progress")
+        mesh.from_pydata(vertices, [], faces)
+        mesh.materials.append(track)
+        mesh.materials.append(red)
+        obj = bpy.data.objects.new("Subscriber progress", mesh)
+        scene.collection.objects.link(obj)
+        obj.parent = cam
+        obj.location = (x*half_width,y*half_height,-2.6+depth)
+        return obj
+
+    def pointer():
+        points = [(-.025,.010),(-.025,.086),(-.006,.101),(.014,.085),(.014,.024),
+                  (.035,.030),(.055,.014),(.061,-.025),(.039,-.070),
+                  (-.019,-.070),(-.058,-.018),(-.055,.001),(-.039,.012)]
+        result = []
+        for label, scale, material, depth in (
+            ("Pointer outline",1.16,ink,.076),("Pointer",1,white,.078)
+        ):
+            mesh = bpy.data.meshes.new(label)
+            mesh.from_pydata([(x*scale*half_height,y*scale*half_height,0) for x,y in points], [],
+                             [tuple(range(len(points)-1,-1,-1))])
+            mesh.materials.append(material)
+            obj = bpy.data.objects.new(label, mesh)
+            scene.collection.objects.link(obj)
+            obj.parent = cam
+            obj.location = (.35*half_width,-.665*half_height,-2.6+depth)
+            result.append(obj)
+        return result
+
     for spec in DATA.get("graphics",[]):
         kind = spec["kind"]
         value = spec["text"]
@@ -180,14 +233,23 @@ def overlay(scene):
                      text("GAX  /  SUBSCRIBERS",0,.77,.067,aqua),
                      text(value,0,.62,.155,white)]
         elif kind == "load":
-            dynamic = text("00%",.55,.23,.153,white)
-            items = [panel("Loading panel",.55,.26,.75*half_width,.38*half_height,ink),
-                     text("GAX  STATS",.55,.37,.064,aqua), dynamic]
+            number = text("0%",.55,.13,.070,ink,.037)
+            progress = ring(.55,.13,.104,.032)
+            items = [panel("Phone bezel",.55,.24,.75*half_width,.72*half_height,ink),
+                     panel("Phone screen",.55,.24,.67*half_width,.66*half_height,screen,.015),
+                     panel("Camera notch",.55,.53,.24*half_width,.018*half_height,ink,.025),
+                     text("GAX",.55,.398,.075,ink,.035),
+                     text("SUBSCRIBERS",.55,.33,.042,ink,.035), number, progress]
+            dynamic = (number, progress)
         elif kind == "cta":
-            items = [panel("Subscribe",0,-.65,1.42*half_width,.195*half_height,red,.035),
-                     text("▶  SUBSCRIBE",0,-.65,.102,white,.055),
-                     panel("Click pulse",0,-.795,.84*half_width,.014*half_height,aqua,.035),
-                     text("↓",0,-.85,.09,white,.055)]
+            bar = panel("Subscribe timer fill",0,-.738,.86*half_width,.016*half_height,aqua,.050)
+            click = pointer()
+            items = [panel("Subscribe border",0,-.60,1.45*half_width,.187*half_height,white,.033),
+                     panel("Subscribe",0,-.60,1.42*half_width,.167*half_height,red,.035),
+                     text("▶  SUBSCRIBE",0,-.60,.096,white,.055),
+                     panel("Subscribe timer",0,-.738,.86*half_width,.016*half_height,ink,.035),
+                     text("↓",0,-.805,.097,white,.055), bar, *click]
+            dynamic = (bar, click)
         else:
             raise ValueError(f"Unknown graphic: {kind}")
         rows.append((spec,items,dynamic))
@@ -228,12 +290,26 @@ def build(name, scene, look):
                 turn = max(0,min(t,b)-a)*speed
                 for wheel,original in wheels:
                     wheel.rotation_euler.x = original + turn
-        for spec,objects,counter in cards:
+        for spec,objects,dynamic in cards:
             visible = spec["start"] <= t < spec["end"]
             for obj in objects:
                 obj.hide_render = not visible
-            if counter is not None:
-                counter.data.body = f"{min(99, max(0, int(t*122))):02d}%"
+            if spec["kind"] == "load":
+                number, progress = dynamic
+                percent = min(99, max(0, round(t*121)))
+                number.data.body = f"{percent}%"
+                filled = round(len(progress.data.polygons)*percent/100)
+                for polygon in progress.data.polygons:
+                    polygon.material_index = int(polygon.index < filled)
+            elif spec["kind"] == "cta":
+                bar, click = dynamic
+                elapsed = max(0, t-spec["start"])
+                fraction = min(1, elapsed/(spec["end"]-spec["start"]))
+                bar.scale.x = max(.01, fraction)
+                bar.location.x = .43*half_width*(fraction-1)
+                for obj in click:
+                    obj.hide_render = not visible or elapsed < .36
+                    obj.location.y = (-.665+.035*max(0, 1-abs(elapsed-.70)/.22))*half_height
 
     bpy.app.handlers.frame_change_pre.append(update)
     update(scene)

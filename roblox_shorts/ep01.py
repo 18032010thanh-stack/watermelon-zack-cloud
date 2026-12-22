@@ -34,10 +34,12 @@ def episode():
     cue(first, 2.55, "ui_drop_0", .38)
     cue(first, 3.25, "step_tile_1", .49)
 
-    drop = shot("02_arm_drop", 4.0, stage, camera(tx=-.2, tz=2.25, dist=9.5, az=13, el=11),
-                camera(tx=.05, tz=1.75, dist=8.5, az=5, el=16))
-    lead = avatar(drop, "GAX", -2.45, 0, "neutral", -25)
-    robot(drop, 1.08, -.08, "drop")
+    drop = shot("02_arm_drop", 4.0, stage, camera(tx=-.52, tz=2.58, dist=11.7, az=-10, el=12),
+                camera(tx=-.48, tz=1.28, dist=8.05, az=-4, el=20))
+    drop.cam.key(.95, tx=-.52, tz=2.28, dist=10.55, az=-9, el=12)
+    drop.cam.key(1.55, tx=-.68, tz=1.04, dist=7.8, az=-5, el=20)
+    lead = avatar(drop, "GAX", -2.20, 0, "neutral", -38)
+    robot(drop, .62, -.08, "drop")
     keys(lead, [(0, {"rarm.swing": 61, "head.turn": -26}), (.68, {"rarm.swing": 87}),
                 (1.2, {"torso.pitch": -6, "arms.swing": 29, "head.nod": 8}),
                 (2.28, {"torso.pitch": 24, "head.nod": 24, "rarm.swing": 24}),
@@ -45,14 +47,15 @@ def episode():
     emotion(lead, 1.11, "shock"); emotion(lead, 2.3, "worried")
     cue(drop, .66, "wood_knock_0", .48); cue(drop, 1.49, "hit_soft_light_2", .73)
 
-    fix = shot("03_repair", 4.6, stage, camera(tx=-.4, tz=1.75, dist=9.2, az=-17),
-               camera(tx=-.2, tz=2.45, dist=8.7, az=-7))
-    lead = avatar(fix, "GAX", -2.4, 0, "worried", -40)
-    robot(fix, .85, -.2, "repair")
-    keys(lead, [(0, {"torso.pitch": 33, "head.nod": 20, "rarm.swing": 30, "legs.swing": -18}),
-                (.8, {"torso.pitch": 26, "rarm.swing": 43, "head.nod": 12}),
-                (1.7, {"torso.pitch": 7, "rarm.swing": 82, "head.turn": -18}),
-                (2.55, {"rarm.swing": 34, "head.nod": -4, "legs.swing": 0}),
+    fix = shot("03_repair", 4.6, stage, camera(tx=-.65, tz=1.13, dist=8.8, az=11, el=24),
+               camera(tx=-.67, tz=2.52, dist=11.2, az=-9, el=11))
+    fix.cam.key(1.78, tx=-.57, tz=1.63, dist=8.1, az=3, el=18)
+    lead = avatar(fix, "GAX", -2.20, 0, "worried", -54)
+    robot(fix, .62, -.08, "repair")
+    keys(lead, [(0, {"torso.pitch": 37, "head.nod": 20, "rarm.swing": 14, "legs.swing": -18}),
+                (.72, {"torso.pitch": 43, "rarm.swing": 32, "head.nod": 18, "root.x": -1.96}),
+                (1.78, {"torso.pitch": 15, "rarm.swing": 83, "head.turn": -12, "root.x": -1.86}),
+                (2.55, {"rarm.swing": 26, "head.nod": -4, "legs.swing": 0, "root.x": -2.18}),
                 (3.15, {"torso.roll": -11, "larm.swing": 25, "head.tilt": 9}),
                 (4.15, {"torso.roll": 7, "head.nod": 4})])
     emotion(lead, 2.55, "shock"); emotion(lead, 3.3, "grin")
@@ -78,18 +81,21 @@ def episode():
     cue(try_it, .75, "step_tile_0", .47); cue(try_it, 3.47, "step_tile_3", .48)
     cue(try_it, 4.55, "ui_pop_0", .34)
 
-    dance = shot("05_duet", 7.0, stage, camera(tx=-.25, tz=2.6, dist=12.5, az=-16),
-                 camera(tx=.15, tz=2.65, dist=10.4, az=16))
+    dance = shot("05_duet", 7.0, stage, camera(tx=-.40, tz=2.64, dist=13.1, az=-10),
+                 camera(tx=-.05, tz=2.80, dist=12.5, az=12))
+    dance.cam.key(2.35, tx=-.62, tz=2.34, dist=10.65, az=6, el=9)
+    dance.cam.key(4.0, tx=-.08, tz=2.84, dist=12.8, az=12, el=8)
     lead = avatar(dance, "GAX", -2.25, 0, "joy")
     rival = avatar(dance, "Rival", 3.8, -.65, "shock", 22)
     robot(dance, .84, -.12, "dance")
     for index in range(15):
         t = index * .455
         side = (-1) ** index
-        keys(lead, [(t, {"torso.roll": 12 * side, "head.tilt": -7 * side, "root.z": .19,
+        keys(lead, [(t, {"torso.roll": 18 * side, "head.tilt": -10 * side, "root.z": .31,
+                         "root.x": -2.25 + .31 * side, "root.yaw": -8 * side,
                          "rarm.swing": 43 + 19 * side, "larm.swing": 43 - 19 * side,
                          "larm.raise": 28 + 14 * side, "rarm.raise": 28 - 14 * side}),
-                    (t+.23, {"root.z": .02, "head.nod": 9, "lleg.swing": side * 12, "rleg.swing": -side * 12})])
+                    (t+.23, {"root.z": .02, "head.nod": 9, "lleg.swing": side * 23, "rleg.swing": -side * 23})])
         cue(dance, t+.23, f"step_tile_{index % 5}", .36)
     keys(rival, [(0, {"head.turn": 35}), (2.2, {"torso.pitch": 9, "arms.swing": 40}),
                  (4.2, {"head.nod": -11, "rarm.swing": 57}), (6.3, {"rarm.swing": 76})])

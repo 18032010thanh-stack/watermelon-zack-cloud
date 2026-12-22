@@ -78,6 +78,12 @@ def carry_pose(actor):
     actor.nospring("arms",0,100)
 
 
+def record_steps(scene, actor, gain):
+    contacts = [event["t"] for event in actor.events if event["name"] == "step"]
+    for index, time in enumerate(contacts):
+        cue(scene, time, f"step_tile_{index % 5}", gain)
+
+
 def episode():
     cafe = "cafeteria"
     reject = shot("01_table_taken",4.6,cafe,camera(tx=.4,ty=1.1,tz=3.0,dist=15.1,az=-27),
@@ -96,8 +102,8 @@ def episode():
     graphic(reject,.25,4.35,"duel","0","860.000")
     cue(reject,1.71,"step_tile_2",.43);cue(reject,3.1,"ui_drop_2",.44)
 
-    lift=shot("02_take_the_tray",4.4,cafe,camera(tx=-1.04,ty=.6,tz=3.3,dist=12,az=40,el=12),
-              camera(tx=-.6,ty=.8,tz=3.25,dist=11.3,az=32,el=10))
+    lift=shot("02_take_the_tray",4.4,cafe,camera(tx=-1.32,ty=1.10,tz=3.32,dist=13.0,az=53,el=16),
+              camera(tx=-1.28,ty=1.14,tz=3.22,dist=12.1,az=60,el=15))
     table(lift,-1.2,3.15)
     friend=avatar(lift,"Friend",-4.3,.9,"worried",-35)
     lead=avatar(lift,"GAX",-1.7,.45,"worried")
@@ -113,36 +119,41 @@ def episode():
     cue(lift,.6,"cloth_2",.35);cue(lift,1.42,"plate_0",.66)
     cue(lift,2.6,"cloth_4",.42)
 
-    wobble=shot("03_first_wobble",4.8,cafe,camera(tx=-2.1,ty=.1,tz=3.4,dist=13.4,az=55,el=12),
-                camera(tx=-.15,ty=.5,tz=3.27,dist=12.1,az=45,el=10))
-    lead=avatar(wobble,"GAX",-3.5,0,"grin",90)
+    wobble=shot("03_first_wobble",4.8,cafe,camera(tx=-2.25,ty=.4,tz=3.53,dist=13.2,az=-36,el=14),
+                camera(tx=1.02,ty=.55,tz=3.45,dist=11.9,az=-29,el=15))
+    wobble.cam.key(1.95, tx=.24, ty=.52, tz=3.29, dist=11.65, az=-32, el=13)
+    lead=avatar(wobble,"GAX",-3.5,0,"grin",-83)
     carry_pose(lead)
-    stride(lead,.25,1.5,0,wobble,"carry")
-    keys(lead,[(0,{"head.nod":2}),(1.46,{"head.nod":15,"head.tilt":11}),
-               (2.42,{"head.nod":-8,"head.tilt":-14}),(3.26,{"head.nod":10}),
-               (4.55,{"head.nod":17,"head.tilt":7})])
+    stride(lead,.36,1.45,.61,wobble,"carry")
+    keys(lead,[(0,{"head.nod":2}),(1.46,{"head.nod":15,"head.tilt":11,"torso.roll":-7}),
+               (1.93,{"head.nod":-13,"head.tilt":-17,"torso.roll":13,"larm.swing":72,"rarm.swing":96}),
+               (2.42,{"head.nod":-8,"head.tilt":-14,"torso.roll":-10,"larm.swing":93,"rarm.swing":76}),
+               (3.26,{"head.nod":10,"torso.roll":2,"arms.swing":84}),
+               (4.55,{"head.nod":17,"head.tilt":7,"torso.roll":-3})])
     emotion(lead,1.6,"shock");emotion(lead,3.4,"worried")
-    cake_stack(wobble,lead,sway=lambda t:16*math.exp(-((t-2.0)/.65)**2)*math.sin(5*t))
-    for t,n in ((.69,0),(1.37,2),(2.05,1),(2.73,3)):
-        cue(wobble,t,f"step_tile_{n}",.52)
+    cake_stack(wobble,lead,sway=lambda t:25*math.exp(-((t-1.98)/.75)**2)*math.cos(5*(t-1.93)))
+    record_steps(wobble, lead, .52)
     cue(wobble,1.93,"plate_2",.48)
 
-    retry=shot("04_grip_and_balance",5.65,cafe,camera(tx=-1.15,ty=.8,tz=3.25,dist=11.0,az=-38,el=12),
-               camera(tx=.15,ty=1.05,tz=3.3,dist=12.8,az=-24,el=11))
-    lead=avatar(retry,"GAX",-2.4,.16,"worried",45)
+    retry=shot("04_grip_and_balance",5.65,cafe,camera(tx=1.10,ty=1.25,tz=3.26,dist=12.4,az=39,el=12),
+               camera(tx=.72,ty=2.20,tz=3.29,dist=12.7,az=47,el=12))
+    retry.cam.key(1.44, tx=1.10, ty=1.25, tz=3.13, dist=10.95, az=47, el=13)
+    retry.cam.key(3.06, tx=1.02, ty=1.65, tz=3.15, dist=11.6, az=48, el=15)
+    lead=avatar(retry,"GAX",1.45,.61,"worried",-32)
     carry_pose(lead)
-    stride(lead,.48,1.05,1.35,retry,"carry")
-    keys(lead,[(0,{"head.nod":18,"head.tilt":7}),(1.15,{"head.nod":-3,"head.tilt":-12}),
-               (2.23,{"head.nod":8}),(3.1,{"head.nod":-8,"head.tilt":8}),
-               (4.75,{"head.nod":6,"head.tilt":0})])
+    stride(lead,2.85,1.15,1.24,retry,"carry")
+    keys(lead,[(0,{"head.nod":18,"head.tilt":7}),(1.15,{"head.nod":-3,"head.tilt":-12,"torso.roll":-13,
+               "larm.swing":75,"rarm.swing":96}),(2.23,{"head.nod":8,"torso.roll":6,"arms.swing":84}),
+               (3.1,{"head.nod":-8,"head.tilt":8,"torso.roll":-3}),
+               (4.75,{"head.nod":6,"head.tilt":0,"torso.roll":0})])
     emotion(lead,1.02,"shock");emotion(lead,3.32,"grin")
     cake_stack(retry,lead,sway=lambda t:9*math.sin(t*5)*max(0,1-t/5.4))
-    for t,n in ((.95,1),(1.64,3),(2.33,2),(3.03,0)):
-        cue(retry,t,f"step_tile_{n}",.43)
+    record_steps(retry, lead, .43)
     cue(retry,2.12,"plate_1",.42)
 
-    place=shot("05_cake_lands",6.1,cafe,camera(tx=1.1,ty=2.15,tz=3.52,dist=13.2,az=34,el=10),
-               camera(tx=1.1,ty=2.53,tz=3.48,dist=12.5,az=14,el=10))
+    place=shot("05_cake_lands",6.1,cafe,camera(tx=1.25,ty=2.42,tz=3.52,dist=13.5,az=52,el=12),
+               camera(tx=1.42,ty=2.44,tz=3.62,dist=13.05,az=40,el=11))
+    place.cam.key(2.25, tx=1.25, ty=2.62, tz=3.28, dist=12.5, az=49, el=15)
     lead=avatar(place,"GAX",1.15,1.24,"worried")
     rival=avatar(place,"Rival",4.4,2.16,"shock",24)
     friend=avatar(place,"Friend",-2.9,2.8,"happy",-40)

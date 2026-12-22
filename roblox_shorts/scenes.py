@@ -79,8 +79,9 @@ def subscriber_ending(set_name, count, pose="celebrate"):
                 (1.2, {"rarm.swing": 82, "head.nod": 3}), (2.4, {"head.turn": -6})])
     keys(rival, [(0, {"head.turn": 25}), (1.4, {"torso.pitch": 6, "head.turn": 37})])
     graphic(scene, 0, 2.7, "load")
-    graphic(scene, .95, 2.7, "cta", "SUBSCRIBE")
-    cue(scene, .96, "ui_pop_0", .45)
+    graphic(scene, 1.04, 2.7, "cta", "SUBSCRIBE")
+    cue(scene, 1.05, "ui_pop_0", .45)
+    cue(scene, 1.74, "ui_confirm_2", .29)
 
     reveal = shot("reveal", 3.5, set_name, camera(tz=2.8, dist=12.2, az=10),
                   camera(tz=2.8, dist=10.3, az=2))

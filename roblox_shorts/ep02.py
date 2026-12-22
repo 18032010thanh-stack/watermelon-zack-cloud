@@ -41,32 +41,32 @@ def episode():
     cue(start,2.12,"wood_knock_1",.55)
     cue(start,3.2,"hit_soft_light_2",.48)
 
-    repair = shot("02_patch_wheel",4.7,yard,camera(tx=-.15,ty=2.6,tz=1.1,dist=8.3,az=20,el=16),
-                  camera(tx=.22,ty=2.8,tz=.91,dist=7.2,az=13,el=20))
-    lead = avatar(repair,"GAX",-1.4,1.9,"worried",-27)
+    repair = shot("02_patch_wheel",4.7,yard,camera(tx=.22,ty=2.86,tz=1.36,dist=9.45,az=-26,el=24),
+                  camera(tx=.60,ty=3.12,tz=.75,dist=6.1,az=-17,el=20))
+    repair.cam.key(2.02, tx=.63, ty=3.18, tz=.67, dist=5.9, az=-24, el=27)
+    lead = avatar(repair,"GAX",-1.35,1.65,"worried",-38)
     track(repair,False)
-    mesh(repair,"GAX racer",CAR,1.62,[(0,(.46,3.14,.22)),(1.0,(.46,3.14,.22)),
-          (2.65,(.62,3.14,.24)),(4.1,(.61,3.10,.16))],
-         [(0,(0,0,-5)),(2.65,(0,11,0)),(4.1,(0,0,4))],hide_wheel="wheel-fr")
-    mesh(repair,"Spare wheel",WHEEL,.43,[(0,(.08,2.55,.03)),(1.28,(.08,2.55,.03)),
-          (2.02,(.95,3.12,.35)),(3.37,(1.03,2.67,.15)),(4.6,(1.03,2.67,.15))],
-         [(0,(0,0,0)),(1.4,(56,0,0)),(3.37,(0,0,4))])
+    mesh(repair,"GAX racer",CAR,1.62,[(0,(.55,3.14,.16))],hide_wheel="wheel-fr")
+    mesh(repair,"Spare wheel",WHEEL,.463,[(0,(.11,3.88,.06)),(1.1,(.11,3.88,.06)),
+          (1.61,(.64,3.83,.48)),(2.02,(.96,3.66,.18)),(2.22,(.897,3.603,.16))],
+         [(0,(27,0,0)),(1.40,(42,0,0)),(2.22,(0,0,0))])
     keys(lead,[(0,{"torso.pitch":22,"head.nod":31,"rarm.swing":28,"legs.swing":-12}),
                (1.12,{"torso.pitch":34,"head.nod":36,"rarm.swing":46}),
                (2.1,{"torso.pitch":21,"rarm.swing":76,"head.turn":-24}),
                (3.42,{"rarm.swing":61,"head.nod":14}),(4.47,{"arms.swing":21,"torso.pitch":8})])
     emotion(lead,3.45,"grin")
-    cue(repair,1.1,"cloth_1",.39); cue(repair,2.02,"hit_soft_light_2",.56)
-    cue(repair,3.37,"wood_knock_0",.68)
+    cue(repair,1.1,"cloth_1",.39); cue(repair,2.22,"wood_knock_0",.67)
 
-    skid=shot("03_skid",4.9,yard,camera(tx=1.38,ty=2.28,tz=.8,dist=7.8,az=30,el=19),
-              camera(tx=.04,ty=.68,tz=1.3,dist=7.1,az=39,el=22))
+    skid=shot("03_skid",4.9,yard,camera(tx=1.50,ty=3.15,tz=.78,dist=7.8,az=-30,el=28),
+              camera(tx=.10,ty=.15,tz=.68,dist=7.2,az=-26,el=25))
+    skid.cam.key(1.53, tx=1.38, ty=2.14, tz=.55, dist=7.0, az=-34, el=30)
+    skid.cam.key(3.22, tx=.21, ty=.14, tz=.37, dist=6.65, az=-29, el=31)
     track(skid,False)
     lead=avatar(skid,"GAX",-1.8,2.35,"grin")
     mesh(skid,"Patched racer",CAR,1.23,[(0,(1.53,3.33,.16)),(.75,(1.53,3.33,.16)),
          (1.5,(1.55,2.1,.16)),(2.37,(1.26,.95,.16)),(2.85,(.48,.37,.19)),
          (3.25,(.19,.06,.15)),(4.7,(.19,.06,.15))],
-         [(0,(0,0,2)),(1.85,(0,7,-7)),(2.85,(0,-8,-42)),(3.35,(0,0,-34))],rolling=[.75,3.27,9])
+         [(0,(0,0,182)),(1.85,(0,7,173)),(2.85,(0,-11,117)),(3.35,(0,0,137))],rolling=[.75,3.27,9])
     keys(lead,[(0,{"head.nod":16,"rarm.swing":79}),(1.05,{"head.turn":-25,"rarm.swing":27}),
                (2.9,{"torso.pitch":-6,"head.nod":12,"arms.swing":37}),
                (4.2,{"head.nod":20,"arms.swing":12})])
@@ -92,20 +92,23 @@ def episode():
     emotion(lead,2.31,"grin")
     cue(rethink,3.93,"cloth_2",.36);cue(rethink,5.57,"wood_knock_0",.41)
 
-    race=shot("05_beat_the_curve",6.0,yard,camera(tx=1.3,ty=2.5,tz=.94,dist=8.9,az=22,el=29),
-              camera(tx=-1.51,ty=-3.12,tz=.95,dist=6.9,az=-37,el=10))
+    race=shot("05_beat_the_curve",6.0,yard,camera(tx=1.41,ty=2.83,tz=.62,dist=8.0,az=-24,el=37),
+              camera(tx=-1.72,ty=-3.90,tz=.62,dist=8.45,az=-7,el=45))
+    race.cam.key(2.65, tx=.44, ty=.41, tz=.56, dist=8.65, az=-14, el=43)
+    race.cam.key(4.93, tx=-1.74, ty=-3.57, tz=.54, dist=8.15, az=-8, el=49)
     track(race)
     lead=avatar(race,"GAX",-3.02,-3.3,"worried",18)
     rival=avatar(race,"Rival",.19,-3.5,"grin",20)
     mesh(race,"GAX racer",CAR,1.17,[(0,(1.22,3.17,.15)),(.72,(1.28,2.78,.15)),(1.46,(1.13,1.78,.15)),
          (2.22,(.74,.66,.15)),(3.0,(-.41,-.36,.15)),(3.6,(-1.12,-1.34,.15)),
          (4.27,(-1.49,-2.46,.15)),(4.9,(-1.89,-3.79,.13)),(5.72,(-2.11,-4.56,.06))],
-         [(0,(0,0,-15)),(1.65,(0,3,-25)),(2.8,(0,7,-44)),(4,(0,3,-22)),(5,(0,0,-14))],
+         [(0,(0,0,165)),(1.65,(0,3,155)),(2.8,(0,7,136)),(4,(0,3,158)),(5,(0,0,166))],
          rolling=[.1,5.72,13])
     mesh(race,"Rival racer",RIVAL,1.16,[(0,(2.0,3.06,.15)),(.72,(1.91,2.23,.15)),(1.46,(1.43,1.3,.15)),
          (2.23,(.74,.27,.15)),(3.05,(.11,-.72,.15)),(3.62,(-.53,-1.57,.15)),
          (4.42,(-1.05,-2.62,.15)),(5.35,(-1.34,-3.8,.12)),(5.91,(-1.39,-4.27,.07))],
-         [(0,(0,0,-5)),(2,(0,3,-32)),(3.15,(0,8,-32)),(4.45,(0,0,-16))],rolling=[.1,5.91,11])
+         [(0,(0,0,175)),(2,(0,3,148)),(3.15,(0,8,148)),(4.45,(0,0,164))],
+         rolling=[.1,5.91,11],hue=.88)
     keys(lead,[(0,{"head.nod":18,"rarm.swing":30}),(3.9,{"head.turn":-16,"torso.pitch":14}),
                (4.92,{"arms.swing":108,"root.z":.26}),(5.67,{"root.z":0,"arms.swing":61})])
     keys(rival,[(0,{"head.nod":13}),(4.2,{"head.turn":29,"torso.pitch":13}),
