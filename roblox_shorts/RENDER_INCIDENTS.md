@@ -40,6 +40,12 @@ Ghi sự cố ở đây ngay khi có log xác nhận. Mỗi mục cần có tậ
 - **Khôi phục**. `assemble_only` lấy 15 dải gốc và đúng một dải thay thế. Kế hoạch so sánh bake của shot theo từng byte và bước ghép từ chối biên bản dải trùng số. Cả ba bản đầu đều ghép đủ 16 dải. [EP01](https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/51054360551) · [EP02](https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/51057217383) · [EP03](https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/51059992560)
 - **Ngăn tái diễn**. Dùng ID run của bản ghép đã qua kiểm làm nguồn cho lô sửa sau. Biên bản ghép phải ghi đủ 16 dải và tổng frame theo manifest.
 
+## RENDER-007 · Đồ họa Subscribe dừng vì biến tỷ lệ ngoài phạm vi
+
+- **Triệu chứng**. Bước render dải `loading` dừng với `NameError` khi dịch thanh thời gian và tay bấm. [Run lô sửa EP01](https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/51061431784)
+- **Khôi phục**. Truyền kích thước màn hình vào dữ liệu điều khiển CTA và render một khung nhỏ ở nhịp tay bấm để xác nhận trước khi gửi hai dải `loading` lên GitHub. Lấy lại dải đạt từ bản đầu và các cảnh đã chỉnh từ lượt lô sửa. [Dải tải EP01](https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/51061868782) · [Dải tải EP02](https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/51061874280) · [Dải tải EP03](https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/51061879238)
+- **Ngăn tái diễn**. Kiểm một frame có đồ họa đang chuyển động qua Blender. Khi ghép từ nhiều run, kiểm bake và dùng cặp ID run và số dải để đọc đúng biên bản. Test hồi quy có ba run cùng mang số dải giống nhau.
+
 ## QA-001 · Máy và đạo cụ che mất điểm hành động
 
 | Tập và thời gian | Quan sát ở bản ghép đầu | Sửa trong cùng lô |

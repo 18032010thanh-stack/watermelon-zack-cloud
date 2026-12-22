@@ -150,9 +150,13 @@ def add_audio(video, manifest, output, music=None, supplemental=None):
         metadata = manifest["music"]
         start = metadata["source_drop"]-metadata["video_drop"]
         cmd += ["-ss",f"{start:.6f}","-i",str(music)]
-        level = "0.38"
-        for a,b in metadata.get("quiet",[]):
-            level = f"if(between(t,{a},{b}),0.18,{level})"
+        base_level = 0.38
+        level = str(base_level)
+        for start_quiet, end_quiet, *override in metadata.get("quiet", []):
+            quiet_level = override[0] if override else .18
+            ramp = f"min(1,min((t-{start_quiet})/.09,({end_quiet}-t)/.09))"
+            dipped = f"{base_level}-({base_level-quiet_level})*{ramp}"
+            level = f"if(between(t,{start_quiet},{end_quiet}),{dipped},{level})"
         filters.append(f"[1:a]aresample=48000,volume='{level}':eval=frame,afade=t=out:st={max(0,duration-.35):.6f}:d=0.35[music]")
         tracks.append("[music]")
     base = 2 if music else 1
