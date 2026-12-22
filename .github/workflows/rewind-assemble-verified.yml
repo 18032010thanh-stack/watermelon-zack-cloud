@@ -1,0 +1,57 @@
+name: Rewind Clock • assemble verified picture and sound
+on:
+  push:
+    branches: [roblox-rewind-clock-assemble]
+    paths:
+      - .github/workflows/rewind-assemble-verified.yml
+      - rewind/recover_rc050.py
+      - rewind/fetch_assembly_inputs.py
+      - rewind/control.py
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: rewind-clock-rc050
+  cancel-in-progress: false
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  LIBGL_ALWAYS_SOFTWARE: '1'
+  OMP_NUM_THREADS: '4'
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            rewind
+            roblox_master_v2
+      - name: Fetch frozen source tree identities
+        run: git rev-parse HEAD:ep01_gravity HEAD:r01_newspaper
+      - run: |
+          sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- update -qq
+          sudo apt-get install -y ffmpeg
+      - name: Verify and fetch all input archives by ID
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python rewind/fetch_assembly_inputs.py
+      - run: |
+          find media -mindepth 1 -maxdepth 1 -type d | wc -l
+          python rewind/recover_rc050.py
+          python rewind/control.py assemble
+          ffmpeg -v error -ss 243 -i delivery/REWIND_CLOCK_CANDIDATE_1080P30.mp4 -t 9 -vf scale=540:960 -c:v libx264 -preset fast -crf 17 -c:a aac -b:a 128k -movflags +faststart audit/RC050_SEAMS_0403-0412.mp4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          path: delivery
+          name: review-${{ github.run_id }}
+          compression-level: 0
+          retention-days: 60
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          path: audit
+          name: audit-${{ github.run_id }}
+          retention-days: 60
+          if-no-files-found: error

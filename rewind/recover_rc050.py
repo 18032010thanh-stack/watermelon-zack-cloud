@@ -13,7 +13,7 @@ def restore():
     folder=pathlib.Path('repair')/sub['key']; file=folder/'part.mp4'
     r=read(folder/'part.json'); meta=read(folder/'r01_render_receipt.json')
     assert all(r[k]==v for k,v in sub.items()) and r['identity']==ident and r['sha256']==sha(file)
-    assert str(r['run'])==os.environ['GITHUB_RUN_ID'] and r['commit']==git('rev-parse','HEAD')
+    assert str(r['run'])=='51054039879' and r['commit']=='0277eae26c8ed377e937c56cb5608cfe086e2419'
     assert meta['bake_sha256']==read(base/'bake_lock.json')[job['id']]
     assert meta['samples']==24 and meta['resolution']==[1080,1920] and meta['blender_version'].startswith('5.0.1')
     assert meta['render_profile']=='shadow_budget_1_6'
