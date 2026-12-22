@@ -25,6 +25,8 @@ jobs:
       reused: ${{ steps.plan.outputs.reused }}
       fresh: ${{ steps.plan.outputs.fresh }}
       previous_run: ${{ steps.request.outputs.previous_run }}
+      replacement_run: ${{ steps.request.outputs.replacement_run }}
+      replacement_range: ${{ steps.request.outputs.replacement_range }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -54,6 +56,8 @@ jobs:
           [[ "${#requests[@]}" -eq 1 ]]
           echo "path=${requests[0]}" >> "$GITHUB_OUTPUT"
           jq -er '(.previous_run // 0) | select(type == "number" and . >= 0 and . == floor) | "previous_run="+tostring' "${requests[0]}" >> "$GITHUB_OUTPUT"
+          jq -er '(.replacement_run // 0) | select(type == "number" and . >= 0 and . == floor) | "replacement_run="+tostring' "${requests[0]}" >> "$GITHUB_OUTPUT"
+          jq -er '(.replacement_range // 0) | select(type == "number" and . >= 0 and . == floor) | "replacement_range="+tostring' "${requests[0]}" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         if: steps.request.outputs.previous_run != '0'
         with:
@@ -61,6 +65,13 @@ jobs:
           run-id: ${{ steps.request.outputs.previous_run }}
           name: shorts-bakes
           path: previous-bakes
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: steps.request.outputs.replacement_run != '0'
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.request.outputs.replacement_run }}
+          name: shorts-bakes
+          path: replacement-bakes
       - id: plan
         env:
           SHORTS_REQUEST: ${{ steps.request.outputs.path }}
@@ -70,6 +81,7 @@ jobs:
           python roblox_shorts/scenes.py "$SHORTS_REQUEST" baked
           extra=()
           if [[ -d previous-bakes ]]; then extra+=(--previous previous-bakes); fi
+          if [[ -d replacement-bakes ]]; then extra+=(--supplement replacement-bakes); fi
           python roblox_shorts/pipeline.py plan baked --request "$SHORTS_REQUEST" "${extra[@]}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -169,6 +181,13 @@ jobs:
           run-id: ${{ needs.plan.outputs.previous_run }}
           pattern: shorts-part-*
           path: previous-parts
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: needs.plan.outputs.replacement_run != '0'
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.plan.outputs.replacement_run }}
+          name: shorts-part-${{ needs.plan.outputs.replacement_range }}
+          path: previous-parts/replacement-only
       - name: Check frame coverage, join, and mix recorded Foley
         run: |
           set -euo pipefail

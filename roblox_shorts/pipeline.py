@@ -47,7 +47,7 @@ def identity(job):
     return job["shot"], job["start"], job["end"]
 
 
-def plan(bakes, request=None, previous=None):
+def plan(bakes, request=None, previous=None, supplement=None):
     manifest = json_from(bakes / "manifest.json")
     jobs = ranges(manifest)
     reuse = []
@@ -73,6 +73,15 @@ def plan(bakes, request=None, previous=None):
             older_job = old_jobs.get(identity(job))
             if older_job and job["shot"] in unchanged and job["index"] not in forced_ranges:
                 reuse.append(dict(job, source_index=older_job["index"], previous_run=configuration["previous_run"]))
+        replacement = configuration.get("replacement_range")
+        if supplement:
+            substitute = next((item for item in reuse if item["source_index"] == replacement), None)
+            if substitute is None:
+                raise ValueError("Replacement range must match an unchanged source range")
+            name = substitute["shot"] + ".json"
+            if (bakes / name).read_bytes() != (supplement / name).read_bytes():
+                raise ValueError("Replacement range was rendered from a different bake")
+            substitute["previous_run"] = configuration["replacement_run"]
         if configuration.get("assemble_only", False):
             if len(reuse) != len(jobs):
                 raise ValueError("Assembly-only recovery requires every range to be reusable")
@@ -166,7 +175,11 @@ def restore_reused_ranges(parts, bakes, previous_parts):
         raise RuntimeError("Reusable ranges were planned but earlier artifacts are missing")
     if not reuse:
         return
-    receipts = {p.stem: p for p in previous_parts.glob("**/[0-9][0-9][0-9].json")}
+    receipts = {}
+    for p in previous_parts.glob("**/[0-9][0-9][0-9].json"):
+        if p.stem in receipts:
+            raise RuntimeError(f"Duplicate source receipt for range {p.stem}")
+        receipts[p.stem] = p
     reuse_folder = parts / "reused"
     reuse_folder.mkdir(parents=True, exist_ok=True)
     for job in reuse:
@@ -224,6 +237,7 @@ if __name__ == "__main__":
     p.add_argument("bakes",type=Path)
     p.add_argument("--request",type=Path)
     p.add_argument("--previous",type=Path)
+    p.add_argument("--supplement",type=Path)
     p=modes.add_parser("render")
     p.add_argument("bakes",type=Path)
     p.add_argument("shot")
