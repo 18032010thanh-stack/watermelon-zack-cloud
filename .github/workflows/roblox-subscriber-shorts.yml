@@ -130,7 +130,7 @@ jobs:
     needs: [plan, render]
     if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.render.result == 'success' || (needs.render.result == 'skipped' && needs.plan.outputs.fresh == '0')) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -143,6 +143,16 @@ jobs:
           path: author
           persist-credentials: false
           sparse-checkout: assets/sfx
+      - name: Ensure FFmpeg and FFprobe are installed
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 update -qq
+            sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | sed -n '1p'
+          ffprobe -version | sed -n '1p'
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: shorts-bakes

@@ -28,6 +28,12 @@ Ghi sự cố ở đây ngay khi có log xác nhận. Mỗi mục cần có tậ
 - **Nguyên nhân**. Push chứa hai commit mới. Checkout sâu hai commit chứa đầu nhánh và cha trực tiếp, còn `github.event.before` nằm sâu hơn nên `git diff` thiếu đối tượng.
 - **Khôi phục và ngăn tái diễn**. Workflow xác nhận SHA gốc tồn tại, chỉ fetch thêm đúng SHA đó khi thiếu, rồi chạy `git diff` và yêu cầu đúng một tệp tập đã đổi. Lượt ghép lại EP01 vẫn dùng 16 dải gốc.
 
+## RENDER-005 · Runner ghép thiếu FFmpeg
+
+- **Triệu chứng**. Lượt ghép EP01 đã tải được 16 dải và qua kiểm thứ tự, rồi dừng tại `FileNotFoundError` khi gọi `ffmpeg`. [Log bước ghép](https://github.com/18032010thanh-stack/watermelon-zack-cloud/actions/runs/51054100055/job/157633479367)
+- **Nguyên nhân**. Job ghép chạy trên runner riêng. Bước thiết lập Blender và FFmpeg của job render chạy ở môi trường khác.
+- **Khôi phục và ngăn tái diễn**. Job ghép tự kiểm tra `ffmpeg` và `ffprobe`, cài gói nếu cần và in phiên bản trước khi tải các dải. Dùng lại 16 artifact cũ trong lần ghép EP01.
+
 ## Trình tự QA
 
 1. Chạy kiểm thử `python3 -m unittest discover -s roblox_shorts -p 'test_pipeline.py'` và xác nhận danh sách dải render so với kế hoạch.
