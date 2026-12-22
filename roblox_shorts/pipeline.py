@@ -58,9 +58,12 @@ def plan(bakes, request=None, previous=None):
             raise ValueError("Previous renders must belong to the same episode")
         old_jobs = {identity(job): job for job in ranges(older)}
         forced = set(configuration.get("repair_shots", []))
+        forced_ranges = set(configuration.get("repair_ranges", []))
         shots = {shot["name"] for shot in manifest["shots"]}
         if not forced <= shots:
             raise ValueError(f"Unknown shots in correction batch: {sorted(forced - shots)}")
+        if not forced_ranges <= {job["index"] for job in jobs}:
+            raise ValueError("Unknown range index in correction batch")
         unchanged = set()
         for shot in shots - forced:
             name = shot + ".json"
@@ -68,9 +71,12 @@ def plan(bakes, request=None, previous=None):
                 unchanged.add(shot)
         for job in jobs:
             older_job = old_jobs.get(identity(job))
-            if older_job and job["shot"] in unchanged:
+            if older_job and job["shot"] in unchanged and job["index"] not in forced_ranges:
                 reuse.append(dict(job, source_index=older_job["index"], previous_run=configuration["previous_run"]))
-        if not forced and len(reuse) == len(jobs):
+        if configuration.get("assemble_only", False):
+            if len(reuse) != len(jobs):
+                raise ValueError("Assembly-only recovery requires every range to be reusable")
+        elif len(reuse) == len(jobs):
             raise ValueError("No visual change detected. Use the audio finishing step for audio-only adjustments.")
     skip = {item["index"] for item in reuse}
     jobs = [job for job in jobs if job["index"] not in skip]
@@ -79,6 +85,7 @@ def plan(bakes, request=None, previous=None):
         out.write("matrix="+json.dumps(dict(include=jobs),separators=(",",":"))+"\n")
         out.write("episode="+manifest["episode"]+"\n")
         out.write("reused="+str(len(reuse))+"\n")
+        out.write("fresh="+str(len(jobs))+"\n")
     print(json.dumps(dict(frames=manifest["frames"], shards=len(jobs), reused=len(reuse), size=RESOLUTION)))
 
 
@@ -121,11 +128,11 @@ def add_audio(video, manifest, output, music=None, supplemental=None):
     if music:
         metadata = manifest["music"]
         start = metadata["source_drop"]-metadata["video_drop"]
-        cmd += ["-ss",str(start),"-i",str(music)]
+        cmd += ["-ss",f"{start:.6f}","-i",str(music)]
         level = "0.38"
         for a,b in metadata.get("quiet",[]):
             level = f"if(between(t,{a},{b}),0.18,{level})"
-        filters.append(f"[1:a]aresample=48000,volume='{level}':eval=frame,afade=t=out:st={duration-.35}:d=.35[music]")
+        filters.append(f"[1:a]aresample=48000,volume='{level}':eval=frame,afade=t=out:st={max(0,duration-.35):.6f}:d=0.35[music]")
         tracks.append("[music]")
     base = 2 if music else 1
     sounds = manifest["cues"] + (supplemental or [])

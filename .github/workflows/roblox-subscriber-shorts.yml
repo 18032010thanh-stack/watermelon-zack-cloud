@@ -23,6 +23,7 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
       episode: ${{ steps.plan.outputs.episode }}
       reused: ${{ steps.plan.outputs.reused }}
+      fresh: ${{ steps.plan.outputs.fresh }}
       previous_run: ${{ steps.request.outputs.previous_run }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -72,6 +73,7 @@ jobs:
           retention-days: 14
   render:
     needs: plan
+    if: needs.plan.outputs.fresh != '0'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
@@ -100,7 +102,7 @@ jobs:
           path: ~/.cache/bo-blender-5.0.1
           key: bo-blender-5.0.1-linux-x64-official-archive-v1
       - name: Install pinned Blender 5.0.1
-        timeout-minutes: 8
+        timeout-minutes: 20
         env:
           RC1_BLENDER_ARTIFACT_ID: '0'
         run: bash ep01_gravity/render_v10/runtime/setup-blender.sh
@@ -120,6 +122,7 @@ jobs:
           compression-level: 0
   assemble:
     needs: [plan, render]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.render.result == 'success' || (needs.render.result == 'skipped' && needs.plan.outputs.fresh == '0')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -139,6 +142,7 @@ jobs:
           name: shorts-bakes
           path: baked
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: needs.plan.outputs.fresh != '0'
         with:
           pattern: shorts-part-*
           path: parts
@@ -155,6 +159,14 @@ jobs:
           extra=()
           if [[ -d previous-parts ]]; then extra+=(--previous-parts previous-parts); fi
           python roblox_shorts/pipeline.py assemble parts baked delivery "${extra[@]}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: needs.plan.outputs.reused != '0'
+        with:
+          name: shorts-part-reused
+          path: parts/reused
+          overwrite: true
+          retention-days: 14
+          compression-level: 0
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ${{ needs.plan.outputs.episode }}-render-review
