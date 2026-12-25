@@ -1,0 +1,67 @@
+name: Rewind Clock - lightweight MP4 download
+on:
+  push:
+    branches: [roblox-rewind-clock-direct-mp4]
+    paths: [.github/workflows/rewind-fast-download.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  encode:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Fetch and verify existing finished review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/17556133984/zip > review.zip
+          echo '4ac232ed1906531b47b25bd7abadc098526aca4f95a1542ef692fea1e7d6c208  review.zip' | sha256sum -c -
+          python - <<'PY'
+          import zipfile, pathlib, shutil, hashlib
+          with zipfile.ZipFile("review.zip") as z:
+              matches = [i for i in z.infolist() if pathlib.PurePosixPath(i.filename).name=="REWIND_CLOCK_CANDIDATE_1080P30.mp4" and not i.is_dir()]
+              assert len(matches)==1
+              with z.open(matches[0]) as src, open("source.mp4","wb") as dst:
+                  shutil.copyfileobj(src,dst)
+          with open("source.mp4","rb") as f:
+              assert hashlib.file_digest(f,"sha256").hexdigest()=="34c9be4e2da2963278fd585e9b378efc9467487651bd827972511c008ac38752"
+          PY
+      - name: Set up FFmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+      - name: Encode compact 720x1280 playback copy
+        run: |
+          ffmpeg -hide_banner -loglevel warning -stats -i source.mp4 -map 0:v:0 -map 0:a:0 -vf scale=720:1280:flags=lanczos -c:v libx264 -preset veryfast -crf 24 -maxrate 1500k -bufsize 3000k -pix_fmt yuv420p -c:a copy -movflags +faststart REWIND_CLOCK_FAST_720P30.mp4
+      - name: Verify full duration, frame count, and exact original audio packets
+        run: |
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,duration:format=duration,size -of json source.mp4 > source.json
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,duration:format=duration,size -of json REWIND_CLOCK_FAST_720P30.mp4 > compact.json
+          ffmpeg -v error -i source.mp4 -map 0:a:0 -c copy -f streamhash -hash sha256 source-audio.txt
+          ffmpeg -v error -i REWIND_CLOCK_FAST_720P30.mp4 -map 0:a:0 -c copy -f streamhash -hash sha256 compact-audio.txt
+          diff source-audio.txt compact-audio.txt
+          cat compact.json
+          python - <<'PY'
+          import json, pathlib
+          src=json.load(open('source.json')); out=json.load(open('compact.json'))
+          s=next(i for i in src['streams'] if i['codec_type']=='video')
+          v=next(i for i in out['streams'] if i['codec_type']=='video')
+          assert (v['width'],v['height'],v['r_frame_rate'],v['nb_frames'])==(720,1280,s['r_frame_rate'],s['nb_frames'])
+          assert int(v['nb_frames'])==14400
+          assert abs(float(src['format']['duration'])-float(out['format']['duration']))<0.05
+          a=next(i for i in out['streams'] if i['codec_type']=='audio')
+          assert a['codec_name']=='aac'
+          size=int(out['format']['size']); original=int(src['format']['size'])
+          assert size < 115000000, size
+          print(f"Verified: {size:,} bytes vs {original:,} bytes; {100*(1-size/original):.1f}% smaller")
+          PY
+      - name: Upload fast-download MP4 without ZIP
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          path: REWIND_CLOCK_FAST_720P30.mp4
+          archive: false
+          retention-days: 60
+          if-no-files-found: error
