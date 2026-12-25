@@ -1,0 +1,51 @@
+name: Rewind Clock - direct MP4 delivery
+on:
+  push:
+    branches: [roblox-rewind-clock-direct-mp4]
+    paths: [.github/workflows/rewind-direct-mp4.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  deliver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Download exact original review archive and verify digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/17556133984/zip > review.zip
+          echo '4ac232ed1906531b47b25bd7abadc098526aca4f95a1542ef692fea1e7d6c208  review.zip' | sha256sum -c -
+      - name: Extract original MP4 without encoding
+        run: |
+          python - <<'PY'
+          import zipfile, pathlib, shutil, hashlib
+          name = "REWIND_CLOCK_CANDIDATE_1080P30.mp4"
+          with zipfile.ZipFile("review.zip") as archive:
+              matches = [i for i in archive.infolist() if pathlib.PurePosixPath(i.filename).name == name and not i.is_dir()]
+              assert len(matches) == 1, [i.filename for i in archive.infolist()]
+              with archive.open(matches[0]) as src, open(name, "wb") as dst:
+                  shutil.copyfileobj(src, dst)
+              assert pathlib.Path(name).stat().st_size == matches[0].file_size
+          with open(name, "rb") as f:
+              print("MP4 SHA256:", hashlib.file_digest(f, "sha256").hexdigest())
+          PY
+          if command -v ffprobe >/dev/null; then
+            ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames:format=duration,size -of json REWIND_CLOCK_CANDIDATE_1080P30.mp4
+          fi
+      - name: Upload unchanged MP4 directly
+        id: direct
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          path: REWIND_CLOCK_CANDIDATE_1080P30.mp4
+          archive: false
+          retention-days: 60
+          if-no-files-found: error
+      - name: Record direct link
+        env:
+          ARTIFACT_URL: ${{ steps.direct.outputs.artifact-url }}
+          ARTIFACT_DIGEST: ${{ steps.direct.outputs.artifact-digest }}
+        run: |
+          echo "Direct MP4: $ARTIFACT_URL" >> "$GITHUB_STEP_SUMMARY"
+          echo "Artifact digest: $ARTIFACT_DIGEST" >> "$GITHUB_STEP_SUMMARY"
